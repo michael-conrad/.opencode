@@ -62,3 +62,9 @@ spec:
       guidelines/ inventory, tests-v2 machinery, floor safety rule at line
       246, the proposed document's absence, and the deck-wide negation sweep.
     loop_exit: clean PASS (zero findings, no caveats)
+- cycle: 1
+  date: 2026-11-28
+  kind: fresh-context verify
+  verdict: PASS
+  findings: none
+  note: SC-1..SC-8 all PASS; SC-8 via harness run + clean-room evaluator PASS (evaluation-20261128T172000.yaml); pytest 207 passed; reference-integrity 81 files PASS.
