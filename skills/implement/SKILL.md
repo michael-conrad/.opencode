@@ -130,6 +130,15 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
     files or appends to a `[BITROT]` ticket via a sub-agent. Full protocol:
     [the deprecation encounter protocol](../guidelines/deprecation-encounter-protocol.md).
 
+14. **Database-migration discipline.** When the change touches a database
+    schema or its migrations, never modify a schema update after a persistent
+    database has applied it, and never execute a schema update against a
+    persistent database from content not recorded in any commit — the
+    compliant route is new, additive migration content applied from committed
+    state. Full guidance (toolkit-agnostic prohibitions, failure-class
+    rationale, persistence boundary, uncertainty defaults):
+    [the applied-state discipline for database migrations](../guidelines/database-migrations.md).
+
 **Agent-to-agent format:** structured data one agent creates for another — or
 ingests from another — defaults to YAML, marked by the bare `(YAML)` token at
 each reference; tool I/O, CLI output, and external configuration keep their

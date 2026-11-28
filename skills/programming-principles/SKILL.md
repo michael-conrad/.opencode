@@ -60,7 +60,12 @@ On the consuming side of that expectation: a witnessed deprecation is an
 encounter — new code never builds on deprecated surface; a drop-in swap inside
 already-rewritten code is compliance, not scope expansion; everything else
 tickets. [The deprecation encounter protocol](../guidelines/deprecation-encounter-protocol.md)
-owns the encounter side.
+owns the encounter side. The same expectations layer applies to database
+schema evolution: agent-facing guidance prohibits modifying an already-applied
+schema migration and prohibits running schema updates from uncommitted working-tree
+content — expectations the
+[applied-state discipline for database migrations](../guidelines/database-migrations.md)
+owns (full prohibitions, rationale, and boundary).
 
 Read [industry-standard practices](references/practices.md) when versioning,
 compatibility, deprecation, or industry-standard practice questions arise in
