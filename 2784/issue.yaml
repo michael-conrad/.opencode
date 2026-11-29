@@ -1,0 +1,8 @@
+title: '[BUG] Agents escalate on implementation blockers without re-evaluating specs/plans
+  in place'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-11-29T21:49:29+00:00'
+updated_at: '2026-11-29T21:49:29+00:00'
