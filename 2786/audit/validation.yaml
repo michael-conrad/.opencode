@@ -1,0 +1,29 @@
+spec-validation:
+  artifact: ".opencode/.issues/2786/spec.md"
+  round-1:
+    verdict: FAIL
+    date: "2026-11-30"
+    reviewer: "fresh-context subagent (no prior spec context)"
+    findings:
+      - class: "internal contradiction (factual count defect)"
+        location: "R-6 'two owning files' vs three-file list; SC-6 same phrasing"
+        detail: "count said two, the list named three files spanning two cards; single-sourcing verification inherited the ambiguity"
+        remediation: "count corrected to 'the three owning files spanning two cards' in R-6 and SC-6"
+      - class: "citation resolution (referent misbinding — writing-discipline family 5)"
+        location: "Problem Statement and Documentation Sources relative links '../../121/…', '../../222/…'"
+        detail: "the relative links resolved inside THIS store — to same-numbered unrelated .opencode records, not the snea-phonetics records the citations name"
+        remediation: "cross-store references rewritten as other-repository records (qualified snea-phonetics store paths as plain text); same-numbered-unrelated disclaimer added"
+  round-2:
+    verdict: FAIL
+    date: "2026-11-30"
+    reviewer: "fresh-context subagent (no prior spec context; new session)"
+    findings:
+      - class: "ambiguous criterion (factual count defect)"
+        location: "SC-7 'Both substantively edited files'; Dependencies row 'both edited files'"
+        detail: "edit set is three files; 'both' resolved two ways and under the two-file reading the primary edit target had no converting SC"
+        remediation: "three-file enumeration in SC-7 with explicit paths; dependencies row corrected to 'all three edited files'"
+  round-3:
+    verdict: PASS
+    date: "2026-11-30"
+    reviewer: "fresh-context subagent (no prior spec context; new session)"
+    grounds: "structure conformant (all ten sections, six-field preamble, exact table columns, footer allowlist); content classes clean (traceable requirements, capable runnable instruments, no thresholds, no status language); edit-set count uniform across sections; traceability both directions complete including the SC-8 mapping row; citation resolution verified (in-store link resolves to .opencode#2713, sibling records named without local links); instrument: two-directional §6/§3/§4 cross-reference read plus file-existence listing of cited store paths"
