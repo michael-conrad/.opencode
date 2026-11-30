@@ -2,12 +2,12 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670 -->
+<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784 -->
 
 # implement — executing the work
 
@@ -39,18 +39,26 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
      default run). Test classification is mark-on-creation per the
      test-discipline card — Read [the test-discipline skill](../test-discipline/SKILL.md)
      when the cycle creates or classifies tests.
-4. **Mid-cycle changes.** Re-consult the workflow reference first. A change
-   beyond the current plan item's scope stops the cycle: report and get
-   direction rather than expand silently. A discovered flaw in the spec or
-   plan itself — a criterion the implementation cannot meet as written, an
-   ordering the deck's or the harness's own behavior makes unobservable, an
-   instrument capability the evidence layer lacks — is never absorbed
-   silently either way: the agent revises the flawed artifact in place, per
-   its owning card's rules (the spec card holds the spec's revision rules,
-   the plan card the plan's), records the discovery and the amendment, and
-   the cycle continues against the revised artifact (developer directive,
-   2026-10-30: agents were skipping needed spec and plan revisions during
-   implementation cycles).
+4. **Mid-cycle changes and blockers.** Re-consult the workflow reference
+   first. A change beyond the current plan item's scope stops the cycle:
+   report and get direction rather than expand silently. A discovered flaw
+   in the spec or plan itself — a criterion the implementation cannot meet
+   as written, an ordering the deck's or the harness's own behavior makes
+   unobservable, an instrument capability the evidence layer lacks — is
+   never absorbed silently and never skipped at escalation time.
+   **Every implementation blocker — before any escalation or
+   report-and-halt — runs the re-evaluation pass:** the governing spec and
+   plan are re-adjudicated in place against the discovery's evidence (the
+   owning cards' revision rules: the spec card holds the spec's revision
+   rules, the plan card the plan's; an instrument/environment capability
+   gap the evidence layer lacks is an explicit trigger of this pass, not
+   only a self-evident artifact flaw), the discovery and the amendment —
+   or the reasoned no-revision verdict — are recorded, and the cycle
+   continues against the re-evaluated artifacts. An escalation then reports
+   the adjudicated state, never an open disposition question the re-evaluation
+   settled (developer directive, 2026-10-30: agents were skipping needed
+   spec and plan revisions during implementation cycles; recurrence
+   2026-11-29, .opencode#2784).
 5. **Library-first.** Check the floor's external-access inventory and the
    project's own frameworks before writing anything bespoke — connectors,
    official clients, and built-in credential handling replace hand-rolled
