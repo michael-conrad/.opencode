@@ -27,3 +27,11 @@ spec-validation:
     date: "2026-11-30"
     reviewer: "fresh-context subagent (no prior spec context; new session)"
     grounds: "structure conformant (all ten sections, six-field preamble, exact table columns, footer allowlist); content classes clean (traceable requirements, capable runnable instruments, no thresholds, no status language); edit-set count uniform across sections; traceability both directions complete including the SC-8 mapping row; citation resolution verified (in-store link resolves to .opencode#2713, sibling records named without local links); instrument: two-directional §6/§3/§4 cross-reference read plus file-existence listing of cited store paths"
+deliverable-validation:
+  artifact: "branch 2786-source-authority (commit afec9708c)"
+  round-1:
+    verdict: PASS
+    date: "2026-11-30"
+    reviewer: "fresh-context subagent (no prior implementation context)"
+    grounds: "SC-1..SC-5 read-conformant in the three edited files (three-part final-outputs bar with no rebuild-and-diff form; prohibition with one-time source-authority rationale plus diagnosis clause; stated-requirement carve-out; grounds-traceability over verify rule 11 with rule 7 consuming the bar by reference; performative-artifact class in Test value with the never-test rule preserved unrestated); SC-6 single-sourcing grep over skills/, guidelines/, floor.md — operative stem matches only in owning files (provenance citations excluded); SC-7 whole-card end-to-end read under the writing discipline's five ambiguity families — no misbinding observed (judgment); SC-8 executed instruments: skildeck lint 'Total findings: 0' exit 0, uv run pytest 207 passed / 8 deselected, reference-integrity PASS (81 files)"
+    findings: []
