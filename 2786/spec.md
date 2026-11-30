@@ -72,15 +72,6 @@ The observed failures come from the sibling store evidence read in the same sess
 | SC-7 | Both substantively edited files' entire normative prose reads under the writing discipline | structural | End-to-end read of each edited file; the discipline's five ambiguity-rule families hold across the whole normative body (judgment recorded in the validation record) |
 | SC-8 | Deck validation stays green after the edits | structural | `./.opencode/tools/skildeck lint` exits 0 |
 
-### Per-SC RED/GREEN
-
-- **SC-1/SC-2/SC-3** — RED: read the current build-verification row; it states "exist and are sound (e.g. the built artifact present, its contents inspected)" with no ceiling, no prohibition, no carve-out. GREEN: the row states the three-part bar, the prohibition with its once-stated rationale, and the carve-out. verify: read.
-- **SC-4** — RED: the verify card's evidence rules name no grounds-traceability rule; the reviewer cites instruments the criteria set never asked for. GREEN: the clause is present, composed with the instrument-capability rule, and no producer-side restatement appears. verify: read.
-- **SC-5** — RED: Test value names no performative-artifact class for beyond-plan authoring. GREEN: the class is named with its flag-and-refuse disposition; the existing rule reads intact. verify: read.
-- **SC-6** — verify-only post-condition: post-edit search finds the operative phrasing only in the owning files (pre-change it exists nowhere; the criterion guards against duplication during implementation, and its RED is any third-file match).
-- **SC-7** — verify-only: the whole-card conversion is part of each edit's obligation; verified by the end-to-end read.
-- **SC-8** — verify-only regression guard: the deck's own validator stays green across the edits.
-
 ## 5. Dependencies
 
 | Reference | Relationship | Status |
@@ -101,7 +92,8 @@ The observed failures come from the sibling store evidence read in the same sess
 | R-4 | SC-4, SC-6 |
 | R-5 | SC-5, SC-6 |
 | R-6 | SC-6 |
-| R-7 | SC-7 (SC-8 guards the whole edit set) |
+| R-7 | SC-7 |
+| R-1…R-7 (the edit set as a whole) | SC-8 (tooling regression guard) |
 
 ## 7. Documentation Sources
 
@@ -131,7 +123,7 @@ The observed failures come from the sibling store evidence read in the same sess
 3. **Same-file section guards and point-in-time records.** Condition: a byte-exact criterion guards passages of a file the same change edits, or a point-in-time record. Expected behavior: legitimate under the spec card's reservation; not flagged. Resolution: the carve-out's preservation class (R-3).
 4. **Byte-reproducible build capability.** Condition: a project's build exports a content-derived `SOURCE_DATE_EPOCH` so rebuilds reproduce byte-identically (snea-phonetics `paper/phonotactics/build.sh`). Expected behavior: the capability is never an invitation — exercising it as evidence reads from a stated criterion only. Resolution: R-3.
 5. **Diagnosis of a build failure.** Condition: the canonical build fails and the agent seeks cause. Expected behavior: the diagnosis surface is the build's own error output (including emitted FAIL attribution lines) and the sources; byte forensics over a stale artifact stays prohibited. Resolution: R-2's diagnosis clause.
-6. **A project without a staleness discipline.** Condition: the repo's build manifest names no output-recording convention. Expected behavior: absence is not an invitation for rebuild-and-diff either — freshness evidence defaults to whatever the plan states; provenance-only remains the producer-side bar. Resolution: R-1(b).
+6. **A project without a staleness discipline.** Condition: the repo's build manifest names no output-recording convention. Expected behavior: absence is not an invitation for rebuild-and-diff either — the bar's three-part form applies unchanged, freshness reading as provenance where the plan states a staleness requirement at all. Resolution: R-1(b).
 
 ## 10. Completion gate
 
