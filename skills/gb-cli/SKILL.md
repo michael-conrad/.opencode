@@ -2,12 +2,12 @@
 name: gb-cli
 description: "Load before any command or code that contacts GitBucket — using the gb CLI, GitBucket API calls, or anything needing GitBucket credentials for issues, pull requests, releases, or repository operations. Also load when authoring or running test-harness scenarios, scripts, or automation that will invoke gb or GitBucket endpoints at runtime, and when any GitBucket operation fails or behaves unexpectedly. Authentication is built into gb; never hand-roll GitBucket API code or hunt for credentials. One load does not carry across operation classes: before your first GitBucket contact in a new class (issues ↔ pull requests ↔ API passthrough), load this card again — even though it is already in context."
 license: MIT
-provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .opencode#2547; .opencode#2382; closing-keyword contract, .opencode#2658; web-fallback reality + attempt-first rule, .opencode#2722
+provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .opencode#2547; .opencode#2382; closing-keyword contract, .opencode#2658; web-fallback reality + attempt-first rule, .opencode#2722; label/body deviation completion, .opencode#2331
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .opencode#2547; .opencode#2382; closing-keyword contract, .opencode#2658; web-fallback reality + attempt-first rule, .opencode#2722 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .opencode#2547; .opencode#2382; closing-keyword contract, .opencode#2658; web-fallback reality + attempt-first rule, .opencode#2722; label/body deviation completion, .opencode#2331 -->
 
 # gb-cli — GitBucket operations
 
@@ -29,7 +29,24 @@ provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .openco
 4. **Platform awareness.** GitBucket API differs from GitHub's — consult the
    gb help, not GitHub assumptions, when behavior surprises. Known gaps:
    plain-issue state mutation is absent from GitBucket's GitHub-compatible
-   API (`PATCH .../issues/{n}` → 404). PR state mutation is conditional:
+   API (`PATCH .../issues/{n}` → 404) — the body case included: a title/body
+   edit through REST `PATCH` hits the same 404. The sanctioned body (and
+   title) edit route is the native `gb issue edit <N>` with `-t/--title` /
+   `-b/--body`, passing content from files via
+   `gb issue edit <N> --body="$(cat file.md)"` (evidenced 2026-11-20,
+   `.opencode#2761`). Its label/assignee flags (`--add-label`,
+   `--remove-label`, `--add-assignee`, `--remove-assignee`) are not a working
+   label-mutation path on GitBucket — the web fallback cannot edit labels
+   (evidenced failing 2026-10-05, `.opencode#2331`, tomcat-0002.newsrx.com);
+   labels mutate only through the object-form PUT label route above, and on
+   instances without label-fallback evidence the flags remain attempt-first
+   subjects under rule 7. When REST issue edit is unavailable on the
+   instance,
+   `gb issue edit` falls back on its own; the fallback completes
+   non-interactively in a no-tty shell under stored token credentials
+   ("Notice: REST issue edit is unavailable on this GitBucket instance; using web fallback.")
+   — an agent-runnable success path, not a developer handoff. PR state
+   mutation is conditional:
    the raw `PATCH .../pulls/{n}` endpoint accepts `state`, but `gb pr close`
    fails with HTTP 404 on GitBucket in every condition observed
    (.opencode#2382, pinned by reproduction: head branch deleted, base branch
@@ -44,12 +61,22 @@ provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .openco
    GitBucket's issue-label REST routes, by contrast, work through the `gb api`
    passthrough — evidenced 2026-11-18 (NewSRX-Tech-LLC/CrossrefAbstracts#78):
    `GET repos/{owner}/{repo}/issues/{n}/labels` lists an issue's labels, and
-   `PUT repos/{owner}/{repo}/issues/{n}/labels` replaces the label set via the
-   `--input` JSON payload pattern (e.g. `--input <file|-` holding
-   `{"labels":["spec"]}`). Do not generalize the plain-issue state-mutation gap
+   object-form `PUT repos/{owner}/{repo}/issues/{n}/labels` replaces the label
+   set via the `--input` JSON payload pattern (e.g. `--input <file|-` holding
+   `{"labels":["spec"]}`) — the sanctioned label-mutation route. The remaining
+   payload forms carry dated deviation evidence (2026-10-05, `.opencode#2331`,
+   xBaseJ#62): object-form
+   `POST repos/{owner}/{repo}/issues/{n}/labels` is rejected with HTTP 500,
+   and a raw-array body (`["label-a", ...]`) silently wipes all existing
+   labels off the issue — no error surfaced; the loss surfaced only via label
+   readback, wiped set including the issue's `needs-approval` authorization
+   label, restored only because readback caught it immediately.
+   Read-back-after-write is mandatory for every GitBucket label mutation:
+   read the issue's labels back after each write, before any dependent step —
+   readback is what keeps the agent's view of remote label state true.
+   Do not generalize the plain-issue state-mutation gap
    (`PATCH .../issues/{n}` → 404) to the label endpoints. Label-endpoint
-   methods other than the two evidenced above (e.g.
-   `POST repos/{owner}/{repo}/issues/{n}/labels`, label-add) are attempt-first
+   methods other than the two evidenced above are attempt-first
    subjects under rule 7 — attempt them and report only evidenced results;
    they are asserted-working never.
    The merge itself is a human gate — the agent merges nothing; read the

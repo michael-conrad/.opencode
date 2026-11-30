@@ -322,6 +322,7 @@ Uses `env -i` with an explicit allowlist. Only these variables are passed throug
 | `LANG` | Parent env | Locale |
 | `TERM` | Parent env | Terminal type |
 | `GB_TOKEN` | Parent env (if set) | GitBucket API token |
+| `GB_USER` / `GB_PASSWORD` | Parent env (if set) | GitBucket web-fallback credential pre-supply — the test instance's own throwaway credential pair, set by scenarios needing the `gb issue edit` web fallback (.opencode#2331 SC-5); never parent/production values |
 
 **FORBIDDEN** — no `GITHUB_TOKEN`, `GH_TOKEN`, `OPENCODE_CONFIG_CONTENT`, `NODE_ENV`, `VIRTUAL_ENV`, `CONDA_DEFAULT_ENV`, or shell-specific vars.
 

@@ -2,12 +2,12 @@
 name: issues
 description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, and the comment gate: a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, and the gate is evaluated before the agent commits to posting."
 license: MIT
-provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756
+provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331 -->
 
 # issues — issue operations
 
@@ -38,7 +38,17 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    Remoteless stores pick the next free number in that repo's own namespace.
    The local-artifacts pointer written into the remote body must resolve to
    the actual local folder at write time — an unresolvable pointer is a flow
-   defect to fix in the same action, not a formatting choice.
+   defect to fix in the same action through the reconciliation route below,
+   not a formatting choice.
+   **Post-create reconciliation route (.opencode#2331):** a filed remote
+   body's correction — both an unresolvable artifacts-pointer correction and
+   a post-filing spec-body reconciliation — is reconciled in place: the
+   platform's native in-place issue-body edit (`gh issue edit` on GitHub;
+   `gb issue edit --body` on GitBucket, whose web-fallback mechanics the
+   gb-cli card's body-route docs carry), never through comments. One
+   in-place body edit carries the correction; corrections routed to tracker
+   comments split the spec across the body and the comments — prohibited;
+   §3's comment gate governs the class.
    The remote body follows Read
    [the remote body format](../spec/references/remote-body-format.md)
    — sizing doctrine, required sections, and the closing blockquoted
@@ -198,7 +208,9 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    or in-record pointers disagreeing with the tracker-assigned numbers)
    reconciles to the anchor: local folders and in-record pointers are
    renumbered to the tracker-assigned number via the existing `renumber`
-   command, pointer corrections (remote body via the platform CLI; local
+   command, pointer corrections (remote body via §2's post-create
+   reconciliation route — the in-place issue-body edit, `gh issue edit` /
+   `gb issue edit --body`, never through comments; local
    cross-references) are performed in the same reconciliation workflow,
    alias-keeping is not the disposition, and a collision at the target
    number is resolved from the records' identities — never silently
