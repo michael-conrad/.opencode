@@ -69,7 +69,7 @@ The observed failures come from the sibling store evidence read in the same sess
 | SC-4 | The verify card states that grounds trace to the audited criteria set, that an instrument answering an unasked question is not evidence, and that a beyond-the-bar demand is a defect flagged under the finding bar; no second statement of the producer-side instruments appears | structural | Read the verify card's evidence and instrument-capability rules |
 | SC-5 | Test value names the performative-artifact class — tests or instruments authored outside the plan's item list, including byte-identity assertions over build outputs — flagged and never credited as diligence; the existing never-test rule remains, unrestated | structural | Read the Test value section |
 | SC-6 | Single sourcing holds: the operative clause phrasing appears only in the three owning files spanning two cards | structural | Search `skills/`, `guidelines/`, and `floor.md` for the operative clause stems ("byte values", "performative-artifact class", "grounds trace") — every match is in an owning file |
-| SC-7 | Both substantively edited files' entire normative prose reads under the writing discipline | structural | End-to-end read of each edited file; the discipline's five ambiguity-rule families hold across the whole normative body (judgment recorded in the validation record) |
+| SC-7 | All three substantively edited files' entire normative prose reads under the writing discipline (`skills/implement/SKILL.md`, `skills/implement/references/implementation-workflow.md`, `skills/verify/SKILL.md`) | structural | End-to-end read of each edited file; the discipline's five ambiguity-rule families hold across the whole normative body (judgment recorded in the validation record) |
 | SC-8 | Deck validation stays green after the edits | structural | `./.opencode/tools/skildeck lint` exits 0 |
 
 ## 5. Dependencies
@@ -79,7 +79,7 @@ The observed failures come from the sibling store evidence read in the same sess
 | `.opencode#2713` (SC subject-matter discipline) | composes — this change covers the practice surface its Not-Included list left out (the implement card); its delivered card text is read at implement | satisfied (live deck surface) |
 | `.opencode#2557` (build-verification row and `verify` evidence bar) | ancestor of the amended rows — the three row elements (temp-copy checkout; manifest-sourced canonical build; final-outputs assertion) are preserved and bounded here, not removed | satisfied (row live) |
 | The instrument-capability rule (`verify` rule 11, from `.opencode#2601`) | the reviewer clause composes with it as its inverse | satisfied (rule live) |
-| `guidelines/ainglish-writing-discipline.md` | whole-card-on-touch conversion target for both edited files | satisfied (live guideline) |
+| `guidelines/ainglish-writing-discipline.md` | whole-card-on-touch conversion target for all three edited files | satisfied (live guideline) |
 | skill-creator admission gates | each substantively edited card passes them at implement — observed failure (§1), consumers and triggers (the pipeline surfaces named in R-1/R-4/R-5), predicate classification (§1 design decisions), domain match, root-agnostic content, net-zero disposition (Alternatives 2/4) | pending (runtime gate at implement) |
 
 ## 6. Traceability
