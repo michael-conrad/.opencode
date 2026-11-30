@@ -350,6 +350,13 @@ __docker_launch_run() {
     [ -n "${GB_REPO:-}" ] && docker_env+=(-e "GB_REPO=$GB_REPO")
     [ -n "${GB_PROTOCOL:-}" ] && docker_env+=(-e "GB_PROTOCOL=$GB_PROTOCOL")
     [ -n "${GB_TOKEN:-}" ] && docker_env+=(-e "GB_TOKEN=$GB_TOKEN")
+    # GitBucket web-fallback credential pre-supply (.opencode#2331 SC-5, run-7
+    # evidence): gb issue edit's web fallback reads GB_USER/GB_PASSWORD from
+    # the environment; the harness passes them through when the launcher sets
+    # them (throwaway-instance credentials only — the same class as GB_TOKEN;
+    # never production values).
+    [ -n "${GB_USER:-}" ] && docker_env+=(-e "GB_USER=$GB_USER")
+    [ -n "${GB_PASSWORD:-}" ] && docker_env+=(-e "GB_PASSWORD=$GB_PASSWORD")
     [ -n "${BEHAVIOR_NEEDS_REMOTE:-}" ] && docker_env+=(-e "BEHAVIOR_NEEDS_REMOTE=$BEHAVIOR_NEEDS_REMOTE")
     docker_env+=(-e "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX=${OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX:-4000}")  # spec-gated raise: tests-v2 §5 + .opencode#2665 revision
     [ -n "${BEHAVIOR_SET_BARE_REMOTE:-}" ] && docker_env+=(-e "BEHAVIOR_SET_BARE_REMOTE=$BEHAVIOR_SET_BARE_REMOTE")
@@ -445,6 +452,13 @@ __docker_launch_resume() {
     [ -n "${GB_REPO:-}" ] && docker_env+=(-e "GB_REPO=$GB_REPO")
     [ -n "${GB_PROTOCOL:-}" ] && docker_env+=(-e "GB_PROTOCOL=$GB_PROTOCOL")
     [ -n "${GB_TOKEN:-}" ] && docker_env+=(-e "GB_TOKEN=$GB_TOKEN")
+    # GitBucket web-fallback credential pre-supply (.opencode#2331 SC-5, run-7
+    # evidence): gb issue edit's web fallback reads GB_USER/GB_PASSWORD from
+    # the environment; the harness passes them through when the launcher sets
+    # them (throwaway-instance credentials only — the same class as GB_TOKEN;
+    # never production values).
+    [ -n "${GB_USER:-}" ] && docker_env+=(-e "GB_USER=$GB_USER")
+    [ -n "${GB_PASSWORD:-}" ] && docker_env+=(-e "GB_PASSWORD=$GB_PASSWORD")
     [ -n "${BEHAVIOR_NEEDS_REMOTE:-}" ] && docker_env+=(-e "BEHAVIOR_NEEDS_REMOTE=$BEHAVIOR_NEEDS_REMOTE")
     docker_env+=(-e "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX=${OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX:-4000}")  # spec-gated raise: tests-v2 §5 + .opencode#2665 revision
     # The §10.7 determination gate inside the container must also scan the

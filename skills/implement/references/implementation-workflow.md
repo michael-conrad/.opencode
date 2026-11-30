@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490 (restructured from the pre-rip reference, tag pre-rip); #2557 build-verification row + language/toolchain row; submodule execution boundary, .opencode#2563; #2551 test-value gate at the RED step; test-quality rows, .opencode#2601; docs-currentness step, .opencode#2670; issues-data remediation-first clause in suite-green, .opencode#2681; verify-pass gloss retirement, .opencode#2660; build-tooling exclusivity restatement, .opencode#2654; pr-validation/heavy-regression rows + mark step + suite-green pr-validation surface, .opencode#2725 -->
+<!-- Provenance: AI-authored, .opencode#2490 (restructured from the pre-rip reference, tag pre-rip); #2557 build-verification row + language/toolchain row; submodule execution boundary, .opencode#2563; #2551 test-value gate at the RED step; test-quality rows, .opencode#2601; docs-currentness step, .opencode#2670; issues-data remediation-first clause in suite-green, .opencode#2681; verify-pass gloss retirement, .opencode#2660; build-tooling exclusivity restatement, .opencode#2654; pr-validation/heavy-regression rows + mark step + suite-green pr-validation surface, .opencode#2725; blocker-first re-evaluation ordering in Escalation, .opencode#2784 -->
 
 # Implementation Workflow Reference
 
@@ -91,5 +91,10 @@ the run placements.
 | verify pass | dispatch the `verify` card's single fresh-context reviewer | zero-finding verdict under the verify card's FAIL path; churn rule applies |
 | PR prep | `git-workflow-pr` conventions | review context for the human gate |
 
-Escalation: any step that cannot complete honestly stops the cycle — report
-the state, the blocker, and what is needed; never fabricate a pass.
+Escalation: any step that cannot complete honestly stops the cycle — first
+the re-evaluation pass the implement card's rule 4 mandates (the governing
+spec and plan re-adjudicated in place against the blocker's evidence; the
+discovery, the amendment or the reasoned no-revision verdict recorded), then
+the report: the state, the blocker, and what is needed, carrying the pass's
+outcome; never fabricate a pass, and never escalate an open disposition
+question the re-evaluation pass settles.
