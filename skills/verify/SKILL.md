@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786 -->
 
 # verify — the single verification pass
 
@@ -97,10 +97,10 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
    no script decides it.
 7. **Build evidence for build-affecting changes.** When the change affects
    build configuration or packaging (or the deliverable is a build artifact),
-   the executed evidence includes the build run's output (the canonical build,
-   sourced from the repo's declared build manifest, run in the shallow
-   temp-copy checkout) and the final-outputs assertion — the built artifact
-   exists and is sound. The reviewer consumes these as executed evidence, not
+   the executed evidence is the three-part final-outputs bar the implement
+   card's build-verification row states — the build's executed result,
+   provenance freshness, and the stated content instruments — plus the build
+   run's real output. The reviewer consumes these as executed evidence, not
    assertions; a review claiming build verification without the build's real
    output is an unverified claim.
 8. **Criteria invariance.** Every audit and re-audit runs on the same declared
@@ -145,7 +145,13 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     cannot verify runtime effect. The behavioral-provenance rule below is an
     instance of this rule applied to behavioral SCs — reading a session
     transcript cannot substitute for the harness's recorded runtime evidence,
-    which is why ad-hoc runs produce nothing consumable.
+    which is why ad-hoc runs produce nothing consumable. Review grounds
+    trace to the audited criteria set: an instrument answering a question no
+    stated criterion asks is not evidence the reviewer cites — it observes
+    nothing the deliverable owns (this rule's inverse, over the reviewer). A
+    demand for evidence beyond the producer-side bar for build-affecting
+    changes — the three-part final-outputs bar above — is a defect flagged
+    under the finding bar, never a demand the implementor honors.
 12. **Behavioral evidence provenance.** Evidence for a behavioral SC is
     accepted only from the `tests-v2` harness — load the `behavioral-testing`
     card first and read `.opencode/tests-v2/AGENTS.md` as its step 1 requires

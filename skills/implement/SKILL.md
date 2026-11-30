@@ -2,7 +2,7 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -88,6 +88,10 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
    the tool does what it says); (c) assertion-shaped placeholders (assertion
    syntax over a body with no behavior under test). RED/GREEN evidence drawn
    from these classes is fabricated — replace it with a behavioral assertion.
+   A test or instrument authored outside the plan's item list — including a
+   test asserting byte-value identity over build outputs — is the
+   performative-artifact class: the reviewer flags it under the finding bar,
+   and it is retired or refused, never credited as diligence.
 8. **Narration-to-deliverable bound.** When a work cycle accumulates
    methodology-only turns — visible scaffolding, dumps, hypothesis chains
    producing zero deliverable code — beyond a small handful, stop: surface
