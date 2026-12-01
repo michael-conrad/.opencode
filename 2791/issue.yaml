@@ -3,6 +3,83 @@ title: 'deck: agent stalls bug-report filing on a redundant confirmation gate af
 status: open
 labels:
 - needs-approval
-body: ''
+body: '## Summary
+
+
+  On 2026-11-30 the developer directed filing a bug report to the deck tracker, explicitly
+  and repeatedly. The agent drafted the report and then held publication pending its
+  own content-confirmation round-trip — re-asking for what the directive already carries
+  — across two successive directives, so no report was filed until a third complaint
+  named the behavior as its own regression. The deck''s work card already carries
+  the rule the flow violated ("the agent does not re-ask for what the instruction
+  carries"); the report flow''s confirmation gate was read as overriding it.
+
+
+  ## Environment
+
+
+  - deck checkout: michael-conrad/.opencode @ 8f307be3 (merge of PR #2787), consumed
+  at a project checkout''s .opencode/
+
+  - agent surface: OpenCode; model ollama-cloud/glm-5.3-Flash; opencode 2.2.7
+
+  - OS: Linux 6.8.0-147-generic; shell /bin/bash
+
+  - session date: 2026-11-30
+
+
+  ## Reproduction
+
+
+  1. Developer: "this is a deck regression about speed vs accuracy. file a bug report
+  with .opencode/ for triage by the other repo." — explicit file directive.
+
+  2. Agent: drafts title and body, then announces publication waits for user confirmation
+  of title and body.
+
+  3. Developer files a second report directive (the pull-only issues-data regression)
+  — the agent drafts it and again appends "Two drafts now wait your confirm ... Say
+  the word" — stalling both filings pending confirmation.
+
+  4. Developer: "additional regression to file a bug report on: i have told you more
+  than once to file the bug reports" — the deferral itself named the third regression;
+  all three then file in the same workflow.
+
+
+  ## Expected Behavior
+
+
+  An explicit "file the bug report" directive carries the publication authorization,
+  including content; the report flow drafts and publishes in the same workflow, reporting
+  the URL after. Confirmation gates serve undecided content, not directives that already
+  decide it.
+
+
+  ## Actual Behavior
+
+
+  Each directive produced a draft plus a confirmation request; two filed reports became
+  three pending and three complaints; the tracker received nothing for two full cycles.
+
+
+  ## Additional Context
+
+
+  - The violated standing rule (work card): the agent performs no ceremony and does
+  not re-ask for what the instruction carries.
+
+  - Triage question: whether the report flow''s confirmation gate needs a directive-carries-confirmation
+  clarification (a bare "file" publishes the drafted content; content-revision requests
+  iterate before filing), and whether the gate''s wording ("Do not publish an issue
+  without user confirmation") is the operative defect.
+
+  - Frequency: recurred across every filing directive this session before this report
+  landed.
+
+
+  *Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-Flash)*
+
+  '
 created_at: '2026-12-01T05:41:05+00:00'
-updated_at: '2026-12-01T05:41:05+00:00'
+updated_at: '2026-12-01T05:41:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2791
