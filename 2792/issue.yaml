@@ -48,10 +48,11 @@ body: '## Problem
   setup contract: provisioning a store into a repository whose primary trunk branch
   does not yet exist as a pushed branch pushes that branch (deck convention `main`;
   otherwise the repo''s existing trunk name) as the FIRST pushed branch, before any
-  store-branch push — the forge''s default follows the first-pushed branch (convention
-  recorded in the 2026-11-30 live evidence), so it never resolves to `issues-data`
-  at provisioning end. Establishment uses no forge-settings write. Executed agent-owned;
-  the tool stays unchanged and loud.
+  store-branch push — the forge''s default follows the first-pushed branch (verified
+  on both forge surfaces: GitHub live evidence 2026-11-30; GitBucket dated harness
+  probe 2026-12-01), so it never resolves to `issues-data` at provisioning end. Establishment
+  uses no forge-settings write. Executed agent-owned; the tool stays unchanged and
+  loud.
 
   - **R-3 (SHALL):** The issues card §7 SHALL name the bad-setup class — the forge''s
   default branch or the hook''s derived trunk resolving to `issues-data`, and the
@@ -153,12 +154,16 @@ body: '## Problem
   §7''s `#2731`/`#2781` trigger list with inherited postures. Setup and repair are
   doctrine executed agent-owned per the developer''s ownership statement, keeping
   the tool boundary intact (never contacts remote issues APIs). Capability claims
-  are platform-qualified on dated evidence: GitHub''s REST default-branch write was
-  verified against the live docs (2026-12-01); GitBucket''s carried API reference
-  shows no repository-update route (sole PATCH `PATCH /user`, `default_branch` read-only)
-  — the GitBucket repair records the residue, per the gb-cli card''s evidence discipline.
-  A forge-settings write as the establishment mechanism was weighed and discarded:
-  push-ordering needs no capability assertion and is platform-neutral.
+  are platform-qualified on dated evidence: the first-pushed-branch default convention
+  is verified on both forge surfaces (GitHub: the 2026-11-30 live evidence; GitBucket:
+  a dated push-ordering probe on the tests-v2 harness container, 2026-12-01 — `issues-data`
+  pushed first became and stayed the default, `main` pushed first became and stayed
+  the default); GitHub''s REST default-branch write was verified against the live
+  docs (2026-12-01); GitBucket''s carried API reference shows no repository-update
+  route (sole PATCH `PATCH /user`, `default_branch` read-only) — the GitBucket repair
+  records the residue, per the gb-cli card''s evidence discipline. A forge-settings
+  write as the establishment mechanism was weighed and discarded: push-ordering needs
+  no capability assertion and is verified on both surfaces.
 
 
   > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2792/
@@ -174,5 +179,5 @@ body: '## Problem
 
   '
 created_at: '2026-12-01T05:29:39+00:00'
-updated_at: '2026-12-01T05:53:38+00:00'
+updated_at: '2026-12-01T06:02:39+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2792

@@ -160,3 +160,47 @@ spec:
       workspace guide, root AGENTS.md test commands, the research artifact,
       the #2788/#2790/#2791 mirror records, #2667 in-force text, and the
       freshness-gate SHAs — all consistent with the spec as revised.
+
+  - round: 4
+    date: "2026-12-01"
+    reviewer: fresh-context general sub-agent (ses_dcfd54adbffer5AIbEILlYBWm8)
+    verdict: FAIL
+    findings:
+
+    - class: "fabricated claims / research adequacy (GitBucket push-ordering default-branch behavior asserted without source evidence)"
+      finding: >-
+        The spec's SC-6 injection premise and SC-5 assertion relied on the
+        GitBucket forge setting a repo's default branch to the first-pushed
+        branch, carried with no GitBucket-side source evidence: the
+        Documentation Sources held only the GitHub live observation
+        (2026-11-30, single branch) and the GitBucket write-route negative.
+        Load-bearing: if GitBucket does not follow first-push ordering,
+        SC-6's bad state cannot be injected as written and SC-5's
+        primary-is-default assertion fails with the deliverable correctly
+        implemented — the premises would assert forge behavior, not
+        deliverable behavior. The spec quoted the gb-cli evidence discipline
+        ("asserted-working never") for the write leg while evading it for
+        the ordering leg.
+      remediating: >-
+        Dated capability probe executed before the revision: two empty repos
+        on the tests-v2 harness GitBucket container (the SC-5/SC-6 forge
+        surface), push-ordering probed both directions via git-over-HTTP,
+        default_branch read back per push through the carried REST read
+        route. Result: issues-data pushed first became AND stayed the
+        default (wedge state arises by ordering, no API write); main pushed
+        first became AND stayed the default (R-2 mechanism holds). Evidence
+        preserved at .opencode/.issues/2792/research/gb-default-branch-probe-2026-12-01.md
+        (captured 2026-12-01T06:00:49-50Z); SC-6's instrument and the
+        Documentation Sources now cite the probe; R-2 and the Approach carry
+        the two-surface verification (GitHub record + GitBucket probe).
+
+    bounds: >-
+      Reviewer ran layout conformance (conformant), the full per-criterion
+      defect-class set and analysis families (no other findings), the
+      proactive repo-boundary containment check (both prongs pass), and
+      spot-checks: hook source, #2667 in-force text, §7 trigger absence of
+      the forge-facing classes, gb-cli discipline line, GitBucket carried
+      API surface (default_branch read-only; sole PATCH /user), the
+      authorized live-docs fetch confirming GitHub's PATCH default_branch
+      body parameter verbatim, the research artifact's contents, the
+      #2790/#2788/#2791 local mirrors, and the freshness-gate SHAs.

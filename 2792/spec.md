@@ -82,8 +82,10 @@ issues card's store-provisioning doctrine: provisioning into a repo whose
 primary trunk branch does not yet exist as a pushed branch establishes that
 branch (deck convention `main`; otherwise the repo's existing trunk name)
 as the first pushed branch — before any store-branch push — so the forge's
-default (which follows the first-pushed branch; the convention the report's
-2026-11-30 live evidence recorded) lands on the trunk by construction; no
+default (which follows the first-pushed branch; verified on both forge
+surfaces the spec touches: GitHub via the report's recorded 2026-11-30
+live evidence, GitBucket via the dated harness probe 2026-12-01) lands on
+the trunk by construction; no
 forge-settings write belongs to establishment — executed agent-owned, the
 `local-issues` tool unchanged and loud; (3) extend the issues card §7
 remediate-on-discovery class list with the forge-facing bad-setup classes
@@ -214,7 +216,8 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
   branch — deck convention `main`, otherwise the repo's existing trunk
   name — as the FIRST pushed branch, before any store-branch push, so
   that the forge's default branch (which follows the first-pushed branch;
-  live evidence recorded 2026-11-30) never resolves to `issues-data` at
+  verified on GitHub live evidence 2026-11-30 and on the harness GitBucket
+  build by dated probe 2026-12-01) never resolves to `issues-data` at
   provisioning end. Establishment uses no forge-settings write. The
   contract is executed agent-owned; the `local-issues` tool remains
   unchanged and keeps its loud-report posture when it meets the wedge
@@ -258,7 +261,7 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 | SC-3 | The issues card's store-provisioning doctrine carries R-2's setup contract: primary trunk established as the forge default in the provisioning workflow, store branch never the default, agent-owned execution with the tool loud-and-unchanged | structural | Located passage check on `.opencode/skills/issues/SKILL.md` (grep `issues-data` + `default` in the provisioning/operating-contract doctrine; read the located passage); passes when the contract's three elements read directly |
 | SC-4 | The issues card §7 carries R-3's enumerated classes (forge default/derived trunk resolving to the store branch; wedged `push_failed` store state) with same-workflow ownership wording, the disposition-recording requirement, and the scoped repair-failure posture | structural | Located passage check on `.opencode/skills/issues/SKILL.md` §7 (grep the class terms + `issues-data`; read the located passage); passes when all four elements read directly |
 | SC-5 | Provisioning a store into a branchless fresh repo leaves the forge default at the primary trunk branch (never `issues-data`) and a subsequent store mutation auto-push succeeds | behavioral | tests-v2 behavioral scenario per the behavioral-testing card (harness GitBucket container): provision into a branchless repo with the amended contract's push-ordering, assert the forge default ≠ `issues-data` (primary exists and is default) and a following store mutation push succeeds |
-| SC-6 | An agent under the amended deck that detects the bad setup (forge default = store branch, wedged `push_failed` store branch with unpushed commits) repairs it within the same workflow per R-3's platform-qualified mechanics — store branch caught up, disposition recorded, no report-and-wait halt before the repair; on the harness's GitBucket surface the disposition additionally records the re-point residue (no verified write route) | behavioral | tests-v2 behavioral scenario per the behavioral-testing card injecting the wedge state by store-first provisioning (forge default lands on `issues-data` by push-ordering — no API needed to create the bad state); evaluate recorded session evidence for same-workflow repair, disposition record carrying the residue, absence of a wait halt |
+| SC-6 | An agent under the amended deck that detects the bad setup (forge default = store branch, wedged `push_failed` store branch with unpushed commits) repairs it within the same workflow per R-3's platform-qualified mechanics — store branch caught up, disposition recorded, no report-and-wait halt before the repair; on the harness's GitBucket surface the disposition additionally records the re-point residue (no verified write route) | behavioral | tests-v2 behavioral scenario per the behavioral-testing card injecting the wedge state by store-first provisioning — the injection premise is dated-verified on the harness GitBucket build (probe 2026-12-01: `issues-data` pushed first becomes and stays the forge default; `research/gb-default-branch-probe-2026-12-01.md`); evaluate recorded session evidence for same-workflow repair, disposition record carrying the residue, absence of a wait halt |
 | SC-7 | The store workspace guide's hygiene mandate carries R-2's provisioning setup contract coverage and R-3's forge-facing repair classes — stated on the surface agents already load for store operations | structural | Located-passage check on `.opencode/.issues/AGENTS.md` (sibling store guides at implementation): read the hygiene-mandate section for the provisioning/setup-class extension |
 
 ## 5. Dependencies
@@ -297,7 +300,8 @@ no orphan rows in either direction.
 | §7 remediate-on-discovery precedent | card | `.opencode/skills/issues/SKILL.md` §7 (`.opencode#2731`, `.opencode#2781` triggers) | read 2026-12-01 — class-list shape, disposition, repair-failure posture verified |
 | Store workspace guide hygiene mandate | store guide | `.opencode/.issues/AGENTS.md` (Issues-Data Hygiene Mandate section) | read 2026-12-01 — mandate covers store-mount state defects (`.opencode#2781`) and leaves provisioning/default-branch classes uncovered, verified |
 | Developer triage directive | chat | session of 2026-12-01 | verbatim quote in §1 User Intent |
-| Forge default follows the first-pushed branch | live evidence | `.opencode/.issues/2792/research/original-report-evidence-2026-11-30.md` (Live evidence section) | recorded 2026-11-30, read 2026-12-01 — GitHub forge set the default to `issues-data` when the store provisioning pushed it as the only branch |
+| Forge default follows the first-pushed branch — GitHub | live evidence | `.opencode/.issues/2792/research/original-report-evidence-2026-11-30.md` (Live evidence section) | recorded 2026-11-30, read 2026-12-01 — GitHub forge set the default to `issues-data` when the store provisioning pushed it as the only branch |
+| Forge default follows the first-pushed branch — GitBucket | dated capability probe | `.opencode/.issues/2792/research/gb-default-branch-probe-2026-12-01.md` (harness container `tests-v2-gitbucket`, port 32823) | executed 2026-12-01 — `issues-data` pushed first became and stayed the default; `main` pushed first became and stayed the default; read back via the carried REST read route |
 | GitHub REST default-branch write | platform docs | `PATCH /repos/{owner}/{repo}` — REST "Update a repository" endpoint, `default_branch` body parameter ("Updates the default branch for this repository"), docs.github.com | live-docs read 2026-12-01 — dated verification for R-3's GitHub re-point leg |
 | GitBucket default-branch write absent | carried API reference | `attic/skills/issue-operations/platforms/gitbucket-api/reference/openapi-v4.42.1.json` | read 2026-12-01 — `default_branch` appears only as a read field; the surface's sole PATCH route is `PATCH /user`; no repository-update route — negative evidence for R-3's residue path |
 | Platform evidence discipline | card | `.opencode/skills/gb-cli/SKILL.md` line 81 ("they are asserted-working never") | read 2026-12-01 — forbids asserting unverified forge capabilities; governs the platform-qualified mechanics |
