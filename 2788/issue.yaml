@@ -3,6 +3,33 @@ title: '[BUG] remote-body-format''s {issues_prefix}-based artifacts pointer prod
 status: open
 labels:
 - needs-approval
-body: ''
+body: '**Observed behavior:** `.opencode/skills/spec/references/remote-body-format.md`
+  (lines ~65–70) mandates an AI-facing relative-path artifacts pointer "naming `{issues_prefix}{N}/`",
+  where `{issues_prefix}` is "the repo entry''s `issues:` field". For hermes-ingest-pubmed
+  that field is `.issues/`, so the filed pointer read "> Agent artifacts: `.issues/328/`".
+  The `issues-data` branch is orphan-rooted at the store root — its tree carries `{N}/spec.md`
+  directly, and `.issues/{N}/` exists only as the working-tree mount path. A reader
+  following the pointer on the remote (e.g. https://github.com/NewsRx/hermes-ingest-pubmed/tree/issues-data/.issues/328)
+  gets a 404; the real branch path is `{N}/`. The developer hit this in practice ("link
+  to spec is 404", 2026-11-30), and both issue bodies (#327, #328) required in-place
+  reconciliation (> Agent artifacts: … branch-relative `{N}/` (mounted at `.issues/{N}/…`)).
+
+
+  **Expected behavior:** the pointer-line mandate should resolve branch-relative paths
+  the way `local-issues url --number repo#N --artifacts` does (that tool emits the
+  correct `tree/issues-data/{N}/` URL), or state explicitly that the pointer names
+  the `{N}/` directory of the `issues-data` branch with the working-tree mount noted
+  parenthetically.
+
+
+  **Steps to reproduce:** file a spec in `hermes-ingest-pubmed` per remote-body-format.md;
+  click the artifacts pointer rendered in the remote body (authenticated); observe
+  404 on `/tree/issues-data/.issues/{N}/`.
+
+
+  **Component:** `.opencode/skills/spec/references/remote-body-format.md` (blockquote-convention
+  section); adjacent: the `issues` card''s §2 creation flow that copies the rendered
+  pointer from the spec writer.'
 created_at: '2026-12-01T05:41:00+00:00'
-updated_at: '2026-12-01T05:41:00+00:00'
+updated_at: '2026-12-01T05:41:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2788
