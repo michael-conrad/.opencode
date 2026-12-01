@@ -10,7 +10,13 @@ sanctioned pointer drift recorded here and not resolved at the triage
 moment); the search-before-filing mandate ran (local store + remote
 tracker searched; no existing spec covers the requirement class — nearest
 hits are closed hook SPEC-FIXes `.opencode#1356`, `#1729`, `#1781`,
-`#1939` of an earlier hook generation).
+`#1939` of an earlier hook generation; the open tracker siblings
+`.opencode#2788` (artifacts-pointer 404 on the store branch),
+`.opencode#2790` (pull-only `issues-data` management bypass),
+`.opencode#2791` (filing confirmation-gate stall) cover different
+requirement classes, and their absent local records were registered at
+the tracker-assigned numbers in the same triage workflow per the store
+mirror-repair duty).
 
 ## 1. Intent and Executive Summary
 
@@ -130,9 +136,11 @@ harness scenarios).
   unresolvable (the hook's own fallthrough allows the push), and founding
   a trunk is not bypassing trunk review: there is no trunk to bypass;
   kept minimal and recorded in the repair/provisioning disposition.
-- The contract never applies to pull-only repositories (`.opencode#2667`);
-  they carry no store and never receive one — guard against the `#2790`
-  class.
+- The contract never applies to pull-only repositories — the in-force
+  ruling `.opencode#2667` (issues card §1, CLI reference) gives them no
+  issue store and never targets them with store operations; the open
+  tracker sibling `.opencode#2790` documents the regression class this
+  guards (agents attempting to manage a pull-only repo's `issues-data`).
 
 **User Intent / Original Prompt:** Developer dispatch, 2026-12-01 (chat,
 verbatim): *"triage .opencode#2792 - the bigger issue is the agent did not
@@ -145,9 +153,10 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 
 ## 2. Not Included
 
-- **Pull-only repositories** — opposite ruling: they carry no store and
-  never receive one (`.opencode#2667`), and their `issues-data` is never
-  agent-managed (`.opencode#2790`); the R-2/R-3 classes cannot apply.
+- **Pull-only repositories** — the in-force ruling `.opencode#2667`: they
+  carry no store and never receive one; store provisioning and repair
+  never target them, so the R-2/R-3 classes cannot apply. The open
+  tracker sibling `.opencode#2790` documents the bypass-regression class.
 - **Trunk-derivation redesign** — the hook keeps its forge-HEAD derivation
   untouched; only the store-branch exemption joins the refspec handling.
 - **`git remote show origin` fallback hardening** (forge latency/flakiness)
@@ -221,7 +230,7 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | `issues` card §7 trigger doctrine (`.opencode#2731`, `.opencode#2781`) | R-3's class list extends the established repair-on-discovery pattern and inherits its postures | satisfied (shipped on trunk 8f307be38) |
-| `.opencode#2667` / `.opencode#2790` pull-only ruling | Bounds R-2/R-3: pull-only repos carry no store; never provisioned, never repaired | satisfied (ruling in force) |
+| `.opencode#2667` pull-only ruling (issues card §1 + CLI reference) | Bounds R-2/R-3: pull-only repos carry no store; never provisioned, never repaired | satisfied (in force; verified by read 2026-12-01) |
 | tests-v2 behavioral harness (GitBucket container, §12 provisioning) | Run surface for SC-5/SC-6 | satisfied |
 | `behavioral-testing` card | Routing + discipline for SC-5/SC-6 execution and evidence | satisfied (loads at execution) |
 | `gh` / `gb` authenticated CLIs | Forge default-branch settings and branch pushes for provisional setup and repair | satisfied (auth per session-init) |
@@ -281,7 +290,7 @@ no orphan rows in either direction.
 | Fresh repo, no branches at all (trunk unresolvable) | R-2 establishment push of the primary branch passes (hook's no-trunk fallthrough allows); store push follows; protection active once the forge default resolves | covered by SC-5 |
 | Pre-existing wedge (store branch already ahead-of-upstream and blocked, 2026-11-30 evidence state) | R-1's exemption alone re-enables the catch-up push once the amended deck lands in that workspace; the discovering agent records the disposition (R-3) | covered by SC-6 |
 | GitBucket-hosted repo (mapped tracker) | Forge default-branch settings route through the `gb` platform card; mechanics are platform-routed | stated in R-2/R-3 mechanics; execution per platform card |
-| Pull-only repo | R-2/R-3 never apply — no store exists, no `issues-data` push attempted | exclusion §2; guard rides `#2667`/`#2790` |
+| Pull-only repo | R-2/R-3 never apply — no store exists, no `issues-data` push attempted | exclusion §2; guard rides the in-force `#2667` ruling (open sibling `.opencode#2790` documents the class) |
 
 ## 10. Completion gate
 

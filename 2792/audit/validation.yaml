@@ -69,3 +69,45 @@ spec:
       the triage grounds (origin/main 906a2cd2; submodule tip 8f307be38;
       gitlink 81ac6934e2), and the closed SPEC-FIX neighbor tickets
       (#1356/#1729/#1781/#1939).
+
+  - round: 2
+    date: "2026-12-01"
+    reviewer: fresh-context general sub-agent (ses_dcfe3d8d2ffe3Rd392q8nYmSQA)
+    verdict: FAIL
+    findings:
+
+    - class: "cross-reference sufficiency (fabricated-claims family implicated by the dependency's satisfied status)"
+      finding: >-
+        The spec cited .opencode#2790 four times as a load-bearing boundary
+        (Key Design Decisions guard, Not Included, Dependencies row marked
+        "satisfied (ruling in force)", Edge Cases) while that record had no
+        local existence — the .opencode store's numbering jumped past it, no
+        deck prose carried a ruling under that number, and the root store
+        held nothing either. The dependent status ("ruling in force") was a
+        current-state assertion with no locatable source; the substantive
+        pull-only bound itself survives on the verified .opencode#2667
+        (card §1 and CLI reference).
+      remediating: >-
+        Two-part repair. Store side: the absent local mirror was a §7
+        store-maintenance defect discovered both during triage and by the
+        review — opened tracker siblings #2788, #2790, #2791 were registered
+        at their tracker-assigned numbers via create --number with their
+        remote bodies mirrored into the records (all four touched records
+        pass validate-yaml identity checks). Spec side: the in-force
+        attribution was corrected — the pull-only bound now cites #2667 as
+        the ruling (verified in-force), #2790 is described accurately as the
+        open tracker sibling documenting the bypass-regression class, the
+        Dependencies row no longer pairs #2790 with the satisfied status,
+        and the header's search-before-filing grounds now name the open
+        siblings and their exclusion reasons.
+
+    bounds: >-
+      Reviewer ran layout conformance (conformant), the full per-criterion
+      defect-class set and analysis families (no other findings), and the
+      proactive repo-boundary containment check (both prongs pass: scope
+      surfaces under the .opencode prefix; home = that repo's store).
+      Spot-checks verified the hook source, card §1/§7 + sync-mirroring
+      reference, CLI reference provisioning paths, store-guide
+      hygiene-mandate coverage, root-repo canonical test commands, the
+      research artifact's original-report evidence, the triage-ground SHAs,
+      the closed SPEC-FIX neighbors, and the tests-v2 harness presence.
