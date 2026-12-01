@@ -204,3 +204,52 @@ spec:
       authorized live-docs fetch confirming GitHub's PATCH default_branch
       body parameter verbatim, the research artifact's contents, the
       #2790/#2788/#2791 local mirrors, and the freshness-gate SHAs.
+
+  - round: 5
+    date: "2026-12-01"
+    reviewer: fresh-context general sub-agent (ses_dcfccfb1effe4UsAlyLqTVlAjr)
+    verdict: FAIL
+    findings:
+
+    - class: "fabricated claims (current-state assertion falsified by execution)"
+      finding: >-
+        The spec stated (Key Design Decision 4 and the fresh-repo edge-case
+        row) that the founding/establishment push passes through the hook's
+        no-trunk fallthrough on an empty repo. Executed probe against an
+        empty bare origin: git remote show origin reports "HEAD branch:
+        (unknown)", so the hook's derived trunk is the non-empty literal
+        "(unknown)" and the fallthrough (-z test, hook lines 13-15) never
+        fires. The push passes because refs/heads/(unknown) can match no
+        real pushed refspec — outcome correct, stated mechanism false.
+      remediating: >-
+        Both passages revised in place to state the verified mechanism: the
+        derived trunk on an empty repo is the non-empty "(unknown)", the
+        missing-origin fallthrough does not fire, and the founding push
+        passes via refspec match failure against the unresolvable
+        derivation; protection is active from the first push that follows a
+        resolvable default.
+
+    - class: "internal contradiction (§6 traceability prose vs §4 SC table)"
+      finding: >-
+        §6's summary sentence asserted "every requirement carries its
+        behavioral check and, for the card-text components, the structural
+        read", which misstates R-4's verification: R-4's sole check SC-7 is
+        structural and its surface is the store workspace guide (sibling-
+        store-guide vocabulary), not card text — no behavioral check exists
+        for R-4, and the sentence would mislead a distributive reader into
+        demanding an invented criterion.
+      remediating: >-
+        §6 rewritten to state the actual coverage: R-1 behavioral +
+        protection-intact guard (SC-1/SC-2), R-2 and R-3 each structural
+        text check + behavioral check (SC-3/SC-5, SC-4/SC-6), R-4
+        guide-surface text requirement with its structural read (SC-7).
+
+    bounds: >-
+      Reviewer ran layout conformance (conformant), the full defect-class
+      and analysis-family set (no other findings), the proactive
+      repo-boundary containment (both prongs pass), and spot-checks across
+      the hook source (including its own executed empty-repo mechanism
+      probe), card §1/§7, CLI reference, gb-cli discipline, GitBucket
+      carried API surface, store guide, root AGENTS.md, both research
+      artifacts, the three local mirror records, and the freshness-gate
+      SHAs.
