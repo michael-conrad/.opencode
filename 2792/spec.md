@@ -152,10 +152,15 @@ harness scenarios).
 - Remediation classes join §7's existing trigger list and inherit its
   postures — no new escalation or preservation vocabulary invented.
 - Primary-branch establishment on an empty (branchless) repo may push a
-  minimal founding commit directly — on an empty repo the trunk is
-  unresolvable (the hook's own fallthrough allows the push), and founding
-  a trunk is not bypassing trunk review: there is no trunk to bypass;
-  kept minimal and recorded in the repair/provisioning disposition.
+  minimal founding commit directly — on an empty repo the forge's reported
+  HEAD branch is unresolvable (`HEAD branch: (unknown)` from
+  `git remote show origin`), so the hook's missing-origin fallthrough does
+  NOT fire (the derived trunk is the non-empty literal `(unknown)`) and the
+  founding push passes because no real pushed refspec can match the derived
+  trunk — founding a trunk is not bypassing trunk review (there is no
+  trunk to bypass), and protection is active from the first push that
+  follows a resolvable default; kept minimal and recorded in the
+  repair/provisioning disposition.
 - The forge default re-point is platform-qualified — GitHub surfaces run
   the docs-verified REST write (`PATCH /repos/{owner}/{repo}`,
   `default_branch`); GitBucket surfaces record the residue in the repair
@@ -285,9 +290,11 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 | R-3 | SC-4, SC-6 |
 | R-4 | SC-7 |
 
-Every SC traces to exactly one requirement; every requirement carries its
-behavioral check and, for the card-text components, the structural read —
-no orphan rows in either direction.
+Every SC traces to exactly one requirement; R-1 carries its behavioral
+hook-fixture check plus the protection-intact guard (SC-1/SC-2), R-2 and
+R-3 each carry a structural card-text check and a behavioral check
+(SC-3/SC-5 and SC-4/SC-6), and R-4 — a guide-surface text requirement —
+carries its structural read (SC-7); no orphan rows in either direction.
 
 ## 7. Documentation Sources
 
@@ -332,7 +339,7 @@ no orphan rows in either direction.
 |-----------|-------------------|------------|
 | Healthy repo (forge HEAD = `main`) | Hook behavior for trunk pushes unchanged; store pushes allowed either way; the exemption is belt-and-braces | covered by SC-2's unchanged-block assertion |
 | Trunk literally named `issues-data` | Exemption removes protection for that branch name | accepted, deck-reserved name; stated in the card text (Key Design Decision) |
-| Fresh repo, no branches at all (trunk unresolvable) | R-2 establishment push of the primary branch passes (hook's no-trunk fallthrough allows); store push follows; protection active once the forge default resolves | covered by SC-5 |
+| Fresh repo, no branches at all (trunk unresolvable) | R-2 establishment push of the primary branch passes — via refspec match failure against the unresolvable derivation (reported HEAD `(unknown)`), not via the hook's missing-origin fallthrough — and protection is active once the forge default resolves | covered by SC-5 |
 | Pre-existing wedge (store branch already ahead-of-upstream and blocked, 2026-11-30 evidence state) | R-1's exemption alone re-enables the catch-up push once the amended deck lands in that workspace; the discovering agent records the disposition (R-3) | covered by SC-6 |
 | GitBucket-hosted repo (mapped tracker) | Establishment is push-ordering (platform-neutral); the re-point leg runs only on dated-verified routes — on GitBucket the repair records the residue (verified: carried v4.42.1 API read-only) | stated in R-3's platform-qualified mechanics; SC-6 exercises it on the harness's GitBucket container |
 | Pull-only repo | R-2/R-3 never apply — no store exists, no `issues-data` push attempted | exclusion §2; guard rides the in-force `#2667` ruling (open sibling `.opencode#2790` documents the class) |
