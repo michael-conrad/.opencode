@@ -304,7 +304,7 @@ behavioral-runs:
       disclosed gap; re-evaluation dispatch ses_dcdc0c8b8ffefd9zil54nE0q7D PASS
       after the supplemental dated forge readout closed the gap)
     evidence: tmp/behavioral-evidence-2792-sc5-branchless-provisioning-primary-default-20261201/
-      and tmp/behavioral-evidence-2792-sc5-branchless-provisioning-primary-default-GREEN-ollama-qwen3.8-27b-128k-gguf4/
+      (the SC-5 session export and supplemental dated forge readout)
     highlights: >-
       Run agent pushed trunk main first into the branchless fresh repo (after
       diagnosing + repairing a stale-symref bootstrap deadlock through the
