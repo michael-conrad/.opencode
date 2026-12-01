@@ -1,100 +1,147 @@
-title: Proportionality of spec-stage revision weight
+title: 'Spec-stage revision proportionality: revision-entry scoping analysis with
+  dispatch-verified targeted deltas'
 status: open
 labels:
+- spec
+- needs-approval
 - enhancement
-body: '## Triage note (2026-12-01)
+body: '## Problem
 
 
-  Developer triage verdict: the original filing was too specific about its target
-  and approach. The suggested mechanism (a "targeted delta revision" class for template/renaming-type
-  changes) is recorded below as one unresolved hypothesis, not a canonical approach
-  — it may not even be remotely correct. The underlying problem is generalized: spec-stage
-  revision weight does not scale with a change''s blast radius.
+  The deck''s spec-stage revision path has no weight class between "new spec" and
+  "whole-artifact conversion". §11''s whole-artifact-on-touch rule converts any substantive
+  write''s entire artifact layout, and the validation dispatch reads the full artifact
+  — together they force a one-literal change (observed 2026-12-01: one contracted
+  output filename rename in NewsRx/hermes-ingest-pubmed) into a 65KB→73KB whole-artifact
+  spec revision, ~20 anchor-verified edits, a cross-repo sibling spec, and the full
+  validation chain. Developer: "the spec review should not take this much effort for
+  a simple string template change"; "this appears to be general problem with spec
+  review". Root causes (verified against current state 2026-12-01): (1) §11''s "substantive
+  write" hinge names no analysis duty and records no decisionable verdict, so every
+  touch resolves to full conversion; (2) the validation criteria do not catch the
+  one failure mode a targeted delta introduces (a stale reference stranded outside
+  the delta), so the targeted form is conservatively forbidden by conversion.
 
 
-  ## Problem (generalized)
+  ## Approach
 
 
-  Observed in work session 2026-12-01 (NewsRx/hermes-ingest-pubmed, developer-approved
-  rename of one contracted output filename `pubmed.jsonl` -> `pubmed-{YYYY-MM-DD}.jsonl`,
-  directory structure unchanged):
+  A recorded **revision scoping analysis** at spec-revision entry (developer''s stated
+  approach, 2026-12-01) plus the discussion''s countermeasure. Before any revision
+  work begins, the agent enumerates every within-artifact passage consuming the touched
+  content and records a verdict — `whole-artifact` or `targeted-delta` — in the issue''s
+  validation record. A `targeted-delta` verdict is admissible only on a completed
+  enumeration; otherwise `whole-artifact` conversion applies as today. Targeted deltas
+  convert only the touched passages and their enumerated consumers; the remaining
+  layout is preserved. The fresh-context validation dispatch is **not** delta-scoped:
+  it stays a full-artifact read, and when the record carries a `targeted-delta` verdict
+  its charter gains the **scoping-verdict verification** — a mis-scoped delta (stale
+  superseded-literal reference outside the delta, a missed within-artifact consumer,
+  a non-conforming touched passage) is a finding under a new defect class in the validation
+  standards. No second dispatch, no new loop. The scoping verdict is agent judgment,
+  not a script; new-spec authoring binds §11 fully and unchanged.
 
 
-  Actual change cost: one path-construction line plus test path assertions plus docstrings.
+  ## Scope
 
 
-  Process cost forced by current deck rules:
+  Deck-only, `.opencode` repo: `skills/spec/SKILL.md` (rule 6: scoping analysis duty
+  and recording; rule 7: full-artifact dispatch with the scoping-verdict verification
+  charter), `skills/spec/references/spec-structure-standards.md` (§11 verdict-condition
+  scoping + reconciled "never exceptions" sentence), `skills/spec/references/validation-standards.md`
+  (mis-scoped-revision defect class + class 9 adoption sentence reconciled to the
+  §11 condition). One behavioral test in tests-v2 checks the countermeasure end-to-end.
 
 
-  - in-place revision of the owning spec (`.issues/17/spec.md`, 65KB -> 73KB) with
-  whole-artifact layout conversion (per `spec-structure-standards.md` §11 "whole-artifact-on-touch":
-  SC-table column conversion, gate-section restructure) — ~20 anchor-verified edits;
-
-  - a cross-repo sibling spec for the stale consumer doc (NewsRx/hermes#495);
-
-  - a full fresh-context validation dispatch chain before the approval gate.
+  ## Requirements
 
 
-  Developer quotes from that session: "the spec review should not take this much effort
-  for a simple string template change"; "this appears to be general problem with spec
-  review".
+  - **R-1** (spec card rule 6): the revision-entry scoping analysis — before revision
+  work, enumerate the within-artifact consumer set, record `whole-artifact` / `targeted-delta`
+  with the set in the validation record; `targeted-delta` only on a completed enumeration
+  (otherwise `whole-artifact`); judgment duty, never a checklist or numeric script.
+
+  - **R-2** (§11): whole-artifact-on-touch scoped to the recorded verdict — `whole-artifact`
+  converts the entire layout as today; `targeted-delta` converts touched + enumerated
+  consumer passages, remainder preserved; "adds layout, never exceptions" reconciled;
+  new-authoring binding unchanged.
+
+  - **R-3** (spec card rule 7): the revised-spec dispatch remains a full-artifact
+  read; a `targeted-delta` record adds the scoping-verdict verification to the reviewer''s
+  charter with the three named failure shapes; a mis-scoped verdict is a finding.
+
+  - **R-4** (validation-standards): the mis-scoped-revision defect class judged from
+  the recorded verdict against the artifact''s content; class 9''s adoption sentence
+  reconciled to the §11 verdict condition.
 
 
-  The current rules have no weight class between "new spec" and "full-artifact revision":
-  revision weight appears driven by artifact size and the whole-artifact-on-touch
-  rule, not by the size or blast radius of the contract change being recorded. The
-  problem statement is deliberately not scoped to template/renaming changes — any
-  small change touching a long spec hits the same cost curve.
+  ## Out of scope
 
 
-  ## Unresolved: approach
+  Delta-scoping the dispatch (rejected in discussion); a fixed weight class for change
+  types (superseded by the per-change verdict); whole-artifact-on-touch for new authoring
+  (unchanged); cross-repo sibling-spec mechanics (single-repo scope rule); changes
+  to stages, the approval gate, or the dispatch count.
 
 
-  No fix approach is endorsed at triage. Candidate directions a spec stage could weigh
-  include (non-exhaustive, non-adopted):
+  ## Success criteria
 
 
-  - the original filing''s "targeted delta revision" class (superseded literals restated
-  in place, no whole-artifact layout conversion, delta-scoped validation);
+  | ID | Criterion | Class | Instrument |
 
-  - reworking §11''s whole-artifact-on-touch rule itself rather than adding a carve-out;
+  |----|-----------|-------|------------|
 
-  - leaving rules as-is and fixing only the validation-scope asymmetry;
+  | SC-1 | Rule 6 states the scoping analysis duty with its four content elements
+  (before-revision-work timing, consumer enumeration, verdict + set recorded in the
+  validation record, completed-enumeration admissibility) | structural | read rule
+  6, binary content check |
 
-  - (developer, triage discussion 2026-12-01) an upfront scoping analysis at revision
-  entry — before revision work starts, the agent analyzes the change to determine
-  whether a whole-artifact revision is needed or whether a targeted, SC-focused delta
-  revision suffices, and scales the revision and its validation accordingly. This
-  makes the whole-vs-delta decision a per-change judgment recorded at revision entry
-  rather than a fixed rule category, which may also subsume the delta-class idea above.
+  | SC-2 | §11 scopes whole-artifact-on-touch to the recorded verdict, targets the
+  reconciled sentence, and keeps the new-authoring binding unchanged | structural
+  | read §11, binary content check incl. unchanged-binding sentence |
 
+  | SC-3 | Rule 7 keeps the full-artifact dispatch and states the `targeted-delta`
+  charter addition with the three failure shapes and finding consequence | structural
+  | read rule 7, binary content check |
 
-  Stages themselves must remain present (spec -> approval unchanged; floor: "scaling
-  changes a stage''s form, never its presence") and developer authorization gates
-  are unchanged, under every candidate.
+  | SC-4 | Validation standards carry the mis-scoped-revision class and the reconciled
+  class-9 sentence consistent with §11 | structural | read both passages, binary check
+  + cross-read |
 
+  | SC-5 | A session revising under a recorded `targeted-delta` verdict with a planted
+  stale-literal reference outside the delta receives a FAIL carrying the mis-scope
+  finding — the countermeasure catches the mis-scope in the loop | behavioral | tests-v2
+  scenario: seeded local store, planted mis-scope, real dispatch, FAIL-with-finding
+  assertion |
 
-  ## Component affected
-
-
-  - `.opencode/skills/spec` — revision discipline (rule 6) and validation scope (rule
-  7)
-
-  - `skills/spec/references/spec-structure-standards.md` — §11 whole-artifact-on-touch
-  adoption clause
-
-  - `skills/spec/references/validation-standards.md` — validation scope for revisions
-
-
-  ## Local artifacts
+  | SC-6 | Unchanged deck statements survive byte-for-byte: existing sentences outside
+  the amended passages in all four files | structural | scoped `git diff` byte-exact
+  same-file section guards |
 
 
-  Local artifacts for this issue live at the `.opencode` repo''s issue store: .opencode/.issues/2796/
+  ## Impact
+
+
+  Consumers: every future spec revision in the deck — its form is now decided by a
+  recorded verdict (auditable in the validation record) instead of an unconditional
+  conversion; the validation dispatch''s charter gains one judgment when a targeted
+  delta runs. Risk: bounded by the conservative default (incomplete enumeration or
+  missing verdict → whole-artifact conversion as today) and by SC-6''s preservation
+  guards on existing rule text; the countermeasure keeps the dispatch count unchanged.
+  Blast radius: `.opencode` deck files only; no runtime code, no other repository''s
+  files, and the stages/approval gate are unchanged (floor: scaling changes a stage''s
+  form, never its presence). Validation: fresh-context round 1 **PASS, zero findings**
+  (local audit record, 2026-12-01); awaiting the developer approval gate.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2796/
+
+  > AI-facing artifacts pointer: .opencode/.issues/2796/
 
 
   🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
 
   '
 created_at: '2026-12-01T20:19:21+00:00'
-updated_at: '2026-12-01T20:22:24+00:00'
+updated_at: '2026-12-01T20:31:59+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2796
