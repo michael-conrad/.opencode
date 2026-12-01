@@ -111,3 +111,52 @@ spec:
       hygiene-mandate coverage, root-repo canonical test commands, the
       research artifact's original-report evidence, the triage-ground SHAs,
       the closed SPEC-FIX neighbors, and the tests-v2 harness presence.
+
+  - round: 3
+    date: "2026-12-01"
+    reviewer: fresh-context general sub-agent (ses_dcfdf2b1fffe16CDhysbW4gqgK)
+    verdict: FAIL
+    findings:
+
+    - class: "feasibility (grounds: fabricated claims, cross-reference sufficiency)"
+      finding: >-
+        The spec asserted as settled current-state fact that forge
+        default-branch settings are "the agent's platform-CLI operation
+        (gh/gb cards)" and that GitBucket-hosted repos' default-branch edits
+        "route through the gb platform card" — a load-bearing capability
+        claim for R-2's establishment step, R-3's re-point step, and the
+        executability of SC-5/SC-6 — with no Documentation Sources row and
+        no dated verification. Ground: the deck's carried GitBucket API
+        reference (attic v4.42.1) documents default_branch only as a read
+        field and its sole PATCH route is PATCH /user — no repository-update
+        write route exists in the carried surface; the gb-cli card forbids
+        asserting endpoint capability without dated evidence and names this
+        generalization the observed fabrication shape (#2751).
+      remediating: >-
+        Verification performed by the looping agent, then the requirements
+        revised in place: R-2's establishment mechanism re-pinned to
+        push-ordering (primary trunk is the first pushed branch, so the
+        forge default lands on the trunk by construction — platform-neutral,
+        no forge-settings write; convention backed by the report's recorded
+        2026-11-30 live evidence); R-3's re-point leg made platform-qualified
+        on dated evidence — GitHub REST PATCH /repos/{owner}/{repo}
+        default_branch verified against the live docs 2026-12-01; GitBucket
+        repair records the residue (no verified write route; the blocking
+        effect already removed by R-1) instead of asserting capability, with
+        disposal via the disposition record and residue report; the
+        forge-settings-write-as-establishment alternative added to the
+        discarded list; Dependencies split into the GitHub write (dated,
+        satisfied) and GitBucket evidence-bound state; three Documentation
+        Sources rows added (GitHub REST docs, GitBucket carried API
+        reference, gb-cli evidence discipline); SC-5/SC-6 instruments and
+        Edge Cases updated to the platform-qualified mechanics.
+
+    bounds: >-
+      Reviewer ran layout conformance (conformant), the full per-criterion
+      defect-class set and analysis families (no other findings), the
+      proactive repo-boundary containment check (both prongs pass), and
+      spot-checks across the hook source, session-init hook installation,
+      card §1 pull-only ruling and §7 triggers, CLI reference, store
+      workspace guide, root AGENTS.md test commands, the research artifact,
+      the #2788/#2790/#2791 mirror records, #2667 in-force text, and the
+      freshness-gate SHAs — all consistent with the spec as revised.

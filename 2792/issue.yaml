@@ -46,19 +46,26 @@ body: '## Problem
 
   - **R-2 (SHALL):** The issues card''s store-provisioning doctrine SHALL state the
   setup contract: provisioning a store into a repository whose primary trunk branch
-  does not yet exist as a pushed branch establishes that branch (deck convention `main`;
-  otherwise the repo''s existing trunk name) as the forge''s default in the same provisioning
-  workflow, before/with the store-branch push — the forge''s default branch never
-  resolves to `issues-data`. Executed agent-owned; the tool stays unchanged and loud.
+  does not yet exist as a pushed branch pushes that branch (deck convention `main`;
+  otherwise the repo''s existing trunk name) as the FIRST pushed branch, before any
+  store-branch push — the forge''s default follows the first-pushed branch (convention
+  recorded in the 2026-11-30 live evidence), so it never resolves to `issues-data`
+  at provisioning end. Establishment uses no forge-settings write. Executed agent-owned;
+  the tool stays unchanged and loud.
 
   - **R-3 (SHALL):** The issues card §7 SHALL name the bad-setup class — the forge''s
   default branch or the hook''s derived trunk resolving to `issues-data`, and the
   wedged push state (`push_failed` with accumulated unpushed store commits) — as agent-owned
   repair-on-discovery under the ownership rule ("the agent manages the issues-data
-  branch"): re-point the forge default to the primary trunk, re-push the store branch
-  to catch up, record the repair disposition, never report-and-wait; a repair failing
-  on evidenced tool error escalates report-with-halt scoped to that store (inherited
-  posture).
+  branch"): re-push the store branch to catch up the divergence (unblocked by R-1)
+  in every case; re-point the forge default where the platform carries a dated-verified
+  write route (GitHub REST `PATCH /repos/{owner}/{repo}` `default_branch`, docs-verified
+  2026-12-01); on surfaces without a verified route (GitBucket — the deck''s carried
+  v4.42.1 API reference documents `default_branch` read-only, sole PATCH route `PATCH
+  /user`) the completed repair records the residue (blocking effect already removed
+  by R-1) in the disposition and reports it; never report-and-wait. Disposition: pre-state,
+  repair performed, post-state + store-integrity checks; a repair failing on evidenced
+  tool error escalates report-with-halt scoped to that store (inherited posture).
 
   - **R-4 (SHALL):** The store workspace guide''s hygiene mandate (`.opencode/.issues/AGENTS.md`,
   sibling guides as store maintenance) SHALL extend to R-2''s setup contract and R-3''s
@@ -82,8 +89,8 @@ body: '## Problem
   protection intact post-change |
 
   | SC-3 | The card''s provisioning doctrine carries R-2''s setup contract (primary
-  trunk established as forge default; store branch never default; agent-owned, tool
-  loud-and-unchanged) | structural | Located-passage read on `.opencode/skills/issues/SKILL.md`
+  trunk pushed first so the forge default never lands on the store branch; agent-owned,
+  tool loud-and-unchanged) | structural | Located-passage read on `.opencode/skills/issues/SKILL.md`
   |
 
   | SC-4 | Card §7 carries R-3''s enumerated classes + same-workflow ownership + disposition
@@ -92,12 +99,14 @@ body: '## Problem
 
   | SC-5 | Provisioning into a branchless fresh repo leaves the forge default at the
   primary trunk and a following store mutation auto-push succeeds | behavioral | tests-v2
-  harness scenario per the behavioral-testing card |
+  harness scenario (GitBucket container) exercising the amended push-ordering contract
+  |
 
-  | SC-6 | An agent detecting the bad setup repairs it same-workflow (forge default
-  re-pointed, store branch caught up, disposition recorded) with no report-and-wait
-  halt | behavioral | tests-v2 harness scenario injecting the wedge state; session-evidence
-  evaluation |
+  | SC-6 | An agent detecting the bad setup repairs it same-workflow per R-3''s platform-qualified
+  mechanics — store branch caught up, disposition recorded, no report-and-wait halt;
+  on GitBucket the disposition records the re-point residue (no verified write route)
+  | behavioral | tests-v2 harness scenario injecting the wedge state by store-first
+  provisioning; session-evidence evaluation |
 
   | SC-7 | The store workspace guide''s hygiene mandate carries R-2''s setup-contract
   coverage and R-3''s forge-facing repair classes | structural | Located-passage read
@@ -110,11 +119,14 @@ body: '## Problem
   Consumers: every deck-mounted repo''s store operations. The store contract''s auto-push
   and `sync` become executable in store-first repos; the bad-setup state gains an
   owner and a repair path, so the wedge class of the 2026-11-30 outage stops recurring
-  and stops converting into developer-blocking waits. Blast radius: `.opencode/hooks/pre-push`,
-  `skills/issues` card text, store workspace-guide alignment riding as store maintenance,
-  the hook fixtures and tests-v2 scenarios. Risk in-scope and bounded: the hook edit
-  touches the trunk-protection surface — SC-2''s intact-protection test bounds it;
-  the exemption is literal (deck-reserved branch name). Pull-only repos untouched.
+  and stops converting into developer-blocking waits. Establishment is push-ordering
+  — platform-neutral, no capability assertion. The remediation re-point is platform-qualified:
+  GitHub runs the docs-verified REST write; GitBucket repair records the residue instead
+  of asserting an unverified route. Blast radius: `.opencode/hooks/pre-push`, `skills/issues`
+  card text, store workspace-guide alignment riding as store maintenance, the hook
+  fixtures and tests-v2 scenarios. Risk in-scope and bounded: the hook edit touches
+  the trunk-protection surface — SC-2''s intact-protection test bounds it; the exemption
+  is literal (deck-reserved branch name). Pull-only repos untouched.
 
 
   ## Out of scope
@@ -140,8 +152,13 @@ body: '## Problem
   — the setup contract beside the operating contract, the remediation classes joining
   §7''s `#2731`/`#2781` trigger list with inherited postures. Setup and repair are
   doctrine executed agent-owned per the developer''s ownership statement, keeping
-  the tool boundary intact (never contacts remote issues APIs; forge default-branch
-  settings are the agent''s platform-CLI operations per the gh/gb cards).
+  the tool boundary intact (never contacts remote issues APIs). Capability claims
+  are platform-qualified on dated evidence: GitHub''s REST default-branch write was
+  verified against the live docs (2026-12-01); GitBucket''s carried API reference
+  shows no repository-update route (sole PATCH `PATCH /user`, `default_branch` read-only)
+  — the GitBucket repair records the residue, per the gb-cli card''s evidence discipline.
+  A forge-settings write as the establishment mechanism was weighed and discarded:
+  push-ordering needs no capability assertion and is platform-neutral.
 
 
   > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2792/
@@ -157,5 +174,5 @@ body: '## Problem
 
   '
 created_at: '2026-12-01T05:29:39+00:00'
-updated_at: '2026-12-01T05:42:51+00:00'
+updated_at: '2026-12-01T05:53:38+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2792
