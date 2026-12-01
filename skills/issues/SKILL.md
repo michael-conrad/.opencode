@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792 -->
 
 # issues — issue operations
 
@@ -231,7 +231,7 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    correction. The repair is fact work performed on discovery — never a
    blocker or fail reason by itself. **Store-mount state-defect trigger (.opencode#2781):** defects in the `.issues/` worktree and branch state — a store-holding repository's index shadowing the `.issues/` mount (unmerged entries or staged adds over `.issues/` paths), interrupted mid-rebase/mid-merge state, store-branch divergence, stale worktree state — are repaired by the detecting agent on discovery, in the same workflow, with no developer gate; the interrupted-sync trigger's escalation posture governs, and report-and-wait on a repairable defect of these classes is itself a defect.
    The repair preserves data: the detecting agent untracks shadowed paths — store files are never deleted or overwritten — keeps corrections history-additive, keeps stash entries and store records, and removes store content only through the store's own tooling (`local-issues`).
-   The disposition is recorded where the defect was found: pre-repair state, repair performed, post-repair git state plus store-integrity checks. **Registration-on-demand:**
+   The disposition is recorded where the defect was found: pre-repair state, repair performed, post-repair git state plus store-integrity checks. **Forge-facing bad-setup trigger (.opencode#2792):** the trigger list also names the provisioning/setup defect class — the forge's default branch or the hook's derived trunk resolving to `issues-data` (an agent-created store-first provisioning defect: the store branch became the repo's only and therefore default branch), and the store's wedged push state (`push_failed` records with accumulated unpushed store commits, whether from the hook's misclassification or otherwise). Ownership: **the agent manages the issues-data branch** — this class is repaired by the detecting agent on discovery, in the same workflow, with no developer gate and never a report-and-wait. Repair: re-push the store branch to catch up the accumulated divergence (unblocked by the pre-push exemption, #2792 R-1) in every case; where the platform surface carries a dated-verified default-branch write route, also re-point the forge default to the primary trunk branch (GitHub: REST `PATCH /repos/{owner}/{repo}`, `default_branch` body parameter — docs-verified 2026-12-01; on surfaces without a verified route, e.g. the carried GitBucket API reference, the completed repair records the residue — the forge default remains on the store branch, its blocking effect already removed by the exemption — in the disposition and reports it; the platform's human-capable route, never a capability assertion). Disposition: pre-repair state, repair performed, post-repair git state plus store-integrity checks. A repair failing on evidenced tool error is a report-with-halt scoped to that store alone, matching this section's existing repair-failure posture. The repair never bypasses the pre-push trunk-protection hook (or any structural protection) to push a trunk branch — restoring a removed primary branch on the forge is likewise prohibited (trunk changes land only through PRs merged by humans); on surfaces without a verified write route the completed repair records the residue — the forge default state and any missing primary-branch ref alike — in the disposition and reports it. **Registration-on-demand:**
    work targeting an issue — spec creation, plan, implementation, or an
    audit dispatch — whose local record is absent begins by registering the
    record at the remote-assigned number (`create --number repo#N`), before
@@ -286,6 +286,21 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
   it are refused, and provisioning goes through the explicit opt-in
   (`init --adopt <child>`); a pull-only
   repository carries no store and never receives one (#2667).
+- **Provisioning setup contract (.opencode#2792):** when provisioning
+  creates the store's `issues-data` branch — workspace-root unconditional
+  establishment, `init --adopt` establishment push, or the first
+  store-branch push — in a repository whose primary trunk branch does not
+  yet exist as a pushed branch, the workflow pushes the repository's primary
+  trunk branch (deck convention `main`; otherwise the repo's existing trunk
+  name) as the FIRST pushed branch, before any store-branch push. The
+  forge's default branch follows the first-pushed branch, so it never
+  resolves to `issues-data` at provisioning end (verified on both forge
+  surfaces the deck operates — GitHub live evidence 2026-11-30, GitBucket
+  harness probe 2026-12-01; evidence on the `.opencode#2792` record).
+  Establishment
+  is push-ordering: it uses no forge-settings write. Executed agent-owned;
+  the `local-issues` tool remains unchanged and keeps its loud-report
+  posture when it meets the wedge state.
 - **Invocation:** every number argument uses the qualified `repo#N` form;
   bare numbers exit with the available-qualifier list.
 - **Session start:** `init` (bootstrap worktrees + pull remote `issues-data`
