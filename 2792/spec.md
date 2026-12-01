@@ -245,13 +245,13 @@ no orphan rows in either direction.
 | Source | Type | Location | Verification |
 |--------|------|----------|--------------|
 | Trunk-protection pre-push hook | file (deliverable) | `.opencode/hooks/pre-push` | read 2026-12-01 — derivation lines 9–16, tag exemption line 23, missing-origin fallthrough lines 13–15 verified |
-| Converted bug report | issue record | `.opencode#2792` (remote body; local mirror `.opencode/.issues/2792/`) | read 2026-12-01 — carries the 2026-11-30 live evidence (six rejected mutations, forge state of `Brothertown-Language/mukunum-akisuwok-mayuk`: one branch `issues-data`, default `issues-data`) |
+| Converted bug report (original evidence) | research artifact | `.opencode/.issues/2792/research/original-report-evidence-2026-11-30.md` — the pre-conversion report body captured verbatim 2026-12-01 (the conversion replaced the remote body in place, so this artifact is the evidence surface) | read 2026-12-01 — carries the 2026-11-30 live evidence (six consecutive rejected store mutations in `push_failed`; forge state of `Brothertown-Language/mukunum-akisuwok-mayuk`: remote branch set = `issues-data` only, default branch = `issues-data`, verified via `gh api` at report time) |
 | Store contract | card | `.opencode/skills/issues/SKILL.md` §1 operating contract + `references/sync-mirroring.md` | read 2026-12-01 — mutation auto-commit/auto-push and `sync` semantics verified |
 | Store provisioning paths | tool reference | `.opencode/skills/issues/references/local-issues-cli.md` (`init`, `init --adopt` establishment push); `.opencode/tools/local-issues` | read 2026-12-01 — root unconditional + child adopt paths verified |
 | §7 remediate-on-discovery precedent | card | `.opencode/skills/issues/SKILL.md` §7 (`.opencode#2731`, `.opencode#2781` triggers) | read 2026-12-01 — class-list shape, disposition, repair-failure posture verified |
 | Store workspace guide hygiene mandate | store guide | `.opencode/.issues/AGENTS.md` (Issues-Data Hygiene Mandate section) | read 2026-12-01 — mandate covers store-mount state defects (`.opencode#2781`) and leaves provisioning/default-branch classes uncovered, verified |
 | Developer triage directive | chat | session of 2026-12-01 | verbatim quote in §1 User Intent |
-| Deck test command | repo doc | `.opencode` mount AGENTS.md (canonical build/test commands) | read 2026-12-01 — `cd .opencode && uv run pytest` |
+| Deck test command | repo doc | root repository `AGENTS.md`, "Canonical Build and Test Commands" section: `cd .opencode && uv sync` (build), `cd .opencode && uv run pytest` (test) | read 2026-12-01 — the `.opencode` mount AGENTS.md is pointer-only by design; the canonical commands are declared in the root repo's AGENTS.md |
 
 ## 8. Cost Frame
 
