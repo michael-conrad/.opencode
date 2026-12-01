@@ -59,7 +59,14 @@ body: '## Triage note (2026-12-01)
 
   - reworking §11''s whole-artifact-on-touch rule itself rather than adding a carve-out;
 
-  - leaving rules as-is and fixing only the validation-scope asymmetry.
+  - leaving rules as-is and fixing only the validation-scope asymmetry;
+
+  - (developer, triage discussion 2026-12-01) an upfront scoping analysis at revision
+  entry — before revision work starts, the agent analyzes the change to determine
+  whether a whole-artifact revision is needed or whether a targeted, SC-focused delta
+  revision suffices, and scales the revision and its validation accordingly. This
+  makes the whole-vs-delta decision a per-change judgment recorded at revision entry
+  rather than a fixed rule category, which may also subsume the delta-class idea above.
 
 
   Stages themselves must remain present (spec -> approval unchanged; floor: "scaling
@@ -89,5 +96,5 @@ body: '## Triage note (2026-12-01)
 
   '
 created_at: '2026-12-01T20:19:21+00:00'
-updated_at: '2026-12-01T20:20:01+00:00'
+updated_at: '2026-12-01T20:22:24+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2796
