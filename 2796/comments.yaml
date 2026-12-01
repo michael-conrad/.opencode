@@ -1,1 +1,19 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict grounds (2026-12-01, work-entry conversion): triage verdict
+    = actionable work — converted in place into the governing spec per the issues
+    card''s work-entry conversion. Pre-triage freshness gate ran: root repo pulled
+    ff to origin/main 906a2cd2 (checkout first moved release/v0.4.0 -> main), submodule
+    .opencode checkout synced to its own origin/main 7b00d9d2 (branch main); sanctioned
+    pointer-drift state recorded here rather than resolved (parent gitlink differs
+    from the submodule''s trunk tip; '' M .opencode'' in parent status) — pointer
+    rides with the next real parent-repo change. Search-before-filing mandate ran:
+    local store + remote tracker searched for a spec covering the same requirement
+    class; no match found, so the record itself is the governing spec. Approach adopted
+    per developer discussion 2026-12-01: revision-entry scoping analysis (the developer''s
+    stated approach, 2026-12-01) + the full-artifact dispatch countermeasure (scoping-verdict
+    verification added to the existing reviewer''s charter; no delta-scoped dispatch).
+    Fresh-context validation: round 1 PASS, zero findings (audit/validation.yaml).
+    Note: an untracked file named ''--help'' sits in the root checkout (pre-existing;
+    left untouched).'
+  timestamp: '2026-12-01T20:31:32+00:00'

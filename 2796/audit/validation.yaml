@@ -1,0 +1,22 @@
+# Validation record — .opencode#2796
+
+spec:
+  artifact: spec.md
+  criteria_source: .opencode/skills/spec/references/validation-standards.md
+  rounds:
+    - round: 1
+      date: '2026-12-01'
+      reviewer_context: fresh
+      verdict: PASS
+      findings: []
+      outcome: pass — zero findings; spec awaits the developer approval gate
+      grounds: >
+        Fresh-context reviewer read the spec against validation-standards.md
+        (verdict contract, defect classes 1–9, analysis families) and
+        spec-structure-standards.md's section inventory; ran the
+        repo-boundary containment check (both prongs: scope exactly .opencode,
+        filed in the same store). Line-number and quote citations verified
+        against the post-sync trunk tip (origin/main 7b00d9d2, 2026-12-01);
+        code-state claims verified (rules 6–7 text, §11, class 9, record
+        schema, tests-v2 harness default local provisioning, #2796 incident
+        record). Dispatch scope-bounded read-only.
