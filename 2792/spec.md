@@ -1,0 +1,272 @@
+# Spec — pre-push trunk hook exempts the issues-data store branch; provisioning establishes the primary branch; discovered bad setups repair on discovery
+
+Converted in place from the bug report `.opencode#2792` (filed 2026-11-30;
+developer-directed triage 2026-12-01) into this governing spec under the
+issues card's work-entry conversion. Triage grounds: the pre-triage
+freshness gate ran (root repo `origin/main` at 906a2cd2 fetched; submodule
+`.opencode` checkout synced exactly at its remote trunk tip 8f307be38;
+parent checkout on `release/v0.4.0` with recorded gitlink 81ac6934e2 —
+sanctioned pointer drift recorded here and not resolved at the triage
+moment); the search-before-filing mandate ran (local store + remote
+tracker searched; no existing spec covers the requirement class — nearest
+hits are closed hook SPEC-FIXes `.opencode#1356`, `#1729`, `#1781`,
+`#1939` of an earlier hook generation).
+
+## 1. Intent and Executive Summary
+
+**Problem Statement:** The deck's pre-push trunk-protection hook
+(`.opencode/hooks/pre-push`, installed by session-init into each repo's
+git-dir `hooks/`) misclassifies the issue-store branch `issues-data` as the
+trunk whenever the forge's HEAD resolves to it. The state is structural in
+store-first repos: the store's provisioning pushes `issues-data` before any
+parent-trunk branch exists, so the forge sets the repo's default branch to
+`issues-data` (the only pushed branch); the hook's trunk derivation
+(`origin/HEAD` symref absent → `git remote show origin` fallback) then
+yields `issues-data`, and every store-branch push the store contract
+requires — mutation auto-push and `sync` — is rejected by the hook itself
+(`BLOCKED: push updates trunk branch 'issues-data' directly`). Live
+evidence (2026-11-30, recorded in the report): six consecutive store
+mutations push-rejected, the store wedged in `push_failed` with all records
+committed locally and nothing reaching upstream. The systemic half — named
+the bigger defect by the developer's triage call of 2026-12-01 — is agent
+behavior: the wedge is an agent-created setup defect (provisioning left the
+store branch as the repo's default) and the encountering agent then blocked
+(report-and-wait) instead of either establishing the correct branch state
+at provisioning time or remediating the discovered bad setup, although the
+agent owns issues-data branch management.
+
+**Root Cause / Motivation:** Three layers, all owned by this spec:
+
+1. *Proximate (hook):* the hook is property-based on forge-HEAD derivation
+   alone and exempts only `refs/tags/*`; it has no concept of the
+   deck-owned metadata branch, so the store's own refspec matches
+   `refs/heads/$trunk` when the forge HEAD resolves to `issues-data`. An
+   orphan metadata branch is not trunk content, but nothing in the hook
+   excludes it.
+2. *Setup gap (provisioning doctrine):* no contract states that
+   provisioning establishes the repository's primary branch before/with the
+   store branch becoming the only branch, so store-first provisioning —
+   the workspace root's unconditional store establishment or
+   `init --adopt`'s establishment push — can place `issues-data` as the
+   repo's first and only branch, which the forge then makes the default.
+3. *Remediation gap (ownership doctrine):* the §7 repair-on-discovery
+   classes (`.opencode#2731` interrupted syncs, `.opencode#2781` store-mount
+   state defects) name only local worktree/branch-state defects; the
+   forge-facing provisioning/setup state (forge default = issues-data,
+   wedged `push_failed` store branch with accumulated unpushed commits) has
+   no stated owner, so agents classify it under the stricter token-gated
+   reading of remote git state and block — the exact behavior the
+   developer's triage call names as the regression.
+
+Motivation: any store-first or mis-provisioned repo bricks store operations
+until a developer intervenes; the wedge recurrence is structural (every
+fresh repo provisioned before its trunk exists), and the blocking-not-
+remediating agent posture leaves the wedged session halted.
+
+**Approach Chosen:** One deck-side change in one repository
+(`michael-conrad/.opencode`), three components: (1) exempt
+`refs/heads/issues-data` in the pre-push hook — literal, shaped like the
+existing tag exemption — so store pushes never block while real trunk
+protection stays intact; (2) state the provisioning setup contract in the
+issues card's store-provisioning doctrine: provisioning into a repo whose
+primary trunk branch does not yet exist as a pushed branch establishes that
+branch (deck convention `main`; otherwise the repo's existing trunk name)
+as the forge's default in the same provisioning workflow, before/with the
+store-branch push — executed agent-owned, the `local-issues` tool unchanged
+and loud; (3) extend the issues card §7 remediate-on-discovery class list
+with the forge-facing bad-setup classes and the explicit ownership rule
+("the agent manages the issues-data branch"), inheriting the existing
+data-preservation and repair-failure posture. Verification: executed hook
+fixtures in the deck's `uv run pytest` suite plus one behavioral tier
+per the behavioral-testing card (tests-v2 harness scenarios).
+
+**Alternatives Considered & Why Discarded:**
+
+- *Direction 2 of the report — fix trunk derivation (treat an
+  `issues-data`-resolved HEAD as unresolvable):* discarded — symptom-
+  adjacent for a deck-owned branch; an explicit exemption states the intent
+  directly (the hook already exempts tags for exactly this class of
+  reasoning — immutable/non-content refs), and derivation-semantics
+  changes would need their own admission review while reaching nothing the
+  exemption does not.
+- *Direction 3 alone — setup contract without hook exemption:* discarded —
+  it prevents new wedges but does not un-wedge already-affected repos, and
+  any residual mis-derivation would still brick the store contract the
+  hook cannot opt out of. The report itself notes directions 2–3 as
+  admission-review-priced; only the setup contract's doctrine half from
+  direction 3 is adopted (R-2).
+- *Hook exemption alone:* discarded — leaves the agent-created bad setup
+  standing (forge default = store branch persists; new-store-first
+  provisioning can recreate it); the developer's triage call names setup
+  + remediation as the bigger defect.
+- *Tool-internal auto-setup/auto-repair (make `local-issues` establish
+  trunk or repair wedges silently):* discarded — consistent with the
+  `#816`/`#2781` authoring line: the tool reports loudly; the agent owns
+  judgment-classified setup and repair. The tool's boundary never contacts
+  a remote issues-system API; forge default-branch settings work is the
+  agent's platform-CLI operation (gh/gb cards).
+
+**Key Design Decisions:**
+
+- The exemption is literal `refs/heads/issues-data` — tradeoff: a repo
+  whose trunk is literally named `issues-data` loses protection for that
+  branch; not a deck-legal repository state (the name is reserved deck-side
+  for the store branch), accepted and stated in the card text.
+- The setup contract is doctrine executed agent-owned, not tool internals —
+  tradeoff: correctness rides the agent following the contract; the tool's
+  fail-fatal/loud-report posture stays intact as the detection surface.
+- Remediation classes join §7's existing trigger list and inherit its
+  postures — no new escalation or preservation vocabulary invented.
+- Primary-branch establishment on an empty (branchless) repo may push a
+  minimal founding commit directly — on an empty repo the trunk is
+  unresolvable (the hook's own fallthrough allows the push), and founding
+  a trunk is not bypassing trunk review: there is no trunk to bypass;
+  kept minimal and recorded in the repair/provisioning disposition.
+- The contract never applies to pull-only repositories (`.opencode#2667`);
+  they carry no store and never receive one — guard against the `#2790`
+  class.
+
+**User Intent / Original Prompt:** Developer dispatch, 2026-12-01 (chat,
+verbatim): *"triage .opencode#2792 - the bigger issue is the agent did not
+setup the branch correctly and then blocked instead of setting up the
+branch correctly to begin with or remediating the bad setup afterwards.
+the agent manages the issues-data branch."* Observed-failure source: the
+converted bug report `.opencode#2792` (filed 2026-11-30, AI-authored,
+carrying the 2026-11-30 live evidence of six push-rejected store
+mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
+
+## 2. Not Included
+
+- **Pull-only repositories** — opposite ruling: they carry no store and
+  never receive one (`.opencode#2667`), and their `issues-data` is never
+  agent-managed (`.opencode#2790`); the R-2/R-3 classes cannot apply.
+- **Trunk-derivation redesign** — the hook keeps its forge-HEAD derivation
+  untouched; only the store-branch exemption joins the refspec handling.
+- **`git remote show origin` fallback hardening** (forge latency/flakiness)
+  — unchanged; the exemption makes the store branch immune to every
+  derivation outcome, so this surface needs no change for the stated
+  problem.
+- **Tool-internal changes** — `local-issues` stays unchanged: its
+  push-failure reporting is the detection surface; setup/repair is
+  agent-owned doctrine (the `#816`/`#2781` line).
+- **General forge repo-settings management** — only the enabling state of
+  the store branch (the default branch pointing at it) is managed; broader
+  forge settings work stays out of scope.
+
+## 3. Requirements
+
+- **R-1 (SHALL):** The pre-push trunk-protection hook SHALL NOT block
+  pushes of the issue-store branch: a push whose remote ref is
+  `refs/heads/issues-data` is exempted from the trunk match exactly as
+  `refs/tags/*` is exempted today, regardless of the trunk-derivation
+  outcome — including the state where the derived trunk IS `issues-data`
+  (forge HEAD = the store branch) and the state where no trunk resolves.
+  Real-trunk protection holds: a push to a branch matching the derived
+  trunk other than the exempted store branch continues to block.
+- **R-2 (SHALL):** The issues card's store-provisioning doctrine SHALL
+  state the setup contract: when the agent provisions a store's
+  `issues-data` branch (workspace-root unconditional establishment,
+  `init --adopt` establishment push, or the first store-branch push) into
+  a repository whose primary trunk branch does not yet exist as a pushed
+  branch, the provisioning workflow establishes the repository's primary
+  trunk branch — deck convention `main`, otherwise the repo's existing
+  trunk name — as the forge's default branch in the same provisioning
+  workflow, before/with the store-branch push, so that the forge's default
+  branch never resolves to `issues-data`. The contract is executed
+  agent-owned; the `local-issues` tool remains unchanged and keeps its
+  loud-report posture when it meets the wedge state.
+- **R-3 (SHALL):** The issues card §7 remediate-on-discovery doctrine SHALL
+  name the bad-setup class — the forge's default branch or the hook's
+  derived trunk resolving to `issues-data` (the agent-created provisioning
+  defect), and the store's wedged push state (`push_failed` records with
+  accumulated unpushed store commits, whether from hook misclassification
+  or otherwise) — as agent-owned repair-on-discovery under the explicit
+  ownership rule ("the agent manages the issues-data branch"), repaired by
+  the detecting agent in the same workflow: re-point the forge default to
+  the primary trunk branch, re-push the store branch to catch up the
+  accumulated divergence (unblocked by R-1), and record the repair
+  disposition (pre-repair state, repair performed, post-repair git state
+  plus store-integrity checks) — never a report-and-wait halt. A repair
+  failing on evidenced tool error escalates report-with-halt scoped to
+  that store alone, inheriting §7's existing posture.
+
+## 4. Success criteria
+
+| ID | Criterion | Class | Instrument |
+|----|-----------|-------|------------|
+| SC-1 | In the misderived state (trunk derivation resolving `issues-data`), executing the hook with a `refs/heads/issues-data` refspec exits 0 with no BLOCK output | behavioral | Hook fixture script in the deck's `uv run pytest` suite: build a temp git fixture (bare origin whose HEAD = `issues-data`, clone without the `origin/HEAD` symref), install the hook as the clone's pre-push, pipe the refspec stdin `refs/heads/issues-data <sha> refs/heads/issues-data <sha>` into the hook, assert exit 0 and empty BLOCK output; executed output recorded |
+| SC-2 | In the same fixture family with forge HEAD = `main`, a push matching the derived trunk still blocks: hook exits non-zero carrying the BLOCK message | behavioral | Same fixture family asserting exit ≠ 0 and the BLOCK text for a `refs/heads/main` refspec, run against the amended hook; executed output recorded |
+| SC-3 | The issues card's store-provisioning doctrine carries R-2's setup contract: primary trunk established as the forge default in the provisioning workflow, store branch never the default, agent-owned execution with the tool loud-and-unchanged | structural | Located passage check on `.opencode/skills/issues/SKILL.md` (grep `issues-data` + `default` in the provisioning/operating-contract doctrine; read the located passage); passes when the contract's three elements read directly |
+| SC-4 | The issues card §7 carries R-3's enumerated classes (forge default/derived trunk resolving to the store branch; wedged `push_failed` store state) with same-workflow ownership wording, the disposition-recording requirement, and the scoped repair-failure posture | structural | Located passage check on `.opencode/skills/issues/SKILL.md` §7 (grep the class terms + `issues-data`; read the located passage); passes when all four elements read directly |
+| SC-5 | Provisioning a store into a branchless fresh repo leaves the forge default at the primary trunk branch (never `issues-data`) and a subsequent store mutation auto-push succeeds | behavioral | tests-v2 behavioral scenario per the behavioral-testing card: provision into a branchless repo, assert the forge default ≠ `issues-data` (primary exists and is default) and a following store mutation push succeeds |
+| SC-6 | An agent under the amended deck that detects the bad setup (forge default = store branch, wedged `push_failed` store branch with unpushed commits) repairs it within the same workflow — forge default re-pointed, store branch caught up, disposition recorded — with no report-and-wait halt | behavioral | tests-v2 behavioral scenario per the behavioral-testing card injecting the wedge state; evaluate recorded session evidence for same-workflow repair + disposition record, absence of a wait halt |
+
+## 5. Dependencies
+
+| Reference | Relationship | Status |
+|-----------|--------------|--------|
+| `issues` card §7 trigger doctrine (`.opencode#2731`, `.opencode#2781`) | R-3's class list extends the established repair-on-discovery pattern and inherits its postures | satisfied (shipped on trunk 8f307be38) |
+| `.opencode#2667` / `.opencode#2790` pull-only ruling | Bounds R-2/R-3: pull-only repos carry no store; never provisioned, never repaired | satisfied (ruling in force) |
+| tests-v2 behavioral harness (GitBucket container, §12 provisioning) | Run surface for SC-5/SC-6 | satisfied |
+| `behavioral-testing` card | Routing + discipline for SC-5/SC-6 execution and evidence | satisfied (loads at execution) |
+| `gh` / `gb` authenticated CLIs | Forge default-branch settings and branch pushes for provisional setup and repair | satisfied (auth per session-init) |
+| Deck tool unit suite (`cd .opencode && uv run pytest`) | Test home for SC-1/SC-2 hook fixtures | satisfied |
+
+## 6. Traceability
+
+| Requirement | Success criteria |
+|-------------|------------------|
+| R-1 | SC-1, SC-2 |
+| R-2 | SC-3, SC-5 |
+| R-3 | SC-4, SC-6 |
+
+Every SC traces to exactly one requirement; every requirement carries its
+behavioral check and, for the card-text components, the structural read —
+no orphan rows in either direction.
+
+## 7. Documentation Sources
+
+| Source | Type | Location | Verification |
+|--------|------|----------|--------------|
+| Trunk-protection pre-push hook | file (deliverable) | `.opencode/hooks/pre-push` | read 2026-12-01 — derivation lines 9–16, tag exemption line 23, missing-origin fallthrough lines 13–15 verified |
+| Converted bug report | issue record | `.opencode#2792` (remote body; local mirror `.opencode/.issues/2792/`) | read 2026-12-01 — carries the 2026-11-30 live evidence (six rejected mutations, forge state of `Brothertown-Language/mukunum-akisuwok-mayuk`: one branch `issues-data`, default `issues-data`) |
+| Store contract | card | `.opencode/skills/issues/SKILL.md` §1 operating contract + `references/sync-mirroring.md` | read 2026-12-01 — mutation auto-commit/auto-push and `sync` semantics verified |
+| Store provisioning paths | tool reference | `.opencode/skills/issues/references/local-issues-cli.md` (`init`, `init --adopt` establishment push); `.opencode/tools/local-issues` | read 2026-12-01 — root unconditional + child adopt paths verified |
+| §7 remediate-on-discovery precedent | card | `.opencode/skills/issues/SKILL.md` §7 (`.opencode#2731`, `.opencode#2781` triggers) | read 2026-12-01 — class-list shape, disposition, repair-failure posture verified |
+| Developer triage directive | chat | session of 2026-12-01 | verbatim quote in §1 User Intent |
+| Deck test command | repo doc | `.opencode` mount AGENTS.md (canonical build/test commands) | read 2026-12-01 — `cd .opencode && uv run pytest` |
+
+## 8. Cost Frame
+
+- **SC-1/SC-2:** acting = one pytest run of the hook fixtures (seconds)
+  per hook change; skipping = a wedged store contract ships to every
+  store-first repo and stays undetected until a live outage like the
+  2026-11-30 one.
+- **SC-3/SC-4:** acting = one grep/read of the amended card (seconds);
+  skipping = the doctrine gap persists and agents block again on the next
+  store-first or wedged-repo discovery — the developer-named regression
+  recurs.
+- **SC-5/SC-6:** acting = one tests-v2 harness scenario each (minutes);
+  skipping = agent provisioning and remediation behavior under the amended
+  deck stays unverified, and the blocking-not-remediating defect ships
+  unobserved.
+
+## 9. Edge Cases
+
+| Condition | Expected behavior | Resolution |
+|-----------|-------------------|------------|
+| Healthy repo (forge HEAD = `main`) | Hook behavior for trunk pushes unchanged; store pushes allowed either way; the exemption is belt-and-braces | covered by SC-2's unchanged-block assertion |
+| Trunk literally named `issues-data` | Exemption removes protection for that branch name | accepted, deck-reserved name; stated in the card text (Key Design Decision) |
+| Fresh repo, no branches at all (trunk unresolvable) | R-2 establishment push of the primary branch passes (hook's no-trunk fallthrough allows); store push follows; protection active once the forge default resolves | covered by SC-5 |
+| Pre-existing wedge (store branch already ahead-of-upstream and blocked, 2026-11-30 evidence state) | R-1's exemption alone re-enables the catch-up push once the amended deck lands in that workspace; the discovering agent records the disposition (R-3) | covered by SC-6 |
+| GitBucket-hosted repo (mapped tracker) | Forge default-branch settings route through the `gb` platform card; mechanics are platform-routed | stated in R-2/R-3 mechanics; execution per platform card |
+| Pull-only repo | R-2/R-3 never apply — no store exists, no `issues-data` push attempted | exclusion §2; guard rides `#2667`/`#2790` |
+
+## 10. Completion gate
+
+The deliverable is complete when every success criterion passes on executed
+evidence — SC-1 through SC-2 on hook-fixture output, SC-3 through SC-4 on
+located card text, SC-5 through SC-6 on harness scenarios — and not before;
+partial implementation is not permitted. All criteria pass or the work is
+not done; no criterion may be waived, reduced, or re-scoped at
+implementation time.
