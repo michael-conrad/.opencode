@@ -1,0 +1,71 @@
+# Validation record — .opencode#2792 (spec validation loop)
+# One record file per issue; one top-level section per artifact under validation.
+
+spec:
+  artifact: .opencode/.issues/2792/spec.md
+  criteria_source: .opencode/skills/spec/references/validation-standards.md
+  layout_source: .opencode/skills/spec/references/spec-structure-standards.md
+  rounds:
+
+  - round: 1
+    date: "2026-12-01"
+    reviewer: fresh-context general sub-agent (ses_dcfe8481effeexkb4M3L4Wzot4)
+    verdict: FAIL
+    findings:
+
+    - class: "cross-reference sufficiency (adjacent: fabricated claims)"
+      finding: >-
+        Documentation Sources row 2 cited the converted bug-report record
+        (.opencode#2792 remote body + local mirror) as the surface carrying
+        the 2026-11-30 live evidence (six consecutive rejected store
+        mutations; forge state of Brothertown-Language/mukunum-akisuwok-mayuk:
+        branch set = issues-data only, default branch = issues-data). Store
+        history check: the create commit a00edb5f6 carries an empty body and
+        no later state contains the repo-name or forge-state facts — the
+        conversion body edit overwrote in place the only local surface that
+        carried the report's evidence, so the citation named a source that
+        does not support the claim it grounds. The claim itself is the
+        Problem Statement's structural mechanism (forge default = issues-data
+        as the only pushed branch) — load-bearing and unverified-as-cited.
+      remediating: >-
+        Created .opencode/.issues/2792/research/original-report-evidence-2026-11-30.md
+        carrying the verbatim pre-conversion report body (captured via gh issue
+        view immediately before the conversion body edit) — Problem, trigger
+        condition, expected-vs-observed, reproduction sequence, live evidence,
+        and the report's three fix directions — and re-cited Documentation
+        Sources row 2 to this artifact, with the verification ground stating
+        the capture relationship and the dates.
+
+    - class: "cross-reference sufficiency"
+      finding: >-
+        Documentation Sources row 8 located the deck test command
+        (cd .opencode && uv sync / uv run pytest) at the .opencode mount
+        AGENTS.md. That mount file is pointer-only by design ("must stay a
+        pointer and carry no rules"); the canonical commands are declared in
+        the root repository's AGENTS.md, "Canonical Build and Test Commands"
+        section. The command was verified correct; the cited location was
+        wrong, so a fresh reader re-executing the verification from the named
+        location finds nothing.
+      remediating: >-
+        Repointed row 8 to the root repository AGENTS.md's canonical
+        build/test section, with the verification ground naming both files
+        and the pointer-only design of the mount AGENTS.md.
+
+    bounds: >-
+      Reviewer ran layout conformance against spec-structure-standards
+      (preamble fields, section inventory, table shapes, completion gate —
+      conformant, no findings), the full per-criterion defect-class set
+      (no invented requirements; instruments capable — executed hook fixtures
+      run the amended hook in the failing state; SC-2 judged a genuine
+      regression guard), the analysis families (traceability both directions,
+      causal sufficiency, problem fit, internal contradiction, escape hatches,
+      feasibility, gap analysis, scope narrowness, research adequacy, blast
+      radius, decomposition, safety — no findings), and the proactive
+      repo-boundary containment check (both prongs pass: all requirement
+      surfaces under the .opencode prefix; spec filed in that same repo's
+      store). Spot-checks on named anchors verified against the repo files:
+      hook source lines, card §1/§7 doctrine, CLI reference provisioning
+      paths, store-guide hygiene-mandate coverage, live local git state for
+      the triage grounds (origin/main 906a2cd2; submodule tip 8f307be38;
+      gitlink 81ac6934e2), and the closed SPEC-FIX neighbor tickets
+      (#1356/#1729/#1781/#1939).
