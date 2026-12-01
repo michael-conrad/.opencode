@@ -6,6 +6,14 @@
 # .opencode/hooks/ into each repo's git-dir hooks/.
 set -euo pipefail
 
+# `refs/heads/issues-data` is exempted beside refs/tags/* (#2792): the
+# issue-store branch is deck-reserved metadata, not trunk content — the store
+# contract's mutation auto-push and `sync` must reach upstream in every repo,
+# whatever the trunk derivation resolves (even when the forge HEAD resolves to
+# the store branch itself). Real-trunk protection is unchanged for every other
+# ref. Tradeoff stated deck-side (card text): a repo whose trunk is literally
+# named `issues-data` drops protection for that name — not a deck-legal state.
+
 trunk="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||' || true)"
 if [ -z "$trunk" ]; then
   trunk="$(git remote show origin 2>/dev/null | sed -n 's/^[[:space:]]*HEAD branch:[[:space:]]*//p' || true)"
@@ -21,6 +29,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ -z "${local_ref:-}" ] && continue
   case "$remote_ref" in
     refs/tags/*) continue ;;  # tag pushes are immutable pointers, not branch updates
+    refs/heads/issues-data) continue ;;  # the issue-store branch is deck-reserved metadata, never trunk content (#2792)
   esac
   if [ "$remote_ref" = "refs/heads/$trunk" ]; then
     echo "" >&2
