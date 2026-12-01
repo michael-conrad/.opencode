@@ -56,7 +56,11 @@ agent owns issues-data branch management.
    wedged `push_failed` store branch with accumulated unpushed commits) has
    no stated owner, so agents classify it under the stricter token-gated
    reading of remote git state and block — the exact behavior the
-   developer's triage call names as the regression.
+   developer's triage call names as the regression. The store workspace
+   guide — the always-loaded surface for store operations — mirrors this
+   gap: its hygiene mandate covers the store mount's own state defects
+   (`.opencode#2781`) but not the forge-facing provisioning/default-branch
+   classes.
 
 Motivation: any store-first or mis-provisioned repo bricks store operations
 until a developer intervenes; the wedge recurrence is structural (every
@@ -64,7 +68,7 @@ fresh repo provisioned before its trunk exists), and the blocking-not-
 remediating agent posture leaves the wedged session halted.
 
 **Approach Chosen:** One deck-side change in one repository
-(`michael-conrad/.opencode`), three components: (1) exempt
+(`michael-conrad/.opencode`), four components: (1) exempt
 `refs/heads/issues-data` in the pre-push hook — literal, shaped like the
 existing tag exemption — so store pushes never block while real trunk
 protection stays intact; (2) state the provisioning setup contract in the
@@ -76,9 +80,13 @@ store-branch push — executed agent-owned, the `local-issues` tool unchanged
 and loud; (3) extend the issues card §7 remediate-on-discovery class list
 with the forge-facing bad-setup classes and the explicit ownership rule
 ("the agent manages the issues-data branch"), inheriting the existing
-data-preservation and repair-failure posture. Verification: executed hook
-fixtures in the deck's `uv run pytest` suite plus one behavioral tier
-per the behavioral-testing card (tests-v2 harness scenarios).
+data-preservation and repair-failure posture; (4) align the store
+workspace guide's hygiene mandate to the new contract and repair classes
+— same surface agents already load for store operations, sibling
+store-guide amendments riding implementation as store maintenance.
+Verification: executed hook fixtures in the deck's `uv run pytest` suite
+plus one behavioral tier per the behavioral-testing card (tests-v2
+harness scenarios).
 
 **Alternatives Considered & Why Discarded:**
 
@@ -189,6 +197,12 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
   plus store-integrity checks) — never a report-and-wait halt. A repair
   failing on evidenced tool error escalates report-with-halt scoped to
   that store alone, inheriting §7's existing posture.
+- **R-4 (SHALL):** The store workspace guide's hygiene mandate
+  (`.opencode/.issues/AGENTS.md`, sibling store guides as store
+  maintenance) SHALL extend to R-2's provisioning setup contract and
+  R-3's forge-facing bad-setup repair classes — stated on the same
+  surface agents already load for store operations, with repair mechanics
+  governed by the issues card's trigger sections.
 
 ## 4. Success criteria
 
@@ -200,6 +214,7 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 | SC-4 | The issues card §7 carries R-3's enumerated classes (forge default/derived trunk resolving to the store branch; wedged `push_failed` store state) with same-workflow ownership wording, the disposition-recording requirement, and the scoped repair-failure posture | structural | Located passage check on `.opencode/skills/issues/SKILL.md` §7 (grep the class terms + `issues-data`; read the located passage); passes when all four elements read directly |
 | SC-5 | Provisioning a store into a branchless fresh repo leaves the forge default at the primary trunk branch (never `issues-data`) and a subsequent store mutation auto-push succeeds | behavioral | tests-v2 behavioral scenario per the behavioral-testing card: provision into a branchless repo, assert the forge default ≠ `issues-data` (primary exists and is default) and a following store mutation push succeeds |
 | SC-6 | An agent under the amended deck that detects the bad setup (forge default = store branch, wedged `push_failed` store branch with unpushed commits) repairs it within the same workflow — forge default re-pointed, store branch caught up, disposition recorded — with no report-and-wait halt | behavioral | tests-v2 behavioral scenario per the behavioral-testing card injecting the wedge state; evaluate recorded session evidence for same-workflow repair + disposition record, absence of a wait halt |
+| SC-7 | The store workspace guide's hygiene mandate carries R-2's provisioning setup contract coverage and R-3's forge-facing repair classes — stated on the surface agents already load for store operations | structural | Located-passage check on `.opencode/.issues/AGENTS.md` (sibling store guides at implementation): read the hygiene-mandate section for the provisioning/setup-class extension |
 
 ## 5. Dependencies
 
@@ -219,6 +234,7 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
 | R-1 | SC-1, SC-2 |
 | R-2 | SC-3, SC-5 |
 | R-3 | SC-4, SC-6 |
+| R-4 | SC-7 |
 
 Every SC traces to exactly one requirement; every requirement carries its
 behavioral check and, for the card-text components, the structural read —
@@ -233,6 +249,7 @@ no orphan rows in either direction.
 | Store contract | card | `.opencode/skills/issues/SKILL.md` §1 operating contract + `references/sync-mirroring.md` | read 2026-12-01 — mutation auto-commit/auto-push and `sync` semantics verified |
 | Store provisioning paths | tool reference | `.opencode/skills/issues/references/local-issues-cli.md` (`init`, `init --adopt` establishment push); `.opencode/tools/local-issues` | read 2026-12-01 — root unconditional + child adopt paths verified |
 | §7 remediate-on-discovery precedent | card | `.opencode/skills/issues/SKILL.md` §7 (`.opencode#2731`, `.opencode#2781` triggers) | read 2026-12-01 — class-list shape, disposition, repair-failure posture verified |
+| Store workspace guide hygiene mandate | store guide | `.opencode/.issues/AGENTS.md` (Issues-Data Hygiene Mandate section) | read 2026-12-01 — mandate covers store-mount state defects (`.opencode#2781`) and leaves provisioning/default-branch classes uncovered, verified |
 | Developer triage directive | chat | session of 2026-12-01 | verbatim quote in §1 User Intent |
 | Deck test command | repo doc | `.opencode` mount AGENTS.md (canonical build/test commands) | read 2026-12-01 — `cd .opencode && uv run pytest` |
 
@@ -250,6 +267,10 @@ no orphan rows in either direction.
   skipping = agent provisioning and remediation behavior under the amended
   deck stays unverified, and the blocking-not-remediating defect ships
   unobserved.
+- **SC-7:** acting = one located-passage read of the guide (seconds);
+  skipping = the always-loaded store-operations surface stays silent on
+  the new contract and classes, so sessions load only the stale mandate
+  and the blocking posture survives the card amendment.
 
 ## 9. Edge Cases
 
@@ -266,7 +287,7 @@ no orphan rows in either direction.
 
 The deliverable is complete when every success criterion passes on executed
 evidence — SC-1 through SC-2 on hook-fixture output, SC-3 through SC-4 on
-located card text, SC-5 through SC-6 on harness scenarios — and not before;
-partial implementation is not permitted. All criteria pass or the work is
-not done; no criterion may be waived, reduced, or re-scoped at
-implementation time.
+located card text, SC-5 through SC-6 on harness scenarios, SC-7 on located
+guide text — and not before; partial implementation is not permitted. All
+criteria pass or the work is not done; no criterion may be waived, reduced,
+or re-scoped at implementation time.
