@@ -1,8 +1,93 @@
 title: Proportionality of spec-stage revision weight
 status: open
 labels:
-- needs-approval
 - enhancement
-body: ''
+body: '## Triage note (2026-12-01)
+
+
+  Developer triage verdict: the original filing was too specific about its target
+  and approach. The suggested mechanism (a "targeted delta revision" class for template/renaming-type
+  changes) is recorded below as one unresolved hypothesis, not a canonical approach
+  — it may not even be remotely correct. The underlying problem is generalized: spec-stage
+  revision weight does not scale with a change''s blast radius.
+
+
+  ## Problem (generalized)
+
+
+  Observed in work session 2026-12-01 (NewsRx/hermes-ingest-pubmed, developer-approved
+  rename of one contracted output filename `pubmed.jsonl` -> `pubmed-{YYYY-MM-DD}.jsonl`,
+  directory structure unchanged):
+
+
+  Actual change cost: one path-construction line plus test path assertions plus docstrings.
+
+
+  Process cost forced by current deck rules:
+
+
+  - in-place revision of the owning spec (`.issues/17/spec.md`, 65KB -> 73KB) with
+  whole-artifact layout conversion (per `spec-structure-standards.md` §11 "whole-artifact-on-touch":
+  SC-table column conversion, gate-section restructure) — ~20 anchor-verified edits;
+
+  - a cross-repo sibling spec for the stale consumer doc (NewsRx/hermes#495);
+
+  - a full fresh-context validation dispatch chain before the approval gate.
+
+
+  Developer quotes from that session: "the spec review should not take this much effort
+  for a simple string template change"; "this appears to be general problem with spec
+  review".
+
+
+  The current rules have no weight class between "new spec" and "full-artifact revision":
+  revision weight appears driven by artifact size and the whole-artifact-on-touch
+  rule, not by the size or blast radius of the contract change being recorded. The
+  problem statement is deliberately not scoped to template/renaming changes — any
+  small change touching a long spec hits the same cost curve.
+
+
+  ## Unresolved: approach
+
+
+  No fix approach is endorsed at triage. Candidate directions a spec stage could weigh
+  include (non-exhaustive, non-adopted):
+
+
+  - the original filing''s "targeted delta revision" class (superseded literals restated
+  in place, no whole-artifact layout conversion, delta-scoped validation);
+
+  - reworking §11''s whole-artifact-on-touch rule itself rather than adding a carve-out;
+
+  - leaving rules as-is and fixing only the validation-scope asymmetry.
+
+
+  Stages themselves must remain present (spec -> approval unchanged; floor: "scaling
+  changes a stage''s form, never its presence") and developer authorization gates
+  are unchanged, under every candidate.
+
+
+  ## Component affected
+
+
+  - `.opencode/skills/spec` — revision discipline (rule 6) and validation scope (rule
+  7)
+
+  - `skills/spec/references/spec-structure-standards.md` — §11 whole-artifact-on-touch
+  adoption clause
+
+  - `skills/spec/references/validation-standards.md` — validation scope for revisions
+
+
+  ## Local artifacts
+
+
+  Local artifacts for this issue live at the `.opencode` repo''s issue store: .opencode/.issues/2796/
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-12-01T20:19:21+00:00'
-updated_at: '2026-12-01T20:19:21+00:00'
+updated_at: '2026-12-01T20:20:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2796
