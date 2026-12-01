@@ -1,0 +1,9 @@
+title: '[SPEC] pre-push trunk hook exempts the issues-data store branch — provisioning
+  establishes the primary branch and discovered bad setups repair on discovery'
+status: open
+labels:
+- needs-approval
+- spec
+body: ''
+created_at: '2026-12-01T05:29:39+00:00'
+updated_at: '2026-12-01T05:29:39+00:00'
