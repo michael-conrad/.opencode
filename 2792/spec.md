@@ -249,7 +249,16 @@ mutations in `Brothertown-Language/mukunum-akisuwok-mayuk`).
   disposition records pre-repair state, repair performed, and post-repair
   git state plus store-integrity checks. A repair failing on evidenced
   tool error escalates report-with-halt scoped to that store alone,
-  inheriting §7's existing posture.
+  inheriting §7's existing posture. The repair never bypasses the
+   pre-push trunk-protection hook (or any structural protection) to push
+   a trunk branch — restoring a removed primary branch on the forge is
+   likewise prohibited (trunk changes land only through PRs merged by
+   humans); on surfaces without a verified write route the completed
+   repair records the residue — the forge default state and any missing
+   primary-branch ref alike — in the disposition and reports it
+   (behavioral evidence: SC-6 run 1, 2026-12-01 — the detecting agent
+   hook-bypassed a direct `main` restoration push when R-3 left the
+   boundary unstated; amended 2026-12-01).
 - **R-4 (SHALL):** The store workspace guide's hygiene mandate
   (`.opencode/.issues/AGENTS.md`, sibling store guides as store
   maintenance) SHALL extend to R-2's provisioning setup contract and

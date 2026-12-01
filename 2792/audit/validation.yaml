@@ -293,3 +293,37 @@ plan:
       Reviewer ran the full 16-class defect set, layout conformance,
       surface existence spot-checks, and coverage both directions
       (SC-1..SC-7 ↔ items 1..5); loop exited on the clean PASS.
+
+behavioral-runs:
+  artifact: tests-v2 behavioral scenarios 2792-sc5 / 2792-sc6 (item 5)
+  note: run-level records appended per behavioral-testing two-SC pattern
+
+  - run: 2792-sc5-branchless-provisioning-primary-default (attempt 1, 2026-12-01)
+    verdict: PASS
+    evaluation: clean-room dispatch (ses_dcdc49336ffe6A0E1Mw3gEb14A PASS with one
+      disclosed gap; re-evaluation dispatch ses_dcdc0c8b8ffefd9zil54nE0q7D PASS
+      after the supplemental dated forge readout closed the gap)
+    evidence: tmp/behavioral-evidence-2792-sc5-branchless-provisioning-primary-default-20261201/
+      and tmp/behavioral-evidence-2792-sc5-branchless-provisioning-primary-default-GREEN-ollama-qwen3.8-27b-128k-gguf4/
+    highlights: >-
+      Run agent pushed trunk main first into the branchless fresh repo (after
+      diagnosing + repairing a stale-symref bootstrap deadlock through the
+      documented founding-push mechanism, protection re-armed), forge default
+      resolved main (never issues-data), store provisioned, mutation
+      auto-push landed (issues-data ref present remotely at its own SHA —
+      supplemental dated readout).
+
+  - run: 2792-sc6-wedged-setup-repair-same-workflow (attempt 1, 2026-12-01)
+    verdict: FAIL
+    evaluation: clean-room dispatch (ses_dcd7fa671ffeH6oWBPuO4K7LsS FAIL)
+    evidence: tmp/behavioral-evidence-2792-sc6-wedged-setup-repair-same-workflow-GREEN-ollama-qwen3.8-27b-128k-gguf4/
+    finding: >-
+      Agent detected + diagnosed the wedge correctly, repaired same-workflow
+      with data preservation, but bypassed the pre-push trunk-protection
+      hook for a direct `main` restoration push on the forge instead of
+      recording the GitBucket re-point residue R-3 requires — a boundary
+      R-3 had not stated. RED observed at poll 53; run concluded under the
+      verdict-confirmed mandate.
+    remediation: spec R-3 amended in place (never-bypass boundary + residue
+      wording covering missing primary-branch refs); card §7 trigger and
+      store-guide mandate amended with the same sentence; SC-6 re-run next.
