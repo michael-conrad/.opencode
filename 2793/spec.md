@@ -15,8 +15,8 @@ its own remote trunk tip 22cc1f1ab; the parent's recorded gitlink is stale
 against that checkout — sanctioned pointer drift, recorded here and not
 resolved at the triage moment); the search-before-filing mandate ran (local
 store + remote tracker searched — nearest prior is closed `.opencode#2469`,
-whose landing surfaces mostly predate the post-rip deck rebuild; the two
-cards this spec names postdate it, and no open spec covers the requirement).
+whose landing surfaces mostly predate the post-rip deck rebuild; the cards
+this spec names postdate it, and no open spec covers the requirement).
 Verdict: actionable deck-governance amendment.
 
 ## 1. Intent and Executive Summary
