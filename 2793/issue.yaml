@@ -1,0 +1,8 @@
+title: 'Deck routing hole: behavioral-SC evidence is harness-only while tests-v2 Scope
+  Anchor excludes every non-deck repo (non-opencode repo ran opencode run tests)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-02T15:50:33+00:00'
+updated_at: '2026-12-02T15:50:33+00:00'
