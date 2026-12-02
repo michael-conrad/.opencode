@@ -2,12 +2,12 @@
 name: spec
 description: "Load when creating or revising a specification document — success criteria, evidence types, traceability. Also load when a spec needs revision from review findings. Success criteria come from the developer's stated requirements and observed failures only — inventing extra criteria is scope creep. Every criterion is classified behavioral (runtime effect) or structural by its nature, and carries a verification instrument."
 license: MIT
-provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756
+provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797 -->
 
 # spec — specification creation and revision
 
@@ -95,8 +95,15 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    or extended in place under rule 6's revision discipline, or under the
    `issues` card's conversion mechanics when the situation is a conversion
    — and no new spec number is filed.
-6. **Revision discipline.** Findings from review produce targeted revisions;
-   superseded criteria are removed, never accumulated. **Revision scoping
+   6. **Revision discipline.** Findings from review produce targeted revisions;
+   superseded criteria are removed, never accumulated.
+   **Delivered-record gate (.opencode#2797).** Revision of a delivered
+   spec's artifact — and of the delivered ticket's remote body — proceeds
+   only under the developer's explicit naming of that record; a statement
+   of desired change is never that naming, and approval without naming
+   never authorizes the revision. The gate keys on the record's delivered
+   state (a ticket closed with delivered work, or an approved record
+   awaiting closure), not on spec age. **Revision scoping
    analysis (normative):** before any revision work begins on an existing
    spec, the agent performs the scoping analysis and records its verdict in
    the issue's validation record (YAML): it enumerates every within-artifact

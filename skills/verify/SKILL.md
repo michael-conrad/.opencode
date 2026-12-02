@@ -2,12 +2,12 @@
 name: verify
 description: "Load when checking a deliverable against its stated requirements before any completion or PR-readiness claim, or when auditing an existing artifact on demand — a spec, plan, or deliverable re-checked against the criteria set its producing card owns. Dispatches exactly ONE fresh-context reviewer — never the implementor — who reads the primary artifacts (spec/SCs, the diff, actual executed test output) and flags only gaps affecting correctness or stated requirements. FAIL → remediate → fresh re-review → repeat until a zero-finding verdict, with semantic spin detection; on spin, fix the diagnosed cause at a higher level; escalate when spin persists. Never proceed past an unremediated FAIL. One verdict record; no artifact chains."
 license: MIT
-provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-documented-surface examination, .opencode#2670
+provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-documented-surface examination, .opencode#2670; receipts-fidelity clause, .opencode#2797
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786; receipts-fidelity clause, .opencode#2797 -->
 
 # verify — the single verification pass
 
@@ -42,6 +42,13 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
    verdict unit is the scope statement's check — what "done" is verified
    against — rather than a spec criterion. Record it once — chat or PR
    description. No YAML artifact chains.
+   **Receipts fidelity (.opencode#2797).** A verification summary must
+   match the instrument output it cites: an executed receipt — a diff or
+   other instrument output — showing removals (or any non-claimed change)
+   is never summarized as appends-only or otherwise mischaracterized. The
+   summary is evidence of the receipt, not a substitute for it; a
+   contradiction between the two is reportable on its own, regardless of
+   the underlying work's authorization state.
 4. **FAIL path.** Remediate → fresh re-review → repeat until a zero-finding
    verdict. A finding whose ground is an append-only record — a recorded
    historical event in a supervision ledger, determination record, or audit

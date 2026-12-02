@@ -2,12 +2,12 @@
 name: work
 description: "Load before any file modification, branch creation, or implementation start in any repo. Routes every change through spec → plan → implement → PR — the short path when the change meets the short-path criteria stated in this card, the full path otherwise — and checks authorization at each stage boundary. Load when the developer's request names a stage — a spec, a plan, a discussion, or approval before implementation: that stage runs before implementing. Also load when unsure which stage applies: halt with an open-ended clarification request rather than guess — that is, when the request does not say what to build at all."
 license: MIT
-provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726
+provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; delivered-record routing default, .opencode#2797
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2525 pipeline continuation on terminal authorization; recomposition void in the authorization check, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 observed in two runs of 2026-10-31); triage-conversion spec-stage entry, .opencode#2707; agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2525 pipeline continuation on terminal authorization; recomposition void in the authorization check, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 observed in two runs of 2026-10-31); triage-conversion spec-stage entry, .opencode#2707; agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; delivered-record routing default, .opencode#2797 -->
 
 # work — the change gate
 
@@ -93,6 +93,13 @@ Consult before touching files.
    the spec stage may begin from a triaged bug report converted in place
    (the `issues` card's work-entry conversion) — the converted record is
    the spec-stage artifact the spec card's discipline governs from there.
+   **Delivered-record routing default (.opencode#2797):** a new-work request
+   whose matched existing record is delivered or closed (the
+   search-before-filing conversion match) routes to a new record — the
+   creation flow — unless the developer named the delivered record as the
+   target; a statement of desired change is never that naming, and the
+   request's stage never overrides the default (the gate the `issues` card
+   and `spec` card rule 6 carry governs the route).
 3. **Authorization check.** The vocabulary in `floor.md` defines authorization.
    Without authorization at the required scope, the agent prepares the
    spec/proposal and stops at the boundary. A question, complaint, or
