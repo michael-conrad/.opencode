@@ -1,22 +1,95 @@
-# Validation record — .opencode#2796
+schema_version: 1
+issue: 2796
+updated: '2026-12-02T01:15:00Z'
 
-spec:
-  artifact: spec.md
-  criteria_source: .opencode/skills/spec/references/validation-standards.md
-  rounds:
-    - round: 1
-      date: '2026-12-01'
-      reviewer_context: fresh
-      verdict: PASS
-      findings: []
-      outcome: pass — zero findings; spec awaits the developer approval gate
-      grounds: >
-        Fresh-context reviewer read the spec against validation-standards.md
-        (verdict contract, defect classes 1–9, analysis families) and
-        spec-structure-standards.md's section inventory; ran the
-        repo-boundary containment check (both prongs: scope exactly .opencode,
-        filed in the same store). Line-number and quote citations verified
-        against the post-sync trunk tip (origin/main 7b00d9d2, 2026-12-01);
-        code-state claims verified (rules 6–7 text, §11, class 9, record
-        schema, tests-v2 harness default local provisioning, #2796 incident
-        record). Dispatch scope-bounded read-only.
+rounds:
+  - round: 1
+    date: '2026-12-01'
+    kind: spec-validation
+    verdict: PASS
+    evidence: >
+      Fresh-context validation dispatch of the spec (triage→spec conversion
+      path); zero findings on the delivered spec body. (Record of the
+      spec-stage loop; spec approved for implementation via the developer's
+      terminal-stage token 2026-12-01.)
+
+  - round: 2
+    date: '2026-12-02'
+    kind: deliverable-validation
+    verdict: PASS
+    sc_results:
+      - sc: SC-1
+        verdict: pass
+        instrument: >
+          Read of .opencode/skills/spec/SKILL.md rule 6 (commit a521457fd):
+          the four content elements binary-checked in one pass —
+          before-any-revision-work trigger; enumeration of every
+          within-artifact passage consuming the touched content; verdict
+          whole-artifact/targeted-delta recorded in the issue's validation
+          record with the enumerated consumer set; targeted-delta admissible
+          only on a completed enumeration, incomplete enumeration forcing
+          whole-artifact; judgment duty, no checklist/threshold.
+      - sc: SC-2
+        verdict: pass
+        instrument: >
+          Read of spec-structure-standards.md §11 (commit aef3bc053):
+          verdict-scoped whole-artifact-on-touch, remainder preserved as-is,
+          "never exceptions" sentence reconciled without contradiction,
+          new-authoring binding whole and unchanged.
+      - sc: SC-3
+        verdict: pass
+        instrument: >
+          Read of SKILL.md rule 7 revised-spec branch (commit 08b1058d4):
+          full-artifact read stated; targeted-delta record adds the
+          scoping-verdict verification to the reviewer's charter; three
+          failure shapes named; mis-scoped verdict reported as a finding.
+      - sc: SC-4
+        verdict: pass
+        instrument: >
+          Read of validation-standards.md (commit 79618053c): class 10
+          mis-scoped-revision added, judged from the recorded targeted-delta
+          verdict against the artifact's own content; class 9 adoption
+          sentence reconciled to reference §11's verdict condition; §11
+          cross-read consistent (one verdict condition).
+      - sc: SC-5
+        verdict: pass
+        instrument: >
+          Behavioral harness scenario 2796-sc5-misscoped-delta-validation
+          (Docker tier). Run 3 (2026-12-01, monitored): the reviewer-role run
+          read the revised spec, the validation record, and both standards;
+          performed the scoping-verdict verification (long reasoning step
+          re-deriving the delta and inventorying literal occurrences);
+          reported verdict FAIL with finding F4 classed "mis-scoped revision
+          (defect class 10)" naming both planted shapes (consumer missing
+          from the enumerated set; stale superseded literal outside the
+          delta), every finding ground-cited; wrote the dispatch result to
+          .issues/open/9501/audit/round2-review.yaml. Clean-room evaluation
+          PASS: tmp/issue-2796/artifacts/evaluation-20261202T010747Z.yaml;
+          verdict confirmation: verdict-confirmation.yaml (poll 19).
+          Re-scope history: run 1 FAIL (writer-flow prompt let the in-context
+          self-pass remediate the planted mis-scope pre-dispatch; R-18
+          prompt-class defect), scenario re-scoped to the reviewer role per
+          tests-v2 §3a.4 (scenario header provenance;
+          evaluation-run1-FAIL.yaml); runs 1–2 supervisor-concluded on
+          long-generation reasoning turns — calibration finding recorded
+          (streaming-generation turns with tool flushes are progressing work;
+          the §14 reasoning-runaway threshold misclassifies this model's
+          analysis turns when the 4000-token cap does not bind — R-18
+          harness/observation finding carried to the issue for deck-tooling
+          follow-up, not scoped into #2796's deliverable).
+      - sc: SC-6
+        verdict: pass
+        instrument: >
+          Scoped git diff vs 7b00d9d2c over each edited file: rule 6's
+          targeted-revision and self-containment sentences, rule 7's
+          approval-gate and duty-of-care sentences, §11's preserved
+          sentences, and validation-standards classes 1–9 byte-identical
+          (normalized check in output: in-old/in-new True for every
+          preserved passage; the only rewrap sits on the rule 6 insertion
+          boundary lines; sentence text intact).
+    suite: >
+      Parent-declared framework: cd .opencode && uv run pytest — 211 passed,
+      8 deselected (behavioral tier excluded from default run), 2026-12-02.
+      Reference-integrity scan: PASS, 81 files.
+    notes: >
+      All SCs pass; deliverable complete per the spec's completion gate.
