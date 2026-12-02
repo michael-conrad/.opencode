@@ -1,133 +1,182 @@
-title: 'Deck routing hole: behavioral-SC evidence is harness-only while tests-v2 Scope
-  Anchor excludes every non-deck repo (non-opencode repo ran opencode run tests)'
+title: '[SPEC] Scope-match behavioral-SC evidence routing: harness-only in the deck
+  repo, sanctioned instrument classes in consuming repos'
 status: open
 labels:
+- spec
 - needs-approval
-body: '# Deck routing hole: behavioral-SC evidence is harness-only, but tests-v2''s
-  Scope Anchor excludes every non-deck repo
+body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the deck
+  repo, sanctioned instrument classes in consuming repos
 
 
-  ## Incident (reported by the affected workflow, for triage)
+  ## Problem
 
 
-  **A non-opencode-management process — an agent session working in a consuming repo
-  — ran opencode run tests.** On 2026-12-01, the consuming-repo cycle for `Brothertown-Language/mukunum-akisuwok-mayuk`
-  issue #6 (a parent-repo deliverable: `.agents/` tree + root `opencode.jsonc`; nothing
-  under `.opencode/` edited, analyzed, or updated at any point) launched opencode
-  model-session test runs under deck guidance: an `opencode run` probe session driven
-  from an improvised per-probe isolated home (branch-tip clone + deck mount clone,
-  `env -i` XDG/snap-redirected home, per-home service port), under a 60-second supervised-polling
-  cadence with standalone in-chat updates — the supervision shape the deck''s behavioral-testing
-  card §9 mandates for model runs. The developer stopped it mid-run and ruled: "this
-  is not the opencode editing repo — only the opencode editing repo does opencode
-  run testing." The run and all its homes/artifacts were killed and wiped (PID-addressed
-  kills, zero survivors verified). The run tested nothing under `.opencode/` and produced
-  no accepted evidence.
+  For any consuming-repo spec (a deliverable living outside the `.opencode` deck)
+
+  that pins a runtime behavioral success criterion, the deck''s evidence rules
+
+  collide with no sanctioned route out: the `behavioral-testing` card routes
+
+  behavioral evidence through `.opencode/tests-v2/` only ("an ad-hoc
+
+  `opencode run` is never behavioral evidence" — description + §1), the `verify`
+
+  card accepts behavioral evidence only from the harness (§12), and the
+
+  `tests-v2/AGENTS.md` Scope Anchor declares the harness `.opencode`-targeted
+
+  ONLY — out of scope for every other spec target. The squeezed consuming-repo
+
+  session improvises harness-shaped machinery (`opencode run` model sessions,
+
+  per-probe isolated test homes, 60-second polled supervision), which the anchor
+
+  excludes and the developer has ruled out of consuming repos. Observed
+
+  incident 2026-12-01 (`Brothertown-Language/mukunum-akisuwok-mayuk` #6 cycle,
+
+  from which this ticket''s bug report was filed): a run was killed mid-flight
+
+  under the developer''s ruling *"this is not the opencode editing repo — only
+
+  the opencode editing repo does opencode run testing."* Live-verified 2026-12-02
+
+  against trunk tip 22cc1f1ab on all three named surfaces; the post-rip deck
+
+  rebuild carried no surviving instrument-conditionality (the pre-rip scoping
+
+  spec `.opencode#2469`''s landing surfaces are gone).
 
 
-  The incident''s cause is the routing hole below: the deck''s wording gave this workflow
-  no other path, and its supervision/scope mandates pushed the harness shape into
-  a repo where the harness itself is out of scope.
+  ## Scope
 
 
-  ## Summary
+  The `.opencode` repository only — three rule-text surfaces:
+
+  `skills/verify/SKILL.md` (§11–§12), `skills/behavioral-testing/SKILL.md`
+
+  (description + §1, applicability posture), `tests-v2/AGENTS.md` (Scope
+
+  Anchor). Deck-repo harness-only acceptance stands unchanged; the fix is the
+
+  consuming-repo route plus an import prohibition. Amendments land through the
+
+  deck-governance process (skill-creator admission gate + upstream PR).
 
 
-  The deck currently gives **no sanctioned instrument** for behavioral success criteria
-  outside the `.opencode` repo itself. Two deck rules collide for any consuming-repo
-  spec that pins runtime behavior:
+  ## Requirements
 
 
-  - `behavioral-testing` (§1 + §12-adjacent wording): ALL behavioral evidence routes
-  through `.opencode/tests-v2/` — "an ad-hoc `opencode run` is never behavioral evidence";
-  tier-1 is a recorded clean-room sub-agent dispatch — and the verify card (`verify`
-  §12 Behavioral evidence provenance) makes harness provenance an **acceptance gate**:
-  "Evidence for a behavioral SC is accepted only from the `tests-v2` harness."
+  R-1. verify §12 SHALL be scope-matched: harness-only acceptance unchanged for
 
-  - `tests-v2/AGENTS.md` **Scope Anchor**: "This behavioral test harness spec applies
-  to `.opencode`-targeted work ONLY … for any other spec target the harness is out
-  of scope and `.opencode` SHALL NOT be modified."
+  deck-repo deliverables; sanctioned-class acceptance for consuming-repo
 
+  deliverables.
 
-  So: in a consuming repo, a behavioral SC cannot use the harness (out of scope by
-  the anchor), and cannot use any other runtime evidence form acceptably (harness-only
-  per behavioral/verify cards). The agent is squeezed into improvising harness-equivalent
-  machinery (ad-hoc `opencode run` probes, per-probe isolated homes, 60-second supervised
-  polling) that the Scope Anchor excludes, or leaving the behavioral SCs unverified.
-  Both dispositions are defect-shaped, and the session record below shows the developer
-  had to stop the cycle and re-direct after several challenge messages.
+  R-2. The sanctioned instrument class SHALL name: (a) engine-resolution
 
+  outputs (e.g. `opencode debug agents` composed with the deck mount with
 
-  ## Observed (concrete session record, 2026-12-01)
+  programmatic last-match evaluation), (b) recorded clean-room sub-agent
 
+  dispatches, (c) recorded direct executions of the deliverable.
 
-  Consuming repo `Brothertown-Language/mukunum-akisuwok-mayuk`, issue #6 (repo-local
-  game-studio agent layer: `.agents/` + repo-root `opencode.jsonc` registration).
-  Validated spec pinned three behavioral SCs (SC-7/8/10: non-director card closure,
-  per-director allowlist equality, subagent-launch closure) with probe-session instruments.
+  R-3. verify §11 and §12 SHALL read consistently for both scopes — no
 
+  sanctioned-class instrument rejectable "by rule" in a scope whose harness
 
-  1. The plan (validated through 3 fresh-context dispatches) routed the probes through
-  an "adapted containment" route — per-probe isolated homes mirroring the harness''s
-  env allowlist — because the harness itself was (correctly) recognized as out of
-  scope. That still imported harness-shaped machinery: `opencode run` model sessions
-  (one actually executed, ~7 minutes of generation, killed by the developer''s ruling;
-  13 more were prepared), per-probe test homes, 60-second polled supervision with
-  standalone updates.
+  route is scope-excluded; static reads stay excluded everywhere.
 
-  2. The developer challenged the polling first ("you are not updating/analyzing/editing
-  .opencode — why are you running polled probes?"), then the sessions entirely ("why
-  in the fuck are you running opencode tests?"), and finally stated the governing
-  rule plainly: **"this is not the opencode editing repo — only the opencode editing
-  repo does opencode run testing."**
+  R-4. The behavioral-testing card (§1 + description) SHALL carry the
 
-  3. The session then had to amend the spec''s instrument rows mid-implementation
-  (developer-directed): the sanctioned evidence became the permission engine''s own
-  resolution output (`opencode debug agents` against the branch tip composed with
-  the deck mount — resolved per-identity rule lists + programmatic last-match evaluation).
-  That instrument is cheap, deterministic, consumes no model sessions, writes nothing
-  under `.opencode/` — and is exactly the class `verify` §11''s wording ("reading
-  cannot verify runtime effect") can currently be read to exclude.
+  applicability posture: harness routes/supervision bind `.opencode`-targeted
+
+  work; consuming-repo verification names the sanctioned class and SHALL
+
+  prohibit importing harness-run machinery (`opencode run` sessions, test
+
+  homes, the harness supervision loop).
+
+  R-5. The tests-v2 Scope Anchor SHALL carry the two-sided statement (unchanged
+
+  exclusion + the sanctioned consuming-repo route) as the canonical single
+
+  source; the cards Read-link it, no divergent inline variants.
+
+  R-6. The three amended surfaces SHALL read semantically identical scope-match
+
+  semantics at trunk tip; every Read-link resolves.
 
 
-  ## Expected
+  ## Impact
 
 
-  The deck should scope-match behavioral-evidence routing instead of making one instrument
-  mandatory repo-universally:
+  Consumers: every consuming-repo session whose spec pins a runtime behavioral
+
+  SC (the incident''s cycle class), the two evidence cards'' reviewers (the
+
+  acceptance bar changes), and the tests-v2 anchor (its statement becomes
+
+  two-sided). Risk: low blast radius — deck-repo behavior identical before and
+
+  after; the change removes a rule interplay that has already produced one
+
+  observed incident and shapes the reviewer acceptance bar that would reject
+
+  engine-resolution evidence by rule.
 
 
-  1. For `.opencode`-targeted work: unchanged — harness-only acceptance stands.
-
-  2. For consuming-repo work (any spec whose deliverable lives outside `.opencode/`):
-  the behavioral-testing and verify cards should name the sanctioned instrument class
-  — engine-resolution outputs (`opencode debug agents` for permission/agent/skill
-  composition), recorded clean-room sub-agent dispatches, or recorded direct executions
-  — and should explicitly prohibit importing harness-run machinery (`opencode run`
-  sessions, test homes, harness supervision cadence) into consuming-repo verification.
-
-  3. `verify` §11/§12 wording needs the same carve-out so the reviewer''s acceptance
-  bar doesn''t reject engine-resolution evidence by rule while the harness route is
-  excluded by scope.
+  ## Success criteria
 
 
-  ## Requested action
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | verify §12 carries the scope-match acceptance gate (harness-only for deck-repo
+  deliverables; sanctioned-class acceptance for consuming-repo deliverables) | structural
+  | Live read + grep of both scope statements in §12 |
+
+  | SC-2 | verify §11–§12 name the three sanctioned instrument forms | structural
+  | Live read + grep for all three named forms |
+
+  | SC-3 | verify §11 + §12 read consistently across both scopes (recorded reading
+  exercise: accepted route in each scope, static reads excluded) | structural | Live
+  end-to-end read + grep of the consistency clause |
+
+  | SC-4 | behavioral-testing description + §1 carry the applicability posture (harness
+  binds deck work; sanctioned class named; import prohibited) | structural | Live
+  read + grep of description line and §1 |
+
+  | SC-5 | tests-v2 Scope Anchor carries the two-sided statement | structural | Live
+  read + grep of the anchor section |
+
+  | SC-6 | Cross-surface consistency: Read-links resolve; no conflicting scope semantics
+  at trunk tip | structural | Live read of all three files; link-target resolution
+  |
 
 
-  Triage as a deck governance item: amend `.opencode/skills/behavioral-testing/SKILL.md`
-  (§1, §9''s applicability posture), `.opencode/skills/verify/SKILL.md` (§11, §12),
-  and/or `tests-v2/AGENTS.md`''s Scope Anchor with the two-sided statement (harness-only
-  in the deck repo; sanctioned non-harness instrument list in consuming repos). Upstream
-  PR through the deck''s own change process.
+  Out of scope: any file outside `.opencode`; harness mechanics/scripts;
+
+  deck-repo harness-only acceptance; the general supervised-operation update
+
+  duty (§9); any second route past the deck-governance process.
 
 
-  ---
+  Approach: scope-match the two evidence cards and place the canonical
 
-  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash) — filed from
-  the consuming-repo cycle this defect broke.
+  two-sided statement on the deck''s existing scope-anchor surface; cards
 
+  Read-link it. The sanctioned list is a closed, named class so the amendment
+
+  cannot re-open the ad-hoc-run loop.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2793/
+
+  > Local artifacts: `.opencode/.issues/2793/`
 
   '
 created_at: '2026-12-02T15:50:33+00:00'
-updated_at: '2026-12-02T15:50:52+00:00'
+updated_at: '2026-12-02T15:54:15+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2793
