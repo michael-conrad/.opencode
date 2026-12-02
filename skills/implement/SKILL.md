@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784 -->
+<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784; producer-side behavioral-evidence scope-match, .opencode#2793 -->
 
 # implement — executing the work
 
@@ -118,12 +118,19 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
     produces BLOCKED with the root
     cause; the criterion itself is never modified to admit the implementation.
 11. **Behavioral evidence goes through the harness.** Evidence for a behavioral
-   SC is produced only by the `tests-v2` behavioral harness — load the
+   SC is produced only by the `tests-v2` behavioral harness when the
+   deliverable lives in the deck repository — load the
    `behavioral-testing` card first and read
    `.opencode/tests-v2/AGENTS.md` as its step 1 requires (`with-test-home` +
    `behavior_run`, artifact + clean-room evaluation, 60-second supervision
    cycle). An ad-hoc `opencode run` is not behavioral
-   evidence.
+   evidence. When the deliverable lives in a consuming repository, the
+   harness route is scope-excluded and behavioral evidence is produced by
+   the sanctioned instrument class the `tests-v2/AGENTS.md` Scope Anchor
+   declares — Read [the Scope Anchor's sanctioned consuming-repo route](../../tests-v2/AGENTS.md) —
+   and importing harness-run machinery (`opencode run` model sessions,
+   per-target test homes, the harness's poll-run supervision loop) into
+   consuming-repo behavioral verification is prohibited.
 12. **Workflow fidelity.** Every step of the pre-implementation checklist, the
     RED/GREEN chain, and the post-implementation gates — including steps
     defined in the implementation-workflow reference — runs in order. A step

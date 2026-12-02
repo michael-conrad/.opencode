@@ -14,6 +14,8 @@ Every behavioral test script generates model-run artifacts and exits 0. Evaluati
 
 **R-6 routing directive:** Skill-deck defects discovered while working under a mis-scoped or differently-scoped mandate route via the `issues` card to this deck's upstream repo (the `owner`/`repo` whose `path` is `.opencode` in session-init's Repo Information) — agents do NOT patch local `.opencode` copies to escape a mis-scoped mandate.
 
+**Sanctioned consuming-repo route (.opencode#2793):** For work whose deliverable lives outside `.opencode` (a consuming repository), the harness above — `opencode run` sessions, `with-test-home`, `behavior_run`, and the poll-run supervision loop — is still out of scope and is never imported into consuming-repo behavioral verification. Behavioral-SC evidence there is produced and accepted from the sanctioned instrument class, a closed list: (a) engine-resolution outputs (for example `opencode debug agents` resolved with the deck mount, with programmatic last-match evaluation against the composed rule list), (b) recorded clean-room sub-agent dispatches verifying the criterion directly (the dispatch prompt, the criterion judged, and the returned verdict persisted as evidence), or (c) recorded direct executions of the deliverable (the deliverable's own runtime behavior observed and recorded). Ad-hoc `opencode run` is never behavioral evidence in either scope. This anchor is the canonical single source of the two-sided routing; the verify, implement, and behavioral-testing cards link here rather than restating divergent inline variants.
+
 ## Key Differences from v1
 
 | Aspect | v1 (`.opencode/tests/`) | v2 (`.opencode/tests-v2/`) |

@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786; receipts-fidelity clause, .opencode#2797 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786; receipts-fidelity clause, .opencode#2797; scope-matched behavioral-evidence acceptance gate, .opencode#2793 -->
 
 # verify — the single verification pass
 
@@ -152,7 +152,14 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     cannot verify runtime effect. The behavioral-provenance rule below is an
     instance of this rule applied to behavioral SCs — reading a session
     transcript cannot substitute for the harness's recorded runtime evidence,
-    which is why ad-hoc runs produce nothing consumable. Review grounds
+    which is why ad-hoc runs produce nothing consumable. That instance reads
+    consistently with rule 12 across scopes: for a behavioral SC on a
+    deliverable in a consuming repository, the sanctioned-class instruments
+    of the `tests-v2/AGENTS.md` Scope Anchor's sanctioned route exercise the
+    deliverable's runtime resolution or behavior and are not excluded by this
+    rule in that scope, while static reads remain excluded in every scope —
+    a reading cannot verify runtime effect anywhere, and no sanctioned-class
+    instrument is a static read. Review grounds
     trace to the audited criteria set: an instrument answering a question no
     stated criterion asks is not evidence the reviewer cites — it observes
     nothing the deliverable owns (this rule's inverse, over the reviewer). A
@@ -160,10 +167,17 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     changes — the three-part final-outputs bar above — is a defect flagged
     under the finding bar, never a demand the implementor honors.
 12. **Behavioral evidence provenance.** Evidence for a behavioral SC is
-    accepted only from the `tests-v2` harness — load the `behavioral-testing`
+    accepted only from the `tests-v2` harness when the deliverable lives in
+    the deck repository — load the `behavioral-testing`
     card first and read `.opencode/tests-v2/AGENTS.md` as its step 1 requires
-    (session.yaml from `behavior_run`, plus the clean-room evaluation). An
-    ad-hoc `opencode run` produces no evidence the reviewer can consume.
+    (session.yaml from `behavior_run`, plus the clean-room evaluation). When
+    the deliverable lives in a consuming repository, the harness route is
+    scope-excluded and the gate accepts behavioral evidence produced by the
+    sanctioned instrument class the `tests-v2/AGENTS.md` Scope Anchor
+    declares — Read [the Scope Anchor's sanctioned consuming-repo route](../../tests-v2/AGENTS.md) —
+    engine-resolution outputs, recorded clean-room sub-agent dispatches, and
+    recorded direct executions of the deliverable. An ad-hoc `opencode run`
+    produces no evidence the reviewer can consume in either scope.
 13. **Externally-documented-surface usage.** The reviewer's diff examination
     includes the change's usage of surfaces documented outside the repository —
     library APIs, language features, configuration formats, wire formats,
