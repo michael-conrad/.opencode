@@ -73,7 +73,9 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   deliverables.
 
-  R-2. The sanctioned instrument class SHALL name: (a) engine-resolution
+  R-2. The sanctioned instrument class is a closed, named class and SHALL name
+
+  exactly: (a) engine-resolution
 
   outputs (e.g. `opencode debug agents` composed with the deck mount with
 
@@ -137,8 +139,8 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
   deliverables; sanctioned-class acceptance for consuming-repo deliverables) | structural
   | Live read + grep of both scope statements in §12 |
 
-  | SC-2 | verify §11–§12 name the three sanctioned instrument forms | structural
-  | Live read + grep for all three named forms |
+  | SC-2 | verify §12 names the three sanctioned instrument forms | structural | Live
+  read + grep for all three named forms |
 
   | SC-3 | verify §11 + §12 read consistently across both scopes (recorded reading
   exercise: accepted route in each scope, static reads excluded) | structural | Live
@@ -178,5 +180,5 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   '
 created_at: '2026-12-02T15:50:33+00:00'
-updated_at: '2026-12-02T15:54:15+00:00'
+updated_at: '2026-12-02T15:55:29+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2793

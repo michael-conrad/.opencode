@@ -118,8 +118,8 @@ harness-only acceptance gate stands unchanged; for deliverables living in any
 consuming repository the gate SHALL accept behavioral evidence produced by
 the sanctioned instrument class named in R-2.
 
-R-2. The sanctioned instrument class SHALL name, at minimum: (a) engine-
-resolution outputs of the permission/agent/skill layer (for example
+R-2. The sanctioned instrument class is a closed, named class and SHALL name
+exactly: (a) engine-resolution outputs of the permission/agent/skill layer (for example
 `opencode debug agents` resolved with the deck mount, with programmatic
 last-match evaluation against the composed rule list), (b) recorded clean-room
 sub-agent dispatches verifying the criterion directly (the dispatch prompt,
@@ -161,7 +161,7 @@ contradiction against the others at trunk tip.
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
 | SC-1 | `.opencode/skills/verify/SKILL.md` §12 carries the scope-match acceptance gate: harness-only acceptance asserted for deck-repo deliverables, and acceptance of the sanctioned instrument class asserted for consuming-repo deliverables, in one coherent §12 gate. | structural | Live trunk-tip read + grep of `verify/SKILL.md` §12 for both scope statements; a grep returning only one scope side fails the check. |
-| SC-2 | verify §12 (or the §11 companion wording it gates on) names the three sanctioned instrument forms — engine-resolution outputs, recorded clean-room sub-agent dispatches, recorded direct executions. | structural | Live trunk-tip read + grep of `verify/SKILL.md` §11–§12 for all three named forms. |
+| SC-2 | verify §12 names the three sanctioned instrument forms — engine-resolution outputs, recorded clean-room sub-agent dispatches, recorded direct executions. | structural | Live trunk-tip read + grep of `verify/SKILL.md` §12 for all three named forms. |
 | SC-3 | verify §11 and §12 read consistently across scopes (R-3): a stated reader test — a reading of both sections for a consuming-repo behavioral SC and for a deck-repo behavioral SC yields an accepted route in each, with static reads still excluded. | structural | Live trunk-tip read of §11 + §12 end-to-end; the recorded reading exercise against both scope scenarios, checked by grep for the consistency clause's anchoring sentence. |
 | SC-4 | `behavioral-testing/SKILL.md`: §1 and the front-matter description line both carry the applicability posture — harness and supervision bind `.opencode`-targeted work; the sanctioned instrument class named; harness-machinery import into consuming-repo verification prohibited. | structural | Live trunk-tip read + grep of the description line and §1 in `behavioral-testing/SKILL.md`. |
 | SC-5 | `tests-v2/AGENTS.md` Scope Anchor carries the two-sided statement: harness remains `.opencode`-targeted ONLY, and the anchor names the sanctioned consuming-repo instrument route (R-5's canonical statement). | structural | Live trunk-tip read + grep of the Scope Anchor section in `tests-v2/AGENTS.md`. |
