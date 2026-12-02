@@ -121,8 +121,21 @@ A criterion is defective when it exhibits any of the following:
    hard-codes a section list; the standard is the single criteria source for
    layout, and a conformance failure is a finding under the class-determined
    finding bar. Adoption is the standard's own posture clause: artifacts
-   authored before the standard are not retro-converted, and a revision
-   touching an artifact substantially converts the whole artifact.
+   authored before the standard are not retro-converted, and a revision's
+   conversion scope follows [the structure standard's §11 adoption
+   posture](spec-structure-standards.md#11-adoption-posture)'s recorded
+   scoping verdict — a `whole-artifact` verdict converts the whole
+   artifact's layout, a `targeted-delta` verdict converts the touched
+   passages and their enumerated consumers with the remainder preserved
+   as-is.
+10. **Mis-scoped revision.** The issue's validation record carries a
+    `targeted-delta` scoping verdict (spec card rule 6) and the artifact's
+    own content contradicts it: a stale reference to a superseded literal
+    survives in a passage outside the delta, a within-artifact consumer of
+    the touched content is missing from the enumerated consumer set, or a
+    touched passage itself fails to conform to the standard. The reviewer
+    verifies the scoping verdict against the artifact's own content, never
+    against the record's assertion alone — a mis-scoped verdict is a finding.
 
 ## Analysis families
 

@@ -96,8 +96,21 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    `issues` card's conversion mechanics when the situation is a conversion
    — and no new spec number is filed.
 6. **Revision discipline.** Findings from review produce targeted revisions;
-   superseded criteria are removed, never accumulated. **Self-containment
-   (normative):** the artifact is the single source of truth and must read
+   superseded criteria are removed, never accumulated. **Revision scoping
+   analysis (normative):** before any revision work begins on an existing
+   spec, the agent performs the scoping analysis and records its verdict in
+   the issue's validation record (YAML): it enumerates every within-artifact
+   passage that consumes the touched content (success criteria,
+   traceability rows, gate sections, edge-case entries — anything citing the
+   changed content), and records a verdict — `whole-artifact` or
+   `targeted-delta` — in the issue's validation record together with the
+   enumerated consumer set. A `targeted-delta` verdict is admissible only
+   when the enumeration is complete and the restatement requires no layout
+   restructuring beyond the touched passages and their enumerated consumers;
+   an enumeration that cannot be completed forces the `whole-artifact`
+   verdict. Which verdict the analysis yields is a judgment duty — no
+   checklist, keyword table, or numeric threshold decides the verdict.
+   **Self-containment (normative):** the artifact is the single source of truth and must read
    standalone — revisions edit the artifact in place, superseded text is
    deleted in the same action, and spec content never lives in comments.
    Self-containment carries the single-sourcing discipline: the artifact
@@ -129,7 +142,15 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    an existing spec (this card's revision path) validates the revised spec
    against the same standards reference — one criteria source exists in the
    deck; an on-demand audit of a prior spec restates those criteria verbatim
-   from the same reference.
+   from the same reference. The revised-spec dispatch is a **full-artifact
+   read** — never delta-scoped. When the issue's validation record carries a
+   `targeted-delta` scoping verdict from rule 6, the reviewer's charter gains
+   the scoping-verdict verification: reading enough of the artifact to
+   confirm the delta enumeration was complete, with the failure shapes
+   named — a stale reference to a superseded literal in a passage outside
+   the delta, a within-artifact consumer of the touched content missing from
+   the enumerated consumer set, or a touched passage left non-conforming to
+   the standard — and a mis-scoped verdict is reported as a finding.
 8. **Approval is a human gate.** The spec waits for the developer's
    authorization before `plan` — and a terminal-stage approval
    (`approved for pr`, `approved for implementation`, …) from the vocabulary

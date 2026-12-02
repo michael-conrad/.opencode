@@ -107,12 +107,17 @@ history and no other section carries it.
 
 ## 11. Adoption posture
 
-The standard binds new authoring and binds any revision that substantively
-touches a spec (whole-artifact-on-touch: a substantive write converts the
-entire artifact's layout, not just the touched passage). Existing store
-artifacts are not retroactively converted. The body footer allowlist and the
+The standard binds new authoring wholly and unchanged, and binds revisions
+through the spec card rule 6's recorded scoping verdict (whole-artifact-on-touch,
+verdict-scoped: a revision whose recorded scoping verdict is `whole-artifact`
+converts the entire artifact's layout, not just the touched passages; a
+revision whose recorded verdict is `targeted-delta` converts only the touched
+passages and their enumerated consumers to the standard and preserves the
+remainder of the artifact's existing layout as-is). Existing store artifacts
+are not retroactively converted. The body footer allowlist and the
 self-containment rule are the spec card rule 6's property — this standard
-adds layout, never exceptions.
+adds layout, never exceptions: the recorded verdict scopes where the layout
+conversion applies, and it is never an exemption from the standard's reach.
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
