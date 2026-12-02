@@ -2,12 +2,12 @@
 name: issues
 description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, and the comment gate: a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, and the gate is evaluated before the agent commits to posting."
 license: MIT
-provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331
+provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792; delivered-target naming gate + reopen authority, .opencode#2797 -->
 
 # issues — issue operations
 
@@ -184,6 +184,16 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    exists. The conversion's triage runs the §5 pre-triage freshness gate
    before rendering its verdict, and the conversion record's grounds state
    that the freshness gate ran.
+   **Delivered-target naming gate (.opencode#2797).** When the
+   search-before-filing match is a delivered or closed record — a ticket
+   closed with delivered work, or an approved record awaiting closure — the
+   requirement routes into that record in place (amended or extended under
+   the spec card's revision discipline) only when the developer's statement
+   names that record as the target; a requirement statement that does not
+   name the delivered or closed record defaults to the creation flow (a new
+   record), never to in-place revision of the delivered or closed record. A
+   statement of desired change is never that naming, and an approval token
+   does not substitute for it.
 6. **Ticket-state hygiene.** A stale ticket state — the local store mirror's
    record diverging from the remote tracker's state — is corrected on
    discovery, reconciling both sides to the true state. The remote tracker
@@ -191,6 +201,14 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    remote-side closure the local mirror missed); the local-authoritative
    closure ruling (#2561) governs the closure workflow it drives. The two
    govern different moments and do not collide.
+   **Reopen authority (.opencode#2797).** Reopening a delivered-closed
+   ticket — and classifying work on it as pending — requires the
+   developer's explicit naming of that ticket. The true-state correction
+   above never treats an unapproved agent-authored revision as pending work
+   on a delivered ticket, and no agent-owned "true state" judgment
+   substitutes for that naming: ticket state is a hygiene fact, and a
+   delivered or closed ticket's state moves only on delivered work, an
+   evidence-backed triage verdict, or the developer's explicit instruction.
 7. **Mirror-repair.** On discovery that a remote issue's local record is
    absent, or that the issue's local-artifacts pointer does not resolve to
    the local folder it names, repair instead of reporting: create the local

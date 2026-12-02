@@ -477,7 +477,14 @@ CLSDIGEST
   "\$schema": "https://opencode.ai/config.json",
   "model": "$model",
   "provider": {
+    # models.dev catalog drift fix (2026-12-02): the upstream ollama
+    # provider catalog lists zero models, so opencode resolves no route for
+    # the unchanging DEFAULT_TEST_MODEL (provider.no-route / "Unsupported
+    # package"); a named provider with the explicit openai-compatible SDK
+    # restores the route. Host probe verified 2026-12-02.
     "ollama": {
+      "name": "ollama",
+      "npm": "@ai-sdk/openai-compatible",
       "options": {
         "baseURL": "http://localhost:11434/v1"
       },
