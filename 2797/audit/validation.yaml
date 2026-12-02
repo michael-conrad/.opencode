@@ -1,0 +1,13 @@
+# Validation record (.opencode#2797)
+artifact: plan
+entries:
+  - cycle: 1
+    date: 2026-12-02
+    artifact: plan
+    artifact_path: .opencode/.issues/2797/plan.md
+    writer_pass: duty-of-care self-check applied against plan-validation-standards before dispatch; no defects found
+    dispatch: fresh-context reviewer, no prior plan context (subagent session ses_dcad9d9dfffeh6fWopgJ11KXkG)
+    criteria: plan-validation-standards (16 defect classes) + plan-structure-standards
+    verdict: PASS
+    findings: []
+    factual_checks: reviewer verified all RED claims against live deck files (issues §5/§6, spec rule 6, work card, verify card, tests layout) — all accurate
