@@ -1,0 +1,63 @@
+# Validation record — .opencode#2793 (spec validation loop)
+# One record file per issue; one top-level section per artifact under validation.
+
+spec:
+  artifact: .opencode/.issues/2793/spec.md
+  criteria_source: .opencode/skills/spec/references/validation-standards.md
+  layout_source: .opencode/skills/spec/references/spec-structure-standards.md
+  rounds:
+
+  - round: 1
+    date: "2026-12-02"
+    reviewer: fresh-context general sub-agent (ses_dc887fd39ffeu4ps32HrgMJXxB)
+    verdict: FAIL
+    findings:
+
+    - class: "blast radius (adjacent: gap analysis)"
+      finding: >-
+        Incomplete impact enumeration — a fourth live carrier of the
+        harness-only gate was unaccounted for. skills/implement/SKILL.md §11
+        (lines 120-126) carries the same unconditional harness-only
+        behavioral-evidence gate the amendment scope-matches ("Evidence for a
+        behavioral SC is produced only by the tests-v2 behavioral harness",
+        with the with-test-home + 60-second supervision machinery named), and
+        it is the operative mandate during implementation cycles where
+        behavioral-SC evidence is produced. After the amendment, all six SCs
+        could pass while a consuming-repo implementation session still loads
+        an unconditional harness-only production mandate — the by-rule shape
+        R-3 articulates, persisting on a surface the spec never acknowledged.
+      remediating: >-
+        Extended the amendment set to four surfaces. Problem Statement and
+        Root Cause name the implement card's producer-side mandate; R-7 added
+        (producer-side scope-match: harness production unchanged for
+        deck-repo deliverables, sanctioned-class acceptance + import
+        prohibition for consuming-repo deliverables, consistent with the
+        anchor); SC-7 added with its grep/read instrument; SC-6 and R-6
+        extended to four surfaces; traceability R-7 -> SC-7/SC-6; dependency
+        and documentation-source rows added (implement SKILL.md §11 verified
+        live at trunk tip 22cc1f1ab 2026-12-02 by the writer after the
+        finding); cost-frame SC-7 entry added; edge case for the
+        consuming-repo implementation cycle added.
+
+    - class: "cross-reference sufficiency (self-caught during remediation)"
+      finding: >-
+        Documentation Sources row 4 cited the bug report at the
+        .opencode#2793 remote body — but the conversion body edit replaced
+        the remote body in place with the spec summary, so the citation named
+        a surface that no longer carries the incident report (the same
+        defect class the .opencode#2792 round-1 record names).
+      remediating: >-
+        Captured the pre-conversion report verbatim via gh issue view
+        immediately before the conversion edit and preserved it at
+        .opencode/.issues/2793/research/original-report-2026-12-01.md;
+        Documentation Sources row 4 repointed to this artifact with the
+        capture relationship and the replacement-in-place fact stated.
+
+    bounds: >-
+      Reviewer verified layout conformance (preamble fields, section
+      inventory, table shapes, completion gate), the per-criterion defect
+      classes, the analysis families, and the proactive repo-boundary
+      containment check (scope: one repo; home: coinciding store); all
+      load-bearing factual claims live-verified against trunk tip 22cc1f1ab.
+      Remediation performed in place; round 2 dispatches on the revised
+      artifact.

@@ -21,7 +21,13 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   `opencode run` is never behavioral evidence" — description + §1), the `verify`
 
-  card accepts behavioral evidence only from the harness (§12), and the
+  card accepts behavioral evidence only from the harness (§12), the `implement`
+
+  card mandates behavioral evidence "produced only by the `tests-v2`
+
+  behavioral harness" with the `with-test-home` + 60-second supervision
+
+  machinery (§11), and the
 
   `tests-v2/AGENTS.md` Scope Anchor declares the harness `.opencode`-targeted
 
@@ -51,9 +57,11 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
   ## Scope
 
 
-  The `.opencode` repository only — three rule-text surfaces:
+  The `.opencode` repository only — four rule-text surfaces:
 
-  `skills/verify/SKILL.md` (§11–§12), `skills/behavioral-testing/SKILL.md`
+  `skills/verify/SKILL.md` (§11–§12), `skills/implement/SKILL.md` (§11),
+
+  `skills/behavioral-testing/SKILL.md`
 
   (description + §1, applicability posture), `tests-v2/AGENTS.md` (Scope
 
@@ -105,9 +113,21 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   source; the cards Read-link it, no divergent inline variants.
 
-  R-6. The three amended surfaces SHALL read semantically identical scope-match
+  R-6. The four amended surfaces (verify, implement, behavioral-testing
+
+  SKILL.md, tests-v2/AGENTS.md) SHALL read semantically identical scope-match
 
   semantics at trunk tip; every Read-link resolves.
+
+  R-7. The implement card''s behavioral-evidence clause (§11) SHALL carry the
+
+  producer-side scope-match: harness production unchanged for deck-repo
+
+  deliverables; sanctioned-class acceptance and the harness-run import
+
+  prohibition for consuming-repo deliverables, reading consistently with the
+
+  anchor.
 
 
   ## Impact
@@ -115,9 +135,11 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   Consumers: every consuming-repo session whose spec pins a runtime behavioral
 
-  SC (the incident''s cycle class), the two evidence cards'' reviewers (the
+  SC (the incident''s cycle class) — at both the acceptance gate (verify) and
 
-  acceptance bar changes), and the tests-v2 anchor (its statement becomes
+  the production mandate (implement §11); the two evidence cards'' reviewers
+
+  (the acceptance bar changes); the tests-v2 anchor (its statement becomes
 
   two-sided). Risk: low blast radius — deck-repo behavior identical before and
 
@@ -154,8 +176,11 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
   read + grep of the anchor section |
 
   | SC-6 | Cross-surface consistency: Read-links resolve; no conflicting scope semantics
-  at trunk tip | structural | Live read of all three files; link-target resolution
-  |
+  at trunk tip (four surfaces) | structural | Live read of all four files; link-target
+  resolution |
+
+  | SC-7 | implement §11 carries the producer-side scope-match | structural | Live
+  read + grep of both scope statements and the prohibition in §11 |
 
 
   Out of scope: any file outside `.opencode`; harness mechanics/scripts;
@@ -180,5 +205,5 @@ body: '# [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the 
 
   '
 created_at: '2026-12-02T15:50:33+00:00'
-updated_at: '2026-12-02T15:55:29+00:00'
+updated_at: '2026-12-02T15:59:52+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2793
