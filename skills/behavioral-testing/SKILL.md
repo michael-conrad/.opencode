@@ -1,13 +1,13 @@
 ---
 name: behavioral-testing
-description: "Load for ANY opencode behavior testing — running a behavioral SC, verifying agent behavior, executing or monitoring an `opencode run`, evaluating session evidence, or deciding how to produce behavioral evidence at all. Also load when a spec SC is classified behavioral, when a test scenario script under tests-v2/ is authored or run, when a behavioral test needs a real remote API (the harness provisions a self-contained GitBucket container — §12), or when a behavioral run stalls, times out, or fails. Routes to the tests-v2 behavioral harness — never an ad-hoc `opencode run`."
+description: "Load for ANY opencode behavior testing — running a behavioral SC, verifying agent behavior, executing or monitoring an `opencode run`, evaluating session evidence, or deciding how to produce behavioral evidence at all. Also load when a spec SC is classified behavioral, when a test scenario script under tests-v2/ is authored or run, when a behavioral test needs a real remote API (the harness provisions a self-contained GitBucket container — §12), or when a behavioral run stalls, times out, or fails. Routes to the tests-v2 behavioral harness — never an ad-hoc `opencode run` — for `.opencode`-targeted work; for work whose deliverable lives in a consuming repository, behavioral evidence follows the sanctioned instrument class the tests-v2 Scope Anchor declares instead (harness-run machinery is never imported)."
 license: MIT
-provenance: AI-authored, .opencode#2517; #2538 isolation mandate + evaluator contract restored from pre-rip deck; #2570 supervision-cycle absoluteness + no-output-filtering; one-update-per-poll no-gaps clause, .opencode#2683; standalone-update-turn rule, developer directive 2026-10-30; wording r2 (BAD/GOOD turn shapes + all-polling-loops scope), developer directive 2026-10-31; cadence 60s into the shape block, developer directive 2026-10-31
+provenance: AI-authored, .opencode#2517; #2538 isolation mandate + evaluator contract restored from pre-rip deck; #2570 supervision-cycle absoluteness + no-output-filtering; one-update-per-poll no-gaps clause, .opencode#2683; standalone-update-turn rule, developer directive 2026-10-30; wording r2 (BAD/GOOD turn shapes + all-polling-loops scope), developer directive 2026-10-31; cadence 60s into the shape block, developer directive 2026-10-31; applicability posture (consuming-repo sanctioned route + import prohibition), .opencode#2793
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2517; #2538 clean-room isolation mandate and evaluator contract restored from pre-rip verification-before-completion; #2557 supervision poll discipline (≤60s, semantic check per poll, per-poll report); one-update-per-poll no-gaps clause (POLL<n> header, aborted-poll coverage), .opencode#2683 developer directive -->
+<!-- Provenance: AI-authored, .opencode#2517; #2538 clean-room isolation mandate and evaluator contract restored from pre-rip verification-before-completion; #2557 supervision poll discipline (≤60s, semantic check per poll, per-poll report); one-update-per-poll no-gaps clause (POLL<n> header, aborted-poll coverage), .opencode#2683 developer directive; applicability posture, .opencode#2793 -->
 
 # behavioral-testing — the tests-v2 harness gate
 
@@ -25,6 +25,18 @@ provenance: AI-authored, .opencode#2517; #2538 isolation mandate + evaluator con
    that verifies the change directly — the dispatch prompt, the criterion
    judged, and the returned verdict are persisted into the owning issue's
    artifact area (audit dir). No harness run is required for tier-1 evidence.
+   **Applicability posture (.opencode#2793).** The harness routes, clean-room
+   tier designations, and supervision mandates above and throughout this card
+   bind `.opencode`-targeted work — the deliverable lives in the deck
+   repository. When the deliverable lives in a consuming repository, the
+   harness is scope-excluded (the Scope Anchor's exclusion) and behavioral
+   evidence is produced and accepted from the sanctioned instrument class
+   declared by the Scope Anchor — Read [the Scope Anchor's sanctioned consuming-repo route](../../tests-v2/AGENTS.md) —
+   and importing harness-run machinery (`opencode run` model sessions,
+   per-target test homes, this card's poll-run supervision loop) into
+   consuming-repo behavioral verification is prohibited. The general
+   supervised-operation update duty (§9) is unchanged by this posture: it is
+   not harness-run machinery.
 2. **Clean-room isolation is inviolable.** The test home is built from the
     pushed effective commit — never from session state. Do NOT pass session
     credentials through the `env -i` allowlist, do NOT inject config entries
