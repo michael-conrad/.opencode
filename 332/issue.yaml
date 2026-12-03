@@ -1,7 +1,62 @@
 title: '[PHASE] Update 091-incremental-build.md RED/GREEN Rows'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent Plan: #301
+
+
+  ## Purpose
+
+
+  Update the Per-Item TDD Cycle RED/GREEN rows in `.opencode/guidelines/091-incremental-build.md`
+  to acknowledge the INCONCLUSIVE (exit code 2) state and prescribe developer escalation
+  instead of treating INCONCLUSIVE as RED or GREEN.
+
+
+  ## Deliverables
+
+
+  - RED row: acknowledge INCONCLUSIVE exit code 2; RED result must be FAIL (exit code
+  1), not INCONCLUSIVE
+
+  - GREEN row: acknowledge INCONCLUSIVE and prescribe escalation
+
+  - RED-to-GREEN transition gated on FAIL (exit code 1)
+
+
+  ## Verification
+
+
+  - Grep for "INCONCLUSIVE" in 091-incremental-build.md confirms text exists
+
+  - Behavioral test: dispatch agent with updated guideline loaded, verify escalation
+  on INCONCLUSIVE
+
+  - Content-verification test passes
+
+
+  ## Dependencies
+
+
+  - #294 (model config seeding — required for behavioral test)
+
+
+  ## Steps
+
+
+  1. Write behavioral test (RED)
+
+  2. Run test, verify RED (FAIL exit code 1, not INCONCLUSIVE)
+
+  3. Edit 091-incremental-build.md RED/GREEN rows
+
+  4. Run test, verify GREEN (PASS; INCONCLUSIVE → escalate)
+
+  5. Run content-verification
+
+  6. Commit
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:27:39+00:00'
-updated_at: '2026-12-03T19:27:39+00:00'
+updated_at: '2026-12-03T19:27:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/332
