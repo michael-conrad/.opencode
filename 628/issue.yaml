@@ -1,8 +1,80 @@
 title: '[BUG] session-enforcement.ts plugin does not handle SSE read timed out — unhandled
   rejection crashes plugin'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug
+
+
+  session-enforcement.ts encountered an SSE read timeout during a sub-agent dispatch
+  and crashed with an unhandled rejection. The plugin has no timeout/retry logic for
+  SSE connection errors.
+
+
+  ## Symptoms
+
+
+  - Plugin halts mid-session
+
+  - Nested opencode session may leave stale state
+
+  - No recovery path — user must restart
+
+
+  ## Steps
+
+
+  1. Run a session that dispatches sub-agents via the task() tool
+
+  2. The SSE stream between the orchestrator and sub-agent experiences a read timeout
+  (network blip, resource contention)
+
+  3. session-enforcement.ts does not catch or retry the timeout
+
+  4. Plugin state is corrupted for the remainder of the session
+
+
+  ## Expected
+
+
+  The plugin should handle SSE read timeouts gracefully:
+
+  - Retry the connection (configurable count)
+
+  - Or propagate a clean error that allows the session to recover
+
+  - Or at minimum not leave corrupted plugin state
+
+
+  ## Environment
+
+
+  - Plugin: session-enforcement.ts
+
+  - Error: SSE read timed out (unhandled rejection)
+
+  - Recent change: plugin was recently implemented/modified
+
+
+  ## Root cause
+
+
+  The plugin''s SSE client has no timeout handling or retry logic. A network-level
+  timeout propagates as an unhandled promise rejection, which Node.js treats as a
+  fatal error for the plugin process.
+
+
+  ## Suggested fix
+
+
+  Add SSE timeout handling to the plugin''s connection layer:
+
+  - Wrap SSE read in a promise with timeout
+
+  - On timeout: log warning, attempt reconnect (up to N retries)
+
+  - On max retries exceeded: emit a clean error event rather than crashing
+
+  - Ensure plugin state is rolled back on fatal error'
 created_at: '2026-12-03T19:51:00+00:00'
-updated_at: '2026-12-03T19:51:00+00:00'
+updated_at: '2026-12-03T19:51:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/628
