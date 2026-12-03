@@ -2,7 +2,6 @@ number: 2358
 title: '[SPEC] Create shared ref: discussion-mode-mandates.md'
 status: closed
 labels:
-- needs-approval
 - spec-draft
 body: '## Problem
 
@@ -27,7 +26,7 @@ body: '## Problem
 
   Enables 020 condensation. Risk: low. Depends on 020 condensation. Action: approve.'
 created_at: '2026-08-27T03:14:37Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:55:04+00:00'
 remote_issue: 2358
 remote_url: https://github.com/michael-conrad/.opencode/issues/2358
 promoted_at: '2026-08-27T03:25:12.673365+00:00'
