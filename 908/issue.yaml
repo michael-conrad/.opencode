@@ -1,7 +1,21 @@
 title: 'Phase 4: GREEN/structural verification (SC-3, SC-4)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Phase 4: GREEN/Structural Verification (SC-3, SC-4)\n\n**Parent Plan:**\
+  \ #902 — Gate 4: content-based submodule-pointer-only commit blocker\n\n**Purpose:**\
+  \ Re-run the RED test (now PASSES because Gate 4 exists). Verify SC-3 (error message\
+  \ shows dynamic file list) and SC-4 (no hardcoded submodule paths).\n\n### Success\
+  \ Criteria\n- SC-3: Gate 4 error message lists actual changed submodule paths from\
+  \ `git diff --cached --name-only`\n- SC-4: Gate 4 reads submodule paths from `git\
+  \ submodule status`, not hardcoded values\n\n### Tasks\n1. Re-run `gate4-red-phase.sh`\
+  \ — now exits 0 (PASSES with Gate 4)\n2. Create `tests/behaviors/gate4-green-verification.sh`:\n\
+  \   - Structural: verify `git submodule status` dynamic path detection (SC-4)\n\
+  \   - Structural: verify error message uses dynamic `$f` file path variable (SC-3)\n\
+  \   - Structural: verify no hardcoded submodule paths\n   - Structural: verify no\
+  \ branch name matching\n   - Structural: verify exact path match (`=` not `=~`)\n\
+  \   - Behavioral: run submodule-pointer-only commit and verify blocked (SC-1 cross-check)\n\
+  3. Run — verify PASS\n4. Commit\n\n### Verification\n`bash .opencode/tests/behaviors/gate4-green-verification.sh`\
+  \ — returns exit 0\n\n\U0001F916 Co-authored with AI: deepseek-v4-flash (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:09:43+00:00'
-updated_at: '2026-12-03T20:09:43+00:00'
+updated_at: '2026-12-03T20:09:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/908
