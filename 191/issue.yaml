@@ -1,0 +1,8 @@
+title: 'Bug: Agent bypassed skill dispatch pipeline — ran manual git commands and
+  implemented without spec'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:16:26+00:00'
+updated_at: '2026-12-03T19:16:26+00:00'
