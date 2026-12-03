@@ -1,7 +1,11 @@
 title: 'Phase 3: Guideline & Enforcement Test Update — 210-scripting.md + test-pep723'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Update canonical pattern in 210-scripting.md to include root-guard. Update
+  enforcement test. Phase 3 of plan #320 for spec #317.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:26:41+00:00'
-updated_at: '2026-12-03T19:26:41+00:00'
+updated_at: '2026-12-03T19:26:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/323
