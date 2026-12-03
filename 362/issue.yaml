@@ -1,8 +1,211 @@
 title: '[SPEC-REV] Bake adversarial auditor awareness into spec-creation and writing-plans
   skill templates at two levels'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-REV] Bake adversarial auditor awareness into spec-creation and writing-plans
+  skill templates at two levels
+
+
+  **STATUS: DRAFT — NEEDS APPROVAL**
+
+
+  **Revision of #362 per codebase review 2026-07-01.** Original spec proposed three
+  levels. Level 3 (dispatch context injection) is already addressed by #708 (closed,
+  completed). Levels 1 and 2 are reframed below.
+
+
+  ## Prerequisites
+
+
+  - **#614/#616** — Dual-auditor invariant restoration in `065-verification-honesty.md`.
+  The dual-auditor architectural invariant that Level 1 references was approved in
+  #365 but its content was destroyed by PR #484 compression. #616 restores it. Level
+  1''s "Verification Standard" section references this invariant — it must exist before
+  the template section has a foundation.
+
+  - **#708** (completed) — Subagent_type routing now uses resolve-models result contract.
+  Level 3 of original spec is fully addressed. No further dispatch context changes
+  needed.
+
+
+  ## Root Cause
+
+
+  Spec and plan generation workflows produce artifacts without adversarial auditor
+  awareness. Ambiguous success criteria like "behavioral test confirms agent follows
+  rule" are exploited by VbC sub-agents as loopholes — they grep for a test file on
+  disk and claim PASS without executing it.
+
+
+  The `spec-creation/tasks/write.md` already has an Evidence Type Classification Gate
+  (Step 25) and Determinism Gate (Step 26) that enforce behavioral evidence requirements
+  procedurally. However, these are task-level procedures — they do not produce a template
+  section that appears in every generated spec body. The spec body itself lacks a
+  visible "Verification Standard" section that stakeholders and downstream agents
+  can reference.
+
+
+  Similarly, `writing-plans/tasks/write.md` has Plan Format Requirements but no per-phase
+  audit gate sections. Pipeline-level audit gates were added by #694, but plan phase
+  files themselves do not include audit gate checkpoints.
+
+
+  ## Fix Approach
+
+
+  Two reinforcing layers:
+
+
+  ### Level 1 — Spec body: "Verification Standard" section (cross-reference to existing
+  gate)
+
+
+  The `spec-creation/tasks/write.md` Step 25 (Evidence Type Classification Gate) already
+  enforces behavioral evidence requirements procedurally. Rather than duplicating
+  this as a static blockquote, the spec body template MUST include a "Verification
+  Standard" section that:
+
+
+  1. References the Evidence Type Classification Gate by name and location (`spec-creation/tasks/write.md`
+  Step 25)
+
+  2. States that all behavioral SCs in this spec require dual-auditor LLM evaluation
+  with cross-validated PASS
+
+  3. States that static grep on LLM output is FORBIDDEN as evidence for behavioral
+  SCs
+
+  4. Links to `065-verification-honesty.md` §Cost Model for the death spiral / break
+  rationale
+
+
+  This is a cross-reference section, not a duplicate of the procedural gate. The gate
+  enforces at write time; the section informs at read time.
+
+
+  **Template text:**
+
+
+  ```
+
+  ## Verification Standard
+
+
+  Behavioral evidence requirements are enforced by the Evidence Type Classification
+  Gate
+
+  (`spec-creation/tasks/write.md` Step 25). All behavioral SCs in this spec require
+
+  dual-auditor LLM evaluation with cross-validated PASS verdict. Static grep on LLM
+
+  output is FORBIDDEN as evidence for behavioral SCs — see `065-verification-honesty.md`
+
+  §Cost Model for the death spiral / break rationale.
+
+  ```
+
+
+  ### Level 2 — Plan phase files: "Audit Gate" sections in Plan Format Requirements
+
+
+  The `writing-plans/tasks/write.md` Plan Format Requirements MUST include per-phase
+  "Audit Gate" sections as a required element in every phase file. Pipeline-level
+  audit gates already exist (#694) — this adds the template-level checkpoint that
+  the plan phase file itself carries.
+
+
+  **Required section in every `plan-{NN}-{slug}.md` phase file:**
+
+
+  ```
+
+  ### Audit Gate (Phase N)
+
+
+  - [ ] All behavioral SCs in this phase were verified via dual-auditor LLM evaluation,
+  not static grep
+
+  - [ ] No verification claim relies on sub-agent self-reporting or file existence
+  checks
+
+  - [ ] Cross-validation achieved: two different cloud models independently confirmed
+  deliverables
+
+  - [ ] Audit trail preserved: per-SC evidence table with tool-call artifacts in ./tmp/
+  logs
+
+  ```
+
+
+  Add to `writing-plans/tasks/write.md` §Required Sections in plan-{NN}-{slug}.md
+  (Phase File) as item 6, after "Concern transition".
+
+
+  ## Implementation notes
+
+
+  - **Static grep is banned** for behavioral SC evidence. The Evidence Type Taxonomy
+  in `080-code-standards.md` and `065-verification-honesty.md` §Cost Model govern
+  this. The spec body section cross-references these sources rather than restating
+  them.
+
+  - **Level 3 removed** — Addressed by #708 (subagent_type routing via resolve-models
+  result contract). spec-creation and writing-plans SKILL.md Sub-Agent Routing sections
+  already reference the resolve-models pattern.
+
+  - **No new procedural gates** — The Evidence Type Classification Gate already exists
+  in `spec-creation/tasks/write.md` Step 25. Level 1 adds a cross-reference section
+  to the spec body, not a new gate.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `spec-creation/tasks/write.md` Step 1 (Assemble Spec) includes instruction
+  to add "Verification Standard" section to spec body, cross-referencing Step 25''s
+  Evidence Type Classification Gate | `string` | grep for "Verification Standard"
+  in `spec-creation/tasks/write.md` |
+
+  | SC-2 | `writing-plans/tasks/write.md` §Required Sections in plan-{NN}-{slug}.md
+  includes "Audit Gate" as item 6 with the four checkpoints | `string` | grep for
+  "Audit Gate" in `writing-plans/tasks/write.md` |
+
+  | SC-3 | Specs generated after this change contain a "Verification Standard" section
+  referencing dual-auditor evaluation — verified by reading a generated spec | `behavioral`
+  | Generate a spec via spec-creation, read the body, confirm "Verification Standard"
+  section exists with dual-auditor reference |
+
+  | SC-4 | Plans generated after this change contain per-phase "Audit Gate" sections
+  — verified by reading a generated plan | `behavioral` | Generate a plan via writing-plans,
+  read phase files, confirm "Audit Gate" sections exist in every phase |
+
+  | SC-5 | No remaining reference to Level 3 (dispatch context injection) in spec
+  body | `string` | grep for "Level 3" or "dispatch context injection" in issue body
+  — must return no matches |
+
+
+  ## Out of Scope
+
+
+  - Changes to pipeline-level audit gates (already handled by #694)
+
+  - Changes to subagent_type routing (already handled by #708)
+
+  - Changes to the Evidence Type Classification Gate procedure (already exists in
+  `spec-creation/tasks/write.md` Step 25)
+
+  - Adding audit gate sections to existing plans (prospective only — new plans after
+  this change)
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:30:43+00:00'
-updated_at: '2026-12-03T19:30:43+00:00'
+updated_at: '2026-12-03T19:30:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/362
