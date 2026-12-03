@@ -3,7 +3,7 @@ title: '[SPEC] Eliminate the deck''s work-record file mechanism — carry proven
 status: closed
 labels:
 - bug
-- '[SPEC]'
+- SPEC
 body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-Identifier:\
   \ MIT -->\n<!-- Provenance: Bug report filed 2026-11-12 at the developer's explicit\n\
   \     instruction during the NewsRx/hermes-ingest-pubmed session (\"this is an\n\
@@ -219,7 +219,8 @@ body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-I
   > Local artifacts: `.opencode/.issues/2734/`\n\n\U0001F916 Co-authored with AI:\
   \ OpenCode\n"
 created_at: '2026-11-12T17:53:48+00:00'
-updated_at: '2026-12-03T17:59:06+00:00'
+updated_at: '2026-12-03T19:04:18+00:00'
 github_url: michael-conrad/.opencode
 closed_at: '2026-11-12T20:19:24+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2734
