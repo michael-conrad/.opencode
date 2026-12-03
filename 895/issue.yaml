@@ -1,8 +1,8 @@
 title: '[SPEC] Add Step 0 artifact verification and forbidden operations to all auditor
   task files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Duplicate of #795 — the existing spec already covers this requirement.'
 created_at: '2026-12-03T20:08:23+00:00'
-updated_at: '2026-12-03T20:08:23+00:00'
+updated_at: '2026-12-03T20:08:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/895
