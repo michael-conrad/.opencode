@@ -3,9 +3,310 @@ title: '[SPEC] Replace writing-plans skill with flat architecture (routing-table
 status: closed
 labels:
 - SPEC
-body: ''
+body: "# [SPEC] Replace writing-plans skill with flat architecture (routing-table\
+  \ plan artifact)\n\n## Problem Statement\n\nThe current `writing-plans` skill has\
+  \ 3 SKILL.md files (dispatcher + 2 sub-skills), 19 task files, 22 contract templates,\
+  \ and a handoffs directory. This sub-skill architecture was the pattern that `spec-creation`\
+  \ already replaced in #2077. The `writing-plans` skill suffers from the same defects:\n\
+  \n1. **Sub-skill indirection** — orchestrator loads a dispatcher SKILL.md, which\
+  \ routes to sub-skill SKILL.md, which lists task files. Three levels of indirection\
+  \ for what should be one.\n2. **18 task files with unclear scope boundaries** —\
+  \ tasks like `clean-room.md`, `research.md`, `readiness.md`, `pre-plan-readiness.md`,\
+  \ `artifact-validation.md` overlap in concern.\n3. **22 contract templates** — per-task-file\
+  \ input/output pairs that can be consolidated to per-pipeline-stage pairs.\n4. **Hardcoded\
+  \ implementation steps in plan artifacts** — plans contain step-by-step prose that\
+  \ duplicates what the implementation pipeline already defines. Changes to the pipeline\
+  \ require plan regeneration.\n5. **No clean-room RED/GREEN separation** — the current\
+  \ plan format doesn't enforce independent sub-agent dispatch for RED and GREEN phases.\n\
+  6. **Spec approval via GitHub API** — the current skill calls GitHub to check labels.\
+  \ The replacement must be local-only.\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type | Verification Method |\n|---|---|---|---|\n| SC-1 | Flat SKILL.md\
+  \ with Workflows section per #2076 format | `structural` | File exists at `writing-plans/SKILL.md`,\
+  \ contains Workflows section with create, revise, retroactive workflows |\n| SC-2\
+  \ | 7 task files: analyze, retroactive, create, solve, validate, revise, completion\
+  \ | `structural` | Files exist at `writing-plans/tasks/{analyze,retroactive,create,solve,validate,revise,completion}.md`\
+  \ |\n| SC-3 | 14 contract templates (7 input/output pairs) | `structural` | Files\
+  \ exist at `writing-plans/contracts/` with correct names |\n| SC-4 | Plan artifact\
+  \ uses routing-table format (skill+task references, not hardcoded implementation\
+  \ steps). Context blocks are input parameters describing what the phase operates\
+  \ on — not procedural instructions for the sub-agent. The orchestrator dispatches\
+  \ to skill+task; it does not micro-manage sub-agent execution. | `behavioral` |\
+  \ Create a plan → verify plan contains `Skill:` and `Task:` references. Verify Context\
+  \ blocks contain parameter descriptions (what), not procedural steps (how). |\n\
+  | SC-5 | create.md discovers current implementation pipeline by reading its dispatch\
+  \ table | `behavioral` | Dispatch create → verify sub-agent reads implementation-pipeline\
+  \ SKILL.md TDT |\n| SC-6 | validate.md verifies all skill+task references are real\
+  \ entries in implementation pipeline | `behavioral` | Create plan with invalid skill\
+  \ reference → validate returns FAIL |\n| SC-7 | analyze.md checks local spec.md\
+  \ exists → BLOCKED with SPEC_NOT_FOUND if missing | `behavioral` | Dispatch analyze\
+  \ with no local spec → verify BLOCKED with SPEC_NOT_FOUND |\n| SC-8 | analyze.md\
+  \ checks spec approval from local frontmatter only (no GitHub API) | `behavioral`\
+  \ | Dispatch analyze → verify zero GitHub API calls |\n| SC-9 | solve.md runs tools/solve\
+  \ and tools/plan as standalone clean-room dispatch | `behavioral` | Dispatch solve\
+  \ → verify tools/solve and tools/plan invoked |\n| SC-10 | validate → FAIL dispatches\
+  \ revise → re-runs solve → re-runs validate (max 3 iterations) | `behavioral` |\
+  \ Create defective plan → verify revise→solve→validate loop, max 3 iterations |\n\
+  | SC-11 | completion.md reports plan artifact path and execution strategy recommendation\
+  \ | `behavioral` | Dispatch completion → verify artifact_path points to plan.md,\
+  \ finding_summary contains execution strategy |\n| SC-12 | Retroactive workflow:\
+  \ spec exists, no plan → backfill artifacts → create plan | `behavioral` | Dispatch\
+  \ retroactive → verify plan created from backfilled artifacts |\n| SC-13 | Revise\
+  \ workflow: plan exists → revise → solve → validate → completion | `behavioral`\
+  \ | Dispatch revise → verify solve→validate→completion sequence |\n| SC-14 | All\
+  \ external callers updated to use new flat dispatch strings | `structural` | grep\
+  \ for old dispatch patterns returns zero matches in caller files |\n| SC-15 | Old\
+  \ sub-skill directories removed | `structural` | `writing-plans-creation/` and `writing-plans-holistic/`\
+  \ directories deleted |\n| SC-16 | Existing behavioral tests replaced/removed for\
+  \ old architecture | `behavioral` | Run old dispatch-boundary-writing-plans.sh →\
+  \ verify FAIL. Run new flat pipeline tests → verify PASS. |\n| SC-17 | Plan artifact\
+  \ format documented in `reference/plan-artifact-format.md` as the living canonical\
+  \ specification (schema versioning, field validation rules, examples). The spec\
+  \ body defines the format for this version; the reference doc is the implementation\
+  \ artifact that evolves with the format. | `structural` | File exists at `writing-plans/reference/plan-artifact-format.md`.\
+  \ Content includes schema version, field definitions, validation rules, and examples.\
+  \ |\n\n## Plan Artifact Format\n\nThe plan artifact is a **routing table** — it\
+  \ references skills and tasks from the implementation pipeline rather than hardcoding\
+  \ implementation steps.\n\n### Plan Index (`{issues_prefix}/{N}/plan.md`)\n\n```markdown\n\
+  # Implementation Plan: [Feature Name]\n\n> **Goal:** [One sentence]\n> **Architecture:**\
+  \ [2-3 sentences]\n\n## Phase Table\n\n| Phase | Skill | Task | Target | SCs | Depends\
+  \ On |\n|---|---|---|---|---|---|\n| 1 | test-driven-development | red-green-cycle\
+  \ | src/models/user.py | SC-1, SC-2 | — |\n| 2 | test-driven-development | red-green-cycle\
+  \ | src/api/routes.py | SC-3 | Phase 1 |\n| 3 | verification-before-completion |\
+  \ verify | — | SC-1, SC-2, SC-3 | Phase 2 |\n\n## Phase Details\n\n### Phase 1:\
+  \ User Model\n\n**Skill:** `test-driven-development`\n**Task:** `red-green-cycle`\n\
+  **Target:** `src/models/user.py`\n**SCs:** SC-1, SC-2\n**Depends On:** (none)\n\n\
+  **Context:**\n- Model: User with email, password_hash, verify_password()\n- Library:\
+  \ passlib bcrypt for hashing\n- Test file: `tests/models/test_user.py`\n- Expected\
+  \ RED failure: ModuleNotFoundError (model doesn't exist yet)\n\n### Phase 2: API\
+  \ Routes\n\n**Skill:** `test-driven-development`\n**Task:** `red-green-cycle`\n\
+  **Target:** `src/api/routes.py`\n**SCs:** SC-3\n**Depends On:** Phase 1\n\n**Context:**\n\
+  - Endpoints: POST /login, POST /logout\n- Auth: JWT tokens, User model from Phase\
+  \ 1\n- Test file: `tests/api/test_routes.py`\n- Expected RED failure: ImportError\
+  \ (module doesn't exist yet)\n\n### Phase 3: Verification\n\n**Skill:** `verification-before-completion`\n\
+  **Task:** `verify`\n**Target:** (all files)\n**SCs:** SC-1, SC-2, SC-3\n**Depends\
+  \ On:** Phase 2\n\n**Context:**\n- Full test suite must pass\n- All SCs must have\
+  \ behavioral evidence\n- No regression in existing tests\n```\n\n### Key Properties\n\
+  \n1. **Skill+Task references** — each phase names the skill and task that handles\
+  \ it. The implementation pipeline executor dispatches these at runtime.\n2. **No\
+  \ hardcoded implementation steps** — the plan says *what* to do and *which skill\
+  \ handles it*, not *how*.\n3. **SC traceability** — each phase maps to specific\
+  \ success criteria from the spec.\n4. **Dependency DAG** — phases declare dependencies.\
+  \ The executor enforces ordering.\n5. **Context blocks** — free-form context that\
+  \ the skill+task needs to execute. Not procedural steps — just enough context for\
+  \ the sub-agent to start.\n6. **Resilient to pipeline changes** — if the RED/GREEN\
+  \ cycle adds a pre-commit gate, every plan automatically benefits. No plan regeneration\
+  \ needed.\n\n## Pipeline\n\n```\nanalyze → create → solve → validate → (revise →\
+  \ solve → validate)* → completion\nretroactive → create → solve → validate → (revise\
+  \ → solve → validate)* → completion\n```\n\nThe `analyze` and `retroactive` tasks\
+  \ are alternative entry points. Both feed into the same `create → solve → validate\
+  \ → (revise → solve → validate)* → completion` pipeline.\n\n### Data Flow: Disk-Only,\
+  \ Frugal Contracts\n\nAll plan data lives on disk. Sub-agents receive only paths\
+  \ in their `task()` context. Result contracts return only routing-significant data:\
+  \ `status`, `finding_summary`, `artifact_path`, `blocker_reason`. No data structures\
+  \ are passed via context.\n\n**`issues_prefix` resolution:** The `{issues_prefix}`\
+  \ value is resolved from the session-init `## Repo Information` table. For root\
+  \ repo issues, `issues_prefix` is `.issues`. For submodule issues, `issues_prefix`\
+  \ is `{path}/.issues` where `path` comes from the matching repo entry. The orchestrator\
+  \ passes `issues_prefix` in the context so sub-agents can construct the correct\
+  \ filesystem path without resolving it themselves.\n\nNo non-path fields are passed\
+  \ in any context contract. The analyze task determines retroactive mode by checking\
+  \ whether `{issues_prefix}/{N}/artifacts/` exists on disk — no `mode` flag needed.\n\
+  \n| Data | Location | Written By | Read By |\n|---|---|---|---|\n| Plan artifact\
+  \ | `{issues_prefix}/{N}/plan.md` | create.md | solve.md, validate.md, revise.md,\
+  \ completion.md, executor |\n| Dependency contract | `{issues_prefix}/{N}/dependency-contract.yaml`\
+  \ | create.md | solve.md, revise.md |\n| Validation findings | `{issues_prefix}/{N}/artifacts/validate-findings.yaml`\
+  \ | validate.md | revise.md |\n| Revision reason | `{issues_prefix}/{N}/artifacts/revision-reason.yaml`\
+  \ | Caller (orchestrator) | revise.md |\n| Analysis artifacts | `{issues_prefix}/{N}/artifacts/`\
+  \ | spec-creation | analyze.md, create.md |\n| Solve output | `{issues_prefix}/{N}/artifacts/solve-output.yaml`\
+  \ | solve.md | orchestrator (via result contract) |\n\n### Stage Details\n\n####\
+  \ analyze.md\n\n**Category:** ANALYSIS (strict entry gate)\n**Context passed:**\
+  \ `{issue_number, project_root, issues_prefix}`\n**Entry gate:** `{issues_prefix}/{N}/spec.md`\
+  \ must exist → BLOCKED with `SPEC_NOT_FOUND`\n**Checks:**\n- Spec YAML frontmatter\
+  \ contains approval marker (e.g., `status: approved`)\n- 7 analytical artifacts\
+  \ exist at `{issues_prefix}/{N}/artifacts/` → BLOCKED with `MISSING_SPEC_ARTIFACT`\
+  \ if any missing\n- Scope boundaries: spec covers one concern (not multi-subsystem)\n\
+  **Writes:** Analysis summary to `{issues_prefix}/{N}/artifacts/analysis-summary.yaml`\n\
+  **Returns:** `{status, artifact_path, finding_summary}`\n\n#### retroactive.md\n\
+  \n**Category:** ANALYSIS (lenient entry gate, backfill mode)\n**Context passed:**\
+  \ `{issue_number, project_root, issues_prefix}`\n**Entry gate:** `{issues_prefix}/{N}/spec.md`\
+  \ must exist → BLOCKED with `SPEC_NOT_FOUND`\n**Checks:**\n- Spec YAML frontmatter\
+  \ contains approval marker\n- 7 analytical artifacts: if present, use as-is. If\
+  \ missing, backfill from spec body + codebase inspection.\n- Scope boundaries: spec\
+  \ covers one concern (not multi-subsystem)\n**Writes:** Analysis summary to `{issues_prefix}/{N}/artifacts/analysis-summary.yaml`\
+  \ (with backfilled artifacts if needed)\n**Returns:** `{status, artifact_path, finding_summary}`\n\
+  \n#### create.md\n\n**Category:** PRODUCTION\n**Context passed:** `{issue_number,\
+  \ project_root, issues_prefix}`\n**Entry gate:** Analysis summary exists at `{issues_prefix}/{N}/artifacts/analysis-summary.yaml`\n\
+  **Procedure:**\n1. Read analysis summary from disk\n2. Read implementation-pipeline\
+  \ SKILL.md Trigger Dispatch Table to enumerate valid skill+task targets\n3. Decompose\
+  \ spec SCs into phases based on concern boundaries\n4. For each phase, select appropriate\
+  \ skill+task from pipeline dispatch table\n5. Build phase dependency DAG\n6. Write\
+  \ plan index (`{issues_prefix}/{N}/plan.md`) with routing table\n7. Write dependency\
+  \ contract to `{issues_prefix}/{N}/dependency-contract.yaml`\n**Writes:** Plan artifact,\
+  \ dependency contract\n**Returns:** `{status, artifact_path, finding_summary}`\n\
+  \n#### solve.md\n\n**Category:** VERIFICATION\n**Context passed:** `{issue_number,\
+  \ project_root, issues_prefix}`\n**Entry gate:** Dependency contract exists at `{issues_prefix}/{N}/dependency-contract.yaml`\n\
+  **Procedure:**\n1. Read dependency contract from disk\n2. Run `tools/solve` on dependency\
+  \ contract → SAT/UNSAT\n3. Run `tools/plan` for ordering → SOLVED/UNSOLVABLE\n4.\
+  \ Write solve output to `{issues_prefix}/{N}/artifacts/solve-output.yaml`\n5. If\
+  \ UNSAT: return BLOCKED with UNSAT status (orchestrator returns to create)\n6. If\
+  \ UNSOLVABLE: return BLOCKED with UNSOLVABLE status (orchestrator returns to create)\n\
+  **Writes:** Solve output artifact\n**Returns:** `{status, artifact_path, finding_summary}`\n\
+  \n#### validate.md\n\n**Category:** VERIFICATION\n**Context passed:** `{issue_number,\
+  \ project_root, issues_prefix}`\n**Entry gate:** Solve output exists at `{issues_prefix}/{N}/artifacts/solve-output.yaml`\
+  \ with SAT\n**Checks:**\n1. **Structural** — plan has required fields (Goal, Architecture,\
+  \ Phase Table, Phase Details)\n2. **Skill+Task validity** — every `Skill:` and `Task:`\
+  \ reference exists in implementation-pipeline dispatch table\n3. **SC coverage**\
+  \ — every spec SC maps to at least one phase\n4. **Concern separation** — each phase\
+  \ addresses exactly one concern\n5. **Dependency DAG** — no circular dependencies,\
+  \ all dependencies reference existing phases\n6. **Holistic quality** — 11 dimensions\
+  \ from `.opencode/reference/holistic-dimensions.yaml`\n**Writes:** Validation findings\
+  \ to `{issues_prefix}/{N}/artifacts/validate-findings.yaml`\n**Returns:** `{status,\
+  \ artifact_path, finding_summary}`\n\n#### revise.md\n\n**Category:** PRODUCTION\n\
+  **Context passed:** `{issue_number, project_root, issues_prefix}`\n**Entry gate:**\
+  \ `{issues_prefix}/{N}/plan.md` must exist → BLOCKED with `PLAN_NOT_FOUND`\n**Procedure:**\n\
+  1. Read validation findings from `{issues_prefix}/{N}/artifacts/validate-findings.yaml`\
+  \ (or revision reason from `{issues_prefix}/{N}/artifacts/revision-reason.yaml`\
+  \ for direct revise workflow)\n2. Revise plan: update phase structure, skill+task\
+  \ references, SC mappings, dependency DAG\n3. Update dependency contract at `{issues_prefix}/{N}/dependency-contract.yaml`\n\
+  **Writes:** Updated plan artifact, updated dependency contract\n**Returns:** `{status,\
+  \ artifact_path, finding_summary}`\n\n#### completion.md\n\n**Category:** COMPLETION\n\
+  **Context passed:** `{issue_number, project_root, issues_prefix}`\n**Entry gate:**\
+  \ Plan exists at `{issues_prefix}/{N}/plan.md`\n**Procedure:**\n1. Verify plan files\
+  \ exist\n2. Append lifecycle event to plan\n3. Report plan_path and execution strategy\
+  \ recommendation\n**Returns:** `{status, artifact_path, finding_summary}`\n\n##\
+  \ Workflows\n\n### Workflow 1: Create a new plan (spec-creation produced artifacts)\n\
+  \n```\n1. analyze\n   Dispatch: task(..., prompt: \"execute analyze from writing-plans\"\
+  )\n   Context: {issue_number, project_root, issues_prefix}\n   Writes: {issues_prefix}/{N}/artifacts/analysis-summary.yaml\n\
+  \   Returns: {status, artifact_path, finding_summary}\n   On BLOCKED: report blocker,\
+  \ HALT\n\n2. create\n   Dispatch: task(..., prompt: \"execute create from writing-plans\"\
+  )\n   Context: {issue_number, project_root, issues_prefix}\n   Writes: {issues_prefix}/{N}/plan.md,\
+  \ {issues_prefix}/{N}/dependency-contract.yaml\n   Returns: {status, artifact_path,\
+  \ finding_summary}\n   On BLOCKED: report blocker, HALT\n\n3. solve\n   Dispatch:\
+  \ task(..., prompt: \"execute solve from writing-plans\")\n   Context: {issue_number,\
+  \ project_root, issues_prefix}\n   Writes: {issues_prefix}/{N}/artifacts/solve-output.yaml\n\
+  \   Returns: {status, artifact_path, finding_summary}\n   On UNSAT/UNSOLVABLE: return\
+  \ to step 2\n\n4. validate\n   Dispatch: task(..., prompt: \"execute validate from\
+  \ writing-plans\")\n   Context: {issue_number, project_root, issues_prefix}\n  \
+  \ Writes: {issues_prefix}/{N}/artifacts/validate-findings.yaml\n   Returns: {status,\
+  \ artifact_path, finding_summary}\n\n5. If validate returns FAIL:\n   Orchestrator\
+  \ writes revision reason to {issues_prefix}/{N}/artifacts/revision-reason.yaml\n\
+  \   Dispatch: task(..., prompt: \"execute revise from writing-plans\")\n   Context:\
+  \ {issue_number, project_root, issues_prefix}\n   Writes: Updated {issues_prefix}/{N}/plan.md,\
+  \ updated dependency contract\n   Returns: {status, artifact_path, finding_summary}\n\
+  \   Then return to step 3 (re-run solve, then re-run validate)\n   Max 3 iterations.\
+  \ If exhausted: BLOCKED with escalation\n\n6. If validate returns PASS:\n   Dispatch:\
+  \ task(..., prompt: \"execute completion from writing-plans\")\n   Context: {issue_number,\
+  \ project_root, issues_prefix}\n   Returns: {status, artifact_path, finding_summary}\n\
+  ```\n\n### Workflow 2: Retroactive plan (spec exists, no artifacts)\n\n```\n1. retroactive\n\
+  \   Entry gate: {issues_prefix}/{N}/spec.md must exist → BLOCKED with SPEC_NOT_FOUND\n\
+  \   If artifacts exist: use as-is\n   If artifacts missing: backfill from spec body\
+  \ + codebase inspection\n   Dispatch: task(..., prompt: \"execute retroactive from\
+  \ writing-plans\")\n   Context: {issue_number, project_root, issues_prefix}\n  \
+  \ Writes: {issues_prefix}/{N}/artifacts/analysis-summary.yaml\n   Returns: {status,\
+  \ artifact_path, finding_summary}\n   On BLOCKED: report blocker, HALT\n\n2-6. Same\
+  \ as Workflow 1 steps 2-6\n```\n\n### Workflow 3: Revise an existing plan\n\n```\n\
+  1. Orchestrator writes revision reason to {issues_prefix}/{N}/artifacts/revision-reason.yaml\n\
+  \   Dispatch: task(..., prompt: \"execute revise from writing-plans\")\n   Context:\
+  \ {issue_number, project_root, issues_prefix}\n   Writes: Updated {issues_prefix}/{N}/plan.md,\
+  \ updated dependency contract\n   Returns: {status, artifact_path, finding_summary}\n\
+  \n2. solve\n   Dispatch: task(..., prompt: \"execute solve from writing-plans\"\
+  )\n   Context: {issue_number, project_root, issues_prefix}\n   Writes: {issues_prefix}/{N}/artifacts/solve-output.yaml\n\
+  \   Returns: {status, artifact_path, finding_summary}\n\n3. validate\n   Dispatch:\
+  \ task(..., prompt: \"execute validate from writing-plans\")\n   Context: {issue_number,\
+  \ project_root, issues_prefix}\n   Writes: {issues_prefix}/{N}/artifacts/validate-findings.yaml\n\
+  \   Returns: {status, artifact_path, finding_summary}\n\n4. If validate returns\
+  \ FAIL, return to step 1 (max 3 iterations).\n   If PASS, dispatch completion.\n\
+  ```\n\n## File Structure\n\n```\nwriting-plans/\n  SKILL.md\n  tasks/\n    analyze.md\n\
+  \    retroactive.md\n    create.md\n    solve.md\n    validate.md\n    revise.md\n\
+  \    completion.md\n  contracts/\n    analyze-input-template.yaml\n    analyze-output-template.yaml\n\
+  \    retroactive-input-template.yaml\n    retroactive-output-template.yaml\n   \
+  \ create-input-template.yaml\n    create-output-template.yaml\n    solve-input-template.yaml\n\
+  \    solve-output-template.yaml\n    validate-input-template.yaml\n    validate-output-template.yaml\n\
+  \    revise-input-template.yaml\n    revise-output-template.yaml\n    completion-input-template.yaml\n\
+  \    completion-output-template.yaml\n  reference/\n    plan-artifact-format.md\n\
+  ```\n\n ### What Gets Removed\n\n- `writing-plans-creation/` directory (18 task\
+  \ files, 22 contracts, handoffs/)\n- `writing-plans-holistic/` directory (1 task\
+  \ file)\n- `writing-plans/SKILL.md` dispatcher\n\n### Total File Count\n\n| Before\
+  \ | After |\n|---|---|\n| 3 SKILL.md files | 1 SKILL.md |\n| 19 task files | 7 task\
+  \ files |\n| 22 contract templates | 14 contract templates |\n| 1 handoffs directory\
+  \ | 0 (removed) |\n| 0 reference directory | 1 reference directory |\n\n## External\
+  \ Caller Migration\n\n### Files Requiring Dispatch String Updates\n\n| File | Old\
+  \ Pattern | New Pattern |\n|---|---|---|\n| `approval-gate-scope/enforcement/auto-dispatch-table.md`\
+  \ | `writing-plans --task create` | `task(\"execute create from writing-plans\"\
+  )` |\n| `approval-gate-scope/tasks/verify-authorization/auto-dispatch.md` | `writing-plans\
+  \ --task create` | `task(\"execute create from writing-plans\")` |\n| `approval-gate-scope/tasks/verify-authorization/spec-to-plan-cascade.md`\
+  \ | `writing-plans --task create`, `writing-plans --task update` | `task(\"execute\
+  \ create from writing-plans\")`, `task(\"execute revise from writing-plans\")` |\n\
+  | `approval-gate-scope/tasks/verify-plan-pipeline.md` | `writing-plans 22-step pipeline`\
+  \ | `writing-plans pipeline` (cosmetic) |\n| `brainstorming/tasks/completion.md`\
+  \ | `writing-plans` (Path B) | `skill({name: \"writing-plans\"})` → `task(\"execute\
+  \ create from writing-plans\")` |\n| `issue-operations-comments/tasks/comment.md`\
+  \ | `writing-plans --task update` | `task(\"execute revise from writing-plans\"\
+  )` |\n| `plan-creation-pipeline/SKILL.md` | `writing-plans --task create` | `task(\"\
+  execute create from writing-plans\")` |\n| `reference/holistic-dimensions.yaml`\
+  \ | `writing-plans/tasks/update.md` | `writing-plans/tasks/revise.md` |\n| `guidelines/010-approval-gate.md`\
+  \ | `writing-plans --task update` | `task(\"execute revise from writing-plans\"\
+  )` |\n\n### Files Requiring No Change\n\nDispatch table, behavioral tests, audit\
+  \ references, spec-creation references, and conceptual references remain unchanged.\n\
+  \n## Phase Breakdown\n\n### Phase 1: Flat SKILL.md + task file stubs + contracts\n\
+  \n- Write new `writing-plans/SKILL.md` with Workflows section per #2076 format\n\
+  - Write 7 task file stubs with Purpose, Entry Criteria, Procedure, Exit Criteria,\
+  \ Result Contract\n- Write 14 contract templates\n- Write `reference/plan-artifact-format.md`\n\
+  - **Exit criteria:** New file structure exists, old files still present\n\n### Phase\
+  \ 2: analyze.md + retroactive.md + create.md + solve.md\n\n- Implement analyze.md\
+  \ (strict gate: spec verification, artifact validation, scope check)\n- Implement\
+  \ retroactive.md (lenient gate: backfill artifacts from spec body + codebase inspection)\n\
+  - Implement create.md (pipeline discovery, phase decomposition, routing table generation)\n\
+  - Implement solve.md (tools/solve, tools/plan dispatch)\n- **Exit criteria:** Create\
+  \ and retroactive workflows produce valid plan artifacts with skill+task references\n\
+  \n### Phase 3: validate.md + revise.md + completion.md\n\n- Implement validate.md\
+  \ (structural, skill+task validity, SC coverage, concern separation, DAG, holistic)\n\
+  - Implement revise.md (plan revision from findings, re-run solve)\n- Implement completion.md\
+  \ (lifecycle event, execution strategy)\n- **Exit criteria:** Revise workflow cycles\
+  \ correctly, max 3 iterations\n\n### Phase 4: External caller migration\n\n- Update\
+  \ all 9 caller files with new dispatch strings\n- **Exit criteria:** grep for old\
+  \ dispatch patterns returns zero matches in caller files\n\n### Phase 5: Remove\
+  \ old sub-skill directories\n\n- Delete `writing-plans-creation/` directory\n- Delete\
+  \ `writing-plans-holistic/` directory\n- **Exit criteria:** Both directories removed,\
+  \ no broken references\n\n### Phase 6: Behavioral tests\n\n- Replace existing `dispatch-boundary-writing-plans.sh`\
+  \ with new flat pipeline tests\n- Remove tests for removed functionality (clean-room,\
+  \ handoffs, etc.)\n- Add tests for: create workflow, revise loop, spec-not-found\
+  \ block, skill+task validation, retroactive backfill\n- **Exit criteria:** All new\
+  \ tests pass, old tests removed\n\n## Downstream Dependencies\n\nThis spec defines\
+  \ the plan artifact format and the consumer contract. The implementation pipeline\
+  \ must be remediated (separate spec) to:\n\n1. Accept skill+task plan references\
+  \ from the plan artifact\n2. Dispatch each phase as a clean-room sub-agent\n3. Dispatch\
+  \ RED and GREEN as separate clean-room sub-agents within each phase\n4. Handle phase\
+  \ DAG ordering from the plan\n\nThe plan writer can be built and tested against\
+  \ the contract without the pipeline remediation being complete.\n\n## Research Validation\n\
+  \nThe routing-table plan artifact design is validated by three independent research\
+  \ sources:\n\n1. **SkillRouter (arXiv 2603.22455)** — Skills are modular building\
+  \ blocks. The skill-routing problem is: given a task, identify relevant skills before\
+  \ execution. The routing-table plan artifact pre-resolves this — by the time the\
+  \ plan reaches the executor, the skill+task mapping is already determined. The executor\
+  \ doesn't need to route, it just dispatches what the plan specifies.\n\n2. **Dispatch\
+  \ Executor Pattern** — The executor receives a plan as a passive string and passes\
+  \ it through without modification. It does NOT generate or validate plans. This\
+  \ validates the clean separation: the plan writer produces the plan artifact, the\
+  \ executor consumes it. The plan is a passive data structure containing only routing\
+  \ references, not execution logic.\n\n3. **Plan-and-Execute Architecture** — Separates\
+  \ \"what to do\" from \"how to do it.\" The routing-table plan artifact is a pure\
+  \ Plan-and-Execute pattern. The plan says \"what\" (skill+task references, phase\
+  \ DAG, SC mappings). The implementation pipeline determines \"how\" (RED/GREEN cycle,\
+  \ clean-room dispatch, verification gates). Changes to the \"how\" don't require\
+  \ plan regeneration.\n\n## Open Questions\n\n1. **Spec approval frontmatter field:**\
+  \ What YAML frontmatter field indicates approval? Options: `status: approved`, `approved:\
+  \ true`, `approved-for: implementation`. The analyze task checks this field.\n\n\
+  2. **Backfill depth:** When artifacts are missing in retroactive mode, how much\
+  \ codebase inspection is acceptable? Full artifact generation (expensive) or minimal\
+  \ backfill from spec body (may produce lower-quality plans)?\n\n3. **Plan artifact\
+  \ format versioning:** Should the plan artifact include a `schema_version` field\
+  \ to allow format evolution?\n\n## Cross-References\n\n- #2076 — Skill card and\
+  \ task card architecture documentation standards (Workflows section format)\n- #2077\
+  \ — Replace spec-creation skill with flat architecture (precedent for this work)\n\
+  - Implementation pipeline remediation (separate spec, not yet filed)"
 created_at: '2026-07-23T18:04:50+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:39+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -15,3 +316,4 @@ sweep_evidence: Body is empty but plan.md confirms the target is the writing-pla
   superseding this rework.
 number: 2081
 github_url: https://github.com/michael-conrad/.opencode/issues/2081
+remote_url: https://github.com/michael-conrad/.opencode/issues/2081
