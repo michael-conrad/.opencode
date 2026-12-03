@@ -1,8 +1,42 @@
 title: '[BUG] spec-creation create.md duplicate ''### Step 2.1'' headings (lines 47,
   56) — second should be Step 2.2'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `.opencode/skills/spec-creation/tasks/create.md` has two sections both titled `###
+  Step 2.1`, so a sub-agent following the task card cannot distinguish them by heading.
+
+
+  ## Evidence
+
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 47: `### Step 2.1: Apply
+  format-level rules`
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 56: `### Step 2.1: Write
+  sc-summary.yaml`
+
+
+  The second heading should be `### Step 2.2`.
+
+
+  ## Severity
+
+
+  LOW — heading-collision navigation defect. The following `### Step 3` and `### Step
+  3.1` headings show the file uses a `Step N.N` sub-numbering scheme; the duplicate
+  `Step 2.1` breaks that progression.
+
+
+  ## Suggested Fix
+
+
+  Rename line 56 to `### Step 2.2: Write sc-summary.yaml`.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:30:31+00:00'
-updated_at: '2026-12-03T20:30:31+00:00'
+updated_at: '2026-12-03T20:30:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2379
