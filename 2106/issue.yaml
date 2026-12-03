@@ -1,7 +1,6 @@
 title: '[SPEC-FIX] Test framework DB isolation'
 status: closed
-labels:
-- ''
+labels: []
 body: '> **Migrated from michael-conrad/opencode-config#309** — this issue concerns
   `.opencode/` submodule content and was refiled to the correct repository.
 
@@ -432,7 +431,7 @@ body: '> **Migrated from michael-conrad/opencode-config#309** — this issue con
 
   '
 created_at: '2026-07-24T17:31:24+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:56:18+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -445,3 +444,4 @@ sweep_evidence: 'Already implemented, not attic-retired: commit 273a8a8e in .ope
   status is stale bookkeeping; no work remains on the live deck.'
 number: 2106
 github_url: https://github.com/michael-conrad/.opencode/issues/2106
+remote_url: https://github.com/michael-conrad/.opencode/issues/2106
