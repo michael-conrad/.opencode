@@ -1,8 +1,249 @@
 title: '[SPEC-FIX] Phase tracking sub-issues and comments bypass local .issues/ —
   remote issue system noise'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nStop polluting the remote issue tracker with internal phase-tracking\
+  \ noise. Sub-issues (phase tracking), progress comments, and unconditional promotion\
+  \ are all bypassing the `.issues/` local-first layer established by #86.\n\n## Problem\n\
+  \nThree distinct leaks from the `issue-operations` skill create remote issue noise:\n\
+  \n| # | Leak | Source File | Current Behavior |\n|---|------|-------------|------------------|\n\
+  | L1 | Sub-issues created directly on GitHub | `tasks/link-sub-issue.md` Steps 2-5\
+  \ | `[Task: #N]` issues created via `github_issue_write` — no `.issues/` stage,\
+  \ no local-first. Step 5 links via `github_sub_issue_write(method=\"add\")` requiring\
+  \ a remote database ID — incompatible with local-only sub-issues |\n| L2 | No promotion\
+  \ gate — everything goes remote | `tasks/creation.md` Step 2.1 | When `github.platform\
+  \ != local`, promotion is unconditional. No classification for \"is this stakeholder-facing?\"\
+  \ |\n| L3 | Comments go to GitHub only | `tasks/comment.md` | Progress updates posted\
+  \ via `github_add_issue_comment` — never routed to `.issues/open/NNN-slug/comments.md`\
+  \ |\n\n## Fix Approach\n\nThree independent fixes, single concern:\n\n### Fix L1:\
+  \ Sub-issues go local-only\n\nIn `link-sub-issue.md` Steps 2-5 (note: Steps 4-5\
+  \ have separate code blocks for GitHub via `github_issue_write` and GitBucket via\
+  \ `gitbucket-api` — both must be replaced with `local-issues` commands, as the `local-issues`\
+  \ tool is platform-agnostic and handles `.issues/` files regardless of remote platform):\n\
+  \n**Step 2 (revised — fallback):** After calling `github_issue_read(method=\"get_sub_issues\"\
+  )`, always supplement the API result with a `.issues/` frontmatter scan via `grep\
+  \ -l -E '^parent_issue: \"?'{M}\"?'(\"|$)' .issues/open/*/spec.md` to discover local-only\
+  \ sub-issues linked to parent `M`. Merge the local-found list with the remote-found\
+  \ list to produce the complete sub-issue set. (Do NOT gate the fallback on \"API\
+  \ returns empty\" — during the migration window where old remote and new local sub-issues\
+  \ may coexist, the API may return non-empty results from old sub-issues while new\
+  \ local ones remain undiscovered.)\n\nThe `-E` flag enables extended regex. The\
+  \ pattern `^parent_issue: \"?'{M}\"?'(\"|$)` matches both `parent_issue: 123` (unquoted,\
+  \ e.g., after a read+write cycle where the YAML value was re-serialized as a bare\
+  \ integer) and `parent_issue: \"123\"` (quoted, as written by the kwargs passthrough\
+  \ which stringifies values). The `_format_frontmatter` function (tool source line\
+  \ 187) wraps string values in double quotes when serializing, so freshly-updated\
+  \ frontmatter will have quoted values. The end-anchoring `(\"|$)` prevents prefix-collision\
+  \ (e.g., `{M}=12` does not match `parent_issue: \"123\"`).\n\n**Step 4 (revised):**\
+  \ Replace `github_issue_write(method=\"create\")` with:\n```bash\nlocal-issues create\
+  \ --title \"[Task: #M]\" --labels task\n```\nThe sub-issue gets created in `.issues/open/NNN-slug/spec.md`.\n\
+  \nAfter creation, write the phase prose body (from Step 3) to `.issues/open/NNN-slug/spec.md`,\
+  \ preserving the YAML frontmatter. The body content provides the implementation\
+  \ description for the phase task.\n\n**Step 4.5 (revised):** After creation, the\
+  \ sub-issue has no remote URL (it's local-only). Record the local `.issues/open/NNN-slug/spec.md`\
+  \ path for use in subsequent workflow steps.\n\n**Step 5 (revised — local linking):**\
+  \ Replace `github_sub_issue_write(method=\"add\", sub_issue_id=sub_issue[\"id\"\
+  ])` with a multi-part local linking mechanism:\n\n1. **Frontmatter linking (always):**\
+  \ Write `parent_issue: M` into the sub-issue's YAML frontmatter. Use `local-issues\
+  \ update N parent_issue=M` (the tool's kwargs passthrough accepts `key=value` pairs\
+  \ without `--` prefix) to set the `parent_issue` field. This step always runs regardless\
+  \ of parent promotion status. The value `M` is stored as a string in YAML; comparison\
+  \ tools should handle both string and numeric forms.\n\n2. **Comment bridge (discoverability):**\
+  \ Run `local-issues comment N --body '**Parent plan:** #{M}'` for all sub-issues.\
+  \ If the parent was promoted to remote (has `remote_url` in frontmatter), additionally\
+  \ include the URL: `local-issues comment N --body '**Parent plan:** [#M]({REMOTE_URL})'`.\
+  \ Single quotes prevent shell interpretation of `#M`.\n\n3. **Remote parent metadata\
+  \ (conditional):** If the parent issue was promoted to remote, record the parent's\
+  \ remote metadata. The agent reads `remote_issue` and `remote_url` from the parent's\
+  \ frontmatter and passes them explicitly:\n   ```bash\n   local-issues update N\
+  \ parent_remote_issue={REMOTE_ISSUE_NUMBER} parent_remote_url=\"{REMOTE_URL}\"\n\
+  \   ```\n   The `{REMOTE_ISSUE_NUMBER}` and `{REMOTE_URL}` are concrete values read\
+  \ from the promoted parent's frontmatter — NOT empty strings. Note: `parent_remote_issue`\
+  \ is stored as a string via kwargs passthrough; `remote_issue` (set by `cmd_record_remote`)\
+  \ is stored as an integer. This type difference is intentional and acceptable since\
+  \ `_parse_frontmatter` handles both.\n\n   **Why NOT `local-issues promote N --record-remote`:**\
+  \ The `promote --record-remote` command calls `cmd_record_remote()` which has side\
+  \ effects — it strips `needs-approval` labels from the target issue (tool source\
+  \ lines 422-426). This makes sense for the issue's own promotion, but would incorrectly\
+  \ strip approval state from a sub-issue when recording parent metadata. The kwargs\
+  \ passthrough via `local-issues update` avoids all promotion-adjacent side effects.\n\
+  \n**Verification table update:** The `link-sub-issue.md` Live Verification table\
+  \ (lines 108-130) currently references `github_issue_read(method=\"get\", issue_number=sub_number)`\
+  \ and `github_issue_read(method=\"get_sub_issues\", issue_number=M)` for sub-issue\
+  \ verification. After this fix, sub-issues are local-only with no remote counterpart\
+  \ — these checks must be updated to verify local `.issues/` frontmatter instead.\
+  \ Update the table's \"Sub-issue created\" row to verify `.issues/open/NNN-slug/spec.md`\
+  \ exists, and the \"Sub-issue linked to plan\" row to check `parent_issue: M` in\
+  \ local frontmatter via `grep '^parent_issue:' .issues/open/NNN-slug/spec.md`.\n\
+  \n**No remote promotion** — sub-issues are phase-tracking artifacts, not stakeholder\
+  \ deliverables.\n\n**Error handling:** If `local-issues create`, `local-issues update`,\
+  \ or `local-issues comment` fails, propagate the error as a HALT with a clear message.\
+  \ Do not silently fall back to remote creation. For the Step 2 fallback scan (`.issues/`\
+  \ grep), distinguish grep exit codes: exit code 1 (no matches found) is a valid\
+  \ result — return empty local list to merge with API results. Only exit code 2 (filesystem\
+  \ error, e.g., `.issues/` inaccessible) constitutes a failure and triggers a HALT.\n\
+  \n**Migration note:** This fix is forward-only. Existing remote sub-issues remain\
+  \ on GitHub. The agent must handle the divergence: old sub-issues appear in `github_issue_read(method=\"\
+  get_sub_issues\")`, new ones do not. The frontmatter `parent_issue` field provides\
+  \ the local equivalent. During the migration window, the Step 2 fallback unconditionally\
+  \ supplements API results with a local scan (as described above) to handle the hybrid\
+  \ case.\n\n### Fix L2: Promotion classification gate\n\nIn `creation.md`, add a\
+  \ new Step 2.0.5 between the existing Step 2.0 (local creation) and Step 2.1 (remote\
+  \ promotion), implementing a mandatory `promotion_classification` gate:\n\n| Classification\
+  \ | Meaning | Action |\n|----------------|---------|--------|\n| `stakeholder` |\
+  \ Spec/plan an external reviewer needs to see | Proceed to Step 2.1 (promote to\
+  \ remote) |\n| `internal` | Phase tracking, task breakdown, agent notes | Skip Step\
+  \ 2.1, keep local-only |\n\nDefault values per operation:\n\n| Operation | Default\
+  \ Classification | Rationale |\n|-----------|----------------------|-----------|\n\
+  | Spec creation (`[SPEC]`, `[SPEC-FIX]`, `[SPEC-ENHANCEMENT]`) | `stakeholder` |\
+  \ Needs review/approval |\n| Plan creation (`[PLAN]`) | `stakeholder` | Needs approval\
+  \ |\n| Task creation (`[Task: #N]`) | `internal` | Phase tracking, not stakeholder-facing\
+  \ |\n\nThe `promotion_classification` value is passed as a task context parameter\
+  \ (authorization_context block) by the caller before dispatching the `creation`\
+  \ task: `spec-creation` sets `stakeholder`, `link-sub-issue` sets `internal`, and\
+  \ `writing-plans` sets `stakeholder`.\n\nA label-based inference fallback fires\
+  \ when no explicit classification parameter is provided: normalize all label values\
+  \ to lowercase before matching. Labels starting with `spec` or `plan` → `stakeholder`;\
+  \ labels starting with `task` → `internal`. If no rule matches (label absent or\
+  \ unrecognized), the fallback DEFAULT is `internal` (conservative — keep local rather\
+  \ than expose to remote). This fallback default exists only for unexpected label\
+  \ values; normal operation always uses the explicit caller parameter.\n\nThe promotion\
+  \ if-check in Step 2.1 becomes:\n\n```python\nif github.platform != \"local\" and\
+  \ promotion_classification == \"stakeholder\":\n    # Promote to remote with exec-summary\
+  \ body\n    # After promotion succeeds, record remote metadata:\n    #   local-issues\
+  \ promote N --record-remote {URL} {NUMBER}\n    # This writes remote_issue, remote_url,\
+  \ and promoted_at to local frontmatter\n    ...\nelse:\n    # Issue remains local-only\
+  \ in .issues/open/\n```\n\n**Error handling:** If promotion fails (remote unavailable),\
+  \ the issue remains local-only with a `promotion_attempted: {TIMESTAMP}` frontmatter\
+  \ field. Do not retry silently — report the failure and let the developer decide.\n\
+  \n### Fix L3: Comments route local-first\n\nIn `comment.md`, the existing Step 1\
+  \ substantiveness gate must be modified: it currently says \"If not substantive:\
+  \ comment skipped (no posting)\" which exits the workflow entirely. Non-substantive\
+  \ comments must still be stored locally — the gate controls REMOTE posting only,\
+  \ not local storage.\n\n**Revised Step 1 behavior:** Check if the comment is substantive\
+  \ per the concrete definition below. If NOT substantive, skip the remote post but\
+  \ still proceed to Step 6 for local `.issues/open/NNN-slug/comments.md` append.\n\
+  \n**Replace existing Step 6 with new local-first stage:**\n\n1. Always append comment\
+  \ to `.issues/open/NNN-slug/comments.md` via `local-issues comment N --body \"...\"\
+  ` (regardless of platform). Use the LOCAL issue number N for all `local-issues`\
+  \ calls. For promoted issues, the local number is read from `.issues/open/NNN-slug/spec.md`\
+  \ — the `remote_issue` field stores the remote counterpart.\n2. Only post to remote\
+  \ if ALL of:\n   - The issue was promoted to remote (has `remote_issue` in frontmatter)\n\
+  \   - The comment is substantive per the concrete definition below\n\n**Concrete\
+  \ \"substantive\" definition** (replaces the previous subjective gate):\n\nA comment\
+  \ is substantive if it meets ANY of:\n- Describes a change to scope, acceptance\
+  \ criteria, or dependencies\n- Documents a decision that affects implementation\
+  \ approach\n- Reports a blocking condition that requires stakeholder action\n- Announces\
+  \ completion of a milestone or phase\n\nA comment is NOT substantive if it is:\n\
+  - \"Task complete\" or \"Status update\" without context\n- Progress markers without\
+  \ decision content\n- Agent self-documentation (notes only relevant to other agents)\n\
+  \n**Error handling:** If `local-issues comment` fails during the local-first append,\
+  \ HALT with a clear message. Before calling `local-issues comment N`, verify the\
+  \ local issue exists (`.issues/open/NNN-slug/spec.md` readable). If it does not\
+  \ exist (pre-existing remote-only issue created before this fix), HALT with a message\
+  \ to create the local counterpart first. Do not silently skip the comment, and do\
+  \ not proceed to the remote post. If the local append succeeds but the conditional\
+  \ remote post fails (API error, rate limit), the comment remains in `.issues/open/NNN-slug/comments.md`\
+  \ and the failure is reported without retrying — the local copy is the canonical\
+  \ record.\n\n**Behavioral test note for SC-6:** The behavioral enforcement test\
+  \ file is at `.opencode/tests/behaviors/comment-routing-local-first.sh` (created\
+  \ as part of implementation). The test procedures: (1) post a non-substantive comment\
+  \ to a promoted issue → verify the comment appears in `.issues/open/NNN-slug/comments.md`\
+  \ but NOT in remote comments via `github_issue_read(method=\"get_comments\")`. (2)\
+  \ Post a substantive comment to a promoted issue → verify exactly one new entry\
+  \ appears in remote comments.\n\nThis ensures `.issues/open/NNN-slug/comments.md`\
+  \ remains the canonical comment log. Remote comments are a publication copy for\
+  \ stakeholder visibility.\n\n## Files Changed\n\n| File | Change | Words |\n|------|--------|-------|\n\
+  | `.opencode/skills/issue-operations/tasks/link-sub-issue.md` | Replace Steps 2-5:\
+  \ unconditional supplement fallback with quoted/unquoted grep; Steps 4-5 use `local-issues`\
+  \ create + local frontmatter linking; update Live Verification table to check local\
+  \ frontmatter instead of remote API calls | ~150 |\n| `.opencode/skills/issue-operations/tasks/creation.md`\
+  \ | Add Step 2.0.5: promotion classification gate with lowercase-normalized label\
+  \ inference + fallback default `internal` | ~80 |\n| `.opencode/skills/issue-operations/tasks/comment.md`\
+  \ | Modify Step 1 to route non-substantive comments to local append; add Step 6\
+  \ local-first stage + concrete substantive definition + error handling + guard clause\
+  \ for pre-existing remote-only issues | ~150 |\n\nNew behavioral test artifact:\
+  \ `.opencode/tests/behaviors/comment-routing-local-first.sh`. No new tools. No new\
+  \ skills.\n\n## Success Criteria\n\n| SC | Criterion | Verification |\n|----|-----------|-------------|\n\
+  | SC-1 | Sub-issues created via `local-issues create` — verified by `.issues/open/`\
+  \ having the new issue | `ls .issues/open/*/spec.md` shows new task issue |\n| SC-2\
+  \ | Sub-issues NEVER promoted to remote (absolute — no exceptions) — verified by\
+  \ absent `remote_issue` and `remote_url` in YAML frontmatter (self-promotion fields)\
+  \ | `grep -E '^remote_issue:|^remote_url:' .issues/open/NNN-slug/spec.md` returns\
+  \ empty |\n| SC-3 | Specs (`[SPEC]`) still promote to remote via `stakeholder` default\
+  \ — verified by `remote_issue` present in spec's frontmatter | `grep -E '^remote_issue:\
+  \ [0-9]' .issues/open/NNN-slug/spec.md` returns value (numeric, not null/empty)\
+  \ |\n| SC-4 | Tasks (`[Task: #N]`) remain local-only via `internal` default — verified\
+  \ by triggering `creation.md` Step 2.0.5 with `internal` classification | `grep\
+  \ -E '^remote_issue:' .issues/open/NNN-slug/spec.md` returns empty |\n| SC-5 | Comments\
+  \ appended to `.issues/open/NNN-slug/comments.md` first — verified by reading the\
+  \ comments file showing new entry | `local-issues review N` output shows the comment\
+  \ body text in its comments section; or `grep` for the comment body string in `.issues/open/NNN-slug/comments.md`\
+  \ matches |\n| SC-6 | Remote comment only posted when issue is promoted AND comment\
+  \ is substantive (per concrete definition above). Non-substantive comments stored\
+  \ locally only. | Test procedure: (a) read remote comment count via `github_issue_read(method=\"\
+  get_comments\")` to establish baseline, (b) post non-substantive comment to promoted\
+  \ issue → verify `.issues/open/NNN-slug/comments.md` has entry AND re-read shows\
+  \ NO new remote entry. Post substantive comment → verify exactly one new remote\
+  \ entry above baseline. See `.opencode/tests/behaviors/comment-routing-local-first.sh`\
+  \ |\n| SC-7 | Plan issues (`[PLAN]`) still promote to remote via `stakeholder` default\
+  \ — verified by `remote_issue` present | `grep -E '^remote_issue: [0-9]' .issues/open/NNN-slug/spec.md`\
+  \ returns value (numeric, not null/empty) |\n| SC-8 | Sub-issue frontmatter contains\
+  \ `parent_issue` linking to parent plan; if parent was promoted to remote, also\
+  \ contains `parent_remote_issue` and `parent_remote_url` | `grep '^parent_issue:'\
+  \ .issues/open/NNN-slug/spec.md` returns line containing `parent_issue: \"M\"`;\
+  \ conditional: `grep '^parent_remote_issue:' .issues/open/NNN-slug/spec.md` returns\
+  \ value when parent promoted |\n| SC-9 | Step 2 in `link-sub-issue.md` unconditionally\
+  \ supplements API sub-issues with local `.issues/` frontmatter scanning | `grep\
+  \ -l -E '^parent_issue: \"?'{M}\"?'(\"|$)' .issues/open/*/spec.md` returns matching\
+  \ spec.md file paths |\n\n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n\
+  | Developer can't see sub-issues in GitHub project boards | Correct — sub-issues\
+  \ are internal phase tracking, not board artifacts. Cross-reference the plan issue\
+  \ number. |\n| Link between parent and sub-issue lost without GitHub formal sub-issue\
+  \ API | Local frontmatter linking via `parent_issue` field. `parent_remote_issue`/`parent_remote_url`\
+  \ bridge when parent was promoted. |\n| Behavioral test breakage | Tests use `opencode-cli\
+  \ run` against real model — behavioral assertions must be updated to expect local-first\
+  \ creation for sub-issues and updated comment routing |\n| `local-issues` tool failure\
+  \ during creation or commenting | Error handling documented in each fix above: HALT\
+  \ with clear message. No silent fallback to remote. |\n| Existing remote sub-issues\
+  \ create a permanent split (pre-fix = remote, post-fix = local) | Forward-only change.\
+  \ Existing remote sub-issues are left in place. Agent must handle the divergence.\
+  \ See migration note in Fix L1. |\n| `local-issues promote --record-remote` has\
+  \ side effects (label stripping) when called on non-promoted issues | Not used —\
+  \ parent cross-reference uses `local-issues update` kwargs passthrough instead,\
+  \ avoiding all promotion-side effects. |\n| Field name collision: SC-2 checks for\
+  \ absent `remote_issue` but parent cross-reference writes `parent_remote_issue`\
+  \ | Field names are distinct — `parent_remote_*` vs `remote_*`. The `grep -E '^remote_issue:'`\
+  \ in SC-2 does NOT match `parent_remote_issue`. Verified: grep searches for `^remote_issue:`\
+  \ (line-start anchor), which does not prefix-match `parent_remote_issue`. |\n| Hybrid\
+  \ migration: old remote sub-issues AND new local sub-issues coexist | Step 2 fallback\
+  \ is now unconditional — always supplements API results with local scan. Migration\
+  \ window handled. |\n| `parent_remote_issue` stored as string vs `remote_issue`\
+  \ stored as int | Intentionally accepted. The kwargs passthrough (`key=value`) stringifies\
+  \ all values; `cmd_link` stores as `int(github_num)`. Both are handled correctly\
+  \ by `_parse_frontmatter`. To avoid confusion, the L1 Step 5 documentation notes\
+  \ the type difference. |\n| `grep -l -E '^parent_issue: \"?'{M}\"?'(\"|$)'` may\
+  \ produce false positives when `{M}` contains regex metacharacters | `{M}` is always\
+  \ replaced with a plain integer (issue number). Prefix-collision guarded by end-anchoring\
+  \ on quote or newline — the trailing `(\"|$)` segment ensures only exact matches.\
+  \ |\n\n## Relationship to #571\n\nThis SPEC-FIX is smaller and faster than #571\
+  \ (Platform Routing Enforcement) but addresses the same noise problem. #571 would\
+  \ add exclusivity constraints preventing `github_*` calls outside issue-operations\
+  \ — both are independently valid. If #571 merged first, these changes still apply\
+  \ within the dispatcher.\n\n## Relationship to #586\n\nThis SPEC-FIX depends on\
+  \ #586 (local-issues tool defect fixes). The `local-issues` tool had 22 reported\
+  \ defects (closed/completed) — all fixes for `cmd_create`, `cmd_comment`, `cmd_search`,\
+  \ and `cmd_review` are required for this SPEC-FIX to function. Implement only after\
+  \ #586 is verified as merged.\n\n## Dependencies\n\n1. **#586 (required)** — local-issues\
+  \ tool must have all 22 defects fixed. Verify `local-issues create --labels task`,\
+  \ `local-issues comment N --body \"...\"`, `local-issues update N parent_issue=M`,\
+  \ and `local-issues update N parent_remote_issue={NUM} parent_remote_url={URL}`\
+  \ all work correctly before implementing this spec.\n2. **#523 (non-blocking soft\
+  \ dependency)** — adds worktree setup to local-issues. No file overlap. If #523\
+  \ merges first, `.issues/` has proper git worktree support. If #585 merges first,\
+  \ #523 migrates any local-only sub-issues as part of worktree setup.\n3. **#571\
+  \ (independent)** — Platform Routing Enforcement. No ordering constraint. Both independently\
+  \ valid.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:49:05+00:00'
-updated_at: '2026-12-03T19:49:05+00:00'
+updated_at: '2026-12-03T19:49:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/585
