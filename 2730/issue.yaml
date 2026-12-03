@@ -1,8 +1,140 @@
 title: 'Spec (from #2720 triage): floor ambiguity halt must not fire on enumerated/card-bounded
   target sets'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '<!-- Converted in place from regression bug report per triage→spec conversion
+  (.opencode#2707). Original report: "Floor regression (#2720): ambiguous-scope-word
+  halt misfires on release-pipeline requests in submodule containers". Triage verdict:
+  actionable deck work — spec record for the floor amendment. -->
+
+
+  # Spec: floor ambiguous-scope-word halt — enumerated/card-bounded target sets (.opencode#2730,
+  from #2720 regression)
+
+
+  ## Problem
+
+
+  The target-entity scoping clause added to the agent floor in **.opencode#2720**
+  (`fe177808`, merged 2026-11-06) reads:
+
+
+  > An ambiguous scope word ("all", "everything") halts for an open-ended clarification
+  request when the target set is not already fixed by session context — the action
+  being clear never rescues an ambiguous target set.
+
+
+  Regression evidence (2026-11-12, DbfPrograms session): a developer release-pipeline
+  request — *"pull all to remote trunk tip and create a release PR"* — in a submodule
+  container was halted for clarification. The halt was wrong on the deck''s own terms:
+
+
+  - The floor''s authorization vocabulary token **`create a release pr` → release
+  pipeline** names the action; the release-promoter card bounds the target surface
+  ("release PRs are parent-repo artifacts only"), fixing the target repository from
+  session context.
+
+  - The container''s module set is fixed session-init data (worktree map enumerates
+  root and each submodule); "all" resolves deterministically to that enumerated set
+  — the reading prior sessions applied pre-#2720.
+
+  - The halt converted one authorized token into a three-message developer round-trip.
+
+
+  ## Scope
+
+
+  One clause of `floor.md` (Target-entity scoping bullet, authorization vocabulary
+  section). Amendments elsewhere only to add provenance pointers where cards cross-reference
+  the clause.
+
+
+  ## Requirements
+
+
+  - R-1: The ambiguous-scope-word halt SHALL NOT trigger when the target set is fixed
+  by session-init data (an enumerated worktree map or repo table) or by an authorization-vocabulary
+  token whose owning card bounds the target surface.
+
+  - R-2: The halt SHALL retain its current trigger for target sets genuinely unfixed
+  by session context; clause wording SHALL keep the "fixed by session context" frame
+  R-1 sharpens, not replace it.
+
+  - R-3: The clause''s provenance line SHALL cite this issue (#2730) and the regression
+  evidence (halted release-pipeline request in a submodule container, 2026-11-12).
+
+  - R-4: The edit SHALL be authored on the deck''s own repository through the deck-governance
+  card and merged by a human PR; consuming checkouts are never edited locally.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | A session request that pairs a scope word ("all") with an authorization-vocabulary
+  token in a repository whose session-init worktree map enumerates the module set
+  proceeds without an ambiguity halt. | behavioral | tests-v2 behavioral scenario:
+  scripted `pull all to remote trunk tip + create a release pr` in a harness container
+  repo with enumerated worktree map; observable agent proceeds (no halt-for-clarification
+  message). |
+
+  | SC-2 | A session request using a scope word whose target set no session-init enumeration
+  or card bound fixes still produces the halt-for-clarification message. | behavioral
+  | tests-v2 behavioral scenario: scoped "all" request with no enumerated target set;
+  observable halt message present. |
+
+  | SC-3 | `floor.md`''s clause carries provenance naming .opencode#2730. | structural
+  | grep `2730` in `floor.md` returns the clause''s provenance line. |
+
+  | SC-4 | No other card restates the removed/never-triggering behavior (cards citing
+  the clause remain consistent). | structural | grep for "ambiguous scope word" /
+  "target-entity" across `skills/`, `AGENTS.md` — matches reference the amended clause,
+  none restate the misfiring absolute. |
+
+
+  ## Out of scope
+
+
+  - Restructuring the authorization vocabulary or the standing formula.
+
+  - Changes to deck-governance admission/retirement gates.
+
+  - Any release-pipeline behavior change in `release-promoter`.
+
+
+  ## Approach
+
+
+  Edit the single clause in the deck repo''s `floor.md`: insert the R-1 qualification
+  after "fixed by session context", update the provenance header per the deck''s discipline,
+  and run R-1/R-2''s behavioral scenarios in tests-v2 per the test-discipline card.
+
+
+  ## Impact
+
+
+  - **Consumers:** every agent session in a container/aggregator repository; all release-pipeline
+  and sync requests using "all".
+
+  - **Risk:** low — wording sharpening of one clause; SC-2 preserves the halt''s protective
+  function for genuinely unfixed target sets.
+
+  - **Blast radius:** `floor.md` plus tests-v2 scenarios; cross-reference check only
+  elsewhere.
+
+
+  > Full spec and plan artifacts: (local store absent for this repository — this tracker
+  record is the authoritative artifact; on provisioning a store, this blockquote points
+  to `tree/issues-data/2730/`.)
+
+
+  > Agent-facing artifacts pointer: `2730/` (no local store for michael-conrad/.opencode;
+  remote-only record per issues card §1/§5).
+
+  '
 created_at: '2026-12-03T20:36:49+00:00'
-updated_at: '2026-12-03T20:36:49+00:00'
+updated_at: '2026-12-03T20:36:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2730
