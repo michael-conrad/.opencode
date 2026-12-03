@@ -1,8 +1,253 @@
 title: '[SPEC] session-init: emit all repo entries including .issues worktrees + replace
   comment with brightline routing instruction'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Intent and Executive Summary
+
+
+  - **Problem Statement:** Two defects in `session-init`''s `## Repo Information`
+  section: (1) the collection logic skips `.issues` worktrees so the agent never learns
+  about them as routing targets; (2) the instructional line above the YAML data is
+  a YAML comment (`# Match file path...`) which the agent treats as metadata and ignores,
+  so the agent has no instruction to route by path.
+
+  - **Root Cause:** Three defects: (a) worktree filter at line 233-239 skips subdirectories
+  whose remote owner/repo matches the parent, catching `.issues/` worktrees; (b) scan
+  at line 219 uses `os.listdir(cwd)` which is single-level, never reaching `.opencode/.issues/`;
+  (c) line 709 emits a YAML comment (`# ...`) instead of an executable instruction
+  the agent reads.
+
+  - **Approach Chosen:** Remove the worktree filter, add one-level recursion into
+  submodule directories for nested worktrees, replace the YAML comment with a brightline/dark-prose
+  instruction.
+
+  - **Key Design Decisions:** `path` is the routing discriminant, not `owner/repo`.
+  Agent-facing instructions must be prose, not YAML comments.
+
+
+  ## Objective
+
+
+  1. Emit every subdirectory with a `.git` entry and resolvable remote as a repo info
+  entry, regardless of owner/repo match with parent. Include worktrees nested inside
+  submodule directories.
+
+  2. Replace the YAML-commented instruction line with a brightline/dark-prose routing
+  mandate that the agent reads as an instruction.
+
+
+  ## Context
+
+
+  Current `collect_repo_info()` in `tools/session-init`:
+
+
+  - Scans immediate subdirectories of `cwd` via `os.listdir(cwd)`
+
+  - Skips entries whose `(owner, repo)` matches the parent (worktree filter)
+
+  - `.issues/` worktree at root skipped because it resolves to same `owner/repo` as
+  parent
+
+  - `.opencode/.issues/` worktree never reached (two levels deep)
+
+
+  Line 709 currently emits:
+
+  ```python
+
+  print("# Match file path to entry for owner/repo/platform values.")
+
+  ```
+
+  This produces a YAML comment (`#...`) which the agent treats as invisible metadata.
+  The agent needs an executable prose instruction.
+
+
+  Replacement text — brightline format, positive mandate, identity-contrast:
+
+  ```
+
+  Professional engineers route issue operations by matching affected file paths to
+  the `path` prefix below, then using that entry''s `owner` and `repo`. Amateurs default
+  to root and route to the wrong repo.
+
+  ```
+
+
+  ## Affected Files
+
+
+  | Path | Anchor | Description |
+
+  |------|--------|-------------|
+
+  | `tools/session-init` | `collect_repo_info()` | Repo discovery and filtering logic
+  |
+
+  | `tools/session-init` | Line 709 — print output | Comment → brightline instruction
+  replacement |
+
+  | `tools/session-init` | `install_hooks()` | Calls `collect_repo_info()` — must
+  handle new entries correctly |
+
+  | `tools/session-init` | `bootstrap_worktree_layout()` | Iterates `collect_repo_info()`
+  for submodule updates — must handle new entries correctly |
+
+
+  ## Fix Approach
+
+
+  ### Change 1: Remove worktree filter
+
+
+  Delete the block that compares `(sub_owner, sub_repo)` against `(parent_owner, parent_repo)`
+  and skips on match. After removal, entries are differentiated by `path` — no collision
+  exists.
+
+
+  ### Change 2: Submodule recursion for nested worktrees
+
+
+  After the immediate-scan loop, walk the `.gitmodules` file (or check each entry
+  already found for submodule status) and scan one level into each submodule directory
+  for additional `.git` entries. This catches `.opencode/.issues/`. Apply the same
+  `.git` + remote check.
+
+
+  ### Change 3: Replace YAML comment with brightline instruction
+
+
+  Replace:
+
+  ```python
+
+  print("# Match file path to entry for owner/repo/platform values.")
+
+  ```
+
+  With:
+
+  ```python
+
+  print("Professional engineers route issue operations by matching affected file paths
+  to the `path` prefix below, then using that entry''s `owner` and `repo`. Amateurs
+  default to root and route to the wrong repo.")
+
+  ```
+
+
+  ### Change 4: Caller audit
+
+
+  Both `install_hooks()` and `bootstrap_worktree_layout()` call `collect_repo_info()`
+  and iterate entries. They filter on `dir_name == "."` and `os.path.isdir(dir_name)`
+  — verify these guards work correctly with additional entries.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Root `.issues/` worktree appears in `## Repo Information` output with `path:
+  .issues` and correct values | `behavioral` | `uv run ./tools/session-init \| grep
+  -A4 ''path: \\.issues''` — must return 4 lines of YAML |
+
+  | SC-2 | `.opencode/.issues/` worktree appears with `path: .opencode/.issues` and
+  correct values | `behavioral` | `uv run ./tools/session-init \| grep -A4 ''path:
+  \\.opencode/.issues''` — must return 4 lines of YAML |
+
+  | SC-3 | Root entry (`path: .`) still appears first in output | `behavioral` | `uv
+  run ./tools/session-init \| grep -A4 ''^- path: \\.$''` — must exist as first YAML
+  entry |
+
+  | SC-4 | Submodule entry (`path: .opencode`) still appears | `behavioral` | `uv
+  run ./tools/session-init \| grep -A4 ''path: \\.opencode$''` — must exist |
+
+  | SC-5 | Old YAML comment `# Match file path to entry...` removed from print section
+  | `structural` | `grep -c ''# Match file path to entry'' tools/session-init` — must
+  return 0 |
+
+  | SC-6 | Brightline instruction appears in output above the YAML entries | `behavioral`
+  | `uv run ./tools/session-init \| grep ''Professional engineers route''` — must
+  match |
+
+  | SC-7 | `install_hooks()` does not crash with additional entries | `behavioral`
+  | `uv run ./tools/session-init` — must exit 0 |
+
+  | SC-8 | `bootstrap_worktree_layout()` does not crash with additional entries |
+  `behavioral` | `uv run ./tools/session-init` — must exit 0 |
+
+
+  ### Semantic Intent Notes
+
+
+  - **SC-1, SC-2**: `.issues` worktrees are valid routing targets with distinct `path`
+  values. The agent must know about them to issue correct MCP API calls.
+
+  - **SC-3, SC-4**: Root and submodule entries are primary routing targets. Removing
+  the worktree filter must not suppress them.
+
+  - **SC-5, SC-6**: The comment line is semantically invisible to the agent — it must
+  become an executable prose instruction. SC-5 checks for the exact YAML comment string
+  (`# Match file path to entry`), not the docstring text.
+
+  - **SC-7, SC-8**: Callers iterate `collect_repo_info()` results — they must handle
+  subdirectory entries robustly regardless of count.
+
+
+  ## Documentation Sources
+
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |----------------|-------------------|---------|
+
+  | Direct source search | `tools/session-init` `collect_repo_info()` | Analyze filtering
+  logic |
+
+  | Direct source search | `tools/session-init` `install_hooks()`, `bootstrap_worktree_layout()`
+  | Audit callers |
+
+  | In-session exploration | `000-critical-rules.md` critical-rules-036 | Existing
+  repo routing rules |
+
+
+  ## Risk and Edge Cases
+
+
+  - **Duplicate remote URLs in output:** Entries like `.` and `.issues` will both
+  show the same remote URL. Harmless — the agent routes by `path`.
+
+  - **Orphaned worktrees with missing remotes:** Existing guard `if not sub_url: continue`
+  handles this silently.
+
+  - **Submodule directory has no nested worktrees:** Zero additional entries — valid
+  state, no crash.
+
+  - **Multiple nested worktrees in submodules:** Each gets its own entry. One-level
+  recursion prevents unbounded traversal.
+
+
+  ## Phases
+
+
+  Single-phase change: all four changes apply to one file and should be implemented
+  together.
+
+
+  ## All-or-Nothing Gate
+
+
+  ALL success criteria MUST pass for implementation to be considered complete. Any
+  FAIL triggers autonomous remediation. If re-verification also fails (double-failure),
+  HALT with blocker report.
+
+
+  🤖 OpenCode (deepseek-v4-flash) revised'
 created_at: '2026-12-03T20:11:19+00:00'
-updated_at: '2026-12-03T20:11:19+00:00'
+updated_at: '2026-12-03T20:11:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/945
