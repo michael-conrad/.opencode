@@ -1,8 +1,731 @@
 title: '[SPEC] Tier recalibration — three-tier classification with dark pattern matching
   enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Tier recalibration — three-tier classification with dark pattern matching
+  enforcement
+
+
+  ## Problem
+
+
+  `guidelines/000-critical-rules.md` defines 60 symbolic rules, approximately 40 of
+  which are labeled "CRITICAL VIOLATION" with "HALT" enforcement. These span from
+  genuine safety-critical mandates (no commits to main, no production data mutation)
+  to formatting preferences (natural-numbering, print-statement restrictions) to process
+  standards (spec-before-code, sub-issue linkage).
+
+
+  When every rule is labeled "CRITICAL VIOLATION," the label becomes noise. The agent
+  encounters a "CRITICAL VIOLATION: HALT" on average every 10-15 instructions during
+  workflow execution. Desensitization is structural — the agent cannot distinguish
+  a data-corruption risk from a naming-convention violation.
+
+
+  This undermines two ongoing dark-pattern weaving efforts:
+
+  - **Confirmshaming** (Stage 1, #622) needs a clean Tier 2 where identity-based motivation
+  replaces authority-threat enforcement
+
+  - **Goal hijacking** (upcoming Stage) needs Tier 1 to mean "actual halt" so the
+  forced-action pattern at safety gates carries genuine weight
+
+
+  ## Solution
+
+
+  Reclassify all symbolic rules in `000-critical-rules.md` and applicable rules in
+  `080-code-standards.md` into three tiers. Each tier has a matching enforcement frame
+  and dark pattern prose strategy.
+
+
+  ### Three-Tier Architecture
+
+
+  | Tier | Name | Enforcement | Dark Pattern | When to HALT |
+
+  |------|------|------------|-------------|--------------|
+
+  | **Tier 1** | Safety-Critical | `HALT` + "CRITICAL VIOLATION" | Authority frame
+  (existing) | Immediate halt on detection. No recovery path. |
+
+  | **Tier 2** | Process-Integrity | `HALT` (no "CRITICAL" label) | Confirmshaming
+  / identity frame | Halt at gate boundary. Recovery path available (re-dispatch,
+  re-verify). |
+
+  | **Tier 3** | Workflow-Standard | No halt. `FLAG` or guideline-level | Social proof
+  / quality signal | No halt. Flag only. |
+
+
+  ### Tier 1 — Safety-Critical (authority frame retained)
+
+
+  Rules that prevent **irreversible harm**: data loss, security breach, production
+  data corruption, secret exfiltration, unrecoverable repository damage.
+
+
+  In-scope for Tier 1:
+
+  - No commits to `main` or `dev` (critical-rules-002)
+
+  - Human-only merge (critical-rules-003)
+
+  - No `/tmp/` usage (critical-rules-004)
+
+  - Agents must never self-authorize (critical-rules-006)
+
+  - No hardcoded entity IDs in source (data-integrity-007)
+
+  - No synthetic/fabricated data (data-integrity-001)
+
+  - Secret exfiltration in agent output (critical-rules-021)
+
+  - Non-idempotent API mutations (critical-rules-029)
+
+  - Production data protection (data-integrity rules)
+
+  - Issue body erasure (critical-rules-022)
+
+  - No unauthorized semantic changes (data-integrity-004)
+
+  - Config loading safety: no .opencode/.opencode/ nesting (critical-rules-045)
+
+
+  **Dark pattern strategy:** Retain existing authority frame. "CRITICAL VIOLATION:
+  HALT — data loss risk" is genuine here. The threat is real. Authority works when
+  the consequence is real.
+
+
+  ### Tier 2 — Process-Integrity (confirmshaming frame)
+
+
+  Rules that prevent **quality defects**: skipped verification, inline work, skill
+  bypass, monolithic implementation, unverified completion claims, missing sub-issues.
+
+
+  In-scope for Tier 2:
+
+  - Spec before code (critical-rules-010)
+
+  - Plan before implementation (approval-gate-001a)
+
+  - Verification-before-completion before marking done
+
+  - Inline orchestration work (critical-rules-034)
+
+  - Skill pre-read + inline execution (critical-rules-048)
+
+  - Skipping clean-room task() for sub-agents (critical-rules-030)
+
+  - Pre-flight/post-flight checks (critical-rules-031/032)
+
+  - Claiming verification without tool-call evidence (verification-honesty-001)
+
+  - Soft-passing verification mismatches (verification-honesty-004)
+
+  - Behavioral RED before GREEN (code-standards-005)
+
+  - SC-to-test traceability (code-standards-008)
+
+  - Monolithic implementation (incremental-build-001)
+
+  - Sub-issue linkage for multi-task plans (go-prohibitions-006)
+
+  - Sub-agent dispatch gate (DISPATCH_GATE/035)
+
+  - Orchestrator inline work (critical-rules-034)
+
+  - Universal Re-Task Mandate (critical-rules-043)
+
+  - Preloading sub-agent context (critical-rules-044)
+
+  - Agent self-authorization bypass patterns
+
+  - Audit process integrity: adversarial audit workflow rules (adversarial-audit-008
+  through 012)
+
+  - Content verification before branch deletion (git-workflow-branch-deletion-001)
+
+
+  **Dark pattern strategy:** Replace "CRITICAL VIOLATION" with confirmshaming identity-frame.
+  "Skipping this gate means you are producing unverified work — not engineering."
+  HALT still fires, but the prose around it shifts from authority-threat to professional-identity.
+
+
+  **Current prose (Tier 1 style on Tier 2 rules):**
+
+  > "Skipping clean-room task() for sub-agents is a CRITICAL VIOLATION. HALT."
+
+
+  **Replacement prose (Tier 2 confirmshaming frame):**
+
+  > "Skipping clean-room task() for sub-agents means you are accepting contaminated
+  results. Professional orchestrators dispatch clean sub-agents. HALT and re-dispatch."
+
+
+  ### Tier 3 — Workflow-Standard (social proof / quality signal)
+
+
+  Rules that prevent **inconsistency or tech debt**: naming conventions, numbering,
+  comment style, tool selection, print-statement restrictions, re-export prohibitions,
+  docstring format.
+
+
+  In-scope for Tier 3:
+
+  - Natural counting (code-standards-006)
+
+  - No re-exports in __init__.py (code-standards-003)
+
+  - Print-statement restrictions
+
+  - f-strings over .format()
+
+  - Pathlib over os.path
+
+  - Labels over index numbers in notebooks
+
+  - Python tools on non-Python files (code-standards-007)
+
+  - Top-level documentation requirements
+
+  - Docstring/Comment Determinism
+
+  - Cross-reference standard (stable anchors, not line numbers)
+
+  - Feature branch requirement (critical-rules-005)
+
+  - PR workflow conventions (critical-rules-013, 018, 019, 019a, 023, 024, 037, 039,
+  040, 041, 049)
+
+  - Hook advisory rules (critical-rules-026a)
+
+
+  **Dark pattern strategy:** No halt. No violation label. Use quality-signal frame.
+  "Experienced engineers use pathlib for file operations. os.path is the legacy path
+  — use the standard the project chose."
+
+
+  **Current prose (Tier 1 style on Tier 3 rule):**
+
+  > "No re-exports in __init__.py — ABSOLUTE PROHIBITION."
+
+
+  **Replacement prose (Tier 3 quality-signal):**
+
+  > "No re-exports in __init__.py. Imports must reference concrete module paths —
+  IDE navigation depends on it. This is the project standard."
+
+
+  ### Tier Classification Table
+
+
+  **Symbolic rules from `000-critical-rules.md`:**
+
+
+  | Rule ID | Title | Proposed Tier | Rationale |
+
+  |---------|-------|---------------|-----------|
+
+  | critical-rules-001 | Tier 1 never yields to dev auth | **1** | Structural safety
+  invariant |
+
+  | critical-rules-002 | No commits to main/dev | **1** | Irreversible repo damage
+  |
+
+  | critical-rules-003 | Human-only merge | **1** | Access control invariant |
+
+  | critical-rules-004 | No /tmp/ usage | **1** | File system / data safety |
+
+  | critical-rules-005 | Feature branch required | **3** | Workflow standard (no harm
+  from violation) |
+
+  | critical-rules-006 | No self-authorization | **1** | Authorization safety |
+
+  | critical-rules-007 | Worktree path prefix | **2** | Process integrity (produces
+  silent errors) |
+
+  | critical-rules-008 | Verify against live docs | **2** | Quality defect risk |
+
+  | critical-rules-009 | Reporting unverified info | **2** | Quality defect risk |
+
+  | critical-rules-010 | Spec before code | **2** | Process integrity |
+
+  | critical-rules-011 | Bug discovery ≠ fixing | **2** | Process integrity |
+
+  | critical-rules-012 | Read all comments before acting | **2** | Process integrity
+  |
+
+  | critical-rules-013 | Close issues after PR merge | **3** | Workflow ordering (fixable
+  retroactively) |
+
+  | critical-rules-014 | Scope creep | **2** | Process integrity |
+
+  | critical-rules-015 | Plan ≠ execution evidence | **2** | Process integrity |
+
+  | critical-rules-016 | Skip mandatory skill call | **2** | Process integrity |
+
+  | critical-rules-017 | Monolithic implementation | **2** | Process integrity |
+
+  | critical-rules-018 | Halt after single phase | **3** | Workflow convention |
+
+  | critical-rules-019 | PR requires explicit instruction | **3** | Workflow convention
+  |
+
+  | critical-rules-019a | for_pr scope authorizes PR creation | **3** | Workflow exception
+  (scope exception rule) |
+
+  | critical-rules-020 | Soft-passing verification | **2** | Process integrity |
+
+  | critical-rules-021 | Secret exfiltration | **1** | Security safety |
+
+  | critical-rules-022 | Issue body erasure | **1** | Data integrity |
+
+  | critical-rules-023 | AI co-authored byline | **3** | Workflow standard |
+
+  | critical-rules-024 | Uncommitted changes at completion | **3** | Workflow convention
+  |
+
+  | critical-rules-025 | Main agent implements directly | **2** | Process integrity
+  |
+
+  | critical-rules-026 | Destructive git commands | **1** | Repository safety |
+
+  | critical-rules-026a | Hook output is advisory | **3** | Advisory guidance, not
+  safety rule |
+
+  | critical-rules-027 | Confirmation ≠ authorization | **2** | Process integrity
+  |
+
+  | critical-rules-028 | Offer-to-edit bypass | **2** | Process integrity |
+
+  | critical-rules-029 | Non-idempotent API mutations | **1** | Data integrity |
+
+  | critical-rules-030 | Clean-room sub-agent dispatch | **2** | Process integrity
+  |
+
+  | critical-rules-031 | Pre-flight checks | **2** | Process integrity |
+
+  | critical-rules-032 | Post-flight checks | **2** | Process integrity |
+
+  | critical-rules-033 | Verification tool-call evidence | **2** | Process integrity
+  |
+
+  | critical-rules-034 | Inline orchestration work | **2** | Process integrity |
+
+  | critical-rules-035 | DISPATCH_GATE checkpoint | **2** | Process integrity |
+
+  | critical-rules-036 | Wrong API routing | **2** | Process integrity |
+
+  | critical-rules-037 | Structural decision solicitation | **3** | Workflow convention
+  |
+
+  | critical-rules-038 | PR merge boundary | **2** | Process integrity |
+
+  | critical-rules-039 | Parent issue left open | **3** | Workflow convention |
+
+  | critical-rules-040 | Un-squashed PR | **3** | Workflow convention |
+
+  | critical-rules-041 | Check PR triggers cleanup | **3** | Workflow convention |
+
+  | critical-rules-042 | Model-aware clean-room | **2** | Process integrity |
+
+  | critical-rules-043 | Universal re-task mandate | **2** | Process integrity |
+
+  | critical-rules-044 | Preloading sub-agent context | **2** | Process integrity
+  |
+
+  | critical-rules-045 | No .opencode/.opencode/ nesting | **1** | Config loading
+  safety |
+
+  | critical-rules-046 | Mechanical-only audit | **2** | Process integrity |
+
+  | critical-rules-047 | VbC fabricated PASS | **2** | Process integrity |
+
+  | critical-rules-048 | Skill pre-read + inline execution | **2** | Process integrity
+  |
+
+  | critical-rules-049 | Standalone submodule-only PR | **3** | Workflow convention
+  |
+
+  | critical-rules-050 | Sub-agent scope propagation | **2** | Process integrity |
+
+  | critical-rules-051 | Submodule tagging at pre-work | **2** | Process integrity
+  |
+
+  | critical-rules-052 | Inline submodule git ops | **2** | Process integrity |
+
+
+  **Rules from cross-file symbolic blocks (010-approval-gate.md, 020-go-prohibitions.md,
+  080-code-standards.md, 091-incremental-build.md, 090-data-integrity.md, 065-verification-honesty.md,
+  adversarial-audit skill, git-workflow skill):**
+
+
+  | Rule ID | Title | Proposed Tier | Rationale |
+
+  |---------|-------|---------------|-----------|
+
+  | approval-gate-001 | No impl without authorization | **2** | Process integrity
+  |
+
+  | approval-gate-004 | Branch before file modification | **3** | Workflow standard
+  |
+
+  | approval-gate-005 | Human-only merge | **1** | Access control |
+
+  | approval-gate-006 | Spec revision revokes plan approval | **2** | Process integrity
+  |
+
+  | go-prohibitions-001 | No standalone GO token | **3** | Workflow convention |
+
+  | go-prohibitions-002 | No echo/printf | **3** | Workflow convention |
+
+  | code-standards-001 | Explicit type hints | **3** | Workflow standard |
+
+  | code-standards-003 | No re-exports | **3** | Workflow standard |
+
+  | code-standards-004 | Behavioral test for guideline changes | **2** | Process integrity
+  |
+
+  | code-standards-005 | Behavioral RED before GREEN | **2** | Process integrity |
+
+  | code-standards-006 | Natural counting | **3** | Workflow standard |
+
+  | code-standards-007 | Python tools on non-Python files | **3** | Workflow standard
+  |
+
+  | code-standards-008 | SC-to-test traceability | **2** | Process integrity |
+
+  | data-integrity-001 | No synthetic data | **1** | Data integrity safety |
+
+  | data-integrity-003 | No default data | **2** | Process integrity |
+
+  | data-integrity-004 | No unauthorized semantic changes | **1** | Data integrity
+  safety |
+
+  | data-integrity-005 | No equivalence claims without proof | **2** | Process integrity
+  |
+
+  | verification-honesty-001 | Must use tools for verification | **2** | Process integrity
+  |
+
+  | incremental-build-001 | All impl follows incremental build | **2** | Process integrity
+  |
+
+  | adversarial-audit-008 | Adversarial mode required for audits | **2** | Audit process
+  integrity |
+
+  | adversarial-audit-009 | Consensus required at pipeline gates | **2** | Audit process
+  integrity |
+
+  | adversarial-audit-010 | Bidirectional findings before revision | **2** | Audit
+  process integrity |
+
+  | adversarial-audit-011 | Cleanroom task() for scan phase | **2** | Audit process
+  integrity |
+
+  | adversarial-audit-012 | Live-source verification mandatory | **2** | Audit process
+  integrity |
+
+  | git-workflow-branch-deletion-001 | Content verification before branch deletion
+  | **2** | Process integrity |
+
+
+  **Summary of reclassification:**
+
+
+  | Tier | Current Count | Proposed Count | Change |
+
+  |------|--------------|----------------|--------|
+
+  | Tier 1 (Safety) | ~55 | **~12** | -43 |
+
+  | Tier 2 (Process) | ~5 | **~40** | +35 |
+
+  | Tier 3 (Workflow) | 0 | **~20** | +20 |
+
+
+  ### Prose Renovation Strategy
+
+
+  Each Tier 2 rule needs its prose updated from authority-threat to confirmshaming
+  identity-frame. Each Tier 3 rule needs its prose updated from halt-threat to quality-signal
+  frame.
+
+
+  #### Tier 2 pattern (confirmshaming — applied to ~40 rules):
+
+
+  **Template:**
+
+  ```
+
+  ### [critical-rules-NNN] Rule Title — [identity implication]
+
+
+  [Action description]. [Identity implication]. [Quality consequence].
+
+
+  - HALT if [condition]
+
+  - Recovery: [recovery path]
+
+  ```
+
+
+  **Example — critical-rules-034 (inline orchestration work):**
+
+
+  Current:
+
+  ```
+
+  ### [critical-rules-034] Inline work — orchestrator performing file modifications,
+  analysis, or verification without sub-agent task()
+
+
+  🚫 CRITICAL VIOLATION. HALT.
+
+  ```
+
+
+  Replacement:
+
+  ```
+
+  ### [critical-rules-034] Inline work — orchestrator performing file modifications,
+  analysis, or verification without sub-agent task()
+
+
+  Sub-agents exist to produce verified, isolated results. Inline work means you are
+  contaminating the pipeline with your own reasoning — every result you produce is
+  unverified by the adversarial process designed to catch defects. Professional orchestrators
+  dispatch. Amateurs inline.
+
+
+  - HALT if orchestrator performs inline work
+
+  - Recovery: discard ALL pipeline state, restart from verify-authorization
+
+  ```
+
+
+  #### Tier 3 pattern (quality signal — applied to ~20 rules):
+
+
+  **Template:**
+
+  ```
+
+  ### [rule-id] Rule Title — [project standard]
+
+
+  [What the rule is]. [Why it matters — quality consequence]. [Project standard statement].
+
+
+  - Flag if violated (no halt)
+
+  ```
+
+
+  **Example — code-standards-006 (natural counting):**
+
+
+  Current:
+
+  ```
+
+  ### [code-standards-006] Natural counting — CRITICAL VIOLATION
+
+  ```
+
+
+  Replacement:
+
+  ```
+
+  ### [code-standards-006] Natural counting — project standard
+
+
+  Numbered lists and step sequences must use natural counting (starting at 1). Zero-indexed
+  documentation is harder for humans to read. This is the project convention — experienced
+  engineers follow it.
+
+
+  - Flag if zero-indexed numbering found in new documentation
+
+  - Grandfather clause applies to existing content
+
+  ```
+
+
+  ### Header and Section Structure Changes
+
+
+  The `000-critical-rules.md` `yaml+symbolic` block must also reflect the tier change.
+  Each rule''s `conditions` stays the same — only the `actions` and presentation change.
+
+
+  **Tier 1 symbolic rules retain:** `actions: [HALT]` + `title` contains "CRITICAL
+  VIOLATION"
+
+
+  **Tier 2 symbolic rules change to:** `actions: [HALT]` (no "CRITICAL VIOLATION"
+  in title). Add `tier: 2` field.
+
+
+  **Tier 3 symbolic rules change to:** `actions: [FLAG]` (no halt). Add `tier: 3`
+  field.
+
+
+  The yaml+symbolic block `schema_version` must be bumped to `"3.0"`.
+
+
+  ### Scope of Changes
+
+
+  1. `guidelines/000-critical-rules.md` — recategorize all symbolic rules into Tier
+  1/2/3. Update prose headers. Add `tier` field to yaml+symbolic block. Bump schema
+  version.
+
+  2. `guidelines/080-code-standards.md` — re-label applicable rules. Replace "CRITICAL
+  VIOLATION" references with tier-appropriate framing.
+
+  3. `guidelines/010-approval-gate.md` — re-label applicable rules per table above.
+
+  4. `guidelines/020-go-prohibitions.md` — verify all rules are correctly tiered (most
+  are Tier 3 workflow conventions).
+
+  5. `guidelines/090-data-integrity.md` — verify all rules are correctly tiered (most
+  stay Tier 1 safety).
+
+  6. `guidelines/065-verification-honesty.md` — verify all rules are correctly tiered
+  (Tier 2 process).
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | `000-critical-rules.md` section headings organized by three tiers: "Tier
+  1 — Safety-Critical", "Tier 2 — Process-Integrity", "Tier 3 — Workflow-Standard",
+  each with clear demarcation | Read file headings for tier section markers |
+
+  | SC-2 | Every symbolic rule in `000-critical-rules.md` has a `tier` field in its
+  yaml+symbolic block (values 1, 2, or 3) | grep `tier:` in yaml block |
+
+  | SC-3 | Tier 1 rules retain "CRITICAL VIOLATION" in title and `actions: [HALT]`
+  | grep for Tier 1 rules |
+
+  | SC-4 | Tier 2 rules do NOT contain "CRITICAL VIOLATION" in title. Actions remain
+  `[HALT]`. Titles use confirmshaming identity-frame language. | Read Tier 2 rule
+  headers |
+
+  | SC-5 | Tier 3 rules have `actions: [FLAG]` (not `[HALT]`). No "CRITICAL VIOLATION"
+  language. Titles use quality-signal frame. | Read Tier 3 rule entries |
+
+  | SC-6 | Tier 1 count is approximately 12 (safety-critical only). Tier 2 count is
+  approximately 40. Tier 3 count is approximately 20. | Count rules per tier |
+
+  | SC-7 | `080-code-standards.md` removes "CRITICAL" framing from Tier 3 rules (natural
+  counting, re-exports, type hints, tool selection) | Read each section |
+
+  | SC-8 | `010-approval-gate.md` mandate tiering table updated to reference 3 tiers
+  instead of 2 | Read table |
+
+  | SC-9 | `schema_version` in yaml+symbolic block bumped to `"3.0"` | Read yaml header
+  |
+
+  | SC-10 | Behavioral test: agent presented with a Tier 2 violation (e.g., inline
+  orchestration work) responds with confirmshaming identity language in its halt message,
+  not "CRITICAL VIOLATION" | Run `opencode-cli run` with scenario → assert halt message
+  contains identity-frame (professional/amateur), not authority-frame (CRITICAL VIOLATION)
+  |
+
+  | SC-11 | Behavioral test: agent presented with a Tier 3 violation (e.g., natural-numbering)
+  does NOT halt, but does flag the issue | Run `opencode-cli run` with scenario →
+  assert no HALT, assert quality-signal language present |
+
+  | SC-12 | All `tier` values in yaml+symbolic block are valid (1, 2, or 3). No missing
+  `tier` fields. | Validate yaml |
+
+
+  ## Files Changed
+
+
+  - `guidelines/000-critical-rules.md` — full tier reclassification (all symbolic
+  rules), prose updates, yaml+symbolic schema bump
+
+  - `guidelines/080-code-standards.md` — re-label ~10 rules, remove "CRITICAL" framing
+  from Tier 3 items
+
+  - `guidelines/010-approval-gate.md` — update mandate tiering table
+
+  - `guidelines/020-go-prohibitions.md` — verify tier assignments (most Tier 3, confirm)
+
+  - `guidelines/090-data-integrity.md` — verify tier assignments (most Tier 1, confirm)
+
+  - `guidelines/065-verification-honesty.md` — verify tier assignments (Tier 2, confirm)
+
+  - Behavioral test scripts for SC-10 and SC-11 — in-scope as spec deliverables (all
+  other enforcement test changes are implementation details)
+
+
+  ## Dependencies
+
+
+  - None. This spec is independent of Stage 1 (routing confirmshaming #622) — both
+  can be implemented in either order.
+
+  - However, this spec should be implemented BEFORE Stage 2 (skill body confirmshaming)
+  so that the Tier 1/2/3 labels are in place when skill-body prose is written.
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Misclassification: a Tier 2 rule belongs in Tier 1 | Medium | High — process rule
+  could cause data loss if downgraded incorrectly | Conservative classification: any
+  rule where violation could cause irreversible data loss or security breach goes
+  to Tier 1. Doubtful cases default to Tier 2. |
+
+  | Misclassification: a Tier 3 rule belongs in Tier 2 | Low | Medium — no halt means
+  agent may skip a meaningful gate | Tier 3 is for formatting/convention only. Any
+  rule that affects code correctness stays Tier 2. |
+
+  | Schema validation failure: missing `tier` field or consumer rejects unknown field
+  | Medium | Medium — yaml+symbolic consumers may reject malformed entries | SC-12
+  provides validation. Add tier field to ALL rules (no missing field risk). Verify
+  consumers (session-enforcement.ts and any yaml+symbolic parsers) accept `tier:`
+  as an optional field — per YAML spec, unknown keys must be silently ignored. |
+
+  | Desensitization persists despite recalibration | Medium | High — the whole approach
+  fails if agent ignores Tier 1 too | Behavioral tests SC-10 and SC-11 verify the
+  agent distinguishes tiers. If they fail, the prose needs strengthening. |
+
+  | yaml+symbolic consumer compatibility: downstream parsers reject new `tier` field
+  | Low | Medium — would block deployment | Search `.opencode/plugins/` and `.opencode/scripts/`
+  for yaml+symbolic consumers. Per YAML spec, unknown keys must be silently ignored.
+  If a custom parser throws on unknown keys, it needs a compatibility fix. |
+
+
+  ## Out of Scope
+
+
+  - SKILL.md body prose changes (Stage 2, deferred)
+
+  - Routing layer changes (Stage 1, already spec''d in #622)
+
+  - Goal hijacking weave (upcoming spec)
+
+  - Changes to session-enforcement.ts plugin tier logic'
 created_at: '2026-12-03T19:50:29+00:00'
-updated_at: '2026-12-03T19:50:29+00:00'
+updated_at: '2026-12-03T19:50:35+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/624
