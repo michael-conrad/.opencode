@@ -1,8 +1,102 @@
 title: '[SPEC-FIX] Behavioral Test Assertions Produce False PASS on Empty Dispatch
   Output'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC-FIX: Behavioral Test Assertions Produce False PASS on Empty Dispatch\
+  \ Output\n\nSTATUS: 1.1 (REVISED — NEEDS APPROVAL)\n\n## Problem\n\nThe `behavior_run`\
+  \ function in `helpers.sh` silently swallows dispatch failures:\n\n```bash\nbehavior_run()\
+  \ {\n    timeout ... opencode-cli run \"$message\" ... \\\n        > stdout.log\
+  \ 2> stderr.log \\\n        || true   # discards the CLI exit code\n}\n```\n\nWhen\
+  \ `opencode-cli run` fails to dispatch (e.g. `ProviderModelNotFoundError`), stdout\
+  \ is empty. Every assertion function then produces incorrect results:\n\n| Assertion\
+  \ | Empty-stdout result | Defect |\n|-----------|---------------------|--------|\n\
+  | `assert_required_pattern_present` | FAIL | Conflates harness-failure with agent-rule-violation\
+  \ |\n| `assert_forbidden_pattern_absent` | **PASS** | False positive - vacuous truth,\
+  \ no behavioral evidence exists |\n| `assert_tool_calls_made` | FAIL | Conflates\
+  \ harness-failure with agent-failure |\n| `assert_skill_invoked` | FAIL | Conflates\
+  \ harness-failure with agent-failure |\n| `assert_no_skill_invoked` | **PASS** |\
+  \ False positive - vacuous truth, no behavioral evidence exists |\n\n**Two assertions\
+  \ produce false PASS. Three produce FAIL indistinguishable from actual behavioral\
+  \ violations.** A CI scanner seeing PASS on `forbidden-pattern-absent` and `no-skill-invoked`\
+  \ would report rule compliance where zero behavioral evidence was collected.\n\n\
+  Same class as #91 (metadata-as-evidence): the assertion function's output is treated\
+  \ as behavioral evidence when no agent behavior was observed.\n\n**Evidence:** Discovered\
+  \ May 1, 2026 during #274/#276 verification. Model dispatch failed with empty stdout.\
+  \ Content-verification (scripts exist) had been treated as behavioral evidence (agent\
+  \ follows the rules).\n\n**Principle:** Being unable to run or complete tests is\
+  \ an implementation failure. If the agent cannot resolve it, escalate to the developer\
+  \ and halt. No assertion should ever evaluate against empty dispatch output.\n\n\
+  ## Root Cause\n\n`behavior_run` has no dispatch-success check. It silently discards\
+  \ the CLI exit code with `|| true`. All assertion functions assume stdout contains\
+  \ agent output and produce misleading results on empty files.\n\n## Fix Approach\n\
+  \n`behavior_run` must gate ALL assertions behind a single dispatch-success check:\n\
+  \n```bash\nbehavior_run() {\n    local scenario_name=\"$1\"\n    local message=\"\
+  $2\"\n    local log_dir=\"$BEHAVIOR_LOG_DIR/$scenario_name\"\n    mkdir -p \"$log_dir\"\
+  \n\n    timeout \"$BEHAVIOR_TIMEOUT\" bash \"$PROJECT_DIR/$BEHAVIOR_TEST_HOME\"\
+  \ \\\n        opencode-cli run \"$message\" \\\n        --model \"$BEHAVIOR_MODEL\"\
+  \ \\\n        --print-logs \\\n        > \"$log_dir/stdout.log\" 2> \"$log_dir/stderr.log\"\
+  \ \\\n        || true\n\n    BEHAVIOR_STDOUT=\"$log_dir/stdout.log\"\n    BEHAVIOR_STDERR=\"\
+  $log_dir/stderr.log\"\n\n    # Gate: if dispatch produced no output, check for model\
+  \ failure\n    if [ ! -s \"$BEHAVIOR_STDOUT\" ]; then\n        if grep -q \"ProviderModelNotFoundError\\\
+  \\|Model not found\" \"$BEHAVIOR_STDERR\" 2>/dev/null; then\n            echo \"\
+  HARNESS_FAILURE: model dispatch failed - model not available\" >&2\n           \
+  \ echo \"HARNESS_FAILURE: model dispatch failed\" > \"$BEHAVIOR_STDOUT\"\n     \
+  \       BEHAVIOR_DISPATCH_FAILED=1\n            export BEHAVIOR_DISPATCH_FAILED\n\
+  \            return\n        fi\n        # Other empty-output case (e.g. empty agent\
+  \ response) is valid - assertions handle it\n    fi\n}\n```\n\nAll assertion functions\
+  \ check `BEHAVIOR_DISPATCH_FAILED` before evaluating:\n\n```bash\nassert_forbidden_pattern_absent()\
+  \ {\n    if [ \"${BEHAVIOR_DISPATCH_FAILED:-0}\" = \"1\" ]; then\n        echo \"\
+  INCONCLUSIVE: assert_forbidden_pattern_absent - model dispatch failed, no behavioral\
+  \ evidence\"\n        return 2\n    fi\n    # ... normal logic\n}\n```\n\n**Exit\
+  \ code convention:**\n- 0 = PASS (assertion satisfied)\n- 1 = FAIL (assertion violated\
+  \ by agent behavior)\n- 2 = INCONCLUSIVE (dispatch failure, no behavioral evidence)\n\
+  The test runner (`run-all.sh`) distinguishes exit code 2 from exit code 1 and reports\
+  \ \"INCONCLUSIVE\" separately from \"FAILED\".\n\n## Success Criteria\n\n| ID |\
+  \ Criterion |\n|----|-----------|\n| SC-1 | `behavior_run` detects empty stdout\
+  \ + model-not-found in stderr and sets `BEHAVIOR_DISPATCH_FAILED=1` before any assertion\
+  \ runs |\n| SC-2 | All 5 assertion functions check `BEHAVIOR_DISPATCH_FAILED` and\
+  \ return `INCONCLUSIVE` (exit code 2) when dispatch failed |\n| SC-3 | `run-all.sh`\
+  \ distinguishes exit code 2 (INCONCLUSIVE) from exit code 1 (FAILED) in results\
+  \ output |\n| SC-4 | Behavioral test with intentionally broken model name produces\
+  \ INCONCLUSIVE, not false PASS/FAIL |\n| SC-B1 | **Behavioral RED gate:** A behavioral\
+  \ test dispatched with a broken (nonexistent) model name MUST produce **false PASS**\
+  \ (exit code 0) on `assert_forbidden_pattern_absent` before the fix is applied.\
+  \ This confirms the defect exists — `behavior_run` swallows the dispatch failure\
+  \ with `|| true` and assertions evaluate empty stdout as vacuous truth. This is\
+  \ the RED phase evidence per `091-incremental-build.md` §Behavioral Variant: the\
+  \ test FAILs (exit code 1) because the harness defect is present and the behavioral\
+  \ assertion detects the false PASS. If the RED test produces INCONCLUSIVE (exit\
+  \ code 2), the model dispatch itself failed — escalate to developer and HALT; do\
+  \ not treat as RED evidence. |\n| SC-B2 | **Behavioral GREEN gate:** After the dispatch-failure\
+  \ gate is implemented, the SAME behavioral test with a broken model name MUST produce\
+  \ **INCONCLUSIVE** (exit code 2) because `behavior_run` detects the failed dispatch\
+  \ and sets `BEHAVIOR_DISPATCH_FAILED=1`, causing all assertions to return exit code\
+  \ 2 before evaluating stdout. This is the GREEN phase evidence per `091-incremental-build.md`\
+  \ §Behavioral Variant — the harness now correctly reports dispatch failure as INCONCLUSIVE\
+  \ rather than false PASS. If the GREEN test produces INCONCLUSIVE (exit code 2),\
+  \ the model dispatch itself failed — cannot confirm rule compliance; escalate to\
+  \ developer and HALT. |\n\n## Affected Files\n\n- `.opencode/tests/behaviors/helpers.sh`\
+  \ - Add dispatch-failure gate in `behavior_run`, guard all 5 assertion functions\n\
+  - `.opencode/tests/behaviors/run-all.sh` - Distinguish exit code 2 (INCONCLUSIVE)\
+  \ from exit code 1 (FAILED)\n\n## PR Boundaries\n\n**This is PR boundary 1** — depends\
+  \ on #294 (model config seeding) merged. Blocks #309 (TDD methodology spec).\n\n\
+  | PR | Issue | Depends On | Description |\n|----|-------|------------|-------------|\n\
+  | 0 | #294 | — | Model config seeding |\n| 1 | #296 | #294 merged | Dispatch-failure\
+  \ gate |\n| 2 | #309 sub-spec 1 | #294, #296 merged | Adopt majiayu000 TDD deck\
+  \ |\n| 3 | #309 sub-spec 2 | sub-spec 1 merged | Pipeline + guidelines enforcement\
+  \ |\n| 4 | #309 sub-spec 3 | sub-spec 2 merged | Spec-auditor TDD awareness |\n\
+  | 5 | #309 sub-spec 4 | sub-spec 2 merged | Behavioral enforcement tests |\n\n##\
+  \ Relationship to Existing Issues\n\n- **#91** - Same class: metadata (assertion\
+  \ output) treated as behavioral evidence when no behavior observed\n- **#294** -\
+  \ Prerequisite: seeds model config so dispatch can succeed; this spec handles the\
+  \ case where dispatch still fails at runtime\n- **#274**, **#276** - Currently blocked\
+  \ by false verification; this spec enables reliable behavioral signal\n\n## Revision\
+  \ Notes\n\n- **v1.1** - Added SC-B1 (behavioral RED: false PASS on broken model\
+  \ confirms defect, gated exit codes) and SC-B2 (behavioral GREEN: INCONCLUSIVE on\
+  \ broken model confirms harness fix) per `091-incremental-build.md` §Behavioral\
+  \ Variant and `000-critical-rules.md` §Enforcement Test Updates RED/GREEN requirements.\
+  \ Added PR boundary declaration.\n- **v1.0** - Initial creation from #274/#276 verification\
+  \ defect discovered May 1, 2026\n\nCo-authored with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:24:37+00:00'
-updated_at: '2026-12-03T19:24:37+00:00'
+updated_at: '2026-12-03T19:24:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/296
