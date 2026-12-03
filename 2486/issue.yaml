@@ -3,8 +3,52 @@ title: '[BUG] validate-yaml does not scan artifacts/*.yaml — backfill R-13 gat
 status: closed
 labels:
 - BUG
-body: ''
+body: '**Observed behavior:**
+
+  `./opencode/tools/local-issues validate-yaml` (both bare and `--number <repo>#N`
+  scoped modes) exits 0 with no output while `.issues/{N}/artifacts/*.yaml` files
+  are malformed. The scan scope is hard-coded to `YAML_FILES = ("issue.yaml", "comments.yaml",
+  "links.yaml")` in `.opencode/tools/local-issues` (line 51) — artifacts are never
+  scanned.
+
+
+  **Expected behavior:**
+
+  `.opencode/skills/writing-plans/tasks/backfill.md` step 7 (R-13 validate-yaml gate)
+  runs the gate immediately after writing backfilled artifacts and treats exit 1 as
+  `VALIDATE_YAML_FAILED` blocking on malformed files, with the malformed-file report
+  lines naming each bad artifact. The gate contract assumed by R-13 is that the gate
+  validates the artifacts it gates — it does not, so a backfilled artifact with invalid
+  YAML passes the R-13 gate.
+
+
+  **Steps to reproduce (executed live 2026-10-01, issue #17 artifact generation):**
+
+  1. Write a malformed artifacts file, e.g. `.issues/17/artifacts/code-path-inventory.yaml`
+  with an unquoted scalar containing a colon-space sequence (`phase_scope: multi-phase
+  (export — export.0900_export_jsonl: record-model ...)` — yaml.safe_load raises `ScannerError:
+  mapping values are not allowed here`).
+
+  2. Run `./.opencode/tools/local-issues validate-yaml --number hermes-ingest-pubmed#17`
+  → exit 0, no output.
+
+  3. Run `./.opencode/tools/local-issues validate-yaml` (bare) → exit 0, no output.
+
+  4. Direct `yaml.safe_load` of the same file → `ScannerError` (the file is genuinely
+  invalid).
+
+
+  **\.opencode component affected:**
+
+  `.opencode/tools/local-issues` (`cmd_validate_yaml` / `_scan_issue_dir_errors` —
+  scan scope) and the R-13 gate contract in `.opencode/skills/writing-plans/tasks/backfill.md`
+  step 7. Either the gate scope extends to `artifacts/*.yaml` (reporting `invalid-yaml`
+  per the SC-05 taxonomy) or the backfill task card''s gate assumption is corrected.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3)'
 created_at: '2026-10-07T12:51:59+00:00'
-updated_at: '2026-12-03T17:56:12+00:00'
+updated_at: '2026-12-03T19:00:27+00:00'
 closed_at: '2026-10-07T16:30:21+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2486
