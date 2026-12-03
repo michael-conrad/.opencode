@@ -1,7 +1,105 @@
 title: '[SPEC] Cross-Repo Issue Tracking and Submodule-First Implementation Workflow'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nDefine a mechanism for tracking, approving, and implementing\
+  \ issues that belong to **any git submodule content** while the submodule remains\
+  \ nested inside the parent repo. The parent repo **MUST** be able to implement features\
+  \ and bug fixes **directly** into the submodule using the standard opencode worktree/pair-feature-branch\
+  \ workflow. All submodule issues MUST live in the submodule's own remote repository.\
+  \ The submodule is **NOT** a standalone dev repository; it is structured **exclusively**\
+  \ to exist as a submodule inside the parent.\n\n**Rule:** Submodule bugs, features,\
+  \ and changes MUST follow the full opencode pipeline (spec → plan → implementation\
+  \ → PR) **within the submodule's own remote repository**. The parent repo provides\
+  \ the working environment; the submodule receives the commits, issues, and PRs.\n\
+  \n---\n\n## Problem Statement\n\n### Before (submodule content tracked in parent\
+  \ repo)\n- All issues in the parent repo\n- Agent creates spec/plan/implementation\
+  \ in same repo\n- Single repo = single workflow = easy\n\n### After (content as\
+  \ submodule)\n- Submodule issues must be in the submodule's own remote repository\n\
+  - Agent **MUST** recognize when spec/plan targets submodule content\n- Agent **MUST**\
+  \ implement changes directly into the submodule checkout (inside parent working\
+  \ tree) using standard worktrees/pair-feature-branches\n- The submodule is **NOT**\
+  \ cloned independently — it is always operated through the parent working tree\n\
+  - Parent repo updates submodule pointer after changes land in the submodule remote\n\
+  \n### Concrete Example\n- A skill/guideline inside a submodule path was bypassed\
+  \ → agent did not invoke `git-workflow` or `approval-gate` skills\n- This is a submodule\
+  \ bug → MUST be filed in the submodule's issue tracker\n- Implementation worktree\
+  \ is created **inside the submodule checkout**, NOT inside the parent repo root\n\
+  - Changes are committed to a feature branch in the submodule remote\n- PR targets\
+  \ the submodule's default branch (e.g., `<submodule-owner>/<submodule-repo>:dev`\
+  \ or `main`)\n- After merge, parent repo updates submodule pointer via standard\
+  \ `git submodule update --remote` or manual bump\n\n---\n\n## Critical Design Principle:\
+  \ Submodule Is Never a Standalone Repo\n\n| Aspect | What It Means |\n|---|---|\n\
+  | **No independent clone** | Developers/agents do NOT clone the submodule repo separately\
+  \ |\n| **No direct opencode init** | The submodule repo does NOT contain `.opencode/`\
+  \ inside itself |\n| **Parent provides context** | Session init, identity, and worktree\
+  \ management happen in the parent repo |\n| **Submodule receives results** | Commits,\
+  \ branches, issues, and PRs target the submodule remote |\n| **Always nested** |\
+  \ The only valid working copy is the one inside the parent at the submodule path\
+  \ |\n\n---\n\n## Workflow Rules\n\n### Issue Filing (Tier 1 Mandatory)\n\n| Content\
+  \ Type | Issue Home |\n|---|---|\n| Files inside submodule path (e.g., `<submodule-path>/skills`,\
+  \ `<submodule-path>/guidelines`) | Submodule's own remote repository |\n| Files\
+  \ in parent repo outside submodule path (e.g., `src/`, `README.md`) | Parent repo\
+  \ |\n\n**Detection:** The agent MUST detect submodule target from:\n- Issue body\
+  \ paths pointing inside a known submodule path\n- Explicit user instruction referencing\
+  \ a submodule repo\n- Scanning `.gitmodules` for path → URL mapping\n\n### Approval\
+  \ Flow (Tier 2 Mandatory) — Submodule Implementation\n\n```\n1. User says \"approved\
+  \ #N\" where #N targets submodule content\n2. Agent detects submodule target → switches\
+  \ pipeline to submodule mode\n3. Resolve submodule remote from .gitmodules (owner,\
+  \ repo, platform)\n4. Create worktree **inside the submodule checkout** (./<submodule-path>/.worktrees/)\n\
+  \   - Feature branch is created in the submodule, NOT the parent\n   - `git -C ./<submodule-path>\
+  \ worktree add ./.worktrees/feature-NNN-xyz feature/NNN-xyz`\n5. `divide-and-conquer`\
+  \ dispatches sub-agents targeting files in worktree.path (inside submodule)\n6.\
+  \ `finishing-a-development-branch` checklist runs on submodule branch\n7. `git-workflow\
+  \ --task review-prep` pushes submodule branch to submodule remote\n8. PR is created\
+  \ against submodule's default/dev branch\n9. After PR merges: parent repo updates\
+  \ submodule pointer (git add <submodule-path>; commit; push)\n```\n\n### Submodule\
+  \ Worktree Mechanics\n\nWhen `worktree.path` resolves inside a submodule:\n- All\
+  \ file operations (read/edit/write/glob/grep) MUST use paths prefixed with `worktree.path`\n\
+  - Git commands for the submodule MUST use `git -C ./<submodule-path>` or `workdir=./<submodule-path>`\n\
+  - The parent repo remains on `dev`; only the submodule switches branches\n- Submodule\
+  \ branch names follow the same convention: `feature/NNN-desc`\n- Never run `git\
+  \ checkout -b` in the submodule from the parent working tree — always use `git worktree`\
+  \ inside the submodule\n\n### Submodule Issue &amp; PR Operations\n\nWhen acting\
+  \ on a submodule repo:\n- `github_issue_read`, `github_issue_write`, `github_create_pull_request`,\
+  \ etc. MUST use:\n  - `owner: <resolved-submodule-owner>`\n  - `repo: <resolved-submodule-repo>`\n\
+  - Resolved from `.gitmodules` URL mapping (`https://github.com/<owner>/<repo>.git`\
+  \ or `git@github.com:<owner>/<repo>.git`)\n- The agent MUST cache the resolved owner/repo\
+  \ per session to avoid re-reading `.gitmodules`\n- If submodule API is inaccessible\
+  \ → HALT, report to developer, DO NOT create issues in wrong repo\n\n### Parent\
+  \ Repo Post-Merge Pointer Update\n\nAfter a submodule PR merges:\n1. Inside parent\
+  \ repo: `git submodule update --init --remote <submodule-path>` (or manual `cd <submodule-path>\
+  \ && git pull origin <default-branch>`)\n2. Stage submodule pointer change: `git\
+  \ add <submodule-path>`\n3. Parent repo should have a CI check or bot that auto-bumps\
+  \ the submodule pointer to latest `dev` of the submodule\n4. Alternatively, create\
+  \ a parent repo PR to bump the pointer with a changelog entry\n\n---\n\n## Submodule\
+  \ Detection Rules\n\nThe agent MUST detect submodule context before any issue or\
+  \ implementation operation:\n\n1. **At session start:** Read `.gitmodules` and cache\
+  \ all submodule paths + remote URLs\n2. **At issue scan time:** If issue body contains\
+  \ paths matching a submodule path → route to submodule repo\n3. **At command parse\
+  \ time:** If user explicitly references a submodule repo (e.g., \"approved opencode-config#5\"\
+  ) → route to submodule repo\n4. **At dispatch time:** `approval-gate --task verify-authorization`\
+  \ Step 0: check if target issue owner/repo matches a cached submodule remote; if\
+  \ yes, set `submodule_mode=true`, `submodule.path=<path>`, `submodule.owner=<owner>`,\
+  \ `submodule.repo=<repo>`\n\n---\n\n## Success Criteria\n\n1. ✅ Submodule bug reports\
+  \ are filed in the submodule's own remote repository\n2. ✅ Submodule fix specs are\
+  \ created in the submodule's own remote repository\n3. ✅ Submodule implementation\
+  \ worktrees are created inside the submodule checkout (within parent working tree)\n\
+  4. ✅ Submodule PRs target the submodule's own remote repository\n5. ✅ Parent repo\
+  \ agent implements changes **directly** into submodule via standard opencode workflow\n\
+  6. ✅ Submodules are **never** treated as standalone clones — all work flows through\
+  \ the parent\n7. ✅ Agent detects inaccessible submodule repo and HALTs (no fallback\
+  \ filing)\n8. ✅ Parent repo submodule pointer is updated after submodule PR merges\n\
+  9. ✅ Error message clearly states: \"Submodule repo inaccessible — requires developer\
+  \ intervention\"\n10. ✅ Pair-feature-branch workflow works inside any submodule\
+  \ without requiring standalone repo init\n11. ✅ Agent auto-detects submodule context\
+  \ from `.gitmodules`, issue paths, or explicit user instruction\n12. ✅ Multiple\
+  \ submodules are supported — each with independent owner/repo/branch\n\n---\n\n\
+  ## Related Issues\n\n| Issue | Repo | Description |\n|---|---|---|\n| #4 | `michael-conrad/opencode-config`\
+  \ | Bug: Agent bypassed skills during `.opencode/` migration |\n\n---\n\n**STATUS:**\
+  \ ☐ 2.0 (SUBMODULE-AGNOSTIC REVISION - NEEDS APPROVAL)\n**REVISION NOTES:** Generalized\
+  \ from `.opencode/`-specific to any git submodule; replaced hardcoded owner/repo\
+  \ with `.gitmodules` resolution; added detection rules; added multi-submodule support.\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)\n"
 created_at: '2026-12-03T19:05:22+00:00'
-updated_at: '2026-12-03T19:05:22+00:00'
+updated_at: '2026-12-03T19:05:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/5
