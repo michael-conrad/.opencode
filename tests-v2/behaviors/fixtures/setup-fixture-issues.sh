@@ -18,7 +18,6 @@
 # Fixture paths in prompts MUST use .issues/{N}/ (root-level, injected by this script),
 # NOT .opencode/.issues/{N}/ (submodule path, not injected).
 #
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
 
 set -euo pipefail
 

@@ -32,4 +32,3 @@ points.
   pyproject.toml and the lockfile coherent — hand-editing pyproject.toml alone
   leaves the lockfile stale.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

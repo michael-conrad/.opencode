@@ -253,8 +253,7 @@ Verify that all `Read [Text](path)` references in the updated auditor task files
 
 | Date | Change | Reason | Author |
 |------|--------|--------|--------|
-| 2026-07-31 | Initial spec | Created from brainstorming session on 39 items of auditor/producer misalignment | OpenCode (deepseek-v4-flash) |
+| 2026-07-31 | Initial spec | Created from brainstorming session on 39 items of auditor/producer misalignment | <AgentName> (<ModelId>) |
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)

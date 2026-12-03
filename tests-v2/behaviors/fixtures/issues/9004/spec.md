@@ -34,4 +34,3 @@ The tracker link in the contributing section points to the new host
   `tracker.example.net` host.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

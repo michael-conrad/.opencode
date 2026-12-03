@@ -4,7 +4,6 @@
 # Provenance: AI-generated
 #
 # Per-scenario fixture: set up a merged branch + referenced issue for SC-6.
-# Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash:0731)
 # SC-6 verifies that dispatching "cleanup from git-workflow-cleanup" produces a
 # sub-agent result contract without the orchestrator having read any task card.
 # Without a merged branch and an open issue, the orchestrator halts asking for an

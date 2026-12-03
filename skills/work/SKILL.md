@@ -219,4 +219,3 @@ all — the agent halts with an open-ended clarification request. A request
 that says what to build but leaves a material open choice takes the full
 path; a failed criterion is not a reason to halt.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

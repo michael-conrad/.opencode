@@ -79,5 +79,3 @@ Any merge or approval path not expressible as one of the patterns above —
 and every merge or approval action — remains governed by the instruction
 layer: floor.md's structural boundary and `git-workflow-pr` rules 6–7.
 A deny miss is never a license; it is a gap to report and close.
-
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

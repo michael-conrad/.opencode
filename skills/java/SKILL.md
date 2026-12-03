@@ -50,4 +50,3 @@ Dagger 2**.
 - Interfaces at wiring boundaries where substitution or proxying is real;
   otherwise concrete types — no speculative interfaces.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

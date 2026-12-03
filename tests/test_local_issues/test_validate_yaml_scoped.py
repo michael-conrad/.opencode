@@ -17,7 +17,7 @@ Contract:
 Runs against an isolated sandbox copy of the tool so no real
 `.issues/` state is touched.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

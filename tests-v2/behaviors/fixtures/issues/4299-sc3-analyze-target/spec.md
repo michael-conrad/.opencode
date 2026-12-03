@@ -10,6 +10,6 @@ exit 0.
 
 ## Co-Authored With AI
 
-- **AI Agent**: OpenCode
-- **Model**: huggingface/zai-org/GLM-5.3-Flash
+- **AI Agent**: runtime-supplied per session (never a deck constant)
+- **Model**: runtime-supplied per session (never a deck constant)
 - **Date**: 2026-09-18

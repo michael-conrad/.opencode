@@ -52,4 +52,3 @@ build artifact), verify it the deck way, specialized for Python:
 Tool cards specialize the universal practice; they never restate it — the
 universal mechanism lives in the `implement` workflow reference.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

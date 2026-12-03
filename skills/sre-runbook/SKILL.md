@@ -22,4 +22,3 @@ provenance: AI-authored, .opencode#2490
 5. **Derived from observed incidents** where possible — a runbook for a
    failure that never happened is a hypothesis, labeled as such.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

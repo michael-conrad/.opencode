@@ -29,7 +29,7 @@
  * - CSO (Content Search Optimization) principles adapted from obra/superpowers
  *   https://github.com/obra/superpowers/blob/main/skills/writing-skills/SKILL.md
  *
- * Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
  */
 
 import { Plugin } from "@opencode/plugin";
@@ -65,5 +65,4 @@ export default Plugin.define({
     });
   },
 });
-
 

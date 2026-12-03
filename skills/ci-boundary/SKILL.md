@@ -36,4 +36,3 @@ Checkout is consumption; CI execution is responsibility.
 7. **Anti-pattern:** one pipeline, one green checkmark spanning multiple
    repos — the convenience is the coupling.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

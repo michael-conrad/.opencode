@@ -63,4 +63,3 @@ Accounts and structure first, then content:
   email-management card's setup-on-need install path is for main-agent use
   only and is out of reach here.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

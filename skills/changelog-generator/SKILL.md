@@ -33,4 +33,3 @@ provenance: AI-authored, .opencode#2490; release-PR body pairing, .opencode#2615
    with the Submodule-bump section (`git-workflow-pr` §4); the GitHub
    Release body stays changelog-only.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

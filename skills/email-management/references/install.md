@@ -76,4 +76,3 @@ The upstream project's own `AGENTS.md`, `PLAYBOOK.md`, and README are
 reference material for the other details cards — use their operator rules,
 do not adopt them verbatim into the deck.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

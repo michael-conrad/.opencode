@@ -45,4 +45,3 @@ saved logins in the profile): Read [the provisioning runbook](references/install
 5. **Evidence.** Snapshots and traces are the verification artifacts for
    UI-work claims.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

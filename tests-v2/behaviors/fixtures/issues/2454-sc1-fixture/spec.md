@@ -10,4 +10,3 @@ Fixture spec for behavioral scenario `2454-sc1-own-tool-call-red` (issue .openco
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*

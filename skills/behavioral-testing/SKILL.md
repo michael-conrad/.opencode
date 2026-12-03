@@ -278,4 +278,3 @@ provenance: AI-authored, .opencode#2517; #2538 isolation mandate + evaluator con
     resolution is deployment-local, never hardcoded — and never target
     production repos (developer direction, 2026-10-14).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

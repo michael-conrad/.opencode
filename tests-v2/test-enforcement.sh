@@ -296,4 +296,3 @@ fi
 
 exit 0
 
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)

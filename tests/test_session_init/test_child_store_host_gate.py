@@ -10,7 +10,7 @@ store evidence or a live-verified origin ref) keep their claims. The
 root's claims are unchanged. No ssh anywhere in fixtures (file transport
 only; the machine's live sshd ... interactive auth dialogs).
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)"""
+"""
 
 import importlib.util
 import subprocess

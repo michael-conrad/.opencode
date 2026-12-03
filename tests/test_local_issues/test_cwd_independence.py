@@ -10,7 +10,7 @@ Discovery must root at the tool's PROJECT_DIR with children coming
 exclusively from .gitmodules entries. Currently both functions derive from
 `os.getcwd()`, so the nested-CWD resolution differs and this test FAILS.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import json

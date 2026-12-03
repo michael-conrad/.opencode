@@ -193,4 +193,3 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    hook (or of any mechanical check) is not a trunk-commit exemption, and
    the discipline does not depend on the block firing.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

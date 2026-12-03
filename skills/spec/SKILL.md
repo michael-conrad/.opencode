@@ -173,4 +173,3 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    with the proposed text — the carve-out adjusts this spec, it never widens
    its scope.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -16,4 +16,3 @@ setup_2437_sc1_branch() {
 }
 setup_2437_sc1_branch "$1"
 
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)

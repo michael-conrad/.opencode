@@ -26,4 +26,3 @@ The registration flow must validate the email address format and send a confirma
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*

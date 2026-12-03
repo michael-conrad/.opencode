@@ -3,7 +3,6 @@
 # Commits the harness-staged .issues/ fixture files so the agent's git-workflow
 # pre-work trunk-tip verification passes (pre-work BLOCKs on a dirty tree).
 # Usage: this file is sourced by the harness with $attempt_workdir as $1.
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
 
 set -euo pipefail
 

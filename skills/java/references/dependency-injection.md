@@ -59,4 +59,3 @@ verification or Android; Guice for lightweight runtime wiring. The shared
 card's selection guidance governs; combinations are allowed where the table
 documents multiple idiomatic options.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

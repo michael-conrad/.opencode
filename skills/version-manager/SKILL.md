@@ -46,4 +46,3 @@ provenance: AI-authored, .opencode#2490
    repos — and an explicit developer version directive overrides the
    selection. Date-based historical tags remain untouched.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

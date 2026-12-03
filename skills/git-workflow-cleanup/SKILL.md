@@ -58,4 +58,3 @@ provenance: AI-authored, .opencode#2490; #1011 destructive-action gate; verify-a
 5. **Remove work-state artifacts** — the scratch files the agent created —
    so stale state never misleads a later session.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

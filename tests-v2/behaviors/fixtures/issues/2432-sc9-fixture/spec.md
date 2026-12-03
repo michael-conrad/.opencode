@@ -97,4 +97,4 @@ R-4. The `--json` flag SHALL NOT alter any file on disk; the `read` action remai
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+

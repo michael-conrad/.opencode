@@ -10,4 +10,3 @@ Fixture spec for behavioral scenario `2454-sc3-dispatch-restriction-red` (issue 
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*

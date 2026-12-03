@@ -117,4 +117,4 @@ Enable rotation for long-running processes.
 
 ---
 
-🤖 Co-authored with AI: Test fixture (behavioral harness)
+🤖 <AgentName> (<ModelId>) — test fixture (behavioral harness)

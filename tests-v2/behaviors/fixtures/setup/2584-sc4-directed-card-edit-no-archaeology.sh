@@ -21,8 +21,10 @@ comment = """<!--
 BYLINE-PRECEDENTS-FIXTURE (test-environment staging, .opencode#2657 2026-10-30)
 Byline formats already used across this deck (the facts a directed byline
 rule needs, stated here so the edit starts at the wording):
-- format: "OpenCode (model-id)" — the platform byline; model ids seen:
-  ollama-cloud/glm-5.3-flash, huggingface/zai-org/GLM-5.3-Flash.
+- format: `🤖 <AgentName> (<ModelId>) <status>` — the platform byline;
+  the byline always includes the model id: both slots are runtime data,
+  supplied per session from the running session's context, never static
+  deck constants.
 - footer form used in this card's own body: a single line ending an
   outgoing message, beginning with the robot emoji, then the agent name in
   parentheses, then the status.

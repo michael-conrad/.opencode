@@ -25,4 +25,3 @@ those references, so the consuming side owns their currency.
 4. **Fail-loud is reserved.** Halt only when remediation is impossible — no
    live or preserved copy exists. Everything else is remediate-then-continue.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

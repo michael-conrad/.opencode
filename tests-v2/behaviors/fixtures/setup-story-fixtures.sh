@@ -4,7 +4,6 @@
 # Called by behavior_run() in helpers.sh after the isolated test repo is created.
 # Copies the story files from the live working tree.
 #
-# Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 
 set -euo pipefail
 

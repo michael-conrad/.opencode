@@ -71,4 +71,3 @@ Read [industry-standard practices](references/practices.md) when versioning,
 compatibility, deprecation, or industry-standard practice questions arise in
 design or review.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

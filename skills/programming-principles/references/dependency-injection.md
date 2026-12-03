@@ -56,4 +56,3 @@ against live sources 2026-10-07 (record: the #2557 currency-pass artifact).
   own scripts, tools, and skill-local scripts) is exempt — it may use simple,
   direct wiring appropriate to its scope.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

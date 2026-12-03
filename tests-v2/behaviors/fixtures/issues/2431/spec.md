@@ -262,4 +262,4 @@ Surfaced by developer Q&A during Butter #304 cleanup — developer: "why are the
 
 ---
 
-🤖 OpenCode (ollama-cloud/glm-5.3-flash) created
+🤖 <AgentName> created

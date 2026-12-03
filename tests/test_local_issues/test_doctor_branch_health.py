@@ -15,7 +15,7 @@ asserts an unhealthy branch marker is emitted for that repo
 tool exits non-zero (argparse unrecognized-subcommand failure) and the
 assertion cannot be satisfied — RED.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

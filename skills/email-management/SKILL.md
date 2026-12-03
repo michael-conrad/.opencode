@@ -42,4 +42,3 @@ the router surface here survives a tool replacement.
    scope in any "no such mail" conclusion instead of assuming the wrong
    mailbox.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

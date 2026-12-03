@@ -33,4 +33,3 @@ provenance: AI-authored, .opencode#2490; .opencode#2547; .opencode#2461
    `gh api -X PATCH repos/{owner}/{repo}/pulls/{N} -F body=@<file>` — same
    built-in auth, no GraphQL read path.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -64,4 +64,3 @@ Directive surfaces (implement, implementation-workflow, systematic-debugging,
 plan) state their run-specific rows and cite this card; this card owns the
 tier definitions.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

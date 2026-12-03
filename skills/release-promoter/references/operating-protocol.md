@@ -303,4 +303,3 @@ tag is created:
 - Tag created and pushed
 - Release created with the changelog body
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -39,4 +39,3 @@ Rows whose `status` column is empty are excluded from every count.
   that omit it.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

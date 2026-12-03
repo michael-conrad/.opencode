@@ -84,4 +84,3 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
     state in the work's implementation history, and plan state never
     migrates to the parts.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -26,4 +26,3 @@ The account creation flow must enforce a password policy so that accounts are on
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*

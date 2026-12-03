@@ -36,4 +36,3 @@ provenance: AI-authored, .opencode#2490; tier-scoped #5 rewrite, .opencode#2725
    the fix does not lean further on the deprecated surface, and dependent
    usage found during debugging is ticketed, never silently absorbed.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
