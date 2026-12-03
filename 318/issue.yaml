@@ -1,6 +1,87 @@
 number: 318
 title: '[SPEC-FIX] Git hook root detection — walk-up hangs when hooks execute outside
   .opencode/'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
+- approved-for-implementation
 github_url: https://github.com/michael-conrad/.opencode/issues/318
 status: closed
+body: '## Problem
+
+
+  The `pre-commit` and `pre-push` hooks (both templates in `.opencode/hooks/` and
+  installed copies in `.git/hooks/`) use the mandated walk-up-to-`.opencode` pattern
+  for project root detection. But hooks execute from `.git/hooks/`, which is OUTSIDE
+  the `.opencode/` tree. The loop walks up to `/`, where `dirname "/"` returns `"/"`,
+  so the loop never terminates — causing `git commit` and `git push` to hang indefinitely
+  (timeout).
+
+
+  ## Root Cause
+
+
+  The walk-up pattern is canonically correct for all scripts that live inside `.opencode/`
+  (tools, tests, scripts). But hooks are structurally different: they execute from
+  `.git/hooks/`, so `BASH_SOURCE[0]` resolves outside `.opencode/` and the walk-up
+  is guaranteed to overshoot.
+
+
+  Additionally, hooks are repo-scoped by definition: a hook in `.git/hooks/` only
+  fires for the repo it is installed in. `git rev-parse --show-toplevel` in a hook
+  context correctly returns the repo root — it does NOT have the submodule-wrong-root
+  problem that affects tools running across repo boundaries.
+
+
+  ## Acceptance Criteria
+
+
+  1. `hooks/pre-commit` uses `git rev-parse --show-toplevel` for project root detection
+  (not walk-up loop)
+
+  2. `hooks/pre-push` uses `git rev-parse --show-toplevel` for project root detection
+  (not walk-up loop)
+
+  3. All other hooks (pre-merge-commit, prepare-commit-msg, post-commit) verified
+  unaffected
+
+  4. `guidelines/210-scripting.md` updated with "Hooks Exception" section permitting
+  `git rev-parse --show-toplevel` for hook files only
+
+  5. Issue #249 (unified root detection spec) updated to record hooks as deliberate
+  carve-out
+
+  6. Behavioral enforcement test added
+
+
+  ## Affected Files
+
+
+  **Broken (need fix):**
+
+  - `hooks/pre-commit` — line 91-95: walk-up loop, no root-guard, will hang at `/`
+
+  - `hooks/pre-push` — line 56-60: same loop, same bug
+
+
+  **Unaffected:**
+
+  - `pre-merge-commit` — only uses `git branch --show-current`, no root detection
+
+  - `prepare-commit-msg` — only uses `git branch --show-current`, no root detection
+
+  - `post-commit` — only uses `git branch --show-current`, no root detection
+
+
+  **Guideline/doc updates:**
+
+  - `guidelines/210-scripting.md` — add hooks exception section
+
+  - `.issues/open/007-unified-root-detection-walk-up/spec.md` — record carve-out
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/318
+updated_at: '2026-12-03T18:38:48+00:00'
