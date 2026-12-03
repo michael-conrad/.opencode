@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] --no-verify enforcement: null-baseline fallback blocks local-only
+  repos'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:10:42+00:00'
+updated_at: '2026-12-03T19:10:42+00:00'
