@@ -54,12 +54,13 @@ body: '# [BUG] Agent created two PRs for stacked work — stacked PR ceremony is
   > **Local artifacts:** `.opencode/.issues/2509/`
 
 
-  🤖 
+  🤖
 
   '
 created_at: '2026-10-05T21:44:43+00:00'
-updated_at: '2026-12-03T17:56:20+00:00'
+updated_at: '2026-12-03T19:00:46+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2509
 closed_at: '2026-10-05T23:02:01+00:00'
 close_reason: completed
 number: 2509
+remote_url: https://github.com/michael-conrad/.opencode/issues/2509
