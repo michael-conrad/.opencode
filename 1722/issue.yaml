@@ -4,3 +4,16 @@ number: 1722
 title: '[Phase 5] Behavioral Tests'
 github_url: https://github.com/michael-conrad/.opencode/issues/1722
 status: closed
+body: "## Phase 5 of #1672 — Behavioral Tests\n\n**Depends on:** Phase 1, 2, 3, 4\n\
+  **SCs:** SC-13, SC-14\n\n### Steps\n1. Write behavioral enforcement test for SC-13\
+  \ (DiMo role chain dispatch)\n   - Send audit prompt via `opencode-cli run`\n  \
+  \ - Verify stderr shows role-differentiated dispatch, not `resolve-models`\n2. Write\
+  \ behavioral enforcement test for SC-14 (single-model-family resilience)\n   - Run\
+  \ in environment with 1 model family\n   - Verify audit completes without `INSUFFICIENT_FAMILIES`\
+  \ error\n3. Run both tests RED (before implementation changes)\n4. Run both tests\
+  \ GREEN (after all phases implemented)\n\n### Verification\n- SC-13: `opencode-cli\
+  \ run` with audit prompt → stderr shows role-differentiated dispatch\n- SC-14: `opencode-cli\
+  \ run` in 1-model-family environment → no `INSUFFICIENT_FAMILIES`\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1722
+updated_at: '2026-12-03T18:50:14+00:00'
