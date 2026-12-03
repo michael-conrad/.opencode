@@ -1,8 +1,63 @@
 title: '[SPEC-FIX] Post-Creation Plan Auto-Trigger, write.md CLI Bypass, creation.md
   Platform Routing'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1069/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1069)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `.issues/`
+  workspace.
+
+  >
+
+  > **Local artifacts:** `.issues/1069/spec-artifacts/` — plan, card catalogue, dependency
+  contracts, research
+
+
+  ## Summary
+
+
+  Five defects in `post-creation.md`, `write.md`, and `creation.md` found during review
+  of the spec structure expansion PR (#1068):
+
+
+  - **D1**: `post-creation.md` Step 2 auto-creates plan before user review (removed
+  — plan creation belongs in approval-gate cascade)
+
+  - **D2**: `write.md` Pre-Step 0.8 calls `local-issues create` CLI directly (fixed
+  — routes through `issue-operations --task creation`)
+
+  - **D3**: `write.md` Step 8 says "update the issue body" without specifying mechanism
+  (fixed — routes through `issue-operations --task body-edit`)
+
+  - **D4**: `write.md` Step 9 invokes approval-gate/writing-plans (fixed — write task
+  stops after spec-auditor)
+
+  - **D5**: `creation.md` Step 2.1 hardcodes platform API calls inline (fixed — routes
+  to platform sub-skills)
+
+
+  ## Plan
+
+
+  3 items, 5 SCs, 14-step solve-verified pipeline per item. All `string` evidence
+  type.
+
+
+  **Stacking:** On same branch as #1068: `feature/1060-spec-structure-expansion`
+
+
+  ## Rollback Tags
+
+
+  - `feature/1060-spec-structure-expansion/checkpoint/1069/phase-0-root`
+
+  - `feature/1060-spec-structure-expansion/checkpoint/1069/phase-A-post-creation`
+
+  - `feature/1060-spec-structure-expansion/checkpoint/1069/phase-B-write-md`
+
+  - `feature/1060-spec-structure-expansion/checkpoint/1069/phase-C-creation`
+
+
+  🤖 OpenCode (deepseek-v4-flash) created'
 created_at: '2026-12-03T20:15:18+00:00'
-updated_at: '2026-12-03T20:15:18+00:00'
+updated_at: '2026-12-03T20:15:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1069
