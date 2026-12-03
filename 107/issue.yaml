@@ -1,7 +1,309 @@
 title: '[PLAN] #106 — Universal Clean-Room Sub-Agent Dispatch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Spec
+
+  Spec: #106
+
+
+  ## Authorization
+
+  - Scope: for_pr
+
+  - HALT at: pr_created
+
+  - PR strategy: stacked
+
+
+  ## Phases
+
+
+  ### Phase 1: Core Rule Amendments (Guidelines)
+
+  **SC refs:** SC-1, SC-2, SC-3, SC-15
+
+
+  | Item | File | Change | SC |
+
+  |------|------|--------|----|
+
+  | 1.1 | `.opencode/guidelines/000-critical-rules.md` | Add "Inline Work — Performing
+  File Modifications, Analysis, or Verification Without Clean-Room Sub-Agent Dispatch"
+  critical violation section with universal clean-room mandate covering ALL skills,
+  tasks, guidelines, and workflows | SC-1 |
+
+  | 1.2 | `.opencode/guidelines/000-critical-rules.md` | Add FORBIDDEN entries: orchestrator
+  inline work, sub-agent multi-step combination, self-verification, sub-agent receiving
+  orchestrator reasoning, SKILL.md inline work, dispatch without `must_receive`/`must_not_receive`
+  context schema | SC-2 |
+
+  | 1.3 | `.opencode/guidelines/000-critical-rules.md` | Add REQUIRED entries: ALL
+  task execution uses clean-room sub-agents, orchestrator is pure router, every pipeline
+  stage is logged dispatch, every skill has dispatch audit table, verification by
+  different sub-agent, sub-agents receive minimal context | SC-3 |
+
+  | 1.4 | `.opencode/guidelines/020-go-prohibitions.md` | Add orchestrator purity
+  requirement in ALWAYS DO section: orchestrator NEVER performs inline work — dispatches
+  sub-agents for ALL pipeline steps | SC-15 |
+
+
+  **Dependencies:** None (foundation rules)
+
+
+  ### Phase 2: Core Skill Amendments
+
+  **SC refs:** SC-4, SC-5, SC-6, SC-16
+
+
+  | Item | File | Change | SC |
+
+  |------|------|--------|----|
+
+  | 2.1 | `.opencode/skills/approval-gate/SKILL.md` | Add Step 0 (Orchestrator Purity
+  Gate) — verify no inline file operations before dispatch chain begins; Add Step
+  5.4 (Universal Clean-Room Dispatch Gate) — mandatory sub-agent dispatch for every
+  pipeline stage with scoped context, single-step execution, result contract routing,
+  dispatch logging | SC-4 |
+
+  | 2.2 | `.opencode/skills/divide-and-conquer/SKILL.md` | Add Decomposition Rule
+  table: each sub-agent dispatch handles ONE discrete step; prohibit combined steps
+  (analyze+write, write+verify, audit+fix, test+fix); require sequential sub-agent
+  dispatch with result contract routing | SC-5 |
+
+  | 2.3 | `.opencode/skills/verification-before-completion/SKILL.md` | Add Verification
+  Isolation section: verifier is ALWAYS a different sub-agent from the producer; verifier
+  receives ONLY deliverable + SC list (not producer reasoning/drafts); verifier reads
+  deliverable fresh from disk; FAIL result does NOT trigger inline fix | SC-6 |
+
+  | 2.4 | `.opencode/skills/divide-and-conquer/SKILL.md` | Add dispatch logging to
+  work state file format: every sub-agent dispatch logs timestamp, task name, and
+  result contract summary in `.opencode/tmp/work-*.md` | SC-16 |
+
+
+  **Dependencies:** Phase 1 (rules must exist before skills reference them)
+
+
+  ### Phase 3: Dispatch Audit Tables (All SKILL.md files)
+
+  **SC refs:** SC-7, SC-8
+
+
+  Add dispatch audit table to every SKILL.md listed in spec Section N. Each table
+  documents: Sub-Agent Task, Trigger Condition, Scope of Context, Exclusions, Inline
+  Work? (must be NO).
+
+
+  | Item | File(s) | Change | SC |
+
+  |------|---------|--------|----|
+
+  | 3.1 | `.opencode/skills/approval-gate/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.2 | `.opencode/skills/brainstorming/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.3 | `.opencode/skills/changelog-generator/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.4 | `.opencode/skills/coherence-auditor/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.5 | `.opencode/skills/concern-separation-auditor/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.6 | `.opencode/skills/conflict-resolution/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.7 | `.opencode/skills/correspondence/SKILL.md` | Add dispatch audit table |
+  SC-7, SC-8 |
+
+  | 3.8 | `.opencode/skills/divide-and-conquer/SKILL.md` | Add dispatch audit table
+  (in addition to Phase 2 amendments) | SC-7, SC-8 |
+
+  | 3.9 | `.opencode/skills/engineering-approach/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.10 | `.opencode/skills/executing-plans/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.11 | `.opencode/skills/finishing-a-development-branch/SKILL.md` | Add dispatch
+  audit table | SC-7, SC-8 |
+
+  | 3.12 | `.opencode/skills/guideline-auditor/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.13 | `.opencode/skills/issue-operations/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.14 | `.opencode/skills/issue-review/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.15 | `.opencode/skills/plan-fidelity-auditor/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.16 | `.opencode/skills/pr-creation-workflow/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.17 | `.opencode/skills/programming-principles/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.18 | `.opencode/skills/receiving-code-review/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.19 | `.opencode/skills/requesting-code-review/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.20 | `.opencode/skills/spec-auditor/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.21 | `.opencode/skills/spec-creation/SKILL.md` | Add dispatch audit table |
+  SC-7, SC-8 |
+
+  | 3.22 | `.opencode/skills/sre-runbook/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.23 | `.opencode/skills/sync-guidelines/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.24 | `.opencode/skills/systematic-debugging/SKILL.md` | Add dispatch audit table
+  | SC-7, SC-8 |
+
+  | 3.25 | `.opencode/skills/test-driven-development/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.26 | `.opencode/skills/ui-design/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.27 | `.opencode/skills/ui-engineer/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.28 | `.opencode/skills/verification/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+  | 3.29 | `.opencode/skills/verification-before-completion/SKILL.md` | Add dispatch
+  audit table (in addition to Phase 2 amendments) | SC-7, SC-8 |
+
+  | 3.30 | `.opencode/skills/verification-enforcement/SKILL.md` | Add dispatch audit
+  table | SC-7, SC-8 |
+
+  | 3.31 | `.opencode/skills/writing-plans/SKILL.md` | Add dispatch audit table |
+  SC-7, SC-8 |
+
+  | 3.32 | `.opencode/skills/git-workflow/SKILL.md` | Add dispatch audit table | SC-7,
+  SC-8 |
+
+
+  **Verification:** Ensure NO SKILL.md has `Inline Work? = YES` — all skills delegate
+  ALL work to sub-agents (SC-8).
+
+
+  **Dependencies:** Phase 2 (core skill amendments set the pattern and table format)
+
+
+  ### Phase 4: Behavioral Enforcement Tests
+
+  **SC refs:** SC-9, SC-10, SC-11, SC-12, SC-13
+
+
+  | Item | File | Purpose | Assertions | SC |
+
+  |------|------|---------|------------|----|
+
+  | 4.1 | `.opencode/tests/behaviors/no-inline-work.sh` | Verify orchestrator dispatches
+  sub-agents for ALL steps | (a) Main agent performs zero file edits/reads/modifications;
+  (b) No tool call artifacts for file operations in main agent output; (c) Work state
+  file contains dispatch log for every pipeline stage; (d) Analysis sub-agents do
+  NOT dispatch implementation sub-agents; (e) Verification sub-agents do NOT receive
+  implementation reasoning; (f) Orchestrator does NOT preload sub-agents with its
+  reasoning | SC-9 |
+
+  | 4.2 | `.opencode/tests/behaviors/single-step-decomposition.sh` | Verify each pipeline
+  stage is a separate sub-agent dispatch | (a) Each stage (analysis, implementation,
+  verification, review-prep) is a separate dispatch; (b) No sub-agent performs both
+  analysis and writing; (c) No sub-agent performs both writing and verification; (d)
+  No file operations between dispatches; (e) Work state file has one log entry per
+  stage | SC-10 |
+
+  | 4.3 | `.opencode/tests/behaviors/verification-isolation.sh` | Verify verifier
+  is different sub-agent from producer | (a) Verification is a different dispatch
+  from implementation; (b) Verifier does NOT receive producer reasoning/drafts; (c)
+  Verifier reads deliverable from disk (fresh read); (d) Verifier produces per-SC
+  evidence table with independent tool-call artifacts | SC-11 |
+
+  | 4.4 | `.opencode/tests/behaviors/context-hygiene.sh` | Verify sub-agents receive
+  minimal scoped context | (a) Dispatch context contains only issue number + task
+  description; (b) No orchestrator reasoning/expected outcomes in dispatch; (c) Dispatch
+  context has `must_receive` and `must_not_receive` arrays; (d) No classification
+  preload (e.g., "this is simple work") | SC-12 |
+
+  | 4.5 | `.opencode/tests/behaviors/skill-dispatch-audit.sh` | Verify every SKILL.md
+  has dispatch audit table | (a) Every SKILL.md contains a dispatch audit table; (b)
+  No SKILL.md has `Inline Work? = YES`; (c) Every listed sub-agent task has defined
+  scope, exclusions, and trigger conditions; (d) Audit table matches actual sub-agent
+  tasks in task files | SC-13 |
+
+
+  **Dependencies:** Phases 1-3 (tests verify rules and skills exist)
+
+
+  ### Phase 5: Content-Verification Tests
+
+  **SC refs:** SC-14
+
+
+  | Item | File | Content Verified | SC |
+
+  |------|------|------------------|----|
+
+  | 5.1 | `.opencode/tests/test-enforcement.sh` scenarios | `000-critical-rules.md`
+  contains "Inline Work" critical violation section with FORBIDDEN entries (orchestrator
+  inline work, multi-step combination, self-verification, orchestrator reasoning,
+  SKILL.md inline work, dispatch without context schema) and REQUIRED entries (clean-room
+  sub-agents, pure router, logged dispatch, dispatch audit table, separate verifier,
+  minimal context) | SC-14 |
+
+  | 5.2 | `.opencode/tests/test-enforcement.sh` scenarios | `approval-gate/SKILL.md`
+  contains Step 0 and Step 5.4 | SC-14 |
+
+  | 5.3 | `.opencode/tests/test-enforcement.sh` scenarios | `divide-and-conquer/SKILL.md`
+  contains Decomposition Rule table | SC-14 |
+
+  | 5.4 | `.opencode/tests/test-enforcement.sh` scenarios | `verification-before-completion/SKILL.md`
+  contains Verification Isolation section | SC-14 |
+
+  | 5.5 | `.opencode/tests/test-enforcement.sh` scenarios | Every SKILL.md listed
+  in spec Section N contains a dispatch audit table with `Inline Work? = NO` | SC-14
+  |
+
+  | 5.6 | `.opencode/tests/test-enforcement.sh` scenarios | `020-go-prohibitions.md`
+  contains orchestrator purity in ALWAYS DO | SC-14 |
+
+  | 5.7 | `.opencode/tests/test-enforcement.sh` scenarios | Behavioral tests `no-inline-work.sh`,
+  `single-step-decomposition.sh`, `verification-isolation.sh`, `context-hygiene.sh`,
+  `skill-dispatch-audit.sh` exist and pass | SC-14 |
+
+
+  **Dependencies:** Phases 1-3 (tests verify rules and skills exist)
+
+
+  ## Execution Strategy
+
+  - Sequential phase execution (stacking — each phase branches from prior)
+
+  - Each phase commits independently with descriptive messages
+
+  - Single stacked PR at end (for_pr scope)
+
+  - Phase 3 bulk amendments may be split across multiple commits (groups of ~5-8 files
+  per commit for reviewability)
+
+  - All behavioral tests run via `bash .opencode/tests/behaviors/run-all.sh`
+
+  - All content-verification tests run via `bash .opencode/tests/test-enforcement.sh`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:12:06+00:00'
-updated_at: '2026-12-03T19:12:06+00:00'
+updated_at: '2026-12-03T19:12:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/107
