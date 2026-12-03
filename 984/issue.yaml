@@ -1,7 +1,100 @@
 title: '[Phase: #979] Behavioral and content-verification tests for local-issues redesign'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4 of #979
+
+
+  End-to-end behavioral and content-verification tests for the full local-platform
+  command surface and worktree integrity. Tests in this phase require NO explicit
+  hints or nudges — the agent must route correctly through auto-dispatch alone.
+
+
+  ## Testing Gaps Inherited from Prior Phases
+
+
+  | Gap | Source Phase | Test Requirement for Phase 4 |
+
+  |-----|-------------|------------------------------|
+
+  | Phase 2 SC-1 used explicit `use the local platform sub-skill` hint | Phase 2 —
+  dispatcher `creation.md` lacks `local` routing | Phase 4 SC-1: agent dispatches
+  through auto-routing with NO hint, using the Phase 3 dispatcher fix |
+
+  | Phase 3 SC-1/SC-2/SC-3 only test auto-routing still works after dispatcher modification
+  | Phase 3 — once routing is added | Phase 4 repeats all 3 with the same prompt format
+  from Phase 3 to confirm no regression |
+
+  | Sub-skill discovery relied on explicit `Glob pattern` in agent reasoning | Phase
+  2 — sub-skill not discoverable from `github.platform` alone | Phase 4: sub-skill
+  must be discoverable from `session-init` platform data + `issue-operations` SKILL.md
+  cross-reference section |
+
+  | CLI tool (`local-issues`) was verified to exist via `test -f` before use | Phase
+  2 — agent had to manually check | Phase 4: `local-issues` presence is part of the
+  tool manifest in the platform sub-skill SKILL.md |
+
+
+  ## Implementation Items
+
+
+  1. **Test scaffold** — `./tmp/` fixture repo setup helper, `with-test-home` integration,
+  common test environment
+
+  2. **CLI command tests (behavioral)**: create (draft + worktree creation), read
+  (all 5 types), close (open→closed), delete (--force guard)
+
+  3. **Sync tests (behavioral)**: push-body (mocked gh/gitbucket-api), pull-body
+
+  4. **Worktree integrity tests (behavioral)**: idempotent re-setup, stale auto-remediation,
+  plain-file fallback + migration
+
+  5. **Content-verification tests (string)**: auto-commit presence in source, tag
+  creation in source, absence of setup/push in skill cards, `:03d` naming in task
+  files
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Prompt Difference from Phase 2/3 |
+
+  |----|-----------|---------------|----------------------------------|
+
+  | SC-1 | Agent dispatches local-issue creation through full auto-routing stack (`issue-operations`
+  → `creation.md` → `github.platform==local` → `platforms/local/creation.md` → `local-issues
+  create`) with NO explicit hint | behavioral | No hint — Phase 2 SC-1 used `use the
+  local platform sub-skill`; Phase 4 removes it |
+
+  | SC-2 | Agent dispatches local-issue read through same auto-routing stack with
+  NO hint | behavioral | No hint — Phase 3 SC-2 was same |
+
+  | SC-3 | Agent dispatches local-issue close through same auto-routing stack with
+  NO hint | behavioral | No hint — Phase 3 SC-3 was same |
+
+  | SC-4 | `local-issues create` works without worktree (plain files on feature branch)
+  | behavioral | — |
+
+  | SC-5 | `local-issues create` transparently creates worktree if possible | behavioral
+  | — |
+
+  | SC-6 | All 5 read types produce correct YAML output | behavioral | — |
+
+  | SC-7 | `local-issues close` moves open→closed | behavioral | — |
+
+  | SC-8 | `local-issues delete --force` refuses without --force for linked issues
+  | behavioral | — |
+
+  | SC-9 | push-body pushes remote.md to remote (mocked) | behavioral | — |
+
+  | SC-10 | pull-body fetches remote body to local remote.md | behavioral | — |
+
+  | SC-11 | Stale worktree detected and auto-remediated | behavioral | — |
+
+  | SC-12 | Plain-file fallback migrates into worktree when available | behavioral
+  | — |
+
+  | SC-13 | No skill card calls `local-issues setup` or `local-issues push` | string
+  | — |'
 created_at: '2026-12-03T20:13:14+00:00'
-updated_at: '2026-12-03T20:13:14+00:00'
+updated_at: '2026-12-03T20:13:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/984
