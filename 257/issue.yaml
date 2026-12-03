@@ -1,7 +1,107 @@
 title: '[Task: #251] Phase 3: GREEN — Shell Edge Cases (6 files)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #251
+
+
+  ## Phase 3: GREEN — Shell Edge Cases (6 files)
+
+
+  **Why this phase exists:** Five behavioral test scripts and one utility script use
+  non-standard root detection patterns — over-traversal (4 levels), SKILLS_DIR variables,
+  SKILL_FILE paths, or hardcoded depth. These require the same walk-up loop but with
+  additional variable construction for non-PROJECT_DIR paths.
+
+
+  **What it must accomplish:** Replace every non-standard pattern with the walk-up
+  loop. For scripts that construct `SKILLS_DIR` or `SKILL_FILE` relative to project
+  root, use `PROJECT_DIR` (from walk-up) as the base for relative path construction.
+
+
+  **How to verify completion:** SC-4 — zero over-traversals (`../..` x 3+). SC-5 —
+  with-test-home uses walk-up loop.
+
+
+  **What could go wrong:** Paths constructed relative to `PROJECT_DIR` must match
+  the original intent. Over-traversal scripts may have been compensating for submodule
+  nesting — the walk-up resolves that correctly, but downstream path concatenation
+  must be verified.
+
+
+  **What must be done first:** Phase 1 (RED definition). This phase is independent
+  of Phase 2.
+
+
+  ### Task 4: Fix 5 non-standard shell behavior scripts
+
+
+  **Deliverable:** 5 files rewritten with walk-up loop + relative path construction.
+
+
+  **TDD Steps:**
+
+
+  - **Step 1:** Read each file to understand current root detection and downstream
+  path usage.
+
+  - **Step 2:** Run enforcement test, verify RED. ← RED CHECKPOINT: test-pep723-tools.sh
+  must flag over-traversals and `../..` patterns.
+
+  - **Step 3:** Apply walk-up + relative construction to each file.
+
+  - **Step 4:** Verify SC-4. ← GREEN CHECKPOINT: `rg ''\.\./\.\./\.\.'' tests/` -->
+  empty.
+
+  - **Step 5:** Commit with message: `replace non-standard root detection patterns
+  in 5 shell behavior scripts with walk-up-to-.opencode loop`
+
+
+  ### Task 5: Fix with-test-home utility
+
+
+  **Deliverable:** `tests/with-test-home` rewritten with walk-up loop.
+
+
+  **TDD Steps:**
+
+
+  - **Step 1:** Read `tests/with-test-home` to locate PROJECT_DIR or SCRIPT_DIR assignment.
+
+  - **Step 2:** Verify current path detection is prohibited pattern. Confirm RED.
+
+  - **Step 3:** Replace with canonical walk-up loop.
+
+  - **Step 4:** Verify SC-5. ← GREEN CHECKPOINT: `grep -c ''PROJECT_DIR.*while'' tests/with-test-home`
+  >= 1.
+
+  - **Step 5:** Commit with message: `replace hardcoded ../.. root detection in with-test-home
+  with walk-up-to-.opencode loop`
+
+
+  ### Files Modified (6 files)
+
+
+  `tests/behaviors/for-pr-no-halt-after-analysis.sh`, `tests/behaviors/skill-dispatch-audit.sh`,
+  `tests/behaviors/vbc-evidence-artifacts-dispatch-mapped.sh`, `tests/behaviors/finishing-branch-evidence-artifacts-dispatch-mapped.sh`,
+  `tests/behaviors/issue-operations-submodule-routing.sh`, `tests/with-test-home`
+
+
+  ### Success Criteria
+
+
+  | SC | Verification |
+
+  |----|-------------|
+
+  | SC-4 | `rg ''\.\./\.\./\.\.'' tests/` --> empty |
+
+  | SC-5 | `grep -c ''PROJECT_DIR.*while'' tests/with-test-home` >= 1 |
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (unknown)'
 created_at: '2026-12-03T19:20:57+00:00'
-updated_at: '2026-12-03T19:20:57+00:00'
+updated_at: '2026-12-03T19:21:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/257
