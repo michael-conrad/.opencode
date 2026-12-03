@@ -1,8 +1,50 @@
 title: '[BUG] checklist.md has duplicated "Structural & Acceptance Verification" section
   and stale skildeck references'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The `finishing-a-development-branch/tasks/checklist.md` file has a structural defect
+  and stale commands.
+
+
+  ## Findings
+
+
+  ### Finding 1: Duplicated section (lines 40-46)
+
+
+  The "Structural & Acceptance Verification" section appears twice verbatim:
+
+
+  ```markdown
+
+  ### Structural & Acceptance Verification
+
+  - [ ] Structural completeness verified (`skildeck verify-structure` output available)
+
+  - [ ] Acceptance criteria verified (`skildeck verify-acceptance` output available)
+
+  ```
+
+
+  This is a copy-paste error. One instance should be removed.
+
+
+  ### Finding 2: Stale command references
+
+
+  Both instances reference `skildeck verify-structure` and `skildeck verify-acceptance`
+  — commands that do not exist as standard tools in this repository. These are likely
+  remnants from an earlier toolchain that was replaced. They should either be replaced
+  with the actual equivalent verification commands or removed.
+
+
+  ## Affected File
+
+
+  `skills/finishing-a-development-branch/tasks/checklist.md` (lines 40-46)'
 created_at: '2026-12-03T19:44:25+00:00'
-updated_at: '2026-12-03T19:44:25+00:00'
+updated_at: '2026-12-03T19:44:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/540
