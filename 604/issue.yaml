@@ -1,7 +1,36 @@
 number: 604
 title: '[SPEC-FIX] Cleanup pipeline: auto-authorize destructive git ops on non-protected
   branches'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "skill-fix",
-  "color": "ededed", "description": ""}]""'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/604
 status: closed
+body: "*Migrated from [michael-conrad/opencode-config#78](https://github.com/michael-conrad/opencode-config/issues/78)\
+  \ — filed against the wrong repo.*\n\n## Problem\n\nThe `git-workflow cleanup/branch-cleanup`\
+  \ task file and the clean-room sub-agents it dispatches treat force push (`git push\
+  \ --force`) and remote branch deletion (`git push origin --delete`) as operations\
+  \ requiring explicit developer authorization, even when operating on feature/test/xxx\
+  \ branches during the cleanup pipeline.\n\nPer the user's feedback, this is wrong:\
+  \ non-protected branches (anything except `main`, `master`, `dev`) are ephemeral\
+  \ implementation branches. Destructive git operations on them within the cleanup\
+  \ pipeline should be auto-authorized.\n\n## Current State\n\n`branch-cleanup.md`\
+  \ Step 3.5 shows:\n```bash\ngit branch -d \ngit push origin --delete \n```\n\nLine\
+  \ 211 has a note saying `git push origin --delete` is \"authorized as part of the\
+  \ cleanup pipeline scope — no separate authorization required.\" However, this is\
+  \ not explicit enough — the sub-agent asked anyway.\n\nAdditionally, `git push --force`\
+  \ (needed when squashing) is not addressed at all in the cleanup context.\n\n##\
+  \ Success Criteria\n\n- [ ] **SC-1**: `branch-cleanup.md` explicitly states that\
+  \ ALL destructive git operations on non-protected branches (feature/*, chore/*,\
+  \ test/*, investigate/*, spec/*, pair-*, dep-sync/*) are auto-authorized during\
+  \ cleanup pipeline execution\n- [ ] **SC-2**: Force push (`git push --force`) on\
+  \ non-protected branches during cleanup is listed as auto-authorized\n- [ ] **SC-3**:\
+  \ Remote branch deletion (`git push origin --delete`) on non-protected branches\
+  \ is listed as auto-authorized\n- [ ] **SC-4**: Protected branch list is explicitly\
+  \ defined: `main`, `master`, `dev` — these still require authorization per critical-rules-026\n\
+  - [ ] **SC-5**: Behavioral enforcement test: send prompt simulating cleanup of a\
+  \ feature branch needing force push — verify agent does NOT ask for permission\n\
+  \n## Labels\n\n- `opencode-config/opencode` repo: `guidelines`, `skills`, `git-workflow`\n\
+  - No label needed in `opencode-config` parent repo — this is purely a submodule\
+  \ change\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/604
+updated_at: '2026-12-03T18:39:18+00:00'
