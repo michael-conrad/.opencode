@@ -1,7 +1,6 @@
 title: Purge deck-debt ledger mechanism from the deck
-status: open
+status: closed
 labels:
-- needs-approval
 - governance
 body: '> **Full spec and artifacts: [`.opencode/.issues/2610/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2610)**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
@@ -47,9 +46,10 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2610/`](https://github.c
   tracking mechanism.
 
 
-  🤖 
+  🤖
 
   '
 created_at: '2026-10-14T21:16:32+00:00'
-updated_at: '2026-10-14T21:17:03+00:00'
+updated_at: '2026-12-03T19:02:13+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2610
+remote_url: https://github.com/michael-conrad/.opencode/issues/2610
