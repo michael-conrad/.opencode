@@ -1,0 +1,8 @@
+title: '[BUG] local-issues: child-repo discovery misses .opencode; legacy-format false
+  positive on conforming store; wiki remoteless-store init hard-fails'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:36:32+00:00'
+updated_at: '2026-12-03T20:36:32+00:00'
