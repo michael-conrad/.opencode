@@ -1,7 +1,69 @@
 title: '[SPEC] Update viewport-editor MCP tool to v0.3.2'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Objective
+
+
+  Bump the viewport-editor MCP tool from v0.2.0 → v0.3.2 and add minimal activation
+  documentation in AGENTS.md.
+
+
+  ## Background
+
+
+  viewport-editor v0.3.2 was released 2026-06-12. The version pin in `opencode.jsonc`
+  needs updating. AGENTS.md should document the tool''s availability for agent routing.
+
+
+  ## Scope
+
+
+  Single-task: version bump + activation docs.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `opencode.jsonc` | Update `@v0.2.0` → `@v0.3.2` in viewport-editor MCP command
+  (line 132) |
+
+  | `AGENTS.md` | Add viewport-editor entry to the tool index or MCP tools section
+  documenting its availability |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | opencode.jsonc viewport-editor MCP command references `@v0.3.2` | `string`
+  | grep for `@v0.3.2` in opencode.jsonc |
+
+  | SC-2 | AGENTS.md contains a reference to viewport-editor as an available MCP tool
+  | `string` | grep for "viewport-editor" in AGENTS.md |
+
+
+  ## Out of Scope
+
+
+  - Any content from viewport-editor''s own AGENTS.md (Timeout Mandate, Model Set,
+  LaTeX Papers — all internal to that project)
+
+  - `chunkTimeout` or other provider config changes
+
+  - Adding viewport-editor as a submodule
+
+
+  ---
+
+
+  *Co-authored with AI: OpenCode (deepseek-v4-flash)*'
 created_at: '2026-12-03T20:19:43+00:00'
-updated_at: '2026-12-03T20:19:43+00:00'
+updated_at: '2026-12-03T20:19:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1147
