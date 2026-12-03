@@ -1,8 +1,7 @@
 title: '[SPEC] Restore build/run verification practice and language/build-framework
   skill-card family'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: '> **Full spec and artifacts: [`.opencode/.issues/2557/`](https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2557)**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
   branch.
@@ -78,7 +77,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2557/`](https://github.c
 
   '
 created_at: '2026-10-07T22:28:12+00:00'
-updated_at: '2026-10-09T13:20:43+00:00'
+updated_at: '2026-12-03T17:56:55+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2557
 closed_at: '2026-10-09T13:20:43+00:00'
 close_reason: completed
