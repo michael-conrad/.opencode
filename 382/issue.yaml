@@ -1,7 +1,164 @@
 title: '[PLAN-REV] Multi-Model Sub-Agent Dispatch for Dual-Adversarial Auditor Cross-Validation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: [#381](https://github.com/michael-conrad/.opencode/issues/381)
+
+
+  STATUS: revised — SC-5 corrected to validate opencode-cli run as clean-room boundary
+
+
+  ---
+
+
+  ## Goal
+
+
+  Enable `task()` built-in tool to dispatch auditor sub-agents with explicit model
+  selection by creating `.opencode/agents/` directory with 7 markdown agent files
+  for cross-family adversarial auditing, a thin `adversarial-audit` skill wrapper,
+  and infrastructure updates to `qualified-auditor-pool.sh` and `helpers.sh`.
+
+
+  ## Architecture
+
+
+  No engine changes — configuration-only infrastructure atop existing `task()` dispatch.
+  Agent files in `.opencode/agents/` define model, permissions, and prompt. The `adversarial-audit`
+  skill wraps dual-auditor dispatch. `opencode-cli run` is the correct clean-room
+  mechanism for behavioral testing — the AI agent cannot test itself.
+
+
+  ## Tech Stack
+
+
+  Markdown agent files with YAML frontmatter, shell scripts (bash), behavioral test
+  infrastructure (bash helpers).
+
+
+  ## File Structure
+
+
+  | File | Operation | Responsibility |
+
+  |------|-----------|----------------|
+
+  | `.opencode/agents/auditor-deepseek-flash.md` | CREATE | Agent file: ollama/deepseek-v4-flash:cloud
+  |
+
+  | `.opencode/agents/auditor-deepseek-v3.md` | CREATE | Agent file: ollama/deepseek-v3.2:cloud
+  |
+
+  | `.opencode/agents/auditor-glm-5.1.md` | CREATE | Agent file: ollama/glm-5.1:cloud
+  |
+
+  | `.opencode/agents/auditor-glm-5.md` | CREATE | Agent file: ollama/glm-5:cloud
+  |
+
+  | `.opencode/agents/auditor-mistral-large.md` | CREATE | Agent file: ollama/mistral-large-3:675b-cloud
+  |
+
+  | `.opencode/agents/auditor-kimi-k2.md` | CREATE | Agent file: ollama/kimi-k2.6:cloud
+  |
+
+  | `.opencode/agents/auditor-qwen3.5.md` | CREATE | Agent file: ollama/qwen3.5:397b-cloud
+  |
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | CREATE | Skill manifest with cross-validate,
+  resolve-models, completion tasks |
+
+  | `.opencode/skills/adversarial-audit/tasks/cross-validate.md` | CREATE | Dual-auditor
+  dispatch, verdict collection, consensus gate |
+
+  | `.opencode/skills/adversarial-audit/tasks/resolve-models.md` | CREATE | Cross-family
+  model selection logic |
+
+  | `.opencode/skills/adversarial-audit/tasks/completion.md` | CREATE | Halt guarantee
+  |
+
+  | `qualified-auditor-pool.sh` | ALREADY CORRECT | Comment reads "These 7 models"
+  — no change needed |
+
+  | `.opencode/tests/behaviors/helpers.sh` | VALIDATE | `opencode-cli run` is the
+  correct clean-room boundary — no change needed |
+
+  | `.opencode/tests/enforcement/agents-content/` | CREATE | Content-verification
+  test for permission surface |
+
+
+  ## Item Decomposition
+
+
+  14 items across 3 phases.
+
+
+  | Item | Phase | Description |
+
+  |------|-------|-------------|
+
+  | 1-7 | 1 | 7 auditor agent files (deepseek-flash, deepseek-v3, glm-5.1, glm-5,
+  mistral-large, kimi-k2, qwen3.5) |
+
+  | 8 | 1 | Content-verification: permission surface (SC-7) |
+
+  | 9 | 2 | adversarial-audit/SKILL.md |
+
+  | 10 | 2 | cross-validate.md task |
+
+  | 11 | 2 | resolve-models.md task |
+
+  | 12 | 2 | completion.md task |
+
+  | 13 | 2 | Behavioral: dual-auditor dispatch (SC-6) |
+
+  | 14 | 2 | Behavioral: independent live-doc verify (SC-8) |
+
+
+  (Items 15-18 removed: deepseek-v4 and devstral-2 agents dropped from pool; qualified-auditor-pool.sh
+  already says "7 models" — no fix needed; helpers.sh opencode-cli run is correct
+  — no change needed)
+
+
+  ## SC Traceability
+
+
+  | SC | Items Covering |
+
+  |----|---------------|
+
+  | SC-1 (7 agent files) | Items 1-7 |
+
+  | SC-2 (pool comment "7 models") | Already correct — no item needed |
+
+  | SC-3 (agent list registration) | Items 1-7 |
+
+  | SC-4 (skill files) | Items 9-12 |
+
+  | SC-5 (helpers.sh opencode-cli run) | Already correct — `opencode-cli run` is the
+  clean-room boundary |
+
+  | SC-6 (behavioral: dual-auditor) | Item 13 |
+
+  | SC-7 (content-verification: permissions) | Item 8 |
+
+  | SC-8 (behavioral: live-doc verify) | Item 14 |
+
+
+  ---
+
+
+  ## Drift-Detection Revision (2026-05-09)
+
+
+  - Removed deepseek-v4 and devstral-2 agent items (not in cloud pool)
+
+  - Removed qualified-auditor-pool.sh comment fix item (already says "7")
+
+  - Removed helpers.sh update item (`opencode-cli run` is correct clean-room mechanism)
+
+  - Reduced 9→7 agent files, 7 allow / 4 deny → 6 allow / 5 deny
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) revised'
 created_at: '2026-12-03T19:32:35+00:00'
-updated_at: '2026-12-03T19:32:35+00:00'
+updated_at: '2026-12-03T19:32:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/382
