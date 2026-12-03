@@ -1,6 +1,6 @@
 title: '[SPEC-FIX] deck: an explicit filing directive carries publication — publishing-flow
   confirmation gates serve undecided content'
-status: open
+status: closed
 labels:
 - spec
 - spec-fix
@@ -176,5 +176,5 @@ body: '<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 
   '
 created_at: '2026-12-01T05:41:05+00:00'
-updated_at: '2026-12-03T03:52:32+00:00'
+updated_at: '2026-12-03T13:53:49+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2791
