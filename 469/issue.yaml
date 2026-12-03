@@ -1,7 +1,384 @@
 title: '[PLAN] Consolidate Auditor Skills into Unified adversarial-audit Architecture'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# PLAN for #459: Consolidate Auditor Skills into Unified adversarial-audit
+  Architecture
+
+
+  STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  Spec: #459
+
+
+  ## Goal
+
+
+  Consolidate 6 fragmented auditor skills into a unified `adversarial-audit` infrastructure
+  with task-based dispatch, cleanroom protocol, and automatic pipeline invocation
+  at 8 touchpoints.
+
+
+  ## Architecture
+
+
+  **Unified audit skill** (`adversarial-audit`) with 10 task files replacing 5 deprecated
+  skills. Each task implements cleanroom dispatch: Scan → Evidence → Dual Verifier
+  → Consensus. All invocations use `--task <type>` syntax. Pipeline integration replaces
+  internal delegation with explicit invocations.
+
+
+  **Tech Stack:**
+
+  - Skill tasks: Markdown task files with symbolic rules
+
+  - Behavioral tests: `tests/behaviors/` scenarios
+
+  - Content-verification: `tests/test-enforcement.sh`
+
+  - Baseline storage: `.opencode/tmp/audit-baseline-YYYYMMDD.json`
+
+
+  ## File Structure
+
+
+  | File | Action | Responsibility |
+
+  |------|--------|----------------|
+
+  | `adversarial-audit/tasks/audit.md` | Create | Unified orchestrator (multi-type
+  dispatch) |
+
+  | `adversarial-audit/tasks/spec-audit.md` | Create | Spec audit (from spec-auditor)
+  |
+
+  | `adversarial-audit/tasks/plan-fidelity.md` | Create | Plan fidelity audit (from
+  plan-fidelity-auditor) |
+
+  | `adversarial-audit/tasks/concern-separation.md` | Create | Concern separation
+  audit (from concern-separation-auditor) |
+
+  | `adversarial-audit/tasks/coherence-extraction.md` | Create | Baseline generation
+  (from coherence-auditor) |
+
+  | `adversarial-audit/tasks/coherence-maintenance.md` | Create | Drift detection
+  (from coherence-auditor) |
+
+  | `adversarial-audit/tasks/guideline-audit.md` | Create | Guideline quality audit
+  (from guideline-auditor) |
+
+  | `adversarial-audit/tasks/drift-detection.md` | Create | Spec/code reality sync
+  (NEW) |
+
+  | `adversarial-audit/tasks/spec-summary.md` | Create | PR/spec consistency (NEW)
+  |
+
+  | `adversarial-audit/tasks/closure-verification.md` | Create | Merge evidence verification
+  (NEW) |
+
+  | `adversarial-audit/SKILL.md` | Modify | Expand task registry, cleanroom protocol
+  section |
+
+  | `spec-auditor/` | Delete | Deprecate in favor of adversarial-audit/spec-audit
+  |
+
+  | `plan-fidelity-auditor/` | Delete | Deprecate in favor of adversarial-audit/plan-fidelity
+  |
+
+  | `concern-separation-auditor/` | Delete | Deprecate in favor of adversarial-audit/concern-separation
+  |
+
+  | `coherence-auditor/` | Delete | Deprecate in favor of adversarial-audit/coherence-*
+  |
+
+  | `guideline-auditor/` | Delete | Deprecate in favor of adversarial-audit/guideline-audit
+  |
+
+  | `guidelines/000-critical-rules.md` | Modify | Add adversarial-audit-008 through
+  adversarial-audit-012 rules |
+
+  | 7 pipeline skills | Modify | Add adversarial-audit invocations at touchpoints
+  |
+
+  | `tests/behaviors/scenarios/*.sh` | Create | 15 behavioral enforcement tests |
+
+
+  ## Multi-Task Determination
+
+
+  Multi-task: 5 distinct phases with clear concern boundaries (infrastructure expansion,
+  deprecation, pipeline integration, guideline enforcement, test coverage). Each phase
+  requires separate tracking and verification.
+
+
+  ## Phase Structure (5 Phases)
+
+
+  - [ ] Phase 1: Expand adversarial-audit Infrastructure (#470)
+
+  - [ ] Phase 2: Hard Delete Deprecated Skills (#471)
+
+  - [ ] Phase 3: Pipeline Integration (#472)
+
+  - [ ] Phase 4: Guideline Updates (#473)
+
+  - [ ] Phase 5: Enforcement Tests (#474)
+
+
+  ### Phase 1: Expand adversarial-audit Infrastructure
+
+
+  **Why this phase exists:** Foundational expansion. Before removing deprecated skills
+  or adding pipeline invocations, the unified infrastructure must exist with all 10
+  task files implementing cleanroom dispatch pattern.
+
+
+  **What it must accomplish:**
+
+  - Create 10 new task files with unified structure
+
+  - Each task implements Scan → Evidence → Dual Verifier → Consensus
+
+  - SKILL.md expanded with task registry and cleanroom protocol section
+
+  - All evaluation criteria tables defined per audit type
+
+  - Behavioral tests pass for unified invocation: `--task audit --type spec-audit`
+
+
+  **How to verify completion:**
+
+  - `ls .opencode/skills/adversarial-audit/tasks/*.md | wc -l` returns ≥12
+
+  - Behavioral test: `opencode-cli run "adversarial-audit --task spec-audit"` dispatches
+  scan verifier pair
+
+  - Content-verification: each task file includes `evaluation_criteria` table
+
+
+  **What could go wrong:**
+
+  - Context overflow in unified orchestrator → task decomposition handles sequential
+  dispatch
+
+  - Auditor model availability → fallback chain per `multimodal-dispatch`
+
+  - Breaking existing invocations → deprecation error with redirect in Phase 2
+
+
+  **Dependencies:** None — foundational infrastructure creation.
+
+
+  ### Phase 2: Hard Delete Deprecated Skills
+
+
+  **Why this phase exists:** Cleanup. Once Phase 1 provides complete replacement,
+  deprecated skill directories must be removed to prevent dual invocation paths and
+  confusion.
+
+
+  **What it must accomplish:**
+
+  - Delete 5 skill directories: spec-auditor, plan-fidelity-auditor, concern-separation-auditor,
+  coherence-auditor, guideline-auditor
+
+  - Update SKILL.md cross-references in issue-review, verification-before-completion,
+  verification-enforcement
+
+  - Deprecation errors for old invocation paths redirect to new syntax
+
+
+  **How to verify completion:**
+
+  - `ls -d .opencode/skills/*-auditor/` returns adversarial-audit only
+
+  - Grep for deprecated skill names in pipeline files returns zero matches
+
+  - Behavioral test: `/skill spec-auditor` returns deprecation error pointing to `adversarial-audit
+  --task spec-audit`
+
+
+  **What could go wrong:**
+
+  - Missed reference in non-pipeline file → grep sweep across entire repo
+
+  - External documentation still references old skills → note in changelog, update
+  docs/ if present
+
+
+  **Dependencies:** Phase 1 (replacement infrastructure must exist).
+
+
+  ### Phase 3: Pipeline Integration
+
+
+  **Why this phase exists:** Automation. With unified infrastructure in place, 7 pipeline
+  skills must invoke adversarial-audit at designated touchpoints with proper `audit_phase`
+  context.
+
+
+  **What it must accomplish:**
+
+  - Add adversarial-audit to Cross-References in: spec-creation, writing-plans, issue-operations,
+  divide-and-conquer, verification-before-completion, pr-creation-workflow, git-workflow
+
+  - Add invocation steps with `audit_phase` context (spec_creation, plan_creation,
+  sub_issue_creation, coherence_gate, implementation_verification, pr_creation, post_merge)
+
+  - Handle PASS/FAIL/DISAGREE results with bidirectional finding flow
+
+
+  **How to verify completion:**
+
+  - Grep for `adversarial-audit --task` in 7 pipeline skills returns ≥7 matches
+
+  - Behavioral tests: touchpoint invocations run automatically at expected pipeline
+  stages
+
+  - Content-verification: each pipeline skill has `adversarial-audit` in Cross-References
+  section
+
+
+  **What could go wrong:**
+
+  - Missing touchpoint → verify all 8 touchpoints covered (touchpoint 8 is CI/Hook,
+  separate concern)
+
+  - Audit_phase context not passed → check dispatch context in each invocation
+
+  - Cascading failures from failed audits → developers can choose revision path after
+  bidirectional finding
+
+
+  **Dependencies:** Phases 1-2 (infrastructure must exist and deprecated skills removed).
+
+
+  ### Phase 4: Guideline Updates
+
+
+  **Why this phase exists:** Enforcement. Behavioral tests require critical rule backing.
+  New adversarial-audit rules establish mandatory cleanroom dispatch and consensus
+  requirements.
+
+
+  **What it must accomplish:**
+
+  - Add adversarial-audit-008 through adversarial-audit-012 to `000-critical-rules.md`
+
+  - Each rule covers: mandatory adversarial audits, consensus gates, bidirectional
+  findings, cleanroom dispatch, live-source verification
+
+  - Content-verification tests for rule presence
+
+
+  **How to verify completion:**
+
+  - `grep -c "adversarial-audit-0" 000-critical-rules.md` returns ≥5
+
+  - Content-verification: new rules present and properly formatted
+
+
+  **What could go wrong:**
+
+  - Rule numbering conflict → verify adversarial-audit-001 through adversarial-audit-007
+  exist in SKILL.md, start numbering at 008
+
+  - Overlapping enforcement with existing rules → check for redundancy
+
+
+  **Dependencies:** None — can run in parallel with Phases 1-3, but must complete
+  before Phase 5.
+
+
+  ### Phase 5: Enforcement Tests
+
+
+  **Why this phase exists:** Verification. Behavioral tests enforce that the unified
+  architecture works correctly across all touchpoints, consensus gates, and deprecation
+  paths.
+
+
+  **What it must accomplish:**
+
+  - Create 15 behavioral test scenarios under `tests/behaviors/scenarios/`
+
+  - Test: unified invocation (`--task audit --type spec-audit`)
+
+  - Test: cleanroom dispatch (scan sub-agent has no verifier context)
+
+  - Test: consensus gates (PASS/FAIL/DISAGREE outcomes)
+
+  - Test: pipeline touchpoints (7 integration tests)
+
+  - Test: deprecated skill redirect
+
+  - Test: bidirectional finding handling
+
+
+  **How to verify completion:**
+
+  - `bash .opencode/tests/behaviors/run-all.sh --tag audit` returns 0
+
+  - All 15 scenarios pass behavioral tests
+
+  - Content-verification: all test files present
+
+
+  **What could go wrong:**
+
+  - Behavioral test returns INCONCLUSIVE → escalate per #296 protocol
+
+  - Touchpoint integration test fails → verify dispatch context and audit_phase
+
+  - Deprecated skill redirect not triggered → check SKILL.md deprecation error
+
+
+  **Dependencies:** Phases 1-4 (infrastructure, deprecation, integration, rules must
+  be in place).
+
+
+  ## Execution Order
+
+
+  Linear dependency chain: 1 → 2 → 3 → (4 ∥ parallel with 1-3) → 5.
+
+
+  Phases 1-4 must complete before Phase 5. Phase 4 can run in parallel with Phases
+  1-3.
+
+
+  ## Branch Strategy
+
+
+  Single feature branch per `approved-for-implementation` scope. Commits per phase.
+  No stacked PRs required (single architectural change).
+
+
+  ## Related Skills
+
+
+  - `adversarial-audit` — primary skill being expanded
+
+  - `verification-enforcement` — evidence verification protocol
+
+  - `multimodal-dispatch` — auditor model resolution
+
+  - `completion-core` — halt guarantee
+
+  - Pipeline skills: `spec-creation`, `writing-plans`, `issue-operations`, `divide-and-conquer`,
+  `verification-before-completion`, `pr-creation-workflow`, `git-workflow`
+
+
+  ## Cross-References
+
+
+  - Spec: #459 (this plan references)
+
+  - Related: #381 (adversarial-audit original spec), #382 (adversarial-audit original
+  plan)
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:38:42+00:00'
-updated_at: '2026-12-03T19:38:42+00:00'
+updated_at: '2026-12-03T19:38:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/469
