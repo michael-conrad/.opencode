@@ -1,8 +1,92 @@
 title: 'Approval-chain semantics not explicit in deck: ''approved for PR'' on an unstarted
   ticket halts at stage 0 instead of running the pipeline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The deck''s authorization vocabulary does not explicitly state the approval-chain
+  semantics of terminal-stage approvals. This produced a regression session on 2026-10-05:
+  an agent given `approved for PR` on a ticket with no prior pipeline work halted
+  at stage 0 instead of running spec → plan → implement → PR, consuming three conversational
+  turns to resolve an interpretation the deck should have settled mechanically.
+
+
+  ## Observed behavior
+
+
+  - Developer issued `#2499 approved for PR` (deck: `floor.md` authorization vocabulary,
+  "Positive whitelist").
+
+  - The ticket (`.opencode#2499`, stale deck references in plans/specs) had no spec,
+  plan, branch, or implementation — pipeline state was stage 0.
+
+  - The agent read `approved for pr` as *PR-boundary authorization only* (matching
+  the vocabulary''s literal wording: "PR-boundary authorization for those issues"),
+  found no deliverable to bind to, and halted with a clarification request.
+
+  - The developer''s intent was that a terminal-stage approval carries the upstream
+  chain — spec approval and plan approval ride with it — so the agent should have
+  proceeded through the full pipeline to PR creation.
+
+
+  ## Expected behavior
+
+
+  The deck states this explicitly, and the agent follows it without improvisation.
+  Specifically:
+
+
+  - `floor.md` authorization vocabulary defines, for each terminal stage (`approved
+  for pr`, `approved for implementation`, etc.), what upstream gates it carries with
+  it.
+
+  - The `work` card''s boundary item ("Spec approval, plan approval, and merge are
+  human gates") is reconciled with the vocabulary so the two cannot be read as conflicting:
+  a developer-issued terminal-stage approval *is* the human gate for the upstream
+  stages it covers; merge remains human-only unconditionally.
+
+
+  ## Root-cause surface
+
+
+  Two deck artifacts are involved and currently unreconciled:
+
+
+  1. `floor.md` — "Authorization vocabulary": `approved for pr[: refs]` is defined
+  only as "PR-boundary authorization", with no statement about upstream stages.
+
+  2. `work` skill — boundary item 4 lists spec approval and plan approval as human
+  gates, with no rule for how a terminal-stage approval satisfies them.
+
+
+  An agent reading both documents has no text that resolves "approved for PR on a
+  stage-0 ticket"; resolution is left to agent judgment, which is exactly the class
+  of intent-decidable behavior the deck exists to remove from improvisation.
+
+
+  ## Provenance
+
+
+  - Developer directive 2026-10-05: "this is supposed to be explicit in the deck —
+  approved for approval chain. this is a regression. file a bug report upstream."
+
+  - Observed in session on repo `snea-phonetics`, ticket `.opencode#2499`, 2026-10-05.
+
+
+  ## Scope note
+
+
+  Fix belongs to the deck (floor.md vocabulary and/or the work card), routed through
+  deck governance (`skill-creator` admission gate). Mechanism is left to the spec
+  pipeline for this ticket.
+
+
+  ---
+
+  *Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+
+  '
 created_at: '2026-12-03T20:35:42+00:00'
-updated_at: '2026-12-03T20:35:42+00:00'
+updated_at: '2026-12-03T20:35:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2502
