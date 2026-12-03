@@ -5,3 +5,22 @@ title: '[PLAN] Add mandatory submodule sync verification to implementation pipel
   entry point'
 github_url: https://github.com/michael-conrad/.opencode/issues/1630
 status: closed
+body: "## Plan for #1440 / #1629\n\n### Phase 1: Add submodule verification to implementation\
+  \ pipeline entry\n\n**Items:**\n\n1. **`assemble-work.md` Step 1.3** — Add submodule\
+  \ state verification to pre-flight conditions:\n   - Add check: `git submodule status`\
+  \ against expected dev tip\n   - Change \"or create via\" to \"MUST have been created\
+  \ via\" to make pre-work mandatory\n\n2. **`pipeline-executor.md` dispatch table**\
+  \ — Add `submodule-verify` as step 0, or fold into `pre-red-baseline`:\n   - Add\
+  \ step 0: `submodule-verify` that runs `git submodule status` and verifies submodules\
+  \ are at dev tip\n   - Add corresponding entry in the dispatch table\n\n3. **`SKILL.md`\
+  \ Pre-Flight section** — Add submodule state check alongside handoff-consistency\
+  \ check:\n   - Add step: verify submodule state before pipeline proceeds\n   - Add\
+  \ check: `git submodule status` returns clean\n\n4. **`pre-red-baseline.md`** —\
+  \ Add submodule state verification to document source currency check:\n   - Add\
+  \ submodule state check alongside file existence/modification checks\n   - Flag\
+  \ stale submodules as `SUBMODULE-DRIFT`\n\n### Dependencies\n\n- None — all changes\
+  \ are in the same skill, no cross-skill dependencies\n\n### PR Strategy\n\n- Single\
+  \ feature branch, single commit, single PR targeting `dev`\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1630
+updated_at: '2026-12-03T18:48:47+00:00'
