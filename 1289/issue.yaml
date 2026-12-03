@@ -1,7 +1,24 @@
 title: '[PLAN-PHASE-3] Z3 SAT and plan tool validation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Z3 SAT and Plan Tool Validation
+
+
+  **Parent:** #1279
+
+
+  **Concern:** Validation — generate solve contract, run `solve check`, run `plan
+  plan`, save results to `.opencode/.issues/1279/contracts/workflow-validation/`.
+
+
+  **SC Reference:** SC-9, SC-10
+
+
+  **RED Condition:** No solve contract or plan output exists at `.opencode/.issues/1279/contracts/workflow-validation/`.
+
+
+  **GREEN Condition:** `solve check` returns SAT, `plan plan` returns SOLVED_SATISFICING
+  or SOLVED_OPTIMALLY, artifacts saved to contracts directory.'
 created_at: '2026-12-03T20:24:14+00:00'
-updated_at: '2026-12-03T20:24:14+00:00'
+updated_at: '2026-12-03T20:24:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1289
