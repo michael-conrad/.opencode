@@ -1,6 +1,81 @@
 number: 95
 title: '[SPEC] Weave behavioral test infrastructure references into verification task
   files (#627 dark prose compliance)'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}, {"name": "triage",
-  "color": "ededed", "description": ""}]""'
+labels:
+- phase
 status: closed
+body: 'Plan: #92
+
+
+  ## Scope
+
+
+  Skill card decomposition and checklist fixes. Depends on Phase 1 (tooling references)
+  and Phase 2 (guideline context).
+
+
+  ### Task 3.1: verification-before-completion/SKILL.md decomposition fix (SC-4)
+
+
+  - Read current SKILL.md decomposition yaml+symbolic block
+
+  - Write behavioral test (RED): agent completing implementation → must run structural-verify
+  and acceptance-verify
+
+  - Add `structural-verify` and `acceptance-verify` as `mandatory: true`
+
+  - Run behavioral test, verify GREEN
+
+  - Commit
+
+
+  ### Task 3.2: verification-before-completion/tasks/verify.md programmatic tool refs
+  (SC-13)
+
+
+  - Read current verify.md
+
+  - Add references to `skildeck verify-structure`, `skildeck verify-acceptance`, and
+  `skildeck verify-issue`
+
+  - Commit
+
+
+  ### Task 3.3: finishing-a-development-branch checklist items (SC-5)
+
+
+  - Read current checklist.md
+
+  - Add: "Structural completeness verified" + "Acceptance criteria verified"
+
+  - Commit
+
+
+  ### Task 3.4: approval-gate verify-closed-issue task enhancement (SC-9)
+
+
+  - Read current verify-closed-issue.md
+
+  - Add acceptance criteria extraction using `skildeck verify-acceptance`
+
+  - Add memory/training data rejection
+
+  - Commit
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] SC-4: VbC SKILL.md includes structural-verify + acceptance-verify as mandatory
+
+  - [ ] SC-5: Finishing checklist includes structural + acceptance items
+
+  - [ ] SC-9: approval-gate verify-closed-issue enhanced with acceptance criteria
+  + memory rejection
+
+  - [ ] SC-13: VbC verify.md references skildeck commands
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/95
+updated_at: '2026-12-03T18:37:43+00:00'
