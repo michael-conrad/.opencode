@@ -1,8 +1,182 @@
 title: '[SPEC-FIX] Restore Prompt Integrity Scan — structural contamination detection
   for auditor cards'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Commit `40471f20` deleted the `### Step 0: Prompt Integrity Scan` section from all
+  4 auditor cards, judging it "redundant with MANDATORY SECOND CHECK — Context Taint
+  Detection." The two checks detect fundamentally different contamination — structural
+  vs pattern-based — so they are complementary, not redundant.
+
+
+  Additionally, the checklist at the top of each card has drifted from the section
+  body below it. Several sections exist in the body but have no checklist item — models
+  skip them. Several sections have ordering language in their body that conflicts
+  with the checklist.
+
+
+  ### Checklist-Section Misalignment
+
+
+  | Item | Status |
+
+  |------|--------|
+
+  | Prompt Integrity Scan | Checklist item 2 exists, section body deleted |
+
+  | A1a: Validate Behavioral Evidence | Section body exists, no checklist item |
+
+  | Discovery Pass | Section body exists, no checklist item |
+
+  | Allowed Context | Section body exists, no checklist item |
+
+  | MCP Mutation Prohibition | Section body exists, no checklist item |
+
+  | Core Identity / Core Mandate / Semantic Depth | Identity/persona — not procedural
+  steps, do NOT need checklist items |
+
+
+  ### Ordering Language in Section Bodies
+
+
+  Section bodies declare their own execution order ("FIRST", "SECOND") which is redundant
+  with the checklist and can drift from it. The checklist alone defines ordering.
+  Currently present:
+
+  - `## Mandatory Input Directory Pre-Check (FIRST)` — inline ordering in header
+
+  - `**THIS CHECK IS THE VERY FIRST THING YOU DO.**` — inline ordering in body
+
+  - `**THIS CHECK IS THE SECOND THING YOU DO.**` — inline ordering in body
+
+
+  ### Cross-Validate Has No Checklist
+
+
+  `cross-validate.md` has 8 numbered steps (Step 0 through Step 7) but no checklist
+  at the top. A checklist would prevent the reclassification violation: "I must not
+  change FAIL to PASS" would be item 3, checked explicitly.
+
+
+  ## Fix
+
+
+  ### 1. Restore Prompt Integrity Scan section — structural contamination detection
+
+
+  Insert between Input Directory Pre-Check and Context Taint Detection. Uses structural
+  scan (9 allowed fields) not pattern-based.
+
+
+  ### 2. Remove ordering language from section bodies
+
+
+  Remove "FIRST" from `## Mandatory Input Directory Pre-Check (FIRST)`. Remove `**THIS
+  CHECK IS THE VERY FIRST THING YOU DO.**` and `**THIS CHECK IS THE SECOND THING YOU
+  DO.**` from bodies. The checklist is the sole ordering authority.
+
+
+  ### 3. Make checklist exhaustive — all sections get an item
+
+
+  Add missing checklist items for existing section bodies:
+
+
+  - Add item for `A1a: Validate Behavioral Evidence in artifact_evidence_dir`
+
+  - Add item for `Discovery Pass` (post-evaluation scan)
+
+  - Add item for `Allowed Context` (documents what is PROCEED vs contamination)
+
+  - Add item for `MCP Mutation Prohibition` (forbidden tool list)
+
+
+  Identity sections (Core Identity, Core Mandate, Semantic Depth) do NOT get checklist
+  items — they are persona/identity, not procedural steps.
+
+
+  ### 4. Add checklist to cross-validate.md
+
+
+  Add a numbered checklist at the top of `cross-validate.md` before any step:
+
+
+  ```
+
+  - [ ] 1. Validate input — spec_local_dir present
+
+  - [ ] 2. Read and parse auditor verdicts from disk
+
+  - [ ] 3. Compute consensus — FAIL if either auditor voted FAIL. Do NOT reclassify.
+
+  - [ ] 4. Evidence type gate — check for EVIDENCE_TYPE_MISMATCH
+
+  - [ ] 5. Verdict self-consistency check
+
+  - [ ] 6. Dark pattern enforcement
+
+  - [ ] 7. Write findings YAML to disk
+
+  - [ ] 8. Return frugal result contract
+
+  ```
+
+
+  ### 5. Keep existing ordering in cross-validate sections
+
+
+  Cross-validate already uses numbered steps (Step 0-Step 7) which are fine. The checklist
+  adds a verification layer the model can check off.
+
+
+  ## Files Affected
+
+
+  - `agents/auditor-deepseek-flash.md`
+
+  - `agents/auditor-gemma4.md`
+
+  - `agents/auditor-mistral-large.md`
+
+  - `agents/auditor-qwen3.5.md`
+
+  - `skills/adversarial-audit/tasks/cross-validate.md`
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | Prompt Integrity Scan section restored between Input Pre-Check and Context
+  Taint Detection in all 4 cards | structural |
+
+  | SC-2 | Section uses structural check (9 allowed fields) not pattern-based | string
+  |
+
+  | SC-3 | No "FIRST"/"SECOND"/"VERY FIRST" ordering language in any section body
+  or header | string |
+
+  | SC-4 | All 4 cards structurally identical (diff only shows model/description)
+  | structural |
+
+  | SC-5 | Checklist has items for A1a, Discovery Pass, Allowed Context, MCP Mutation
+  Prohibition | string |
+
+  | SC-6 | cross-validate.md has numbered checklist at top with "Do NOT reclassify"
+  item | string |
+
+  | SC-7 | Auditor dispatched with inline SC table returns BLOCKED with PRELOADED_CONTEXT_REJECTED
+  | behavioral |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:12:24+00:00'
-updated_at: '2026-12-03T20:12:24+00:00'
+updated_at: '2026-12-03T20:12:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/968
