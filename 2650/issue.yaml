@@ -162,11 +162,12 @@ body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-I
   \ repeated scalar to a per-pass list\nwith no deck reader affected (scan on record).\
   \ Dependent tests: none assert\nthese manifest keys; fixture manifests are heredoc-written\
   \ and unaffected\n(R-4). Recovery: text edits on the deck's feature branch — every\
-  \ element\nreverses through branch history.\n\n\U0001F916 OpenCode\n\
-  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2650/\n\
+  \ element\nreverses through branch history.\n\n\U0001F916 OpenCode\n> Full spec\
+  \ and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2650/\n\
   \nArtifacts for agents: `.opencode/.issues/2650/`.\n\n"
 created_at: '2026-11-02T03:53:57+00:00'
-updated_at: '2026-11-02T04:29:33+00:00'
+updated_at: '2026-12-03T19:02:54+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2650
 closed_at: '2026-11-02T04:29:33+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2650
