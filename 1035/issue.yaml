@@ -4,7 +4,6 @@ title: '[SPEC-FIX] Clean auditor verdict artifacts from ./tmp/artifacts/ at star
 status: closed
 labels:
 - bug
-- needs-approval
 - '[SPEC-FIX]'
 - adversarial-audit
 body: "## Problem\n\n`./tmp/artifacts/` accumulates verdict YAML files from every\
@@ -84,7 +83,7 @@ body: "## Problem\n\n`./tmp/artifacts/` accumulates verdict YAML files from ever
   \n- `065-verification-honesty.md` §Plan ≠ Execution Evidence Rule — stale artifacts\
   \ = false evidence\n\n---\n\n\U0001F916 OpenCode (deepseek-v4-flash) working"
 created_at: '2026-06-05T06:04:14Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:53+00:00'
 remote_issue: 1035
 remote_url: https://github.com/michael-conrad/.opencode/issues/1035
 promoted_at: '2026-08-27T03:25:12.553978+00:00'
