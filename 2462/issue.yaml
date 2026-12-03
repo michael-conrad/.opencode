@@ -1,0 +1,9 @@
+title: '[BUG] SC-table column mandates conflict: spec-structure-standards.md §3 mandates
+  exactly 4 columns while spec-creation validate.md S3.1 requires a 5th Documentation
+  Sources column'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:34:01+00:00'
+updated_at: '2026-12-03T20:34:01+00:00'
