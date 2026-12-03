@@ -3,7 +3,231 @@ title: '[SPEC] Closing-keyword contract — form-selection rule, platform class,
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  The deck''s closing-keyword contract is incomplete and partly false, in three ways.
+
+
+  **(a) No form-selection rule.** `git-workflow-pr` §4 states the forms (`Closes #N`,
+  `Closes owner/repo#N`, `Refs #N`) and two prohibitions (a `#N` carrying no closing
+  keyword, and the owner-less qualified `repo#N`), and never states the rule that
+  chooses between them — whether the referenced issue lives in the pull request''s
+  own repository.
+
+
+  **(b) A platform class the model cannot express.** The same card says closing keywords
+  *"auto-close the remote issue at default-branch merge on platforms that support
+  it: GitHub confirmed for both forms; **GitBucket has no closing-keyword auto-close**
+  — cleanup performs closure there."* That clause is false — measured, GitBucket closes
+  the same-repo form on a default-branch merge — and a binary per-platform class cannot
+  express GitBucket''s actual behaviour, which is per *form*: the same-repo form closes,
+  the cross-repo form does not. The prohibition also collides with the form that works:
+  the banned owner-less `repo#N` is a suffix of the owner-qualified `owner/repo#N`
+  that does close.
+
+
+  **(c) A closed pull request is not a merged one.** `git-workflow-cleanup` item 1
+  verifies *"the merge"* without saying what distinguishes the two, and `gb-cli` documents
+  two ways to *close* a pull request and never mentions that the merge is a human
+  gate.
+
+
+  The developer''s reported symptom: *the agent is not formatting the PR bodies correctly
+  to autoclose the issue tickets that need closing because it thinks the keyword closing
+  won''t work.*
+
+
+  ## Scope
+
+
+  Three cards in the `.opencode` submodule — `skills/git-workflow-pr/SKILL.md` §4,
+  `skills/git-workflow-cleanup/SKILL.md` items 1 and 3, and `skills/gb-cli/SKILL.md`
+  §4 — plus the `.opencode#2658` anchor on each edited card''s two provenance surfaces.
+  No reference document: all three cards are single-`SKILL.md` with no `references/`
+  directory.
+
+
+  The issue store''s own records — the #2615 work record and the prior research card
+  — are **out of scope here** and repaired separately by `.opencode#2659`: they land
+  on a different repository surface (the store''s `issues-data` branch, not the deck''s
+  trunk), and a record''s factual accuracy is a different concern from normative card
+  prose.
+
+
+  ## Requirements
+
+
+  - **R-1** — `git-workflow-pr` §4 SHALL state the form-selection rule: the form follows
+  whether the referenced issue lives in the pull request''s own repository — same
+  repository `Closes #N`; a different repository `Closes owner/repo#N`, always owner-qualified.
+
+  - **R-2** — `git-workflow-pr` §4 SHALL state that closing keywords close the referenced
+  issue when the pull request is merged into the repository''s default branch, and
+  SHALL name which platform/form combinations close: GitHub for the same-repo and
+  the cross-repo form, GitBucket for the same-repo form only.
+
+  - **R-3** — `git-workflow-pr` §4 SHALL prohibit a `#N` reference carrying no closing
+  keyword and the owner-less qualified form `repo#N`, and SHALL state that the owner-qualified
+  form `owner/repo#N` is a distinct form that closes on GitHub, while pointing at
+  the cases a cross-repo reference cannot close by keyword through the deck''s canonical
+  `Read [Text](path)` form.
+
+  - **R-4** — `git-workflow-pr` §4 SHALL state that the developer''s merge is what
+  fires the close, consistent with the human merge gate.
+
+  - **R-5** — `git-workflow-cleanup` item 1 SHALL distinguish a closed pull request
+  from a merged one, requiring the merge state to be read rather than the pull request''s
+  open/closed flag.
+
+  - **R-6** — `git-workflow-cleanup` item 3 SHALL name the two cases the closing keywords
+  leave open — the cross-repo **form** `owner/repo#N` on GitBucket, and a merge into
+  a **non-default base branch** — state the precedence between them, scope the remit
+  statement to **closure only** without narrowing the workflow''s other duties, and
+  **retain in substance the general closure fallback** the card currently carries,
+  with the two named cases as its confirmed instances.
+
+  - **R-7** — `gb-cli` §4 SHALL state that the merge is a human gate, that `PATCH
+  .../pulls/{n}` with `state: closed` closes without merging and produces no closing-keyword
+  closure, and that GitBucket''s issue API reports `state` but not `closed_at`.
+
+  - **R-8** — The change SHALL introduce no instruction to merge a pull request, and
+  the deck''s existing human-merge-gate statements — `git-workflow-pr` §6 and `floor.md`''s
+  `## Pipeline` section — SHALL remain in force and unmodified.
+
+  - **R-9** — `git-workflow-cleanup` item 3 SHALL replace its whole vestigial binary-class
+  wording — all three per-platform class phrases it carries — with a pointer to the
+  per-(platform × form) statement in `git-workflow-pr` §4. The replacement of the
+  general fallback clause is governed by R-6.
+
+  - **R-10** — Each edited card SHALL carry the `.opencode#2658` anchor in its frontmatter
+  `provenance:` line and in its `<!-- Provenance: … -->` comment.
+
+
+  ## Impact
+
+
+  The live cost of the current text is prospective and established by measurement,
+  not by history. The false platform clause tells an agent that the keyword does not
+  close, so an agent on a GitBucket-hosted repository issues a redundant close against
+  a ticket the merge already closed — and `gb issue close` falls back to the web UI
+  and **hard-fails** in any non-interactive context (exit 1, "not a terminal"). The
+  absent form-selection rule leaves an agent to infer which form applies; the absent
+  merge/close distinction leaves a closed pull request readable as a merged one.
+
+
+  The historical record shows what the *absence* of any keyword guidance cost — in
+  the nine observed instances, no merge closed its target. Those instances predate
+  the current card text (it entered the deck at commit `7df0f45c`, 2026-10-15T03:29:47Z;
+  the latest instance merged fifty-three minutes earlier), so they evidence the earlier
+  absence, not the current wording''s. The current wording''s defects are the readable
+  ones quoted above.
+
+
+  Blast radius: three cards, no code, no test surface, no behavior change to any tool.
+
+
+  ## Approach
+
+
+  Replace three statements in three cards. `git-workflow-pr` §4: state the form-selection
+  rule, state the class per (platform × form), reword the prohibition, state that
+  the developer''s merge fires the close. `git-workflow-cleanup` item 1: distinguish
+  a closed pull request from a merged one; item 3: name the cases the keywords leave
+  open and their precedence, retain the general closure fallback, and replace the
+  three vestigial class phrases. `gb-cli` §4: the human merge gate, close-without-merge,
+  the issue API''s field surface. No new gate, no new workflow, no new test, no change
+  to GitBucket.
+
+
+  The measurement and the historical record live in a research artifact, not in this
+  spec — `.opencode/.issues/2658/research/closing-keyword-measurement.md` — which
+  this spec cites rather than restates.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  | --- | --- | --- | --- |
+
+  | SC-1 | `git-workflow-pr` §4 states the form-selection rule: same repository →
+  `Closes #N`; a different repository → `Closes owner/repo#N`, always owner-qualified
+  | structural | Full-card read; assert both forms and the decision predicate present,
+  and the uniform `Closes` keyword, `Refs #N` semantics, and body-top placement unchanged
+  |
+
+  | SC-2 | `git-workflow-pr` §4 prohibits a keyword-less `#N` and the owner-less qualified
+  `repo#N`, states the owner-qualified form closes on GitHub, and points at the cases
+  a cross-repo reference cannot close by keyword through the canonical `Read [Text](path)`
+  form | structural | Full-card read; `.opencode/tools/reference-integrity` exits
+  0 |
+
+  | SC-3 | `git-workflow-pr` §4 states the **default-branch** condition, that GitHub
+  closes both forms, that GitBucket closes the same-repo form only, and that the cross-repo
+  form on GitBucket closes nothing | structural | Full-card read; assert all four
+  statements present |
+
+  | SC-4 | `git-workflow-pr` §4 states that the developer''s merge fires the close
+  | structural | Full-card read |
+
+  | SC-5 | `git-workflow-cleanup` item 1 distinguishes a closed pull request from
+  a merged one and requires the merge state to be read | structural | Full-card read
+  |
+
+  | SC-6 | `git-workflow-cleanup` item 3 names both cases, states the precedence,
+  scopes the remit to closure, retains the general fallback in substance, and retains
+  the no-double-close rule | structural | Full-card read; `.opencode/tools/reference-integrity`
+  exits 0 |
+
+  | SC-7 | `gb-cli` §4 states the human merge gate, the close-without-merge behavior
+  of `PATCH .../pulls/{n}`, and the `state`-without-`closed_at` field surface | structural
+  | Full-card read |
+
+  | SC-8 | The change adds no instruction for the agent to perform a merge, and the
+  deck''s human-merge-gate statements remain in force | structural | Diff the edited
+  cards against their pre-change state; grep `skills/` and `floor.md` for the gate
+  statement |
+
+  | SC-9 | `git-workflow-cleanup` item 3 carries none of its three per-platform class
+  phrases and instead points at `git-workflow-pr` §4 through the canonical `Read [Text](path)`
+  form | structural | Full-card read; `.opencode/tools/reference-integrity` exits
+  0 |
+
+  | SC-10 | Each of the three edited cards carries the `.opencode#2658` anchor in
+  its frontmatter `provenance:` line and its `<!-- Provenance: … -->` comment | structural
+  | Full-card read of each edited card |
+
+
+  ## Out of scope
+
+
+  - The issue store''s own records — repaired by `.opencode#2659`.
+
+  - The retired `attic/` cards and the pre-rip closing-keyword reference.
+
+  - `release-promoter` and `changelog-generator` — no platform-class claims.
+
+  - Any change to GitBucket itself.
+
+  - Any new gate, workflow, or test; any change to the local-issues tool, the cleanup
+  contract''s authorization gating, or the human merge gate.
+
+  - Changing the uniform `Closes` keyword, the body-top placement rule, the `Refs
+  #N` semantics, or the body size guard.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2658/
+
+
+  Local artifacts: `.opencode/.issues/2658/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-10-23T14:41:33+00:00'
-updated_at: '2026-12-03T17:58:15+00:00'
+updated_at: '2026-12-03T19:03:08+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2658
+remote_url: https://github.com/michael-conrad/.opencode/issues/2658
