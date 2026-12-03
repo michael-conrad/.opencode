@@ -1,9 +1,78 @@
 title: '[BUG] SC-table column mandates conflict: spec-structure-standards.md §3 mandates
   exactly 4 columns while spec-creation validate.md S3.1 requires a 5th Documentation
   Sources column'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+
+  Two agent-facing reference documents mandate conflicting Success-Criteria table
+  formats:
+
+
+  - `.opencode/reference/spec-structure-standards.md` § 3 ("Success Criteria") mandates
+  "Table with exactly these 4 columns" — ID, Criterion, Evidence Type, Verification
+  Method. The same 4-column set is restated verbatim in that file''s "SC Table Column
+  Requirements" section.
+
+  - `.opencode/skills/spec-creation/tasks/validate.md` Step 3.1 ("Format-level conformance
+  checks") mandates: "**Documentation Sources conformance:** Verify the SC table includes
+  a Documentation Sources column. Flag missing column or empty entries."
+
+
+  A spec written with the 4-column table mandated by the structure standard FAILS
+  the spec-creation validation (S3.1 Documentation Sources conformance). A spec written
+  with the 5-column table passes validation but violates the structure standard''s
+  "exactly 4 columns" mandate. No spec can satisfy both documents simultaneously.
+
+
+  ## Expected behavior
+
+
+  A single source of truth for the SC-table column set. Both documents must agree
+  on whether the table has 4 or 5 columns (either the structure standard gains the
+  Documentation Sources column, or the validate task''s Documentation Sources conformance
+  check is removed/relocated). The master-vs-inline-copy maintainer note in `audit/reference/decomposition-criteria.md`
+  shows the intended pattern for keeping duplicated criteria in lockstep; the column-count
+  conflict has no such lockstep mechanism.
+
+
+  ## Steps to reproduce
+
+
+  1. Read `.opencode/reference/spec-structure-standards.md` § 3 — "Table with exactly
+  these 4 columns" (and the "SC Table Column Requirements" section listing the same
+  4 columns).
+
+  2. Read `.opencode/skills/spec-creation/tasks/validate.md` Step 3.1 — "Documentation
+  Sources conformance: Verify the SC table includes a Documentation Sources column.
+  Flag missing column or empty entries."
+
+  3. Run the spec-creation validate task against any spec whose SC table has 4 columns
+  — S3.1 Documentation Sources conformance flags the missing column (FAIL).
+
+  4. Run it against a spec whose SC table has 5 columns — the spec violates spec-structure-standards.md
+  § 3.
+
+
+  Live-verified 2026-09-23 during the hermes-ingest-pubmed#204 spec revision (validation
+  findings: aggregate FAIL on S3.3/S3.7a with the column conflict noted by the validator);
+  per the revision dispatch the conflict is reported here rather than spec-fixed locally.
+
+
+  ## Component affected
+
+
+  - `.opencode/reference/spec-structure-standards.md` (§ 3 "Success Criteria" + "SC
+  Table Column Requirements")
+
+  - `.opencode/skills/spec-creation/tasks/validate.md` (Step 3.1, Documentation Sources
+  conformance check)
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-12-03T20:34:01+00:00'
-updated_at: '2026-12-03T20:34:01+00:00'
+updated_at: '2026-12-03T20:34:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2462
