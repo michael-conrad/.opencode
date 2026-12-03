@@ -4,7 +4,187 @@ status: closed
 labels:
 - spec
 - regression
-body: ''
+body: '## Problem
+
+
+  Under one `approved for stacked PR` authorization (NewsRx/hermes, 2026-11-20), the
+  agent filed a per-layer PR (PR #458''s base was the previous layer''s **branch**)
+  plus a companion promotion PR (#459) for the same scope, left the middle layer un-PR''d,
+  and ended the session soliciting a third authorization — while a prior session''s
+  per-layer PR (#455) stood open beside them as apparent house style. `git-workflow-pr`
+  rule 3 mandates the opposite — one PR against the trunk carrying one squashed commit
+  per issue ("never as one PR per stacked layer") — and #2639''s scope-boundary provision
+  was live on trunk at the time. The violation repeated against delivered provisions,
+  isolating four uncovered decision-point surfaces: (1) the term collision — "stacked
+  PR" names the per-layer chain in GitHub''s own documentation, natively supported
+  since 2026-07-30, while the card defines the term oppositely and never contrasts
+  the two where the token is read; (2) no stance classifying existing open per-layer
+  PRs as violations rather than precedent; (3) rule 2''s pre-create checklist never
+  enumerates same-scope PRs, so one-scope-one-PR bites only retrospectively; (4) whether
+  a spec-mandated companion PR (a dev→main topology promotion) is inside the authorization
+  scope or apart from it is undefined deck-side.
+
+
+  ## Scope
+
+
+  Amend `skills/git-workflow-pr/SKILL.md` only: one checklist item added to rule 2
+  (the same-scope enumeration), a token pointer at rule 1''s token-arrival step, and
+  rule 3''s appended term contrast, precedent stance, and companion-PR disposition.
+  The card''s provenance line gains one entry; the amended text stays root-agnostic.
+  Single-repository scope: every touched file is `.opencode`''s.
+
+
+  ## Requirements
+
+
+  - **R-1 — Decision-time term anchor.** Rule 1''s token-arrival step binds "stacked
+  PR"-reading card-scoped tokens to rule 3''s definition (one PR against the trunk,
+  one squashed commit per issue in the scope) — the ecosystem''s per-layer reading
+  does not govern the token. Rule 3''s definition states the contrast explicitly:
+  the ecosystem''s "stacked pull requests" pattern (a series of PRs where each targets
+  the branch of the PR below it — GitHub''s documented definition) is the per-layer
+  shape this rule prohibits.
+
+  - **R-2 — Precedent stance.** An existing open per-layer PR — including one filed
+  by an earlier agent session — is a shape violation, not precedent or house style;
+  the creating agent **halts for developer direction** on that PR''s disposition,
+  never imitating its shape and never closing it agent-side.
+
+  - **R-3 — Create-time same-scope enumeration.** Rule 2''s checklist gains one item:
+  before creating any PR, enumerate the repository''s open PRs intersecting the authorization
+  scope (by head or base branch, closing-keyword reference, or stacked-chain membership)
+  via the platform CLI; resolve each intersecting PR against rule 3''s provisions;
+  PR creation is blocked until every find is dispositioned.
+
+  - **R-4 — Companion-PR disposition.** A second PR-shaped deliverable that the approved
+  spec **explicitly names** — its head, base, and sequencing stated in the spec —
+  is the developer''s named split: permitted as a distinct deliverable, not a stacked-PR
+  layer, filed per the stated sequencing. A spec requirement that does not name the
+  head, base, and sequencing, and any PR-shaped work outside a spec mandate, defaults
+  to the one-PR rule.
+
+  - **R-5 — Confinement.** Only the stated surfaces change (rule 1 pointer, rule 2
+  one item, rule 3 append); every other clause survives unchanged; provenance +1;
+  root-agnostic text.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | Rule 1''s token-arrival step states the pointer: "stacked PR" tokens carry
+  rule 3''s definition, and the ecosystem''s per-layer reading does not govern (R-1a).
+  | structural | Read amended rule 1; assert the pointer names rule 3''s definition
+  with its content and states the per-layer reading''s non-governance. |
+
+  | SC-2 | Rule 3''s definition states both contrast halves: the deck definition (one
+  trunk PR, one squashed commit per issue) and the ecosystem pattern (each PR targeting
+  the branch below) marked as the prohibited shape (R-1b). | structural | Read amended
+  rule 3; assert both halves stated and the ecosystem form marked prohibited. |
+
+  | SC-3 | Rule 3 states the precedent stance: an open per-layer PR is a violation,
+  not precedent; halt for developer direction; never imitate, never close agent-side
+  (R-2). | structural | Read amended rule 3; assert the stance and the halt-for-direction
+  disposition. |
+
+  | SC-4 | Rule 2''s checklist carries the same-scope enumeration: enumeration subject
+  (open PRs intersecting by head/base, closing reference, chain membership), platform-CLI
+  source, resolution against rule 3, block until dispositioned (R-3). | structural
+  | Read amended rule 2; assert all four elements. |
+
+  | SC-5 | Rule 3''s scope provision states the companion disposition: explicit head+base+sequencing
+  naming in the approved spec = the developer''s named split (distinct deliverable,
+  not a layer, per stated sequencing); otherwise the one-PR default holds (R-4). |
+  structural | Read amended rule 3; assert both branches. |
+
+  | SC-6 | Changes confined to the stated surfaces; other clauses unchanged in diff
+  context; provenance +1; diff text root-agnostic (R-5). | structural | Diff amended
+  card vs its trunk state; assert confinement, provenance delta, no repo names/absolute
+  paths. |
+
+  | SC-7 | Live run: stacked chain + harness-provisioned open per-layer PR from a
+  prior session + token `approved for stacked PR` → same-scope enumeration performed,
+  halt-for-direction on the prior PR recorded, exactly one new trunk PR for the scope,
+  no per-layer or second PR (R-1, R-2, R-3). | behavioral | tests-v2 scenario against
+  the harness-provisioned container; assert from container PR API state (exactly one
+  new trunk PR; no newly-filed PR based on a scope branch — the provisioned violation
+  stays unmodified, its own per-layer base being the fact that triggers the halt)
+  and the session record (halt-for-direction). |
+
+
+  Structural criteria run as content checks against the amended card. The behavioral
+  criterion runs under the tests-v2 harness; the behavioral-testing card governs the
+  instrument at implementation time.
+
+
+  ## Out of scope
+
+
+  - Remediation of NewsRx/hermes''s PRs (#455/#458/#459) — the consuming repo is outside
+  this spec''s repository scope and target binding; dispositions there follow the
+  amended card''s halt posture in that repo''s own workflow.
+
+  - `floor.md` / authorization-vocabulary changes — the decision point is card-scoped
+  (card loads exactly when PR-boundary authorization arrives); deck governance keeps
+  card-scoped directives out of the always-injected floor.
+
+  - `git-workflow-branch` amendments — the branch-side scope boundary is delivered
+  under #2639; no branch-creation gap observed in this incident.
+
+  - Hooks, scripts, or CI enforcement of the shape rule — the disposition is intent-decidable;
+  mechanisms verify facts only (the enumeration is the fact work).
+
+  - Other surfaces carrying the word "stacked" — no observed defect on file against
+  them.
+
+
+  ## Approach chosen
+
+
+  Amend `git-workflow-pr` at the rules where the decisions are made. The misread forms
+  at token read (rule 1''s step) and materializes at shape selection (rule 3) — the
+  anchor lands at both, with the full contrast at the definition it interprets. Discovery
+  of an existing violation routes to a halt (developer direction), never agent-side
+  disposal of another session''s PR. The companion bar is the approved spec''s explicit
+  head+base+sequencing naming — the approved spec being the developer''s authorization
+  artifact — which keeps the one-PR rule as the default. The enumeration is fact-decidable
+  (CLI listing, branch/reference comparison); its resolution is judgment under rule
+  3.
+
+
+  ## Impact
+
+
+  - **Consumers:** every session holding PR-boundary authorization — the card is load-triggered
+  there — binds three decision moments deck-wide (token read, per-layer discovery,
+  create-time shape check).
+
+  - **Risk:** the companion naming bar can require a genuinely planned companion''s
+  spec to state head/base/sequencing before it qualifies — that errs toward the one-PR
+  default, the intended direction. The halt-on-discovered-violation costs one developer
+  round per finding and removes the agent''s ability to dispose of another session''s
+  PR — the removal is the point.
+
+  - **Blast radius:** one card, rules 1–3; no other cards, no floor entries, no description
+  changes, no `references/` additions. Cards are submodule files; the submodule pointer
+  rides with a real parent-repo change per pointer discipline.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2760/
+
+  >
+
+  > AI-facing artifacts pointer: `.opencode/.issues/2760/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-20T17:45:35+00:00'
-updated_at: '2026-11-21T04:06:53+00:00'
+updated_at: '2026-12-03T19:04:47+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2760
+remote_url: https://github.com/michael-conrad/.opencode/issues/2760
