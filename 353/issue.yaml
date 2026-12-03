@@ -1,6 +1,49 @@
 number: 353
 title: '[SPEC-FIX] Frontmatter validation warnings ignored by agent — promote to fatal
   halt'
-labels: '[[]""'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/353
 status: closed
+body: "# Spec-Fix: Frontmatter Validation Warnings Ignored by Agent\n\n**STATUS: 1.0\
+  \ (DRAFT — NEEDS APPROVAL)**\n\n## Root Cause\n\nThe `session-enforcement.ts` plugin\
+  \ injects a `<FRONTMATTER_VALIDATION_WARNING>` block into the AI agent's system\
+  \ prompt at every session start. This block lists SKILL.md files with frontmatter\
+  \ issues (wrong `description` format, wrong `type`, missing fields). However:\n\n\
+  1. **The warning is informational only** — it has no enforcement teeth. The agent\
+  \ sees it, acknowledges it in reasoning, but never halts or remediates.\n2. **No\
+  \ mandatory halt gate** — the agent proceeds with normal operations despite a degraded\
+  \ skilldeck.\n3. **The warning is often stale** — the audit found `pre-analysis`\
+  \ flagged as having a bad description, but `pre-analysis` actually passes all checks\
+  \ (the warning was from a prior version).\n4. **Passive text is invisible in practice**\
+  \ — across multiple sessions, the agent never once warned the developer about these\
+  \ issues or attempted remediation. The warning is effectively wallpaper.\n\n###\
+  \ Why This Matters\n\nA skilldeck with frontmatter issues means skills may be invisible\
+  \ to the enforcement system. The agent operating with a degraded skilldeck is equivalent\
+  \ to operating with missing guideline enforcement — the agent may skip mandatory\
+  \ verification steps because the skill that enforces them was never loaded.\n\n\
+  ## Fix Approach\n\nThe frontmatter validation warning must be promoted from a passive\
+  \ informational block to a **fatal session-start gate**:\n\n1. **Halt gate**: When\
+  \ `FRONTMATTER_VALIDATION_WARNING` is non-empty at session start, inject a **fatal\
+  \ halt directive** that forces the agent to stop and report the findings before\
+  \ any file operations or git operations are permitted.\n2. **Auto-remediation offer**:\
+  \ The halt message should include a concrete remediation path — either auto-fix\
+  \ for mechanical issues (like `description` format) or spec creation for structural\
+  \ issues.\n3. **Severity classification**: Distinguish between:\n   - **FATAL-ALLOW-SIMPLE**:\
+  \ Mechanical issues (`type`, `license`, `description` format) — agent auto-fixes\
+  \ without spec, reports to chat\n   - **FATAL-NEED-SPEC**: Structural issues (missing\
+  \ SKILL.md, task/skill confusion) — agent creates spec, halts for approval\n4. **Freshness\
+  \ guarantee**: The validation scan must run at session start (not from cached data)\
+  \ to prevent stale warnings. The validation scan must be run on the first turn only,\
+  \ and only for the primary agent.\n\n### Implementation Scope\n\n- **`session-enforcement.ts`**:\
+  \ Modify the frontmatter validation injection to emit a fatal halt directive when\
+  \ issues exist, with severity classification\n- **Guidelines**: Add a new critical\
+  \ violation: \"Proceeding with a degraded skilldeck (frontmatter warnings present)\
+  \ without remediation\"\n- **Behavioral test**: Verify agent halts on frontmatter\
+  \ warnings\n\n## Success Criteria\n\n1. Agent halts at session start when `FRONTMATTER_VALIDATION_WARNING`\
+  \ is non-empty\n2. Agent reports the specific skills and issues found\n3. For mechanical-only\
+  \ issues: agent offers auto-fix, reports results\n4. For structural issues: agent\
+  \ creates spec, halts for approval\n5. No frontmatter warnings are silently ignored\
+  \ across sessions\n6. Behavioral enforcement test confirms halt-on-warning behavior\n\
+  \n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/353
+updated_at: '2026-12-03T18:38:54+00:00'
