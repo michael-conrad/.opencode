@@ -1,7 +1,39 @@
 title: '[FIX-SPEC] Skildeck tools broken — hardcoded paths and registry coupling'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '🤖 Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b) completed
+
+
+  **Summary:**
+
+
+  All success criteria verified complete via merged PR #146.
+
+
+  **Verification Results:**
+
+
+  - SC-1: .gitmodules removed from repository ✅
+
+  - SC-2: .opencode/ is standalone directory (not a submodule) ✅
+
+  - SC-3: All 9 skildeck tools use find_skills_dir() for path resolution ✅
+
+  - SC-4: All 9 skildeck tools use scan_skills() to read skills ✅
+
+  - SC-5: No JSON registry files in tools/impl/skildeck/ ✅
+
+  - SC-6: New skills immediately available (no regeneration needed) ✅
+
+  - SC-7: Tools work when .opencode/ is: standalone dir, submodule, or copied folder
+  ✅
+
+  - SC-8: Behavioral test: tools find skills with zero git metadata present ✅
+
+  - SC-9: Behavioral test: tools work after rm -rf .git (no git dependency) ✅
+
+
+  **Outcome:** Issue #144 fully implemented via PR #146 merge.'
 created_at: '2026-12-03T19:14:01+00:00'
-updated_at: '2026-12-03T19:14:01+00:00'
+updated_at: '2026-12-03T19:14:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/144
