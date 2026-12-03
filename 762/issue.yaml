@@ -1,8 +1,13 @@
 title: '[SPEC-FIX] Hard Failure Discipline — unified pipeline invariant for non-debatable
   FAIL + dark prose weave'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closed by merged PR #792 (batch: #762, #673, #626, #603, #698, #769, #764,
+  #763, #759). All behavioral tests PASS — `assert_semantic` migration complete with
+  51 calls across 10 test files.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed'
 created_at: '2026-12-03T20:01:24+00:00'
-updated_at: '2026-12-03T20:01:24+00:00'
+updated_at: '2026-12-03T20:01:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/762
