@@ -1,7 +1,135 @@
 number: 150
 title: '[SPEC-FIX] .issues/ issues-data remote push — setup verification + pipeline
   integration'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "spec",
-  "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/917
 status: closed
+body: '# Spec-Fix: gitbucket-api wrapper doubles .opencode path in submodule mode
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-27
+
+  UPSTREAM-OF: NewsRx/.opencode#1
+
+
+  ---
+
+
+  ## Objective
+
+
+  Fix the `gitbucket-api` wrapper script (and all sibling wrappers) to resolve `IMPL`
+  relative to `BASE_DIR` instead of through `PROJECT_ROOT`, eliminating the doubled
+  `.opencode/` path when `.opencode/` is configured as a git submodule.
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  **Current State:** When `.opencode/` is a git submodule, the wrapper script resolves
+  the implementation path incorrectly:
+
+
+  1. `BASE_DIR` = `/home/user/repo/.opencode/tools/`
+
+  2. `git -C <BASE_DIR> rev-parse --show-cdup` runs **inside the submodule**, returning
+  `../` relative to the submodule root (not the parent repo root)
+
+  3. `PROJECT_ROOT` resolves to `/home/user/repo/.opencode/` (the submodule root,
+  not the parent repo root)
+
+  4. `IMPL` resolves to `/home/user/repo/.opencode/.opencode/tools/impl/gitbucket_api.py`
+  — **doubled `.opencode/` path**
+
+
+  **Impact:** The tool is completely broken in submodule mode. All wrapper scripts
+  in `.opencode/tools/` that use `PROJECT_ROOT / ".opencode"` path construction are
+  affected.
+
+
+  **Root Cause:** The wrapper and impl are always in the same tree. The `PROJECT_ROOT
+  / ".opencode"` indirection assumes `.opencode/` is a subdirectory of the project
+  root, but when it''s a submodule, `PROJECT_ROOT` resolves to the submodule root,
+  not the parent repo root.
+
+
+  ---
+
+
+  ## Fix Approach
+
+
+  ### 1. Fix `gitbucket-api` wrapper path resolution
+
+
+  Change `IMPL` resolution from:
+
+  ```python
+
+  IMPL = PROJECT_ROOT / ".opencode" / "tools" / "impl" / "gitbucket_api.py"
+
+  ```
+
+
+  To:
+
+  ```python
+
+  IMPL = BASE_DIR / "impl" / "gitbucket_api.py"
+
+  ```
+
+
+  This works regardless of whether `.opencode/` is a submodule or tracked directory,
+  because the wrapper and impl are always siblings in the same `tools/` tree.
+
+
+  ### 2. Audit all wrapper scripts for the same pattern
+
+
+  Scan all scripts in `.opencode/tools/` for `PROJECT_ROOT / ".opencode"` path construction
+  and apply the same fix.
+
+
+  ### 3. Add submodule path-resolution test
+
+
+  Add a test that verifies tool wrapper execution works correctly when `.opencode/`
+  is a git submodule.
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  1. ☐ `gitbucket-api` resolves `IMPL` correctly in both submodule and tracked-directory
+  modes
+
+  2. ☐ All wrapper scripts in `.opencode/tools/` audited for the same pattern
+
+  3. ☐ Submodule path-resolution test added
+
+  4. ☐ No doubled `.opencode/` path in any wrapper output
+
+
+  ---
+
+
+  ## Migrated From
+
+
+  NewsRx/.opencode#1 — originally reported in downstream repo. This upstream fix addresses
+  the root cause in the opencode-config guidelines and tooling.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/150
+updated_at: '2026-12-03T18:38:11+00:00'
