@@ -1,8 +1,8 @@
 labels:
-- needs-approval
 - spec-fix
 number: 1777
 title: '[SPEC-FIX] Add micro-management prohibition admonishment to spec-creation
   and writing-plans Persona sections'
 github_url: https://github.com/michael-conrad/.opencode/issues/1777
 status: closed
+updated_at: '2026-12-03T17:53:41+00:00'
