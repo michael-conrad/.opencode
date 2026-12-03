@@ -1,5 +1,12 @@
 number: 42
 title: '[SPEC-FIX] Remove duplicate plugin injections that opencode-cli already provides
   natively'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 status: closed
+body: 'Spec reopened — implementation was incomplete. In-tree v2.0 block has rules
+  + tasks + decomposition but is missing: state machine with decomposition guards,
+  evidence_artifacts section, and gates. See #71 pattern for the same partial-implementation
+  issue.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/42
+updated_at: '2026-12-03T18:37:25+00:00'
