@@ -1,7 +1,25 @@
 title: '[PLAN-PHASE-2] Add cross-references to SKILL.md files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2: Add Cross-References
+
+
+  **Parent:** #1279
+
+
+  **Concern:** Cross-referencing — add taxonomy reference to Cross-References sections
+  of spec-creation/SKILL.md and writing-plans/SKILL.md.
+
+
+  **SC Reference:** SC-7, SC-8
+
+
+  **RED Condition:** `grep -q "skill-card-change-types" .opencode/skills/spec-creation/SKILL.md`
+  returns non-zero AND `grep -q "skill-card-change-types" .opencode/skills/writing-plans/SKILL.md`
+  returns non-zero.
+
+
+  **GREEN Condition:** Both SKILL.md Cross-References sections reference `skill-card-change-types.md`.'
 created_at: '2026-12-03T20:24:05+00:00'
-updated_at: '2026-12-03T20:24:05+00:00'
+updated_at: '2026-12-03T20:24:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1288
