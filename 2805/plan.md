@@ -19,9 +19,9 @@ byline-format fixture block), and the verification baseline.
 Repository: the deck submodule checkout (`.opencode`, upstream
 `michael-conrad/.opencode`), branch `2805-model-id-runtime-data`, base tip
 `43a9d3500` (verified `at-tip` at branch creation, 2026-12-03). Build/test
-commands are the parent-declared canonical pair (`cd .opencode && uv sync`;
-`cd .opencode && cd uv run pytest` is wrong — executed as
-`cd .opencode && uv run pytest`). `attic/` excluded from every edit and every
+commands are the parent-declared canonical pair — `cd .opencode && uv sync`,
+then `cd .opencode && uv run pytest` — executed in the composed parent layout
+at the parent repo root. `attic/` excluded from every edit and every
 instrument. The live occurrence census (114 files, case-insensitive
 `glm-5.3-flash`, `git grep -i -- ':!attic'`) is the shared precondition all
 items act on.
