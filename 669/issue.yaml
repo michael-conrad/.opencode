@@ -1,7 +1,61 @@
 title: '[PLAN] #658: Revert SSE timeout auto-retry plugin'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #658: Revert SSE timeout auto-retry plugin
+
+
+  ### Status
+
+
+  Spec approved, authorization scope: `for_pr`, halt_at: `pr_created`.
+
+
+  ### Phase 1: PR Creation (Single Task)
+
+
+  | Step | Action | File |
+
+  |------|--------|------|
+
+  | 1 | Create PR `feature/658-revert-sse-timeout-plugin` → `dev` | `.opencode` submodule
+  |
+
+  | 2 | Update submodule pointer in `opencode-config` | `.opencode` |
+
+
+  ### Implementation
+
+
+  Already complete on branch `feature/658-revert-sse-timeout-plugin`:
+
+  - Commit `07198d61` — `revert(#658): remove SSE timeout auto-retry plugin`
+
+  - Files deleted: `plugins/opencode-retry-timeout.ts`, `opencode-retry-timeout.json`
+
+  - Tag `opencode-config/658` created on submodule dev tip
+
+
+  ### Verification
+
+
+  - SC-1: ✅ `plugins/opencode-retry-timeout.ts` deleted
+
+  - SC-2: ✅ `opencode-retry-timeout.json` deleted
+
+  - SC-3: ✅ No remaining references (verified by implementation commit)
+
+  - SC-4: ✅ `opencode.jsonc`, `tsconfig.json` unmodified
+
+  - SC-5: Pending (will check after PR)
+
+
+  ### Next
+
+
+  Create PR from `feature/658-revert-sse-timeout-plugin` → `dev`.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T19:55:31+00:00'
-updated_at: '2026-12-03T19:55:31+00:00'
+updated_at: '2026-12-03T19:55:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/669
