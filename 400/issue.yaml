@@ -1,8 +1,148 @@
 title: '[SPEC] Skill card YAML frontmatter broken — 4 skills invisible to opencode
   discovery'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Four skills in `.opencode/skills/` are invisible to opencode''s skill discovery
+  mechanism, meaning they never appear in the `skill` tool''s available_skills list
+  and cannot be loaded by agents:
+
+
+  1. **approval-gate** — YAML parse error: `description` contains `Triggers on:` which
+  creates a nested mapping
+
+  2. **using-git-worktrees** — Same YAML parse error: colon in description value
+
+  3. **sre-runbook** — Same YAML parse error: colon in description value
+
+  4. **completion-core** — No `SKILL.md` file at all; only `completion-core.md` exists
+
+
+  ## Root Cause
+
+
+  ### YAML Frontmatter Parsing (3 skills)
+
+
+  Per the live docs at https://opencode.ai/docs/skills/, opencode discovers skills
+  by parsing YAML frontmatter from `skills/*/SKILL.md`. The `description` field in
+  all three broken skills contains text like:
+
+
+  ```yaml
+
+  description: Use when user says "approved", "go", or any implementation instruction,
+  or when authorization needs verification. Triggers on: approval, authorized, implement,
+  start work, go ahead, no approved-for-* label, authorization set, multiple issues
+  approved, interdependency analysis.
+
+  ```
+
+
+  YAML parsers see `Triggers on:` as a new mapping key within the value, producing:
+  `mapping values are not allowed here`. Opencode''s native YAML loader rejects the
+  entire frontmatter block, causing the skill to be skipped entirely.
+
+
+  ### Missing SKILL.md (1 skill)
+
+
+  `completion-core/completion-core.md` exists but opencode only discovers `skills/*/SKILL.md`
+  (case-sensitive, exact name). Any other filename is invisible.
+
+
+  ## Success Criteria
+
+
+  - [ ] SC-1: All three broken skills (approval-gate, using-git-worktrees, sre-runbook)
+  have valid YAML frontmatter that passes `yaml.safe_load()` without errors
+
+  - [ ] SC-2: `completion-core` has a proper `SKILL.md` file (or the existing `completion-core.md`
+  is renamed/restructured to `SKILL.md` with valid frontmatter)
+
+  - [ ] SC-3: All four skills appear in opencode''s `skill` tool available_skills
+  list after fix
+
+  - [ ] SC-4: No regression — all other skills that currently work remain discoverable
+  and parseable
+
+
+  ## Fix Approach
+
+
+  According to the live docs, the recognized frontmatter fields are:
+
+
+  - `name` (required) — must match directory name, regex `^[a-z0-9]+(-[a-z0-9]+)*$`
+
+  - `description` (required) — 1-1024 characters
+
+  - `license` (optional)
+
+  - `compatibility` (optional)
+
+  - `metadata` (optional, string-to-string map)
+
+
+  Unknown fields (`type`, `provenance`) are ignored by opencode''s loader but may
+  cause issues if they contain colons. The `type` field currently has value `discipline-enforcing`
+  (no colon, safe to keep as unknown field).
+
+
+  **Solution for the 3 YAML-broken skills:** Quote the `description` value to prevent
+  YAML from interpreting the colon as a mapping delimiter. For example:
+
+
+  ```yaml
+
+  description: "Use when user says approved or go, or when authorization needs verification.
+  Triggers on: approval, authorized, implement, start work"
+
+  ```
+
+
+  Quoting the entire description value ensures YAML parsers treat the entire string
+  as a scalar, even with `Triggers on:` embedded within it.
+
+
+  **Solution for completion-core:** Create a `SKILL.md` file with proper YAML frontmatter
+  (name: `completion-core`, description matching the skill''s purpose, and `license:
+  MIT`, `compatibility: opencode`). The existing `completion-core.md` content becomes
+  the body of `SKILL.md` below the frontmatter, or `SKILL.md` references it.
+
+
+  ## Scope
+
+
+  Files to modify:
+
+  - `.opencode/skills/approval-gate/SKILL.md` — quote `description` in frontmatter
+
+  - `.opencode/skills/using-git-worktrees/SKILL.md` — quote `description` in frontmatter
+
+  - `.opencode/skills/sre-runbook/SKILL.md` — quote `description` in frontmatter
+
+  - `.opencode/skills/completion-core/SKILL.md` — create new file with valid frontmatter
+  (+ keep or restructure `completion-core.md`)
+
+
+  ## Verification
+
+
+  1. `python3 -c "import yaml; yaml.safe_load(open(''.opencode/skills/approval-gate/SKILL.md'').read().split(''---'',2)[1])"`
+  — must succeed without error
+
+  2. Same for `using-git-worktrees/SKILL.md` and `sre-runbook/SKILL.md`
+
+  3. `ls .opencode/skills/completion-core/SKILL.md` — must exist
+
+  4. Restart opencode session and verify all 4 skills appear in `skill` tool''s available_skills
+  list
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:34:14+00:00'
-updated_at: '2026-12-03T19:34:14+00:00'
+updated_at: '2026-12-03T19:34:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/400
