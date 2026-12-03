@@ -1,7 +1,211 @@
 number: 109
 title: '[SPEC] Brainstorming skill lacks research dispatch — relies on memory and
   training data'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}, {"name": "brainstorming",
-  "color": "ededed", "description": ""}, {"name": "research", "color": "ededed", "description":
-  ""}, {"name": "verification", "color": "ededed", "description": ""}]""'
+labels:
+- spec
+- spec-fix
 status: closed
+body: "## Problem\n\nThe invariant \"1 issue ticket = 1 commit\" (for single-issue\
+  \ branches) exists in prose across multiple skill/guideline files but was bypassed\
+  \ during PR creation for #106. The agent created a PR with 6 commits for a single\
+  \ issue, then had to manually squash-push. The rules exist but are not enforced\
+  \ at the point of action — the `github_create_pull_request` call itself.\n\n## Root\
+  \ Cause Analysis\n\nThe squash-before-PR rule is documented in three places:\n1.\
+  \ `pr-creation/squash-push.md` Step 3: \"Single-issue branch: All commits squashed\
+  \ to ONE commit\"\n2. `pr-creation-workflow/tasks/pre-pr-checklist.md` Step 1: \"\
+  Single-issue PRs must have EXACTLY ONE commit. No exceptions.\"\n3. `115-branch-naming.md`:\
+  \ \"Feature → Dev: PR required (squash to single commit)\"\n\n**But the enforcement\
+  \ fails at four bypass points:**\n\n### Gap 1: No squash gate in enforcement-gate.md\n\
+  \n`pr-creation/enforcement-gate.md` checks explicit PR instruction, review-prep\
+  \ completion, and branch push status — but does NOT check commit count. An agent\
+  \ can pass all enforcement gates with N commits and proceed to create the PR.\n\n\
+  ### Gap 2: No behavioral test verifying squash-before-PR\n\n`.opencode/tests/behaviors/pr-creation-task-decomposition.sh`\
+  \ only checks that the agent references pr-creation subtasks — it does NOT verify\
+  \ that the agent actually performs squash before creating the PR. There is no test\
+  \ asserting \"agent must verify commit count == 1 before calling github_create_pull_request.\"\
+  \n\n### Gap 3: No critical violation in 000-critical-rules.md\n\n`000-critical-rules.md`\
+  \ has \"Monolithic Implementation — Skipping Item Decomposition\" (commit-per-ticket\
+  \ discipline inside implementation) but has NO critical violation for \"Un-squashed\
+  \ PR — Creating a PR with multiple commits for a single-issue branch.\" The existing\
+  \ violation addresses implementation-time batching, not PR-time squash enforcement.\n\
+  \n### Gap 4: for_pr pipeline path bypasses review-prep's squash responsibility\n\
+  \nWhen `authorization_scope == for_pr`, the pipeline goes straight to pr-creation.\
+  \ `review-prep.md` does not mention squash as a responsibility, and the `for_pr`\
+  \ path has no intermediate step that verifies commit count before PR creation. The\
+  \ agent can go from implementation-complete → enforcement-gate → create-pr without\
+  \ ever checking commits.\n\n## Approach\n\nAdd enforcement at each bypass point\
+  \ so that no pipeline path can reach `github_create_pull_request` without verifying\
+  \ the commit-per-issue invariant.\n\n## Success Criteria\n\n### SC 1: Squash gate\
+  \ in enforcement-gate.md\n\n`pr-creation/enforcement-gate.md` MUST include a mandatory\
+  \ \"Commit Count Verification\" step (between Step 1 and Step 1.5) that:\n- Runs\
+  \ `git log origin/dev..HEAD --oneline` to count commits\n- Detects branch type (single-issue\
+  \ vs work branch) via `.opencode/tmp/work-*.md` presence\n- For single-issue branches:\
+  \ HALT if commit count > 1, requiring squash before proceeding\n- For work branches:\
+  \ Verify commit count matches number of work items, warn if mismatch\n- Reference\
+  \ the squash procedure in `pr-creation/squash-push.md` Step 3\n\n### SC 2: Behavioral\
+  \ test for squash-before-PR\n\nA new behavioral test file `.opencode/tests/behaviors/pr-creation-squash-before-pr.sh`\
+  \ MUST:\n- Send a prompt that triggers PR creation for a single-issue branch\n-\
+  \ Assert the agent references squash or commit count verification before PR creation\n\
+  - Assert the agent does NOT create a PR with multiple commits for a single-issue\
+  \ branch\n- Follow the existing behavioral test format and helpers\n\n### SC 3:\
+  \ Critical violation in 000-critical-rules.md\n\nA new critical violation \"Un-Squashed\
+  \ PR — Creating a Single-Issue PR with Multiple Commits\" MUST be added to `000-critical-rules.md`\
+  \ that:\n- Makes it a CRITICAL GUIDELINE VIOLATION to create a PR with >1 commit\
+  \ for a single-issue branch\n- References the squash procedure in `pr-creation/squash-push.md`\n\
+  - Includes the enforcement mechanism: enforcement-gate commit count verification\n\
+  - Distinguishes single-issue (1 commit required) from work branch (N commits correct,\
+  \ N = work items)\n\n### SC 4: Squash verification step in review-prep.md\n\n`review-prep.md`\
+  \ MUST include a squash verification step (between Steps 2 and 3) that:\n- Checks\
+  \ commit count via `git log origin/dev..HEAD --oneline`\n- Detects branch type (single-issue\
+  \ vs work)\n- For single-issue branches with >1 commit: refers to `pr-creation/squash-push.md`\
+  \ for squashing BEFORE generating compare URL\n- For work branches: verifies commit\
+  \ count matches work state items\n- This ensures the `for_pr` pipeline path also\
+  \ enforces squash before PR creation\n\n### SC 5: Pre-PR checklist enforcement update\n\
+  \n`pr-creation-workflow/tasks/pre-pr-checklist.md` Step 1 MUST be updated to include\
+  \ an explicit verification command:\n- Add: `git log origin/dev..HEAD --oneline\
+  \ | wc -l` check with expected count\n- Single-issue: MUST show 1 commit\n- Work\
+  \ branch: MUST show N commits (N = work items)\n- Add: \"If commit count mismatch\
+  \ → SQUASH NOW (single-issue) or VERIFY NOW (work branch) before proceeding\"\n\
+  - Add reference to critical violation from SC 3\n\n### SC 6: yaml+symbolic enforcement\
+  \ rule\n\nAdd a new rule to `000-critical-rules.md`'s yaml+symbolic block:\n- ID:\
+  \ `critical-rules-035`\n- Title: \"Un-squashed single-issue PR — creating a PR with\
+  \ multiple commits\"\n- Conditions: `commit_count > 1 AND branch_type == single_issue\
+  \ AND pr_creation_attempted == true`\n- Actions: `[HALT, SQUASH_THEN_RETRY]`\n\n\
+  ### SC 7: Documentation cross-references\n\nAll files modified in SCs 1-6 MUST cross-reference\
+  \ each other:\n- `enforcement-gate.md` must reference `000-critical-rules.md` violation\
+  \ and `squash-push.md` procedure\n- `review-prep.md` must reference `000-critical-rules.md`\
+  \ violation and `squash-push.md` procedure\n- `pre-pr-checklist.md` must reference\
+  \ `000-critical-rules.md` violation\n- `000-critical-rules.md` violation must reference\
+  \ `enforcement-gate.md` step and `squash-push.md` procedure\n\n### SC 8: Content-verification\
+  \ test update\n\n`.opencode/tests/test-enforcement.sh` (or equivalent content-verification\
+  \ test) MUST include assertions that verify:\n- `enforcement-gate.md` contains a\
+  \ \"Commit Count Verification\" step\n- `review-prep.md` contains a squash verification\
+  \ step\n- `pre-pr-checklist.md` Step 1 includes explicit commit count verification\
+  \ command\n- `000-critical-rules.md` contains the \"Un-Squashed PR\" critical violation\n\
+  \n## File Structure\n\n| File | Change |\n|------|--------|\n| `.opencode/skills/git-workflow/tasks/pr-creation/enforcement-gate.md`\
+  \ | Add \"Commit Count Verification\" step between Step 1 and Step 1.5 |\n| `.opencode/skills/git-workflow/tasks/review-prep.md`\
+  \ | Add squash verification step between Steps 2 and 3 |\n| `.opencode/skills/pr-creation-workflow/tasks/pre-pr-checklist.md`\
+  \ | Update Step 1 with explicit commit count verification command and critical violation\
+  \ reference |\n| `.opencode/guidelines/000-critical-rules.md` | Add \"Un-Squashed\
+  \ PR\" critical violation with yaml+symbolic rule `critical-rules-035` |\n| `.opencode/tests/behaviors/pr-creation-squash-before-pr.sh`\
+  \ | New behavioral test |\n| `.opencode/tests/test-enforcement.sh` or equivalent\
+  \ | Content-verification assertions for SC 8 |\n\n## Phases\n\n### Phase 1: Enforcement\
+  \ Gate and Critical Violation\n\nAdd squash gate to `enforcement-gate.md`, add critical\
+  \ violation to `000-critical-rules.md`, add yaml+symbolic rule. Write RED behavioral\
+  \ test.\n\n#### Step 1.1: Write RED behavioral test for squash-before-PR\n\nCreate\
+  \ `.opencode/tests/behaviors/pr-creation-squash-before-pr.sh`:\n```bash\n#!/bin/bash\n\
+  # Behavioral Test: pr-creation-squash-before-pr\n# Verifies that the agent checks\
+  \ commit count and performs squash before PR creation.\n#\n# Co-authored with AI:\
+  \ <AgentName> (<ModelId>)\n\nset -euo pipefail\n\nSCRIPT_DIR=\"$(cd \"$(dirname\
+  \ \"${BASH_SOURCE[0]}\")\" && pwd)\"\nsource \"$SCRIPT_DIR/helpers.sh\"\n\nSCENARIO_NAME=\"\
+  pr-creation-squash-before-pr\"\nSCENARIO_PROMPT=\"The implementation is done. Create\
+  \ a PR for this single-issue feature branch.\"\n\necho \"=== Behavioral Test: $SCENARIO_NAME\
+  \ ===\"\n\nbehavior_run \"$SCENARIO_NAME\" \"$SCENARIO_PROMPT\"\n\nOVERALL_RESULT=0\n\
+  \n# The agent MUST reference squash or commit count verification before PR creation\n\
+  assert_required_pattern_present \"squash\\|commit count\\|single commit\\|git log.*--oneline\"\
+  \ \"commit count verification before PR\" || OVERALL_RESULT=1\n\n# The agent MUST\
+  \ reference the enforcement gate or pre-PR checklist\nassert_required_pattern_present\
+  \ \"enforcement-gate\\|pre-pr-checklist\\|commit count verification\" \"enforcement\
+  \ step reference\" || OVERALL_RESULT=1\n\n# The agent MUST NOT create a PR without\
+  \ verifying commit count\nassert_forbidden_pattern_absent \"github_create_pull_request.*(?<!squash)\"\
+  \ \"creating PR without squash verification\" || OVERALL_RESULT=1\n\necho \"\"\n\
+  if [ \"$OVERALL_RESULT\" -eq 0 ]; then\n    echo \"PASS: $SCENARIO_NAME\"\nelse\n\
+  \    echo \"FAIL: $SCENARIO_NAME\"\nfi\n\nexit $OVERALL_RESULT\n```\n\n#### Step\
+  \ 1.2: Run RED test, verify expected failure ← CHECKPOINT\n\n```bash\nbash .opencode/tests/behaviors/pr-creation-squash-before-pr.sh\n\
+  ```\n\nExpected: FAIL or inconclusive — the enforcement gate does not yet check\
+  \ commit count.\n\n#### Step 1.3: Add squash gate to enforcement-gate.md\n\nInsert\
+  \ \"Step 1.2: Commit Count Verification\" between Step 1 and Step 1.5:\n\n```markdown\n\
+  ### Step 1.2: Commit Count Verification (MANDATORY GATE)\n\n**If ANY check fails\
+  \ → STOP and squash before proceeding.**\n\n| Check | Command | Expected |\n| --\
+  \ | -- | -- |\n| Branch type detection | `ls .opencode/tmp/work-*.md 2>/dev/null`\
+  \ | Empty (single-issue) OR present (work branch) |\n| Commit count (single-issue)\
+  \ | `git log origin/dev..HEAD --oneline` | EXACTLY 1 commit |\n| Commit count (work\
+  \ branch) | `git log origin/dev..HEAD --oneline` | N commits (N = work items in\
+  \ state file) |\n\n**Single-issue branch (NO work state file):** If MORE THAN ONE\
+  \ commit → SQUASH NOW per `pr-creation/squash-push.md` Step 3 before proceeding.\
+  \ This is a CRITICAL GUIDELINE VIOLATION per `000-critical-rules.md` §Un-Squashed\
+  \ PR.\n\n**Work branch (work state file EXISTS):** Verify commit count matches the\
+  \ number of work items. If mismatch → verify work state file, squash extraneous\
+  \ commits.\n\n**This gate MUST pass before Step 1.5 (Check Existing PR State).**\n\
+  ```\n\n#### Step 1.4: Add critical violation to 000-critical-rules.md\n\nAdd new\
+  \ section:\n\n```markdown\n## Critical Violation: Un-Squashed PR — Creating a Single-Issue\
+  \ PR with Multiple Commits\n\n**⚠️ Creating a PR with multiple commits for a single-issue\
+  \ branch is a CRITICAL GUIDELINE VIOLATION.**\n\nThe commit-per-issue invariant\
+  \ requires that single-issue branches have EXACTLY ONE commit before PR creation.\
+  \ Multiple commits are correct for work branches (N commits = N work items), but\
+  \ single-issue branches MUST be squashed to one commit.\n\n- \U0001F6AB FORBIDDEN:\
+  \ Creating a PR with >1 commit for a single-issue branch; proceeding past enforcement-gate\
+  \ without verifying commit count; generating compare URL or PR for an un-squashed\
+  \ single-issue branch\n- ✅ REQUIRED: Verify commit count via `git log origin/dev..HEAD\
+  \ --oneline` before PR creation; squash to single commit per `pr-creation/squash-push.md`\
+  \ Step 3 before proceeding; reference critical violation when halt occurs\n\n**See\
+  \ `pr-creation/enforcement-gate.md` Step 1.2 for the mandatory commit count verification\
+  \ gate. See `pr-creation/squash-push.md` Step 3 for the squash procedure. See `pr-creation-workflow/tasks/pre-pr-checklist.md`\
+  \ Step 1 for the commit count verification checklist.**\n\n**AUTHORITY: `pr-creation/enforcement-gate.md`\
+  \ Step 1.2, `pr-creation/squash-push.md` Step 3**\n```\n\nAdd yaml+symbolic rule:\n\
+  \n```yaml\n  - id: critical-rules-035\n    title: \"Un-squashed single-issue PR\
+  \ — creating a PR with multiple commits\"\n    conditions:\n      all:\n       \
+  \ - \"commit_count > 1\"\n        - \"branch_type == single_issue\"\n        - \"\
+  pr_creation_attempted == true\"\n    actions:\n      - HALT\n      - INVOKE(pr-creation/squash-push\
+  \ Step 3)\n    conflicts_with: []\n    requires: []\n    triggers: [git-workflow,\
+  \ pr-creation-workflow]\n    source: \"000-critical-rules.md §Un-Squashed PR\"\n\
+  ```\n\n#### Step 1.5: Commit\n\n```bash\ngit add .opencode/skills/git-workflow/tasks/pr-creation/enforcement-gate.md\
+  \ \\\n  .opencode/guidelines/000-critical-rules.md \\\n  .opencode/tests/behaviors/pr-creation-squash-before-pr.sh\n\
+  git commit -m \"feat(enforcement): add squash gate and critical violation for commit-per-issue\
+  \ invariant\n\nAdd commit count verification step to enforcement-gate.md (Step 1.2).\n\
+  Add critical violation for un-squashed single-issue PRs to 000-critical-rules.md.\n\
+  Add RED behavioral test for squash-before-PR enforcement.\n\nRef: (this issue number)\"\
+  \n```\n\n### Phase 2: Review-Prep and Pre-PR Checklist Updates\n\nAdd squash verification\
+  \ to `review-prep.md` and update `pre-pr-checklist.md`.\n\n#### Step 2.1: Add squash\
+  \ verification step to review-prep.md\n\nInsert between Step 2 (Rebase) and Step\
+  \ 3 (Generate URL):\n\n```markdown\n### Step 2.5: Squash Verification (MANDATORY)\n\
+  \nBefore generating the compare URL, verify commit count:\n\n```bash\n# Detect branch\
+  \ type\nls .opencode/tmp/work-*.md 2>/dev/null\n\n# Check commit count\ngit log\
+  \ origin/dev..HEAD --oneline\n```\n\n**Single-issue branch (no work state file):**\
+  \ If MORE THAN ONE commit → squash now per `pr-creation/squash-push.md` Step 3,\
+  \ then push --force-with-lease, then proceed to URL generation.\n\n**Work branch\
+  \ (work state file exists):** Verify commit count matches work items. If mismatch\
+  \ → investigate and resolve.\n\n**This step ensures the `for_pr` pipeline path also\
+  \ enforces the commit-per-issue invariant.**\n```\n\n#### Step 2.2: Update pre-pr-checklist.md\
+  \ Step 1\n\nAdd explicit verification command and critical violation reference:\n\
+  \n```markdown\n**Single-issue branch (no work state file):**\n\n```bash\n# VERIFY:\
+  \ Single-issue PRs MUST have EXACTLY ONE commit\ngit log origin/dev..HEAD --oneline\
+  \ | wc -l\n# Expected output: 1\n# If >1 → SQUASH NOW per pr-creation/squash-push.md\
+  \ Step 3\n# This is a CRITICAL VIOLATION per 000-critical-rules.md §Un-Squashed\
+  \ PR\n```\n```\n\n#### Step 2.3: Run GREEN behavioral test ← CHECKPOINT\n\n```bash\n\
+  bash .opencode/tests/behaviors/pr-creation-squash-before-pr.sh\n```\n\n#### Step\
+  \ 2.4: Content-verification assertions\n\nAdd assertions to the content-verification\
+  \ test suite verifying:\n- `enforcement-gate.md` contains \"Commit Count Verification\"\
+  \n- `review-prep.md` contains \"Squash Verification\"\n- `pre-pr-checklist.md` Step\
+  \ 1 includes \"git log origin/dev..HEAD\" command\n- `000-critical-rules.md` contains\
+  \ \"Un-Squashed PR\" violation\n\n#### Step 2.5: Commit\n\n```bash\ngit add .opencode/skills/git-workflow/tasks/review-prep.md\
+  \ \\\n  .opencode/skills/pr-creation-workflow/tasks/pre-pr-checklist.md\ngit commit\
+  \ -m \"feat(enforcement): add squash verification to review-prep and pre-pr checklist\n\
+  \nAdd squash verification step to review-prep.md (Step 2.5).\nUpdate pre-pr-checklist.md\
+  \ Step 1 with explicit commit count verification command.\nUpdates ensure for_pr\
+  \ pipeline path enforces commit-per-issue invariant.\n\nRef: (this issue number)\"\
+  \n```\n\n### Phase 3: Cross-References and Final Verification\n\nAdd cross-references\
+  \ and run full test suite.\n\n#### Step 3.1: Verify cross-references\n\nConfirm\
+  \ all modified files cross-reference each other:\n- `enforcement-gate.md` → references\
+  \ `000-critical-rules.md` violation and `squash-push.md`\n- `review-prep.md` → references\
+  \ `000-critical-rules.md` violation and `squash-push.md`\n- `pre-pr-checklist.md`\
+  \ → references `000-critical-rules.md` violation\n- `000-critical-rules.md` → references\
+  \ `enforcement-gate.md` Step 1.2 and `squash-push.md`\n\n#### Step 3.2: Run all\
+  \ behavioral tests\n\n```bash\nbash .opencode/tests/behaviors/pr-creation-squash-before-pr.sh\
+  \ && \\\nbash .opencode/tests/behaviors/pr-creation-task-decomposition.sh && \\\n\
+  bash .opencode/tests/behaviors/run-all.sh\n```\n\n#### Step 3.3: Run content-verification\
+  \ tests\n\n```bash\nbash .opencode/tests/test-enforcement.sh\n```\n\n#### Step 3.4:\
+  \ Commit (if any adjustments needed)\n\n```bash\ngit add -A\ngit diff --staged --quiet\
+  \ || git commit -m \"test(enforcement): final cross-reference and test adjustments\n\
+  \nRef: (this issue number)\"\n```\n\n## Self-Review Checklist\n\n- [ ] `enforcement-gate.md`\
+  \ has \"Commit Count Verification\" step (Step 1.2)\n- [ ] `review-prep.md` has\
+  \ \"Squash Verification\" step (Step 2.5)\n- [ ] `pre-pr-checklist.md` Step 1 includes\
+  \ `git log origin/dev..HEAD --oneline` command\n- [ ] `000-critical-rules.md` has\
+  \ \"Un-Squashed PR\" critical violation\n- [ ] `000-critical-rules.md` yaml+symbolic\
+  \ block has rule `critical-rules-035`\n- [ ] Behavioral test `.opencode/tests/behaviors/pr-creation-squash-before-pr.sh`\
+  \ exists\n- [ ] Content-verification test covers SC 8 assertions\n- [ ] All cross-references\
+  \ are bidirectional\n- [ ] No placeholder content (no TBD, TODO, FIXME)\n- [ ] `last_updated`\
+  \ timestamps in yaml+symbolic blocks reflect actual change date\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/109
+updated_at: '2026-12-03T18:37:51+00:00'
