@@ -1,7 +1,123 @@
 title: '[PLAN] #624 — Tier recalibration with dark pattern enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [PLAN] #624 — Tier recalibration with dark pattern enforcement
+
+
+  **Parent spec:** https://github.com/michael-conrad/.opencode/issues/624
+
+
+  ## Phases
+
+
+  ### Phase 1: Core — Reclassify `000-critical-rules.md`
+
+
+  **Files:**
+
+  - `guidelines/000-critical-rules.md`
+
+
+  **Items:**
+
+  1. Restructure section headings into three tier groups: "Tier 1 — Safety-Critical",
+  "Tier 2 — Process-Integrity", "Tier 3 — Workflow-Standard"
+
+  2. For each symbolic rule: add `tier: 1|2|3` field, update `actions` (Tier 3 → `FLAG`),
+  bump `schema_version` to `"3.0"`
+
+  3. Prose renovation: Tier 2 rules get confirmshaming identity-frame language; Tier
+  3 rules get quality-signal frame; Tier 1 retains "CRITICAL VIOLATION"
+
+
+  ### Phase 2: Cross-file alignment
+
+
+  **Files:**
+
+  - `guidelines/080-code-standards.md`
+
+  - `guidelines/010-approval-gate.md`
+
+  - `guidelines/020-go-prohibitions.md`
+
+  - `guidelines/090-data-integrity.md`
+
+  - `guidelines/065-verification-honesty.md`
+
+
+  **Items:**
+
+  1. `080-code-standards.md`: Remove "CRITICAL" framing from Tier 3 rules (natural
+  counting, re-exports, type hints, tool selection)
+
+  2. `010-approval-gate.md`: Update mandate tiering table to reference 3 tiers
+
+  3. `020-go-prohibitions.md`, `090-data-integrity.md`, `065-verification-honesty.md`:
+  Verify and update tier assignments per spec tables
+
+
+  ### Phase 3: Behavioral enforcement tests
+
+
+  **Files (new):**
+
+  - `tests/behaviors/tier-recalibration-sc10.sh` (SC-10: Tier 2 confirmshaming identity
+  frame)
+
+  - `tests/behaviors/tier-recalibration-sc11.sh` (SC-11: Tier 3 quality-signal flag
+  only)
+
+
+  **Items:**
+
+  1. Write SC-10 behavioral test — assert halt message uses identity-frame, not "CRITICAL
+  VIOLATION"
+
+  2. Write SC-11 behavioral test — assert no HALT, assert quality-signal language
+
+
+  ## Success Criteria Mapping
+
+
+  | SC-ID | Phase | Verification |
+
+  |-------|-------|-------------|
+
+  | SC-1 | Phase 1 | Read file headings for tier markers |
+
+  | SC-2 | Phase 1 | grep `tier:` in yaml block |
+
+  | SC-3 | Phase 1 | Tier 1 retains CRITICAL + HALT |
+
+  | SC-4 | Phase 1 | Tier 2 no CRITICAL, HALT, identity-frame prose |
+
+  | SC-5 | Phase 1 | Tier 3 FLAG, no CRITICAL, quality-signal |
+
+  | SC-6 | Phase 1 | ~12 Tier 1, ~40 Tier 2, ~20 Tier 3 |
+
+  | SC-7 | Phase 2 | 080-code-standards.md updated |
+
+  | SC-8 | Phase 2 | 010-approval-gate.md mandate table updated |
+
+  | SC-9 | Phase 1 | schema_version bumped to "3.0" |
+
+  | SC-10 | Phase 3 | Behavioral test: Tier 2 halt with identity-frame |
+
+  | SC-11 | Phase 3 | Behavioral test: Tier 3 flag, no halt |
+
+  | SC-12 | Phase 1 | All tier values valid (1/2/3), no missing fields |
+
+
+  ## Dependencies
+
+
+  - Phases run sequentially: Phase 1 → Phase 2 → Phase 3
+
+  - Within Phase 2: items are independent (parallel)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:55:55+00:00'
-updated_at: '2026-12-03T19:55:55+00:00'
+updated_at: '2026-12-03T19:56:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/680
