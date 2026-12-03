@@ -1,7 +1,252 @@
 title: '[SPEC] plan tool: schema validation + plan help subcommand'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1050/spec-artifacts/`](https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/1050/spec-artifacts/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1050/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  ## Intent and Executive Summary
+
+
+  - **Problem Statement:** The AI agent repeatedly writes plan problem YAML files
+  that `.opencode/tools/plan` rejects with cryptic errors (`UNSOLVABLE_INCOMPLETELY`,
+  Python stack traces). The tool silently accepts unknown keys (e.g., `precondition`
+  singular instead of `preconditions` plural), giving no indication of what was wrong
+  or what the correct key should be.
+
+  - **Root Cause / Motivation:** `_build_problem()` reads the YAML schema with `schema.get("actions",
+  [])` and `ad.get("preconditions", [])` but never validates that the schema structure
+  matches expectations. Unknown keys are silently ignored. The agent has no way to
+  look up the expected schema format before writing plan files.
+
+  - **Approach Chosen:** Add a `_validate_schema()` function that runs before `_build_problem()`
+  in `_action_plan()`, plus a new `help` subcommand that prints the complete YAML
+  schema reference.
+
+  - **Alternatives Considered & Why Discarded:** A separate reference document (`.md`
+  file) was considered but rejected because the agent would need to know to read it.
+  Embedding the reference in the tool itself via `help` subcommand means the agent
+  finds it naturally.
+
+  - **Key Design Decisions:** Validation runs pre-build, not post-failure, so errors
+  are caught before the planner gets involved. The `help` subcommand is a separate
+  argparse command (not `--help` on the tool itself) so `plan help` can be run independently
+  to study format, and `--help` behavior is unchanged.
+
+
+  ## Problem
+
+
+  The AI agent writes plan files the tool rejects. The tool silently accepts unknown/incorrect
+  keys without validation. When it does error, the messages are cryptic — no guidance
+  on what key was wrong or what the correct key should be. The agent has no way to
+  look up the expected schema before writing files.
+
+
+  ### Concrete Failure Modes
+
+
+  1. `precondition:` / `effect:` (singular) instead of `preconditions:` / `effects:`
+  (plural) on an action — produces `UNSOLVABLE_INCOMPLETELY` instead of a clear validation
+  error
+
+  2. `parameters:` on a fluent (correct for objects, wrong for fluents) — produces
+  a Python stack trace from `unified_planning` instead of a clean error suggesting
+  `params`
+
+
+  ## Scope
+
+
+  - `.opencode/tools/plan` only — modifications to the PEP 723 Python script
+
+  - No changes to the `unified-planning` solver engine, planner backends, or other
+  tools
+
+  - No changes to plan-creation workflows in skills (writing-plans, implementation-pipeline)
+
+  - No changes to the `solve` tool or `plan validate` behavior (except enhanced error
+  messages)
+
+
+  ## Solution
+
+
+  ### Part 1: Schema validation
+
+
+  A `_validate_schema()` function called from `_action_plan()` before `_build_problem()`.
+  Checks each YAML section for recognized keys:
+
+
+  - **top-level:** `domain`, `types`, `objects`, `fluents`, `actions`, `init`, `goals`
+
+  - **action:** `name`, `params`, `preconditions`, `effects`
+
+  - **fluent:** `name`, `params`, `type`
+
+  - **object:** `name`, `type`
+
+  - **type:** `name`
+
+
+  On unrecognized key, prints `ERROR: action ''push-branch'' has unknown key ''precondition''.
+  Did you mean ''preconditions''?` followed by a 3-5 line YAML snippet of the correct
+  structure for that section, then exits code 1. Reports all errors found, not just
+  the first.
+
+
+  ### Part 2: `plan help` subcommand
+
+
+  New argparse subcommand registered in `_build_parser()`. The `_action_help()` function
+  prints the complete YAML schema reference covering:
+
+
+  1. All top-level keys and their purposes
+
+  2. Action structure: name, params, preconditions, effects — with example
+
+  3. Expression syntax: `fluent-name`, `fluent-name(arg1, arg2)`, `not fluent-name(...)`
+
+  4. Object and type resolution: action parameters resolved first, then problem objects
+
+  5. Init state defaults: all fluent groundings default to False unless listed in
+  `init`
+
+  6. Validation constraints: action existence checks, parameter count matching, object
+  existence, goal satisfaction tracing
+
+  7. A complete working example (the `simple.yaml` problem domain)
+
+
+  ## Success Criteria
+
+
+  **🚫 ALL-OR-NOTHING GATE: ALL success criteria MUST pass for implementation to be
+  considered complete. Any SKIPPED is treated as FAIL. Any FAILED triggers autonomous
+  remediation. Re-verification confirms PASS before claiming remediation complete.**
+
+
+  | ID | Criterion | Verification Method | Remediation |
+
+  |----|-----------|-------------------|-------------|
+
+  | SC-1 | `precondition` (singular) on an action produces `ERROR: unknown key ''precondition''.
+  Did you mean ''preconditions''?` followed by a 3-5 line YAML snippet, exits code
+  1. Failing silently or producing a cryptic error is a FAIL. The exit code 2 (material
+  difference from exit code 1) is significant because exit code 1 signals validation
+  failure while exit code 2 is reserved for system errors — mixing them would make
+  CI pipeline routing ambiguous. | Provide a YAML file with `precondition:` (singular)
+  on an action. Run `.opencode/tools/plan` `plan --problem <file>`. Verify exit code
+  1 and stderr contains "Did you mean ''preconditions''?" | If validation is missing
+  entirely, implement `_validate_schema()`. If the error message lacks the "Did you
+  mean" suggestion, add fuzzy key matching. If the snippet is missing, append a 3-5
+  line YAML action example to the error output. Re-verify with the same input. |
+
+  | SC-2 | `parameters:` on a fluent produces `ERROR: unknown key ''parameters''.
+  Did you mean ''params''?` with a fluent format snippet, exits code 1. Producing
+  a Python stack trace from `unified_planning` is a FAIL — the user MUST never see
+  UP internals for a YAML format error. | Provide a YAML file with `parameters:` on
+  a fluent. Run `.opencode/tools/plan` `plan --problem <file>`. Verify exit code 1
+  and stderr contains "Did you mean ''params''?" | If the fluent section is not validated,
+  extend `_validate_schema()` with fluent-specific known keys. If the error message
+  confuses object keys with fluent keys, separate the validation logic per section.
+  Re-verify with the same input. |
+
+  | SC-3 | Multiple unknown keys (e.g., `precondition:` AND `effect:` singular on
+  the same action) are BOTH reported in a single run, not just the first one. Running
+  the tool once, fixing one error, running again, fixing another is a FAIL — the tool
+  MUST report all errors in one pass for efficient iteration. | Provide a YAML file
+  with multiple singular keys on the same action. Run `.opencode/tools/plan` `plan
+  --problem <file>`. Verify stderr contains BOTH "Did you mean ''preconditions''?"
+  and "Did you mean ''effects''?" | If validation stops at the first error, change
+  the validation loop to collect all errors before exiting. Re-verify with the same
+  input. |
+
+  | SC-4 | `.opencode/tools/plan help` prints the complete YAML schema reference and
+  exits 0. Printing nothing, exiting non-zero, or omitting any of the 7 required topics
+  is a FAIL. | Run `.opencode/tools/plan help`. Verify exit code 0. Verify output
+  contains: top-level keys, action structure, expression syntax, object/type resolution,
+  init defaults, validation constraints, and a complete working example. | If the
+  help subcommand is missing, add `help` to `_build_parser()` and implement `_action_help()`.
+  If topics are missing, extend the help string. Re-verify with the same command.
+  |
+
+
+  ## Edge Cases
+
+
+  - **Empty actions list:** A YAML with `actions: []` should validate cleanly — no
+  actions needed for domain-only schemas
+
+  - **No objects:** `objects` key omitted or empty — should not trigger a validation
+  error
+
+  - **Both `params` and `parameters` on same fluent:** Should error on `parameters`
+  (unknown key) but still parse `params` correctly — the error is non-fatal for the
+  known key
+
+  - **Case sensitivity:** `Preconditions:` (capital P) is technically a different
+  key — the "Did you mean" check SHOULD use case-insensitive comparison for suggestions
+
+  - **Valid files unchanged:** `simple.yaml`, `cyclic.yaml`, `gripper.yaml` must still
+  parse, plan, and validate identically after the change
+
+
+  ## Risk
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Validation rejects a valid YAML file | Low | Blocks legitimate planning | Test
+  against all existing `.yaml` fixtures before release |
+
+  | "Did you mean" suggestion points to wrong key | Low | Confusing error message
+  | Only suggest if fuzzy match exceeds 0.7 similarity threshold |
+
+  | Help text becomes stale as tool evolves | Medium | Reference diverges from actual
+  schema | Help text lives in the same file as the schema — kept in sync by proximity
+  |
+
+
+  ## Documentation Sources
+
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |----------------|-------------------|---------|
+
+  | Direct source search | `.opencode/tools/plan` — `_build_problem()`, `_build_parser()`,
+  `_parse_expression()` | Understand current YAML parsing and known keys per section
+  |
+
+  | Live verification | `./.opencode/tools/plan plan --problem .opencode/tmp/simple.yaml`
+  | Confirm tool works on valid input |
+
+  | Live verification | `./.opencode/tools/plan plan --problem .opencode/tmp/cyclic.yaml`
+  | Confirm cycle detection works |
+
+  | Direct source search | `.opencode/tools/simple.yaml` | Reference correct YAML
+  format |
+
+
+  ## Authorization
+
+
+  This is a spec issue. No implementation authorization implied. Authorization required
+  for implementation.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:15:01+00:00'
-updated_at: '2026-12-03T20:15:01+00:00'
+updated_at: '2026-12-03T20:15:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1050
