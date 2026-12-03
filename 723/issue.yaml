@@ -1,8 +1,7 @@
 number: 723
 title: '[SPEC] Fix Phased Spec Branch Lifecycle for Cumulative Work'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: '# Spec: Fix Phased Spec Branch Lifecycle for Cumulative Work
 
 
@@ -204,7 +203,7 @@ body: '# Spec: Fix Phased Spec Branch Lifecycle for Cumulative Work
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-05-19T18:56:35Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:29+00:00'
 remote_issue: 723
 remote_url: https://github.com/michael-conrad/.opencode/issues/723
 promoted_at: '2026-08-27T03:25:11.947705+00:00'
