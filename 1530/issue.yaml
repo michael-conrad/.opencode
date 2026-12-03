@@ -9,4 +9,31 @@ sweep_verdict: CLOSE-MOOT
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: mechanism mandates retired TDT tasks + RED/GREEN in
   descriptions'
-updated_at: '2026-12-03T17:53:14+00:00'
+updated_at: '2026-12-03T18:46:55+00:00'
+body: '## Defects
+
+
+  - D2 FAIL — description "encountering a bug" doesn''t enumerate TDT''s diagnose/fix/completion
+  tasks explicitly
+
+  - D3 INCOMPLETE — omits RED/GREEN cycle requirement
+
+
+  ## Current → Proposed
+
+
+  **Current:** "Use when encountering a bug, error, or unexpected behavior, or before
+  making code changes to fix an issue. Systematic debugging is REQUIRED."
+
+
+  **Proposed:** "Use when diagnosing bugs via root cause analysis, implementing fixes
+  following the RED/GREEN cycle, and completing debugging workflows — systematic debugging
+  is REQUIRED for all defect resolution."
+
+
+  ## Required Action
+
+
+  Update `.opencode/skills/systematic-debugging/SKILL.md` frontmatter `description`
+  field with proposed text.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1530
