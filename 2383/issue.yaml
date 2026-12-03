@@ -1,8 +1,53 @@
 title: '[BUG] git-workflow-conflict rebase-pending.md hardcodes GitHub MCP tools on
   a GitBucket repo'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Defect
+
+
+  **Severity: HIGH**
+
+
+  The `git-workflow-conflict` `rebase-pending.md` task card hardcodes GitHub MCP tool
+  names that do not exist on the GitBucket platform. The card is not platform-agnostic.
+
+
+  ## Affected file
+
+
+  `.opencode/skills/git-workflow-conflict/tasks/rebase-pending.md` (lines 53-55, 161,
+  164)
+
+
+  ## Details
+
+
+  The task card uses `github_list_pull_requests` and `github_issue_read` — GitHub
+  MCP tool names. On the GitBucket platform these tools do not exist. The correct
+  tools are `gb pr list` / `gb issue view`.
+
+
+  ## Observed impact
+
+
+  - A sub-agent on a GitBucket repo following this card attempts to call non-existent
+  GitHub MCP tools.
+
+  - The calls fail silently or hit the wrong API, stalling the rebase-pending workflow.
+
+
+  ## Suggested remediation
+
+
+  - Replace the hardcoded GitHub MCP tool names with platform-agnostic routing (e.g.,
+  `gb pr list` / `gb issue view` on GitBucket), or route through a platform dispatcher.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:30:56+00:00'
-updated_at: '2026-12-03T20:30:56+00:00'
+updated_at: '2026-12-03T20:31:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2383
