@@ -129,4 +129,7 @@ body: "---\nplan_schema_version: \"1.0\"\nissue: 2090\ntitle: \"Rationalization-
   \ from pr-creation-workflow (**sub-agent**)\n  - Context: {issue_number: 2090, authorization_scope,\
   \ halt_at}\n\n### Completion\n\n- [ ] Dispatch `exec-summary` from completion-core\
   \ (**sub-agent**)\n  - Context: {issue_number: 2090}\n"
-updated_at: '2026-07-24T16:12:57+00:00'
+updated_at: '2026-12-03T18:55:51+00:00'
+status: closed
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/2090
