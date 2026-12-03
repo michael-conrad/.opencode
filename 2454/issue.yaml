@@ -353,7 +353,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2454/`](https://github.c
 
   '
 created_at: '2026-09-20T17:07:41+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T19:00:07+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2454
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -364,3 +364,4 @@ sweep_evidence: 'Every target is retired: .opencode/skills/executing-plans/ (SKI
   dispatch-indicator grammar is gone — the direct/task-card dispatch vocabulary is
   retired ceremony absent from the live deck.'
 number: 2454
+remote_url: https://github.com/michael-conrad/.opencode/issues/2454
