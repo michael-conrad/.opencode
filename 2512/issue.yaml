@@ -1,8 +1,7 @@
 title: '[BUG] Store-path pre-commit gate misfires inside issue-store worktrees — all
   store commits with internal .issues/<N> references are uncommittable'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: '## Problem
 
   The #2506 store-path gate (b416447f) blocks any staged file whose content matches
@@ -30,7 +29,7 @@ body: '## Problem
   store root. The gate''s stated intent — ''tracked files OUTSIDE the issue store''
   — must be preserved for parent-repo files.'
 created_at: '2026-10-05T23:47:32+00:00'
-updated_at: '2026-10-05T23:47:34+00:00'
+updated_at: '2026-12-03T17:56:22+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2512
 sweep_evidence: 'Developer direction: hooks must not police issues-data branches;
   fix = hook no-ops in store worktrees + inventory stops reporting store worktrees
