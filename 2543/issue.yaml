@@ -3,9 +3,141 @@ title: '[SPEC-FIX] local-issues consolidated defect repair: fail-fatal worktree 
 status: closed
 labels:
 - SPEC
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2543/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2543)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2543/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  `local-issues` carried fourteen open defect reports at research time (2026-10-07).
+  Verification against the current source reduced the live set to ten and surfaced
+  one additional unreported defect. The defects cluster into four root causes plus
+  one contract fiction:
+
+
+  1. **Silent degradation (#1042).** `_ensure_worktree()` treats failure to establish
+  the `issues-data` worktree as a fallback signal: it warns and returns False, and
+  every caller continues operating in plain-file mode — writing issue records to a
+  directory that is not on the orphan branch, invisible to other checkouts and to
+  the remote mirror. The filed affected-path (a `has_existing` skip in migration)
+  describes superseded code; the live residue is the fail-soft continuation itself,
+  which can also recreate a plain `.issues/` directory through `_next_number()`''s
+  mkdir. Plain-file mode serves no case the orphan branch does not serve better: creating
+  the orphan branch requires only a locally initialized git repository — remote bootstrap
+  is optional and push is skipped without a remote (verified in source and scratch).
+
+
+  2. **Global number namespace (#2338, #2394, #2542, #2404).** `_check_duplicate_issue()`
+  hard-exits when the target number exists in ANY sibling repo''s store, blocking
+  legitimate per-repo numbering and remote-verified mirror registration. Remote trackers
+  number per-repo; the qualified form (`repo#N`) mandated on every command already
+  disambiguates collisions. Separately, `.counter` is advance-only vestigial state
+  — create requires explicit `--number`, so the counter''s value is never consulted
+  for numbering — and its untracked drift motivated #2404. The remote-first reservation
+  mandate makes the remote API the sole number authority wherever a remote exists.
+
+
+  3. **Worktree-lifecycle init (#2389 + unreported defect).** The temp-worktree init
+  sequence (`worktree add --detach` → `checkout --orphan` → `commit --allow-empty`)
+  has two defects: the failure path leaks a registered temp worktree (#2389), and
+  — scratch-proven — `checkout --orphan` retains the index, so the "empty" init commit
+  carries the parent repo''s entire source tree onto the metadata-only `issues-data`
+  branch, violating the store''s content boundary in any fresh no-remote repo (existing
+  stores are clean; created before the current path or bootstrapped from remote).
+  The init path also depends on hook behavior it must not depend on (#2388 class).
+
+
+  4. **Contract gaps (#2483, #2486, #2466, #1458).** Scoped `validate-yaml` exits
+  1 "issue directory not found" for the normal pre-create state, which the analyze-task
+  gate contract treats as `VALIDATE_YAML_FAILED`; the YAML scan covers only the three
+  canonical files, so `artifacts/*.yaml` is never validated and the R-13 backfill
+  gate passes for the wrong reason; `promote` performs no remote mutation and no binding
+  write, and the capability contract that demanded them was attic''d in the #2490
+  deck rip — under the remote-first reservation mandate the command''s premise (local-first,
+  then promote) is itself a violation, so the command is removed rather than implemented;
+  artifact URLs embed the worktree path (`.issues/N/`) instead of the branch-root
+  path (`N/`).
+
+
+  Five further reports verified already fixed and closed with evidence at filing time:
+  #1574, #1576 (argparse rewrite), #2387 (`_bootstrap_from_remote`), #2388 (#2512
+  hook carve-out; the reported submodule Gate 2 no longer exists), #2323 (#2432 warn-and-skip
+  `yaml_load`). Two proposals are rejected as regression: #1224 and #1272 — filesystem
+  repo discovery cannot distinguish worktree `.git` files from submodule `.git` files
+  and would reintroduce the #1296 defect class; the current `.gitmodules`-based discovery
+  already includes the parent repo first.
+
+
+  Separately, the agent-facing documentation for `local-issues` lives outside both
+  live doc surfaces: the invocation walkthrough, usage examples, and command tables
+  sit in `.opencode/.issues/AGENTS.md` — the `issues-data` worktree, not the repo
+  that owns the tool — and no deck card carries the tool''s operating contract. Tool
+  docs belong in the script and in the routed skill card with its detail cards; anything
+  else is drift and a removal target.
+
+
+  ## What
+
+
+  One consolidated repair across `.opencode/tools/local-issues` (code and parser help
+  text). Agent-facing tool documentation is consolidated onto two surfaces — the script''s
+  help text, and the `issues` skill card with detail cards under `references/` as
+  needed — with `.opencode/.issues/AGENTS.md` reduced to the `.issues/` workspace
+  guide (the file remains). The skill-card revision is a deck edit passing the skill-creator
+  admission gate. Deck task-card edits for URL construction ride deck governance separately.
+
+
+  1. **Fail-fatal worktree contract (#1042)** — worktree-establishment failure is
+  terminal: exit non-zero with a diagnostic naming the failure and the remediation.
+  Plain-file continuation is abolished; no silent mode degradation; migration unchanged.
+
+  2. **Per-repo numbering (#2338, #2394, #2542, #2404)** — duplicate guard scoped
+  to the target repo only, cross-repo iteration deleted; `.counter`/`_next_number`
+  eliminated. Remote API is the sole number authority wherever a remote exists; local-only
+  repos use explicit `--number` with directory-scan hints.
+
+  3. **Plumbing-based init (#2389 + unreported enshrinement defect)** — orphan branch
+  created via empty-tree + `commit-tree` + `update-ref`: no temp worktree, no porcelain
+  commit, no hook contact, empty tree by construction, zero-commit repos supported.
+  `create` scopes worktree-ensure to the target repo only (#2422).
+
+  4. **Contract alignment** — validate-yaml sweeps the full issue-dir subtree (#2486);
+  scoped validate-yaml exits 0 with a `no-local-records` status line for the normal
+  pre-create state (#2483); `promote` removed — spec numbers are authoritative and
+  minted by the remote API, never promoted (#2466); `url` subcommand emits platform-correct
+  branch-root URLs (#1458).
+
+  5. **Tooling-doc consolidation** — the `issues` skill card carries the operating
+  contract inline (tool path, qualified `repo#N` invocation, remote-first reservation,
+  session-start init/sync) and detail cards under `references/` as needed to handle
+  the workflow requirements and document the tooling properly (CLI options, command
+  behavior); `.opencode/.issues/AGENTS.md` sheds its tool-usage examples and command
+  tables in favor of a pointer, keeping the workspace-guide content.
+
+
+  Thirteen success criteria with behavioral/structural instruments in the spec. Filing-time
+  verification evidence (scratch workspaces, 2026-10-07): plumbing init produces an
+  empty-tree branch including on zero-commit repos; the orphan-init commit passes
+  the current hook via the #2512 carve-out; real-tool init from a remote-only `issues-data`
+  branch succeeds without conflict; malformed `issue.yaml` no longer aborts listing
+  (warn-and-skip); CLI probes confirm #1574/#1576 fixed; a doc-surface check confirms
+  the `issues` skill card currently carries no tool documentation while AGENTS.md
+  carries the invocation walkthrough, usage examples, and command tables.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-10-07T12:51:10+00:00'
-updated_at: '2026-12-03T17:56:39+00:00'
+updated_at: '2026-12-03T19:01:11+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2543
 closed_at: '2026-10-07T16:22:35+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2543
