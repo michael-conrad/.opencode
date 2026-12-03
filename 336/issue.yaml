@@ -1,7 +1,30 @@
 title: '[PHASE] Phase 3: Local ≥7B Benchmarks — L1, L2, L3, L4'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 3: Local ≥7B Benchmarks — L1, L2, L3, L4
+
+
+  **Why this phase exists:** The ≥7B group is the primary local model comparison class.
+  These models have sufficient capacity for reliable skill invocation and are the
+  focus of the paper''s local model recommendations.
+
+
+  **What it must accomplish:** L1→L2→L3→L4, each runs T1-T4 with 300s timeout. 16
+  result.json files. VRAM measurements recorded for all.
+
+
+  **Dependencies:** Phase 2 (VRAM management established), #294
+
+
+  **Tasks:**
+
+  - Task 4: Execute L1-L4 Benchmarks
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:08+00:00'
-updated_at: '2026-12-03T19:28:08+00:00'
+updated_at: '2026-12-03T19:28:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/336
