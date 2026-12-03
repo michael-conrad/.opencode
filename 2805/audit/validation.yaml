@@ -20,3 +20,25 @@ validation:
     - note: >-
         Loop exited clean on round 1 (zero findings); the developer approval
         gate is the next stage per the converting card.
+    - scoping_analysis:
+        revision: 2026-12-03 second revision (developer directive sessions, same day)
+        consumers_enumerated:
+          - "\u00A71 Intent/Problem Statement (stamp form references)"
+          - "\u00A71 Approach Chosen (design decision surface-class split)"
+          - "\u00A71 Revisions 2026-12-03 blocks (superseded revision text)"
+          - "\u00A71 Key Design Decisions (surface-class line, attic exclusion)"
+          - "\u00A72 Not Included (dangling attribution-reference pointer was excluded; now in scope)"
+          - "\u00A73 Requirements R-1, R-2 (both rewritten)"
+          - "\u00A74 SC table SC-1..SC-4 (rewritten + new SC-5, SC-6)"
+          - "\u00A75 Dependencies (new: attribution reference target, status-table source)"
+          - "\u00A76 Traceability (remapped)"
+          - "\u00A77 Documentation Sources (new: attic issue-operations source for the table)"
+          - "\u00A78 Cost Frame (SC set changes)"
+          - "\u00A79 Edge Cases (stamp-class entries reworded; iconography entry added)"
+          - "\u00A710 Completion gate (SC set reference only)"
+        verdict: whole-artifact
+        ground: >-
+          Consumers span every section; the Approach (a design decision) is
+          superseded; enumeration complete but restatement requires layout
+          restructuring of SC table and requirement set, so targeted-delta is
+          inadmissible.
