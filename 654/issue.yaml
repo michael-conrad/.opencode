@@ -1,7 +1,42 @@
 title: 'Phase 1: Infrastructure — tool script + dynamic model pool (Spec #632)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1: Infrastructure
+
+
+  **Parent Plan:** [#650](https://github.com/michael-conrad/.opencode/issues/650)
+
+  **Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### SCs Covered
+
+  - **SC-8**: Tool script must have execute permission and `#!/bin/bash` shebang
+
+  - **SC-12a**: `ollama_models()` function in `with-test-home`
+
+  - **SC-12b**: Dynamic `BEHAVIORAL_MODEL_POOL` in `helpers.sh`
+
+  - **SC-12c**: No embedding models in pool at runtime
+
+
+  ### Files
+
+  - CREATE `.opencode/tools/resolve-models`
+
+  - EDIT `.opencode/tests/with-test-home` (add ollama_models())
+
+  - EDIT `.opencode/tests/behaviors/helpers.sh` (dynamic pool)
+
+
+  ### Prerequisite
+
+  None
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:49+00:00'
-updated_at: '2026-12-03T19:53:49+00:00'
+updated_at: '2026-12-03T19:53:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/654
