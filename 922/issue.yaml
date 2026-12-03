@@ -1,7 +1,9 @@
 title: 'Phase 4: Behavioral Enforcement Tests — Sycophancy Calibration'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Create behavioral enforcement test comparing identity-framed auditor prompt
+  vs neutral-framed baseline. Chi-square p > 0.05 required. See parent spec #920 SC-7
+  for test specification.'
 created_at: '2026-12-03T20:10:32+00:00'
-updated_at: '2026-12-03T20:10:32+00:00'
+updated_at: '2026-12-03T20:10:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/922
