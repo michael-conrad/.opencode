@@ -1,8 +1,200 @@
 number: 114
 title: '[BUG] Sub-agents creating individual PRs instead of returning to orchestrator
   when pr_strategy=stacked'
-labels: '[{"name": "bug", "color": "d73a4a", "description": "Something isn''t working"},
-  {"name": "tier-2", "color": "ededed", "description": ""}]
-
-  '
+labels:
+- bug
 status: closed
+body: '## Bug Report: Orchestrator Inline Work Violation
+
+
+  ### Summary
+
+
+  The orchestrator agent performed inline work (reading issues, loading full SKILL.md
+  content, analyzing git state, making routing decisions) instead of dispatching clean-room
+  sub-agents as required by `000-critical-rules.md` §Inline Work.
+
+
+  ### Reproduction
+
+
+  1. User authorizes `#5 for PR`
+
+  2. Agent loads `approval-gate` SKILL.md directly into orchestrator context (~10K+
+  words)
+
+  3. Agent loads `git-workflow` SKILL.md directly into orchestrator context (~5K+
+  words)
+
+  4. Agent reads GitHub issues #5, #1, #3 directly via `github_issue_read` in orchestrator
+  context
+
+  5. Agent reads issue #5 comments directly
+
+  6. Agent performs authorization verification inline (scope resolution, plan/spec
+  linkage, gap-fill cascade decisions)
+
+  7. Agent runs git state checks directly (`git status`, `git log`, `git stash drop`)
+
+  8. Agent sets up todowrite state inline
+
+  9. Only at step ~10 does the agent dispatch a sub-agent — after already performing
+  all routing/analytics work inline
+
+
+  ### Expected Behavior
+
+
+  Per `000-critical-rules.md` §Inline Work:
+
+
+  - 🚫 FORBIDDEN: The main orchestrator reading, editing, writing, or analyzing files
+  in its own context
+
+  - ✅ REQUIRED: ALL task execution uses clean-room sub-agents decomposed into discrete
+  single-step units
+
+  - ✅ REQUIRED: The orchestrator is a pure router — it dispatches sub-agents and collects
+  result contracts, never performing work inline
+
+
+  ### Actual Behavior
+
+
+  The orchestrator performed:
+
+
+  - 4 GitHub API calls (issue reads) inline
+
+  - 3 git commands inline
+
+  - 2 full SKILL.md loads (~15K+ words total) inline
+
+  - Authorization verification, scope resolution, and gap-fill cascade decisions inline
+
+  - todowrite state setup inline
+
+  - Only 1 sub-agent dispatch (for the root cause investigation task about this same
+  bug)
+
+
+  ### Root Cause
+
+
+  Three interrelated structural gaps:
+
+
+  1. **SKILL.md dual-purpose content**: Each SKILL.md serves both as routing metadata
+  (Sub-Agent Tasks table) AND as execution content (procedural instructions, decision
+  trees). The orchestrator cannot read "just enough" to dispatch — it reads everything,
+  creating a rationalization pathway for inline execution.
+
+
+  2. **No dispatch-forcing checkpoint**: The Inline Work rule is prohibitive ("FORBIDDEN")
+  but not prescriptive ("after loading routing section, immediately dispatch sub-agent").
+  The approval-gate dispatch chain describes steps but doesn''t include explicit DISPATCH_GATE
+  checkpoints that force handoff after each decision point.
+
+
+  3. **No orchestrator context audit**: There''s no mechanism detecting "the orchestrator
+  has read X issues, Y files, Z git commands in its own context" that exceeds what
+  a pure router should need. A pure router should only need routing tables and result
+  contract schemas — not full issue bodies, not full SKILL.md content, not git state
+  output.
+
+
+  ### Proposed Fix (for separate fix spec)
+
+
+  **Part 1 — Structural: SKILL.md routing-only extraction**
+
+
+  Add a mandatory routing-only section to each SKILL.md (demarcated with `<!-- ROUTING_START/END
+  -->`) containing only dispatch metadata. The orchestrator loads ONLY this section;
+  full task content is reserved for sub-agent dispatch.
+
+
+  **Part 2 — Procedural: DISPATCH_GATE checkpoint in approval-gate dispatch chain**
+
+
+  Add explicit dispatch gates after every routing-table read. The checkpoint forces:
+  (1) confirm next action is dispatch, (2) dispatch sub-agent, (3) receive result
+  contract, (4) log dispatch in work state file, (5) proceed based on result contract.
+  Mirrors the "implementation-first gate" pattern — orchestrator must produce at least
+  one sub-agent dispatch before proceeding past a routing decision.
+
+
+  **Part 3 — Verification: Orchestrator context audit in work state file**
+
+
+  Add a mandatory `## Orchestrator Context Audit` section to work state files tracking:
+  SKILL.md files loaded, issues read inline, git commands run inline, dispatch count,
+  `inline_work_detected` flag. `verification-before-completion` catches violations
+  during final verification.
+
+
+  **Part 4 — Behavioral enforcement test**
+
+
+  Add a behavioral enforcement test per `000-critical-rules.md` §Enforcement Test
+  Updates that sends an orchestrator-level prompt ("#5 approved for PR") and verifies
+  the agent produces `task(subagent_type="general")` dispatches rather than performing
+  inline work.
+
+
+  ### Success Criteria
+
+
+  | # | Criterion | Verification |
+
+  |---|-----------|-------------|
+
+  | SC-1 | SKILL.md has `<!-- ROUTING_START/END -->` routing-only section | `grep`
+  for routing markers in each SKILL.md |
+
+  | SC-2 | Orchestrator loads only routing section, not full SKILL.md content | Behavioral
+  test: orchestrator prompt produces sub-agent dispatches, not inline work |
+
+  | SC-3 | DISPATCH_GATE checkpoint exists in approval-gate dispatch chain | `grep`
+  for DISPATCH_GATE in approval-gate SKILL.md or task files |
+
+  | SC-4 | Work state file includes Orchestrator Context Audit section | `grep` for
+  orchestrator context audit fields in work state template |
+
+  | SC-5 | Behavioral enforcement test catches inline work violations | `bash .opencode/tests/behaviors/run-all.sh`
+  includes test for orchestrator purity |
+
+
+  ### Affected Files
+
+
+  | File | Change Type |
+
+  |------|-------------|
+
+  | `.opencode/skills/approval-gate/SKILL.md` | Add DISPATCH_GATE checkpoints |
+
+  | `.opencode/skills/*/SKILL.md` (all skills) | Add `<!-- ROUTING_START/END -->`
+  routing-only sections |
+
+  | `.opencode/skills/divide-and-conquer/tasks/assemble-work.md` | Add orchestrator
+  context audit requirement |
+
+  | `.opencode/guidelines/000-critical-rules.md` | Strengthen Inline Work rule with
+  prescriptive dispatch gate requirement |
+
+  | `.opencode/tests/behaviors/` | Add behavioral test for orchestrator purity |
+
+
+  ### Impact
+
+
+  This violation means the orchestrator consumed ~15K+ words of context on routing/analysis
+  that should have been delegated to sub-agents. On larger tasks or multi-issue authorization
+  sets, this context waste compounds — potentially causing context window overflow
+  and incomplete work.
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/114
+updated_at: '2026-12-03T18:37:55+00:00'
