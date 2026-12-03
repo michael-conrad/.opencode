@@ -1,7 +1,41 @@
 title: '[PLAN] Phase 1: local-issues setup handles pre-existing .issues/ directory'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #772 (local-issues setup + creation flow — #698)
+
+  **Parent Spec:** #698
+
+
+  ## Phase 1: local-issues setup Handles Pre-Existing `.issues/` Directory
+
+
+  - **Target file:** `.opencode/tools/local-issues` — `cmd_setup` function
+
+  - **SC coverage:** SC-1, SC-3
+
+
+  ### TDD Items
+
+
+  1. **RED:** Create behavioral test verifying `local-issues setup` on a feature branch
+  with tracked `.issues/` dir fails before change
+
+  2. **GREEN:** Add `os.path.isdir()` pre-check + `.issues.bak` rename + `git worktree
+  add` + `_migrate_issues()` + cleanup in `cmd_setup`
+
+  3. **GREEN:** Add `.issues.bak` collision check (error+HALT if already exists)
+
+  4. **REFACTOR:** Verify SC-3 idempotency still passes (existing worktree check preserved)
+
+  5. **COMMIT:** test + code together
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:02:44+00:00'
-updated_at: '2026-12-03T20:02:44+00:00'
+updated_at: '2026-12-03T20:02:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/774
