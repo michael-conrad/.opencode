@@ -3,10 +3,105 @@ title: '[SPEC] Early-termination semantic monitoring for behavioral runs (GREEN/
 status: closed
 labels:
 - spec-draft
-- '[SPEC]'
-body: ''
+- SPEC
+body: '> **Full spec and artifacts: [`.opencode/.issues/2441/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2441/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2441/` — spec, SC summary, analytical
+  artifacts (blast radius, concern map, code paths, cross-cutting matrix, interface
+  compatibility, state analysis, testability)
+
+
+  ## Problem
+
+
+  The behavioral-test orchestrator launches an `opencode run` and does not act on
+  it while it executes. The §14 semantic monitor (`tests-v2/AGENTS.md`, `behaviors/helpers.sh
+  __semantic_monitor()`) polls the live session DB and aborts on stall signals, but
+  it has two gaps: it does NOT check on-disk output artifacts in the test home, and
+  it never terminates early when the evidence needed for a verdict has already landed
+  — GREEN-capable runs and hopeless runs both burn the full 600-900s timeout as wasted
+  ceremony.
+
+
+  ## Scope
+
+
+  - Extend `.opencode/tests-v2/AGENTS.md` §14 with an early-termination mandate (three-signal
+  polling, GREEN/HOPELESS conditions, goal-relevant-action criterion, evidence contract,
+  no-blind-retry rule).
+
+  - Extend `__semantic_monitor()` in `.opencode/tests-v2/behaviors/helpers.sh` with
+  three-signal polling (tool calls, text/reasoning content, on-disk artifacts) plus
+  GREEN and HOPELESS early-termination branches reusing the existing kill + §10.5
+  export + diagnosis path.
+
+  - GREEN-signal and HOPELESS-signal early termination with poll-log evidence records;
+  `behavior_run()` exits the retry loop without blind retry; verdicts evaluated from
+  captured early-terminated evidence (R-11: captured evidence is a valid verdict input).
+
+  - Behavioral SCs verified via RED/GREEN `opencode run` scenarios; structural SCs
+  via grep.
+
+  - One-line pointer in the root repo `AGENTS.md` (SC-9 is the pointer-line structural
+  SC only; the `.opencode` submodule pointer update is staged in the same parent commit
+  at Item 9''s commit step as commit hygiene per the Submodule Pointer Updates rule).
+
+
+  **Out of scope:** changes to `opencode` itself; test-framework harness behavior
+  outside the monitor; verdict-evaluation logic beyond early-termination evidence
+  capture; artifact-only-generator exit-0 semantics (unchanged).
+
+
+  ## Approach
+
+
+  Each monitor poll performs a three-signal semantic read: (a) latest tool calls from
+  the session DB, (b) latest text/reasoning content, and (c) on-disk expected artifacts
+  in the test home (new optional per-scenario `BEHAVIOR_EXPECTED_ARTIFACT`; unset
+  → artifact signal skipped gracefully). GREEN-signal termination fires only when
+  the expected artifact exists on disk AND the event stream contains at least one
+  goal-relevant action, where **goal-relevant is defined exactly**: a tool call whose
+  name matches an entry in the scenario''s new optional `BEHAVIOR_GOAL_ACTIONS` comma-separated
+  tool-name list (exact match, no fuzzy/inferred matching; unset → GREEN cannot fire).
+  On GREEN the run is killed, session.yaml exported per §10.5, a termination judgment
+  written recording both evidence components, the retry loop exits without blind retry,
+  and the verdict is evaluated from the captured evidence (session.yaml + poll log
+  + judgment) and matches the scenario''s expected PASS outcome. HOPELESS-signal termination
+  fires on a cited-evidence judgment that the run can never achieve the scenario goal;
+  the diagnosis YAML cites concrete event-stream evidence and the termination is recorded
+  as a valid FAIL/behavior-diagnosis verdict. Terminal states are exclusive; early-terminated
+  evidence (session.yaml + poll log + judgment) is valid verdict input.
+
+
+  ## Impact
+
+
+  - **Risk: false-positive GREEN termination** (artifact exists but no declared goal
+  action observed) — mitigation: require BOTH the artifact check AND ≥1 exact-matched
+  `BEHAVIOR_GOAL_ACTIONS` tool name before firing; the criterion is binary-verifiable.
+
+  - **Risk: false-positive HOPELESS termination** cutting off a slow-but-viable run
+  — mitigation: judgment must cite concrete event-stream evidence, recorded in the
+  poll log for audit.
+
+  - **Dependency:** §14 monitor infrastructure already exists; the change extends
+  rather than replaces it. Submodule pointer discipline: pointer staged in the same
+  parent commit at commit time (commit hygiene, universally mandated — not an SC).
+
+
+  **Call to action:** Review and approve this spec; implementation follows the 9-SC
+  / 9-item strict 1:1 RED/GREEN pattern (SC-1..SC-7 behavioral, SC-8..SC-9 structural).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-09-10T02:34:48+00:00'
-updated_at: '2026-12-03T17:55:51+00:00'
+updated_at: '2026-12-03T18:59:58+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -18,3 +113,4 @@ sweep_evidence: 'The GREEN/HOPELESS early-termination work is already implemente
   spec remains unaddressed in the live tree.'
 number: 2441
 github_url: https://github.com/michael-conrad/.opencode/issues/2441
+remote_url: https://github.com/michael-conrad/.opencode/issues/2441
