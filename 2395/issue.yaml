@@ -1,7 +1,31 @@
 title: '[BUG] spec-creation analyze dispatch lacks repo qualification → AMBIGUOUS_ISSUE_BINDING'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe spec-creation pipeline's `analyze` dispatch passes only `issue_number`\
+  \ + `project_root` to the sub-agent, with no repo qualification. When the same issue\
+  \ number exists in multiple repos, the sub-agent cannot bind the issue to the correct\
+  \ repo — it either analyzes the wrong topic or blocks with `AMBIGUOUS_ISSUE_BINDING`.\n\
+  \n## Verified Facts\n\n- **Skill:** `.opencode/skills/spec-creation/SKILL.md` and\
+  \ its task cards (`tasks/analyze.md`, `tasks/create.md`).\n- **Defect location:**\
+  \ the canonical dispatch string for the `analyze` step passes only `issue_number`\
+  \ + `project_root` (e.g. `issue_number: 36, project_root: /home/michael/git/CrossrefAbstracts`).\
+  \ It does NOT pass the target repo qualifier (e.g. `SHARED-DAO#36`). See SKILL.md\
+  \ Step 1 (analyze dispatch) — context passed is `{issue_number, project_root}` only.\n\
+  - **Symptom:** when the same issue number exists in multiple repos (NewsRxUI#36,\
+  \ xBaseJ#36, SHARED-DAO#36), the analyze sub-agent cannot determine which repo owns\
+  \ the issue. It either:\n  - (a) binds to the wrong repo and analyzes the wrong\
+  \ topic (observed: analyzed a NewsRxUI Log4j2→logback migration instead of the SHARED-DAO\
+  \ StagedArticleReconciler defect), or\n  - (b) BLOCKs with `AMBIGUOUS_ISSUE_BINDING`.\n\
+  - **Root cause:** `analyze.md`'s BLOCK precondition requires a \"bound, real issue\
+  \ number\" and states binding is handled upstream, but the dispatch context carries\
+  \ no repo identity. For submodule/sub-repo issues the number alone is ambiguous.\n\
+  \n## Expected Behavior\n\nThe spec-creation dispatch context should carry the repo\
+  \ qualifier (e.g. `SHARED-DAO#36`) or `{repo_owner, repo_name}` so the sub-agent\
+  \ binds to the correct repo's issue record.\n\n## Additional Note — Ordering/Creation\
+  \ Gap\n\nThe local `.issues/` entry must exist in the target repo before `analyze`\
+  \ runs, but `create.md` Step 5 (\"Write local spec\") writes it and `analyze` runs\
+  \ first. This is an ordering/creation gap that compounds the binding problem.\n\n\
+  \U0001F916 Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)\n"
 created_at: '2026-12-03T20:31:55+00:00'
-updated_at: '2026-12-03T20:31:55+00:00'
+updated_at: '2026-12-03T20:32:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2395
