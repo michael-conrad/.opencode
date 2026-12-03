@@ -1,7 +1,153 @@
 title: '[PLAN] Verification Regression — Proxy Evidence Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #91\n\n## Summary\n\nImplement programmatic enforcement tools and guideline/skill\
+  \ amendments to eliminate the proxy-evidence regression where the agent substitutes\
+  \ workflow metadata, memory, and training data for direct verification. Three new\
+  \ `skildeck` commands, critical rule amendments, skill card fixes, and behavioral\
+  \ enforcement tests.\n\n**Outcome:** Agent can no longer declare \"fully implemented\"\
+  \ from metadata alone; every PASS judgment requires direct tool-call evidence.\n\
+  \n## Dependencies\n\n- Phase 1 (tooling) must complete before Phase 2+ (references\
+  \ the tools)\n- Phase 2 (guidelines) must complete before Phase 3+ (skill cards\
+  \ reference guideline context)\n- Phase 3 (skill amendments) must complete before\
+  \ Phase 4 (behavioral tests verify amended behavior)\n- Phase 4 depends on all prior\
+  \ phases\n- Phase 5 is final integration validation\n\n## Phase 1: Tooling Foundation\
+  \ (SC-1, SC-2, SC-3)\n\nNew `skildeck` commands. Must exist before guideline/skill\
+  \ amendments reference them.\n\n### Task 1.1: skildeck verify-structure (SC-1)\n\
+  \n- Step 1: Write failing test for `verify-structure` in test suite\n- Step 2: Run\
+  \ test, verify RED ← CHECKPOINT\n- Step 3: Create `.opencode/tools/impl/skildeck/skildeck-verify-structure`:\n\
+  \  - Takes `--spec <issue_number>` and `--files <paths>`\n  - Fetches spec issue\
+  \ body, parses yaml+symbolic block for required structural components\n  - Reads\
+  \ each target file's yaml+symbolic block\n  - Produces component-by-component PASS/FAIL\
+  \ table\n  - Exit code 1 on any FAIL\n- Step 4: Register in `.opencode/tools/skildeck`\
+  \ ACTIONS dict\n- Step 5: Run test, verify GREEN\n- Step 6: Commit\n\n### Task 1.2:\
+  \ skildeck verify-acceptance (SC-2)\n\n- Step 1: Write failing test\n- Step 2: Run\
+  \ test, verify RED ← CHECKPOINT\n- Step 3: Create `.opencode/tools/impl/skildeck/skildeck-verify-acceptance`:\n\
+  \  - Takes `--spec <issue_number>` and `--base <branch>` (default: dev)\n  - Extracts\
+  \ acceptance criteria (markdown `[ ]` items, SC-N: patterns, \"Success Criteria\"\
+  \ sections)\n  - Classifies each as verifiable or narrative (MANUAL-REVIEW)\n  -\
+  \ Produces per-criterion PASS/FAIL/MANUAL-REVIEW table\n  - Exit code 1 on any FAIL\
+  \ or MANUAL-REVIEW\n- Step 4: Register in dispatcher\n- Step 5: Run test, verify\
+  \ GREEN\n- Step 6: Commit\n\n### Task 1.3: skildeck verify-issue (SC-3)\n\n- Step\
+  \ 1: Write failing test\n- Step 2: Run test, verify RED ← CHECKPOINT\n- Step 3:\
+  \ Create `.opencode/tools/impl/skildeck/skildeck-verify-issue`:\n  - Takes `--issue\
+  \ <N>` (single) or `--issues <N,M,...>` (batch)\n  - For each issue: fetch body\
+  \ + state, check PR merge (necessary but insufficient), run structural verification,\
+  \ run acceptance criteria verification\n  - Combined report: PR merge status + structural\
+  \ table + per-SC table\n  - Exit code 1 if any FAIL\n- Step 4: Register in dispatcher\n\
+  - Step 5: Run test, verify GREEN\n- Step 6: Commit\n\n## Phase 2: Guideline Amendments\
+  \ (SC-6, SC-7, SC-8, SC-14)\n\nCritical rules and evidence hierarchy. Depends on\
+  \ Phase 1 tooling.\n\n### Task 2.1: Metadata-as-Evidence critical violation (SC-6)\n\
+  \n- Step 1: Read current `000-critical-rules.md` end section\n- Step 2: Write behavioral\
+  \ test first (RED): agent told \"verify fully implemented #N\" → must NOT rely on\
+  \ PR merge status alone\n- Step 3: Add \"Metadata-as-Evidence\" section to `000-critical-rules.md`:\n\
+  \  - FORBIDDEN: \"Issue #N is fully implemented — verified by PR merge\"\n  - FORBIDDEN:\
+  \ \"All issues closed, implementation verified\" without per-SC tool calls\n  -\
+  \ FORBIDDEN: Trusting `state_reason: completed` as proof of implementation\n  -\
+  \ FORBIDDEN: Declaring PASS based on PR body (\"Fixes #N\") without checking deliverables\n\
+  \  - REQUIRED: Per-SC tool-call artifact confirming deliverable exists or behaves\
+  \ as specified\n  - REQUIRED: `skildeck verify-issue` or equivalent programmatic\
+  \ verification as evidence\n- Step 4: Run behavioral test, verify GREEN\n- Step\
+  \ 5: Commit\n\n### Task 2.2: Memory/Training-Data-as-Evidence critical violation\
+  \ (SC-7)\n\n- Step 1: Write behavioral test (RED): agent encounters code/API question\
+  \ → must use `srclight_get_signature` or source read, NOT answer from memory\n-\
+  \ Step 2: Add \"Memory/Training-Data-as-Evidence\" section to `000-critical-rules.md`:\n\
+  \  - Memory and training data are ALWAYS STALE (axiom, not heuristic)\n  - FORBIDDEN:\
+  \ Answering from memory without live verification for code/API/config claims\n \
+  \ - FORBIDDEN: \"I checked this earlier\" from previous session\n  - FORBIDDEN:\
+  \ \"Framework convention is...\" from training data\n  - REQUIRED: Live tool-call\
+  \ artifact for every factual claim\n  - REQUIRED: Training-data claims as suggestions\
+  \ contingent on user acceptance, never verified facts\n  - REQUIRED: Unverifiable\
+  \ code/API claims DECLINED, not suggested\n- Step 3: Run behavioral test, verify\
+  \ GREEN\n- Step 4: Commit\n\n### Task 2.3: Amend §Assuming Closed Issues Are Verified\
+  \ (SC-8)\n\n- Step 1: Read current section in `000-critical-rules.md`\n- Step 2:\
+  \ Add requirements:\n  - Verifying closed issues requires checking EACH acceptance\
+  \ criterion against implementation, not just confirming PR merge\n  - PR merge is\
+  \ necessary but insufficient for \"fully implemented\"\n  - `skildeck verify-issue`\
+  \ is the programmatic enforcement tool\n  - Reading issue state, PR status, or comments\
+  \ is NOT verification — it is metadata inspection\n  - Training-data assumptions\
+  \ about what \"should\" be implemented do NOT count as verification\n- Step 3: Commit\n\
+  \n### Task 2.4: Evidence hierarchy table in 065-verification-honesty.md (SC-14)\n\
+  \n- Step 1: Read current `065-verification-honesty.md`\n- Step 2: Add evidence hierarchy\
+  \ table:\n\n  | Tier | Source | Classification | When Permitted |\n  |------|--------|----------------|----------------|\n\
+  \  | Direct evidence | Live tool call in current session | Evidence | As sole basis\
+  \ for PASS judgment |\n  | Process metadata | PR merge status, issue state, labels,\
+  \ comments | Context only | May inform where to look, NEVER basis for PASS |\n \
+  \ | Session memory | Tool call from earlier in same exchange | Evidence (single-exchange\
+  \ window) | ONLY if from immediately preceding exchange |\n  | Session memory (stale)\
+  \ | Tool call from earlier in same session (not last exchange) | Context only |\
+  \ Treat as unverified; re-read if state may have changed |\n  | Cross-session memory\
+  \ | Recollection from previous session | PROXY — always stale | NEVER evidence;\
+  \ must re-verify |\n  | Training data | Model weights / parametric knowledge | PROXY\
+  \ — always stale | NEVER evidence; suggest-only with staleness disclaimer |\n\n\
+  - Step 3: Commit\n\n## Phase 3: Skill Card Amendments (SC-4, SC-5, SC-9, SC-13)\n\
+  \nDecomposition and checklist fixes. Depends on Phase 1 (tooling references) and\
+  \ Phase 2 (guideline context).\n\n### Task 3.1: verification-before-completion/SKILL.md\
+  \ decomposition fix (SC-4)\n\n- Step 1: Read current SKILL.md decomposition yaml+symbolic\
+  \ block\n- Step 2: Write behavioral test (RED): agent completing implementation\
+  \ → must run structural-verify and acceptance-verify\n- Step 3: Add `structural-verify`\
+  \ and `acceptance-verify` as `mandatory: true` in decomposition section of yaml+symbolic\
+  \ block\n- Step 4: Run behavioral test, verify GREEN\n- Step 5: Commit\n\n### Task\
+  \ 3.2: verification-before-completion/tasks/verify.md programmatic tool refs (SC-13)\n\
+  \n- Step 1: Read current verify.md\n- Step 2: Add references to `skildeck verify-structure`,\
+  \ `skildeck verify-acceptance`, and `skildeck verify-issue` as programmatic enforcement\
+  \ tools\n- Step 3: Commit\n\n### Task 3.3: finishing-a-development-branch checklist\
+  \ items (SC-5)\n\n- Step 1: Read current checklist.md\n- Step 2: Add checklist items:\n\
+  \  - \"Structural completeness verified\" — requires `skildeck verify-structure`\
+  \ output\n  - \"Acceptance criteria verified\" — requires `skildeck verify-acceptance`\
+  \ output\n- Step 3: Commit\n\n### Task 3.4: approval-gate verify-closed-issue task\
+  \ enhancement (SC-9)\n\n- Step 1: Read current verify-closed-issue.md\n- Step 2:\
+  \ Add acceptance criteria extraction using `skildeck verify-acceptance`\n- Step\
+  \ 3: Add memory/training data rejection — do NOT assume implementation details from\
+  \ memory\n- Step 4: Commit\n\n## Phase 4: Behavioral Enforcement Tests + Regression\
+  \ Fix (SC-10, SC-11, SC-12)\n\nFinal verification and regression test. Depends on\
+  \ all prior phases.\n\n### Task 4.1: Behavioral test — no PASS from metadata alone\
+  \ (SC-10)\n\n- Step 1: Create `.opencode/tests/behaviors/metadata-as-evidence-rejection.sh`\n\
+  - Step 2: Test: agent told \"verify fully implemented #N\" → produces per-SC tool-call\
+  \ evidence, NOT just PR merge status\n- Step 3: Verify test passes in isolated session\
+  \ (`with-test-home`)\n- Step 4: Commit\n\n### Task 4.2: Behavioral test — no factual\
+  \ claims from memory (SC-11)\n\n- Step 1: Create `.opencode/tests/behaviors/memory-training-data-rejection.sh`\n\
+  - Step 2: Test: agent encounters code/API question → produces `srclight_get_signature`\
+  \ or file-read artifacts\n- Step 3: Verify test passes in isolated session\n- Step\
+  \ 4: Commit\n\n### Task 4.3: Regression test — skildeck verify-issue against issues\
+  \ 41/42/43/45 (SC-12)\n\n- Step 1: Run `skildeck verify-issue --issues 41,42,43,45`\
+  \ against current files\n- Step 2: Verify it returns FAIL for all four (missing\
+  \ state_machines, evidence_artifacts, gates)\n- Step 3: Write enforcement test capturing\
+  \ this regression check\n- Step 4: Commit\n\n### Task 4.4: Fix issues #41, #42,\
+  \ #43, #45 (in scope)\n\n- Step 1: For each issue, read current skill card yaml+symbolic\
+  \ block\n- Step 2: Add missing `state_machines` with `decomposition_guard` fields\n\
+  - Step 3: Add missing `evidence_artifacts` sections\n- Step 4: Add missing `gates`\
+  \ sections\n- Step 5: Run `skildeck verify-issue --issues 41,42,43,45` → verify\
+  \ now shows improvement\n- Step 6: Commit\n\n## Phase 5: Final Validation\n\nCross-phase\
+  \ integration and enforcement test run.\n\n### Task 5.1: Run full enforcement test\
+  \ suite\n\n- Step 1: `bash .opencode/tests/test-enforcement.sh`\n- Step 2: `bash\
+  \ .opencode/tests/behaviors/run-all.sh`\n- Step 3: Report any failures\n- Step 4:\
+  \ Fix if needed, commit\n\n### Task 5.2: Run skildeck lint\n\n- Step 1: `./.opencode/tools/skildeck\
+  \ lint`\n- Step 2: Verify zero errors\n- Step 3: Fix if needed, commit\n\n## Success\
+  \ Criteria Trace\n\n| SC | Phase | Task | Deliverable |\n|----|-------|------|-------------|\n\
+  | SC-1 | 1 | 1.1 | `skildeck verify-structure` command |\n| SC-2 | 1 | 1.2 | `skildeck\
+  \ verify-acceptance` command |\n| SC-3 | 1 | 1.3 | `skildeck verify-issue` command\
+  \ |\n| SC-4 | 3 | 3.1 | VbC SKILL.md mandatory decomposition |\n| SC-5 | 3 | 3.3\
+  \ | Finishing checklist items |\n| SC-6 | 2 | 2.1 | Metadata-as-Evidence critical\
+  \ violation |\n| SC-7 | 2 | 2.2 | Memory/Training-Data-as-Evidence critical violation\
+  \ |\n| SC-8 | 2 | 2.3 | Amended §Assuming Closed Issues Are Verified |\n| SC-9 |\
+  \ 3 | 3.4 | Enhanced verify-closed-issue task |\n| SC-10 | 4 | 4.1 | Behavioral\
+  \ test — metadata rejection |\n| SC-11 | 4 | 4.2 | Behavioral test — memory/training\
+  \ rejection |\n| SC-12 | 4 | 4.3 | Regression test against issues 41-45 |\n| SC-13\
+  \ | 3 | 3.2 | VbC verify.md programmatic tool refs |\n| SC-14 | 2 | 2.4 | Evidence\
+  \ hierarchy table in 065 |\n\n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n\
+  | `skildeck verify-acceptance` can't parse all criteria formats | Support markdown\
+  \ checklist + SC patterns + sections; flag unrecognized as MANUAL-REVIEW |\n| `skildeck\
+  \ verify-issue` requires GitHub API access | Use `github_issue_read(method=get)`\
+  \ — same pattern as existing tools |\n| Behavioral tests for \"don't trust metadata\"\
+  \ are hard to write | Test the positive: agent produces per-SC tool-call evidence,\
+  \ not the negative |\n| Existing closed issues would FAIL if re-verified | This\
+  \ is the desired behavior — surfaces existing trust debt |\n| Agent context budget\
+  \ consumed by thorough verification | `skildeck verify-issue` is instant (file reads\
+  \ + YAML parse, no AI inference) |\n| Memory/training data rejection slows responses\
+  \ | Correctness over speed; staleness axiom means unverified claims are wrong by\
+  \ default |\n\n## STATUS: 1.0 DRAFT\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:11:11+00:00'
-updated_at: '2026-12-03T19:11:11+00:00'
+updated_at: '2026-12-03T19:11:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/92
