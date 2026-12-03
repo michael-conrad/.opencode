@@ -1,7 +1,24 @@
 title: 'Phase 6: Build-Time Validation — Add skildeck Lint Rules for Progressive Disclosure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Add `skildeck lint` rules to validate:
+
+  - Every guideline file has `trigger_on` and `load_when` frontmatter
+
+  - Every SKILL.md file is ≤600 words
+
+  - INDEX.md is ≤1,500 words
+
+  - Combined skill card descriptions ≤1,000 words
+
+
+  Depends on Phases 2-4 (expected state must exist before lint rules validate it).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:23:38+00:00'
-updated_at: '2026-12-03T19:23:38+00:00'
+updated_at: '2026-12-03T19:23:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/286
