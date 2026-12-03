@@ -1,8 +1,68 @@
 title: '[PHASE] .git-Walking Migration — Migrate 5 sym-* tools from .git to .opencode
   walk-up'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2 of #320
+
+
+  **Parent Plan:** #320 — Walk-up root detection loops — add filesystem-root guards
+  and migrate .git-walking files
+
+
+  **Parent Spec:** #317 — Walk-up root detection loops lack filesystem-root guard
+
+
+  ### Scope
+
+
+  Migrate 5 files in `tools/impl/` from `.git`-walking to `.opencode` walk-up pattern,
+  with root-guards included.
+
+
+  #### Item 2.1 — Migrate .git-Walking Files
+
+
+  | File | Current | New |
+
+  |------|---------|-----|
+
+  | `tools/impl/sym-states` | `parents` chain looking for `.git/`, no guard | `.opencode`
+  walk-up with root-guard |
+
+  | `tools/impl/sym-conflicts` | `parents` chain looking for `.git/`, no guard | `.opencode`
+  walk-up with root-guard |
+
+  | `tools/impl/sym-analyze` | `while` loop looking for `.git/`, has guard | `.opencode`
+  walk-up with root-guard |
+
+  | `tools/impl/sym-extract-dot` | `while` loop looking for `.git/`, has guard | `.opencode`
+  walk-up with root-guard |
+
+  | `tools/impl/sym-report` | `while` loop looking for `.git/`, no guard (will hang)
+  | `.opencode` walk-up with root-guard |
+
+
+  Acceptance Criteria:
+
+  - **SC-2.1a**: All 5 files use walk-up-to-`.opencode` pattern (not `.git`)
+
+  - **SC-2.1b**: All 5 files include root-guard
+
+  - **SC-2.1c**: No residual `.git`-searching patterns remain in these files
+
+  - **SC-2.1d**: `210-scripting.md` §Prohibited Patterns compliance verified
+
+
+  ### Dependencies
+
+
+  - None (Phase 2 independent of Phase 1)
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:26:55+00:00'
-updated_at: '2026-12-03T19:26:55+00:00'
+updated_at: '2026-12-03T19:27:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/325
