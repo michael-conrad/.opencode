@@ -1,7 +1,33 @@
 title: 'Phase 5: VbC — end-to-end verification of all SCs (Spec #632)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 5: Verification Before Completion
+
+
+  **Parent Plan:** [#650](https://github.com/michael-conrad/.opencode/issues/650)
+
+  **Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### SCs Covered
+
+  All 21 SCs — end-to-end verification against live implementation
+
+
+  ### Verification Method
+
+  Run VbC checklist from spec: functional tests, content verification, behavioral
+  tests.
+
+
+  ### Prerequisite
+
+  Phases 1-4 complete
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:34+00:00'
-updated_at: '2026-12-03T19:53:34+00:00'
+updated_at: '2026-12-03T19:53:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/652
