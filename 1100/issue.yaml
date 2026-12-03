@@ -1,4 +1,68 @@
 status: closed
 closed_at: '2026-07-06T22:49:01+00:00'
 close_reason: not_planned
-updated_at: '2026-07-06T22:49:01+00:00'
+updated_at: '2026-12-03T18:41:02+00:00'
+body: '## Summary
+
+
+  `local-issues delete --number hermes#1` fails with "Issue #1 not found" because
+  the `_find_issue_dir_in_repo` function cannot match a zero-padded 3-digit directory
+  name like `001-init` against the unpadded search number `1`.
+
+
+  ## Steps to Reproduce
+
+
+  1. An issue was created that produced directory `001-init` (zero-padded format)
+  under `.issues/` worktree
+
+  2. Run `./.opencode/tools/local-issues delete --number hermes#1`
+
+  3. Tool reports "Issue #1 not found"
+
+
+  ## Root Cause
+
+
+  In `local-issues` at lines 83-107, `_find_issue_dir_in_repo`:
+
+
+  ```python
+
+  prefix = str(number)  # → "1"
+
+  # ...
+
+  # Check exact match: .issues/1/ — doesn''t exist (it''s .issues/001-init/)
+
+  # Check entry.name.startswith("1-") — "001-init" doesn''t start with "1-"
+
+  ```
+
+
+  The function searches for unpadded `1` but the directory exists as `001-init` (zero-padded
+  3-digit format with slug suffix). There is no normalization step to handle zero-padded
+  short numbers.
+
+
+  ## Expected Behavior
+
+
+  Deleting by bare number `1` should resolve `001-init` (zero-padded, with or without
+  slug suffix). The lookup function should normalize the search — try both unpadded
+  and zero-padded (e.g., `001`) forms, and match on the numeric value of the leading
+  digits regardless of padding width.
+
+
+  ## Evidence
+
+
+  - `.issues/001-init/` exists on the `issues-data` branch worktree
+
+  - `_find_issue_dir_in_repo("1")` returns `None` because neither exact match `issues_dir
+  / "1"` nor prefix match `entry.name.startswith("1-")` succeeds against `001-init`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/1100
