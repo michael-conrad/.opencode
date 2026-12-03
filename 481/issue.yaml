@@ -1,8 +1,114 @@
 title: 'Spec: Fix closure-verification.md — CV-2/CV-3 check pre-closure state that
   cannot exist yet'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Objective
+
+
+  Fix the procedural contradiction in `closure-verification.md` where evaluation criteria
+  CV-2 ("Spec issue closed") and CV-3 ("Closing commit linked") require issue-closure
+  state that cannot exist at audit time. The audit runs before closure — it is the
+  gate that authorizes closure, not a post-closure check.
+
+
+  ## Evidence
+
+
+  PR #478 audit: Both dual auditors (GLM-5.1, Mistral Large) returned FAIL on CV-2/CV-3
+  because #468 and #476 were open. The auditors were structurally correct — the criteria
+  demand a state that can''t be true during the audit itself.
+
+
+  ## Problem
+
+
+  `closure-verification.md` Step 5 defines:
+
+  - CV-2: "Spec issue closed" → Issue state `closed`
+
+  - CV-3: "Closing commit linked" → Commit references spec issue
+
+
+  The audit runs **before** issue closure. The audit is the gate that determines whether
+  closure is warranted. These criteria create a catch-22: the audit can never PASS
+  because the precondition requires the thing the audit authorizes.
+
+
+  ## Context
+
+
+  - Affected file: `skills/adversarial-audit/tasks/closure-verification.md`
+
+  - Referenced by: `skills/git-workflow/tasks/cleanup/verify-merge.md` Step 2 (dispatches
+  the audit)
+
+  - No other files depend on these specific criteria
+
+
+  ## Constraints
+
+
+  1. Only modify `closure-verification.md` — do not change the other cleanup chain
+  files
+
+  2. The fix must not weaken the audit — it must still verify that the PR delivered
+  the right content
+
+  3. Spec issue closure remains the outcome after PASS, not a precondition
+
+
+  ## Fix
+
+
+  Replace CV-2 and CV-3 with criteria that verify deliverable proof — the merge artifact
+  that survives post-merge:
+
+
+  - CV-2: "PR files delivered to target branch" — verify changed files exist on the
+  target branch (dev) with matching content. This is directly verifiable via `github_get_file_contents`
+  or local `git diff --stat origin/dev...<merge_commit>`. Unlike issue state, this
+  evidence is immutable post-merge.
+
+  - CV-3: "Spec-linked success criteria verified" — tool-call evidence for each SC
+  defined in the spec body. This was the old CV-4; promote it.
+
+
+  Closure of the spec issue becomes the **action taken after PASS**, not a criterion
+  that must be true before PASS.
+
+
+  This eliminates the catch-22 without reducing verification rigor. The audit still
+  checks that the PR actually delivered what it promised — it just checks deliverable
+  evidence (files on disk) rather than administrative state (issue closed flag).
+
+
+  ## Verification
+
+
+  | SC | Description | Verification Method |
+
+  |----|-------------|-------------------|
+
+  | SC-1 | CV-2 checks file delivery, not issue closure | `grep` in Step 5 for "files
+  delivered" — must match |
+
+  | SC-2 | CV-3 checks SC evidence, not closing commit | `grep` in Step 5 for "success
+  criteria verified" — must match |
+
+  | SC-3 | Old CV-4/CV-5/CV-6 renumbered | Step 5 shows CV-1 through CV-4 only |
+
+  | SC-4 | Behavioral tests pass after change | `bash .opencode/tests/behaviors/run-all.sh`
+  |
+
+
+  ## Change Control
+
+
+  Single-file fix. No behavioral test changes needed — the change makes the criteria
+  match what the audit actually verifies.
+
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash) 🔄 working'
 created_at: '2026-12-03T19:39:43+00:00'
-updated_at: '2026-12-03T19:39:43+00:00'
+updated_at: '2026-12-03T19:39:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/481
