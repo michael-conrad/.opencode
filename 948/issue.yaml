@@ -1,8 +1,147 @@
 title: '[SPEC-FIX] Remove session-init caching/parsing from session-enforcement.ts;
   clean output for LLM-only consumption'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `savedOutput` in `session-enforcement.ts` caches session-init stdout and re-parses
+  it for `branch` and `worktreePath` at `messages.transform` time (lines 828, 830).
+  Session-init output is STRICTLY for LLM consumption — no other path may read, cache,
+  parse, or reference it.
+
+
+  The session-init output format is inconsistent because it was written for dual use:
+  machine regex parsing AND LLM reading. The `## Repo Information` section is fine
+  (natural YAML prose). The problem is everything before it:
+
+
+  - `# Convention:` / `# Use scope.param` / `# Example:` comment blocks — machine-oriented,
+  wasted LLM context
+
+  - `dev.name:`, `dev.email:`, `branch:` — dotted `scope.param` notation designed
+  for regex extraction
+
+  - `Worktrees: .worktrees/main/` — stale hardcoded path from `is_worktree_setup()`
+  when agent is NOT inside a worktree
+
+
+  ## Fix
+
+
+  ### 1. Remove `cachedOutput` caching and all references to it
+
+
+  - Delete `let cachedOutput: string | null = null;` and `cacheTimestamp`, TTL logic
+
+  - `runSessionInit()` becomes fire-and-forget — exec directly into `output.system.push()`,
+  no return, no storage
+
+  - Remove all `cachedOutput.match(...)` calls in `messages.transform` (lines 828,
+  830)
+
+  - Replace those values with direct git/fs calls (git fallback exists for branch;
+  add direct worktree check)
+
+
+  ### 2. Clean up session-init output for pure LLM consumption
+
+
+  Remove everything written for machine parsing:
+
+
+  - Delete the three comment lines: `# Convention: dotted prefix...`, `# Use scope.param...`,
+  `# Example:`
+
+  - Rewrite dotted `scope.param:` lines to clean labels: `dev.name:` → `Developer:
+  Michael Conrad`, `branch:` → `Git branch: dev`
+
+  - Fix worktree output: remove `is_worktree_setup()` branch from `get_worktree_display()`;
+  remove `"Worktrees: available"` fallback; only emit worktree info when inside one,
+  using natural prose
+
+  - Leave `## Repo Information` section untouched — it''s already good
+
+
+  ### 3. Update test artifacts
+
+
+  - `test-artifacts/709/sc2-session-init-bash.txt`
+
+  - `test-artifacts/709/sc2-session-init-uv.txt`
+
+
+  ## Files Changed
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/tools/session-init` | Remove comment header lines; rewrite key-value
+  section from dotted params to clean labels; remove `is_worktree_setup()` branch
+  from `get_worktree_display()`; remove `"Worktrees: available"` fallback |
+
+  | `.opencode/plugins/session-enforcement.ts` | Remove `cachedOutput` variable, TTL,
+  all caching, all `.match()` calls on session-init output; `runSessionInit()` returns
+  nothing; replace `messages.transform` values with direct git/fs calls |
+
+  | `.opencode/test-artifacts/709/sc2-session-init-bash.txt` | Update to match new
+  output |
+
+  | `.opencode/test-artifacts/709/sc2-session-init-uv.txt` | Update to match new output
+  |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `session-enforcement.ts` has no `cachedOutput`, no caching, no `.match()`
+  calls on session-init output | structural |
+
+  | SC-2 | `messages.transform` gets branch/worktree from direct git/fs, never from
+  session-init output | string |
+
+  | SC-3 | Session-init output has no comment header lines | string |
+
+  | SC-4 | Session-init key-value lines use natural labels, not `scope.param` dotted
+  notation | string |
+
+  | SC-5 | `Worktrees:` only appears when agent IS inside a worktree | string |
+
+  | SC-6 | `## Repo Information` section unchanged | string |
+
+  | SC-7 | `system.transform` still pushes session-init output into system prompt
+  verbatim | string |
+
+  | SC-8 | Test artifacts updated | structural |
+
+
+  ## Not Changing
+
+
+  - `detect_worktree()` — only display output changes
+
+  - `getCurrentBranch()` — already uses direct git
+
+  - `## Repo Information` format — already LLM-friendly
+
+  - `system.transform` injection — that IS the intended channel
+
+  - Guidelines index, skill index, or any other `system.transform` injection — separate
+  concerns
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:11:27+00:00'
-updated_at: '2026-12-03T20:11:27+00:00'
+updated_at: '2026-12-03T20:11:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/948
