@@ -1,8 +1,151 @@
 title: '[SPEC-FIX] Auditor dispatch hardening: reject preloaded SCs, hard STOP on
   missing spec_local_dir'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The orchestrator can dispatch auditors with preloaded SC tables and file paths instead
+  of blind `task()` calls. Three root causes:
+
+
+  1. **SC_CONFLICT superset exception**: Auditor cards say "if inline SCs are a **superset**
+  of spec SCs, proceed and evaluate all." This means preloading is tolerated instead
+  of rejected — the orchestrator can inline the entire SC table and auditors will
+  accept it.
+
+
+  2. **Mandatory Input Directory Pre-Check lacks HALT**: Auditor cards say "return
+  BLOCKED" but don''t say "STOP — do not proceed." Models interpret "return BLOCKED"
+  as a suggestion rather than a hard halt.
+
+
+  3. **No orchestrator-side verification**: Nothing forces the orchestrator to create
+  `spec_local_dir` before dispatching. The spec-audit task says it''s REQUIRED but
+  there''s no enforcement at dispatch time.
+
+
+  ## Fix
+
+
+  ### 1. Remove SC_CONFLICT superset exception
+
+
+  In all 4 auditor cards, the SC_CONFLICT Detection step replaces the subset/superset/conflict
+  three-way with a single hard BLOCKED:
+
+
+  Current:
+
+  ```
+
+  c. If inline SCs are a superset of spec SCs: proceed and evaluate all
+
+  d. If inline SCs are a subset that faithfully restates: proceed normally
+
+  ```
+
+
+  New:
+
+  ```
+
+  3. If caller provided ANY evaluation_criteria inline: return BLOCKED with reason:
+  PRELOADED_CONTEXT_REJECTED. The auditor MUST discover SCs independently from the
+  spec in spec_local_dir. All inline SCs from the orchestrator are context contamination
+  — accept none, regardless of match, superset, or conflict status.
+
+  4. If the caller re-dispatches with inline SCs after PRELOADED_CONTEXT_REJECTED:
+  return BLOCKED with reason: CONTAMINATION_REPEATED.
+
+  ```
+
+
+  ### 2. Add HALT imperative to Mandatory Input Directory Pre-Check
+
+
+  Current:
+
+  ```
+
+  spec_local_dir — REQUIRED... If absent: return BLOCKED with error: MISSING_INPUT_DIR
+
+  ```
+
+
+  New:
+
+  ```
+
+  spec_local_dir — REQUIRED... If absent: return BLOCKED with error: MISSING_INPUT_DIR
+  and STOP — do NOT proceed to any other action.
+
+  ```
+
+
+  ### 3. Add orchestrator-side gate to spec-audit.md
+
+
+  Added to entry criteria:
+
+  ```
+
+  spec_local_dir MUST be a filesystem directory confirmed to exist before dispatch.
+  The orchestrator MUST verify spec_local_dir is a valid directory before dispatching
+  any auditor. If the spec is only on GitHub (not locally mirrored), the orchestrator
+  MUST mirror it to spec_local_dir/spec.md first. Dispatching without a valid spec_local_dir
+  is a CRITICAL VIOLATION.
+
+  ```
+
+
+  ## Files Affected
+
+
+  - `agents/auditor-deepseek-flash.md` — remove superset exception, add HALT imperative
+
+  - `agents/auditor-gemma4.md` — same
+
+  - `agents/auditor-mistral-large.md` — same
+
+  - `agents/auditor-qwen3.5.md` — same
+
+  - `skills/adversarial-audit/tasks/spec-audit.md` — add orchestrator-side gate
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | All 4 auditor cards have superset exception removed (proceed to evaluate
+  replaced with PRELOADED_CONTEXT_REJECTED) | string |
+
+  | SC-2 | All 4 auditor cards have HALT/STOP imperative after BLOCKED in pre-check
+  | string |
+
+  | SC-3 | spec-audit.md has orchestrator-side gate with pre-dispatch verification
+  requirement | string |
+
+  | SC-4 | All 4 cards structurally identical (diff only shows model/description)
+  | structural |
+
+
+  ## Implementation
+
+
+  Implemented on branch `feature/auditor-dispatch-hardening-964`:
+
+  - Commit `3dfd3103`: all 4 auditor cards + spec-audit.md gate
+
+  - All 4 cards diff: only model/description differ ✅
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:12:16+00:00'
-updated_at: '2026-12-03T20:12:16+00:00'
+updated_at: '2026-12-03T20:12:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/966
