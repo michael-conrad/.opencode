@@ -1,8 +1,77 @@
 title: SPEC — discovery look-back for initial filings below the watermark (is_new
   regression, ClinicalTrialsAactDbScraper)
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## SPEC — AACT discovery look-back: initial filings must be discoverable below\
+  \ the watermark\n\n> Filed to `.opencode` upstream by explicit developer instruction\
+  \ 2026-10-15, cross-project record\n> for the regression reported in this repo's\
+  \ #2625 (companion: anomalyco/opencode#55819).\n> Implementation lives in `ClinicalTrialsAactDbScraper`\
+  \ (branch `feature/is-new-discovery-lookback`,\n> base trunk 8f11adc), parked pre-implementation\
+  \ until this spec is approved.\n\n### 1. Defect (behavioral regression)\n\n- **Contract\
+  \ violated:** *discovery must find every not-yet-ingested source record, regardless\
+  \ of\n  watermark position.* This contract was never stated as a test; the refactor\
+  \ was unit-verified\n  piecewise (bounded read returns its window; diff filters\
+  \ present pairs — both true) and shipped.\n- **Mechanism:** the incremental path\
+  \ reads only `aact` pairs `lus >= watermark` (mirror global\n  max `last_update_submitted_date`).\
+  \ The source is a snapshot (one current row per trial);\n  brand-new trials enter\
+  \ the source only with the weekly dump, **7–10 days after submission**,\n  by which\
+  \ time the daily-advancing watermark has already passed their initial `lus` (still\
+  \ equal\n  to `study_first_submitted_date` while un-updated). Initial pair below\
+  \ watermark → never read →\n  trial enters the mirror only as later `'mod'` updates;\
+  \ initial filing lost permanently; the\n  export rule `counts==1 && type=='new'`\
+  \ can never fire again.\n- **Production evidence (2026-09-15…10-15, retained):**\
+  \ per-ingest-day `new`-typed rows ran\n  77–128/day under the pre-#33 full pull\
+  \ (window ~25–30 days back); **0,0,0,1,0,… (≈0) from\n  2026-09-26** (first post-deploy\
+  \ run, window 1–2 days back). 667 trials first-seen since issue\n  2026-10-12 carried\
+  \ **zero** initial-filing rows. Bidirectional stamp check across 2.66M rows:\n \
+  \ 0 mis-stamps — the stamp rule (`type='new' ⇔ DATE(lus)=DATE(sfs)`) was never wrong.\
+  \ The export\n  of issue 2026-10-12 wrote 1,777 records / 3 `is_new`. Zero errors\
+  \ or warnings in any log.\n\n### 2. Fix design (re-sync-and-skip, bounded)\n\n1.\
+  \ **Named constant** `App.LOOKBACK_DAYS = 30` (no magic number), floor guarded ≥\
+  \ 30 in test.\n   30 days covers the weekly dump cadence plus multi-day missed-run\
+  \ gaps (crash week 2026-10-04).\n2. **Both cohort reads widened:** remote read\n\
+  \   `aact.getLastUpdateSubmittedDateRecordsFrom(watermark − LOOKBACK_DAYS)` and\
+  \ the symmetrical\n   mirror-side read `scrapes.getLastUpdateSubmittedRecordsFrom(watermark\
+  \ − LOOKBACK_DAYS)`. The\n   cold-start full-pull path is untouched.\n3. **Dedupe\
+  \ unchanged:** the exact `(nct_id, lus)` mirror-diff (`MirrorDiff`, watermark derived\n\
+  \   from the widened remote cohort's minimum — presence detection exact) skips every\
+  \ pair already\n   ingested; `removeAll(ctlc)` unchanged. Re-sync-and-skip semantics:\
+  \ widened window re-verifies\n   ~recent history at lightweight-pair cost; full-record\
+  \ fetches happen only for genuinely new\n   pairs; no duplicate mirror rows are\
+  \ minted (unique key upsert no-op).\n4. **`type` stamping untouched.** The stamp\
+  \ SQL and the UTC date binding (SC-10) are guarded\n   separately by `StampIntegrityGuardIsNewTypeInvariantTest`\
+  \ (committed `11f54c4` in the\n   `ClinicalTrialsAactDb` submodule, branch `feature/is-new-stamp-integrity-guard`).\n\
+  \n### 3. Success criteria\n\n| # | Criterion (behavioral unless noted) | Verification\
+  \ instrument |\n|---|---|---|\n| SC-1 | A trial whose initial `(nct_id, lus)` pair\
+  \ is below the watermark and absent from the mirror is still discovered by the incremental\
+  \ path and ingested with its initial filing retained (`type='new'` when `lus==sfs`).\
+  \ | containerTest (RED-first): seed migrated container mirror lacking a young trial's\
+  \ initial pair; run discovery-window semantics; assert the initial pair enters the\
+  \ cohort and survives dedupe. |\n| SC-2 | Widened re-sync produces zero duplicate\
+  \ mirror rows and zero churn on already-pulled pairs. | containerTest: re-seed identical\
+  \ cohort; row set and `type` values unchanged (structural). |\n| SC-3 | The look-back\
+  \ cannot silently shrink: window start is exactly `watermark − LOOKBACK_DAYS`; `LOOKBACK_DAYS`\
+  \ is a named constant with floor 30. | unit test pinning the window arithmetic on\
+  \ the constant (structural). |\n| SC-4 | Production stamp invariant `type='new'\
+  \ ⇔ DATE(lus)=DATE(sfs)` holds on the keyed DAO read path, including EST-midnight\
+  \ (`04:00Z`) date shapes and the NULL-lus row. | `StampIntegrityGuardIsNewTypeInvariantTest`\
+  \ (already GREEN, containerTest, 2/2). |\n| SC-5 | Next production run post-deploy\
+  \ discovers the backlog of below-watermark initial filings and `is_new` stamps return\
+  \ to pre-regression scale (~77–128/day equivalent), with no exceptions. | production\
+  \ run log lines: `Retrieved N AACT…` widened; `There are N new…` ≥ historical daily\
+  \ scale; mirror ingest-day `new` counts return to scale (SQL verification on collected\
+  \ evidence pattern). |\n\n### 4. Deck-practice requirement (the part that must survive\
+  \ upstream)\n\nAny refactor of a discovery/diff loop is **behavior-bearing**: the\
+  \ behavioral contract statement\nis authored as a test **in the same change** as\
+  \ the refactor — not inferred, not deferred. Piecewise\nunit truth (\"bounded read\
+  \ returns its window\") does not equal behavioral truth (\"discovery finds\nevery\
+  \ not-yet-ingested record, regardless of watermark position\").\n\n### 5. Change\
+  \ boundary\n\n- Root repo `App.java`: constant + two widened reads + javadoc. No\
+  \ stamping, export, marking,\n  or de-index changes. Submodule pointer unaffected\
+  \ by the fix itself (guard-test pointer bump\n  rides with the parent PR per submodule\
+  \ discipline).\n- No production access beyond read-only verification after deploy\
+  \ (SC-5) against the run logs\n  and the mirror read path already authorized.\n\n\
+  Co-authored with AI: OpenCode (huggingface/zai-org/glm-5.3-flash)"
 created_at: '2026-12-03T20:36:23+00:00'
-updated_at: '2026-12-03T20:36:23+00:00'
+updated_at: '2026-12-03T20:36:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2626
