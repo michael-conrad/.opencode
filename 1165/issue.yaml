@@ -1,8 +1,169 @@
 title: '[SPEC] Fix Spec 1: SKILL.md YAML frontmatter — quote description fields containing
   colons'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Overview
+
+
+  32 of 42 SKILL.md files have unquoted `description:` YAML frontmatter values containing
+  colons from `Triggers on:` syntax. While opencode tolerates this sloppy YAML, it
+  breaks machine-readable frontmatter extraction and is against YAML spec best practice.
+  The fix is mechanical: wrap each unquoted description in double quotes.
+
+
+  ## Scope
+
+
+  `.opencode/skills/*/SKILL.md` — 32 files (9 already quoted: adversarial-audit, approval-gate,
+  completeness-gate, completion-core, local, sre-runbook, spec-creation, using-git-worktrees,
+  writing-plans).
+
+
+  ## Specification
+
+
+  For each of the 32 unquoted SKILL.md files, change the `description:` line from:
+
+  ```
+
+  description: Use when... Triggers on: ...
+
+  ```
+
+  to:
+
+  ```
+
+  description: "Use when... Triggers on: ..."
+
+  ```
+
+
+  No other content changes. The quoted description must be the complete original string
+  wrapped in double quotes, with any internal double quotes escaped as `\"`.
+
+
+  ## Affected Files (32)
+
+
+  1. brainstorming/SKILL.md
+
+  2. changelog-generator/SKILL.md
+
+  3. conflict-resolution/SKILL.md
+
+  4. correspondence/SKILL.md
+
+  5. engineering-approach/SKILL.md
+
+  6. executing-plans/SKILL.md
+
+  7. finishing-a-development-branch/SKILL.md
+
+  8. git-workflow/SKILL.md
+
+  9. implementation-pipeline/SKILL.md
+
+  10. issue-operations/SKILL.md
+
+  11. issue-operations/platforms/gitbucket-api/SKILL.md
+
+  12. issue-operations/platforms/github-mcp/SKILL.md
+
+  13. issue-review/SKILL.md
+
+  14. mcp-tool-usage/SKILL.md
+
+  15. multimodal-dispatch/SKILL.md
+
+  16. plan/SKILL.md
+
+  17. pr-creation-workflow/SKILL.md
+
+  18. pre-analysis/SKILL.md
+
+  19. programming-principles/SKILL.md
+
+  20. receiving-code-review/SKILL.md
+
+  21. requesting-code-review/SKILL.md
+
+  22. research/SKILL.md
+
+  23. researcher/SKILL.md
+
+  24. skill-creator/SKILL.md
+
+  25. solve/SKILL.md
+
+  26. sync-guidelines/SKILL.md
+
+  27. systematic-debugging/SKILL.md
+
+  28. test-driven-development/SKILL.md
+
+  29. ui-design/SKILL.md
+
+  30. ui-engineer/SKILL.md
+
+  31. verification/SKILL.md
+
+  32. verification-before-completion/SKILL.md
+
+  33. verification-enforcement/SKILL.md
+
+
+  (33 unquoted — the earlier count of 32 was off by one; executing-plans also has
+  a typo `Trigons on:` that should be fixed to `Triggers on:` during this pass.)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | All 33 SKILL.md files have double-quoted `description:` values | `string`
+  — grep `^description: "` on each file |
+
+  | SC-2 | `./.opencode/tools/skildeck extract` returns no YAML parse errors from
+  frontmatter | `behavioral` — run skildeck extract |
+
+  | SC-3 | Executing `python3 -c "import yaml; yaml.safe_load(open(path))"` on each
+  file succeeds | `behavioral` — per-file parse test |
+
+  | SC-4 | No content changes beyond the description quoting and the `Trigons`→`Triggers`
+  fix | `string` — diff shows only quoting changes |
+
+  | SC-5 | `Trigons on:` in executing-plans/SKILL.md changed to `Triggers on:` | `string`
+  — grep confirms |
+
+
+  ## Implementation Notes
+
+
+  - This is a mechanical format fix — no behavioral/functional change to skill behavior
+
+  - Use `sed` or the edit tool per file; verify each file parses correctly after change
+
+  - Batch: can process all 33 files with a script reading the description line and
+  re-wrapping it
+
+  - Typo fix in executing-plans is included in scope to avoid a separate PR for 2
+  characters
+
+
+  ## Labels
+
+
+  `[SPEC]`, `mechanical`, `maintenance`
+
+
+  ---
+
+
+  *🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*'
 created_at: '2026-12-03T20:20:49+00:00'
-updated_at: '2026-12-03T20:20:49+00:00'
+updated_at: '2026-12-03T20:20:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1165
