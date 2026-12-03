@@ -1,0 +1,8 @@
+title: '[BUG] 091-incremental-build.md cites nonexistent stderr-pattern assertion
+  helpers and stale §9 tests-v2 citation'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:34:51+00:00'
+updated_at: '2026-12-03T20:34:51+00:00'
