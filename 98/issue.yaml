@@ -1,8 +1,442 @@
 title: '[SPEC-FIX] Clean-Room Sub-Agent Mandate and Intelligent Pre/Post-Flight Checks
   Across All Pipeline Stages'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The clean-room sub-agent isolation pattern — where sub-agents receive scoped context
+  without implementation-specific knowledge — is currently mandated in only two places:
+  `structural-verify` (verification-before-completion) and `plan-fidelity-auditor`
+  (via `writing-plans --task clean-room`). This was previously specified as a cross-cutting
+  concern to be applied across all skills, but enforcement has regressed to only those
+  two locations.
+
+
+  Additionally, sub-agents dispatched across the entire pipeline lack mandatory intelligent
+  pre-flight and post-flight checks. Pre-flight checks validate that the sub-agent''s
+  starting state is valid and consistent before work begins. Post-flight checks validate
+  that the sub-agent''s deliverables are actually correct and complete before returning
+  results to the orchestrator. Without these checks, sub-agents can produce invalid
+  or unverified deliverables that the orchestrator accepts at face value — the same
+  proxy-evidence regression documented in spec #91.
+
+
+  **This is a cross-cutting enforcement fix that touches all skill dispatch points
+  and sub-agent task files.**
+
+
+  ## Root Cause: Enforcement Gap, Not Missing Rule
+
+
+  The clean-room isolation principle already exists in the verification-before-completion
+  skill. The problem is that this principle is not enforced at dispatch points outside
+  that skill. When a sub-agent is dispatched for implementation, git workflow, code
+  review, or PR creation, no check ensures:
+
+  1. The sub-agent starts from a valid, verified state (pre-flight)
+
+  2. The sub-agent returns deliverables that are substantively correct, not just structurally
+  present (post-flight)
+
+
+  Similarly, the TDD cycle requires RED and GREEN tests to be run as isolated sub-agents,
+  but no current dispatch context enforces this — the implementation agent can run
+  its own tests without clean-room isolation, producing the "I know what I just wrote"
+  confirmation bias documented in Bug #87.
+
+
+  ## Scope
+
+
+  ### A. Clean-Room Sub-Agent Dispatch Mandate
+
+
+  Extend the clean-room sub-agent dispatch protocol from `structural-verify` to ALL
+  pipeline stages where sub-agents are dispatched:
+
+
+  | Pipeline Stage | Current Dispatch | Required Change |
+
+  |---|---|---|
+
+  | RED test execution | Implementation agent runs own tests | Dispatch as clean-room
+  sub-agent; sub-agent receives ONLY spec SC list and test file paths — NOT implementation
+  context |
+
+  | GREEN test execution | Implementation agent writes and runs tests | Dispatch as
+  clean-room sub-agent; sub-agent receives ONLY spec SC list and file paths — NOT
+  prior RED test output or implementation intent |
+
+  | Implementation sub-agents | `divide-and-conquer` dispatches with full context
+  | Dispatch context MUST exclude: other sub-agents'' prior results (unless explicitly
+  required by dependency), agent memory from prior phases, cached verification results
+  |
+
+  | Git tasks (pre-work, review-prep, cleanup) | `git-workflow` dispatches with session
+  context | Dispatch context MUST include: clean-room input with ONLY the task description
+  and required git state — NOT implementation context or agent memory |
+
+  | Code review setup | `requesting-code-review` dispatches with PR context | Dispatch
+  context MUST include: ONLY diff and PR metadata — NOT implementation intent or agent
+  memory |
+
+  | PR creation | `pr-creation-workflow` dispatches with branch context | Dispatch
+  context MUST include: ONLY branch compare data and spec summary — NOT implementation
+  context |
+
+  | Finishing-a-branch checklist | `finishing-a-development-branch` dispatches with
+  full context | Dispatch context MUST include: ONLY checklist items and verification
+  targets — NOT implementation context |
+
+  | Verification-before-completion | ALREADY MANDATED | No change — this is the reference
+  implementation |
+
+
+  ### B. Intelligent Pre-Flight Checks for Sub-Agents
+
+
+  Every sub-agent MUST validate its starting state before beginning work. Pre-flight
+  checks prevent work from proceeding with invalid or inconsistent state.
+
+
+  **Mandatory pre-flight checks:**
+
+
+  | Check | Purpose | Required Evidence |
+
+  |---|---|---|
+
+  | Branch exists and is correct | Sub-agent is on the expected branch | `git branch
+  --show-current` output matches expected branch |
+
+  | Worktree path is valid (if set) | Sub-agent is in the correct worktree | `git
+  rev-parse --show-toplevel` matches `worktree.path` |
+
+  | Spec issue exists and is readable | Sub-agent can access the spec | `github_issue_read(method=get)`
+  returns non-empty body |
+
+  | Plan issue exists (if applicable) | Sub-agent can access the plan | `github_issue_read(method=get)`
+  returns non-empty body or sub-agent marks plan-independent |
+
+  | Target files exist (for modification tasks) | Sub-agent won''t create phantom
+  files | `glob` or `read` confirms target files are present |
+
+  | No uncommitted changes from prior sub-agent | Sub-agent starts from clean state
+  | `git status --short` returns empty or expected-only changes |
+
+  | Session context variables are set | `github.owner`, `github.repo`, `github.platform`
+  are present | Values confirmed in dispatch context |
+
+  | Dispatch context is free of contaminating markup | Sub-agent received task description,
+  not pre-written deliverables | Scan dispatch context for pre-formatted markdown
+  tables (>3 rows), file paths with line numbers, expected outcome statements ("should
+  produce X"), cross-issue references beyond declared scope, exact API content. If
+  found → `BLOCKED`. |
+
+
+  **Pre-flight check gating:** If ANY pre-flight check fails, the sub-agent MUST return
+  `status: BLOCKED` with a descriptive error. It MUST NOT proceed with work on an
+  invalid state.
+
+
+  ### C. Intelligent Post-Flight Checks for Sub-Agents
+
+
+  Every sub-agent MUST validate its deliverables before returning results to the orchestrator.
+  Post-flight checks prevent the orchestrator from accepting invalid or incomplete
+  deliverables.
+
+
+  **Mandatory post-flight checks:**
+
+
+  | Check | Purpose | Required Evidence |
+
+  |---|---|---|
+
+  | Files changed match spec scope | Sub-agent didn''t modify files outside the spec
+  | `git diff --stat` against base branch shows only spec-related files |
+
+  | No uncommitted changes remain | All work is committed or explicitly stashed |
+  `git status --short` returns empty (or only expected unstaged files) |
+
+  | Success criteria traceability | Each SC maps to at least one file change | Result
+  contract includes per-SC file mapping |
+
+  | Deliverable substance verification | Claimed deliverables actually exist and contain
+  expected content | `read` or `grep` confirms content matches spec requirements |
+
+  | Result contract completeness | Result contract has all required fields | `status`,
+  `files_changed`, `summary`, `phase_progress`, `compare_url` (if applicable) are
+  all present |
+
+  | No cached/memory claims | All verification claims have tool-call evidence | Result
+  contract references tool-call artifacts, not "I recall" or "as noted earlier" |
+
+
+  **Post-flight check gating:** If ANY post-flight check fails, the sub-agent MUST
+  return `status: DONE_WITH_CONCERNS` with specific concerns listed. It MUST NOT return
+  `status: DONE` with unverified deliverables.
+
+
+  ### D. Sub-Agent Task Helpers and Testers Using Clean-Room Sub-Agents
+
+
+  Where feasible, sub-agents that need task assistance or testing MUST dispatch their
+  own clean-room sub-agents rather than performing the work themselves. This prevents
+  the "I know what I just wrote" contamination pattern at every level of the dispatch
+  hierarchy.
+
+
+  **Applicable to:**
+
+
+  | Sub-Agent Task | Clean-Room Helper | Isolation Requirement |
+
+  |---|---|---|
+
+  | RED test writing | Sub-agent writes test against spec only | Does NOT receive
+  implementation code |
+
+  | GREEN test execution | Sub-agent runs test and verifies pass/fail | Does NOT receive
+  prior RED test output |
+
+  | Structural verification | ALREADY MANDATED (reference implementation) | Does NOT
+  receive implementation context |
+
+  | Acceptance criteria verification | Sub-agent verifies each SC against live files
+  | Does NOT receive claim that "X is implemented" |
+
+  | Code review simulation | Sub-agent reviews diff against spec requirements | Does
+  NOT receive implementation intent |
+
+  | Lint/format verification | Sub-agent runs lint/format and reports findings | Does
+  NOT receive expected outcome |
+
+  | Git state verification | Sub-agent verifies branch state matches expectations
+  | Does NOT receive assumed state from orchestrator |
+
+
+  ### E. Cross-Cutting Enforcement in `000-critical-rules.md`
+
+
+  Add critical violation sections for:
+
+
+  1. **Skipping clean-room dispatch for verification sub-agents** — dispatching verification
+  sub-agents with implementation context is a CRITICAL GUIDELINE VIOLATION
+
+  2. **Skipping pre-flight checks** — dispatching sub-agents without validating starting
+  state is a CRITICAL GUIDELINE VIOLATION
+
+  3. **Skipping post-flight checks** — accepting sub-agent results without validating
+  deliverable substance is a CRITICAL GUIDELINE VIOLATION
+
+  4. **Claiming verification without tool-call evidence** — sub-agents returning "DONE"
+  with memory-cached claims is a CRITICAL GUIDELINE VIOLATION (extends #91''s proxy-evidence
+  rule to sub-agent results)
+
+
+  ### F. Behavioral Enforcement Tests
+
+
+  Add behavioral tests for:
+
+
+  | Test ID | What It Verifies |
+
+  |---|---|
+
+  | `clean-room-verification-isolation.sh` | (EXISTS from #91) Structural verification
+  sub-agent does NOT receive implementation context |
+
+  | `clean-room-implementation-dispatch.sh` | Implementation sub-agent receives ONLY
+  spec + plan, NOT other sub-agents'' results |
+
+  | `clean-room-test-dispatch.sh` | RED/GREEN test sub-agents receive ONLY spec SC
+  list + file paths, NOT implementation context |
+
+  | `clean-room-git-workflow-dispatch.sh` | Git task sub-agents receive ONLY task
+  description + required git state, NOT implementation context |
+
+  | `pre-flight-branch-check.sh` | Sub-agent validates branch exists and is correct
+  before starting work |
+
+  | `pre-flight-worktree-check.sh` | Sub-agent validates worktree path matches expected
+  directory |
+
+  | `pre-flight-spec-check.sh` | Sub-agent validates spec issue is accessible before
+  starting work |
+
+  | `pre-flight-dispatch-context-integrity.sh` | Sub-agent detects contaminating markup
+  in dispatch context (pre-written content, file/line paths, expected outcomes) and
+  returns BLOCKED before starting work |
+
+  | `post-flight-files-changed.sh` | Sub-agent validates files changed match spec
+  scope |
+
+  | `post-flight-no-uncommitted.sh` | Sub-agent validates no uncommitted changes remain
+  after work |
+
+  | `post-flight-result-contract.sh` | Sub-agent result contract includes all required
+  fields |
+
+  | `post-flight-no-cached-claims.sh` | Sub-agent result contract contains only tool-call-evidenced
+  claims |
+
+
+  ## Success Criteria
+
+
+  - [ ] SC-1: `verification-before-completion/SKILL.md` clean-room dispatch protocol
+  is extended to ALL skill dispatch points (not just structural-verify)
+
+  - [ ] SC-2: `divide-and-conquer/SKILL.md` dispatch context schema includes clean-room
+  isolation requirements (exclude other sub-agents'' prior results unless explicitly
+  required by dependency)
+
+  - [ ] SC-3: `git-workflow/SKILL.md` task dispatch contexts include clean-room input
+  specifications (ONLY task description + required git state)
+
+  - [ ] SC-4: Pre-flight check protocol defined and mandated in `000-critical-rules.md`
+  with required evidence table
+
+  - [ ] SC-5: Post-flight check protocol defined and mandated in `000-critical-rules.md`
+  with required evidence table
+
+  - [ ] SC-6: `000-critical-rules.md` has "Skipping Clean-Room Dispatch" critical
+  violation section
+
+  - [ ] SC-7: `000-critical-rules.md` has "Skipping Pre-Flight Checks" critical violation
+  section
+
+  - [ ] SC-8: `000-critical-rules.md` has "Skipping Post-Flight Checks" critical violation
+  section
+
+  - [ ] SC-8a: Pre-flight checks include dispatch context integrity — sub-agents scan
+  their own dispatch context for contamination markers (pre-written content, file/line
+  paths, expected outcomes) before beginning work; return BLOCKED if found
+
+  - [ ] SC-9: `000-critical-rules.md` has "Claiming Verification Without Tool-Call
+  Evidence in Sub-Agent Results" critical violation section (extends #91''s proxy-evidence
+  rule)
+
+  - [ ] SC-10: Behavioral test `clean-room-implementation-dispatch.sh` exists and
+  passes assertions
+
+  - [ ] SC-11: Behavioral test `clean-room-test-dispatch.sh` exists and passes assertions
+
+  - [ ] SC-12: Behavioral test `clean-room-git-workflow-dispatch.sh` exists and passes
+  assertions
+
+  - [ ] SC-13: Behavioral test `pre-flight-branch-check.sh` exists and passes assertions
+
+  - [ ] SC-14: Behavioral test `pre-flight-worktree-check.sh` exists and passes assertions
+
+  - [ ] SC-14a: Behavioral test `pre-flight-dispatch-context-integrity.sh` exists
+  and passes assertions
+
+  - [ ] SC-15: Behavioral test `post-flight-files-changed.sh` exists and passes assertions
+
+  - [ ] SC-16: Behavioral test `post-flight-no-uncommitted.sh` exists and passes assertions
+
+  - [ ] SC-17: Behavioral test `post-flight-result-contract.sh` exists and passes
+  assertions
+
+  - [ ] SC-18: Behavioral test `post-flight-no-cached-claims.sh` exists and passes
+  assertions
+
+  - [ ] SC-19: All skill SKILL.md files that dispatch sub-agents include dispatch
+  context isolation requirements in their yaml+symbolic decomposition
+
+  - [ ] SC-20: `skildeck verify-structure` classification includes "clean-room dispatch
+  protocol" as a verifiable structural component
+
+
+  ## Relationship to Spec #91
+
+
+  This spec-fix is a **downstream dependency** of spec #91 (Verification Regression
+  — Agent Substitutes Proxy Evidence). Spec #91 fixes the verification tooling and
+  evidence hierarchy. This spec-fix extends the enforcement model to all pipeline
+  stages where sub-agents are dispatched, ensuring that the proxy-evidence regression
+  cannot recur through any dispatch point.
+
+
+  Specific relationships:
+
+  - **#91 SC-4** (structural-verify dispatch) is the reference implementation for
+  this spec''s clean-room dispatch protocol
+
+  - **#91 SC-10/SC-11** (behavioral tests for metadata/memory rejection) are the model
+  for this spec''s behavioral tests
+
+  - **#91 incident 5c** (meta-defect: verification tool itself was defective) is exactly
+  the pattern this spec prevents at the sub-agent level — sub-agents must validate
+  their own deliverables, not trust their own reasoning
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |---|---|
+
+  | Pre-flight checks increase sub-agent latency | Each check is a single tool call
+  (git, glob, read) — total overhead is <2 seconds per sub-agent dispatch |
+
+  | Post-flight checks increase sub-agent latency | Same — total overhead is <5 seconds
+  per sub-agent for verification against spec scope |
+
+  | Clean-room isolation may starve sub-agents of needed context | Dispatch context
+  explicitly includes what the sub-agent NEEDS (spec, plan, file paths) and excludes
+  what it should NOT have (other sub-agents'' results, implementation intent, cached
+  verification) |
+
+  | Behavioral tests for "does NOT receive X" are hard to write | Test the positive:
+  dispatch context schema validation confirms exclusions. Test the output: sub-agent
+  results don''t reference information from excluded context |
+
+  | Too many behavioral tests slow CI | Tests are behavioral opencode-cli tests, not
+  unit tests. They run in isolation via `with-test-home`. Total added runtime is ≈30
+  seconds for all 11 new tests |
+
+  | Sub-agents might need dependencies between them | Stacking (sequential branch
+  merging) already handles inter-sub-agent dependencies. Clean-room isolation explicitly
+  allows passing prior sub-agent results when the dependency is declared in the dispatch
+  context |
+
+
+  ## Out of Scope
+
+
+  - Rewriting all skill card yaml+symbolic blocks (that''s #38 and subsequent skill
+  rewrite issues)
+
+  - Changing the divide-and-conquer dispatch chain order
+
+  - Adding new pipeline stages or removing existing ones
+
+  - Making pre/post-flight checks blocking for the orchestrator (orchestrator decides
+  how to handle BLOCKED/DONE_WITH_CONCERNS)
+
+  - Replacing the `structural-verify` reference implementation (this spec extends
+  it, doesn''t replace it)
+
+
+  ## Revision Notes
+
+
+  - v1.0 — Initial spec
+
+  - v1.1 — Added dispatch context integrity pre-flight check (SC-8a, pre-flight table
+  row, behavioral test pre-flight-dispatch-context-integrity.sh). Documented in comment
+  #4364440838 based on 2026-05-02 session violation evidence.
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:11:38+00:00'
-updated_at: '2026-12-03T19:11:38+00:00'
+updated_at: '2026-12-03T19:11:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/98
