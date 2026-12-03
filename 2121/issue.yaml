@@ -2,9 +2,164 @@ title: '[SPEC] Compact 000-critical-rules.md from 88KB to ~15-20KB'
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  `000-critical-rules.md` is 1211 lines / 88KB — the largest file in the preloaded
+  instructions array. The vast majority of its content is:
+
+
+  1. **Stubs pointing to other preloaded guidelines** (010, 020, 060, 065, 067, 075,
+  080, 090, 091, 117, 130) — all loaded in the same `opencode.jsonc` instructions
+  array. The rule content lives in those files, not here.
+
+  2. **Skill-card-specific and task-card-specific rules** — only relevant when a specific
+  skill is dispatched, not at session start.
+
+  3. **Per-entry dark prose framing** ("Professional engineers... amateurs...") —
+  74 occurrences, adds bulk without rule content.
+
+  4. **"Why This Matters" tables** — 10 tables that restate the FORBIDDEN/REQUIRED
+  sections.
+
+  5. **Two intro cross-references** pointing to AGENTS.md and the guidelines directory
+  — already in context.
+
+
+  ## Proposed Solution
+
+
+  Compact the file to ~200-300 lines / ~15-20KB by removing the above categories and
+  keeping only:
+
+
+  - Frontmatter + tier classification table
+
+  - Interaction Rule table
+
+  - ~15-20 self-contained universal/orchestrator-level rules (Human-Only Merge, "stop"
+  command, Secret Exfiltration, Issue Body Erasure, Nested .opencode/.opencode/, git
+  rm/file deletion, Linters Advisory, Derivation Provenance, Accountability/Remediation
+  Ownership, Channel-Routing Table, Question-as-Authorization, Routing-bypass rationalization,
+  Pushing Agent Intelligence Decisions, Confirmation ≠ Authorization, Feedback ≠ Authorization,
+  Offer-to-Edit Bypass, Implementation Without Spec, DISPATCH_GATE + Canonical Dispatch
+  String, Inline Work = Poisoned Pipeline, Orchestrator Context Lean, Result Contract
+  Frugality, Stacked PR Only, Pre-work trunk-tip, Submodule-only PR prohibition, Checkpoint
+  Rollback)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Remove two intro cross-references (lines 9-10) | string | grep for absence
+  of ''Read [the authoritative list'' and ''Read [detailed rules'' |
+
+  | SC-2 | Remove all stubs pointing to preloaded guidelines (010, 020, 060, 065,
+  067, 075, 080, 090, 091, 117, 130) | string | grep for absence of ''guidelines/0''
+  cross-refs in rule bodies |
+
+  | SC-3 | Remove or inline skill-card-specific rules into respective skill/task cards
+  | string | Verify moved rules exist in target skill/task card files |
+
+  | SC-4 | Remove per-entry dark prose framing ("Professional engineers... amateurs...")
+  | string | grep count < 3 occurrences (allow file-level framing) |
+
+  | SC-5 | Remove "Why This Matters" tables | string | grep for absence of ''Why This
+  Matters'' |
+
+  | SC-6 | Keep tier classification table, interaction rule table, channel-routing
+  table | string | grep for presence of all 3 tables |
+
+  | SC-7 | Keep ~15-20 self-contained universal/orchestrator-level rules | string
+  | grep for presence of key rule headers (Human-Only Merge, stop, DISPATCH_GATE,
+  etc.) |
+
+  | SC-8 | Final file size between 200-400 lines | structural | wc -l < 400 |
+
+  | SC-9 | Remove FORBIDDEN/REQUIRED subsections that only restate the rule header
+  | string | Verify no redundant subsections remain |
+
+  | SC-10 | All moved rules exist in their target skill/task cards with equivalent
+  content | behavioral | Verify each moved rule''s content is present in the target
+  card |
+
+
+  ## Implementation Plan
+
+
+  ### Phase 1: Remove intro cross-refs and preloaded-guideline stubs
+
+  - Remove lines 9-10
+
+  - Remove all entries whose sole content is a cross-ref to another preloaded guideline
+
+
+  ### Phase 2: Move skill-card-specific rules to skill/task cards
+
+  - Identify ~20+ rules that are only relevant when a specific skill is dispatched
+
+  - Embed each rule''s content into the appropriate skill/task card
+
+  - Remove from 000-critical-rules.md
+
+
+  ### Phase 3: Remove dark prose and Why This Matters tables
+
+  - Replace per-entry dark prose with direct rule statements
+
+  - Remove all Why This Matters tables
+
+
+  ### Phase 4: Remove redundant FORBIDDEN/REQUIRED subsections
+
+  - Where the rule header is self-explanatory, remove the subsection
+
+
+  ### Phase 5: Verify preserved elements
+
+  - Confirm all 3 tables remain
+
+  - Confirm ~15-20 core rules remain
+
+  - Confirm file is 200-400 lines
+
+
+  ## Files Affected
+
+
+  - `.opencode/guidelines/000-critical-rules.md` — compacted
+
+  - Various `.opencode/skills/*/SKILL.md` and `.opencode/skills/*/tasks/*.md` — receive
+  moved rules
+
+
+  ## Risks
+
+
+  - **Lost rules**: If a rule is removed from 000 but not embedded in the target skill
+  card, it disappears. Mitigation: SC-10 requires behavioral verification that moved
+  rules exist in target cards.
+
+  - **Over-compaction**: Removing too much context could leave agents without critical
+  safety rules. Mitigation: SC-6 and SC-7 verify all essential elements remain.
+
+
+  ## Dependencies
+
+
+  - None. This is a self-contained refactoring of existing content.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-07-25T04:39:27+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:56:37+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -14,3 +169,4 @@ sweep_evidence: Targets .opencode/guidelines/000-critical-rules.md, which now ex
   the reorg.
 number: 2121
 github_url: https://github.com/michael-conrad/.opencode/issues/2121
+remote_url: https://github.com/michael-conrad/.opencode/issues/2121
