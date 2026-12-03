@@ -4,3 +4,25 @@ number: 1405
 title: '[PLAN] Fix verification-audit pre-flight gate to be SC-type-aware'
 github_url: https://github.com/michael-conrad/.opencode/issues/1405
 status: closed
+body: "## Plan for #1401\n\n### Phase 1: Modify verification-audit.md pre-flight gate\n\
+  \n**Objective:** Make Step 0 Check 2 and Step 2 SC-type-aware — only require `artifact_evidence_dir`\
+  \ when the spec has behavioral SCs.\n\n**Changes to `skills/adversarial-audit/tasks/verification-audit.md`:**\n\
+  \n1. **Step 0 Check 2** — Replace unconditional ≥2 YAML requirement with conditional\
+  \ check:\n   - Load spec SCs first (before Check 2)\n   - If any behavioral SCs\
+  \ exist: require `artifact_evidence_dir` with ≥2 YAML files\n   - If zero behavioral\
+  \ SCs: skip the artifact check, proceed with codebase inspection\n\n2. **Step 2\
+  \ (Load Behavioral Evidence)** — Make conditional:\n   - If spec has behavioral\
+  \ SCs: current behavior (require evidence)\n   - If zero behavioral SCs: skip Step\
+  \ 2 entirely\n\n3. **Entry Criteria** — Update `artifact_evidence_dir` from REQUIRED\
+  \ to conditional\n\n4. **Error Handling** — Update to reflect conditional requirement\n\
+  \n### Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | Step 0 Check 2 loads spec SCs before deciding artifact requirement | `string`\
+  \ |\n| SC-2 | When spec has zero behavioral SCs, pre-flight gate does not block\
+  \ on missing artifacts | `behavioral` |\n| SC-3 | When spec has behavioral SCs,\
+  \ pre-flight gate still requires ≥2 YAML files | `behavioral` |\n| SC-4 | Step 2\
+  \ is skipped when spec has zero behavioral SCs | `string` |\n| SC-5 | Entry Criteria\
+  \ documents `artifact_evidence_dir` as conditional | `string` |\n\n### Dependencies\n\
+  \n- None — single-file change\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1405
+updated_at: '2026-12-03T18:43:59+00:00'
