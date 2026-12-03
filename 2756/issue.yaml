@@ -4,6 +4,93 @@ status: closed
 labels:
 - spec
 - triaged
-body: ''
+body: '## Problem
+
+
+  The spec/issue work-entry flow lacks a required step to search the issue store for
+  an already-existing spec covering the same requirement or behavior class before
+  a new spec is filed. Observed 2026-11-19 in hermes-ingest-pubmed: a mid-session
+  developer requirement was filed as a new spec (`.issues/303/spec.md`) while an equivalent,
+  developer-sanctioned spec already existed (`.issues/302/spec.md`, filed the same
+  day on the developer''s triage verdict). The duplicate surfaced only when the developer
+  pointed at it — a correction cycle and a withdrawn record.
+
+
+  ## Approach
+
+
+  Extend the `spec` card''s filing flow and the `issues` card''s work-entry conversion
+  clause with a search-before-filing step. On match, the requirement routes into the
+  existing spec (amend/extend in place per the revision discipline, or convert per
+  the issues card) — never a parallel spec record.
+
+
+  ## Requirements
+
+
+  - **R-1** — The `spec` card SHALL mandate a store search for an existing spec covering
+  the same requirement/behavior class before filing any new spec, routing into an
+  existing match instead of filing a new number.
+
+  - **R-2** — The search SHALL cover the repository''s local issue store and its linked
+  remote tracker (per held surface for remoteless/pull-only repos).
+
+  - **R-3** — When a match exists, the agent SHALL amend or extend that spec''s artifact
+  in place, never file a parallel spec record.
+
+  - **R-4** — The `issues` card''s work-entry conversion clause SHALL carry the same
+  search-before-filing mandate.
+
+  - **R-5** — The mandate SHALL apply to every spec filing path, including mid-session
+  work-entry, not only triage conversion.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | `spec` card contains the search-before-filing mandate | structural | grep
+  `spec/SKILL.md` for mandate text |
+
+  | SC-2 | Mandate names local store + linked remote tracker coverage | structural
+  | grep `spec/SKILL.md` for coverage wording |
+
+  | SC-3 | Mandate requires routing into the existing matching spec (amend/extend
+  in place) | structural | grep `spec/SKILL.md` for routing-in-place wording |
+
+  | SC-4 | `issues` card work-entry conversion clause carries the same mandate | structural
+  | grep `issues/SKILL.md` §5 for matching wording |
+
+  | SC-5 | Mandate binds the general filing path, not only triage conversion | structural
+  | read `spec/SKILL.md` filing-flow section |
+
+  | SC-6 | A mid-session filing matching an existing spec routes into it and files
+  no new number | behavioral | behavioral run of the matching scenario |
+
+
+  ## Out of scope
+
+
+  - Other deck cards'' content; automated similarity tooling; retrofitting historical
+  duplicate pairs.
+
+
+  ## Impact
+
+
+  Consumers: every spec-filing session in any deck-consuming repo. Risk: low — procedural
+  mandate only; blast radius is the two card files. Benefit: eliminates duplicate-spec
+  records and their withdrawal/reconciliation burden.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2756/
+
+  > Artifacts pointer: `.opencode/.issues/2756/`
+
+  '
 created_at: '2026-11-20T14:39:08+00:00'
-updated_at: '2026-11-20T15:03:08+00:00'
+updated_at: '2026-12-03T19:04:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2756
