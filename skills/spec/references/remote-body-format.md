@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2622 (remediation of .opencode#2620); admission evidence: #2620 defect record, NewsRxUI#64 and ProcessFinishedNotify#36 owner verdicts, stranded-guide-verbiage finding -->
+<!-- Provenance: AI-authored, .opencode#2622 (remediation of .opencode#2620); admission evidence: #2620 defect record, NewsRxUI#64 and ProcessFinishedNotify#36 owner verdicts, stranded-guide-verbiage finding; currency triggers + read-side repair classes + byline conformance, .opencode#2803 -->
 
 # remote-body-format — the remote issue body mandate
 
@@ -68,6 +68,37 @@ link, present at filing and reconciled on every remote-body edit:
   store's files — agents discover content by globbing
   `{issues_prefix}{N}/`. `{issues_prefix}` is the repo entry's `issues:`
   field, never a hardcoded value.
+
+## Currency triggers (.opencode#2803)
+
+- **Edit-side currency trigger.** A local artifact revision under an
+  issue record that has a remote body — the record's `spec.md`, a
+  `plan.md` artifact, or work-conversion content — reconciles that remote
+  body in the **same workflow**, through the platform CLI's in-place body
+  edit: the mechanics the `issues` card's post-create reconciliation
+  route owns. Routing the correction through comments is prohibited. The
+  binding is to the workflow's artifact state — where a validation loop
+  revises an artifact across iterations, the loop reconciles from its
+  final artifact content; intermediate reconciliations are permitted, not
+  required. The trigger binds where a local-authoritative record exists.
+- **Read-side repair classes.** When a session opens or reads a ticket's
+  remote body and finds it (a) non-conforming to this mandate — required
+  sections, sizing doctrine, the artifacts blockquote, or the byline
+  conformance below — or (b) diverged from the record's
+  local-authoritative content (`{issues_prefix}{N}/` artifacts), the
+  reading session repairs it on discovery, in the same workflow, under
+  the `issues` card's §7 repair posture, at record-defect severity —
+  never reporting the finding and waiting. Divergence reconciles toward
+  the local-authoritative content, never away from it.
+
+## Byline and attribution conformance (.opencode#2803)
+
+A remote body carries **no byline paragraph**. Agent attribution rides
+the deck's footer-byline convention where the body allows it — not a
+byline block in the body content. A malformed attribution form (a
+`Byline: …` attribution lead-in, or equivalent) is a
+validator-findings-class defect; its detection joins the read-side
+repair classes above.
 
 ## Local `{N}/` record set
 
