@@ -1,5 +1,80 @@
 number: 148
 title: '[SPEC] Orchestrator-Serial Pipeline — Replace divide-and-conquer monolithic
   sub-agent dispatch with 11-step orchestrator-routed serial pipeline'
-labels: '[[]""'
+labels: []
 status: closed
+body: "## Feature Request\n\n**Capability:** Always include interdependency mermaid\
+  \ (or equivalent) diagrams in specs and plans when there are dependencies to display.\n\
+  \n**Constraint:** Diagrams must reflect the **approved starting state** for historical/audit\
+  \ purposes — never updated with \"implemented\" markers or workflow progress.\n\n\
+  **Exception:** Dependency **structure changes** (new dependencies discovered, dependency\
+  \ direction corrections) MUST be reflected — diagrams must be correct, just not\
+  \ show workflow state.\n\n## Rationale\n\n1. **Historical audit trail:** Diagrams\
+  \ show what was approved, not what was implemented. This preserves the decision\
+  \ context for future reviewers.\n2. **Separation of concerns:** Workflow tracking\
+  \ (what's implemented) belongs in issue status markers, not in the approved spec\
+  \ diagram.\n3. **Correctness maintained:** If dependencies are discovered to be\
+  \ wrong during implementation, the diagram is corrected — but the correction is\
+  \ documented as a revision, not silently updated.\n\n## Implementation Approach\n\
+  \n### Spec/Plan Creation (`spec-creation`, `writing-plans`)\n\n1. During investigation,\
+  \ build dependency graph\n2. If dependencies exist (N > 1 items, or cross-issue\
+  \ dependencies), generate mermaid diagram\n3. Diagram shows approved dependency\
+  \ structure only\n4. No workflow state (no \"implemented\", no checkmarks, no status\
+  \ markers)\n\n### Diagram Update Protocol\n\n| Change Type | Action |\n|-------------|--------|\n\
+  | Dependency structure correction | Update diagram + document in Revision Notes\
+  \ + STATUS: REVISED |\n| Implementation progress | Do NOT update diagram — use issue\
+  \ status markers instead |\n| New dependency discovered mid-implementation | Halt,\
+  \ update diagram, revise spec, wait for re-approval |\n\n### Example Diagram Format\n\
+  \n```mermaid\ngraph TD\n    P1[Phase 1: Tooling] --> P2[Phase 2: Guidelines]\n \
+  \   P1 --> P3[Phase 3: Skills]\n    P2 --> P3\n    P3 --> P4[Phase 4: Tests]\n```\n\
+  \n**NOT:**\n```mermaid\ngraph TD\n    P1[Phase 1: Tooling ✅] --> P2[Phase 2: Guidelines\
+  \ \U0001F504]\n```\n\n## Success Criteria\n\n- [ ] `spec-creation` skill includes\
+  \ mermaid diagram generation when dependencies exist\n- [ ] `writing-plans` skill\
+  \ includes mermaid diagram generation when dependencies exist\n- [ ] Guideline amendment\
+  \ in `010-approval-gate.md` or `140-planning-spec-creation.md` documenting diagram\
+  \ discipline\n- [ ] Behavioral test: Agent produces diagram for multi-phase plan,\
+  \ diagram shows structure not workflow state\n- [ ] Examples in skill cards show\
+  \ correct (structure-only) vs incorrect (workflow-state) diagrams\n\n## Risks\n\n\
+  | Risk | Mitigation |\n|------|------------|\n| Diagrams become stale if dependencies\
+  \ change | Revision protocol: any dependency change triggers spec revision + diagram\
+  \ update + re-approval |\n| Agents tempted to update diagrams with progress | Explicit\
+  \ rule: diagrams = approved state only; progress = status markers |\n| Mermaid syntax\
+  \ errors | Provide template examples in skill cards\n\n---\n\n## Implementation\
+  \ Plan\n\n**Goal:** Add mermaid diagram generation discipline to spec/plan creation\
+  \ skills with static approved state (no workflow tracking).\n\n**Architecture:**\
+  \ Skill amendments to `spec-creation` and `writing-plans` with diagram generation\
+  \ gates, plus guideline documentation and behavioral test.\n\n**Tech Stack:** Markdown\
+  \ mermaid code blocks, skill YAML+symbolic blocks, behavioral test harness.\n\n\
+  ### File Structure\n- `.opencode/skills/spec-creation/SKILL.md` — Add diagram generation\
+  \ gate\n- `.opencode/skills/writing-plans/SKILL.md` — Add diagram generation gate\n\
+  - `.opencode/guidelines/140-planning-spec-creation.md` — Document diagram discipline\n\
+  - `.opencode/tests/behaviors/interdependency-diagram-enforcement.sh` — Behavioral\
+  \ test\n\n### Task 1: spec-creation Skill Amendment\n#### Step 1: Write failing\
+  \ behavioral test\n- Create `.opencode/tests/behaviors/interdependency-diagram-enforcement.sh`\n\
+  - Test: multi-phase spec → must produce mermaid diagram\n- Run test, verify FAIL\
+  \ (skill doesn't generate diagrams yet)\n\n#### Step 2: Add diagram generation gate\
+  \ to spec-creation\n- Add `diagram-generation` gate in yaml+symbolic block\n- Gate\
+  \ condition: `dependencies_exist == true`\n- On pass: generate mermaid diagram showing\
+  \ dependency structure\n- On fail: skip diagram (single-item spec)\n\n#### Step\
+  \ 3: Add diagram examples to spec-creation\n- Add correct example (structure-only,\
+  \ no workflow markers)\n- Add incorrect example (with ✅/\U0001F504 markers) as anti-pattern\n\
+  \n#### Step 4: Run behavioral test, verify PASS\n- Commit\n\n### Task 2: writing-plans\
+  \ Skill Amendment\n#### Step 1: Add diagram generation to plan structure\n- Add\
+  \ diagram generation step after phase structure planning\n- Diagram shows phase\
+  \ dependencies only (no implementation status)\n\n#### Step 2: Add diagram update\
+  \ protocol\n- Document: dependency structure changes → revise spec + update diagram\
+  \ + re-approve\n- Document: implementation progress → do NOT update diagram\n\n\
+  #### Step 3: Add yaml+symbolic diagram gate\n- Gate: `dependencies_exist == true`\
+  \ → diagram required\n- Gate: `diagram_shows_workflow_state == true` → REJECT (structure-only\
+  \ rule)\n\n#### Step 4: Commit\n\n### Task 3: Guideline Documentation\n#### Step\
+  \ 1: Read `140-planning-spec-creation.md`\n#### Step 2: Add diagram discipline section\n\
+  - When to include diagrams (dependencies exist)\n- What diagrams show (approved\
+  \ structure only)\n- What diagrams never show (workflow state, implementation progress)\n\
+  - Update protocol (structure changes = revision + re-approval)\n\n#### Step 3: Commit\n\
+  \n### Task 4: Behavioral Test Completion\n#### Step 1: Finalize test script\n- Verify\
+  \ test checks: diagram exists, diagram has no workflow markers, diagram matches\
+  \ dependency structure\n#### Step 2: Run full test suite\n- `bash .opencode/tests/behaviors/run-all.sh`\n\
+  - Verify new test passes\n\n#### Step 3: Commit\n\n\U0001F916 Co-authored with AI:\
+  \ OpenCode (ollama-cloud/qwen3.5:397b)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/148
+updated_at: '2026-12-03T18:38:09+00:00'
