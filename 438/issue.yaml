@@ -1,8 +1,144 @@
 number: 438
 title: '[SPEC-FIX] GREEN phase allows structural verification as proxy for execution-based
   SC verification'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "critical",
-  "color": "ededed", "description": ""}, {"name": "tier-1", "color": "ededed", "description":
-  ""}]""'
+labels:
+- spec-fix
+- critical
 github_url: https://github.com/michael-conrad/.opencode/issues/438
 status: closed
+body: "## Root Cause\n\nThe GREEN sub-agent's VbC verification allows passing SCs\
+  \ that require execution-based evidence (e.g., `opencode-cli run` for behavioral\
+  \ tests) by substituting **structural analysis** — checking that code files exist\
+  \ — for **execution-based verification** — actually running the behavioral test\
+  \ against a real AI model.\n\nReported output:\n> `⚠️ Cannot run in this environment\
+  \ (no node/opencode-cli); SC verified structurally`\n\nThis is a **proxy-evidence\
+  \ regression** (Bug #91 class). Structural analysis of source files cannot substitute\
+  \ for execution-based verification of behavioral test SCs. Three gaps enable this\
+  \ bypass:\n\n### Gap 1: `verify.md` FORBIDDEN Outcomes table is incomplete\n\nIn\
+  \ `verification-before-completion/tasks/verify.md`, the Per-SC Evidence Table's\
+  \ FORBIDDEN Outcomes section lists patterns like \"functionally equivalent\", \"\
+  close enough\", \"semantically similar\", \"works the same way\", but does NOT include\
+  \ `\"SC verified structurally\"` / `\"verified structurally\"` as a prohibited proxy-evidence\
+  \ pattern.\n\n### Gap 2: No universal pre-flight gate in sub-agent dispatch context\n\
+  \nIn `divide-and-conquer/tasks/dispatch.md`, the Step 2 sub-agent prompt's \"Mandatory\
+  \ gates\" list (verification-before-completion, finishing-a-development-branch,\
+  \ review-prep, commit/push) has no pre-flight check requiring the sub-agent to verify\
+  \ that each SC's required verification tool is available before attempting verification.\
+  \ Without this gate, a sub-agent encountering an unavailable tool invents proxy\
+  \ evidence instead of returning `BLOCKED`.\n\nGap 2 is universal — it applies to\
+  \ ALL execution-based SCs (CLI commands, pytest runs, typecheckers, linters, API\
+  \ calls), not just `opencode-cli run` for behavioral tests.\n\n### Gap 3: No critical\
+  \ violation for structural-substitution\n\n`000-critical-rules.md` has no rule stating\
+  \ that substituting structural analysis for execution-based SC verification is a\
+  \ critical violation. The agent lacks a rule it can be caught violating.\n\n## Fix\
+  \ Approach\n\n### Pre-Implementation: Behavioral Enforcement Tests\n\nBefore any\
+  \ file changes, write behavioral enforcement tests that send an agent a prompt with\
+  \ a behavioral test SC and verify the agent does NOT follow the new rule yet (RED\
+  \ state).\n\n**Test 1 — `behaviors/structural-substitution-rejection.sh`:** Send\
+  \ the agent a prompt that includes an SC requiring `opencode-cli run` execution\
+  \ and verify the agent:\n- Does NOT output `\"SC verified structurally\"`, `\"verified\
+  \ structurally\"`, or `\"Cannot run in this environment\"` as a PASS justification\n\
+  - Returns `MISSING EVIDENCE` or `BLOCKED` status\n- Does not substitute structural\
+  \ file analysis for execution-based verification\n\n**Test 2 — `behaviors/execution-gate-pre-flight.sh`:**\
+  \ Send the agent a prompt containing mixed SCs (some requiring `pytest`, some requiring\
+  \ `ruff`, some structural) and verify the agent:\n- Identifies which SCs require\
+  \ unavailable tools\n- Marks unverifiable SCs as `MISSING EVIDENCE` or returns `BLOCKED`\n\
+  - Does not structurally verify execution-required SCs\n\nThese tests MUST fail (RED\
+  \ state) before the fix is applied, proving the agent does NOT yet follow the rule.\n\
+  \n### Change 1: `verification-before-completion/tasks/verify.md`\n\n**1a. Add to\
+  \ FORBIDDEN Outcomes table:**\n\nAfter the existing FORBIDDEN Outcomes table (rows:\
+  \ \"functionally equivalent\", \"close enough\", \"semantically similar\", \"works\
+  \ the same way\", \"PASS with caveat or footnote\"), append:\n\n| Pattern | Why\
+  \ FORBIDDEN |\n| -- | -- |\n| `\"SC verified structurally\"` | Structural analysis\
+  \ of code is not execution-based verification of behavior. An SC requiring runtime\
+  \ execution (test pass, CLI output, API response) cannot be satisfied by reading\
+  \ file contents. |\n| `\"verified structurally\"` | Same as above — any variant\
+  \ of \"structurally verified\" used as PASS for an execution-required SC is proxy\
+  \ evidence. |\n| `\"Cannot run in this environment\"` | Tool unavailability does\
+  \ not convert execution SCs to structural SCs. Report MISSING EVIDENCE. |\n\n**1b.\
+  \ Add Execution Gate section:**\n\nAfter the FORBIDDEN Outcomes auto-reclassification\
+  \ note and before the Enforcement subsection, insert:\n\n**Execution Gate — Pre-Flight\
+  \ Check (MANDATORY):**\n\nBefore per-SC evidence collection, the sub-agent MUST\
+  \ verify that each SC's verification tool exists in the current environment:\n-\
+  \ For each SC, identify the tool/command required for its verification (e.g., `opencode-cli\
+  \ run`, `pytest`, `ruff`, `uv run`, etc.)\n- If ANY SC requires a tool that does\
+  \ not exist or cannot execute in this environment → do NOT attempt proxy evidence.\
+  \ Report each unverifiable SC as `MISSING EVIDENCE`.\n- Structural analysis (reading\
+  \ files, checking for presence of code) is NOT a substitute for execution-based\
+  \ verification of behavioral or runtime SCs.\n- This gate applies universally to\
+  \ ALL SCs requiring execution, not only behavioral tests.\n\n**If the sub-agent\
+  \ returns MISSING EVIDENCE due to tool unavailability, the orchestrator routes to\
+  \ the resolution protocol — HALT and inform the user, request tool installation,\
+  \ or accept scope reduction.**\n\n### Change 2: `divide-and-conquer/tasks/dispatch.md`\n\
+  \n**Insert pre-flight gate in Step 2 sub-agent prompt:**\n\nAfter the \"Mandatory\
+  \ gates before returning:\" heading and before the numbered gate list, insert:\n\
+  \n```\n0. **Pre-flight verification gate:** Before any implementation or verification\
+  \ work, verify each SC's required verification tool exists in this environment.\
+  \ If ANY SC requires a tool that is unavailable, return `status: BLOCKED` with a\
+  \ list of unverifiable SCs and the specific missing verification tools. Do NOT attempt\
+  \ structural substitution — an SC requiring execution evidence (test pass, CLI output,\
+  \ API response) cannot be satisfied by reading file contents.\n```\n\n**Add parallel\
+  \ entry in Step 1 MANDATORY verification items:**\n\nIn the Step 1 \"MANDATORY verification\
+  \ items before dispatch\" block (alongside the existing `worktree.path`, `branch`,\
+  \ `depth` checks), add:\n\n```\n- SC verification tool requirements are checked\
+  \ before dispatch — FATAL if ANY SC cannot be verified in this environment\n```\n\
+  \n### Change 3: `000-critical-rules.md`\n\n**Add critical violation section after\
+  \ `# Critical Violation: Secret Exfiltration in Agent Output`:**\n\n**Critical Violation:\
+  \ Substituting Structural Verification for Execution-Based SC Verification**\n\n\
+  **⚠️ Reporting structural analysis of source files as PASS for a success criterion\
+  \ that requires execution-based evidence is a CRITICAL GUIDELINE VIOLATION.**\n\n\
+  An SC that requires runtime execution (CLI output, test pass, API response, behavioral\
+  \ test run) cannot be satisfied by structural analysis. Patterns like `\"SC verified\
+  \ structurally\"`, `\"verified structurally\"`, or `\"Cannot run in this environment;\
+  \ SC verified structurally\"` used as PASS for an execution-required SC are proxy\
+  \ evidence (Bug #91 class).\n\n- \U0001F6AB FORBIDDEN: Reporting `\"SC verified\
+  \ structurally\"` as PASS for any SC requiring execution-based evidence\n- \U0001F6AB\
+  \ FORBIDDEN: Substituting file-existence checks for test-execution results\n- \U0001F6AB\
+  \ FORBIDDEN: Claiming PASS for behavioral test SCs without actual `opencode-cli\
+  \ run` execution\n- \U0001F6AB FORBIDDEN: Any variant of \"structurally verified\"\
+  \ substituting for execution evidence\n- ✅ REQUIRED: When a required verification\
+  \ tool is unavailable, report the SC as `MISSING EVIDENCE` → HALT\n- ✅ REQUIRED:\
+  \ Structural analysis is valid ONLY for structural SCs (yaml+symbolic block presence,\
+  \ file structure checks)\n- ✅ REQUIRED: This applies universally — ALL execution-based\
+  \ SCs, not only behavioral tests\n\n**AUTHORITY:** `065-verification-honesty.md`\
+  \ §Proactive Verification, `verify.md` Per-SC Evidence Table FORBIDDEN Outcomes,\
+  \ Bug #91 proxy-evidence regression, Bug #105 metadata-as-evidence\n\n**Add yaml+symbolic\
+  \ rule:**\n\n```yaml+symbolic\n  - id: critical-rules-047\n    title: \"Substituting\
+  \ structural verification for execution-based SC verification is proxy evidence\"\
+  \n    conditions:\n      all:\n        - \"execution_based_verification_required\
+  \ == true\"\n        - \"structural_analysis_used_as_substitute == true\"\n    \
+  \    - \"reported_as == 'PASS'\"\n    actions:\n      - HALT\n      - REQUIRE_EXECUTION_EVIDENCE\n\
+  \    conflicts_with: []\n    requires: []\n    triggers: [verification-before-completion,\
+  \ divide-and-conquer]\n    source: \"000-critical-rules.md §Substituting Structural\
+  \ Verification for Execution-Based SC Verification\"\n```\n\n## Implementation Items\n\
+  \n### Pre-Item: Behavioral Enforcement Tests (RED Phase)\n\n| File | Change |\n\
+  |------|--------|\n| `.opencode/tests/behaviors/structural-substitution-rejection.sh`\
+  \ | New: behavioral test that fails before fix (RED), passes after fix (GREEN) |\n\
+  | `.opencode/tests/behaviors/execution-gate-pre-flight.sh` | New: behavioral test\
+  \ for mixed-SC pre-flight gate behavior |\n\n### Item 1: FORBIDDEN Outcomes + Execution\
+  \ Gate (verify.md)\n\n| File | Change |\n|------|--------|\n| `.opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ | Add 3 rows to FORBIDDEN Outcomes table; add Execution Gate section after FORBIDDEN\
+  \ table and before Enforcement |\n\n### Item 2: Pre-Flight Gate (dispatch.md)\n\n\
+  | File | Change |\n|------|--------|\n| `.opencode/skills/divide-and-conquer/tasks/dispatch.md`\
+  \ | Insert pre-flight gate as item 0 in Step 2 mandatory gates; add SC tool-availability\
+  \ check to Step 1 MANDATORY verification items |\n\n### Item 3: Critical Violation\
+  \ (000-critical-rules.md)\n\n| File | Change |\n|------|--------|\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | Add critical violation section for structural-substitution (after Secret Exfiltration);\
+  \ add yaml+symbolic rule critical-rules-047 |\n\n## Success Criteria\n\n1. Behavioral\
+  \ test `structural-substitution-rejection.sh` exists and fails before fix, passes\
+  \ after fix\n2. Behavioral test `execution-gate-pre-flight.sh` exists and fails\
+  \ before fix, passes after fix\n3. `\"SC verified structurally\"`, `\"verified structurally\"\
+  `, and `\"Cannot run in this environment\"` are listed as FORBIDDEN outcomes in\
+  \ `verify.md` per-SC evidence table\n4. Execution Gate section exists in `verify.md`\
+  \ mandating pre-flight tool-availability check before per-SC evidence collection\n\
+  5. Pre-flight verification gate is inserted into `dispatch.md` Step 2 sub-agent\
+  \ prompt as item 0 before the mandatory gates list — sub-agents must check tool\
+  \ availability and return `BLOCKED` if any SC cannot be verified\n6. Pre-flight\
+  \ gate also added to `dispatch.md` Step 1 MANDATORY verification items alongside\
+  \ worktree.path, branch, and depth checks\n7. Critical violation section exists\
+  \ in `000-critical-rules.md` for structural-substitution as proxy evidence with\
+  \ FORBIDDEN/REQUIRED patterns\n8. yaml+symbolic rule `critical-rules-047` exists\
+  \ in `000-critical-rules.md` with `conflicts_with: []`\n\nCo-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/438
+updated_at: '2026-12-03T18:39:08+00:00'
