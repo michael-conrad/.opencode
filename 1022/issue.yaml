@@ -5,7 +5,6 @@ title: '[BUG] Step 10.2 dispatch contaminated with preloaded context — sub-age
 status: closed
 labels:
 - bug
-- needs-approval
 body: '## Summary
 
 
@@ -91,7 +90,7 @@ body: '## Summary
 
   🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-06-05T02:41:08Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:40+00:00'
 remote_issue: 1022
 remote_url: https://github.com/michael-conrad/.opencode/issues/1022
 promoted_at: '2026-08-27T03:25:12.531859+00:00'
