@@ -4,7 +4,6 @@ title: '[BUG] session-enforcement.ts has no abort/retry recovery — sibling flo
 status: closed
 labels:
 - bug
-- needs-approval
 body: '# [BUG] session-enforcement.ts has no abort/retry recovery — sibling flooding
   + no execSync timeout resubmit
 
@@ -215,7 +214,7 @@ body: '# [BUG] session-enforcement.ts has no abort/retry recovery — sibling fl
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-05-16T14:39:34Z'
-updated_at: '2026-10-07T03:16:07+00:00'
+updated_at: '2026-12-03T17:48:05+00:00'
 remote_issue: 629
 remote_url: https://github.com/michael-conrad/.opencode/issues/629
 promoted_at: '2026-08-27T03:25:11.873884+00:00'
