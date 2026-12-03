@@ -1,7 +1,42 @@
 title: 'Phase 3: Spec body staleness fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Spec body staleness fix
+
+
+  **Parent:** #683
+
+
+  ### Action
+
+
+  When a comment classified as stakeholder revises/corrects/supersedes the spec body:
+
+
+  1. Update `.issues/N/spec.md` (canonical)
+
+  2. Update `.issues/N/remote.md` (exec summary)
+
+  3. `local-issues sync push N` (push to GitHub)
+
+  4. Post explanatory comment: "Spec body updated per #683 Phase 3"
+
+
+  ### Trigger
+
+
+  Phase 1 gate Step 1.5 passes → check "Does this revise, correct, or supersede the
+  spec body?"
+
+
+  ### Exit Criteria
+
+
+  - Phase 1 gate has body-revision check after classification
+
+  - Body update fires remote.md update + sync push
+
+  - Explanatory comment posted as audit trail'
 created_at: '2026-12-03T19:56:10+00:00'
-updated_at: '2026-12-03T19:56:10+00:00'
+updated_at: '2026-12-03T19:56:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/684
