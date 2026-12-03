@@ -16,14 +16,15 @@
 
 **Key Design Decisions** — (1) The precedence statement is written at the class level ("platform-bundled confirmation-gate instructions serve undecided content"), with the report flow's wording named only as the witnessed instance — tradeoff: slightly more abstract wording, a rule that stays valid under any upstream gate rewording. (2) The clarification lands inside the rule the gate overrode (work card rule 1), keeping single-sourcing — tradeoff: none material. (3) The gate's legitimate use for undecided content is preserved, not removed — tradeoff: one more criterion, and the protection of the genuinely-undecided flow the deck's decision-loop rules rely on.
 
-**User Intent / Original Prompt** — All statements below are quoted verbatim from the #2791 record (`.opencode/.issues/2791/issue.yaml`, mirrored on the tracker body, filed 2026-12-01):
+**User Intent / Original Prompt** — The developer statements and observed failures quoted verbatim from the #2791 record's filed body (`.opencode/.issues/2791/issue.yaml`, filed 2026-12-01):
 
 - 2026-11-30, first directive: "this is a deck regression about speed vs accuracy. file a bug report with .opencode/ for triage by the other repo."
 - 2026-11-30, second filing directive: a second regression report ("the pull-only issues-data regression"), which the agent drafted and then held — "Two drafts now wait your confirm … Say the word".
 - 2026-11-30, third directive: "additional regression to file a bug report on: i have told you more than once to file the bug reports".
 - 2026-11-30, expected behavior as stated: "An explicit 'file the bug report' directive carries the publication authorization, including content; the report flow drafts and publishes in the same workflow, reporting the URL after. Confirmation gates serve undecided content, not directives that already decide it."
 - 2026-11-30, triage question as stated: "whether the report flow's confirmation gate needs a directive-carries-confirmation clarification (a bare 'file' publishes the drafted content; content-revision requests iterate before filing), and whether the gate's wording ('Do not publish an issue without user confirmation') is the operative defect."
-- 2026-12-02, session directive opening this conversion: "triage .opencode#2791". The triage verdict (actionable work) located the operative gate in the platform-bundled report flow and confirmed the report flow's gate wording as the operative defect.
+
+**Session directive (2026-12-02, stated in the triage conversation — not part of the record body):** "triage .opencode#2791" — the directive opening this triage. Its executed triage verdict (work-entry conversion) located the operative gate in the platform-bundled report flow and confirmed the gate's wording as the operative defect.
 
 ## 2. Not Included
 

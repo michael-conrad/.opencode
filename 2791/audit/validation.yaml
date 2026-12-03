@@ -1,0 +1,31 @@
+# Validation record — .opencode#2791
+# One top-level section per artifact under validation. Loop history only —
+# never a second copy of the verdict. Emitted quoted/folded per the
+# validation-standards emission constraint.
+
+spec:
+  scoping_verdicts:
+    - date: '2026-12-02'
+      revision: 'round-1 remediation (User Intent attribution split)'
+      verdict: 'targeted-delta'
+      touched_passages:
+        - 'spec.md section 1, User Intent / Original Prompt header and the sixth bullet (session directive) — relocated to its own labeled entry'
+      consumer_set:
+        - 'the touched section itself'
+        - 'sections/7 Documentation Sources row 3 (record-body pointer — remains accurate without restatement, as the record still carries the verbatim quotes)'
+      grounds: 'the enumeration completed: no further passage cites the User Intent attribution or the relocated entry; the quote texts are byte-preserved; no layout restructuring beyond the touched passages'
+  rounds:
+    - round: 1
+      date: '2026-12-02'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc5f66933ffegXDOQWO9gFOEdQ)'
+      verdict: 'FAIL'
+      findings:
+        - class: 'cross-reference sufficiency'
+          finding: 'the User Intent header claimed every listed statement was quoted verbatim from the record body, but the 2026-12-02 session directive ("triage .opencode#2791") exists in no state of the record — the cited source does not support one of the six entries'
+          location: 'spec.md section 1, User Intent / Original Prompt'
+          remediation: 'provenance split — the five record-verbatim entries retain their record pointer (verified quote-for-quote by the reviewer); the session directive moved to its own labeled entry recording its true surface (the triage conversation)'
+          classification: 'finding'
+      all_classes_adjudicated:
+        - class: 'cross-reference sufficiency'
+          classification: 'finding'
+      reviewer_notes: 'every other check executed clean: work-card quote verbatim at trunk tip e81b80a5, platform gate quote matching the binary extraction, quotes 1-5 verbatim against the filed body, no existing spec covering the class, single-sourcing, layout conformance, bidirectional traceability, repo-boundary containment, remote body reconciliation'
