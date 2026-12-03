@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] local-issues requires-python too strict (>=3.12), fails on systems
+  with older Python'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:24:31+00:00'
+updated_at: '2026-12-03T20:24:31+00:00'
