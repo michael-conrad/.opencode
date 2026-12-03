@@ -1,3 +1,86 @@
 labels:
 - superseded
-updated_at: '2026-07-20T15:57:08+00:00'
+updated_at: '2026-12-03T18:54:06+00:00'
+body: '> **Full spec and artifacts: [`.opencode/.issues/1987/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1987)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/1987/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The audit skill''s DiMo chain has three structural defects that produce incorrect
+  audit results:
+
+
+  1. **Arbiter role fragmented across 10 files** — `cross-validate.md` claims to be
+  the sole Arbiter, but 9 per-chain `*-arbiter.md` files also produce `judgment.yaml`.
+  Each chain short-circuits at its own arbiter, bypassing the cross-validation gate.
+
+
+  2. **No mis-dispatch protection** — The orchestrator can dispatch the entire audit
+  as a single `task()`, collapsing all 4 roles into one sub-agent with shared context.
+  No clean-room separation. No `PRELOADED_CONTEXT_REJECTED` gates in task files.
+
+
+  3. **No cross-chain dependency** — Spec-audit SC-7 claims to check "fidelity maintained"
+  but only checks structural alignment. The real check (PF-STRUCTURAL-FAIL) lives
+  in the plan-fidelity chain, which may never run. No dependency gate between chains.
+
+
+  ## Scope
+
+
+  **In scope:**
+
+  - Consolidate Arbiter role to `cross-validate.md` only — remove 9 per-chain `*-arbiter.md`
+  files
+
+  - Add `PRELOADED_CONTEXT_REJECTED` gates to all remaining task files
+
+  - Add cross-chain dependency gate in spec-audit evaluator (requires plan-fidelity
+  results)
+
+  - Update SKILL.md with explicit orchestrator dispatch protocol
+
+  - Add behavioral enforcement tests for the fix
+
+
+  **Out of scope:**
+
+  - Rewriting the DiMo chain architecture from scratch
+
+  - Changing the Investigator/Validator/Evaluator role contracts
+
+  - Non-audit skill changes
+
+
+  ## Approach
+
+
+  1. Remove all 9 per-chain `*-arbiter.md` files
+
+  2. Each chain stops at Evaluator (produces `verdict.yaml` only)
+
+  3. `cross-validate.md` becomes the sole Arbiter — reads all `verdict.yaml` files
+
+  4. Add `PRELOADED_CONTEXT_REJECTED` gate to every remaining task file
+
+  5. Add cross-chain dependency: spec-audit evaluator checks for plan-fidelity `verdict.yaml`
+
+  6. Update SKILL.md with explicit dispatch protocol
+
+  7. Add behavioral enforcement tests
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/1987
