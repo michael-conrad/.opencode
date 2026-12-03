@@ -1,7 +1,77 @@
 title: pr-creation task blocks release PRs with submodule-only changes
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The pr-creation task''s Step 0-1 enforcement gate blocks release PRs that contain
+  only submodule pointer updates, despite the entry criteria explicitly allowing this
+  via the release carveout.
+
+
+  ## Steps to Reproduce
+
+
+  1. Create a release branch with only submodule pointer updates (valid per AGENTS.md
+  Release discipline)
+
+  2. Attempt to dispatch pr-creation task
+
+  3. Enforcement gate checks for non-submodule changes and HALTs
+
+
+  ## Expected Behavior
+
+
+  The enforcement gate should recognize that release PRs (is_release: true) are exempt
+  from the ''non-submodule changes required'' check.
+
+
+  ## Actual Behavior
+
+
+  The enforcement gate applies the same rules to release and non-release PRs, making
+  it impossible to create legitimate release PRs for submodule pointer updates.
+
+
+  ## Root Cause
+
+
+  The pr-creation.md Step 0-1 enforcement gate does not implement the release carveout
+  that is documented in the Entry Criteria section. The carveout exists in documentation
+  but is not enforced in the sub-task.
+
+
+  ## Suggested Fix
+
+
+  Modify pr-creation/enforcement-gate sub-task to:
+
+  1. Accept is_release parameter
+
+  2. When is_release is true, skip the ''non-submodule changes required'' check
+
+  3. Only require that submodule pointers are staged (which they are)
+
+
+  ## Impact
+
+
+  This defect prevents agents from following the documented release workflow, forcing
+  developers to manually create release PRs or work around the automation.
+
+
+  ## Reference
+
+
+  Entry criteria in pr-creation.md states:
+
+  > **Release PR pre-validation:** When {is_release: true} or context is a release
+  PR... release carve-out: dirty/staged submodule pointers are EXPECTED and permitted
+  in a parent-repo release
+
+
+  But Step 0-1 enforcement gate does not implement this carveout.'
 created_at: '2026-12-03T20:32:12+00:00'
-updated_at: '2026-12-03T20:32:12+00:00'
+updated_at: '2026-12-03T20:32:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2397
