@@ -1,8 +1,75 @@
 title: '[SPEC-REV] Config compression — convert advisory to prescriptive, drop rollback
   demand'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## STATUS: CLOSED — All Phases Complete
+
+
+  **Correctness Over Shrinkage mandate encoded as critical-rules-050 in 000-critical-rules.md.**
+
+
+  ---
+
+
+  ## Problem
+
+
+  The `.opencode/` config grew from ~73K lines to ~87K lines. Descriptive advisory
+  rules are ineffective. Prescriptive enforcement works.
+
+
+  ## Over-Arching Mandate: Correctness Over Shrinkage (critical-rules-050)
+
+
+  Compression must never remove mandatory content. Enforced by `000-critical-rules.md`
+  §critical-rules-050 — HALT + REQUIRE_BEHAVIORAL_EVIDENCE on detection of mandatory
+  content removal during compression. All future compression passes require adversarial-audit
+  guideline-audit before merge.
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Status |
+
+  |----|-------------|--------|
+
+  | SC-1 | `000-critical-rules.md` <1,500 lines | PASS — 1,308 lines |
+
+  | SC-2 | ~~Word count target~~ REMOVED | N/A |
+
+  | SC-3 | Test artifacts at `.opencode/.enforcement-test-results/` | PASS — tier1-mandate
+  (8/8, exit 0), content-verification (7/7, exit 0) |
+
+  | SC-4 | No advisory prose removed without prescriptive replacement | PASS |
+
+  | SC-5 | Gate dependency chain decoupled | PASS |
+
+  | SC-6 | `091-incremental-build.md` word count mandate restored | PASS |
+
+  | SC-7 | Correctness Over Shrinkage encoded as critical rule | PASS — critical-rules-050
+  added with HALT action |
+
+
+  ## Change Control
+
+
+  - PR #484: Initial compression (over-aggressive)
+
+  - PR #485: Restored lost mandatory content (+525/−17)
+
+  - PR #487: Fixed INDEX dead refs, cross-refs, trigger drifts
+
+  - PR #488: Fixed stale skill cross-refs
+
+  - PR #489: Fixed broken ref in 091
+
+  - PR #490: Test artifacts at `.enforcement-test-results/`
+
+  - PR #491: critical-rules-050 — Correctness Over Shrinkage as prescriptive gate
+
+
+  🤖 OpenCode (ollama-cloud/glm-5.1) revised'
 created_at: '2026-12-03T19:19:30+00:00'
-updated_at: '2026-12-03T19:19:30+00:00'
+updated_at: '2026-12-03T19:19:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/242
