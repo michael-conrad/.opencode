@@ -1,7 +1,180 @@
 title: '[PLAN] Bash guard for PEP 723 scripts — #709'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan Trace
+
+
+  - **Spec**: [#709 [SPEC-FIX] Bash guard for PEP 723 scripts](https://github.com/michael-conrad/.opencode/issues/709)
+
+  - **Status**: NOT IMPLEMENTED
+
+
+  ---
+
+
+  ## Phase 1: Add bash guard mandate to guidelines
+
+
+  Add the canonical header form to `guidelines/070-environment.md`.
+
+
+  **SC:** SC-1
+
+
+  ---
+
+
+  ## Phase 2: Add canonical header to all PEP 723 scripts
+
+
+  ~70 scripts in `tools/`, `tools/impl/`, `skills/*/scripts/`, `tests/`, `scripts/`.
+
+
+  No script currently has the canonical header. Apply the correct form per script
+  category:
+
+
+  **No `from __future__`, no `__doc__`** (most scripts):
+
+  ```
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+  ```
+
+
+  **With `from __future__`** (scripts that use forward-reference type annotations):
+
+  ```
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+
+  from __future__ import annotations # MUST GO AFTER PEP 723 HEADER
+
+  ```
+
+
+  **With `__doc__`** (scripts that read `__doc__` at runtime, like `guidelines`):
+
+  ```
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+
+  __doc__ = """Real pydoc here"""
+
+  ```
+
+
+  **Combined** (scripts with both):
+
+  ```
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+
+  from __future__ import annotations # MUST GO AFTER PEP 723 HEADER
+
+
+  __doc__ = """Real pydoc here"""
+
+  ```
+
+
+  ### Structural Rules
+
+  - bash guard comment `# MUST GO BEFORE PEP 723 HEADER`
+
+  - PEP 723 header comment `# PEP 723 HEADER MUST BE AFTER BASH GUARD`
+
+  - No blank line between bash guard line and PEP 723 header comment
+
+  - `from __future__` after PEP 723 header closing `# ///`
+
+  - `__doc__ = """..."""` for docstrings (never bare `"""..."""`)
+
+  - Remove old guard `"""":" "echo"... "exit" "1" """` if present
+
+  - Remove duplicate `from __future__` lines that may exist deeper in the file
+
+
+  **SC:** SC-2 through SC-6, SC-9, SC-10
+
+
+  ---
+
+
+  ## Phase 3: Verify behaviorally
+
+
+  - SC-7: `bash <script>` delegates to `uv run --script "$0" "$@"` — args pass correctly,
+  no stderr noise
+
+  - SC-8: `uv run --script <script>` works normally
+
+  - SC-9: `from __future__` (where present) is PEP 236 compliant — verify by running
+  script
+
+  - SC-10: `__doc__` (where used) returns correct pydoc — verify by running script
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:58:57+00:00'
-updated_at: '2026-12-03T19:58:57+00:00'
+updated_at: '2026-12-03T19:59:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/718
