@@ -1,5 +1,36 @@
 number: 1056
 title: '[SPEC] Add plan-file format reference to .opencode/tools/plan'
-labels: '[[]""'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/1056
 status: closed
+body: "## Problem\n\nThe AI agent repeatedly writes plan files (YAML domain/problem\
+  \ files consumed by `.opencode/tools/plan`) that the tool rejects. The tool's error\
+  \ messages are cryptic (`_die(\"expected a YAML mapping\")`, `_die(\"cannot parse\
+  \ expression\")`, `_die(\"cannot resolve argument 'foo'\")`) and provide no guidance\
+  \ on the expected schema.\n\nThe agent needs a built-in reference it can read before\
+  \ writing plan files — not a separate document it won't find, but something embedded\
+  \ in the tool itself.\n\n## Solution\n\nAdd an `extended-help` subcommand (or `help`\
+  \ subcommand) to `.opencode/tools/plan` that prints the complete YAML schema reference\
+  \ for a plan problem file. This lets any agent or user run:\n\n```\n./.opencode/tools/plan\
+  \ help\n```\n\n...and get the full format spec: required top-level keys, action/precondition/effect\
+  \ syntax, fluent declarations, object/type definitions, init state, goals, and examples.\n\
+  \nAlternatively, embed the format reference as a docstring or constant in the tool\
+  \ that the `--help` output or a new `help` subcommand surfaces.\n\n## Format of\
+  \ the Reference\n\nMust cover:\n\n1. **Top-level schema** — all required/optional\
+  \ keys: `domain`, `types`, `objects`, `fluents`, `actions`, `init`, `goals`\n2.\
+  \ **Action structure** — `name`, `params`, `preconditions`, `effects`\n3. **Expression\
+  \ syntax** — the expression grammar the `_parse_expression` regex accepts:\n   -\
+  \ `fluent-name` (no-arg fluent)\n   - `fluent-name(arg1, arg2)` (parameterized fluent)\n\
+  \   - `not fluent-name(...)` (negation)\n4. **Object/type resolution** — how arguments\
+  \ are resolved (action params first, then problem objects)\n5. **Init state defaults**\
+  \ — all fluent groundings default to False\n6. **Validation constraints** — what\
+  \ `validate` checks (action existence, parameter count, object existence, goal satisfaction)\n\
+  7. **Complete example** — a working domain+problem YAML the agent can reference\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | `.opencode/tools/plan help` (or equivalent) prints a complete YAML schema\
+  \ reference | `behavioral` |\n| SC-2 | Reference covers all 7 topics above | `string`\
+  \ |\n| SC-3 | Agent that reads the reference before writing a plan file produces\
+  \ a valid YAML the tool accepts | `behavioral` |\n\n## Authorization\n\nThis is\
+  \ a spec issue. No implementation authorization implied."
+remote_url: https://github.com/michael-conrad/.opencode/issues/1056
+updated_at: '2026-12-03T18:40:56+00:00'
