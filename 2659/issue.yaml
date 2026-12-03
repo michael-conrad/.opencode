@@ -4,9 +4,161 @@ status: closed
 labels:
 - spec-fix
 - documentation
-body: ''
+body: '## Problem
+
+
+  Two records in the `.opencode` issue store carry findings about the GitBucket closing-keyword
+  question that are wrong, or wrong in a way that misleads a reader who follows them.
+
+
+  **`.issues/2615/plan.md`** records the #2615 implementation''s empirical step and
+  its conclusion: *"PR body carried `Closes #1`; merge via API returned 200; issue
+  stayed `state: open`. Outcome: GitBucket has no closing-keyword auto-close → cleanup
+  class."* The record names no command, and its recorded outcome — HTTP 200 with the
+  issue still open — is produced both by a close (`PATCH .../pulls/{n}` with `{"state":"closed"}`)
+  and by a merge into a non-default branch, so it does not discriminate between them.
+  The record therefore establishes no platform fact, and a platform fact was written
+  into card prose on that basis. The platform fact is false: measured on GitBucket
+  4.48.0, the same-repo `Closes #N` **does** close the issue when the pull request
+  is merged into the repository''s default branch.
+
+
+  **`.issues/research-cards/gitbucket-closing-keyword-auto-close.md`** — a research
+  card written by a prior session and left uncommitted in the issues worktree until
+  the `.opencode#2658` filing swept it into that creation commit — reaches the correct
+  finding (GitBucket does auto-close) from a 12-case matrix with source corroboration,
+  but carries three defects and one misattributed mechanism:
+
+
+  - it states that the GitBucket API v3 "has no PR create/merge endpoint" — both exist
+  and work (`POST /api/v3/repos/{owner}/{repo}/pulls` → HTTP 200, PR created; `PUT
+  /api/v3/repos/{owner}/{repo}/pulls/{n}/merge` → HTTP 200, `{"merged":true}`);
+
+  - it names `master` as the harness test repository''s default branch, which is `main`;
+
+  - it directs the reader to merge "through the GitBucket web form" on that false
+  premise, so the reproduce procedure steers away from the API path the rest of the
+  deck''s tooling uses;
+
+  - its source-corroboration row attributes the cross-repo form''s non-closure to
+  the repository-scoping lookup in `IssuesService.closeIssuesFromMessage` — that lookup
+  governs the **bare** form, while a qualified reference is rejected earlier, by the
+  parser, because the pattern requires whitespace immediately before `#`. The conclusion
+  is right; the stated mechanism is not.
+
+
+  ## Scope
+
+
+  Two records in the `.opencode` issue store, repaired in place on the store''s `issues-data`
+  branch:
+
+
+  - `.issues/2615/plan.md` — the #2615 work record.
+
+  - `.issues/research-cards/gitbucket-closing-keyword-auto-close.md` — the prior research
+  card.
+
+
+  No card under `skills/` is touched here. The deck-side correction is a separate
+  spec, `.opencode#2658`; the two are separated because they land on different repository
+  surfaces — the store''s `issues-data` branch against the deck''s trunk — and because
+  a record''s factual accuracy is a different concern from normative card prose.
+
+
+  ## Requirements
+
+
+  - **R-1** — The `.issues/2615/plan.md` record SHALL state that it recorded an outcome
+  (HTTP 200, issue still open) without recording the operation that produced it; that
+  the recorded outcome does not discriminate between a close and a merge into a non-default
+  branch; and that it therefore establishes no platform fact — together with the corrected
+  platform finding.
+
+  - **R-2** — The research card SHALL retain its finding and its 12-case empirical
+  matrix, both of which are correct, and SHALL be corrected in four respects: the
+  API-v3 endpoint claim; the default-branch name; the web-form directive, replaced
+  with the API v3 path the card then acknowledges exists; and the source-corroboration
+  row''s mechanism for the cross-repo form, which the parser rejects before the lookup
+  is reached.
+
+  - **R-3** — Neither record SHALL retain a statement that the GitBucket API v3 lacks
+  a pull-request create or merge endpoint, that the harness test repository''s default
+  branch is `master`, or that the cross-repo form''s non-closure is a repository-scoping
+  effect.
+
+  - **R-4** — The research card''s provenance SHALL state that it was written by a
+  prior session on 2026-10-23 and entered the store in commit `fcf67465` ("auto: create
+  #.opencode#2658"), rather than implying it was authored as part of the #2615 implementation.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | The plan record states the outcome was recorded without the producing operation,
+  that it does not discriminate between a close and a merge into a non-default branch,
+  that it therefore establishes no platform fact, and states the corrected platform
+  finding | structural | Full read of `.opencode/.issues/2615/plan.md` |
+
+  | SC-2 | The research card retains its finding and 12-case matrix in substance and
+  carries all four corrections: API v3 endpoints stated as existing and working; `main`
+  as the harness default branch; a reproduce section on the API v3 path; the corroboration
+  row stating the parser-level rejection for the qualified form | structural | Full
+  read of the research card |
+
+  | SC-3 | Neither record retains the three false statements — API v3 lacking PR create/merge
+  endpoints, `master` as the harness default branch, repository-scoping as the qualified-form
+  mechanism | structural | Full read of both records |
+
+  | SC-4 | The card''s provenance states 2026-10-23 prior-session authorship and store
+  entry in commit `fcf67465` | structural | Full read of the card''s provenance header
+  |
+
+
+  ## Out of scope
+
+
+  - `skills/` and every deck surface — corrected by `.opencode#2658`.
+
+  - The remote tracker''s bodies for #2615 and this issue.
+
+  - `.opencode#2615`''s ticket state.
+
+  - Re-measurement or re-derivation — `.opencode#2658`''s research artifact is the
+  instrument.
+
+  - GitBucket, the harness, tests-v2, any other store record, any new gate, workflow,
+  or test.
+
+
+
+  ## Impact
+
+
+  Consumers: agents reading the store''s records to establish the platform''s behaviour,
+  and the deck-governance record of how that behaviour was established. The false
+  clause in `git-workflow-pr` §4 that the #2615 record produced is corrected by `.opencode#2658`;
+  this repair removes the two store records that would otherwise re-derive it. Blast
+  radius: two records, no card, no code, no test surface.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2659/
+
+
+  Local artifacts: `.opencode/.issues/2659/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+
+  '
 created_at: '2026-10-23T20:51:35+00:00'
-updated_at: '2026-12-03T17:58:17+00:00'
+updated_at: '2026-12-03T19:03:10+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2659
 closed_at: '2026-10-30T13:40:17+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2659
