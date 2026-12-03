@@ -1,8 +1,187 @@
 title: '[PLAN] Single Concern Principle — Universal Rule Replacing Fragmented Concern-Separation
   Rules'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #152
+
+
+  ## Goal
+
+
+  Add the Single Concern Principle (SCP) as a universal critical violation to `000-critical-rules.md`,
+  retire fragmented rules with cross-references, add a concern-enumeration guard to
+  `spec-creation`, update `concern-separation-auditor` to enforce SCP as the authoritative
+  rule, add a behavioral enforcement test, and document the "discovered together"
+  fallacy.
+
+
+  ## Architecture
+
+
+  Guidelines and skills modification only — no source code runtime changes. The SCP
+  unifies three existing fragmented rules under one universal principle, adds a pre-write
+  guard to spec-creation, and updates the auditor skill to reference SCP.
+
+
+  ## Tech Stack
+
+
+  Markdown (guidelines), YAML+symbolic blocks, Bash (behavioral test)
+
+
+  ### File Structure
+
+
+  - `guidelines/000-critical-rules.md` — Add SCP critical violation section; retire
+  "Monolithic Implementation" and "Scope Creep" sections with cross-references to
+  SCP
+
+  - `skills/spec-creation/SKILL.md` — Add concern-enumeration pre-write check in Operating
+  Protocol and Enforcement Mechanism
+
+  - `skills/concern-separation-auditor/SKILL.md` — Update to enforce SCP as the authoritative
+  rule; add SCP cross-reference
+
+  - `.opencode/tests/behaviors/single-concern-principle.sh` — Behavioral enforcement
+  test for multi-concern detection
+
+
+  ---
+
+
+  ### Phase 1: Add SCP Critical Violation to Guidelines
+
+
+  #### Task 1: Add Single Concern Principle section to 000-critical-rules.md
+
+
+  - Step 1: Write the RED test — behavioral test that prompts with two unrelated concerns
+  and verifies the agent produces separate artifacts. Create `.opencode/tests/behaviors/single-concern-principle.sh`
+  with test prompt and expected behavior
+
+  - Step 2: Run the test, verify it fails (SCP rule doesn''t exist yet) ← CHECKPOINT:
+  must produce tool-call evidence of failure
+
+  - Step 3: Add the SCP critical violation section to `guidelines/000-critical-rules.md`
+  between "Implementation-First Gate" and "Monolithic Implementation" sections. The
+  section must include: (a) the universal "every artifact addresses exactly one concern"
+  rule, (b) the "discovered together" fallacy prohibition, (c) the artifact type table
+  (Issue, Commit, PR, Plan, Comment, Spec), (d) the "unrelated" test, (e) the "related"
+  test, (f) yaml+symbolic rule entry
+
+  - Step 4: Run the behavioral test, verify it passes
+
+
+  #### Task 2: Retire fragmented rules with cross-references
+
+
+  - Step 1: Replace "Monolithic Implementation — Skipping Item Decomposition" section
+  body with cross-reference: "See `000-critical-rules.md` §Single Concern Principle
+  for the universal rule. This section retains its yaml+symbolic rule for enforcement
+  but is superseded by SCP." Keep the yaml+symbolic rule `critical-rules-017` intact
+  but add `superseded_by: single-concern-principle`
+
+  - Step 2: Update "Scope Creep — NEVER Do Things Outside the Spec" section: add cross-reference
+  "See `000-critical-rules.md` §Single Concern Principle for the universal composition
+  rule. Scope creep is an implementation-specific instance of SCP." Keep the yaml+symbolic
+  rule `critical-rules-014` intact but add `superseded_by: single-concern-principle`
+
+  - Step 3: Run `bash .opencode/tests/test-enforcement.sh` to verify content-verification
+  tests pass
+
+
+  ### Phase 2: Add Concern-Enumeration Guard to Spec-Creation Skill
+
+
+  #### Task 3: Add pre-write concern-enumeration check to spec-creation SKILL.md
+
+
+  - Step 1: Add to spec-creation SKILL.md Operating Protocol, after Step 2b (select-existing
+  pathway), a new Step 2c: "Concern Enumeration Guard (MANDATORY): Before the `write`
+  task, enumerate the concerns the spec addresses. If more than one concern with different
+  root causes, flag as `conditional` in spec-auditor and recommend splitting into
+  separate specs."
+
+  - Step 2: Add to Enforcement Mechanism section, a new check #6: "Before write task
+  — Concern enumeration check: enumerate spec concerns. If multiple unrelated concerns
+  detected, flag for splitting."
+
+  - Step 3: Add yaml+symbolic rule `spec-creation-009` for concern-enumeration guard
+
+  - Step 4: Run `bash .opencode/tests/test-enforcement.sh` to verify content-verification
+  tests pass
+
+
+  ### Phase 4: Update Concern-Separation-Auditor to Enforce SCP
+
+
+  #### Task 4: Update concern-separation-auditor SKILL.md to reference SCP
+
+
+  - Step 1: Add cross-reference to SCP in the Overview section: "The Single Concern
+  Principle (SCP) in `000-critical-rules.md` is the authoritative universal rule.
+  This skill enforces SCP as it applies to spec/plan phase structure."
+
+  - Step 2: Add to the `rules` section in yaml+symbolic a reference rule: `concern-separation-002`
+  with title "SCP is the authoritative universal concern-separation rule" and condition
+  `scp_violation_detected == true` with action `FLAG`
+
+  - Step 3: Update Cross-References section to add `000-critical-rules.md` §Single
+  Concern Principle as a related guideline
+
+  - Step 4: Run `bash .opencode/tests/test-enforcement.sh` to verify content-verification
+  tests pass
+
+
+  ### Phase 5: Behavioral Enforcement Test
+
+
+  #### Task 5: Complete the behavioral enforcement test
+
+
+  - Step 1: Finalize `.opencode/tests/behaviors/single-concern-principle.sh` with
+  full test: prompt "I found a bug with auth errors and also the issue routing is
+  wrong, create a fix spec" → expect two separate specs or a clear rejection of the
+  combined concern
+
+  - Step 2: Run the behavioral test, verify PASS
+
+  - Step 3: Commit all changes with descriptive message
+
+  - Step 4: Run `bash .opencode/tests/test-enforcement.sh --changed` to verify all
+  enforcement tests still pass
+
+
+  ---
+
+
+  ## Success Criteria Traceability
+
+
+  | SC | Phase-Task | Deliverable |
+
+  |----|-----------|-------------|
+
+  | 1. SCP critical violation added to 000-critical-rules.md | Phase 1, Task 1 | New
+  section with rule, fallacy, table, tests, yaml+symbolic |
+
+  | 2. Retired rules updated with cross-references to SCP | Phase 1, Task 2 | Monolithic
+  Implementation and Scope Creep sections updated |
+
+  | 3. spec-creation includes concern-enumeration check | Phase 2, Task 3 | New Step
+  2c and Enforcement #6 |
+
+  | 4. concern-separation-auditor enforces SCP | Phase 4, Task 4 | Overview, rules,
+  cross-refs updated |
+
+  | 5. Behavioral enforcement test added | Phase 5, Task 5 | single-concern-principle.sh
+  |
+
+  | 6. "Discovered together" fallacy explicitly documented | Phase 1, Task 1 | Included
+  in SCP section |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:14:31+00:00'
-updated_at: '2026-12-03T19:14:31+00:00'
+updated_at: '2026-12-03T19:14:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/156
