@@ -1,7 +1,16 @@
 title: 'Phase 1: Cleanup task modification — add submodule-sync step'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Phase 1: Cleanup Task Modification — Add Submodule-Sync Step\n\n### Scope\n\
+  Modify `git-workflow/tasks/cleanup.md` to add submodule-sync step after dev parking.\n\
+  \n### Deliverables\n- [ ] Behavioral test written (RED phase)\n- [ ] RED state verified\
+  \ (test fails without sync logic)\n- [ ] Cleanup task modified with submodule-sync\
+  \ step\n- [ ] yaml+symbolic block updated\n- [ ] GREEN state verified (test passes\
+  \ with sync logic)\n\n### Acceptance Criteria\n- After cleanup, `.opencode` submodule\
+  \ is on `dev` branch (not detached HEAD)\n- Parent repo's `.opencode` reference\
+  \ matches submodule's dev HEAD\n- If pointer mismatch exists, dependency-sync PR\
+  \ is auto-created\n\n**Parent Plan:** #198  \n**Spec:** #192\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:17:07+00:00'
-updated_at: '2026-12-03T19:17:07+00:00'
+updated_at: '2026-12-03T19:17:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/199
