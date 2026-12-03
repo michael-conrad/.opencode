@@ -1,8 +1,51 @@
 title: Tracked docs hard-reference issues-data store paths; auto-renumber dangles
   them (AGENTS.md → .issues/2490/)
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nLong-lived tracked files (including the auto-loaded instruction\
+  \ floor\n`AGENTS.md`) hard-reference paths inside the `issues-data` orphan-branch\n\
+  store, e.g. `AGENTS.md`:\n\n```\n(tag `pre-rip`) pending soak and deletion. See\
+  \ `.opencode/.issues/2490/`.\n```\n\nThe store mechanically renumbers issues (`42dbf913\
+  \ auto: renumber\n.opencode#2490 -> .opencode#2501`), and renumbers/cleanup happen\
+  \ without any\nmechanism to update dependents on `main`. Result: the pointer dangles\
+  \ in\nevery fresh clone, in the one file the platform auto-loads at boot.\n\n##\
+  \ Principle\n\n**Specs do not belong in `AGENTS.md`.** The instruction floor is\
+  \ config, not\na spec index: it must carry no issue-store paths, no issue IDs, no\
+  \ spec\npointers — none. Spec content lives in the `issues-data` store; the only\n\
+  durable non-store pointer form is a tag (as `pre-rip` already is). A\nprovenance\
+  \ header citation (historical attribution, resolved on demand) is a\ndifferent thing\
+  \ from a live spec pointer and is not affected.\n\nThis repo's own doctrine already\
+  \ requires exactly this: `routing.md`\n(reference-currency) routes \"acting on an\
+  \ embedded routing reference that may\nbe stale or dead\" to remediation before\
+  \ continuing — the dangling AGENTS.md\npointer is a standing violation of it.\n\n\
+  ## Evidence\n\nVerified on clone at `main` = `57c0db21`, `issues-data` = `a84ae2b8`:\n\
+  \n- `.opencode/.issues/2490/` does not exist on the `issues-data` tip (numbered\n\
+  \  dirs jump 2489 → 2494).\n- Issue 2490 existed: `1836b313 auto: create #.opencode#2490`,\n\
+  \  `86e28112 #2490 plan: staged rip-and-replace...` — then\n  `42dbf913 auto: renumber\
+  \ .opencode#2490 -> .opencode#2501` removed the old\n  path. `2501` exists on the\
+  \ tip; nothing updates `AGENTS.md`.\n- `floor.md` and `routing.md` are clean of\
+  \ store-path references — the\n  contamination is confined to `AGENTS.md:12` plus\
+  \ the attic docs, where\n  `git grep -n \"\\.issues/[0-9]\" -- \"*.md\"` also finds:\n\
+  \  - `attic/reference/ragsync-isolation-checklist.md:7` → `.issues/2315/spec.md`\n\
+  \  - `attic/skills/git-workflow-*/...` (multiple sites) → `.issues/2431/spec.md`\n\
+  \  - `attic/skills/issue-operations/platforms/local/SKILL.md` (Card-020\n    cross-reference)\
+  \ → `.issues/979/cards/card-020-...`\n\nEach of those is one renumber away from\
+  \ dangling identically.\n\n## Impact\n\n- The boot-context file (`AGENTS.md` is\
+  \ auto-loaded by the platform) carries a\n  permanently unresolvable pointer, and\
+  \ its provenance header cites the same\n  dead number (`.opencode#2490`).\n- It\
+  \ cuts against the repo's own AGENTS.md discipline (\"must stay a pointer\n  and\
+  \ carry no rules\") and its own reference-currency doctrine (see above).\n\n## Suggested\
+  \ fix\n\n1. In `AGENTS.md`, drop the `See .opencode/.issues/2490/.` sentence — the\n\
+  \   `pre-rip` tag is already the durable pointer for the preserved deck.\n   Adopt\
+  \ as the standing rule: the instruction floor carries no spec or\n   issue references\
+  \ of any kind.\n2. Audit and remediate the remaining `.issues/{N}` path references\
+  \ in\n   tracked files (list above) — move each reference into the `issues-data`\n\
+  \   side it belongs to, or replace with a tag where a durable pointer is\n   genuinely\
+  \ needed.\n3. Add a cheap lint/gate (the attic `pre-commit-pointer-check` machinery\
+  \ is a\n   natural home) that fails when tracked files outside `issues-data`\n \
+  \  reference `.issues/{N}` paths at all — and, if store-path references are\n  \
+  \ kept anywhere by exception, that they resolve on the current\n   `issues-data`\
+  \ tip.\n\n---\n\n*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*\n"
 created_at: '2026-12-03T20:35:50+00:00'
-updated_at: '2026-12-03T20:35:50+00:00'
+updated_at: '2026-12-03T20:35:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2506
