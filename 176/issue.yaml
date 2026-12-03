@@ -1,5 +1,13 @@
 number: 176
 title: '[SPEC] AGENTS.md — Add Reference Files table'
-labels: []
+labels:
+- superseded
 status: closed
-updated_at: '2026-12-03T18:18:55+00:00'
+updated_at: '2026-12-03T18:38:29+00:00'
+body: 'Update the tool-usage guidelines (`060-tool-usage.md`) to add the sub-agent
+  restriction post-authorization: dispatching sub-agents for read-only research after
+  authorization is prohibited. This prevents research spirals post-auth.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/176
