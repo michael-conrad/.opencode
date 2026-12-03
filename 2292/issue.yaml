@@ -3,9 +3,99 @@ status: closed
 labels:
 - approved-for-pr
 - spec-cleared
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2292
+
+
+  ## Problem
+
+
+  The test harness `__ensure_gitbucket()` falls back to the live `.opencode` git repo
+  as a git-mutating target when `$TEST_PROJECT` is unset. Because `$TEST_PROJECT`
+  is only set inside `with-test-home`''s subprocess and `__ensure_gitbucket()` runs
+  before that in the parent shell, every `BEHAVIOR_NEEDS_REMOTE=1` test (21 scripts)
+  executes `git remote remove/add/push` against the live repo, silently mutating its
+  `origin` remote and `main` ref. This corrupts the live repository state the harness
+  is meant to protect. Separately, the `create-pr.md` verification-evidence gate (Step
+  4.75) requires a `verification-*.md` artifact that no pipeline stage produces, blocking
+  PR creation on a phantom artifact.
+
+
+  ## Scope
+
+
+  - Eliminate the `$project_root` fallback in `__ensure_gitbucket()` so an unset `$TEST_PROJECT`
+  yields a BLOCKED diagnostic instead of a live-repo target.
+
+  - Add a guard that aborts any git-mutating op whose resolved target equals the live
+  repo, with a clear diagnostic.
+
+  - Relocate the remote-wiring out of `__ensure_gitbucket()` (making it a pure provisioner)
+  into `behavior_run()`, where it runs against the established `$attempt_workdir`
+  and cannot hit the live repo.
+
+  - Add a structural content-verification enforcement test asserting the absence of
+  live-root git-mutation patterns.
+
+  - Remove the phantom `verification-*.md` check from the `create-pr.md` verification-evidence
+  gate so it requires only `vbc-table-*.md` and `judgment.yaml`.
+
+
+  **Out of scope:**
+
+  - Changes to which model runs tests (`DEFAULT_TEST_MODEL` unchanged).
+
+  - Changes to the `env -i` allowlist contents.
+
+  - Changes to the behavioral test evaluation methodology (session.yaml primary).
+
+  - Per-script `TEST_PROJECT` exports in individual test scripts (fix is structural
+  at the harness level).
+
+
+  ## Approach
+
+
+  Fix at the harness level, not per-script. Remove the live-repo fallback so an unset
+  `$TEST_PROJECT` halts with a diagnostic instead of targeting the live repo. Add
+  a defensive guard that blocks any git-mutating op whose target resolves to the live
+  repository. Relocate the GitBucket remote-wiring out of `__ensure_gitbucket()` (now
+  a pure provisioner) into `behavior_run()`, where it runs against the established
+  `$attempt_workdir` and cannot hit the live repo. A structural content-verification
+  test asserts no live-root git-mutation pattern can reappear, complementing the behavioral
+  verification of the harness fix. Additionally, remove the unreachable `verification-*.md`
+  requirement from the create-pr verification-evidence gate so the gate requires only
+  artifacts the pipeline actually produces (`vbc-table-*.md`, `judgment.yaml`).
+
+
+  ## Impact
+
+
+  - **Risk:** Remote-provisioning tests lose `origin` wiring if the guard is over-broad.
+  **Mitigation:** the guard blocks only when target == live repo, never isolated targets.
+
+  - **Risk:** Ordering fix removes the `attempt_workdir` remote wiring. **Mitigation:**
+  the isolated-repo wiring path is preserved and asserted by SC-3.
+
+  - **Risk:** Structural enforcement test misses a future reintroduction variant.
+  **Mitigation:** the test greps multiple known patterns (`-C "$PROJECT_DIR"`, `${TEST_PROJECT:-$project_root}`,
+  unguarded bare git mutation).
+
+  - **Risk:** PR creation remains blocked after removing one gate check. **Mitigation:**
+  the revised gate still requires `vbc-table-*.md` (PASS all SCs) and `judgment.yaml`
+  (`overall_verdict: PASS`), asserted by SC-5.
+
+
+  Key dependency: `tests-v2/behaviors/helpers.sh`, `tests-v2/with-test-home`, and
+  `skills/git-workflow-pr/tasks/pr-creation/create-pr.md` must be read before implementation.
+  Call to action: approve this spec to fix the live-repo mutation defect, unblock
+  PR creation, and add regression protection.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-08-17T02:15:53+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:58:55+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -17,3 +107,4 @@ sweep_evidence: 'The harness defect is already fixed in the live tree: tests-v2/
   nothing left to implement on live targets.'
 number: 2292
 github_url: https://github.com/michael-conrad/.opencode/issues/2292
+remote_url: https://github.com/michael-conrad/.opencode/issues/2292
