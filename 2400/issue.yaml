@@ -1,8 +1,18 @@
 title: '[BUG] brainstorming TDT references missing task cards top-down-analysis.md
   and cross-scope.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'The brainstorming skill''s Trigger Dispatch Table references two task cards
+  that do not exist in the skill directory. Directory listing of .opencode/skills/brainstorming/tasks/
+  contains: completion.md, enforcement.md, explore/, explore.md, operating-protocol.md.
+  MISSING: top-down-analysis.md and cross-scope.md. TDT entries routing to the gap:
+  ''code-path-inventory needed''/''top-down analysis''/''decompose''/''blast-radius''/''interface-compatibility''/''state-analysis''/''testability-assessment''
+  → top-down-analysis (missing); ''concern-map needed''/''cross-cutting-matrix needed''/''cross-scope''/''scope
+  analysis'' → cross-scope (missing). Consequence: dispatching these tasks triggers
+  critical-rules-074 fatal HALT (missing task card) requiring developer escalation,
+  and forces a manual workaround (dispatch a general sub-agent directly instead of
+  the canonical task card). Impact: broken skill-deck structure blocks the brainstorming
+  analysis path.'
 created_at: '2026-12-03T20:32:38+00:00'
-updated_at: '2026-12-03T20:32:38+00:00'
+updated_at: '2026-12-03T20:32:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2400
