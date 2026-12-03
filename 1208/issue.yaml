@@ -1,10 +1,92 @@
 number: 1208
 title: '[SPEC] Skillcard routing overhaul — dispatch tables, YAML cleanup, checklist-ification,
   submodule-sync task, linter enforcement'
-labels: '[{"name": "spec", "color": "ededed", "description": ""}]'
+labels:
+- spec
 status: closed
 closed_at: '2026-09-03T15:49:53+00:00'
 close_reason: duplicate
 duplicate_of: 2433
-updated_at: '2026-09-03T15:49:53+00:00'
+updated_at: '2026-12-03T18:41:47+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1208
+body: "## Problem\n- The #553 dispatch table removal left git-workflow with no trigger-to-task\
+  \ routing\n- Investigation revealed the same gap across ALL 39 SKILL.md files\n\
+  - Most skills have no structured mapping from user intent to task dispatch\n- approval-gate\
+  \ has 13 tasks with zero routing guidance — worst offender\n- 6 skills have orphan\
+  \ tasks with no invocation path\n- YAML frontmatter contains dead \"Triggers on:\"\
+  \ keyword lists the pre-response gate never reads\n- SKILL.md bodies contain AI\
+  \ bylines, stats, and word counts that add no routing value\n- Operating protocols\
+  \ use prose paragraphs for sequential steps, enabling step-skipping\n- skildeck\
+  \ has no validation for dispatch table presence\n\n> **Sequencing: Execute after\
+  \ #2176.** This spec modifies SKILL.md files and task files that #2176 (Pipeline\
+  \ ceremony reduction) also modifies — specifically the implementation-pipeline TDT,\
+  \ writing-plans pipeline, and per-item cycle steps. #2176 changes pipeline *content*\
+  \ (what steps exist, how they dispatch). This spec changes pipeline *format* (dispatch\
+  \ table structure, checklist format). Execute #2176 first, then apply this spec's\
+  \ format changes on top of the corrected pipeline.\n\n## Solution — 5 Workstreams\n\
+  \n### Workstream A — YAML Frontmatter Cleanup\nScope: All 39 SKILL.md files\nChanges:\n\
+  - Remove `Triggers on:` keyword lists from YAML frontmatter descriptions\n- Remove\
+  \ `provenance: \"\U0001F916 Co-authored with AI: ...\"` from YAML frontmatter  \n\
+  - Remove AI byline signoff lines from SKILL.md bodies (lines like `Co-authored with\
+  \ AI: ...`)\n- Remove any word counts, line counts, or statistics from card bodies\n\
+  - Descriptions become clean \"Use when...\" NLU prose — semantic not taxonomic\n\
+  No dependencies — can execute first.\n\n### Workstream B — Trigger Dispatch Tables\n\
+  Scope: All 39 SKILL.md files\nChanges:\n- Add a \"Trigger Dispatch Table\" section\
+  \ to every SKILL.md body after the Overview\n- Columns: `User says / Context | Task\
+  \ | Dispatch | Context passed`\n- `Dispatch` column: `sub-task` (clean-room delegate),\
+  \ `blind sub-task` (no context besides what is in the Context column), `inline`\
+  \ (orchestrator does directly)\n- Every skill gets a table. Single-task skills get\
+  \ one row. Zero exceptions.\n- Cross-skill routing audit: verify no two dispatch\
+  \ tables claim the same primary trigger phrase. Resolve conflicts by routing to\
+  \ the more specific skill.\n- The table must cover ALL user-facing trigger scenarios\
+  \ the skill can receive\nDependencies: Sequence after Workstream A (same files,\
+  \ different sections — merge-safe but sequential avoids conflicts).\n\n### Workstream\
+  \ C — Procedure Checklist-ification\nScope: All SKILL.md Operating Protocols + all\
+  \ task files with procedural steps\nChanges:\n- Convert prose-embedded numbered\
+  \ step descriptions to `- [ ] N. ...` checklist format\n- Every sequential procedure\
+  \ section becomes a mandatory checklist\n- Prevents step skipping and incomplete\
+  \ execution\n- Applies to Operating Protocol sections, Procedure sections, and any\
+  \ numbered step list\nDependencies: Depends on B (dispatch tables may restructure\
+  \ section boundaries).\n\n### Workstream D — New submodule-sync Task\nScope: git-workflow\
+  \ skill\nChanges:\n- New task file at `.opencode/skills/git-workflow-branch/tasks/submodule-sync.md`\n\
+  - Lightweight: sync dirty submodule pointers to dev tip\n- Referenced by git-workflow\
+  \ dispatch table row: `\"sync submodules\" / \"update submodules\" → submodule-sync`\n\
+  Dependencies: Depends on B (dispatch table references the new task).\n\n### Workstream\
+  \ E — skildeck Dispatch Table Validation\nScope: skildeck CLI tool\nChanges:\n-\
+  \ Add validation rule: every SKILL.md MUST have a Trigger Dispatch Table section\n\
+  - Format check: must have correct columns, at least one row per task\n- Add to skildeck\
+  \ validation pass\nDependencies: Depends on Workstream B (format must be defined\
+  \ before it can be validated).\n\n## Z3 Dependency Contract\n\n```yaml\nphases:\n\
+  \  - id: workstream-a\n    label: YAML frontmatter cleanup\n    depends_on: [pipeline-ceremony-reduction]\n\
+  \    \n  - id: workstream-b\n    label: Dispatch tables\n    depends_on: [pipeline-ceremony-reduction,\
+  \ workstream-a]\n    \n  - id: workstream-c\n    label: Checklist-ification\n  \
+  \  depends_on: [pipeline-ceremony-reduction, workstream-b]\n    \n  - id: workstream-d\n\
+  \    label: Submodule-sync task\n    depends_on: [pipeline-ceremony-reduction, workstream-b]\n\
+  \    \n  - id: workstream-e\n    label: skildeck linter\n    depends_on: [pipeline-ceremony-reduction,\
+  \ workstream-b]\n\nexternal:\n  - id: pipeline-ceremony-reduction\n    label: \"\
+  #2176 Pipeline ceremony reduction and legacy cleanup\"\n    url: \"https://github.com/michael-conrad/.opencode/issues/2176\"\
+  \n\nconstraints:\n  - \"pipeline-ceremony-reduction → workstream_a_start\"\n  -\
+  \ \"pipeline-ceremony-reduction → workstream_b_start\"\n  - \"workstream_a_complete\
+  \ → workstream_b_start\"\n  - \"workstream_b_complete → workstream_c_start\"\n \
+  \ - \"workstream_b_complete → workstream_d_start\"  \n  - \"workstream_b_complete\
+  \ → workstream_e_start\"\n\nverify:\n  - solve check --contract --query \"pipeline-ceremony-reduction\
+  \ < workstream_a and pipeline-ceremony-reduction < workstream_b and workstream_a\
+  \ < workstream_b and workstream_b < workstream_c and workstream_b < workstream_d\
+  \ and workstream_b < workstream_e\" → SAT\n```\n\n## SC-ID Traceability\n\n| SC\
+  \ | Workstream | Criterion | Evidence Type |\n|----|-----------|-----------|---------------|\n\
+  | SC-A1 | A | All 39 YAML frontmatters have clean \"Use when...\" descriptions with\
+  \ no Triggers on: keywords | string |\n| SC-A2 | A | No AI byline lines remain in\
+  \ any SKILL.md body | string |\n| SC-B1 | B | All 39 SKILL.md have a Trigger Dispatch\
+  \ Table section | string |\n| SC-B2 | B | Every dispatch table has at minimum: User\
+  \ says / Context column, Task column, Dispatch column, Context passed column | string\
+  \ |\n| SC-B3 | B | No conflicting primary triggers exist between any two dispatch\
+  \ tables | behavioral (cross-skill audit) |\n| SC-B4 | B | Every task listed in\
+  \ a skill's Tasks section has at least one dispatch table row | string |\n| SC-C1\
+  \ | C | All Operating Protocol sequential procedures use - [ ] N. checklist format\
+  \ | string |\n| SC-D1 | D | submodule-sync task file exists at `.opencode/skills/git-workflow-branch/tasks/submodule-sync.md`\
+  \ | structural |\n| SC-D2 | D | git-workflow dispatch table references submodule-sync\
+  \ for submodule sync triggers | string |\n| SC-E1 | E | skildeck validate command\
+  \ checks dispatch table presence in SKILL.md | behavioral |\n| SC-E2 | E | skildeck\
+  \ validate reports MISSING_DISPATCH_TABLE for SKILL.md without one | behavioral\
+  \ |\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1208
