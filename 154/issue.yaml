@@ -1,5 +1,128 @@
 number: 154
 title: '[SPEC] Split cross-validate into deterministic consensus tool + bounded semantic
   sub-agent'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
 status: closed
+body: '## Objective
+
+
+  Fix the verification enforcement model to treat `VERIFICATION-GAP` / `UNVERIFIED`
+  / `NEEDS-VERIFICATION` markers as verification failures requiring resolution, not
+  as acceptable substitutes for verification. This is a low-hanging-fruit fix: pure
+  text deletion in guideline files — the markers are an escape hatch that lets agents
+  publish unverified claims instead of declining.
+
+
+  **Paper mapping:** This is Gap 6 (stale-data reliance is a guideline, not a structural
+  gate) and contributes to Shift 4 (verification evidence must be structural, not
+  voluntary). Removing the `VERIFICATION-GAP` text pattern eliminates one bypass path;
+  the full structural fix (context-age watermark in session-enforcement.ts) remains
+  as Step 2 of the remediation plan.
+
+
+  ---
+
+
+  **Superseded by #765** — Structural Evidence Must FAIL for Behavioral SCs — VbC
+  and Auditor Rejection Gate. #765 subsumes this spec''s core concern (disclaimers
+  are not verification) and adds the structural enforcement gate that makes the prose
+  mandate effective.
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  **Current State:** The agent wrote unverified pricing data into a production runbook,
+  flagged it with a `VERIFICATION-GAP` marker, and then halted — requiring explicit
+  user instruction to perform the actual verification. This is a regression of the
+  verification mandate.
+
+
+  **Observed Behavioral Regression:**
+
+
+  1. Agent needed pricing data for an RDS PostgreSQL runbook cost estimate
+
+  2. AWS Pricing API was blocked by IAM policy
+
+  3. AWS pricing web pages are JS-rendered and not scrapeable via webfetch
+
+  4. Agent wrote approximate pricing into the runbook anyway (~$60 for db.t4g.medium,
+  ~$5 for gp3, ~$3 for backup)
+
+  5. Agent added `VERIFICATION-GAP` marker and halted — displacing verification burden
+  to the user
+
+  6. Multiple alternative verification paths were available all along (AWS Offer File
+  JSON, `awslabs_aws-api-mcp-server_search_documentation`, AWS documentation) but
+  the agent stopped after only two attempts
+
+
+  **Core Patterns:**
+
+
+  - **Premature research termination** — Two paths failed, agent gave up instead of
+  exhausting alternatives
+
+  - **Displacing verification burden** — Halting with "I couldn''t verify" makes verification
+  the user''s problem
+
+  - **Disclaimer-as-compliance** — `VERIFICATION-GAP` markers are not verification;
+  they''re a confession that verification was skipped
+
+  - **Wrong estimates published** — The ~$60/mo instance cost was 26% higher than
+  verified $47.45/mo actual cost. Wrong numbers in a runbook are worse than no numbers.
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  1. ☐ Explicit prohibition against VERIFICATION-GAP markers as verification substitute
+  added to `065-verification-honesty.md`
+
+  2. ☐ Research-depth mandate added (minimum N distinct paths before giving up)
+
+  3. ☐ `verification-enforcement` revisit task scans for and rejects gap markers
+
+  4. ☐ Behavioral enforcement test added for gap-marker anti-pattern
+
+
+  ---
+
+
+  ## Paper Cross-Reference
+
+
+  This issue addresses Gap 6 of the Unix-philosophy analysis (docs/paper/paper.pdf
+  §5.2, michael-conrad/opencode-config):
+
+
+  > **Gap 6: Stale-Data Reliance Is a Guideline, Not a Structural Gate.** The `065-verification-honesty.md`
+  guideline is 425 lines of prose describing what constitutes evidence and what does
+  not. Despite this exhaustive specification, the agent *still* relies on stale data
+  because the enforcement mechanism is text-based.
+
+
+  The VERIFICATION-GAP marker is the text-based escape hatch that lets agents publish
+  claims they know are unverified. Removing it is the low-hanging-fruit fix (pure
+  text deletion). The full structural fix (context-age watermark in session-enforcement.ts)
+  is tracked as Step 2 of the remediation plan (docs/paper/plan/remediation-plan.md).
+
+
+  ## Migrated From
+
+
+  NewsRx/.opencode#5 — critical verification regression first observed in downstream
+  repo during RDS PostgreSQL runbook creation.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/154
+updated_at: '2026-12-03T18:38:13+00:00'
