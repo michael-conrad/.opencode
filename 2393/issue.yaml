@@ -1,7 +1,37 @@
 title: '[SPEC] Create shared ref: plan-revision.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+  `.opencode/guidelines/020-go-prohibitions.md` §2 Iterative Feedback & Plan Revision
+  is procedural content that must be removed from the preloaded guideline and relocated
+  to a shared canonical reference, but no shared reference file exists for it yet.
+
+
+  ## Scope
+
+  - **In:** Create `.opencode/reference/plan-revision.md` as the single canonical
+  home for §2 Iterative Feedback & Plan Revision content (discussion sessions do not
+  grant GO, GO must be explicit/literal, revise/update are plan-only directives, plan
+  revision invalidates prior approvals, plan creation after GO invalidates authorization).
+  Add mandatory Read [Text](path) links to consuming skill cards.
+
+  - **Out:** Re-inlining the content into each card (duplication avoided). Modifying
+  020-go-prohibitions.md (that is the consumer condensation spec #2347''s scope).
+
+
+  ## Approach
+
+  Extract §2 from 020-go-prohibitions.md into a shared canonical reference, mirroring
+  the established pattern of #2358 (discussion-mode-mandates) and #2359 (orchestrator-context-discipline).
+  Consuming cards get mandatory Read-links per the Read-Link Cross-Reference Rule.
+
+
+  ## Impact
+
+  Enables #2347 condensation SC-3 (relocate §2). Risk: content loss if cards don''t
+  Read-link. Mitigation: mandatory Read-link convention (060-tool-usage §2). Depends
+  on #2347 coordination. Action: approve.'
 created_at: '2026-12-03T20:31:47+00:00'
-updated_at: '2026-12-03T20:31:47+00:00'
+updated_at: '2026-12-03T20:31:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2393
