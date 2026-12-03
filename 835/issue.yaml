@@ -1,8 +1,49 @@
 title: '[SPEC-OBSOLETE] assert_semantic removed by #860 — replaced by capture_and_cleanup
   + auditor dispatch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Status: OBSOLETE — Superseded by #860
+
+
+  This spec described the `assert_semantic` function in `helpers.sh` which was **removed
+  by #860**.
+
+
+  ### What Was This Spec
+
+
+  Title: "assert_semantic must include stderr for behavioral evidence"
+
+
+  PR #830/PR #838 added `assert_semantic` to read both stdout and stderr for behavioral
+  evidence. PR #860 removed `assert_semantic` entirely and replaced the verification
+  architecture.
+
+
+  ### What Replaced It (#860 architecture)
+
+
+  Two-tier behavioral verification:
+
+
+  1. **Bash capture tier**: `behavior_run` (captures agent output) → `capture_and_cleanup`
+  (saves stdout/stderr to `./tmp/`) — no inline semantic assertions in bash
+
+  2. **Orchestrator auditor dispatch tier**: The orchestrator dispatches clean-room
+  adversarial auditors (`task(subagent_type=auditor-*)`) who read the captured files
+  and produce structured PASS/FAIL verdicts
+
+
+  ### Action Required
+
+
+  - Create a new spec describing the capture+auditor-dispatch pattern for behavioral
+  evidence
+
+  - This issue should be closed when the new spec exists
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T20:06:54+00:00'
-updated_at: '2026-12-03T20:06:54+00:00'
+updated_at: '2026-12-03T20:07:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/835
