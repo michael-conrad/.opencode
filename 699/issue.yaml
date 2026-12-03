@@ -2,7 +2,6 @@ number: 699
 title: '[PLAN] fix(#695): resolve-models invalid auditor names — restore cards + scanner'
 status: closed
 labels:
-- needs-approval
 - plan
 body: '## Plan: fix(#695) — resolve-models invalid auditor names
 
@@ -146,7 +145,7 @@ body: '## Plan: fix(#695) — resolve-models invalid auditor names
 
   '
 created_at: '2026-05-18T17:49:25Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:19+00:00'
 remote_issue: 699
 remote_url: https://github.com/michael-conrad/.opencode/issues/699
 promoted_at: '2026-08-27T03:25:11.936466+00:00'
