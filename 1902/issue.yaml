@@ -4,8 +4,97 @@ title: '[SPEC-FIX] spec-creation create.md — align local/remote spec formats w
 labels:
 - spec-fix
 created_at: '2026-07-12T15:50:00Z'
-updated_at: '2026-12-03T17:53:51+00:00'
+updated_at: '2026-12-03T18:53:11+00:00'
 html_url: https://github.com/michael-conrad/.opencode/issues/1902
 github_url: https://github.com/michael-conrad/.opencode/issues/1902
 number: 1902
 status: closed
+body: '> **Full spec and artifacts: [`.opencode/.issues/1902/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1902/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/1902/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Exec Summary
+
+
+  `spec-creation/tasks/create.md`''s spec format definitions need alignment with de
+  facto industry standards verified against 6 frameworks (KEP, ADR, OpenSpec, Spec
+  Kit, Better Specs, Open Specification). Requires: YAML frontmatter for local spec.md,
+  Goals/Non-Goals sections, removal of AI Agent Instructions from remote body, "Cards"
+  → "Scope of Work" rename, Step 7 renumbering, removal of contradictory Step 7r format,
+  and clarification that preamble/compliance blocks are local-only.
+
+
+  ### Scope of Work (dependency order)
+
+
+  1. **Add YAML frontmatter to local spec.md** — Machine-parseable metadata (`---`
+  delimited: title, status, created, license, provenance, issue, authors) at top of
+  `.issues/{N}/spec.md`. Remote body stays markdown-only.
+
+  2. **Add Goals/Non-Goals sections** — New `## Goals` and `## Non-Goals` between
+  `## Problem` and `## Proposed Changes` in both local spec.md and remote exec summary
+
+  3. **Remove AI Agent Instructions from remote body** — Enforcement moves to Pre-Response
+  Gate level; remote body is human-only exec summary
+
+  4. **Rename "Cards" → "Scope of Work"** — Stakeholder-facing terminology consistent
+  with PM/industry standards
+
+  5. **Step 7 renumbering** — Flat 7r/7a/7b/7c/7d → nested 7.1/7.2/7.3/7.4 hierarchy
+
+  6. **Remove Step 7r** — Delete the contradictory 6-part flat format
+
+  7. **Fix Step 5 preamble wording** — Preamble/compliance blockquote are local-only,
+  not remote
+
+  8. **Behavioral enforcement tests** — RED before implementation, GREEN after
+
+
+  ### Key Decisions
+
+
+  - **DEC-1**: Step 7a exec-summary format is authoritative — verified against #1877
+
+  - **DEC-2**: YAML frontmatter is local spec.md only — remote body stays pure markdown
+
+  - **DEC-3**: AI Agent Instructions removed from remote body — enforcement is gate-level,
+  not content-level
+
+  - **DEC-4**: "Scope of Work" chosen over "Proposal", "Work Breakdown", "Implementation
+  Sequence" — most universal stakeholder-facing term
+
+  - **DEC-5**: Step 7 renumbered to nested 7.x — eliminates flat namespace collision
+
+
+  ### Risk Callouts
+
+
+  - **RISK-1**: Other steps in create.md may reference Step 7r — audit all cross-references
+  before deletion
+
+  - **RISK-2**: Steps 8+ are sequentially numbered (7r→7a→7b→7c→7d→8→9); renumbering
+  Step 7 changes all subsequent step numbers — must update cross-references throughout
+  create.md
+
+  - **RISK-3**: YAML frontmatter adoption affects all future spec.md files — verify
+  Step 5 and Step 7c handle YAML generation correctly
+
+  - **RISK-4**: AI Agent Instructions removal means agents MUST be gate-enforced —
+  verify Pre-Response Gate handles this before shipping
+
+  - **RISK-5**: Renaming "## Cards" to "## Scope of Work" is a BREAKING interface
+  change. Consumers that pattern-match on the "## Cards" heading string — behavioral
+  tests (`cards-*` scenarios), skill references, agent prompts, and downstream spec
+  tools — will break. All `cards-` prefixed test scenarios, skill-level cross-references
+  to "Cards", and any agent-facing text referencing the heading must be updated for
+  the rename.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1902
