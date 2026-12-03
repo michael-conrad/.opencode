@@ -1,8 +1,93 @@
 title: '[BUG] Stakeholder comment flow routes to nonexistent push-body task card —
   comment cards reference unimplemented Phase 1.13 capability as live routing'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed Behavior
+
+
+  Executing a **stakeholder**-classified comment on a local-tracked issue (parent-repo
+  checkout, `github.platform=github.com`), the documented flow cannot be followed
+  as written:
+
+
+  1. `issue-operations-comments/tasks/comment.md` "Step 1.5: Content Classification
+  Gate" routes stakeholder content: "Write to `remote.md` → route to `platforms/local/tasks/push-body.md`".
+  That task file does not exist — `platforms/local/tasks/` contains `pull-body.md`
+  but no `push-body.md`.
+
+  2. `issue-operations/platforms/local/tasks/comment.md` "Type: stakeholder" procedure
+  documents: append to `.issues/N/comments.md` (actual: `comments.yaml`), "The CLI
+  tool appends the stakeholder-facing comment entry to `remote.md`" (actual: `cmd_comment()`
+  writes `comments.yaml` only — never touches `remote.md`), and Step 5 `./.opencode/tools/local-issues
+  push-body N` (actual: no `push-body` subcommand in the CLI surface — Phase 1.13
+  #998 is still open).
+
+  3. `issue-operations/platforms/local/SKILL.md` Capability Contract and CLI Tool
+  sections document `push-body`, `pull-body`, `push-artifacts`, `body-edit`, `tag-gate`
+  — none exist in the current CLI subcommand surface (`create, read, read-comments,
+  read-labels, read-sub-issues, update, comment, close, delete, search, list, link,
+  renumber, promote, init, sync, sync-file, doctor, validate-yaml`).
+
+  4. `local-issues comment --help` documents `--body (short text only)` while task
+  cards routinely pass multi-paragraph markdown bodies (works fine in practice — the
+  note is stale/misleading).
+
+
+  ## Expected Behavior
+
+
+  - The stakeholder comment route references a task file and CLI commands that exist,
+  or carries an interim branch for the pre-Phase-1.13 world (e.g., record `comments.yaml`
+  via `local-issues comment --type stakeholder` + post to the linked remote issue
+  at the platform layer per `github.platform`) until #998 lands.
+
+  - The comments architecture section and file names match the actual schema (`comments.yaml`,
+  not `comments.md`) — same drift class as #2477, which explicitly deferred "sibling
+  task cards with legacy references (candidate follow-ups)". This is that follow-up.
+
+
+  ## Steps to Reproduce
+
+
+  1. Load `issue-operations-comments/tasks/comment.md`; classify a comment as stakeholder
+  per Step 1.5.
+
+  2. Follow the route: read `platforms/local/tasks/push-body.md` → file not found.
+
+  3. Follow `issue-operations/platforms/local/tasks/comment.md` "Type: stakeholder"
+  Steps 3-5: `local-issues comment N --type stakeholder --body ...` succeeds but writes
+  `comments.yaml` only; `local-issues push-body N` → `invalid choice: ''push-body''`.
+
+  4. Compare `platforms/local/SKILL.md` "CLI Tool" section against `local-issues --help`
+  subcommand list.
+
+
+  ## Component Affected
+
+
+  - `.opencode/skills/issue-operations-comments/tasks/comment.md` (Step 1.5 stakeholder
+  route — dangling task-file reference)
+
+  - `.opencode/skills/issue-operations/platforms/local/tasks/comment.md` (stakeholder
+  procedure: `comments.md`/`remote.md` append/`push-body` all unimplemented)
+
+  - `.opencode/skills/issue-operations/platforms/local/SKILL.md` (Capability Contract
+  + CLI usage section vs actual surface)
+
+  - `.opencode/tools/local-issues` (stale `--body (short text only)` help text)
+
+
+  Discovered during live execution (2026-10-01 session): stakeholder scope-decision
+  comment for NewsRx/hermes-ingest-pubmed#13. Workaround used: local `comments.yaml`
+  record via `local-issues comment --type stakeholder` + direct `gh issue comment`
+  on the linked GitHub issue. Cross-references: #998 (Phase 1.13 — implementation
+  owner), #2477 (sibling-card drift class, deferred follow-ups), #985 (CLI rewrite
+  parent plan).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3)
+
+  '
 created_at: '2026-12-03T20:35:17+00:00'
-updated_at: '2026-12-03T20:35:17+00:00'
+updated_at: '2026-12-03T20:35:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2487
