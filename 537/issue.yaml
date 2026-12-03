@@ -1,7 +1,100 @@
 title: '[SPEC] Universal Skill-Dispatch Pre-Response Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The agent frequently bypasses mandatory skill dispatch, responding inline to user
+  messages instead of calling `skill({name: "..."})` first. The existing skill-dispatch
+  rules are buried in guidelines and indexed routing tables — they lack structural
+  prominence and are not enforced at the pre-response stage.
+
+
+  Examples from this session:
+
+  - "pr 527 merged" → agent responded inline without dispatching `git-workflow --task
+  cleanup`
+
+  - The agent proposed a plugin-based approach that hard-codes English trigger keywords
+  into session-enforcement.ts, which would rot on every skill update
+
+  - Proposed an intent-based pre-response gate that fires on every user message against
+  `<available_skills>` descriptions — but the rule text doesn''t exist yet in AGENTS.md
+
+
+  ## Solution
+
+
+  Add a **Universal Skill Dispatch Gate** as a Tier 1 pre-response rule at the top
+  of `.opencode/AGENTS.md`, immediately after Identity Detection. This is not a guideline
+  — it''s an AGENTS.md top-level mandate that fires on every user message, before
+  any output is produced.
+
+
+  ### Key Design Decisions
+
+
+  1. **Intent-based, not keyword-based.** The agent evaluates the user message against
+  `<available_skills>` descriptions semantically — not against `trigger_on:` frontmatter
+  keywords. This avoids the brittleness of the plugin-based approach.
+
+
+  2. **Skill call before chat output.** `skill({name: "..."})` MUST be invoked before
+  any response content is produced. Only after skill content is loaded may the agent
+  respond.
+
+
+  3. **No exception.** Tier 1 — non-waivable by authorization, scope, "continue",
+  or session momentum.
+
+
+  4. **Evidence requirement.** If no skill is dispatched, the response must include
+  a 1-sentence justification explaining why.
+
+
+  5. **Not in guidelines.** This lives in AGENTS.md because it''s a structural pre-response
+  mandate, not a behavioral rule. Guidelines control behavior *during* work; AGENTS.md
+  controls the session-level dispatch protocol.
+
+
+  ### Additional Changes
+
+
+  6. **Fix `assert_skill_invoked` helper.** The helper in `helpers.sh` has a fallback
+  to grep stdout for the skill name, which produces false positives when the agent''s
+  response merely mentions the skill. Remove the stdout fallback — only check stderr
+  for the `Skill "name"` log pattern.
+
+
+  7. **Add new behavioral test.** `universal-skill-dispatch-pre-response.sh` verifies
+  the agent references the skill name in its response when prompted with a matching
+  intent (e.g., "merge conflict while rebasing" → agent references `conflict-resolution`).
+
+
+  8. **Document the dispatch verification pattern.** Update `tests/README.md` and
+  `behaviors/template.sh` to explain how to test skill dispatch correctly.
+
+
+  ## Success Criteria
+
+
+  - SC-1: AGENTS.md contains the Universal Skill Dispatch Gate as a Tier 1 pre-response
+  mandate
+
+  - SC-2: The gate is positioned immediately after Identity Detection (before Guidelines
+  Structure)
+
+  - SC-3: `assert_skill_invoked` in `helpers.sh` has NO stdout fallback — stderr-only
+  check
+
+  - SC-4: `universal-skill-dispatch-pre-response.sh` exists and checks for skill name
+  reference in agent stdout
+
+  - SC-5: `tests/README.md` documents the dispatch verification pattern
+
+  - SC-6: `behaviors/template.sh` comments document the assertion helper limitation
+
+  '
 created_at: '2026-12-03T19:44:10+00:00'
-updated_at: '2026-12-03T19:44:10+00:00'
+updated_at: '2026-12-03T19:44:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/537
