@@ -1,0 +1,7 @@
+title: '[SPEC-FIX] Fix 1: Abort-aware sibling trimming in session-enforcement.ts messages.transform'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:51:54+00:00'
+updated_at: '2026-12-03T19:51:54+00:00'
