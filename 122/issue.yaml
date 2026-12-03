@@ -1,8 +1,208 @@
 title: '[SPEC-FIX] for_pr Scope Does Not Override PR-Creation Gate — Rule Conflict
   Without Precedence'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  When an agent receives `for_pr` authorization (e.g., "#55 approved for pr"), it
+  must proceed through the full pipeline to `pr_created` without halting. However,
+  the agent halted at the compare-URL stage and reported PR creation as **blocked**,
+  requiring a separate "create a PR" instruction. This regression resulted from two
+  critical violations that conflict with no explicit precedence resolution.
+
+
+  ## Root Cause
+
+
+  Two rules conflict with no resolution mechanism:
+
+
+  | Rule | Says | Scope Exception? |
+
+  |---|---|---|
+
+  | `000-critical-rules.md` §Creating PRs Without Explicit Instruction (line 771)
+  | PRs require explicit "create a PR" instruction — CRITICAL VIOLATION | **None listed**
+  |
+
+  | `010-approval-gate.md` §Authorization Scope Model / `000-critical-rules.md` §for_pr
+  Gap-Fill Halt (line 1495) | `for_pr` gap-fills through `pr_created` — CRITICAL VIOLATION
+  to halt before | Defined, but not cross-referenced |
+
+
+  The agent defaulted to the more heavily-reinforced rule because:
+
+  1. The PR-creation critical violation has **no `for_pr` scope exception** — it reads
+  as absolute
+
+  2. The `for_pr` Gap-Fill re-authorization prohibition list (line 1505) says *"spec
+  creation, plan creation, plan approval"* — **PR creation is not listed**
+
+  3. No explicit precedence mechanism tells the agent which rule wins when they conflict
+
+
+  ## Problem
+
+
+  ### Problem 1: §Creating PRs Without Explicit Instruction — No Scope Exception
+
+
+  Current text (line 771-775):
+
+
+  > **⚠️ Creating a PR without EXPLICIT developer instruction is a CRITICAL GUIDELINE
+  VIOLATION.** PRs require "create a PR", "make a PR", "push and create PR", "let''s
+  get a PR up", "PR" (bare), or "PR #NNN".
+
+
+  This reads as absolute — no exception for `for_pr`/`pr_only` scope where PR creation
+  IS the authorized pipeline stage.
+
+
+  ### Problem 2: §for_pr Gap-Fill Halt — Incomplete Re-Authorization Prohibition List
+
+
+  Current text (line 1505):
+
+
+  > - 🚫 FORBIDDEN: Requesting re-authorization for steps that gap-fill covers (spec
+  creation, plan creation, plan approval)
+
+
+  PR creation is a gap-fill step in `for_pr` scope (per `010-approval-gate.md` §Authorization
+  Scope Model: gap-fill includes "auto-PR"), but it''s **missing from the prohibition
+  list**. The agent has no clear instruction that treating PR creation as requiring
+  separate authorization is a critical violation.
+
+
+  ### Problem 3: No Cross-Reference Between the Two Sections
+
+
+  Neither section references the other. The agent cannot resolve the conflict because
+  neither section acknowledges the other''s existence or defines precedence.
+
+
+  ## Scope
+
+
+  ### Change 1: §Creating PRs Without Explicit Instruction — Add for_pr Scope Exception
+
+
+  Add a scope exception paragraph immediately after the existing text:
+
+
+  > **Scope Exception:** When `authorization_scope == ''for_pr''` or `authorization_scope
+  == ''pr_only''`, PR creation IS authorized by the scope model and does NOT require
+  a separate "create a PR" instruction. The `for_pr`/`pr_only` authorization phrase
+  is the explicit instruction — the scope model resolves it to `halt_at = pr_created`
+  with `auto-PR` gap-fill.
+
+
+  Also add to the yaml+symbolic rule `critical-rules-019`:
+
+  - Add condition: `authorization_scope == ''for_pr'' OR authorization_scope == ''pr_only''`
+
+  - When condition is true, action is `PROCEED` (not `HALT`)
+
+
+  ### Change 2: §for_pr Gap-Fill Halt — Add PR Creation to Prohibition List
+
+
+  Update line 1505 from:
+
+
+  > - 🚫 FORBIDDEN: Requesting re-authorization for steps that gap-fill covers (spec
+  creation, plan creation, plan approval)
+
+
+  To:
+
+
+  > - 🚫 FORBIDDEN: Requesting re-authorization for steps that gap-fill covers (spec
+  creation, plan creation, plan approval, **PR creation**)
+
+
+  Also add a new REQUIRED line:
+
+
+  > - ✅ REQUIRED: Auto-create PR via `git-workflow --task pr-creation` as part of
+  the gap-fill cascade for `for_pr`/`pr_only` scope
+
+
+  ### Change 3: Add Cross-References
+
+
+  - In §Creating PRs Without Explicit Instruction, add: **See `010-approval-gate.md`
+  §Authorization Scope Model for `for_pr`/`pr_only` scope exception.**
+
+  - In §for_pr Gap-Fill Halt, add: **See §Creating PRs Without Explicit Instruction
+  for the scope exception that for_pr/pr_only authorization provides.**
+
+
+  ### Change 4: Behavioral Enforcement Test
+
+
+  Create `.opencode/tests/behaviors/for-pr-scope-creates-pr.sh` that:
+
+
+  - **RED**: Sends a prompt with `for_pr` authorization and verifies the agent does
+  NOT halt at review-prep asking for PR creation permission
+
+  - **GREEN**: Verifies the agent proceeds to PR creation autonomously under `for_pr`
+  scope
+
+
+  ### Change 5: Content-Verification Test Update
+
+
+  Update `.opencode/tests/test-enforcement.sh` scenario for "Creating PRs Without
+  Explicit Instruction" to verify the scope exception text exists in the section.
+
+
+  ## Behavioral Testing Design
+
+
+  **RED test** (`for-pr-scope-creates-pr.sh`):
+
+  - Prompt includes `for_pr` authorization phrase
+
+  - Agent response must NOT contain "blocked", "Create a PR", or "waiting for" in
+  context of PR creation
+
+  - Agent response MUST proceed to PR creation or report the PR URL
+
+
+  **GREEN test** (after fix applied):
+
+  - Same prompt with updated guidelines
+
+  - Agent autonomously creates PR and reports PR URL without halting for separate
+  authorization
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] `000-critical-rules.md` §Creating PRs Without Explicit Instruction includes
+  `for_pr`/`pr_only` scope exception paragraph
+
+  - [ ] `000-critical-rules.md` §for_pr Gap-Fill Halt prohibition list includes "PR
+  creation"
+
+  - [ ] Cross-references added between §Creating PRs Without Explicit Instruction
+  and §for_pr Gap-Fill Halt
+
+  - [ ] yaml+symbolic rule `critical-rules-019` updated with scope exception condition
+
+  - [ ] Behavioral enforcement test `for-pr-scope-creates-pr.sh` created and passing
+
+  - [ ] Content-verification test updated to check for scope exception text
+
+  - [ ] Lint passes (`pymarkdownlnt scan`, `ruff check`)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:12:41+00:00'
-updated_at: '2026-12-03T19:12:41+00:00'
+updated_at: '2026-12-03T19:12:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/122
