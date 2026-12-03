@@ -1,0 +1,9 @@
+title: '[SPEC] Remote-body currency — local-artifact edits reconcile the remote body
+  in the same workflow; read-side conformance and divergence repairs; byline-prohibition
+  conformance'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T14:59:49+00:00'
+updated_at: '2026-12-03T14:59:49+00:00'
