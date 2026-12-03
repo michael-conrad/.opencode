@@ -1,8 +1,8 @@
-title: 'deck: agent infers tempo from terse developer directives and defers mandated
-  card loads - accuracy-first ruling not binding'
+title: '[SPEC] deck: accuracy-primacy binding over directive-tenor inference; stage-mandated
+  card loads never suppressible'
 status: open
 labels:
-- needs-approval
+- deck-behavior
 body: '## Summary
 
 
@@ -98,4 +98,4 @@ body: '## Summary
 
   '
 created_at: '2026-12-03T15:37:38+00:00'
-updated_at: '2026-12-03T15:37:52+00:00'
+updated_at: '2026-12-03T15:39:44+00:00'
