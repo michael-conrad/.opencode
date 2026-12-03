@@ -6,10 +6,53 @@ labels:
 - approved-for-pr
 - implement
 - verify
-body: ''
+body: "## Why\n\nMeasured evidence from `opencode.db` (3,444 sessions, 2026-03 → 2026-10):\
+  \ the main-agent first-turn prompt is ~22.0K tokens, of which ~15.3K is tool schemas.\
+  \ The gmail MCP contributes ~2.5K tokens of schema to every session while recording\
+  \ **19 total uses in seven months** — one direct probe plus a handful of genuine\
+  \ email flows, several of which occurred *inside* dispatched card workflows rather\
+  \ than as email-session requests.\n\nConstraint from the developer: **no plugin\
+  \ removals** — this deck is shared across projects, and other projects may need\
+  \ these servers. The token cost must therefore be cut by *hiding*, not deleting.\n\
+  \nMechanism (verified against opencode docs + source, Oct 2026): a blanket `permission`\
+  \ deny rule on a tool pattern (`\"gmail_*\": \"deny\"`) removes the tool's schema\
+  \ from the LLM request entirely (v1 `resolveTools`/`Permission.disabled`; v2 `whollyDisabled`).\
+  \ Servers must stay `enabled: true` — a globally disabled server cannot be re-enabled\
+  \ per-agent. Agent-level permission rules take precedence over global rules (docs:\
+  \ permissions, agents; mcp-servers \"Per agent\").\n\nDesign principle adopted in\
+  \ exploration: **every global deny is paired with a dedicated subagent card that\
+  \ allows the pattern** — the intent-match surface survives (anti-lobotomy), with\
+  \ minimal description text for auto-injection.\n\n## Final What\n\n1. Deck config\
+  \ (`.opencode/opencode.jsonc`) gains `\"permission\": { \"gmail_*\": \"deny\" }`.\
+  \ The gmail MCP server definition stays exactly as configured.\n2. New subagent\
+  \ card `.opencode/agent/email-ops.md`:\n   - `mode: subagent`, dispatched via the\
+  \ task tool on email intent.\n   - Explicit `permission: { \"gmail_*\": \"allow\"\
+  \ }` (never rely on the `ask` default).\n   - Minimal, matchable description (~24\
+  \ words): *\"Email operations via gmail MCP — search, read, draft, send mailbox\
+  \ mail. Dispatch when the work involves email, inbox, or attachments.\"*\n   - Card\
+  \ body carries the gmail tool-handling instructions and the email rules inherited\
+  \ from email-management: dry-run default for drafts, outward sends require explicit\
+  \ developer instruction in the session.\n3. Consequential edits (same change, governed\
+  \ surfaces — deck-governance admission gate applies at implementation):\n   - `email-management`\
+  \ skill description shrinks to recognition + dispatch-to-email-ops + outward-send\
+  \ authorization gate; direct gmail tool-workflow text moves into the card body.\n\
+  \   - Deck task cards whose workflows send email mid-task (issue/spec flows observed\
+  \ doing so) gain a \"route through email-ops\" line.\n\n## Verification\n\n- DB\
+  \ diff protocol: first-turn `tokens.input` for a standard main-agent session (same\
+  \ model) drops by ≥1,500 tokens vs the measured ~22.0K baseline.\n- Behavioral runs:\
+  \ main agent session exposes no `gmail_*` tools; email-ops dispatch exposes them\
+  \ and completes a mailbox read without a permission stall; an email-phrased request\
+  \ results in an email-ops dispatch.\n- Structural checks: deny rule present, card\
+  \ frontmatter and description word-count, no `mcp` definition removed anywhere.\n\
+  \nExpected effect: main-agent first-turn ~22.0K → ~17.5K tokens when combined with\
+  \ the math change; email capability remains one intent-match away.\n\nOut of scope:\
+  \ ragsync (not set up yet — developer instruction), jupyter scripts purge, floor\
+  \ external-access table rewrite (separate governed edit covering all three plugin\
+  \ changes), MCP definition relocation.\n"
 created_at: '2026-10-10T02:47:38+00:00'
-updated_at: '2026-10-10T04:09:29+00:00'
+updated_at: '2026-12-03T19:01:38+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2568
 phase: verify
 closed_at: '2026-10-10T04:09:29+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2568
