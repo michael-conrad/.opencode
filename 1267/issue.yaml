@@ -1,8 +1,62 @@
 title: '[BUG] Agent routes issue creation to parent repo instead of sub-repo owning
   the affected files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  When the agent needs to create an issue about files in `.opencode/` (guidelines,
+  skills), it routes the issue to the parent project repo (`NewsRx/hermes-ingest-pubmed`)
+  instead of the `.opencode` sub-repo (`michael-conrad/.opencode`). The agent has
+  session-init data mapping paths to repos but does not check file ownership before
+  routing.
+
+
+  ## Impact
+
+
+  Issues about `.opencode/` guidelines and skills land in the wrong repo, fragmenting
+  the project''s issue tracker. Fix specs, bug reports, and discussions about agent
+  behavior are filed against the parent project rather than the `.opencode` configuration
+  repo where they belong.
+
+
+  ## Root Cause
+
+
+  `issue-operations` dispatches based on `github.platform` but does not resolve the
+  target repo from the affected file paths. The agent defaults to the parent repo''s
+  owner/repo from session-init without verifying that the issue''s content matches
+  that repo''s scope. There is no pre-flight check that says "the files this issue
+  touches belong to repo X — verify the target repo is X."
+
+
+  ## Reproduction
+
+
+  1. Agent needs to file a bug about `.opencode/guidelines/000-critical-rules.md`
+
+  2. Agent calls `github_issue_write(owner=NewsRx, repo=hermes-ingest-pubmed, ...)`
+  — the parent repo
+
+  3. Issue is created in the wrong repo
+
+
+  ## Suggested Fix
+
+
+  Add a pre-creation gate in `issue-operations` (or the agent''s dispatch logic) that:
+
+  1. Extracts affected file paths from the issue body or context
+
+  2. Resolves each path''s repo ownership using session-init path→repo mappings
+
+  3. Verifies the target owner/repo matches the resolved repo
+
+  4. BLOCKs with `WRONG_REPO` on mismatch
+
+
+  *Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*'
 created_at: '2026-12-03T20:23:08+00:00'
-updated_at: '2026-12-03T20:23:08+00:00'
+updated_at: '2026-12-03T20:23:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1267
