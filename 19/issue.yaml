@@ -1,8 +1,284 @@
 title: '[SPEC] Workflow Philosophy Document — Design Philosophy and Tandem Workflow
   Reference'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec: Workflow Philosophy Document
+
+
+  STATUS: 1.1
+
+  CREATED: 2026-04-15
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  The AI agent workflow in this project is governed by a rich, deeply intentional
+  system of skills, guidelines, and critical rules — but there is no single document
+  that explains *why* the system works the way it does, or how the developer and the
+  AI agent operate as a tandem. A developer encountering `AGENTS.md` sees commands
+  and rules. An AI agent loading skills sees procedures and enforcement. Neither sees
+  the philosophy that connects them, nor understands the interdependencies that make
+  the tandem work.
+
+
+  Without this connective tissue, two things suffer: developers can''t anticipate
+  the agent''s behavior (leading to frustration and micromanagement), and the agent
+  can''t explain its own constraints in context (leading to opaque halts and seemingly
+  obstinate refusals). The workflow has gates, but the *reason for each gate* is invisible
+  unless you read 20+ skill files.
+
+
+  ## Context
+
+
+  The system currently has:
+
+  - `AGENTS.md` — operational reference (commands, rules, structure)
+
+  - `000-critical-rules.md` through `080-code-standards.md` — enforcement rules
+
+  - 30+ skills in `.opencode/skills/` — procedural workflows
+
+  - `140-planning-spec-creation.md` through `144-planning-spec-examples.md` — planning
+  guidelines
+
+
+  What''s missing: a **philosophy document** that reads as narrative prose, explains
+  the tandem relationship between developer and AI agent, maps the interdependencies
+  across the full lifecycle, and makes the *why* visible. This document doesn''t create
+  new rules — it explains the existing ones.
+
+
+  ## Delivered Artifact
+
+
+  A single file: `.opencode/WORKFLOW-PHILOSOPHY.md`
+
+
+  **Format**: Structured narrative prose — philosophy-first, with clear section headers
+  and flowing exposition. Not a reference manual of tables. Not a template. Reads
+  like a well-crafted technical essay that a human or an AI agent can absorb in one
+  sitting.
+
+
+  **Audience**: Dual — the developer reads it to understand how to work with the AI
+  agent; the AI agent reads it to understand its own operating boundaries and the
+  developer''s role.
+
+
+  ## Content Coverage
+
+
+  The document MUST address the following areas. The agent chooses how to organize
+  and name sections — these are content requirements, not section titles.
+
+
+  ### The Tandem Model
+
+  Who does what. The developer has authority (approves, merges, directs). The agent
+  has intelligence (explores, analyzes, implements, verifies). The boundary between
+  them: the agent never acts without authorization, the developer never needs to micromanage
+  implementation details. How the division of labor emerged from the recognition that
+  AI agents without constraints produce chaos, but AI agents with constraints and
+  context produce reliable results.
+
+
+  ### The Lifecycle: Idea to Merge
+
+  Walk through the full workflow as narrative — from the moment a developer has an
+  idea to the moment code lands on `dev`. Show how each stage transitions to the next,
+  what triggers the transition, and who owns it:
+
+
+  - **Exploration** (brainstorming skill): The agent asks one question at a time,
+  follows the developer''s answers, builds understanding. The developer drives; the
+  agent probes.
+
+  - **Specification** (spec-creation skill): The agent structures the exploration
+  into a spec. The spec is a GitHub Issue — not a file, not a chat message. Why GitHub
+  Issues: persistence, traceability, reviewability.
+
+  - **Authorization** (approval-gate skill): The developer says "approved" or "go".
+  Why this is explicit: discussion conclusions aren''t authorization. Confirmation
+  isn''t authorization. The word is the word.
+
+  - **Planning** (writing-plans skill): The agent transforms the approved spec into
+  an implementation plan. Plans are separate GitHub Issues. The plan-bridge hierarchy:
+  Spec → Plan → Sub-issues. Why this hierarchy exists: separation of WHAT (spec) from
+  HOW (plan), with sub-issues as trackable implementation units.
+
+  - **Implementation** (divide-and-conquer, executing-plans skills): The agent dispatches
+  sub-agents. The main agent orchestrates but never implements directly. Branch-per-issue,
+  worktrees, sequential stacking. Why stacking is default: hidden dependencies emerge
+  in the merge.
+
+  - **Verification** (verification-before-completion, finishing-a-development-branch
+  skills): Evidence before claims. Tests, lint, typecheck. No "looks correct" — proof
+  or halt.
+
+  - **Review Preparation** (git-workflow review-prep): Compare URL, executive summary,
+  byline. The developer reviews on GitHub, not in chat.
+
+  - **PR and Merge**: Created only when the developer explicitly says "create a PR".
+  The agent never merges. Closed issues only after merge confirmed.
+
+
+  ### The Gating Philosophy
+
+  Why gates exist at every stage. Not because the agent can''t be trusted — because
+  context is volatile. A spec created on Tuesday may be stale by Thursday. An authorization
+  given in one session evaporates in the next. Gates aren''t obstacles; they''re checkpoints
+  that ensure the right information is present before irreversible actions. The spec
+  gate ensures investigation happened. The plan gate ensures the spec was understood.
+  The implementation gate ensures authorization was explicit. The merge gate ensures
+  verification passed.
+
+
+  ### Interdependencies: What Connects to What
+
+  Map the key interdependencies between skills, guidelines, and the developer. Not
+  a comprehensive dependency graph — a narrative explanation of how the major components
+  depend on each other. At minimum, cover:
+
+
+  - How `brainstorming` feeds `spec-creation`, and why skipping one breaks the other
+
+  - How `spec-creation` produces the artifact that `spec-auditor` validates
+
+  - How `approval-gate` connects to `writing-plans` and the authorization cascade
+
+  - How `writing-plans` creates the Plan that `github-sub-issues` structures
+
+  - How `executing-plans` dispatches to `divide-and-conquer`, which dispatches to
+  sub-agents
+
+  - How `verification-before-completion` and `finishing-a-development-branch` close
+  the loop
+
+  - How `git-workflow` review-prep and cleanup bookend the PR flow
+
+  - How `concern-separation-auditor` and `plan-fidelity-auditor` relate to `spec-auditor`
+
+  - How the guidelines (`010-approval-gate.md`, `020-go-prohibitions.md`, `140-*`)
+  provide the rules that skills enforce
+
+  - How `AGENTS.md` is the operational interface that both audiences read first
+
+
+  ### The Prose-Driven Principle
+
+  The system''s design philosophy: agents choose structure based on the problem, not
+  from templates. Phase names describe concerns, not activities. Specs cover required
+  content areas in whatever format serves the spec''s complexity. Plans use TDD steps
+  but the phase structure is AI-judged. Why this matters: rigid templates produce
+  shallow compliance (the form is right but the thinking is missing). Prose-driven
+  work produces deep engagement (the agent must think about *what* to write, not just
+  fill in boxes).
+
+
+  ### The Fresh-Start Contract
+
+  Why every spec, plan, and issue must be self-contained. Every session starts at
+  zero. The AI agent has no memory of yesterday''s conversation. If context is lost
+  between sessions, the document must carry it. This is why specs include inline context,
+  why sub-issues should carry phase prose, why decision logs persist on GitHub Issues.
+  The developer doesn''t have to re-explain; the document speaks for itself.
+
+
+  ### Where the Rules Live
+
+  A guide to the system''s architecture — not re-documenting the rules, but explaining
+  where they live and how they connect. `AGENTS.md` is the entry point. Guidelines
+  enforce constraints. Skills enforce procedures. The relationship: guidelines state
+  the rule, skills execute the procedure. Neither alone is sufficient — rules without
+  procedures are ignorable, procedures without rules are undirected.
+
+
+  ## Success Criteria
+
+
+  - [ ] File exists at `.opencode/WORKFLOW-PHILOSOPHY.md`
+
+  - [ ] Covers full lifecycle from idea through merge as narrative
+
+  - [ ] Developer and AI agent roles are clearly bounded with specific examples
+
+  - [ ] Maps at least 10 interdependencies to named skills/guidelines
+
+  - [ ] Reads as narrative prose (philosophy-first), not reference-manual tables
+
+  - [ ] A developer with zero prior context can read it and understand how the tandem
+  works
+
+  - [ ] An AI agent can read it and understand its operating constraints and design
+  rationale
+
+  - [ ] References specific skills/guidelines by name without duplicating their content
+
+  - [ ] Explains the gating philosophy — why gates exist, not just that they exist
+
+  - [ ] Explains the prose-driven principle and the fresh-start contract
+
+  - [ ] Includes a "where the rules live" section connecting AGENTS.md → guidelines
+  → skills
+
+  - [ ] Document is self-contained (satisfies its own fresh-start requirements)
+
+
+  ## Edge Cases
+
+
+  - **Document drift**: As skills/guidelines evolve, the philosophy document could
+  become outdated. It should reference skills by name (not quote them), reducing synch
+  burden.
+
+  - **Too long**: If the document exceeds reasonable length, the agent should use
+  section headers and prose flow to keep it scannable. Target: a focused reader can
+  absorb it in 10-15 minutes.
+
+  - **Duplicate of AGENTS.md**: Must NOT restate operational rules. The philosophy
+  document explains *why*; AGENTS.md states *what*.
+
+
+  ## What This Is NOT
+
+
+  - NOT a new rules document — creates no new constraints
+
+  - NOT a replacement for AGENTS.md — AGENTS.md remains the operational reference
+
+  - NOT a template for specs or plans
+
+  - NOT a policy document that must be kept in sync with every guideline change
+
+  - NOT a comprehensive dependency graph — narrative interdependencies, not exhaustive
+  mapping
+
+
+  ## Decision Rationale
+
+
+  The workflow philosophy is intentionally separate from the operational reference
+  (AGENTS.md) because mixing *why* with *what* produces documents that serve neither
+  audience well. Developers reading AGENTS.md want commands and structure. AI agents
+  loading skills want procedures and enforcement. Both audiences need the philosophy
+  — but at different times, for different reasons. A standalone document lets each
+  audience absorb the design rationale without cluttering the operational interface
+  they use daily.
+
+
+  ---
+
+
+  **Cross-Ref:** Brothertown-Language/snea-shoebox-editor#864 (original issue — refiled
+  here)
+
+
+  🤖 OpenCode (ollama-cloud/glm-5.1) created'
 created_at: '2026-12-03T19:06:46+00:00'
-updated_at: '2026-12-03T19:06:46+00:00'
+updated_at: '2026-12-03T19:06:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/19
