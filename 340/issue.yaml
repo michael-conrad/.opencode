@@ -1,7 +1,30 @@
 title: '[PHASE] Phase 4: Cloud Benchmarks — C1, C2, C3, C4, C5'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 4: Cloud Benchmarks — C1, C2, C3, C4, C5
+
+
+  **Why this phase exists:** Cloud models provide the comparison baseline for local
+  model quality. No VRAM measurement needed. API latency provides distinct timing
+  profile.
+
+
+  **What it must accomplish:** C1→C2→C3→C4→C5, each runs T1-T4 with 180s timeout.
+  vram_* fields null. 20 result.json files.
+
+
+  **Dependencies:** Phase 1 (test-model.sh with cloud branching)
+
+
+  **Tasks:**
+
+  - Task 5: Execute Cloud Benchmarks
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:37+00:00'
-updated_at: '2026-12-03T19:28:37+00:00'
+updated_at: '2026-12-03T19:28:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/340
