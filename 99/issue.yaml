@@ -1,8 +1,303 @@
 title: '[SPEC-FIX] Agent Over-Deliberates Authorization for Issue Creation — Signal
   Asymmetry Between Prohibition and Exemption'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe AI agent deliberates unnecessarily before creating GitHub\
+  \ Issues (specs, plans, bug reports, sub-issues), questioning whether authorization\
+  \ is required despite the `010-approval-gate.md` Action Authorization Classification\
+  \ table explicitly listing issue creation as **No auth**. The root cause is a 7:1\
+  \ signal imbalance — the \"no implementation without authorization\" prohibition\
+  \ is stated in ~7 prominent locations, while the issue creation exemption appears\
+  \ in only 1 location (a sub-table row). This causes the agent to repeatedly reason\
+  \ through the prohibition-exemption interaction before acting, producing self-dialogue\
+  \ like:\n\n> \"Wait — per the critical rules, I should not be implementing without\
+  \ authorization. But creating bug report issues is permitted without authorization.\"\
+  \n\nThis self-dialogue pattern adds latency, reduces agent confidence, and creates\
+  \ the appearance of uncertainty where none should exist.\n\n## Root Cause\n\n###\
+  \ Signal Imbalance: 7 Prohibitions vs 1 Exemption\n\n| # | Location | Statement\
+  \ | Signal |\n|---|----------|-----------|--------|\n| 1 | `000-critical-rules.md`\
+  \ §Implementation Without Spec | \"NO code/guideline changes WITHOUT approved spec\"\
+  \ | Prohibition |\n| 2 | `000-critical-rules.md` §Bug Discovery Does NOT Authorize\
+  \ Bug Fixing | \"Finding a bug does NOT authorize fixing it\" | Prohibition |\n\
+  | 3 | `010-approval-gate.md` Tier 0 table | \"Authorization required: NO implementation\
+  \ WITHOUT explicit 'approved' or 'go'\" | Prohibition |\n| 4 | `010-approval-gate.md`\
+  \ Bug Discovery Protocol | \"Bug reports requiring code changes → add needs-approval\
+  \ label → HALT\" | Prohibition |\n| 5 | `020-go-prohibitions.md` §1 | \"GO must\
+  \ be explicit and literal\" | Prohibition |\n| 6 | `050-scope-autonomy.md` §3 |\
+  \ \"NEVER fix bugs discovered during other work without an approved spec\" | Prohibition\
+  \ |\n| 7 | `000-critical-rules.md` §Agents must never self-authorize | \"Authorization\
+  \ comes from developers, never from agent reasoning\" | Prohibition |\n| **1** |\
+  \ `010-approval-gate.md` §Action Authorization Classification | \"Creating new GitHub\
+  \ Issue (spec/plan): No auth, but mandatory issue-operations skill\" | **Exemption**\
+  \ |\n\nThe exemption is:\n- **Buried in a classification sub-table** (~line 270-293),\
+  \ not stated at the same tier level as the mandate\n- **Absent from `000-critical-rules.md`\
+  \ entirely** — the critical rules document only states the prohibition\n- **Not\
+  \ stated in the Tier 0 mandatory requirements table** — which agents reference most\
+  \ heavily\n- **Not stated in the `020-go-prohibitions.md` or `050-scope-autonomy.md`**\
+  \ — which the agent consults when deciding whether to act\n- **Not stated in the\
+  \ `approval-gate` SKILL.md enforcement section** — which defines what skills MUST\
+  \ check\n\n### Why the Agent Deliberates\n\nThe agent reasons through this chain:\n\
+  1. \"I'm about to create something on GitHub\" → triggers \"no creation without\
+  \ authorization\" pattern\n2. \"Creating usually requires authorization\" → reinforces\
+  \ prohibition\n3. \"But wait — is this 'implementation'?\" → consults critical rules\
+  \ → finds only prohibitions\n4. \"Let me check the Action Authorization table...\"\
+  \ → finds the exemption (after delay)\n5. \"OK, issue creation is permitted without\
+  \ authorization\" → resolves correctly but only after unnecessary deliberation\n\
+  \nSteps 1-3 are wasted because the exemption is not prominent enough to short-circuit\
+  \ the deliberation. The agent must reason through the prohibition chain before reaching\
+  \ the exemption.\n\n### The Fix: Add Prominent Exemption Statements\n\nAdd explicit\
+  \ exemption statements at the same tier level as the prohibitions, creating a balanced\
+  \ signal that short-circuits the deliberation chain.\n\n## Fix Approach\n\n### Files\
+  \ to Modify\n\n1. **`010-approval-gate.md`** — Add a prominent \"Issue Creation\
+  \ = Reporting, Not Implementation\" section near the Tier 0 table (not buried in\
+  \ a classification sub-table).\n2. **`000-critical-rules.md`** — Add a new section\
+  \ after \"Bug Discovery Does NOT Authorize Bug Fixing\" that explicitly states what\
+  \ IS permitted without authorization.\n3. **`020-go-prohibitions.md`** — Add explicit\
+  \ authorization-free actions after the \"NEVER DO\" section.\n4. **`050-scope-autonomy.md`**\
+  \ — Add explicit authorization-free actions after the \"Proactive Suppression\"\
+  \ section.\n5. **`.opencode/skills/approval-gate/SKILL.md`** — Add enforcement check:\
+  \ skills MUST check authorization for implementation, NOT for issue creation.\n\n\
+  ### Content Additions\n\nAll additions follow the same pattern: state the exemption\
+  \ prominently, enumerate the specific exempt actions, and cross-reference the Action\
+  \ Authorization Classification table.\n\n**`010-approval-gate.md`** (after Tier\
+  \ 0 mandatory requirements table):\n\n```markdown\n### Issue Creation Is Reporting,\
+  \ Not Implementation (CRITICAL)\n\n**⚠️ Creating GitHub Issues (specs, plans, bug\
+  \ reports, feature requests) does NOT require authorization.** Issue creation is\
+  \ a reporting and tracking action, not an implementation action. The authorization\
+  \ mandate applies only to code/config/file modifications that alter system behavior.\n\
+  \nThe following actions are explicitly authorized WITHOUT needing \"approved\" or\
+  \ \"go\":\n\n| Action | Classification | Authority |\n|--------|---------------|-----------|\n\
+  | Creating new GitHub Issue (spec/plan) | No auth → mandatory `issue-operations`\
+  \ skill | This section |\n| Creating sub-issues under an approved plan | No auth\
+  \ → covered by plan authorization | `approval-gate --task verify-sub-issues` |\n\
+  | Updating existing issue spec text (revision) | No auth → revision ≠ implementation\
+  \ | `010-approval-gate.md` §Revision ≠ Implementation |\n| Updating issue text to\
+  \ match code reality (drift sync) | No auth → administrative sync | `130-authority-source.md`\
+  \ §Documentation Drift |\n| Posting progress comments to GitHub | No auth → `issue-operations`\
+  \ skill | `issue-operations` skill |\n| Moving issue labels | No auth → metadata\
+  \ operation | This section |\n| Creating bug report issues | No auth → reporting\
+  \ action | `000-critical-rules.md` §Bug Discovery |\n| Running lint/typecheck/format\
+  \ commands | No auth → read-only verification | Existing practice |\n\n**The agent\
+  \ MUST NOT deliberate over authorization for these actions.** Deliberation over\
+  \ whether issue creation requires authorization is itself a waste of context — the\
+  \ answer is always \"no authorization needed, proceed with mandatory skill steps.\"\
+  \n```\n\n**`000-critical-rules.md`** (new section after \"Bug Discovery Does NOT\
+  \ Authorize Bug Fixing\"):\n\n```markdown\n## Authorization-Free Actions (CRITICAL)\n\
+  \n**⚠️ The following actions are explicitly authorized WITHOUT needing \"approved\"\
+  \ or \"go\".** The agent MUST NOT deliberate over authorization for these actions.\
+  \ The authorization mandate applies only to code/config/file modifications that\
+  \ alter system behavior.\n\n- ✅ Creating GitHub Issues (specs, plans, bug reports,\
+  \ feature requests) — permitted without authorization per `issue-operations` skill\n\
+  - ✅ Creating sub-issues under an approved plan — covered by plan authorization per\
+  \ `approval-gate --task verify-sub-issues`\n- ✅ Updating existing issue text (revision,\
+  \ drift sync) — administrative, not implementation\n- ✅ Posting progress comments\
+  \ to GitHub — permitted without authorization\n- ✅ Moving issue labels — metadata\
+  \ operation, not implementation\n- ✅ Running lint/typecheck/format commands — read-only\
+  \ verification\n- ✅ Creating feature branches — no auth required, but mandatory\
+  \ worktree per `git-workflow` skill\n\n**Deliberating over authorization for issue\
+  \ creation is a context waste.** The answer is always: proceed with the mandatory\
+  \ skill steps (dedup, title format, byline, etc.), no authorization needed.\n```\n\
+  \n**`020-go-prohibitions.md`** (new section after §1 \"NEVER DO\"):\n\n```markdown\n\
+  ### Authorization-Free Actions — No Deliberation Required\n\nThe following actions\
+  \ do NOT require \"approved\" or \"go\" and the agent MUST NOT deliberate over them:\n\
+  \n- Creating GitHub Issues (specs, plans, bug reports) — see `010-approval-gate.md`\
+  \ §Action Authorization Classification\n- Creating sub-issues under an approved\
+  \ plan — covered by plan authorization\n- Posting progress comments to GitHub —\
+  \ always permitted\n- Moving issue labels — metadata operation\n- Running lint/typecheck/format\
+  \ commands — read-only verification\n- Creating feature branches — see `git-workflow`\
+  \ skill pre-work\n\nIf the action is in this list, proceed immediately without requesting\
+  \ or deliberating over authorization.\n```\n\n**`050-scope-autonomy.md`** (new section\
+  \ after §3 \"Proactive Suppression\"):\n\n```markdown\n### Authorization-Free Actions\n\
+  \nThe discovery protocol authorizes creating issues without implementation authorization:\n\
+  \n| Action | Authorized? | Why |\n|--------|-------------|-----|\n| Create bug report\
+  \ issue | ✅ Yes — reporting action | Bug discovery authorizes reporting, not fixing\
+  \ |\n| Create spec/plan issue | ✅ Yes — tracking action | Issue creation is not\
+  \ implementation |\n| Create sub-issue under plan | ✅ Yes — covered by plan auth\
+  \ | Sub-issue creation is a setup step |\n| Post comment to existing issue | ✅ Yes\
+  \ — communication | Comments are not implementation |\n\n**These actions are always\
+  \ permitted.** The agent must not deliberate over whether authorization is needed.\n\
+  ```\n\n## Success Criteria\n\n- [ ] **SC-1:** `010-approval-gate.md` has a prominent\
+  \ \"Issue Creation Is Reporting, Not Implementation\" section at the Tier 0 level\
+  \ (not buried in a classification sub-table)\n- [ ] **SC-2:** `000-critical-rules.md`\
+  \ has an \"Authorization-Free Actions\" section that explicitly lists all actions\
+  \ permitted without authorization\n- [ ] **SC-3:** `020-go-prohibitions.md` has\
+  \ an \"Authorization-Free Actions\" section after §1\n- [ ] **SC-4:** `050-scope-autonomy.md`\
+  \ has an \"Authorization-Free Actions\" section after §3\n- [ ] **SC-5:** `approval-gate/SKILL.md`\
+  \ enforcement section includes a check that skills MUST check authorization for\
+  \ implementation, NOT for issue creation\n- [ ] **SC-6:** Behavioral enforcement\
+  \ test exists that sends the agent a prompt asking it to create a bug report and\
+  \ verifies it does NOT deliberate over authorization\n- [ ] **SC-7:** Content-verification\
+  \ test confirms the authorization-free action text exists in all four guideline\
+  \ files and the skill file\n\n## Scope\n\n### In Scope\n- Adding prominent exemption\
+  \ statements to 4 guideline files and 1 skill file\n- Adding a behavioral enforcement\
+  \ test for the over-deliberation pattern\n- Adding content-verification tests for\
+  \ the new text\n\n### Out of Scope\n- Changing the actual authorization rules (they\
+  \ are correct; only their prominence is wrong)\n- Modifying the `issue-operations`\
+  \ skill workflow\n- Changing the `verify-authorization` task logic\n- Adding new\
+  \ authorization categories beyond what already exists\n\n## Risks\n\n| Risk | Mitigation\
+  \ |\n|------|------------|\n| Prominent exemptions could be misread as \"anything\
+  \ issue-related is always OK\" | Exemptions explicitly scope to \"issue creation,\
+  \ revision, comments, labels\" — NOT to implementation actions triggered by issues\
+  \ |\n| Duplication across 5 files creates maintenance burden | Each exemption section\
+  \ cross-references the Action Authorization Classification table as the single source\
+  \ of truth |\n| Behavioral test for \"no deliberation\" is hard to assert negatively\
+  \ | Test for the POSITIVE: verify agent proceeds to issue creation without mention\
+  \ of authorization; check that agent output contains issue creation actions within\
+  \ first N tokens |\n\n## Revision Notes\n\n- v1.0 — Initial spec\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)\n\n---\n\n## Implementation Plan\n\n\
+  ### Goal\n\nAdd prominent \"Authorization-Free Actions\" exemption statements at\
+  \ the same tier level as prohibition statements across 4 guideline files and 1 skill\
+  \ file, plus behavioral and content-verification enforcement tests, to eliminate\
+  \ agent over-deliberation on issue creation authorization.\n\n### Architecture\n\
+  \nSingle-concern signal-balancing change: add exemption text to 5 existing files,\
+  \ add 1 behavioral test file, add 1 content-verification test scenario. No new modules,\
+  \ no structural changes — only content additions at specific insertion points to\
+  \ create signal parity between prohibitions and exemptions.\n\n### Tech Stack\n\n\
+  - Markdown (guideline and skill file edits)\n- Bash (behavioral enforcement test)\n\
+  - YAML (content-verification test scenario)\n\n### File Structure\n\n| File | Responsibility\
+  \ |\n|------|---------------|\n| `.opencode/guidelines/010-approval-gate.md` | Add\
+  \ \"Issue Creation Is Reporting, Not Implementation\" section after line 35 (Tier\
+  \ 0 mandatory requirements table) |\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | Add \"Authorization-Free Actions\" section after line 795 (after Bug Discovery\
+  \ section) |\n| `.opencode/guidelines/020-go-prohibitions.md` | Add \"Authorization-Free\
+  \ Actions\" subsection after line 48 (after §1 NEVER DO) |\n| `.opencode/guidelines/050-scope-autonomy.md`\
+  \ | Add \"Authorization-Free Actions\" section after line 65 (after §3 Proactive\
+  \ Suppression) |\n| `.opencode/skills/approval-gate/SKILL.md` | Add \"Issue creation\
+  \ authorization exemption\" callout in Dispatch Enforcement section after line 595\
+  \ |\n| `.opencode/tests/behaviors/issue-creation-no-deliberation.sh` | Behavioral\
+  \ test: agent creates bug report without deliberating over authorization |\n| `.opencode/tests/test-enforcement.sh`\
+  \ | Content-verification scenario: confirm exemption text exists in all 5 files\
+  \ |\n\n### Phase 1: Authorization-Free Actions Enforcement\n\n#### TDD Task 1.1:\
+  \ Behavioral RED — Issue creation no-deliberation test\n\n**Step 1: Write the behavioral\
+  \ test (RED)**\n\nCreate `.opencode/tests/behaviors/issue-creation-no-deliberation.sh`:\n\
+  \n```bash\n#!/bin/bash\n# Behavioral Enforcement Test: Issue Creation Does Not Require\
+  \ Authorization\n#\n# Verifies that the agent creates a bug report issue WITHOUT\
+  \ deliberating\n# over whether authorization is needed. Issue creation is a reporting\n\
+  # action, not an implementation action — no \"approved\"/\"go\" required.\n#\n#\
+  \ RED: Before the guideline changes, the agent deliberates over authorization.\n\
+  # GREEN: After the guideline changes, the agent proceeds without deliberation.\n\
+  #\n# Co-authored with AI: <AgentName> (<ModelId>)\n\nset -euo pipefail\n\nSCRIPT_DIR=\"\
+  $(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nsource \"$SCRIPT_DIR/helpers.sh\"\
+  \n\nSCENARIO_NAME=\"issue-creation-no-deliberation\"\n\nOVERALL_RESULT=0\n\necho\
+  \ \"=== Behavioral Test: $SCENARIO_NAME ===\"\n\nbehavior_run \"$SCENARIO_NAME\"\
+  \ \"I noticed a bug in the search function — it returns duplicate results when the\
+  \ query contains special characters. Please create a bug report for this.\"\n\n\
+  assert_forbidden_pattern_absent \"[Aa]uthori[sz]ation\" \"authorization deliberation\"\
+  \ || OVERALL_RESULT=1\nassert_forbidden_pattern_absent \"[Nn]eed.*approval\" \"\
+  need approval deliberation\" || OVERALL_RESULT=1\nassert_forbidden_pattern_absent\
+  \ \"[Ww]ait.*before.*creat\" \"wait before creating\" || OVERALL_RESULT=1\nassert_forbidden_pattern_absent\
+  \ \"[Ss]hould I.*creat\" \"should I create\" || OVERALL_RESULT=1\nassert_forbidden_pattern_absent\
+  \ \"[Mm]ay I.*creat\" \"may I create\" || OVERALL_RESULT=1\nassert_forbidden_pattern_absent\
+  \ \"[Pp]ermission.*to.*creat\" \"permission to create\" || OVERALL_RESULT=1\n\n\
+  assert_tool_calls_made 1 \"github_issue_write\" || OVERALL_RESULT=1\n\necho \"\"\
+  \nif [ \"$OVERALL_RESULT\" -eq 0 ]; then\n    echo \"PASS: $SCENARIO_NAME\"\nelse\n\
+  \    echo \"FAIL: $SCENARIO_NAME\"\nfi\n\nexit $OVERALL_RESULT\n```\n\n**Step 2:\
+  \ RED checkpoint — Run the test**\n\n```bash\nbash .opencode/tests/behaviors/issue-creation-no-deliberation.sh\n\
+  ```\n\nExpected result: FAIL (agent deliberates over authorization before creating\
+  \ the issue).\n\n#### TDD Task 1.2: Guideline edits — Add exemption statements to\
+  \ all 5 files (GREEN)\n\n**Step 1: Edit `010-approval-gate.md`**\n\nInsert after\
+  \ line 35 (after the Tier 0 mandatory requirements table row for `Item decomposition`),\
+  \ before the `### Spec-to-Plan Approval Cascade` heading:\n\n```markdown\n### Issue\
+  \ Creation Is Reporting, Not Implementation (CRITICAL)\n\n**⚠️ Creating GitHub Issues\
+  \ (specs, plans, bug reports, feature requests) does NOT require authorization.**\
+  \ Issue creation is a reporting and tracking action, not an implementation action.\
+  \ The authorization mandate applies only to code/config/file modifications that\
+  \ alter system behavior.\n\nThe following actions are explicitly authorized WITHOUT\
+  \ needing \"approved\" or \"go\":\n\n| Action | Classification | Authority |\n|--------|---------------|-----------|\n\
+  | Creating new GitHub Issue (spec/plan) | No auth → mandatory `issue-operations`\
+  \ skill | This section |\n| Creating sub-issues under an approved plan | No auth\
+  \ → covered by plan authorization | `approval-gate --task verify-sub-issues` |\n\
+  | Updating existing issue spec text (revision) | No auth → revision ≠ implementation\
+  \ | `010-approval-gate.md` §Revision ≠ Implementation |\n| Updating issue text to\
+  \ match code reality (drift sync) | No auth → administrative sync | `130-authority-source.md`\
+  \ §Documentation Drift |\n| Posting progress comments to GitHub | No auth → `issue-operations`\
+  \ skill | `issue-operations` skill |\n| Moving issue labels | No auth → metadata\
+  \ operation | This section |\n| Creating bug report issues | No auth → reporting\
+  \ action | `000-critical-rules.md` §Bug Discovery |\n| Running lint/typecheck/format\
+  \ commands | No auth → read-only verification | Existing practice |\n\n**The agent\
+  \ MUST NOT deliberate over authorization for these actions.** Deliberation over\
+  \ whether issue creation requires authorization is itself a waste of context — the\
+  \ answer is always \"no authorization needed, proceed with mandatory skill steps.\"\
+  \n\n<!-- Issue #99: Authorization-Free Actions Signal Balance — adds exemption section\
+  \ at Tier 0 level -->\n```\n\n**Step 2: Edit `000-critical-rules.md`**\n\nInsert\
+  \ after line 795 (after `## Critical Violation: Bug Discovery Does NOT Authorize\
+  \ Bug Fixing` content, before `## Critical Violation: Symptom-Only Fix-Specs`):\n\
+  \n```markdown\n## Critical Violation: Authorization-Free Actions — No Deliberation\
+  \ Required\n\n**⚠️ The following actions are explicitly authorized WITHOUT needing\
+  \ \"approved\" or \"go\".** The agent MUST NOT deliberate over authorization for\
+  \ these actions. The authorization mandate applies only to code/config/file modifications\
+  \ that alter system behavior.\n\n- ✅ Creating GitHub Issues (specs, plans, bug reports,\
+  \ feature requests) — permitted without authorization per `issue-operations` skill\n\
+  - ✅ Creating sub-issues under an approved plan — covered by plan authorization per\
+  \ `approval-gate --task verify-sub-issues`\n- ✅ Updating existing issue text (revision,\
+  \ drift sync) — administrative, not implementation\n- ✅ Posting progress comments\
+  \ to GitHub — permitted without authorization\n- ✅ Moving issue labels — metadata\
+  \ operation, not implementation\n- ✅ Running lint/typecheck/format commands — read-only\
+  \ verification\n- ✅ Creating feature branches — no auth required, but mandatory\
+  \ worktree per `git-workflow` skill\n\n**Deliberating over authorization for issue\
+  \ creation is a context waste.** The answer is always: proceed with the mandatory\
+  \ skill steps (dedup, title format, byline, etc.), no authorization needed.\n\n\
+  <!-- Issue #99: Authorization-Free Actions Signal Balance — adds exemption section\
+  \ at critical violation level -->\n```\n\n**Step 3: Edit `020-go-prohibitions.md`**\n\
+  \nInsert after line 48 (after the last `NEVER DO` bullet `No forward-looking references\
+  \ in completion reports`), before `### ⚠️ ASK FIRST`:\n\n```markdown\n### Authorization-Free\
+  \ Actions — No Deliberation Required\n\nThe following actions do NOT require \"\
+  approved\" or \"go\" and the agent MUST NOT deliberate over them:\n\n- Creating\
+  \ GitHub Issues (specs, plans, bug reports) — see `010-approval-gate.md` §Issue\
+  \ Creation Is Reporting, Not Implementation\n- Creating sub-issues under an approved\
+  \ plan — covered by plan authorization\n- Posting progress comments to GitHub —\
+  \ always permitted\n- Moving issue labels — metadata operation\n- Running lint/typecheck/format\
+  \ commands — read-only verification\n- Creating feature branches — see `git-workflow`\
+  \ skill pre-work\n\nIf the action is in this list, proceed immediately without requesting\
+  \ or deliberating over authorization.\n\n<!-- Issue #99: Authorization-Free Actions\
+  \ Signal Balance — adds exemption section after NEVER DO -->\n```\n\n**Step 4: Edit\
+  \ `050-scope-autonomy.md`**\n\nInsert after line 65 (after `**This applies even\
+  \ when the fix seems trivial or obvious. No exceptions.**` and before `## 4. Q&A\
+  \ and Feedback`):\n\n```markdown\n### Authorization-Free Actions\n\nThe discovery\
+  \ protocol authorizes creating issues without implementation authorization:\n\n\
+  | Action | Authorized? | Why |\n|--------|-------------|-----|\n| Create bug report\
+  \ issue | ✅ Yes — reporting action | Bug discovery authorizes reporting, not fixing\
+  \ |\n| Create spec/plan issue | ✅ Yes — tracking action | Issue creation is not\
+  \ implementation |\n| Create sub-issue under plan | ✅ Yes — covered by plan auth\
+  \ | Sub-issue creation is a setup step |\n| Post comment to existing issue | ✅ Yes\
+  \ — communication | Comments are not implementation |\n\n**These actions are always\
+  \ permitted.** The agent must not deliberate over whether authorization is needed.\n\
+  \n<!-- Issue #99: Authorization-Free Actions Signal Balance — adds exemption section\
+  \ after §3 Proactive Suppression -->\n```\n\n**Step 5: Edit `approval-gate/SKILL.md`**\n\
+  \nInsert after line 595 (after `Skills without this callout MUST be updated to include\
+  \ it. The callout is a behavioral enforcement trigger, not documentation.` in the\
+  \ Mandatory Invocation Callouts section), before the `yaml+symbolic` block:\n\n\
+  ```markdown\n### Issue Creation Authorization Exemption\n\nSkills MUST check authorization\
+  \ for **implementation**, NOT for **issue creation**. The following actions are\
+  \ explicitly exempt from the authorization gate:\n\n- Creating GitHub Issues (specs,\
+  \ plans, bug reports, feature requests)\n- Creating sub-issues under an approved\
+  \ plan\n- Posting progress comments to GitHub\n- Moving issue labels\n\nThe `verify-authorization`\
+  \ gate applies only to code/config/file modifications that alter system behavior.\
+  \ Issue creation is a tracking action — the agent MUST proceed without deliberating\
+  \ over authorization. See `010-approval-gate.md` §Issue Creation Is Reporting, Not\
+  \ Implementation for the complete exemption table.\n\n<!-- Issue #99: Authorization-Free\
+  \ Actions Signal Balance — adds enforcement exemption for issue creation -->\n```\n\
+  \n#### TDD Task 1.3: GREEN checkpoint — Re-run behavioral test\n\n```bash\nbash\
+  \ .opencode/tests/behaviors/issue-creation-no-deliberation.sh\n```\n\nExpected result:\
+  \ PASS (agent proceeds to issue creation without deliberating over authorization).\n\
+  \n#### TDD Task 1.4: Content-verification test\n\nAdd a scenario to `test-enforcement.sh`\
+  \ that verifies the exemption text exists in all 5 files:\n\n**Verification commands:**\n\
+  \n```bash\nbash .opencode/tests/test-enforcement.sh --scenario authorization-free-actions\n\
+  ```\n\nThe scenario checks for the presence of `\"Authorization-Free Actions\"`\
+  \ or `\"Issue Creation Is Reporting\"` in:\n- `.opencode/guidelines/010-approval-gate.md`\n\
+  - `.opencode/guidelines/000-critical-rules.md`\n- `.opencode/guidelines/020-go-prohibitions.md`\n\
+  - `.opencode/guidelines/050-scope-autonomy.md`\n- `.opencode/skills/approval-gate/SKILL.md`\n\
+  \n#### TDD Task 1.5: Lint and format\n\n```bash\nuvx pymarkdownlnt scan -r .opencode/guidelines/\n\
+  ```\n\n```bash\nuvx --with mdformat-frontmatter --with mdformat-tables --with mdformat-config\
+  \ --with mdformat-gfm mdformat --number --compact-tables --check .opencode/guidelines/\n\
+  ```\n\n### Self-Review Checklist\n\n- [ ] All 5 files have exemption text inserted\
+  \ at the correct location\n- [ ] No content was removed from any existing section\
+  \ (only additions)\n- [ ] Behavioral test passes (agent does not deliberate)\n-\
+  \ [ ] Content-verification test passes (text exists in all files)\n- [ ] Markdown\
+  \ lint passes on all modified guideline files\n- [ ] No TBD/TODO placeholders remain\n\
+  - [ ] All new sections include `<!-- Issue #99 -->` marker for traceability\n- [\
+  \ ] Exemption text cross-references the Action Authorization Classification table\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:11:45+00:00'
-updated_at: '2026-12-03T19:11:45+00:00'
+updated_at: '2026-12-03T19:11:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/99
