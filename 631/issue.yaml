@@ -1,8 +1,72 @@
 title: '[SPEC-FIX] opencode-retry-timeout plugin misclassifies user STOP/ABORT as
   retryable SSE timeout — re-submits API request'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC-FIX] opencode-retry-timeout plugin misclassifies user STOP/ABORT as\
+  \ retryable error\n\n## Problem\n\nThe `opencode-retry-timeout.ts` plugin fires\
+  \ and re-submits the API request when the user intentionally hits STOP / ESC (twice)\
+  \ / ABORT to cancel an AI agent response. This is a false-positive: user-initiated\
+  \ cancellation is not an SSE timeout or network error, and should never trigger\
+  \ retry.\n\nThe user hits STOP to cancel the agent, and the plugin re-sends the\
+  \ request — the agent continues generating as if the user never stopped.\n\n## Root\
+  \ Cause\n\n`opencode-retry-timeout.ts` line 51 has `\"aborted\"` in the `errorPatterns`\
+  \ array (classified as retryable):\n\n```typescript\nerrorPatterns: [\n    'sse\
+  \ read timed out', 'timed out', 'econnreset', 'connection reset',\n    'read timeout',\
+  \ 'connection refused', 'aborted',   // ← \"aborted\" is here (WRONG)\n    'timeout',\
+  \ 'network', 'gateway', 'dns', 'ssl',\n    'connection error', 'enotfound', 'econnrefused',\
+  \ 'socket hang up',\n],\nskipPatterns: [\n    'partial_output', 'model_rejected',\
+  \ 'rejected', 'cancelled_by_user',\n    'ProviderAuthError', '401', '403', '429',\n\
+  \    'authentication', 'unauthorized', 'invalid api key', 'invalid x-api-key',\n\
+  ],\n```\n\nWhen the user presses STOP/ESC, the opencode app fires a `session.error`\
+  \ event with a `MessageAbortedError` (verified from opencode source: `packages/opencode/src/cli/cmd/run/session-data.ts`):\n\
+  \n```typescript\n// from anomalyco/opencode\nfunction isAbort(error: { name?: string\
+  \ } | undefined): boolean {\n  return error?.name === \"MessageAbortedError\"\n\
+  }\n```\n\nThe error message emitted by `formatError()` from the `session.error`\
+  \ event typically contains the string `\"aborted\"` (e.g., `\"The operation was\
+  \ aborted\"` from `DOMException AbortError`).\n\nThe plugin's `classifyError()`\
+  \ function does a case-insensitive substring match:\n\n```typescript\nconst m =\
+  \ errorMsg.toLowerCase();\nfor (const pat of config.errorPatterns) {\n    if (m.includes(pat.toLowerCase()))\
+  \ {\n        return { retryable: true, reason: `Match: ${pat}` };\n    }\n}\n```\n\
+  \n## The classification chain:\n\n1. User presses STOP → opencode fires `session.error\
+  \ { error: { name: \"MessageAbortedError\", data: { message: \"The operation was\
+  \ aborted\" } } }`\n2. `extractError()` returns `\"The operation was aborted\"`\
+  \ (from `error.data.message`)\n3. `\"the operation was aborted\".includes(\"aborted\"\
+  )` → `true`\n4. Plugin classifies as **retryable**: `{ retryable: true, reason:\
+  \ \"Match: aborted\" }`\n5. Plugin reverts the last assistant message and re-prompts\
+  \ via `ctx.client.session.prompt()`\n6. The cancelled request is re-submitted as\
+  \ if it was a recoverable network error\n\n## The `skipPatterns` entry `cancelled_by_user`\
+  \ does NOT catch this because:\n\n- `cancelled_by_user` appears in the app's internal\
+  \ error code/name, but the error message exposed via the plugin event API uses `error.data.message`\
+  \ which is `\"The operation was aborted\"`\n- The string `\"cancelled_by_user\"\
+  ` never appears in the error message the plugin sees\n\n## Fix\n\n**Move `\"aborted\"\
+  ` from `errorPatterns` to `skipPatterns` in both files:**\n\n1. `.opencode/plugins/opencode-retry-timeout.ts`\
+  \ — lines 49-59\n2. `.opencode/opencode-retry-timeout.json` — lines 6-15\n\n###\
+  \ In `opencode-retry-timeout.ts`:\n\nRemove `'aborted'` from `errorPatterns` (line\
+  \ 51) and add `'aborted'` to `skipPatterns` (line 56):\n\n```typescript\nerrorPatterns:\
+  \ [\n    'sse read timed out', 'timed out', 'econnreset', 'connection reset',\n\
+  \    'read timeout', 'connection refused',\n    'timeout', 'network', 'gateway',\
+  \ 'dns', 'ssl',\n    'connection error', 'enotfound', 'econnrefused', 'socket hang\
+  \ up',\n],\nskipPatterns: [\n    'partial_output', 'model_rejected', 'rejected',\
+  \ 'cancelled_by_user', 'aborted',\n    'ProviderAuthError', '401', '403', '429',\n\
+  \    'authentication', 'unauthorized', 'invalid api key', 'invalid x-api-key',\n\
+  ],\n```\n\n### In `opencode-retry-timeout.json`:\n\nSame change: remove `\"aborted\"\
+  ` from `errorPatterns`, add `\"aborted\"` to `skipPatterns`.\n\n## Success Criteria\n\
+  \n| SC# | Criterion | Verification |\n|-----|-----------|-------------|\n| SC-1\
+  \ | `\"aborted\"` is removed from `errorPatterns` in both `.ts` and `.json` | Grep\
+  \ confirms zero matches in `errorPatterns` arrays |\n| SC-2 | `\"aborted\"` is present\
+  \ in `skipPatterns` in both `.ts` and `.json` | Grep confirms present in `skipPatterns`\
+  \ arrays |\n| SC-3 | Simulated user abort error message (`\"The operation was aborted\"\
+  `) is classified as non-retryable | Verify via code review: `classifyError(\"The\
+  \ operation was aborted\", config)` → `{ retryable: false, reason: \"Skip: aborted\"\
+  \ }` |\n| SC-4 | Real SSE timeout (`\"SSE read timed out\"`) still classified as\
+  \ retryable (no regression) | Verify via code review: `classifyError(\"SSE read\
+  \ timed out\", config)` → `{ retryable: true, reason: \"Match: sse read timed out\"\
+  \ }` |\n\n## Files Affected\n\n| File | Change |\n|------|--------|\n| `.opencode/plugins/opencode-retry-timeout.ts`\
+  \ | Move `'aborted'` from errorPatterns to skipPatterns |\n| `.opencode/opencode-retry-timeout.json`\
+  \ | Move `\"aborted\"` from errorPatterns to skipPatterns |\n\n# Related\n\nIssues\
+  \ #628 and #629 describe symptoms (plugin crashes on SSE read timeout) that may\
+  \ have been conflated with this bug. This spec addresses the specific false-positive\
+  \ retry-on-abort problem.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:51:16+00:00'
-updated_at: '2026-12-03T19:51:16+00:00'
+updated_at: '2026-12-03T19:51:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/631
