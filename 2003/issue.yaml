@@ -2,10 +2,92 @@ title: '[SPEC] Orchestrator bypasses spec-creation pipeline — direct github_is
   for spec content'
 status: closed
 labels:
-- '[SPEC],needs-approval'
-body: ''
+- approved-for-pr
+body: '> **Spec reference:** See `.opencode/.issues/2003/spec.md` for the full spec
+  with YAML frontmatter, compliance blockquotes, and all artifact references. This
+  issue body is a summary — the local spec file is authoritative.
+
+
+  ## Problem
+
+
+  The orchestrator treats `github_issue_write` as a valid spec-creation mechanism.
+  There is no enforcement gate preventing direct issue body writes for spec content.
+  The spec-creation pipeline exists and is functional — the orchestrator simply does
+  not dispatch to it.
+
+
+  **Evidence:** Issue #2000 was created via direct `github_issue_write` with no analytical
+  artifacts, no SC coverage YAML, no verification consistency contract, no lifecycle
+  manifest, no holistic self-check, no spec audit.
+
+
+  ## Root Cause
+
+
+  The orchestrator has no critical-rules entry classifying direct `github_issue_write`
+  for spec content as a violation. The spec-creation pipeline is documented and functional,
+  but the orchestrator treats `github_issue_write` as an acceptable shortcut.
+
+
+  ## Fix Approach
+
+
+  1. Add a behavioral enforcement test that verifies the agent dispatches to `spec-creation`
+  when asked to create a spec
+
+  2. Add a critical-rules entry classifying direct `github_issue_write` for spec content
+  as a Tier 2 violation
+
+  3. The existing #2000 should be replaced by a properly-created spec
+
+
+  ## Affected Files
+
+
+  - `tests-v2/behaviors/` — New behavioral enforcement test
+
+  - `guidelines/000-critical-rules.md` — New critical-rules entry
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Behavioral enforcement test exists that verifies agent dispatches to `spec-creation`
+  when asked to create a spec | `behavioral` | `opencode run` with stderr assertion
+  for `Skill "spec-creation"` |
+
+  | SC-2 | Critical-rules entry classifying direct `github_issue_write` for spec content
+  as a Tier 2 violation | `string` | grep for `github_issue_write` + `spec` in critical-rules
+  |
+
+  | SC-3 | Behavioral test is in RED state before implementation | `behavioral` |
+  Run test before implementation — confirm FAIL |
+
+  | SC-4 | Behavioral test is in GREEN state after implementation | `behavioral` |
+  Run test after implementation — confirm PASS |
+
+
+  ## Interdependency
+
+
+  | Issue | Classification | Description |
+
+  |-------|---------------|-------------|
+
+  | [#2000](https://github.com/michael-conrad/.opencode/issues/2000) | SUPERSEDES
+  | This spec supersedes the direct-write approach used in #2000 |
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-07-19T14:44:28+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:54:22+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -16,3 +98,4 @@ sweep_evidence: 'Targets a ''spec-creation'' orchestrator-dispatch behavioral te
   dispatch machinery outside attic/; this is SPEC-FIX against retired ceremony.'
 number: 2003
 github_url: https://github.com/michael-conrad/.opencode/issues/2003
+remote_url: https://github.com/michael-conrad/.opencode/issues/2003
