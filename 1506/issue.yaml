@@ -5,3 +5,19 @@ number: 1506
 title: '[SPEC] Fix: systematic-debugging Skill Description Compliance'
 github_url: https://github.com/michael-conrad/.opencode/issues/1506
 status: closed
+body: '**Defects:** D2 FAIL (description doesn''t enumerate TDT''s diagnose/fix/completion)
+  | D3 INCOMPLETE
+
+
+  **Current:** "Use when encountering a bug, error, or unexpected behavior, or before
+  making code changes to fix an issue. Systematic debugging is REQUIRED."
+
+
+  **Proposed:** "Use when diagnosing bugs via root cause analysis, implementing fixes
+  following the RED/GREEN cycle, and completing debugging workflows — systematic debugging
+  is REQUIRED for all defect resolution."
+
+
+  **Required action:** Update SKILL.md frontmatter description field.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1506
+updated_at: '2026-12-03T18:46:08+00:00'
