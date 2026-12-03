@@ -1,9 +1,87 @@
 title: '[SPEC-FIX] No automatic action of any kind without explicit developer instruction
   — detect and report only (exceptions: guideline-embedded and skill-embedded actions
   only)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe current `cleanup/branch-cleanup.md` task has no step to detect\
+  \ stuck git states. But the deeper problem is broader than just git: **the agent\
+  \ must never automatically perform ANY action without explicit developer instruction.**\
+  \ Not just git operations — no editing files, no deleting files, no running resolution\
+  \ commands, no auto-fixing, no auto-cleaning, nothing. Detection and reporting is\
+  \ the only automatic action permitted. Any corrective action requires explicit developer\
+  \ instruction.\n\nThe original spec #189 proposed auto-aborting stuck rebases. That\
+  \ was wrong. But the fix is not just \"detect and report for git states\" — it's\
+  \ **detect and report for everything**. The agent must never automatically:\n\n\
+  - Abort, reset, or resolve stuck git states\n- Edit, delete, or modify any files\n\
+  - Run any resolution or fix commands\n- Take any corrective action whatsoever\n\n\
+  The only automatic actions are detection and reporting. Any corrective action requires\
+  \ explicit developer instruction.\n\n**The only exceptions** are actions explicitly\
+  \ documented as automatic in the guidelines (`000-critical-rules.md` and related\
+  \ guideline files) or embedded in skill files (SKILL.md and task/*.md). When a guideline\
+  \ or skill file explicitly documents an action as automatic (e.g., \"auto-create\
+  \ sub-issues for approved plans\" in `approval-gate`), that action is authorized\
+  \ by the guideline/skill itself — not by agent inference. Everything else requires\
+  \ explicit developer instruction.\n\nThis is the same class of violation as offer-to-edit,\
+  \ confirmation-as-authorization, and question-as-authorization. Detecting a problem\
+  \ never authorizes fixing it — regardless of domain.\n\n## Root Cause\n\n1. **Missing\
+  \ detection:** `cleanup/branch-cleanup.md` has no step to check for stuck git states\
+  \ before attempting branch operations.\n\n2. **Auto-action impulse:** When any problem\
+  \ is detected, the corrective instinct is to auto-resolve it. This impulse applies\
+  \ across all domains — git operations, file edits, running fix commands. The fix\
+  \ spec #189 encoded this impulse specifically for git rebases, but the principle\
+  \ is universal: detecting a problem never authorizes fixing it.\n\n3. **Missing\
+  \ exception boundary:** There was no clear rule distinguishing actions that guidelines/skills\
+  \ explicitly authorize as automatic from actions the agent decides to take on its\
+  \ own. Without this boundary, \"auto-abort rebases\" felt reasonable because other\
+  \ auto-actions exist elsewhere — but those are guideline-authorized, not agent-inferred.\n\
+  \n## Fix Approach\n\nAdd a **detection-and-report step** to `cleanup/branch-cleanup.md`\
+  \ that detects problems and reports them to the developer without taking any action:\n\
+  \n**Step 0: Detect stuck git states (report only — no action)**\n\n1. Check for\
+  \ `.git/rebase-merge/` (interactive rebase in progress)\n2. Check for `.git/rebase-apply/`\
+  \ (non-interactive rebase in progress)\n3. Check for `.git/MERGE_HEAD` (merge in\
+  \ progress)\n4. Check for `.git/CHERRY_PICK_HEAD` or `.git/REVERT_HEAD` (cherry-pick/revert\
+  \ in progress)\n5. If any stuck state is detected:\n   - REPORT the stuck state\
+  \ to the developer (type, branch)\n   - DESCRIBE the available resolution options\n\
+  \   - HALT and wait for explicit instruction\n   - Do NOT abort, continue, skip,\
+  \ resolve, edit, delete, or run any corrective action\n6. If no stuck state is detected,\
+  \ proceed to Step 1\n\nAdd to `000-critical-rules.md` a critical violation covering\
+  \ **all domains**, not just git:\n\n**Critical Violation: Auto-Action Without Explicit\
+  \ Instruction**\n\nThe agent must never automatically perform any corrective action\
+  \ — no editing files, no deleting files, no running resolution commands, no git\
+  \ operations, no auto-fixing — without explicit developer instruction. Detection\
+  \ and reporting is the only automatic action permitted. This applies universally\
+  \ across all domains and all skills.\n\n**Exceptions:** The only actions the agent\
+  \ may take without explicit developer instruction are those explicitly documented\
+  \ as automatic in the guidelines (`000-critical-rules.md` and related guideline\
+  \ files) or embedded in skill files (SKILL.md and task/*.md). When a guideline or\
+  \ skill file explicitly states that an action is automatic (e.g., \"auto-create\
+  \ sub-issues\" in approval-gate, \"auto-fix structural issues\" in spec-auditor),\
+  \ that action is authorized by the document itself, not by agent inference. Everything\
+  \ else requires explicit developer instruction.\n\n| Auto-Action Pattern (FORBIDDEN)\
+  \ | Correct Action |\n| -- | -- |\n| Auto-aborting a stuck rebase | Detect, report,\
+  \ HALT — developer decides |\n| Auto-deleting stale branches | Detect, report, HALT\
+  \ — developer decides |\n| Auto-editing config files to fix issues | Detect, report,\
+  \ HALT — developer decides |\n| Auto-running fix commands | Detect, report, HALT\
+  \ — developer decides |\n| Auto-resolving any detected problem | Detect, report,\
+  \ HALT — developer decides |\n| Auto-creating sub-issues for approved plan | ALLOWED\
+  \ — explicitly authorized in approval-gate skill |\n| Auto-fixing structural spec\
+  \ issues during audit | ALLOWED — explicitly authorized in spec-auditor skill |\n\
+  | Auto-creating feature branch in pre-work | ALLOWED — explicitly authorized in\
+  \ git-workflow skill |\n\n## Success Criteria\n\n1. `cleanup/branch-cleanup.md`\
+  \ Step 0 detects stuck git states and reports them without taking any action\n2.\
+  \ The cleanup task HALTs when a stuck state is detected, listing options and waiting\
+  \ for explicit instruction\n3. No corrective action of any kind (git commands, file\
+  \ edits, file deletions, fix commands) is executed without explicit developer instruction\
+  \ — unless explicitly authorized in guidelines or skill files\n4. `000-critical-rules.md`\
+  \ contains a critical violation: auto-action without explicit instruction is forbidden\
+  \ across all domains, with exceptions only for actions explicitly documented as\
+  \ automatic in guidelines or skill files\n5. The critical violation explicitly defines\
+  \ the exception boundary: guideline-embedded and skill-embedded automatic actions\
+  \ are the ONLY exceptions\n\n## Affected Files\n\n- `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ — add Step 0: detect-only stuck state check\n- `.opencode/skills/git-workflow/tasks/cleanup.md`\
+  \ — update procedure summary to mention stuck state detection (report-only)\n- `000-critical-rules.md`\
+  \ — add critical violation: auto-action without explicit instruction across all\
+  \ domains, exceptions for guideline-embedded and skill-embedded actions only"
 created_at: '2026-12-03T19:16:19+00:00'
-updated_at: '2026-12-03T19:16:19+00:00'
+updated_at: '2026-12-03T19:16:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/190
