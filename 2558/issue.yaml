@@ -1,8 +1,88 @@
 title: 'BUG: gb api PATCH to single-comment endpoint silently purges all comments
   on a GitBucket issue'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  A `gb api ... issues/comments/{id}` PATCH call — intended to edit one comment —
+  **silently deleted the target comment** (and, in the observed case, all comments
+  on the issue), returning `}` (an empty/ambiguous 200 body) as if it had succeeded.
+  No error surfaced. The loss was only discovered when the developer viewed the issue
+  online.
+
+
+  ## Reproduction (exact commands, GitBucket at tomcat-0002.newsrx.com)
+
+
+  Context: DaoOfficeCrossref issue #14 had 3 comments (ids 10168, 10169, 10171).
+
+
+  ```
+
+  gb api "repos/OWNER/REPO/issues/comments/10168" -X PATCH -i body.json   # -> "}"  (no
+  error)
+
+  gb api "repos/OWNER/REPO/issues/comments/10169" -X PATCH -i body.json   # -> "}"
+
+  gb api "repos/OWNER/REPO/issues/14/comments" | jq length               # -> 2 BEFORE
+  purge? no: after PATCH, refetch -> 0 comments
+
+  ```
+
+
+  Post-state check via `repos/OWNER/REPO/issues/14/comments` returned `[]` — **all
+  three comments gone**, including one the PATCH never touched (10171). The same call
+  series on an earlier issue had left comments intact, so the behavior is at minimum
+  inconsistent; in this run it purged the entire comment list with a success-looking
+  response.
+
+
+  ## Why this matters
+
+
+  1. **Silent data loss with success-shaped output.** The CLI printed `}`, the exit
+  code was 0, and the destructive effect was invisible until a human looked.
+
+  2. **The gb-cli card routes `gb api` as the fallback for operations the CLI lacks**
+  — comment deletion is exactly such a gap (the CLI has no delete). An agent following
+  current guidance will hit this endpoint class and take the empty-`}` as success.
+
+  3. **GitBucket''s v3 API doesn''t document this PATCH path** (`v3` upstream has
+  no single-comment edit route; GitBucket''s implementation evidently treats unknown
+  comment-id endpoints destructively). The card should forbid it explicitly.
+
+
+  ## Expected
+
+
+  - The CLI should refuse (or loudly warn) on non-representative/undocumented API
+  paths when the method is destructive (PATCH/DELETE), instead of trusting an ambiguous
+  `}`.
+
+  - The gb-cli connector card should carry the ruling: **no hand-rolled `gb api` PATCH/DELETE
+  against comment endpoints** — comment content corrections go through supported subcommands
+  only (`gb issue comment --edit-last`), and superseded interim comments stay visible
+  online rather than being deleted or stubbed via undocumented endpoints.
+
+
+  ## Impact in this case
+
+
+  DaoOfficeCrossref#14''s comment thread (2 interim proposal stubs + 1 substantive
+  state-of-spec summary) lost from the remote; the authoritative copies survive in
+  the local `.issues` store (issues-data branch, commit `d4ad49c`), so no information
+  is unrecoverable — but the online review surface now shows none of that history.
+
+
+  ## Provenance
+
+
+  - Observed 2026-10-07 by OpenCode (ollama-cloud/glm-5.3-flash) during DaoOfficeCrossref#14
+  spec-trim work.
+
+  - Reporter concurrence: Michael Conrad ("bullshit spam comments purged. this is
+  a regression. file an upstream bug report").'
 created_at: '2026-12-03T20:36:15+00:00'
-updated_at: '2026-12-03T20:36:15+00:00'
+updated_at: '2026-12-03T20:36:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2558
