@@ -1,0 +1,8 @@
+title: '[BUG] Orchestrator dispatched sub-agent without authorization after prior
+  sub-agent FAIL — no gate enforces report-then-halt between pipeline sub-steps'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:14:27+00:00'
+updated_at: '2026-12-03T20:14:27+00:00'
