@@ -1,0 +1,17 @@
+validation:
+  spec:
+    - round: 1
+      artifact: spec.md
+      artifact_state: 2026-12-03 conversion of report #2805 (work-entry conversion),
+        post writer-care-pass
+      reviewer: fresh-context dispatch (one in flight, foreground)
+      verdict: PASS
+      findings: zero-finding round — every defect class (1-10) and analysis family
+        applied; repo-boundary containment (scope + home prongs) holds; provenance
+        quotes verified against the live report body via "gh issue view 2805";
+        census figures reproduced at trunk tip "43a9d3500" (125 files/lines;
+        114 live + 11 "attic/"; 98 live stale-form; 17 live current-form; 1 dual-form;
+        33 test/fixture files); no structural re-evaluation run (only one round, converged)
+      adjudicated_classes: none — no findings raised
+    - note: loop exited clean on round 1 (zero findings); approval gate is next
+      per the spec card
