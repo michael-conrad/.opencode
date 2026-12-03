@@ -1,7 +1,98 @@
 title: '[SPEC-FIX] Change default test model from glm-5.1:cloud to qwen3.6:35b-256k'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The default model used by `opencode-cli run` tests is `ollama/glm-5.1:cloud` (with
+  variant `ollama-cloud/glm-5.1`). This model is being deprecated/replaced in favor
+  of `ollama/qwen3.6:35b-256k`. All test scripts that default to `glm-5.1` must be
+  updated.
+
+
+  ## Scope
+
+
+  Pure replacement of default model values in test infrastructure files. No logic
+  changes, no restructuring, no model discovery changes.
+
+
+  ## Success Criteria
+
+
+  **SC-1:** `BEHAVIOR_MODEL` default in `.opencode/tests/behaviors/helpers.sh` line
+  16 changed from `ollama/glm-5.1:cloud` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-2:** `BEHAVIOR_ADVERSARIAL_TEST_MODEL` default in `.opencode/tests/behaviors/helpers.sh`
+  line 297 changed from `ollama/glm-5.1:cloud` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-3:** Fallback `BEHAVIOR_MODEL` reference in `.opencode/tests/behaviors/helpers.sh`
+  line 601 changed from `ollama/glm-5.1:cloud` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-4:** Fallback `inspector_model` in `.opencode/tests/behaviors/helpers.sh` line
+  614 changed from `ollama/glm-5.1:cloud` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-5:** `ENFORCEMENT_TEST_MODEL` default in `.opencode/tests/test-enforcement.sh`
+  line 69 changed from `ollama-cloud/glm-5.1` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-6:** `ENFORCEMENT_TEST_MODEL` default in `.opencode/tests/test-verification-honesty.sh`
+  line 43 changed from `ollama-cloud/glm-5.1` to `ollama/qwen3.6:35b-256k`.
+
+
+  **SC-7:** `MODELS` entry for `auditor-glm-5.1` in `.opencode/tests/enforcement/agents-content/test-all-auditor-agents.sh`
+  line 26 NOT changed (this maps a specific auditor agent card to its model — it''s
+  not a default; changing it would break the auditor mapping).
+
+
+  ## Verification
+
+
+  - `grep -c ''glm-5.1''` over each modified file yields only byline entries and non-default
+  references after changes
+
+  - `grep -c ''qwen3.6:35b-256k''` yields the expected count of default assignments
+
+  - All references use consistent format: `ollama/qwen3.6:35b-256k` (slash separator,
+  colon tag)
+
+
+  ## Non-Goals
+
+
+  - No changes to model discovery logic (handled by existing issue #96 in parent repo)
+
+  - No changes to auditor agent cards or their model mappings
+
+  - No changes to `with-test-home` fallback model list
+
+  - No changes to behavioral test fixture or artifact files
+
+  - No changes to byline entries or comment text
+
+  - No structural/logic changes to any test script
+
+
+  ## Risk Analysis
+
+
+  | Risk | Impact | Mitigation |
+
+  |------|--------|------------|
+
+  | Format mismatch: `ollama/qwen3.6:35b-256k` vs `ollama-cloud/glm-5.1` | Low — both
+  formats work | All new defaults use the consistent `ollama/<model>:<tag>` notation
+  |
+
+  | Test failures due to model differences | Medium — qwen3.6 may produce different
+  output | Run full behavioral test suite after change |
+
+  | Inconsistent defaults across files | Low — all 5 locations changed in one pass
+  | Single atomic fix with identical value'
 created_at: '2026-12-03T20:08:07+00:00'
-updated_at: '2026-12-03T20:08:07+00:00'
+updated_at: '2026-12-03T20:08:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/885
