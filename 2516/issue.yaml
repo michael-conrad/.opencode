@@ -1,2 +1,31 @@
-status: open
-updated_at: '2026-10-05T23:58:37+00:00'
+status: closed
+updated_at: '2026-12-03T19:00:50+00:00'
+body: "## Summary\n\nThe always-injected floor grew a card-level mandate through the\
+  \ #2505 fix, and no deck-governance rule currently prevents that class of growth\
+  \ from recurring. Each individual slip is small; cumulatively they fatten the one\
+  \ surface that is injected into every session.\n\n## Observed behavior\n\n- #2505's\
+  \ fix added to the `approved for <phase>` vocabulary bullet in `floor.md`:\n  -\
+  \ a worked pipeline example (\"plan → implement → verify → PR are all covered by\
+  \ `approved for pr`\") — illustration, not definition;\n  - a halt mandate (\"Halt\
+  \ only on genuine ambiguity, never on absent intermediate stages\") — a directive\
+  \ that belongs to the `work` gate, which already carries the equivalent reconciliation\
+  \ text after #2515.\n- The vocabulary *definition* (authorization carries the item\
+  \ through all pipeline phases up to and including the named phase) must stay in\
+  \ the floor: the proceed-or-halt decision happens before any card dispatch, so semantics\
+  \ cannot live behind a load-on-demand boundary.\n- `skill-creator`'s admission gate\
+  \ has no criterion distinguishing always-loaded content from card-level content,\
+  \ so nothing flags floor growth at admission time.\n\n## Expected behavior\n\n-\
+  \ `floor.md` authorization vocabulary contains only utterance semantics. Worked\
+  \ examples and halt mandates live in the cards that consume them (`work`, `spec`,\
+  \ `plan`, `explore` — all reconciled by #2515).\n- The deck governance card carries\
+  \ an always-loaded-surface criterion: content enters `floor.md` only if it must\
+  \ be visible before any card dispatch; everything else is card-level.\n\n## Provenance\n\
+  \n- Developer directive 2026-10-05: \"each little slip doesn't add up. fix the deck\
+  \ docs so that you don't keep repeating this error over and over.\"\n- Observed\
+  \ in this session's floor audit; companion context: #2505 (floor fix), #2515 (card\
+  \ reconciliation).\n\n## Scope\n\n`floor.md` authorization-vocabulary section and\
+  \ the deck-governance card (`skill-creator`). Verification includes a behavioral\
+  \ test via `opencode run` (terminal-stage approval on a stage-0 ticket proceeds\
+  \ without halting).\n\n---\n*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*"
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/2516
