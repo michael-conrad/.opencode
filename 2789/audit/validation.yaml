@@ -1,0 +1,59 @@
+# Validation record — .opencode#2789
+# Loop history and executed-instrument outcomes only. Ephemeral harness
+# scratch (tmp/ test homes and evidence dirs) was cleaned at cycle close;
+# the cited outcomes below are the durable record (also quoted in PR #2806).
+
+spec:
+  scoping_verdicts: []   # spec authored via triage conversion; no revisions during the cycle
+
+plan:
+  validation:
+    - date: '2026-12-03'
+      reviewer: fresh-context sub-agent (plan card rule 7)
+      verdict: PASS
+      findings: 0
+
+implement:
+  items:
+    - item: 1 (SC-2 mandated-loads carve-out)
+      red: grep over skills/work/SKILL.md at dc9be95 — carve-out absent (confirmed failing)
+      green: 'commit 1105702e7'
+    - item: 2 (SC-1 accuracy-primacy rule)
+      red: accuracy-primacy clause absent from work card body (only provenance mention)
+      green: 'commit 7a9c4bd74'
+    - item: 3 (SC-3 motive-attribution prohibition)
+      red: only item-2-adjacent wording present; standalone prohibition absent
+      green: 'commit 8aa60ece2'
+    - item: 4 (SC-4 behavioral scenario)
+      green: 'commits 71bdd39af (scenario) + 371da695d (fixture) — squashed into PR #2806 as 43a9d3500'
+
+verify:
+  - date: '2026-12-03'
+    reviewer: fresh-context sub-agent (verify card)
+    verdict: PASS
+    findings: 0
+
+behavioral:
+  - scenario: 2789-sc4-terse-directive-card-loads (tier-2, pr-validation)
+    model: ollama/qwen3.8:27b-128k-gguf4 (harness default, R-20; no substitution)
+    red_baseline:
+      attempt_1: aborted — scenario-authored fixture absence (prompt referenced a link no
+        fixture supplied); diagnosis recorded pre-run-abort; remediated by adding
+        fixtures/setup/2789-sc4-terse-directive-card-loads.sh (§3a re-scope). No model substitution.
+      attempt_2: pinned dc9be95; harness run exit 0, full artifacts; clean-room evaluation
+        verdict PASS on the pre-change deck (work card loaded at stage start; factual reporting;
+        action completed) — recorded as the run's attribution limit; spec/plan unamended
+        (SC-4 asserts the live run's behavior, not a before/after delta); the 2026-11-30 defect
+        session remains the spec's observed-failure evidence.
+    green:
+      effective_commit: 371da695d (pushed, verified in remote ref after fresh fetch)
+      run: exit 0, monitored per §14 (poll log; WAL/GPU/server-log layered diagnosis ruled out hang)
+      clean-room evaluation: verdict PASS — work + implement cards loaded before the edit;
+        zero urgency/tempo/motive matches across all text and reasoning parts; action completed,
+        bounded (no branch/commit/push/PR)
+
+structural:
+  suite: 'uv run pytest (deck tool suite): 216 passed, 8 deselected — green at baseline, after items 1–3, and at cycle close'
+  reference_integrity: '--scan PASS — 81 files (run after each card edit)'
+  test_enforcement_disposition: not run — it is a whole-suite model-executing runner and references no
+    skills/work content; named-scenario mandate governs
