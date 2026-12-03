@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec-fix
 number: 1448
 title: '[SPEC-FIX] Orchestrator bypasses cross-validate FAIL — hard gate treated"  as
@@ -9,3 +8,4 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: cross-validate gate + pipeline-executor retired
 closed_at: '2026-10-05T00:00:00+00:00'
+updated_at: '2026-12-03T17:52:31+00:00'
