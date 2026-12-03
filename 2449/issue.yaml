@@ -3,9 +3,71 @@ title: '[BUG] local-issues list reports [open] for artifact-only dirs without is
 status: closed
 labels:
 - approved-for-review
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2449/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2449)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2449/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  `local-issues list` and `search` fabricate ticket state: directories containing
+  only analysis artifacts (no `issue.yaml`) are reported as `[open]` tickets with
+  an empty title. This phantom state corrupts agent routing and masks malformed records.
+  Root cause: `_read_issue_title_status` returns `("", "open")` for yaml-less dirs;
+  `_read_issue_data_in_repo` synthesizes `status: "open"`.
+
+
+  ## Scope
+
+
+  - `list`: render `[artifact-only]` marker (exact token, fixed policy) for yaml-less
+  dirs — never fabricated `[open]`.
+
+  - `search`/`read`: omit synthesized status for yaml-less dirs; mark search results
+  `[artifact-only]`.
+
+  - Well-formed tickets (issue.yaml + spec.md) keep real status in all three subcommands.
+
+
+  **Not included:** validation warning for missing `issue.yaml` (separate concern),
+  migration of artifact-only dirs, behavioral `opencode run` tests (deterministic
+  CLI — sandbox pytest suffices).
+
+
+  ## Approach
+
+
+  Fix the two read functions to stop fabricating ticket state when `issue.yaml` is
+  missing: sentinel (`None` status) from `_read_title_status` path and omitted synthesis
+  in `_read_issue_data_in_repo`. Presentation formatters apply one shared fixed policy:
+  yaml-less dirs render `[artifact-only]`. Four atomic SCs, each with a sandbox pytest
+  in `.opencode/tests/test_local_issues/` (behavioral evidence: test execution + stdout
+  assertions).
+
+
+  ## Impact
+
+
+  - `read` output changes for yaml-less dirs — mitigated by consistency test.
+
+  - Agents parsing list output — additive marker, non-breaking for well-formed tickets.
+
+  - Related: #2404, #2394 (same phantom-state family).
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-09-20T02:14:20+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T19:00:04+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2449
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -14,3 +76,4 @@ sweep_evidence: 'Fixed in the live tool: .opencode/tools/local-issues _read_issu
   now returns the ARTIFACT_ONLY_STATUS sentinel for directories holding only artifact
   files without issue.yaml, so `list` no longer reports phantom [open] state.'
 number: 2449
+remote_url: https://github.com/michael-conrad/.opencode/issues/2449
