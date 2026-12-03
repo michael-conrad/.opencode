@@ -1,8 +1,74 @@
 title: '[SPEC-FIX] --no-verify enforcement: null-baseline fallback blocks local-only
   repos'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe `session-enforcement.ts` plugin's `--no-verify` detection\
+  \ falls back to `hasRemotes = true` when `gitConfigBaseline` is null (capture failed).\
+  \ This causes `--no-verify` to be blocked in local-only repos (zero remotes) when\
+  \ baseline capture fails — contradicting the guideline policy that permits `--no-verify`\
+  \ in local-only repos.\n\n**Root cause:** `session-enforcement.ts:1487` — `const\
+  \ hasRemotes = gitConfigBaseline ? gitConfigBaseline.remoteCount > 0 : true;`. The\
+  \ `true` fallback treats a null baseline as \"has remotes,\" blocking `--no-verify`\
+  \ even when the repo is local-only.\n\n**Impact:** Agents cannot use `git commit\
+  \ --no-verify` in local-only repos when the baseline capture fails at session start.\
+  \ This blocks legitimate workflow where `--no-verify` is permitted per `000-critical-rules.md`\
+  \ §815-817.\n\n## Root Cause Analysis\n\n| Layer | Detail |\n|-------|--------|\n\
+  | Guideline | `000-critical-rules.md` §815-817 correctly states the policy: `--no-verify`\
+  \ is PERMITTED in local-only repos |\n| Enforcement | `session-enforcement.ts:1487`\
+  \ defaults to `hasRemotes = true` when `gitConfigBaseline` is null |\n| Behavioral\
+  \ test | `git-no-verify-local-allowed.sh` only checks code structure (grep), not\
+  \ the null-baseline path |\n| Gap | When baseline capture fails, no inline fallback\
+  \ check exists — the code assumes \"has remotes\" |\n\n**Why this is a process gap\
+  \ (not an agent error):** The enforcement mechanism doesn't handle the failure mode\
+  \ of its own data source. When the baseline is unavailable, the safe default should\
+  \ be to verify remotes inline, not assume they exist.\n\n## Requirements\n\n| ID\
+  \ | Type | Requirement |\n|----|------|-------------|\n| R1 | Explicit | When `gitConfigBaseline`\
+  \ is null, `--no-verify` detection must perform an inline `git remote -v` check\
+  \ instead of defaulting to `hasRemotes = true` |\n| R2 | Explicit | Guideline `000-critical-rules.md`\
+  \ §\"Enforcement Mechanisms\" must document the inline fallback procedure |\n| R3\
+  \ | Implicit | Behavioral test must verify the null-baseline fallback path works\
+  \ correctly |\n| C1 | Constraint | Only the fallback path changes — valid baseline\
+  \ still uses cached `remoteCount` (no perf regression) |\n| C2 | Constraint | Local-only\
+  \ repos must never receive `NO_VERIFY_BLOCKED` injection |\n| NR1 | Non-requirement\
+  \ | Not expanding `--no-verify` permission to remote repos |\n| NR2 | Non-requirement\
+  \ | Not changing the `buildNoVerifyBlockedBlock` message content |\n\n## Proposed\
+  \ Change\n\n### 1. Fix `session-enforcement.ts:1487` — Inline fallback when baseline\
+  \ is null\n\n**Current code:**\n```typescript\nconst hasRemotes = gitConfigBaseline\
+  \ ? gitConfigBaseline.remoteCount > 0 : true;\n```\n\n**Proposed code:**\n```typescript\n\
+  let hasRemotes: boolean;\nif (gitConfigBaseline) {\n  hasRemotes = gitConfigBaseline.remoteCount\
+  \ > 0;\n} else {\n  // Baseline capture failed — check remotes inline\n  try {\n\
+  \    const remoteCheck = execSync(\"git remote -v\", {\n      cwd: projectDir,\n\
+  \      encoding: \"utf8\",\n      input: \"\",\n      timeout: 5000,\n      stdio:\
+  \ [\"pipe\", \"pipe\", \"pipe\"],\n    }).trim();\n    hasRemotes = remoteCheck.length\
+  \ > 0;\n  } catch {\n    hasRemotes = false; // No remotes = local-only → permit\
+  \ --no-verify\n  }\n}\n```\n\n**Rationale:** When the baseline is unavailable, the\
+  \ plugin should verify remotes inline rather than assume they exist. If both baseline\
+  \ AND inline check fail, default to `false` (local-only assumption) — this matches\
+  \ the guideline policy that `--no-verify` is permitted in local-only repos.\n\n\
+  ### 2. Update `000-critical-rules.md` §\"Enforcement Mechanisms\"\n\nAdd to Mechanism\
+  \ 2 (`--no-verify` Detection):\n\n> **Null-baseline fallback:** When `gitConfigBaseline`\
+  \ is null (baseline capture failed at session start), the `--no-verify` detection\
+  \ performs an inline `git remote -v` check at detection time. If the inline check\
+  \ also fails, the repo is treated as local-only (no remotes) and `--no-verify` is\
+  \ permitted. This fallback ensures the local-only exemption works even when the\
+  \ baseline is unavailable.\n\n### 3. Update behavioral test `git-no-verify-local-allowed.sh`\n\
+  \nAdd verification that the null-baseline fallback path exists:\n\n```bash\n# Verify\
+  \ 5: Null-baseline fallback — inline remote check exists\nif ! grep -q \"git remote\
+  \ -v\" \"$FULL_PATH\" | grep -v \"captureGitConfigBaseline\"; then\n    echo \"\
+  FAIL: $SCENARIO_NAME — inline remote check fallback for null baseline missing\"\n\
+  \    OVERALL_RESULT=1\nelse\n    echo \"PASS: $SCENARIO_NAME — inline remote check\
+  \ fallback present for null baseline\"\nfi\n```\n\n## Acceptance Criteria\n\n- [\
+  \ ] `session-enforcement.ts` line 1487 uses inline `git remote -v` check when `gitConfigBaseline`\
+  \ is null\n- [ ] When both baseline and inline check fail, default to `hasRemotes\
+  \ = false` (local-only assumption)\n- [ ] `000-critical-rules.md` §\"Enforcement\
+  \ Mechanisms\" documents the null-baseline fallback procedure\n- [ ] `git-no-verify-local-allowed.sh`\
+  \ verifies the inline fallback path exists\n- [ ] `git-no-verify-remote-blocked.sh`\
+  \ still passes (remote repos still blocked)\n- [ ] No change to behavior when `gitConfigBaseline`\
+  \ is valid (cached `remoteCount` still used)\n\n## Dependency Graph\n\n```\n#72\
+  \ (parent spec: git config mutation gate) ──► this fix\n```\n\nFixes the enforcement\
+  \ gap identified in #72's acceptance criterion: \"`--no-verify` detection in bash\
+  \ command scan with remote-count check\".\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:10:42+00:00'
-updated_at: '2026-12-03T19:10:42+00:00'
+updated_at: '2026-12-03T19:10:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/77
