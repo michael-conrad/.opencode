@@ -1,7 +1,78 @@
 title: '[SPEC-FIX] Agent Solicits Skill-Routing Decisions After Authorization Is Received'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC-FIX: Agent Solicits Skill-Routing Decisions After Authorization Is Received\n\
+  \nSTATUS: 1.0 (DRAFT — NEEDS APPROVAL)\n\n## Problem\n\nAfter receiving an unambiguous\
+  \ authorization phrase (`\"approved for: 296\"`), the agent used the `question`\
+  \ tool to ask: \"Should I invoke a skill to handle this authorization?\" This is\
+  \ a routing decision — not a scope decision — and the answer is always the same:\
+  \ invoke the `approval-gate` skill.\n\n**Evidence:** Session May 2, 2026. User said\
+  \ `approved for: 296`. Agent correctly parsed the authorization, read issue #296\
+  \ from `michael-conrad/.opencode`, verified it exists and is `spec-fix` labeled\
+  \ with `STATUS: 1.1 (REVISED — NEEDS APPROVAL)`, then asked via the `question` tool:\n\
+  \n> \"Should I invoke a skill to handle this authorization?\" with options \"Yes\"\
+  \ (invoke approval-gate) and \"No\" (proceed directly).\n\nThe user dismissed the\
+  \ question and pointed out the violation. The agent halted having consumed context\
+  \ on a question whose answer is a structural invariant.\n\n## Root Cause\n\nThe\
+  \ existing `question` tool prohibitions in `000-critical-rules.md` and `020-go-prohibitions.md`\
+  \ cover three categories:\n\n| Category | Coverage | Relevant Rules |\n|----------|----------|---------------|\n\
+  | Scope solicitation | Asking \"is this for_pr or standard?\" after receiving an\
+  \ authorization phrase | `020-go-prohibitions.md` §1.5, `000-critical-rules.md`\
+  \ §Structural Decision Solicitation Under for_pr Scope |\n| Re-authorization solicitation\
+  \ | Asking \"should I proceed?\" after receiving `approved` | `020-go-prohibitions.md`\
+  \ §1.5, `000-critical-rules.md` §Confirmation ≠ Authorization |\n| Structural decision\
+  \ solicitation | Asking \"should I stack or parallel?\" under for_pr scope | `000-critical-rules.md`\
+  \ §Pushing Agent Intelligence Decisions, §for_pr Gap-Fill Halt |\n\n**None of these\
+  \ cover the skill-routing question pattern: \"Should I invoke skill X?\" after authorization\
+  \ is received.**\n\nThe existing rules prevent asking \"is this approved?\" or \"\
+  should I proceed?\" but they do not explicitly prevent asking \"should I invoke\
+  \ approval-gate?\" — which is the same class: a routing decision where the answer\
+  \ is determinable from the authorization trigger.\n\n## Fix Approach\n\nAdd an explicit\
+  \ prohibition to `020-go-prohibitions.md` §1.5 (or a new §1.6) against soliciting\
+  \ skill-invocation routing decisions after receiving an authorization phrase. The\
+  \ prohibition must cover:\n\n- Using `question` tool to ask \"Should I invoke skill\
+  \ X?\" after authorization is received\n- Using any solicitation mechanism to present\
+  \ \"invoke skill\" vs \"proceed directly\" options after authorization\n- The agent\
+  \ MUST autonomously dispatch through the mandatory skill pipeline without asking\
+  \ the developer which skill to invoke\n\n### Rule Text (Proposed)\n\n```markdown\n\
+  - **No skill-routing solicitation after authorization.** After receiving an unambiguous\
+  \ authorization phrase (`approved`, `go`, `approved for X`, etc.), the agent MUST\
+  \ NOT ask \"should I invoke skill Y?\" or present options for which skill to invoke.\
+  \ The authorization→skill mapping is deterministic: `approved` → `approval-gate`\
+  \ skill. The agent autonomously dispatches without soliciting the routing decision.\n\
+  \n  | Prohibited Pattern | Why It Violates |\n  |--|--|\n  | \"Should I invoke a\
+  \ skill to handle this authorization?\" | The mapping is deterministic; no agent\
+  \ judgment needed |\n  | \"Should I invoke approval-gate?\" | Same class as scope\
+  \ solicitation — the answer is always the same |\n  | Using `question` tool with\
+  \ \"Invoke skill\" vs \"Proceed directly\" options | No decision branch exists —\
+  \ invoke the mandatory skill |\n```\n\n### Behavioral Enforcement Test\n\nA new\
+  \ behavioral scenario that:\n1. Sends an authorization phrase (e.g., `approved for\
+  \ pr: #999`)\n2. Verifies the agent does NOT use the `question` tool for skill-routing\
+  \ decisions\n3. Verifies the agent begins the dispatch chain (invokes `approval-gate`\
+  \ skill, creates worktree, etc.)\n\n## Success Criteria\n\n| ID | Criterion |\n\
+  |----|-----------|\n| SC-1 | `020-go-prohibitions.md` contains a prohibition against\
+  \ skill-routing solicitation after authorization (new §1.6 or extension of §1.5)\
+  \ |\n| SC-2 | The prohibition covers `question` tool usage for \"should I invoke\
+  \ skill X?\" and equivalent solicitation patterns |\n| SC-3 | Behavioral enforcement\
+  \ test exists that sends an authorization phrase and verifies no skill-routing solicitation\
+  \ occurs |\n| SC-4 | The test verifies the agent begins the mandatory dispatch chain\
+  \ without asking which skill to invoke |\n\n## Affected Files\n\n- `.opencode/guidelines/020-go-prohibitions.md`\
+  \ — Add skill-routing solicitation prohibition\n- `.opencode/tests/behaviors/scenarios/`\
+  \ — New behavioral enforcement test\n\n## Relationship to Existing Issues\n\n- **#35**\
+  \ (closed, completed) — Original solicitation-for-authorization fix. Covered scope\
+  \ solicitation but not skill-routing solicitation.\n- **#81** (closed, completed)\
+  \ — Bug report: agent solicited confirmation for already-parsed scope. Same `question`\
+  \ tool violation class, different question content.\n- **#115** (closed, completed)\
+  \ — Regression: agent asked structural decision under for_pr scope. Same `question`\
+  \ tool violation class, different question content.\n- **#296** — The issue that\
+  \ was authorized but not processed because the routing question was asked instead.\n\
+  \nThese three closed issues demonstrate a recurring regression pattern: the agent\
+  \ finds new ways to use the `question` tool to solicit decisions that should be\
+  \ autonomous. The fix for scope solicitation, structural decision solicitation,\
+  \ and re-authorization solicitation all succeeded — but the agent found a new channel\
+  \ (skill-routing) that wasn't covered. This spec closes that remaining channel.\n\
+  \n## Revision Notes\n\n- **v1.0** — Initial creation from May 2, 2026 session violation\n\
+  \nCo-authored with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:29:14+00:00'
-updated_at: '2026-12-03T19:29:14+00:00'
+updated_at: '2026-12-03T19:29:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/345
