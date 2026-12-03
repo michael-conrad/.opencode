@@ -1,7 +1,81 @@
 title: '[SPEC-FIX] Fix pre-push hook to block pushes to remotely-merged PRs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Bug: Pre-push hook Gate 1 (merged branch check) uses `git branch --merged dev` which
+  only inspects **local** branches. When a PR is merged remotely on GitHub, the local
+  branch is NOT marked as merged — so force-pushing to a merged PR branch succeeds
+  silently.
+
+
+  This is exactly what happened during spec #404: submodule PR #413 merged, then a
+  force-push was made to the same branch post-merge with no block.
+
+
+  ## Root Cause
+
+
+  `hooks/pre-push` lines 53 and 67:
+
+  ```bash
+
+  if git branch --merged dev 2>/dev/null | grep -q "^\s*$LOCAL_BRANCH$"; then
+
+  ```
+
+
+  `git branch --merged` checks local refs only. A remotely-merged branch doesn''t
+  appear merged locally until `git fetch origin --prune` updates the local snapshot.
+
+
+  ## Fix Approach
+
+
+  Replace the local `git branch --merged` check with a remote PR state check. Two
+  options:
+
+
+  **Option A: Fetch-and-check (deterministic, no API dependency)**
+
+  ```bash
+
+  git fetch origin --prune 2>/dev/null
+
+  git branch -r --merged origin/dev 2>/dev/null | grep -q "origin/$LOCAL_BRANCH"
+
+  ```
+
+
+  This fetches remote state and checks if the remote-tracking branch is merged.
+
+
+  **Option B: GitHub API check (more precise, requires auth)**
+
+  Use `gh pr view --json state,mergedAt` to check if an open/merged PR exists for
+  the branch.
+
+
+  **Recommended: Option A** — no API auth required, works in submodules too.
+
+
+  ## Success Criteria
+
+
+  1. `git push origin feature/merged-branch` on a remotely-merged branch returns BLOCKED
+
+  2. `git push origin feature/unmerged-branch` on an active branch succeeds normally
+
+  3. Works in both parent repo and submodule context
+
+  4. Works without GitHub API credentials
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)'
 created_at: '2026-12-03T19:35:20+00:00'
-updated_at: '2026-12-03T19:35:20+00:00'
+updated_at: '2026-12-03T19:35:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/415
