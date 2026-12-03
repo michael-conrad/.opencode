@@ -7,4 +7,67 @@ github_url: https://github.com/michael-conrad/.opencode/issues/1408
 status: closed
 closed_at: '2026-10-17T04:54:24+00:00'
 close_reason: not_planned
-updated_at: '2026-10-17T04:54:24+00:00'
+updated_at: '2026-12-03T18:44:04+00:00'
+body: "## Summary\n\nPer `.opencode#1407` (routing-only SKILL.md restructure), the\
+  \ skill-creator validation task and reference docs must be updated to enforce and\
+  \ document the new SKILL.md structure. The linter (Fix D, #1387) and semantic auditor\
+  \ (Fix E, #1385) handle detection; this spec covers the validator integration and\
+  \ documentation.\n\n## Requirements\n\n### 1. Skill-creator validate task — add\
+  \ routing-only checks\n\nUpdate `skill-creator/tasks/validate.md` to include the\
+  \ following checks in the validation workflow:\n\n- **REQ-4**: SKILL.md body contains\
+  \ no procedure sections (mirrors SC-LINT-005)\n  - Prohibited: \"Procedure:\", \"\
+  Operating Protocol:\", \"Entry Criteria:\", \"Exit Criteria:\", numbered step lists,\
+  \ code blocks with bash/python/YAML\n  - Severity: ERROR\n- **REQ-5**: Dispatch\
+  \ table sub-items use correct semantic type (mirrors SC-LINT-006)\n  - Sub-bullets\
+  \ for parameter metadata (context fields, task file paths, dispatch type)\n  - Sub-checkboxes\
+  \ for actionable sub-steps\n  - Severity: WARNING\n- **REQ-6**: All sub-task dispatch\
+  \ entries in the Trigger Dispatch Table have a corresponding `tasks/<task-name>.md`\
+  \ file\n  - Severity: ERROR\n\n### 2. Reference doc — routing-only SKILL.md template\n\
+  \nUpdate `skills/reference/skill-card-change-types.md` to add a new change type:\n\
+  \n**Type 11: Routing-Only Restructure**\n\n| Field | Value |\n|-------|-------|\n\
+  | **Name** | Routing-Only Restructure |\n| **Description** | Moving procedure content\
+  \ (step definitions, entry/exit criteria, code snippets, Operating Protocol) from\
+  \ SKILL.md to `tasks/*.md` files. SKILL.md retains only routing metadata: Trigger\
+  \ Dispatch Table, canonical dispatch strings, cross-references. |\n| **Trigger**\
+  \ | Orchestrator bypasses dispatch gate because SKILL.md contains procedure text\
+  \ that enables inline execution. |\n| **Blast Radius** | **Cross-skill** — affects\
+  \ every skill that undergoes the restructure. Each skill's orchestrator context\
+  \ shrinks to routing-only. |\n| **Remediation Guidance** | Move all procedure sections\
+  \ to `tasks/<task-name>.md`. SKILL.md retains: Overview (1-2 sentences), Trigger\
+  \ Dispatch Table (checkbox list), Invocation (canonical strings), Cross-References,\
+  \ Symbolic rules. Sub-item semantics: sub-bullets for parameter metadata, sub-checkboxes\
+  \ for actionable sub-steps. |\n| **Validation** | `grep` for absence of prohibited\
+  \ patterns in SKILL.md (\"Procedure:\", \"Operating Protocol:\", \"Entry Criteria:\"\
+  , \"Exit Criteria:\"). `grep` for presence of Trigger Dispatch Table. Verify `tasks/*.md`\
+  \ files exist for all sub-task dispatch entries. |\n| **Workflow Validation** |\
+  \ Generate Z3 solve contract for the restructured dispatch chain. Run `solve check`\
+  \ — MUST return SAT. Run `plan plan` — MUST return SOLVED_SATISFICING or SOLVED_OPTIMALLY.\
+  \ |\n| **Example Spec** | `.opencode#1407` |\n\n### 3. Reference doc — sub-item\
+  \ semantics\n\nAdd a new reference document at `skills/reference/sub-item-semantics.md`:\n\
+  \n```markdown\n# Sub-Item Semantics for Trigger Dispatch Tables\n\n## Overview\n\
+  \nTrigger Dispatch Table entries use two types of sub-items, each with a distinct\
+  \ semantic meaning:\n\n### Sub-bullets (`-`): Parameter Metadata\n\nUsed for informational\
+  \ fields that describe the dispatch parameters. Not actionable.\n\nExamples:\n-\
+  \ Context fields passed to the sub-agent\n- Task file path for the discovery directive\n\
+  - Dispatch type annotation\n\n### Sub-checkboxes (`- [ ]`): Actionable Sub-Steps\n\
+  \nUsed for discrete actions that must be performed as part of the dispatch. Each\
+  \ sub-checkbox represents a unit of work.\n\nExamples:\n- Pre-dispatch setup steps\n\
+  - Post-dispatch verification steps\n- Conditional branching decisions\n\n## Enforcement\n\
+  \n- SC-LINT-006 (structural linter) detects type violations\n- SC-SEM-006 (semantic\
+  \ auditor) verifies type correctness\n- REQ-5 (skill-creator validate) enforces\
+  \ during validation\n```\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type\
+  \ |\n|----|-----------|---------------|\n| SC-1 | skill-creator validate task includes\
+  \ REQ-4 (no procedure sections) | `string` |\n| SC-2 | skill-creator validate task\
+  \ includes REQ-5 (sub-item type correctness) | `string` |\n| SC-3 | skill-creator\
+  \ validate task includes REQ-6 (task files exist for sub-task entries) | `string`\
+  \ |\n| SC-4 | skill-card-change-types.md includes Type 11 (Routing-Only Restructure)\
+  \ | `structural` |\n| SC-5 | skills/reference/sub-item-semantics.md created with\
+  \ sub-bullet/sub-checkbox definitions | `structural` |\n| SC-6 | Behavioral test:\
+  \ skill-creator validate detects SKILL.md with procedure sections | `behavioral`\
+  \ |\n| SC-7 | Behavioral test: skill-creator validate detects missing task file\
+  \ for sub-task entry | `behavioral` |\n\n## References\n\n- `.opencode#1407` — routing-only\
+  \ SKILL.md restructure (parent spec)\n- `.opencode#1385` — Fix E: semantic auditor\
+  \ criteria (SC-SEM-006)\n- `.opencode#1387` — Fix D: linting rules (SC-LINT-005,\
+  \ SC-LINT-006)\n- `skill-creator/tasks/validate.md` — validation task file\n- `skills/reference/skill-card-change-types.md`\
+  \ — change type taxonomy\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1408
