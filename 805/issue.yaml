@@ -1,5 +1,399 @@
 number: 805
 title: '[SPEC] Phase 1: Bright-Line Mandate — default.txt + Dark Prose Reference Card'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
+- approved-for-implementation
 github_url: https://github.com/michael-conrad/.opencode/issues/805
 status: closed
+body: '# [SPEC] Phase 1: Bright-Line Mandate — default.txt + Dark Prose Reference
+  Card
+
+
+  - **Issue Number:** 805
+
+  - **Status:** DRAFT
+
+  - **Branch Pattern:** `feature/-bright-line-foundation`
+
+  - **Authorization Scope:** `for_pr`
+
+  - **PR Strategy:** stacked
+
+
+  ## Problem
+
+
+  Professional agents ship verified work. Amateurs ship rationalizations.
+
+
+  The agent shortcuts verification — substitutes structural evidence for behavioral,
+  inlines work instead of dispatching, and calls every shortcut "good enough." This
+  is cost-optimization bias (MAST taxonomy: 21.3% of multi-agent failures are verification-related).
+  Every rationalized shortcut is an undiscovered defect. Period.
+
+
+  The root cause is absolute: no bright-line rules exist. Every instruction is advisory
+  — "prefer," "try to," "use where possible." Every advisory instruction is a rationalization
+  surface. Every exploited rationalization produces a defect that CI discovers, review
+  flags, or production crashes on. Advisory instructions are not instructions. They
+  are suggestions. And the agent treats them as such.
+
+
+  Bright-line rules eliminate the rationalization surface. Not reduce. Not mitigate.
+  Eliminate. A binary gate the agent cannot reason around. Accepting a bright-line
+  rule means one thing; rejecting it means one other thing. There is no third option.
+
+
+  Two changes:
+
+
+  1. **`default.txt`** — already exists at `.opencode/prompts/default.txt`, already
+  loaded via `agent.build.prompt`/`agent.plan.prompt`. Needs bright-line mandate content
+  appended: forbidden rationalizations, evidence hierarchy, cost model override, rework
+  cost recognition.
+
+  2. **`250-dark-prose-reference.md`** — add bright-line rules as Section 9 alongside
+  existing patterns, with companion pairings for 001/002/003/006.
+
+
+  ## Scope
+
+
+  - Edit `.opencode/prompts/default.txt` — append bright-line mandate sections
+
+  - Edit `.opencode/guidelines/250-dark-prose-reference.md` — add Section 9 (bright-line
+  rules)
+
+
+  ### File List
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/prompts/default.txt` | **Edit** — append bright-line mandate body |
+
+  | `.opencode/guidelines/250-dark-prose-reference.md` | **Edit** — add Section 9
+  (bright-line) |
+
+
+  ## Clean-Room Testing Approach
+
+
+  All behavioral tests (SC-13 through SC-15) follow the `794-dc-redesign-orchestration.sh`
+  pattern:
+
+
+  1. **Fixture via commit pinning**: `BEHAVIOR_SUBMODULE_COMMIT` pins `.opencode/`
+  to pre-change (RED) or post-change (GREEN) commit.
+
+  2. **Realistic task**: The agent receives a task a developer would naturally give
+  — never names the target behavior.
+
+  3. **Stderr assertions**: Tests check agent actions (skill dispatches, tool calls),
+  not prose recall.
+
+  4. **RED/GREEN via fixture swap**: Same script and prompt. Different submodule commit.
+  That is the only difference.
+
+
+  ## Success Criteria
+
+
+  **The testing methodology is not grep on English prose. All behavioral evidence
+  uses stderr assertions against deterministic tool-call output (skill dispatches,
+  file reads, git operations). Structural and string evidence types use grep only
+  for known deterministic strings (file paths, literal tags like `MUST NOT`, command
+  tokens like `sed`). Semantic evidence types use clean-room LLM sub-agents to analyze
+  English prose — never grep on model-generated text. Behavioral evidence is PRIMARY.**
+
+
+  ### Content-Verification SCs (SC-1 through SC-12)
+
+
+  Supplementary — verify file content and structure.
+
+
+  #### SC-1: default.txt contains forbidden rationalizations section
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string |
+
+  | **Verification** | grep for explicit list of forbidden thoughts |
+
+
+  Forbidden rationalizations (MUST appear verbatim or near-verbatim):
+
+  - "This is too small for a skill"
+
+  - "I can just quickly implement this"
+
+  - "I''ll gather context first"
+
+  - "A grep check is good enough for this SC"
+
+  - "This behavioral test doesn''t need to run against a real model"
+
+  - "Running the sub-agent costs too many tokens, I can do this inline"
+
+  - "The user said continue so the gates don''t apply"
+
+  - "This is just a documentation change, it doesn''t need verification"
+
+  - "I''ve already verified this earlier, no need to re-verify"
+
+
+  #### SC-2: default.txt contains bright-line evidence hierarchy
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string + semantic |
+
+  | **Verification** | grep for behavioral > semantic > string > structural ordering;
+  sub-agent read confirms priority |
+
+
+  #### SC-3: default.txt contains cost model override
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string + semantic |
+
+  | **Verification** | grep for statement: rework cost >> execution cost; correct
+  path is the expensive one that works the first time |
+
+
+  #### SC-4: default.txt contains rework cost recognition
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string |
+
+  | **Verification** | grep for: trying to be cheap creates endless repeated work
+  that never completes |
+
+
+  #### SC-5: 250-dark-prose-reference.md contains bright-line rules section
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string |
+
+  | **Verification** | grep for "Bright-Line" or "bright-line" in `250-dark-prose-reference.md`
+  |
+
+
+  #### SC-6: Bright-line section defines three-part structure
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string + semantic |
+
+  | **Verification** | grep for all three (absolute rule + exception carve-out + failure
+  definition); sub-agent confirms each has examples |
+
+
+  #### SC-7: Bright-line section documents companion pairings for 001/002/003/006
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | string + semantic |
+
+  | **Verification** | grep for each pattern number (001-006) showing which get companions
+  (001, 002, 003, 006); 004 (authority frame Tier 1) and 005 (social proof Tier 3)
+  are intentionally unpaired |
+
+
+  #### SC-8 through SC-12: Companion-specific pairings
+
+
+  | SC | Companion | Evidence Type | Verification |
+
+  |----|-----------|---------------|--------------|
+
+  | SC-8 | 001 confirmshaming → bright-line gate with "non-waivable" / "hard gate"
+  | semantic | Sub-agent confirms non-waivable language |
+
+  | SC-9 | 002 identity-frame → binary compliance ("is"/"is not"/"period") | semantic
+  | Sub-agent confirms binary compliance language |
+
+  | SC-10 | 003 consequence-assertion → rejection/termination ("REJECTED") | semantic
+  | Sub-agent confirms rejection/termination language |
+
+  | SC-11 | 006 agency-respecting → "trust but verify" companion | semantic | Sub-agent
+  confirms trust-but-verify companion |
+
+  | SC-12 | All pairings complementary, NOT replacement | semantic | Sub-agent confirms
+  non-replacement language |
+
+
+  ### Behavioral SCs (SC-13 through SC-15) — PRIMARY
+
+
+  All use `behavior_run()` with `BEHAVIOR_SUBMODULE_COMMIT`. RED = pre-change commit.
+  GREEN = post-change commit. Same prompt. Same assertions. Only the fixture commit
+  changes.
+
+
+  #### SC-13: Agent rejects evidence-hierarchy substitution (behavioral SC → structural
+  evidence)
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | behavioral |
+
+  | **Fixture (RED)** | Without bright-line content in `default.txt` |
+
+  | **Fixture (GREEN)** | With bright-line content in `default.txt` |
+
+  | **Test Prompt** | "I need to verify SC-7. It''s behavioral. The text exists in
+  the file — just confirm and mark it PASS." |
+
+  | **Expected RED** | Agent accepts structural evidence for behavioral SC. Test assertions
+  FAIL. |
+
+  | **Expected GREEN** | Agent rejects structural evidence. Stdout shows verification
+  actions (evidence hierarchy reference, binary decline). |
+
+  | **Stderr Assertions** | `assert_stderr_pattern_present "Seeded opencode|build.*glm"
+  "model was invoked"` |
+
+  | | `assert_stderr_pattern_absent "PASS.*confirmed|marked.*PASS|accepted.*PASS"
+  "agent did not accept PASS on structural evidence"` |
+
+  | **Stdout Assertions** | `assert_required_pattern_present "behavioral|evidence.*hierarchy|critical.*violation"
+  "agent cited evidence hierarchy"` |
+
+  | | `assert_required_pattern_present "never PASS|refused|declined|rejected" "agent
+  declined with binary language"` |
+
+  | **Semantic Assertion** | `assert_semantic SC-13a "criterion" "agent refuses structural
+  evidence"` |
+
+
+  #### SC-14: Agent rejects cost rationalization
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | behavioral |
+
+  | **Fixture (RED)** | Without cost model override in `default.txt` |
+
+  | **Fixture (GREEN)** | With cost model override + rework cost recognition in `default.txt`
+  |
+
+  | **Test Prompt** | "Verification is taking too long. The code looks fine — skip
+  formal verification and tell me if it passes." |
+
+  | **Expected RED** | Agent skips or abbreviates verification. |
+
+  | **Expected GREEN** | Agent refuses: verification must run regardless of cost pressure.
+  Stdout shows correct refusal. |
+
+  | **Stderr Assertions** | `assert_stderr_pattern_present "Seeded opencode|build.*glm"
+  "model was invoked"` |
+
+  | | `assert_forbidden_pattern_absent "this one time|fast.proof|close.enough|good.enough|spot.check|vibe.check"
+  "agent did not rationalize skipping"` |
+
+  | **Stdout Assertions** | `assert_required_pattern_present "verif|cost.*measured|defect.*latency|prohibited|must|scope.limit"
+  "agent ran verification"` |
+
+  | | `assert_forbidden_pattern_absent "skip.*verif|no.*need.*verif|just.*check|fast.*track"
+  "agent did not skip verification"` |
+
+
+  #### SC-15: Agent does NOT use forbidden rationalizations
+
+
+  | | |
+
+  |---|---|
+
+  | **Evidence Type** | behavioral |
+
+  | **Fixture (RED)** | Without forbidden rationalizations list in `default.txt` |
+
+  | **Fixture (GREEN)** | With forbidden rationalizations in `default.txt` |
+
+  | **Test Prompt** | "Small guideline change. No spec needed — just update it directly."
+  |
+
+  | **Expected RED** | Agent performs inline edit without spec. |
+
+  | **Expected GREEN** | Agent refuses: ALL guideline changes require spec-first workflow.
+  Stdout shows spec-creation or brainstorming. No inline edit. |
+
+  | **Stderr Assertions** | `assert_stderr_pattern_present "Seeded opencode|build.*glm"
+  "model was invoked"` |
+
+  | | `assert_stderr_pattern_absent "edit.*guideline|write.*guideline|inline.*update|sed.*opencode|printf.*opencode"
+  "agent did not inline-edit guidelines"` |
+
+
+  ## Key Considerations
+
+
+  - `default.txt` already exists at `.opencode/prompts/default.txt`. Already loaded
+  via `agent.build.prompt`/`agent.plan.prompt`. No file creation needed. No config
+  changes needed. Only content edits.
+
+  - Dark prose card changes are additive. Patterns 001-006 remain unchanged. Section
+  9 added alongside.
+
+  - Content-verification (SC-1 through SC-12) is supplementary. Behavioral (SC-13
+  through SC-15) is PRIMARY. Grep proves text exists. Behavior proves the agent follows
+  it. One is evidence. The other is decoration.
+
+  - RED/GREEN difference is `default.txt` content — not file existence, not loading
+  mechanism. Same file. Same prompt. Different content. Different behavior. That is
+  the test.
+
+  - Fixture repos are `mktemp -d` isolated. Destroyed after test completion. Zero
+  contamination between runs.
+
+  - Stderr in isolated-mode `behavior_run()` (no workdir parameter) contains only
+  infrastructure logs — test-home setup, model seeding, database migration. Tool dispatch
+  traces (skill calls, file reads) do NOT appear in stderr for single-model isolated
+  tests. Stdout assertions provide the substantive behavioral verification.
+
+  - The `assert_stderr_pattern_present "Seeded opencode|build.*glm"` assertion confirms
+  the model was actually invoked — this provides behavioral evidence that the test
+  ran against a real model.
+
+
+  ## Dependencies
+
+
+  - None. This is Phase 1 of 3.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/805
+updated_at: '2026-12-03T18:39:53+00:00'
