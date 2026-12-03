@@ -1,7 +1,15 @@
 title: '[Task: #1324] Phase 1 — Delete bespoke tooling'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #1324
+
+
+  Delete `.opencode/tools/gitbucket-api` (51-line wrapper) and `.opencode/tools/impl/gitbucket_api.py`
+  (955-line implementation). Remove from test infrastructure references.
+
+
+  **Phase detail from spec:** Delete bespoke tooling — clean-room operation. No code
+  migration, just removal.'
 created_at: '2026-12-03T20:26:02+00:00'
-updated_at: '2026-12-03T20:26:02+00:00'
+updated_at: '2026-12-03T20:26:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1328
