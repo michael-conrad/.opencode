@@ -1,7 +1,18 @@
 title: 'Item C: Delete session_context_identity.py and update references'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Delete `.opencode/scripts/session_context_identity.py`. Update all files that
+  reference it: AGENTS.md, README.md, CHANGELOG.md, test-enforcement.sh, behavioral
+  tests.
+
+
+  Parent plan: #660
+
+
+  **SC-3:** `session_context_identity.py` file is deleted
+
+  **SC-4e:** All references to `session_context_identity.py` removed (verified via
+  grep — zero matches)'
 created_at: '2026-12-03T19:55:00+00:00'
-updated_at: '2026-12-03T19:55:00+00:00'
+updated_at: '2026-12-03T19:55:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/665
