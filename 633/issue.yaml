@@ -1,8 +1,282 @@
 title: '[SPEC] Spec/Plan Output Weave — dark prose injection into agent-facing spec
   and plan documents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Spec/Plan Output Weave — dark prose injection into agent-facing spec
+  and plan documents
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card (defines all patterns)
+
+  - **#625** — Skill body confirmshaming (Persona sections are prerequisite for Changes
+  5 and 6 modifications)
+
+
+  ## Problem
+
+
+  Spec issues and plan issues are the primary documents agents read during execution.
+  They drive what gets implemented and how. Currently these documents are written
+  in neutral-procedural language: "Write spec with acceptance criteria", "Create implementation
+  plan with phases and TDD steps."
+
+
+  When an implementing agent reads a spec or plan, it encounters no identity-framing
+  prose. The agent interprets the spec as a checklist: "do these items, then you''re
+  done." There is no intrinsic motivation to complete every item correctly — only
+  external enforcement (verification gates, audits).
+
+
+  The dark prose weave currently targets:
+
+  - Routing layer (#622) — what agents encounter first
+
+  - Skill bodies (#625) — how agents understand their role
+
+  - Guidelines (#624, #626) — what agents must not skip
+
+
+  But the spec/plan layer — the actual documents agents implement from — has no weave.
+  An agent can read a professionally-framed skill body, then open a spec and see "Step
+  1: implement X, Step 2: verify Y" with no identity context. The motivational frame
+  collapses at the spec boundary.
+
+
+  ## Solution
+
+
+  Inject identity-framing dark prose into the skill templates that produce spec and
+  plan documents. The prose is embedded in the **content-creation skills** (spec-creation,
+  writing-plans), not post-processed onto existing issues. Every spec and plan produced
+  by these skills will carry identity-framing that motivates complete, correct implementation.
+
+
+  ### Pattern Selection
+
+
+  Per #627 Anti-Pattern rules: exactly one dark prose pattern per prose location.
+  No competing standards.
+
+
+  | Target | Pattern | Pattern ID | Rationale |
+
+  |--------|---------|------------|-----------|
+
+  | Spec body overview | Confirmshaming (identity-frame) | 001 | Strong behavioral
+  framing — professional agents produce complete specs |
+
+  | SC table preface | Goal hijacking (consequence-assertion) | 003 | Verification
+  IS documentation — a spec without testable criteria is a gap |
+
+  | Plan header | Confirmshaming (identity-frame) | 001 | Professional plans have
+  entry/exit criteria — placeholders are gaps |
+
+  | Phase definitions | Authority frame | 004 | Phase boundaries are non-negotiable
+  structural gates |
+
+  | Persona sections | Goal hijacking (identity-frame) | 002 | Identity fusion — writing
+  IS spec''ing, planning IS documenting |
+
+
+  **Anti-pattern compliance:** All prose uses artifact-focused framing ("a spec without
+  criteria means...") — never blame-adjacent ("you will skip criteria"). Verified
+  per #627 Anti-Patterns section.
+
+
+  ### Change 1: spec-creation/tasks/write.md — Step 1 (Assemble Spec)
+
+
+  **Current:** Spec body starts with "Objectives and goals" or equivalent.
+
+
+  **Target:** Add confirmshaming opening paragraph before the spec body template:
+
+
+  > A spec that leaves ambiguity is a contract with gaps — the implementing agent
+  fills those gaps with their own assumptions, not yours. Complete spec requirements
+  are the difference between intentional delivery and guesswork.
+
+
+  **Location:** Insert as the first paragraph under "Step 1: Assemble Spec", before
+  the bullet list of content areas.
+
+
+  ### Change 2: spec-creation/tasks/write.md — Step 3 (Acceptance Criteria)
+
+
+  **Current:** SC table starts with no preface.
+
+
+  **Target:** Add goal-hijacking preface before the SC table:
+
+
+  > Success criteria are not checkboxes — they are the specification''s verification
+  contract. A criterion that cannot be verified is not a requirement; it is a placeholder
+  for undiscovered defects. Every SC must produce a binary PASS or FAIL against concrete
+  evidence.
+
+
+  **Location:** Insert immediately before "Binary pass/fail criteria" bullet.
+
+
+  ### Change 3: writing-plans/tasks/create.md — Plan header template
+
+
+  **Current:** Plan opens with "### Phase N: [name]" or equivalent.
+
+
+  **Target:** Add confirmshaming header paragraph using the dark-prose-001 formula:
+  Professional identity claim followed by consequence assertion:
+
+
+  > Professional plans have exact file paths, exact function names, and exact commands.
+  Plans with placeholders are maps with missing roads — every TBD is a known failure
+  point that will surface during implementation, not before.
+
+
+  ### Change 4: writing-plans/tasks/create.md — Phase structure requirements
+
+
+  **Current:** Phase template: "Why, What, How to verify, What could go wrong, What
+  must be done first."
+
+
+  **Target:** Add authority-frame preface:
+
+
+  > Phase boundaries are gates, not suggestions. Skipping a phase''s entry criteria
+  means entering execution without prerequisites. Every phase without exit criteria
+  is a defect accepted before it is verified.
+
+
+  **Location:** Insert immediately before the Phase Structure Requirements list.
+
+
+  ### Change 5: spec-creation/SKILL.md — Persona modification
+
+
+  **Current:** `Spec Architect. Focus: structure investigation results into a complete,
+  well-organized spec with traceability, interface definitions, risk analysis, and
+  change control. Writing code without a spec is guesswork — professional engineers
+  spec first.`
+
+
+  **Target:** Append goal-hijacking identity-frame sentence: `Spec writing IS problem
+  definition — a spec that skips requirements analysis is an implementation request,
+  not a specification.`
+
+
+  ### Change 6: writing-plans/SKILL.md — Persona modification
+
+
+  **Current:** `Plan Author. Focus: transform spec into a phased plan with file structure,
+  TDD steps, and sub-issue hierarchy. Implementing without a plan is wandering — plans
+  are the map, agents who skip them get lost.`
+
+
+  **Target:** Append goal-hijacking identity-frame sentence: `Plan creation IS implementation
+  scoping — a plan without file paths is a wishlist, not a guide.`
+
+
+  ## Files Changed
+
+
+  - `.opencode/skills/spec-creation/tasks/write.md` — Changes 1, 2
+
+  - `.opencode/skills/spec-creation/SKILL.md` — Change 5 (Persona)
+
+  - `.opencode/skills/writing-plans/tasks/create.md` — Changes 3, 4
+
+  - `.opencode/skills/writing-plans/SKILL.md` — Change 6 (Persona)
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | spec-creation/tasks/write.md Step 1 opens with confirmshaming paragraph
+  about ambiguous specs being contracts with gaps | Read Step 1 first paragraph |
+
+  | SC-2 | spec-creation/tasks/write.md Step 3 preface uses goal-hijacking language
+  ("verification contract", "placeholder for undiscovered defects") | Read text immediately
+  before SC table |
+
+  | SC-3 | writing-plans/tasks/create.md plan header includes confirmshaming paragraph
+  following the 001 formula (professional claim + consequence assertion) | Read plan
+  header text |
+
+  | SC-4 | writing-plans/tasks/create.md phase structure includes authority-frame
+  preface about phase boundaries as gates | Read text before Phase Structure Requirements
+  list |
+
+  | SC-5 | spec-creation SKILL.md Persona has goal-hijacking identity-frame appended
+  sentence | Read Persona section |
+
+  | SC-6 | writing-plans SKILL.md Persona has goal-hijacking identity-frame appended
+  sentence | Read Persona section |
+
+  | SC-7 | No blame-adjacent patterns: no "you chose to skip", "you are lazy", "cutting
+  corners", or equivalent in any injected prose | `grep -rn ''you chose\|you are lazy\|cutting
+  corners\|could not be bothered''` on all 4 changed files returns 0 |
+
+  | SC-8 | No competing standards: each injection point uses exactly one pattern (confirmshaming
+  OR goal hijacking OR authority frame — never mixed at same location) | Read each
+  injection point; verify single-pattern compliance per #627 Section 2 |
+
+  | SC-9 | Behavioral test: agent writing a spec includes explicit SC table with binary
+  pass/fail criteria after the dark prose injection — verify the agent produces testable
+  criteria, not vague requirements | Post-implementation: run opencode-cli run ''Write
+  a spec for a parser that reads JSON config files'' → assert output contains at least
+  one success criterion with explicit PASS/FAIL language (e.g., "PASS if", "FAIL when",
+  "returns 0", "confirmed by") AND assert output does NOT contain vague criteria language
+  ("should handle", "works correctly", "properly") |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Spec body prose reads as micromanagement | Medium | High — defeats purpose | Anti-pattern
+  compliance built into SC-7 (blame-adjacent grep). All prose reviewed in this spec
+  before submission. |
+
+  | Plan header prose too long | Low | Medium — agents may skip reading | Keep to
+  2-3 sentences max. Change 3 is 3 sentences — acceptable. |
+
+  | Persona append conflicts with #625 replacement | Medium | Medium — #625 changes
+  Persona text, #633 appends | #625 is a hard prerequisite. Implementation verifies
+  #625 Persona is deployed before appending. |
+
+  | Agent desensitized to identity-frame in specs | Low | Low — only 2 injection points
+  per doc type | Spec/plan docs are consumed once per implementation cycle — less
+  repetition than routing layer. |
+
+  | Implementation complexity from create.md sub-task routing | Low | Medium — Change
+  3/4 modify create.md which routes to sub-tasks; prose must be inserted at the routing/display
+  level | Implementation verifies the prose appears in the output plan document, not
+  just in the sub-task file. |
+
+
+  ## Out of Scope
+
+
+  - Changes to post-creation issue comments (spec''d in #632, now #635)
+
+  - Sub-agent dispatch prompts (spec''d in #631, now #634)
+
+  - Progress updates or status comments
+
+  - Changes to existing published issues — only modifies the templates for future
+  issues'
 created_at: '2026-12-03T19:51:32+00:00'
-updated_at: '2026-12-03T19:51:32+00:00'
+updated_at: '2026-12-03T19:51:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/633
