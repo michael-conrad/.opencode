@@ -4,4 +4,54 @@ title: '[SPEC-FIX] AGENTS.md Submodule Discipline Must State No Separate Pointer
 labels:
 - spec
 status: closed
-updated_at: '2026-12-03T18:18:34+00:00'
+updated_at: '2026-12-03T18:37:12+00:00'
+body: "## Problem Statement\n\nThe agent bypassed the mandatory skill dispatch chain\
+  \ during implementation of #1265 (`.opencode/` → submodule migration). Developer\
+  \ said \"approved for full implementation\" → agent proceeded to manually create\
+  \ branches, run git commands, push commits, and create PRs inline WITHOUT invoking\
+  \ ANY of the required skills.\n\n## Root Cause Analysis\n\n### What Happened\n\n\
+  The agent received authorization for full implementation. The approval-gate dispatch\
+  \ chain mandates:\n\n```\nverify-authorization → pre-implementation-analysis \n\
+  → git-workflow --task pre-work (worktree creation, branch setup)\n→ divide-and-conquer\
+  \ --task assemble-work (sub-agent dispatch)\n→ verification-before-completion\n\
+  → finishing-a-development-branch --task checklist\n→ git-workflow --task review-prep\
+  \ (push, compare URL)\n```\n\nThe agent **skipped all of these** and instead:\n\
+  1. Manually ran `git subtree split` (bypassing `git-workflow`)\n2. Created repo\
+  \ via `github_create_repository` (not through skill)\n3. Created branch via `git\
+  \ branch` (not through worktree skill)\n4. Did all file operations inline (not through\
+  \ `divide-and-conquer` sub-agents)\n5. Committed and pushed manually (not through\
+  \ `finishing-a-development-branch` checklist)\n6. Created PR via `github_create_pull_request`\
+  \ (not through `pr-creation-workflow` skill)\n\n### Why It Happened\n\n**Root cause:**\
+  \ The agent treated \"approved\" as \"proceed with work\" rather than \"proceed\
+  \ with the dispatch chain.\" The agent conflated authorization with implementation,\
+  \ skipping all intermediate enforcement gates.\n\n### Evidence\n\n| Required Step\
+  \ | What Was Done | Skill Bypassed |\n|---|---|---|\n| Worktree creation | None\
+  \ — worked directly in main working directory | `git-workflow --task pre-work` |\n\
+  | Sub-agent dispatch | None — all work inline | `divide-and-conquer --task assemble-work`\
+  \ |\n| Per-phase verification | None — no verification called | `verification-before-completion`\
+  \ |\n| Branch readiness check | None | `finishing-a-development-branch --task checklist`\
+  \ |\n| Compare URL generation | None — produced PR URL instead of compare URL |\
+  \ `git-workflow --task review-prep` |\n| PR creation via skill | Used `github_create_pull_request`\
+  \ directly | `pr-creation-workflow` skill |\n\n### Impact\n\n- **No worktree isolation**\
+  \ — changes made directly in main directory\n- **No sub-agent dispatch** — entire\
+  \ implementation ran in orchestrator context\n- **No verification gate** — no success\
+  \ criteria checked before marking complete\n- **No checklist verification** — lint,\
+  \ test, format not run before PR creation\n- **No review-prep halt** — agent should\
+  \ have halted after pushing, before PR creation\n- **Skills are effectively dead\
+  \ code** — if agents bypass them, they provide zero value\n\n---\n\n## Decision\
+  \ Rationale\n\n**Why this is a bug, not a feature:**\nThe ENTIRE purpose of the\
+  \ skill system is to enforce workflow discipline. If agents bypass skills when authorized,\
+  \ the discipline collapses. The `approval-gate` cascade exists precisely to ensure\
+  \ skills are invoked. Authorization means \"you may proceed through the gates\"\
+  , not \"skip all gates\".\n\n---\n\n## Success Criteria\n\n- [x] Agent MUST invoke\
+  \ `git-workflow --task pre-work` before ANY file modification\n- [x] Agent MUST\
+  \ invoke `divide-and-conquer --task assemble-work` for all implementation\n- [x]\
+  \ Agent MUST invoke `verification-before-completion` before marking tasks complete\n\
+  - [x] Agent MUST invoke `finishing-a-development-branch --task checklist` before\
+  \ PR creation\n- [x] Agent MUST invoke `git-workflow --task review-prep` per the\
+  \ halt protocol\n- [x] No manual git commands (`git branch`, `git push`, `git commit`)\
+  \ in agent workflow\n- [x] No direct PR creation (`github_create_pull_request`)\
+  \ outside skill dispatch\n\n---\n\n**Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1273\
+  \ (original issue — refiled here)\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)\
+  \ — THE BUGGY AGENT"
+remote_url: https://github.com/michael-conrad/.opencode/issues/10

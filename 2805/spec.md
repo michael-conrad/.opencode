@@ -40,16 +40,29 @@ identity. Runtime surfaces the identity contract already covers (session
 start, posted content) derive the id per session; static content was left
 carrying constants.
 
-**Approach Chosen.** Model-identity split by surface class. Live static deck
-content carries no model-id constants: existing occurrences are removed or
-rewritten, and the static attribution stamp takes the model-id-free form
-`🤖 Co-authored with AI: OpenCode`. Runtime-emitted surfaces — the
+**Approach Chosen.** Identity split by surface class. Live static deck
+content carries no identity constants at all — neither session-model ids nor
+agent names: existing model-id occurrences are removed or rewritten, and the
+static attribution stamp takes the constant-free form
+`🤖 Co-authored with AI`, with the byline contract
+`🤖 <AgentName> (<ModelId>) <status>` resolved entirely per session.
+Runtime-emitted surfaces — the
 session-start byline, the byline on posted content, and commit trailers
-produced at commit time — continue carrying `<ModelId>` derived from the
+produced at commit time — carry `<AgentName>` and `<ModelId>` derived from the
 running session's context; no emission machinery is added. floor.md's
-identity contract gains the explicit statement that `<ModelId>` is
-runtime-supplied per session and that live static deck content never carries
-a model id.
+identity contract gains the explicit statement that `<AgentName>` and
+`<ModelId>` are runtime-supplied per session and that live static deck
+content never carries an identity constant.
+
+**Revision 2026-12-03 (developer directive, same day).** The developer
+directed the deck shall not carry hard-coded agent identities — the
+agent-name slot of the static stamp is subject to the same
+static-content rule as the model-id slot. R-1, SC-1, SC-2, and SC-4 are
+revised accordingly (zero hard-coded identity constants — agent names
+included — in live static deck content); the runtime-emitted surfaces
+retaining bylines are unchanged.
+
+**Key Design Decisions.**
 
 **Alternatives Considered & Why Discarded.**
 
@@ -128,17 +141,19 @@ a model id.
 
 ## 3. Requirements
 
-- **R-1.** Live tracked deck content SHALL carry zero hard-coded
-  session-model id strings — the case-insensitive token `glm-5.3-flash` and
-  both its observed provider-path wrappings — across the deck's live tracked
+- **R-1.** Live tracked deck content SHALL carry zero hard-coded identity
+  constants — session-model id strings (the case-insensitive token
+  `glm-5.3-flash` and both its observed provider-path wrappings) and agent
+  names — across the deck's live tracked
   content: the tree classes the report's `Expected` names (`skills/`,
   `guidelines/`, `floor.md`, `agents/`, `plugins/`, `tools/`, `tests*/`, and
   fixtures) plus `docs/`, which the report's own form table lists
   (`docs/ragsync-service.md`) and the census confirms.
 - **R-2.** The floor's identity contract SHALL state that the byline's
-  `<ModelId>` is runtime data supplied per session from the running session's
-  context, that live static deck content never carries a model id, and that
-  the model-id-bearing byline is emitted on runtime-emitted surfaces (session
+  `<AgentName>` and `<ModelId>` are runtime data supplied per session from
+  the running session's context, that live static deck content never carries
+  an identity constant (model id or agent name), and that the
+  identity-bearing byline is emitted on runtime-emitted surfaces (session
   start; byline on posted content; commit trailers at commit time).
 - **R-3.** Test and fixture content referencing the literal strings SHALL be
   updated to the post-change mechanism — model-id-free attribution stamps and
@@ -151,8 +166,8 @@ a model id.
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
-| SC-1 | At completion, no tracked non-attic file at HEAD contains the case-insensitive token `glm-5.3-flash` (both observed provider-path forms included) | structural | `git grep -i -I "glm-5.3-flash" -- ':!attic'` over the deck checkout at its trunk tip returns zero lines |
-| SC-2 | floor.md's Identity contract states `<ModelId>` is runtime-supplied per session, that live static deck content never carries a model id, and names the runtime-emitted surfaces | structural | targeted read of floor.md's Identity section: the three statements present |
+| SC-1 | At completion, no tracked non-attic file at HEAD contains any hard-coded identity constant: the case-insensitive token `glm-5.3-flash` (both observed provider-path forms included), nor an agent name in a static attribution stamp — static stamps take the constant-free form `🤖 Co-authored with AI` | structural | executed grep `git grep -i -I "glm-5.3-flash" -- ':!attic'` returns zero lines, and a census of static stamp lines shows none carrying a parenthesized or suffixed agent name |
+| SC-2 | floor.md's Identity contract states `<AgentName>` and `<ModelId>` are runtime-supplied per session, that live static deck content never carries an identity constant, and names the runtime-emitted surfaces | structural | targeted read of floor.md's Identity section: the three statements present, agent-name slot included |
 | SC-3 | The unit suite runs green with the change landed | behavioral | executed `cd .opencode && uv run pytest` (after `cd .opencode && uv sync` at the completion commit): exit 0 |
 | SC-4 | Fixture/test logic occurrences of the literal forms — the stamped-attribution footers are covered by SC-1; non-footer occurrences number one in the census, the staged byline-format enumeration in `tests-v2/behaviors/fixtures/setup/2584-sc4-directed-card-edit-no-archaeology.sh` — reference the runtime-derived form or the mechanism rather than a deck constant | structural | targeted content inspection of that enumerated staging block: it names the runtime-derived/mechanism form and carries no literal token (the census instrument: case-insensitive grep outside stamped footer positions) |
 
