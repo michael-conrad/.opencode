@@ -1,8 +1,114 @@
 title: '[PLAN] Behavioral Test Assertions Produce False PASS on Empty Dispatch Output
   — Fix #296'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# PLAN for #296: Behavioral Test Assertions Produce False PASS on Empty Dispatch
+  Output
+
+
+  STATUS: 1.0 (DRAFT — NEEDS APPROVAL)
+
+
+  ## Goal
+
+
+  Fix `behavior_run` in `helpers.sh` to gate all behavioral assertions behind a dispatch-success
+  check, preventing false PASS when `opencode-cli run` dispatch fails silently.
+
+
+  ## Architecture
+
+
+  Two-file modification: `.opencode/tests/behaviors/helpers.sh` and `.opencode/tests/behaviors/run-all.sh`.
+  No new files. No structural changes — gate insertion only.
+
+
+  ## File Structure
+
+
+  | File | Action | Responsibility |
+
+  | -- | -- | -- |
+
+  | `.opencode/tests/behaviors/helpers.sh` | Modify | Add dispatch-failure gate in
+  `behavior_run`, guard all 5 assertion functions |
+
+  | `.opencode/tests/behaviors/run-all.sh` | Modify | Distinguish exit code 2 (INCONCLUSIVE)
+  from exit code 1 (FAILED) |
+
+
+  ## Phase 1: Add Dispatch-Failure Gate
+
+
+  **Why this phase exists:** Single-task plan — one concern = dispatch-failure gating.
+  The fix is entirely contained within the test harness infrastructure.
+
+
+  **What it must accomplish:**
+
+  - `behavior_run` detects empty stdout + model-not-found in stderr
+
+  - Sets `BEHAVIOR_DISPATCH_FAILED=1` before any assertion runs
+
+  - All 5 assertion functions check `BEHAVIOR_DISPATCH_FAILED` and return INCONCLUSIVE
+  (exit 2)
+
+  - `run-all.sh` distinguishes exit code 2 (INCONCLUSIVE) from exit code 1 (FAILED)
+
+
+  **How to verify completion:**
+
+  - BEHAVIORAL RED: Dispatch with broken model name confirms false PASS defect exists
+  (the defect is structural — `|| true` swallows failures)
+
+  - BEHAVIORAL GREEN: Same dispatch with broken model produces INCONCLUSIVE after
+  fix
+
+  - Content-verification test passes
+
+
+  **What could go wrong:**
+
+  - Ollama not running or model not available → INCONCLUSIVE is honest structural
+  evidence, escalate to developer
+
+
+  **Dependencies:** PR #314 (#294) merged — config seeding prerequisite satisfied.
+
+
+  ### Task 1: Implement Dispatch-Failure Gate
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Write behavioral RED test | Dispatch with broken model name. Verify `assert_forbidden_pattern_absent`
+  produces false PASS (vacuous truth). |
+
+  | Step 2 | Run RED, confirm defect | CHECKPOINT: false PASS confirms `|| true` swallows
+  dispatch failure |
+
+  | Step 3 | Implement dispatch-failure gate | Add empty-stdout detection + `BEHAVIOR_DISPATCH_FAILED`
+  check in `behavior_run`; guard all 5 assertion functions |
+
+  | Step 4 | Implement exit-code convention in run-all.sh | Distinguish exit 2 (INCONCLUSIVE)
+  from exit 1 (FAILED) |
+
+  | Step 5 | Run GREEN behavioral test | CHECKPOINT: broken model dispatch → INCONCLUSIVE
+  (exit 2), not false PASS |
+
+  | Step 6 | Run content-verification | `bash .opencode/tests/test-enforcement.sh
+  --scenario behaviors` passes |
+
+  | Step 7 | Commit | Single commit: `fix: add dispatch-failure gate to behavioral
+  test harness`
+
+
+  Related spec: https://github.com/michael-conrad/.opencode/issues/296
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:29:29+00:00'
-updated_at: '2026-12-03T19:29:29+00:00'
+updated_at: '2026-12-03T19:29:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/347
