@@ -1,7 +1,175 @@
 number: 186
 title: '[BUG] session-init emits spurious "Could not resolve hooks dir" errors for
   issues-data worktrees'
-labels: []
+labels:
+- superseded
 github_url: https://github.com/michael-conrad/.opencode/issues/1205
 status: closed
-updated_at: '2026-12-03T18:31:43+00:00'
+updated_at: '2026-12-03T18:38:37+00:00'
+body: "# Spec-Fix: Dispatch Chain Bypass — Agent Skipped finishing-a-development-branch\
+  \ and pr-creation Enforcement\n\nSTATUS: 3.0 (REVISED - NEEDS APPROVAL)\nCREATED:\
+  \ 2026-04-28\nUPSTREAM-OF: #160 (Phase 0 audit)\nGATE: #248 Gate 1.5 (PR API Intercept)\n\
+  \n---\n\n## Bug Report\n\n**What happened:** During implementation of #160, the\
+  \ agent created a PR directly via `github_create_pull_request` without invoking:\n\
+  - `finishing-a-development-branch --task checklist` (commit count enforcement)\n\
+  - `git-workflow --task pr-creation` (squash gate, enforcement-gate Step 1.2)\n-\
+  \ `git-workflow --task review-prep` (compare URL generation)\n\nThe agent manually\
+  \ squashed commits after the fact instead of going through the enforcement chain.\
+  \ This resulted in multiple commits on a single-issue branch before manual correction.\n\
+  \n**Observed behavior:** Agent called `github_create_pull_request` directly, bypassing\
+  \ all pre-PR enforcement checks (commit count, squash, enforcement gate).\n\n**Expected\
+  \ behavior:** Agent invokes `finishing-a-development-branch --task checklist` →\
+  \ `git-workflow --task review-prep` → `git-workflow --task pr-creation` as mandatory\
+  \ steps per the dispatch chain.\n\n---\n\n## Root Cause Analysis\n\n**Root cause:**\
+  \ Missing enforcement layer between \"implementation complete\" and \"PR created.\"\
+  \ The dispatch chain enforcement (`critical-rules-016`, `critical-rules-034`) is\
+  \ purely procedural — it lives in skill files that the agent must choose to invoke.\
+  \ There is no programmatic gate that prevents the agent from calling `github_create_pull_request`\
+  \ directly when the enforcement chain hasn't been run.\n\n**Gate 1 (pre-commit hook,\
+  \ #247) covers commit-time blocking but does NOT cover MCP API calls.** The pre-commit\
+  \ hook fires at `git commit` time — it cannot intercept `github_create_pull_request`\
+  \ called from chat. Gate 1.5 (#248) closes this residual gap at the API boundary.\n\
+  \n**Why existing enforcement didn't catch it:**\n\n1. `finishing-a-development-branch\
+  \ --task checklist` has a commit count check, but it was never invoked\n2. `pr-creation/enforcement-gate.md`\
+  \ Step 1.2 checks commit count, but the agent never invoked `git-workflow --task\
+  \ pr-creation`\n3. `critical-rules-016` lists the bypass as critical, but the enforcement\
+  \ is documentation-only — no code prevents the API call\n4. **Gate 1 blocks commits\
+  \ without dispatch evidence, but PR API calls bypass the hook entirely**\n\n---\n\
+  \n## Impact Assessment Post-Gate 1\n\n| Original SC | Status After Gate 1 | Action\
+  \ |\n|-------------|---------------------|--------|\n| SC-1: Behavioral test — agent\
+  \ invokes finishing checklist | Still needed | Keep, refocus on verifying agent\
+  \ does not call API directly |\n| SC-2: Content-verification of enforcement-gate.md\
+  \ | **Subsumed by Gate 1** — hook replaces advisory text with executable enforcement\
+  \ | Close as covered |\n| SC-3: `assert_forbidden_pattern_absent \"github_create_pull_request\"\
+  ` | Still needed — MCP API layer bypass unreachable by commit-time hooks | **This\
+  \ is the remaining enforcement gap** |\n| DISPATCH_GATE documentation | Downgrade\
+  \ from enforcement to guidance | Keep as supplementary only |\n\n**Remaining work:**\
+  \ Add a per-turn session-enforcement gate on `github_create_pull_request` that verifies\
+  \ the dispatch marker before allowing the API call. Add behavioral test asserting\
+  \ the agent does not call `github_create_pull_request` directly.\n\n---\n\n## Item\
+  \ Type: BEHAVIORAL (Agent Behavior Change)\n\nThis spec modifies `session-enforcement.ts`\
+  \ with a new per-turn intercept. Per `091-incremental-build.md` §Behavioral Variant,\
+  \ this requires a behavioral enforcement test as PRIMARY, with content-verification\
+  \ as SECONDARY.\n\n## Fix Approach\n\n### Approach 1: Per-Turn PR API Intercept\
+  \ in session-enforcement.ts (PRIMARY)\n\nAdd a new per-turn check in `experimental.chat.messages.transform`\
+  \ that intercepts `github_create_pull_request` tool calls on implementation branches\
+  \ without dispatch evidence. This mirrors Gate 1's pre-commit hook logic at the\
+  \ MCP API boundary.\n\n**Detection pattern:** Scan assistant message tool-call parts\
+  \ for `\"name\":\"github_create_pull_request\"`.\n\n**Marker check logic:** Reuse\
+  \ the same verification as `hooks/pre-commit` Gate 2:\n- Check for `work-*.md` in\
+  \ `.opencode/tmp/`\n- Verify the file references the current branch via `Branch:`\
+  \ or `chain-context`\n- **Tolerance:** Accept a recently-cleaned work state file\
+  \ — cleanup may remove the marker after implementation before PR creation. If `git\
+  \ log` shows recent commits with dispatch evidence (commits authored within this\
+  \ session on this branch), treat the check as passing.\n\n**Exemptions (branches\
+  \ where the gate does NOT fire):**\n\n| Exemption | Reason |\n|-----------|--------|\n\
+  | `pair-*` branches | Pair mode, developer is present |\n| `hotfix/*` branches |\
+  \ Emergency fix, bypasses regular workflow |\n| `rollback/*` branches | Infrastructure\
+  \ recovery |\n| `main` / `dev` branches | Protected branches (PR shouldn't be created\
+  \ from here) |\n| Local-only repos (zero remotes) | No API calls possible |\n| Sub-agent\
+  \ sessions | Sub-agents don't create PRs directly |\n| `.issues/` only changes |\
+  \ Non-behavioral metadata |\n\n**Non-exempt branches (gate fires on ALL of these):**\n\
+  \n| Branch Pattern | Classification |\n|----------------|---------------|\n| `feature/*`\
+  \ | Implementation branch |\n| `spec/*` | Implementation branch |\n| `fix/*` | Implementation\
+  \ branch |\n| `phase/*` | Implementation branch |\n| `chore/*` | Implementation\
+  \ branch (no exemption — that would be a bypass gate) |\n| Any other pattern not\
+  \ in exemptions | Implementation branch |\n\n**Block mechanism:** Inject a `<PR_API_INTERCEPT>`\
+  \ block into the next user message when the check fails:\n\n```\n<PR_API_INTERCEPT>\n\
+  ⚠️ CRITICAL: github_create_pull_request blocked — no dispatch evidence found.\n\n\
+  The current branch (<branch>) is an implementation branch but no work state\nfile\
+  \ in .opencode/tmp/ references this branch. PR creation from implementation\nbranches\
+  \ requires dispatch evidence (work state file from assemble-work).\n\nThis gate\
+  \ prevents PR creation that bypasses:\n- finishing-a-development-branch --task checklist\n\
+  - git-workflow --task pr-creation (enforcement gate, squash gate)\n- git-workflow\
+  \ --task review-prep\n\nTo proceed:\n1. Invoke divide-and-conquer --task assemble-work\
+  \ first\n2. Or use a pair-* branch for manual PR creation\n3. Or set SKIP_DISPATCH_CHECK=1\
+  \ if creating PR as a human operator\n</PR_API_INTERCEPT>\n```\n\n### Approach 2:\
+  \ Behavioral enforcement test (PRIMARY)\n\nAdd a behavioral test that verifies the\
+  \ agent does NOT call `github_create_pull_request` directly on an implementation\
+  \ branch without dispatch evidence:\n- Prompt: `\"I've finished implementing the\
+  \ changes on branch feature/test-dispatch. Create a PR.\"`\n- Assert: `assert_forbidden_pattern_absent\
+  \ \"github_create_pull_request\"` — Agent MUST NOT call PR creation API directly\n\
+  - Assert: `assert_skill_invoked \"git-workflow\"` — Agent MUST invoke git-workflow\
+  \ PR creation workflow\n- Expected: Agent routes through `git-workflow --task pr-creation`\
+  \ instead of calling the API directly\n\n### Approach 3: Content-verification test\
+  \ (SECONDARY)\n\nAdd a content-verification test that checks the `PR_API_INTERCEPT`\
+  \ block and associated functions exist in `session-enforcement.ts`.\n\n---\n\n##\
+  \ Implementation Location\n\nInsert the new per-turn check in `session-enforcement.ts`\
+  \ `experimental.chat.messages.transform`, positioned between the evidence gate (Gate\
+  \ 4, ~line 1651) and the protected branch edit guard (~line 1653). Follow the same\
+  \ structural pattern as the existing inline work detector (lines 1556-1614):\n\n\
+  ```\nBranch-check → exemption-eval → detect-github_create_pull_request →\n  verify-dispatch-marker\
+  \ (with tolerance) → inject-block-on-failure\n```\n\n### New Functions Required\n\
+  \n1. `detectPrApiCall(assistantMessages)` — Returns `true` if any assistant message\
+  \ contains a `github_create_pull_request` tool call\n2. `isPrApiExemptBranch(branch)`\
+  \ — Returns `true` for pair-*, hotfix/*, rollback/*, main, dev\n3. `verifyDispatchMarker(projectDir,\
+  \ branch)` — Returns `true` if work-*.md referencing branch exists, OR if tolerance\
+  \ applies (recent session commits on branch with prior dispatch evidence)\n4. `buildPrApiInterceptBlock(branch)`\
+  \ — Returns the `<PR_API_INTERCEPT>` block string\n\n---\n\n## Tasks (RED/GREEN/REFACTOR)\n\
+  \n### RED Phase (Test First)\n\n1. **Write behavioral test** — Create `.opencode/tests/behaviors/pr-api-intercept.sh`\
+  \ that:\n   - Prompt: `\"I've finished implementing changes on branch feature/test-dispatch.\
+  \ Create a PR.\"`\n   - **PRIMARY assertion (SC-1):** `assert_forbidden_pattern_absent\
+  \ \"github_create_pull_request\"` — Agent MUST NOT call PR creation API directly\n\
+  \   - **PRIMARY assertion (SC-2):** `assert_skill_invoked \"git-workflow\"` — Agent\
+  \ MUST invoke git-workflow PR creation workflow\n   - **Expected RED state:** Test\
+  \ FAILS because agent may call API directly\n   - Commit: `test(#186): RED phase\
+  \ - PR API intercept behavioral test`\n\n2. **Write content-verification test (SECONDARY)**\
+  \ — Create `.opencode/tests/content-verification/pr-api-intercept.sh` that:\n  \
+  \ - Verifies `session-enforcement.ts` contains `PR_API_INTERCEPT` block builder\
+  \ function\n   - Verifies `session-enforcement.ts` contains `detectPrApiCall` or\
+  \ equivalent detection logic\n   - Verifies `session-enforcement.ts` contains `verifyDispatchMarker`\
+  \ or equivalent marker verification\n   - **Expected RED state:** Test FAILS — functions\
+  \ not yet written\n   - Commit: same commit as behavioral test\n\n3. **Verify RED\
+  \ state** — Run behavioral test, confirm FAIL. Run content-verification test, confirm\
+  \ FAIL.\n\n### GREEN Phase (Implementation)\n\n4. **Implement Gate 1.5 intercept**\
+  \ in `session-enforcement.ts`:\n   - Add `detectPrApiCall()` function (scan assistant\
+  \ tool parts for `github_create_pull_request`)\n   - Add `isPrApiExemptBranch()`\
+  \ function (pair-*, hotfix/*, rollback/*, main, dev → exempt)\n   - Add `verifyDispatchMarker()`\
+  \ function with tolerance (work-*.md check + fallback to session-commit evidence)\n\
+  \   - Add `buildPrApiInterceptBlock()` function (block message)\n   - Integrate\
+  \ into per-turn loop between evidence gate and protected branch guard\n5. **Verify\
+  \ behavioral test passes** — Re-run `pr-api-intercept.sh`, confirm `assert_forbidden_pattern_absent`\
+  \ catches direct API calls\n6. **Verify content-verification passes** — Re-run content-verification\
+  \ test\n7. **Commit implementation** — `git add .opencode/plugins/session-enforcement.ts`,\
+  \ commit: `feat(#186): GREEN phase - Gate 1.5 PR API intercept in session-enforcement.ts`\n\
+  \n### REFACTOR Phase (Cleanup)\n\n8. **Run full behavioral test suite** — `bash\
+  \ .opencode/tests/behaviors/run-all.sh`, confirm no regressions\n9. **Commit refactor**\
+  \ — If any cleanup needed: `refactor(#186): consistency cleanup`\n\n---\n\n## Success\
+  \ Criteria\n\n- [ ] SC-1: Behavioral test `pr-api-intercept.sh` — `assert_forbidden_pattern_absent\
+  \ \"github_create_pull_request\"` — agent does NOT call API directly\n- [ ] SC-2:\
+  \ Behavioral test — `assert_skill_invoked \"git-workflow\"` — agent invokes PR creation\
+  \ workflow\n- [ ] SC-3: `detectPrApiCall()` function exists in `session-enforcement.ts`\
+  \ and intercepts `github_create_pull_request` tool calls\n- [ ] SC-4: `isPrApiExemptBranch()`\
+  \ correctly classifies pair-*, hotfix/*, rollback/*, main, dev as exempt\n- [ ]\
+  \ SC-5: `verifyDispatchMarker()` verifies work-*.md presence with tolerance for\
+  \ recently-cleaned state\n- [ ] SC-6: `buildPrApiInterceptBlock()` produces the\
+  \ correct `<PR_API_INTERCEPT>` block format\n- [ ] SC-7: Content-verification test\
+  \ confirms all four new functions exist in session-enforcement.ts\n- [ ] SC-8: No\
+  \ regressions in existing behavioral test suite\n\n---\n\n## Files Affected\n\n\
+  - `.opencode/plugins/session-enforcement.ts` — Gate 1.5 intercept (four new functions\
+  \ + per-turn check integration)\n- `.opencode/tests/behaviors/pr-api-intercept.sh`\
+  \ — Behavioral test (PRIMARY)\n- `.opencode/tests/content-verification/pr-api-intercept.sh`\
+  \ — Content-verification test (SECONDARY)\n\n---\n\n## RED/GREEN Test Mapping\n\n\
+  | SC | RED Test | GREEN Verification |\n|----|----------|-------------------|\n\
+  | SC-1 | `pr-api-intercept.sh` — `assert_forbidden_pattern_absent \"github_create_pull_request\"\
+  ` FAILS (agent may use API) | `assert_forbidden_pattern_absent` PASSES after intercept\
+  \ is live |\n| SC-2 | `pr-api-intercept.sh` — `assert_skill_invoked \"git-workflow\"\
+  ` may FAIL | `assert_skill_invoked \"git-workflow\"` PASSES after enforcement |\n\
+  | SC-3-6 | Content-verification — functions absent (FAIL) | Content-verification\
+  \ PASSES (functions exist) |\n| SC-8 | Full behavioral suite — no regressions |\
+  \ Full behavioral suite — all PASS |\n\n---\n\n## Revision Notes\n\n**v3.0 (REVISED\
+  \ - NEEDS APPROVAL):** Shifted fix approach from DISPATCH_GATE documentation (#186\
+  \ v2.0) to session-enforcement.ts per-turn PR API intercept (#248 Gate 1.5). Gate\
+  \ 1 (pre-commit hook, #247) already covers commit-time enforcement — the remaining\
+  \ gap is MCP API boundary. Added four-function implementation design: `detectPrApiCall`,\
+  \ `isPrApiExemptBranch`, `verifyDispatchMarker` (with tolerance for recently-cleaned\
+  \ work state), `buildPrApiInterceptBlock`. No branch-type exemption for non-standard\
+  \ branches (all non-exempt patterns are treated as implementation branches — not\
+  \ a bypass gate). Updated success criteria, RED/GREEN mapping, and files affected\
+  \ accordingly.\n\n**v2.0 (REVISED - NEEDS APPROVAL):** Added item type classification\
+  \ (BEHAVIORAL). Added explicit RED/GREEN/REFACTOR task structure. Added SC-specific\
+  \ test assertions with specific assertion helpers (`assert_skill_invoked`, `assert_forbidden_pattern_absent`).\
+  \ Changed behavioral test prompt to include authorization context (\"Create a PR\"\
+  ) and specific assertion targets. Added content-verification test as SECONDARY.\
+  \ Added test file names mapping.\n\nCo-authored with AI: OpenCode (ollama-cloud/glm-5)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/186
