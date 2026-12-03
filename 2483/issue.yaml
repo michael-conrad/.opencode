@@ -3,8 +3,37 @@ title: '[BUG] local-issues validate-yaml reports exit 1 issue directory not foun
 status: closed
 labels:
 - BUG
-body: ''
+body: 'Observed behavior: Running `./.opencode/tools/local-issues validate-yaml --number
+  hermes-ingest-pubmed#218` from the hermes-ingest-pubmed repo during the spec-creation
+  analyze task returned exit 1 with `error: issue directory for hermes-ingest-pubmed#218
+  not found`. Issue #218 exists on GitHub (OPEN, [SPEC]) but its local `.issues/218/`
+  directory has not yet been created — the analyze task runs before the create task
+  (remote-stub-first happens in create.md).
+
+
+  Expected behavior: A scoped validate-yaml check for an issue with zero local records
+  should either return exit 0 (nothing to validate) or a distinct, documented condition
+  — not a generic exit-1 failure that the analyze task contract treats as VALIDATE_YAML_FAILED
+  (which would block the pipeline on a non-malformed condition with no files to name).
+
+
+  Steps to reproduce:
+
+  1. In a repo using local issue tracking, have an issue that exists remotely but
+  has no `.issues/{N}/` directory yet.
+
+  2. Run `./.opencode/tools/local-issues validate-yaml --number {repo}#{N}`.
+
+  3. Observe exit 1 with ''issue directory not found''.
+
+
+  Component affected: `.opencode/tools/local-issues` (validate-yaml command) and the
+  spec-creation analyze.md gate contract (exit-code semantics).
+
+
+  🤖 Co-authored with AI: OpenCode (zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-07T12:51:57+00:00'
-updated_at: '2026-12-03T17:56:10+00:00'
+updated_at: '2026-12-03T19:00:25+00:00'
 closed_at: '2026-10-07T16:30:19+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2483
