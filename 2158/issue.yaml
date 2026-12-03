@@ -1,0 +1,7 @@
+title: 'BUG: verify-authorization does not update Status field to Approved'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:28:33+00:00'
+updated_at: '2026-12-03T20:28:33+00:00'
