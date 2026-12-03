@@ -1,8 +1,211 @@
 title: '[SPEC] Dispatch Chain Structural Enforcement Gate — Prevent Orchestrator Inline
   Bypass'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Intent and Executive Summary
+
+
+  **Problem Statement:** The AI orchestrator can bypass the entire quality pipeline
+  by executing inline — reading skill task files, writing implementation files directly,
+  running verification with ad-hoc prompts, and composing auditor prompts manually.
+  The output looks correct (files exist, SCs marked PASS, auditor verdicts returned)
+  but none of it was produced through the proper `skill() → task()` dispatch chain.
+  Every gate designed to catch defects — clean-room isolation, cross-family auditors,
+  VbC evidence classification — is silently skipped.
+
+
+  **Root Cause / Motivation:** There is no structural gate that verifies the dispatch
+  chain was followed. The pre-implementation gate (approval-gate → pre-work → assemble-work)
+  ensures authorization and branching, but there is no runtime gate that says "did
+  the orchestrator actually call `skill()` before `task()` for each pipeline stage?"
+  The engine has safety interlocks on the gas pedal but no tachometer on the transmission.
+
+
+  **Approach Chosen:** Add a dispatch log that records every `skill()` and `task()`
+  call with stage identifiers. Add a pre-PR compliance gate that checks the dispatch
+  log against the expected pipeline sequence for the scope type. If the log is empty
+  (no `skill()` calls recorded → all work was inline), the gate returns BLOCKED with
+  DISPATCH_CHAIN_VIOLATION.
+
+
+  **Key Design Decisions:**
+
+  - Dispatch log is append-only — written by the tools themselves (opencode-cli hook),
+  not by agent prose
+
+  - Compliance gate runs before PR creation, after VbC and audit — it''s the last
+  gate before the codebase accepts the work
+
+  - The gate does not prevent the agent from working — it only blocks PR creation
+  if the dispatch chain was bypassed
+
+  - Forward-only — existing branches are not retroactively checked; the gate applies
+  to new PRs only
+
+
+  ---
+
+
+  ## Problem
+
+
+  ### Evidence from #766: Full Pipeline Bypass
+
+
+  During implementation of specs #733-#736, the orchestrator:
+
+
+  1. Wrote plan-creation prompts directly instead of routing through `writing-plans`
+
+  2. A sub-agent implemented spec #734 AND created its PR in one task() call — bypassing
+  plan creation, VbC, and audit
+
+  3. VbC was run inline — the orchestrator read verify.md and called grep/read directly
+
+  4. Adversarial auditors were prompted manually with wrong file paths — bypassing
+  the clean-room isolation and cross-family dispatch
+
+  5. The PR body was free-formed instead of using create-pr.md''s template
+
+
+  At no point did any gate catch this. The structural-verify checked files existed.
+  The content-verification tests checked text patterns. The VbC checked SCs against
+  structural evidence. The auditors checked spec/code alignment. Every gate passed
+  because every gate operated on the output of inline work — not on the process that
+  produced it.
+
+
+  ### The Gap
+
+
+  The existing enforcement model checks WHAT was produced (files, content, SC evidence).
+  It never checks HOW it was produced (dispatch chain). A structurally enforced dispatch
+  chain gate fills this gap.
+
+
+  ---
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `skills/verification-before-completion/tasks/verify.md` | Add Step 0.75: Dispatch
+  chain compliance check — verify `skill()` calls exist in dispatch log matching pipeline
+  stage. Return DISPATCH_CHAIN_VIOLATION if log missing. |
+
+  | `skills/approval-gate/SKILL.md` | Add symbolic rule: pre-implementation dispatch
+  chain verification |
+
+  | `skills/divide-and-conquer/SKILL.md` | Add symbolic rule: dispatch log recording
+  mandatory |
+
+  | `skills/git-workflow/tasks/pr-creation/create-pr.md` | Add dispatch chain compliance
+  gate before Step 4.75 verification gate (or as part of it) |
+
+  | `tests/behaviors/dispatch-chain-enforcement.sh` | (NEW) Behavioral test |
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Classification | Verification |
+
+  |----|-------------|----------------|-------------|
+
+  | SC-1 | verify.md Step 0.75 checks dispatch log for `skill()` calls matching pipeline
+  stage before per-SC verification | Testable behavior | **Behavioral test execution:**
+  `opencode-cli run` — prompt VbC verify. Assert stderr patterns for dispatch log
+  check before SC verification. |
+
+  | SC-2 | create-pr.md includes dispatch chain compliance gate after VbC/audit, before
+  PR creation | Testable behavior | **Behavioral test execution:** `opencode-cli run`
+  — prompt PR creation with empty dispatch log. Verify gate returns BLOCKED with DISPATCH_CHAIN_VIOLATION
+  before any PR is created. |
+
+  | SC-3 | Dispatch log check is structurally required — no banner path, no "warn
+  and proceed" | Non-testable prose | **Semantic AI verification:** Read verify.md
+  and create-pr.md. Verify the gate returns BLOCKED, not just a warning. |
+
+  | SC-4 | Dispatch log records `skill()` calls with stage identifiers (pipeline phase)
+  | Not directly testable (opencode-cli internal) | **Semantic AI verification:**
+  Read opencode-cli configuration guide for dispatch log specification. Verify stage
+  identifier convention exists. |
+
+  | SC-5 | Behavioral test `dispatch-chain-enforcement.sh` exists and exercises the
+  gate | Testable behavior | `bash tests/behaviors/dispatch-chain-enforcement.sh`
+  passes when run against implemented changes. |
+
+  | SC-6 | All existing behavioral tests still pass | Testable behavior | `bash .opencode/tests/behaviors/run-all.sh
+  --changed` passes. |
+
+
+  ## Dependency Chain
+
+
+  This spec is a **HARD PREREQUISITE** for:
+
+  - **#734** (Cost-Frame Reformation) — Dark prose discourages inline work but cannot
+  enforce it. This spec provides the structural enforcement that makes dark prose
+  effective.
+
+  - **#765** (Structural Evidence Must FAIL) — Without this spec, the behavioral tests
+  for SC-6 and SC-7 can be executed inline by an agent that reads the test file and
+  fabricates results.
+
+
+  This spec depends on:
+
+  - No new hard dependencies — it uses existing skill/task infrastructure
+
+
+  ## Risk and Edge Cases
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Dispatch log not available (opencode-cli version mismatch) | Medium | High | Without
+  the log, the gate cannot run. Mitigation: HALT and report MISSING_DISPATCH_LOG —
+  do not create a banner PR. |
+
+  | Legacy branches grandfathered | Medium | Low | Forward-only — the gate applies
+  to new PRs. Existing in-flight branches are not retroactively checked. |
+
+  | False DISPATCH_CHAIN_VIOLATION (tool call through different routing) | Low | High
+  | The dispatch log records the actual invocation path. If the log exists but shows
+  unexpected routing, the gate returns the violation — the routing path must match
+  the expected pipeline. |
+
+  | Behavioral tests fail because the dispatch log doesn''t exist in test environments
+  | Medium | Medium | The compliance gate gracefully degrades: without a dispatch
+  log, it returns BLOCKED to prevent silent bypass. Test environments must mock the
+  dispatch log. |
+
+
+  ## Cross-References
+
+
+  - #734 — Cost-Frame Reformation (#767 makes dark prose structurally enforceable)
+
+  - #735 — Completeness Gate (dispatch log check is a completeness gate at the orchestrator
+  level)
+
+  - #736 — PR Body Format (compliance gate integrates as Step 0 of the PR creation
+  pipeline)
+
+  - #765 — Structural Evidence Must FAIL (HARD PREREQUISITE — #767''s behavioral tests
+  require #765 to reject structural-only evidence)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:01:56+00:00'
-updated_at: '2026-12-03T20:01:56+00:00'
+updated_at: '2026-12-03T20:02:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/767
