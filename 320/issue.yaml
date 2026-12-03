@@ -1,0 +1,8 @@
+title: '[PLAN] Walk-up root detection loops — add filesystem-root guards and migrate
+  .git-walking files'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:26:18+00:00'
+updated_at: '2026-12-03T19:26:18+00:00'
