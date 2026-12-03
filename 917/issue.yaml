@@ -3,7 +3,6 @@ title: '[SPEC-FIX] .issues/ issues-data remote push — setup verification + pip
   integration'
 status: closed
 labels:
-- needs-approval
 - spec
 - spec-fix
 - approved-for-pr
@@ -96,7 +95,7 @@ body: "\n## Problem\n\nThe `.issues/` worktree on the `issues-data` branch has g
   \ (workflow tasks)\n\nImplements Changes 3 and 4. RED-before-GREEN for SC-6 through\
   \ SC-10.\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-05-26T04:26:14Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:25+00:00'
 remote_issue: 917
 remote_url: https://github.com/michael-conrad/.opencode/issues/917
 promoted_at: '2026-08-27T03:25:12.313664+00:00'
