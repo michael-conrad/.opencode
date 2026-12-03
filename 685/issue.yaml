@@ -1,7 +1,102 @@
 title: 'Phase 5: Skill card bypass sweep (~35-40 files)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 5: Skill card bypass sweep
+
+
+  **Parent:** #683
+
+  **Scope:** ~35-40 skill task files with direct `github_*` / `gitbucket-api` calls
+
+
+  ### Migration Priorities
+
+
+  | Priority | Skill | Direct Calls |
+
+  |----------|-------|-------------|
+
+  | P0 | approval-gate | 80+ |
+
+  | P1 | git-workflow | 15+ |
+
+  | P2 | issue-review | 20+ |
+
+  | P3 | adversarial-audit | 12+ |
+
+  | P4 | writing-plans | 6+ |
+
+  | P5 | spec-creation | 5+ |
+
+  | P6 | brainstorming | 3+ |
+
+  | P7 | pre-analysis | 4+ |
+
+  | P8 | verification-before-completion | 3+ |
+
+  | P9 | remaining skills | 1-2 each |
+
+
+  ### Migration Pattern
+
+
+  ```markdown
+
+  # BEFORE (direct call)
+
+  github_issue_read(method="get", issue_number=42)
+
+
+  # AFTER (through dispatcher)
+
+  skill({name: "issue-operations"}) → task(..., prompt: "execute read-issue task from
+  issue-operations")
+
+  ```
+
+
+  Each migrated call site MUST include:
+
+  ```markdown
+
+  # Routes through issue-operations per SPEC #683
+
+  ```
+
+
+  ### Comment-posting files (route through --task comment)
+
+  - completion-core/SKILL.md, completion-core.md
+
+  - writing-plans/tasks/create/create-and-validate.md
+
+  - approval-gate/tasks/verify-authorization/spec-to-plan-cascade.md
+
+  - approval-gate/tasks/verify-already-implemented.md
+
+  - approval-gate/tasks/reconcile-issue-graph.md
+
+  - git-workflow/tasks/cleanup/issue-closure.md
+
+  - issue-review/tasks/analyze-and-spec.md
+
+
+  ### Issue-creation files (route through --task creation)
+
+  - sync-guidelines/tasks/sync-push.md, sync-pull.md
+
+  - conflict-resolution/tasks/classify-and-resolve.md
+
+  - issue-review/tasks/analyze-and-spec.md
+
+  - approval-gate/tasks/verify-sub-issues.md
+
+
+  ### Body-update files (route through body-edit task from #523)
+
+  - sre-runbook/tasks/track.md
+
+  - verification-before-completion/tasks/completion.md'
 created_at: '2026-12-03T19:56:18+00:00'
-updated_at: '2026-12-03T19:56:18+00:00'
+updated_at: '2026-12-03T19:56:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/685
