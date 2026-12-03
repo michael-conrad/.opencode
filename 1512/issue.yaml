@@ -8,4 +8,13 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: completion-core skill retired
 closed_at: '2026-10-05T00:00:00+00:00'
-updated_at: '2026-12-03T17:52:40+00:00'
+updated_at: '2026-12-03T18:46:20+00:00'
+body: '**Defects:** D2=FAIL, D3=INCOMPLETE, D4=FAIL
+
+
+  Current desc covers push/URL/exec but omits *when* to dispatch. No mandatory language.
+
+
+  **Fix:** "Use when signaling workflow completion: pushing branches, generating URLs,
+  or appending lifecycle events. Dispatch via skill() + task() — always required."'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1512
