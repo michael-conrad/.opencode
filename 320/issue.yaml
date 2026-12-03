@@ -1,8 +1,95 @@
 title: '[PLAN] Walk-up root detection loops — add filesystem-root guards and migrate
   .git-walking files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan for #317\n\n**Link:** #317\n\n### Item Decomposition\n\n| Item | Phase\
+  \ | Files | Dependency |\n|------|-------|-------|------------|\n| 1 | Root-Guard\
+  \ Addition | ~51 files | None (Phase 1 independent) |\n| 2 | .git-Walking Migration\
+  \ | 5 files | None (Phase 2 independent) |\n| 3 | Guideline &amp; Test Update |\
+  \ 2 files | Phases 1 &amp; 2 (Phase 3 depends on both) |\n\n### Execution Order\n\
+  \nPhases 1 and 2 are independent and may be executed in parallel. Phase 3 depends\
+  \ on both Phase 1 and Phase 2 completing first.\n\n---\n\n### Phase 1: Root-Guard\
+  \ Addition (~51 files)\n\nAdd filesystem-root guard to all scripts lacking it. The\
+  \ guard checks whether `dirname result == current` before continuing the loop —\
+  \ if equal, the script has reached `/` and must emit a fatal error and exit.\n\n\
+  #### Item 1.1 — Shell Script Root-Guards (31 files)\n\nAll 31 shell scripts with\
+  \ the canonical `while basename != .opencode` pattern require the root-guard:\n\n\
+  ```bash\nif [ &#34;$PARENT&#34; = &#34;$PROJECT_DIR&#34; ]; then\n    echo &#34;FATAL:\
+  \ Could not find .opencode/ directory&#34; >&amp;2\n    exit 1\nfi\n```\n\n**Affected\
+  \ files:**\n\n| # | File |\n|---|------|\n| 1 | `tools/guidelines` |\n| 2 | `tools/md`\
+  \ |\n| 3 | `tools/memory` |\n| 4 | `tools/py` |\n| 5 | `tools/ollama-probe` |\n\
+  | 6 | `tools/ollama-model-resolve` |\n| 7 | `tools/issue` |\n| 8 | `tools/gitbucket-api`\
+  \ |\n| 9 | `tools/file-exists` |\n| 10 | `tools/session-init` |\n| 11 | `tools/impl/capture-session-data`\
+  \ |\n| 12 | `tools/impl/check-branch-exists` |\n| 13 | `tools/impl/check-conflicts`\
+  \ |\n| 14 | `tools/impl/check-pr-boundaries` |\n| 15 | `tools/impl/check-pr-missing`\
+  \ |\n| 16 | `tools/impl/check-session-context` |\n| 17 | `tools/impl/check-skill-frontmatter`\
+  \ |\n| 18 | `tools/impl/check-unused-guidelines` |\n| 19 | `tools/impl/clone-submodule`\
+  \ |\n| 20 | `tools/impl/commit-dispatch-report` |\n| 21 | `tools/impl/find-submodules`\
+  \ |\n| 22 | `tools/impl/get-git-metadata` |\n| 23 | `tools/impl/list-branches` |\n\
+  | 24 | `tools/impl/list-enforcement-scenarios` |\n| 25 | `tools/impl/notebook-execute`\
+  \ |\n| 26 | `tools/impl/run-coverage` |\n| 27 | `tools/impl/run-pytest` |\n| 28\
+  \ | `tools/impl/run-ruff` |\n| 29 | `tools/impl/session-context-core` |\n| 30 |\
+  \ `tools/impl/sym-blame` |\n| 31 | `tools/impl/sym-format` |\n\n**Acceptance Criteria:**\n\
+  - **SC-1.1a**: All 31 shell scripts contain root-guard before the `PROJECT_DIR=&#34;$PARENT&#34;`\
+  \ assignment\n- **SC-1.1b**: Guard pattern verified identical across all files:\
+  \ `if [ &#34;$PARENT&#34; = &#34;$PROJECT_DIR&#34; ]; then` → fatal error → `exit\
+  \ 1`\n\n#### Item 1.2 — Python Script Root-Guards (20 files)\n\nAll 20 Python scripts\
+  \ without root-guards require the explicit guard:\n\n```python\nparent = _path.parent\n\
+  if parent == _path:\n    raise RuntimeError(&#34;Could not find .opencode/ directory&#34;)\n\
+  ```\n\n**Affected files:**\n\n| # | File |\n|---|------|\n| 1 | `scripts/session_context_identity.py`\
+  \ |\n| 2 | `scripts/session_context_triggers.py` |\n| 3 | `tools/impl/check-issue-graph`\
+  \ |\n| 4 | `tools/impl/check-label-consistency` |\n| 5 | `tools/impl/check-opencode-json`\
+  \ |\n| 6 | `tools/impl/check-pr-state` |\n| 7 | `tools/impl/check-symlinks` |\n\
+  | 8 | `tools/impl/check-worktree-state` |\n| 9 | `tools/impl/classify-issue` |\n\
+  | 10 | `tools/impl/detect-submodules` |\n| 11 | `tools/impl/find-orphaned-worktrees`\
+  \ |\n| 12 | `tools/impl/generate-session-report` |\n| 13 | `tools/impl/get-env-var`\
+  \ |\n| 14 | `tools/impl/list-issues` |\n| 15 | `tools/impl/list-labels` |\n| 16\
+  \ | `tools/impl/parse-frontmatter` |\n| 17 | `tools/impl/read-issue` |\n| 18 | `tools/impl/resolve-model`\
+  \ |\n| 19 | `tools/impl/sym-conflicts (existing root-guard — verify, no change)\
+  \ |\n| 20 | `tools/impl/sym-report (existing root-guard — verify, no change) |\n\
+  \nNote: `sym-analyze` and `sym-extract-dot` are in Phase 2 (migration). `sym-states`\
+  \ is in Phase 2. Files with existing guards just need verification.\n\n**Acceptance\
+  \ Criteria:**\n- **SC-1.2a**: All 20 Python scripts contain root-guard before `_path\
+  \ = parent`\n- **SC-1.2b**: Guard pattern verified identical: `if parent == _path:\
+  \ raise RuntimeError(...)`\n- **SC-1.2c**: Existing guards in `sym-conflicts` and\
+  \ `sym-report` verified present (Phase 2 will rewrite these anyway)\n\n---\n\n###\
+  \ Phase 2: .git-Walking Migration (5 files)\n\nMigrate 5 files in `tools/impl/`\
+  \ from `.git`-walking to `.opencode` walk-up pattern, with root-guards included.\n\
+  \n#### Item 2.1 — Migrate .git-Walking Files\n\n| File | Current | New |\n|------|---------|-----|\n\
+  | `tools/impl/sym-states` | `parents` chain looking for `.git/`, no guard | `.opencode`\
+  \ walk-up with root-guard |\n| `tools/impl/sym-conflicts` | `parents` chain looking\
+  \ for `.git/`, no guard | `.opencode` walk-up with root-guard |\n| `tools/impl/sym-analyze`\
+  \ | `while` loop looking for `.git/`, has guard | `.opencode` walk-up with root-guard\
+  \ |\n| `tools/impl/sym-extract-dot` | `while` loop looking for `.git/`, has guard\
+  \ | `.opencode` walk-up with root-guard |\n| `tools/impl/sym-report` | `while` loop\
+  \ looking for `.git/`, no guard (will hang) | `.opencode` walk-up with root-guard\
+  \ |\n\nEach file replaces its `.git`-searching pattern with the canonical `.opencode`\
+  \ walk-up pattern from the spec, including root-guard.\n\n**Acceptance Criteria:**\n\
+  - **SC-2.1a**: All 5 files use walk-up-to-`.opencode` pattern (not `.git`)\n- **SC-2.1b**:\
+  \ All 5 files include root-guard\n- **SC-2.1c**: No residual `.git`-searching patterns\
+  \ remain in these files\n- **SC-2.1d**: `210-scripting.md` §Prohibited Patterns\
+  \ compliance verified (zero `.git`-walk-up violations)\n\n---\n\n### Phase 3: Guideline\
+  \ &amp; Enforcement Test Update (2 files)\n\nUpdate the canonical guideline and\
+  \ enforcement test to mandate root-guards.\n\n#### Item 3.1 — Update `guidelines/210-scripting.md`\n\
+  \nAdd the root-guard to the canonical walk-up pattern documented in the guideline.\
+  \ The existing pattern shows the loop; this adds the `PARENT == PROJECT_DIR` guard\
+  \ inline.\n\n**Acceptance Criteria:**\n- **SC-3.1a**: Canonical shell walk-up pattern\
+  \ includes root-guard check\n- **SC-3.1b**: Canonical Python walk-up pattern includes\
+  \ root-guard check\n- **SC-3.1c**: Prohibited Patterns section explicitly lists\
+  \ missing root-guard as prohibited\n\n#### Item 3.2 — Update `tests/test-pep723-tools.sh`\n\
+  \nAdd enforcement check that verifies root-guard presence in walk-up loops. The\
+  \ existing test checks for the walk-up pattern; this adds a guard-presence verification.\n\
+  \n**Acceptance Criteria:**\n- **SC-3.2a**: Enforcement test detects missing root-guard\
+  \ in walk-up loops\n- **SC-3.2b**: Enforcement test passes against files with root-guard\
+  \ present\n\n---\n\n### Dependency Graph\n\n```\nPhase 1 (Root-Guards) ──┐\n   \
+  \                      ├──> Phase 3 (Guideline &amp; Test)\nPhase 2 (.git Migration)─┘\n\
+  ```\n\n### Branch Strategy\n\nSingle stacked branch per the `approved-for-implementation`\
+  \ scope. Items within each phase implemented sequentially or in parallel where independent.\n\
+  \n---\n\n**STATUS: 1.0 (DRAFT — NEEDS PLAN APPROVAL)**\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-pro)\n\n---\n\n**Closed as superseded**\
+  \ by [.opencode/.issues/317/plan.md](https://github.com/michael-conrad/.opencode/tree/issues-data/317/plan.md).\
+  \ The new plan is single-phase (root-guard addition only, 26 files) and replaces\
+  \ this 3-phase plan.\n\n\U0001F916 OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:26:18+00:00'
-updated_at: '2026-12-03T19:26:18+00:00'
+updated_at: '2026-12-03T19:26:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/320
