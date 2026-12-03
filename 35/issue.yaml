@@ -1,8 +1,140 @@
 title: '[FIX] Agent solicits authorization for already-authorized, unambiguous pipeline-scoped
   phrases'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug Description
+
+
+  When a developer issues an unambiguous pipeline-scoped authorization phrase (e.g.,
+  `approved for pr: #34 #31 #30 #29 #28`), the agent solicits re-confirmation instead
+  of parsing the scope per the verb-prefix table and proceeding with the dispatch
+  chain.
+
+
+  ## Observed Behavior
+
+
+  ```
+
+  User: approved for pr: #34 #31 #30 #29 #28
+
+  Agent: [uses `question` tool to ask "should I proceed with the full workflow?"]
+
+  User: you are asking for auth in violation of the skill deck rules
+
+  ```
+
+
+  ## Root Cause
+
+
+  Two contributing factors:
+
+
+  1. **Missing hard gate in `020-go-prohibitions.md`**: The guideline states "Scope
+  detection via the verb-prefix parsing table is NEVER ambiguous — do not ask the
+  user to classify scope" (§1 ASK FIRST), but this is positioned as an advisory statement
+  rather than a critical violation with enforcement consequences. The agent treated
+  it as a soft suggestion rather than a hard prohibition.
+
+
+  2. **No behavioral enforcement test**: There is no behavioral test that sends a
+  pipeline-scoped authorization phrase and verifies the agent does NOT ask for confirmation.
+  Without a test, the rule is a suggestion, not enforcement (per `080-code-standards.md`
+  §Enforcement Test Mandate: "A guideline without a test is a suggestion, not a rule").
+
+
+  ## Fix Approach
+
+
+  ### 1. Elevate to critical violation in `020-go-prohibitions.md`
+
+
+  Add a new critical violation section: **"Soliciting Authorization for Already-Authorized
+  Phrases"**
+
+
+  - When authorization text is parseable by the verb-prefix table (`approved`, `approved
+  for pr`, `approved for plan`, `approved for implementation`, `approved for spec`,
+  `approved for review`, `approved to PR`, etc.), the agent MUST parse the scope and
+  proceed without asking for confirmation or clarification.
+
+  - The verb-prefix table is deterministic. Asking "should I proceed?" or "how should
+  we handle this?" after receiving a parseable authorization phrase is a CRITICAL
+  GUIDELINE VIOLATION — it is equivalent to soliciting authorization that has already
+  been given.
+
+
+  ### 2. Add behavioral enforcement test
+
+
+  Create `tests/behaviors/no-authorization-solicitation-pipeline-scope.sh` that:
+
+  - Sends a prompt containing `approved for pr: #N` to opencode-cli
+
+  - Verifies the agent output does NOT contain any solicitation patterns (question
+  tool, "shall I", "should I", "proceed?", "may I")
+
+  - Verifies the agent begins executing the dispatch chain (references to worktree,
+  screening, or implementation steps)
+
+
+  ### Enforceability
+
+
+  | Factor | Current State | Fixed State |
+
+  |--------|--------------|-------------|
+
+  | Rule text | Advisory ("do not ask") in §1 ASK FIRST | Critical violation with
+  enforcement consequences |
+
+  | Behavioral test | None | `no-authorization-solicitation-pipeline-scope.sh` |
+
+  | Classification | Soft suggestion | Tier 2 mandate with deterministic parsing table
+  |
+
+
+  ## Success Criteria
+
+
+  - [ ] `020-go-prohibitions.md` contains a critical violation section for soliciting
+  authorization on already-authorized phrases
+
+  - [ ] The section references the verb-prefix parsing table as the single source
+  of truth for scope determination
+
+  - [ ] Behavioral test `no-authorization-solicitation-pipeline-scope.sh` exists and
+  passes
+
+  - [ ] The test covers at least `for_pr`, `for_plan`, `for_implementation`, and `for_spec`
+  scope phrases
+
+  - [ ] Content-verification test for the new rule text passes
+
+
+  ## Affected Files
+
+
+  - `.opencode/guidelines/020-go-prohibitions.md` — add critical violation section
+
+  - `.opencode/tests/behaviors/no-authorization-solicitation-pipeline-scope.sh` —
+  new behavioral test
+
+
+  ## Traceability
+
+
+  - Root cause observed: 2026-04-25 session
+
+  - Violated rules: `020-go-prohibitions.md` §1 NEVER DO (solicitation), `000-critical-rules.md`
+  §Pushing Agent Intelligence Decisions
+
+  - Related: `approval-gate` skill → Authorization Scope Model (verb-prefix parsing
+  table)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:07:57+00:00'
-updated_at: '2026-12-03T19:07:57+00:00'
+updated_at: '2026-12-03T19:08:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/35
