@@ -1,7 +1,14 @@
 title: '[DOCS] Submodules must track `dev` — never detached HEAD or `main`'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nSTATUS: ✅ COMPLETED\n\n---\n\n**Resolution:** The `.gitmodules`\
+  \ file now declares `branch = dev`, and the submodule tracks `dev` as required.\
+  \ PR #37 explicitly closed this issue with Fixes #28.\n\nEvidence:\n```\n[submodule\
+  \ \".opencode\"]\n\tpath = .opencode\n\turl = git@github.com:michael-conrad/opencode-config.git\n\
+  \tbranch = dev\n```\n\nSession-init detects submodule context and emits `github.identity_source:\
+  \ submodule`. The \"always track dev\" rule is enforced by the submodule configuration.\n\
+  \n\U0001F916 Co-authored with AI: unknown (version detection failed) (ollama-cloud/glm-5.1)\
+  \ ✅ completed"
 created_at: '2026-12-03T19:07:21+00:00'
-updated_at: '2026-12-03T19:07:21+00:00'
+updated_at: '2026-12-03T19:07:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/28
