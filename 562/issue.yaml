@@ -1,7 +1,25 @@
 title: Phase 1 — Rewrite pre-work.md (Submodule Tag Prework)
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent plan**: #557
+
+  **Spec**: #215
+
+  **Phase**: 1 of 11
+
+
+  Replace Steps 2.7 and 3.5 in pre-work.md with `submodule-tag-prework` sub-agent
+  dispatch. Preserve Steps 2.5-2.6. Tag replaces bump commit.
+
+
+  **SC coverage**: SC-1, SC-2, SC-9, SC-17, SC-18, SC-19, SC-20
+
+  **Dependencies**: None (Phase 9 commands must exist first)
+
+  **Estimate**: ~400 words
+
+
+  Status: pending'
 created_at: '2026-12-03T19:46:47+00:00'
-updated_at: '2026-12-03T19:46:47+00:00'
+updated_at: '2026-12-03T19:46:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/562
