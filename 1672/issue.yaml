@@ -1,8 +1,263 @@
 title: '[SPEC] DiMo-Aligned Audit — Role-Differentiated Task Files for Same-Model
   Adversarial Audit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem Statement
+
+
+  The audit system was built on a dual-auditor cross-validation model that cannot
+  work. The `task()` tool only supports `subagent_type="general"` — there are no `auditor-1`,
+  `auditor-2`, or cross-family auditor types. The architecture described:
+
+
+  | Metric | Value |
+
+  |--------|-------|
+
+  | Auditor card files | 4 model-specific cards (415 lines each = 1,660 total) at
+  `.opencode/agents/auditor-*.md` |
+
+  | `resolve-models` tool | 221 lines — claims to select 2 auditors from different
+  model families |
+
+  | `qualified-auditor-pool.sh` | 19 lines |
+
+  | Total lines describing a non-functional architecture | ~1,900 |
+
+  | Dispatch contract fields | 3 (`spec_local_dir`, `artifact_evidence_dir`, `audit_phase`)
+  |
+
+  | Task files | 15, each with conditional logic on `audit_phase` |
+
+  | Cross-validate | Separate sub-agent for dual-auditor consensus that can never
+  be reached |
+
+  | Dispatch model | Sequential cross-model: auditor-1 → if PASS → auditor-2 → if
+  PASS → cross-validate |
+
+  | Remediation | Restart from `resolve-models` on any FAIL |
+
+
+  **Critical failure mode — `INSUFFICIENT_FAMILIES`:** When only one model family
+  is available locally, `resolve-models` cannot select 2 auditors from different families
+  and returns `INSUFFICIENT_FAMILIES`. This blocks ALL audits — the entire pipeline
+  halts because the dispatch precondition cannot be met.
+
+
+  ## Proposed Solution
+
+
+  Replace the non-functional cross-model architecture with a **DiMo role chain**:
+  one agent (`subagent_type="general"`) dispatched sequentially through four different
+  task files. The task files are the differentiators — each provides a hard role persona
+  with distinct point-of-view anchoring, rules, and constraints. The same model produces
+  divergent evaluations because it reads structurally different instructions each
+  time.
+
+
+  ### DiMo''s Four Roles — Hard Persona Differentiation
+
+
+  | Role | Task File | Persona | Rules | Output |
+
+  |------|-----------|---------|-------|--------|
+
+  | **Generator** | `coherence-extraction.md` | Meticulous collector. Non-judgmental.
+  Records everything. | MUST extract all evidence. MUST NOT produce verdicts. MUST
+  NOT filter by relevance. | `evidence.yaml` |
+
+  | **Knowledge Supporter** | Step 0a in each Evaluator file | Evidence validator.
+  Verifies accuracy. | MUST validate each item against source. MUST NOT produce verdicts.
+  | `reasoning.yaml` |
+
+  | **Evaluator** | Each audit task file | Decisive and binary. Makes the call. |
+  MUST produce PASS/FAIL. MUST NOT hedge. MUST NOT defer. | `verdict.yaml` |
+
+  | **Path Provider (Judger)** | `cross-validate.md`, `completion.md` | Synthesizer.
+  Does not second-guess. | MUST accept upstream verdicts. MUST NOT re-evaluate. MUST
+  NOT produce new evidence. | `judgment.yaml` |
+
+
+  ### Divergence Mechanism
+
+
+  Per DiMo (He & Feng, arXiv:2510.16645), same-model divergence is achieved through:
+
+
+  1. **Hard persona differentiation** — each task file has a distinct point-of-view
+  anchoring ("You are meticulous and non-judgmental" vs "You are decisive and binary"
+  vs "You are a synthesizer, not an evaluator")
+
+  2. **Clean-room isolation** — each dispatch is a fresh `task()` call with no context
+  leakage
+
+  3. **Structured protocol** — each role produces a different artifact schema (evidence
+  vs reasoning vs verdict vs judgment)
+
+  4. **Protocol-task affinity** — Divergent mode for open-ended audits (spec-audit,
+  content-audit, drift-detection), Logical mode for structured audits (verification-audit,
+  plan-fidelity, closure-verification)
+
+
+  ### Architecture
+
+
+  | Component | Before | After |
+
+  |-----------|--------|-------|
+
+  | Auditor cards | 4 model-specific (1,660 lines) | **None — eliminated** |
+
+  | `resolve-models` | 221 lines | **Eliminated** |
+
+  | `qualified-auditor-pool.sh` | 19 lines | **Eliminated** |
+
+  | Skill name | `adversarial-audit` | `audit` |
+
+  | Dispatch contract | 3 fields incl. `audit_phase` | 2 fields (`spec_local_dir`,
+  `artifact_evidence_dir`) |
+
+  | Task files | 15 with conditionals | 15 with hard persona differentiation |
+
+  | Cross-validate | Separate sub-agent for dual-auditor consensus | Path Provider
+  (Judger) task file |
+
+  | Dispatch model | Sequential cross-model (different agent types) | Sequential task
+  files (same agent, different personas) |
+
+  | Artifact flow | Auditors blind to each other | Downstream task files read upstream
+  artifacts |
+
+  | Pre-clean | None | Remove only this task''s artifact files before each cycle |
+
+  | Remediation | Restart from `resolve-models` | Orchestrator re-dispatches on FAIL
+  (sub-agent returns `remediation_required: true`) |
+
+  | Model dependency | ≥2 model families | 1 model family (any) |
+
+
+  ### Sub-Agent Contract
+
+
+  Each audit task file is a sub-agent-only procedure with hard persona differentiation.
+  The sub-agent:
+
+
+  1. Receives `{ spec_local_dir, artifact_evidence_dir }`
+
+  2. Reads its persona anchoring — who it is, what it owns, what rules it follows
+
+  3. Executes its role-specific procedure
+
+  4. Returns a result contract with `status: DONE | FAIL` and `remediation_required:
+  true` on FAIL
+
+  5. Does NOT dispatch other sub-agents, does NOT reference orchestrator routing
+
+
+  The orchestrator reads the result contract and decides whether to re-dispatch the
+  same task file or proceed to the next role.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | All 4 model-specific auditor cards removed from `.opencode/agents/` | `structural`
+  | File existence check — 0 auditor card files remain |
+
+  | SC-2 | `resolve-models` tool removed from `.opencode/tools/` | `structural` |
+  File existence check — tool absent |
+
+  | SC-3 | `qualified-auditor-pool.sh` removed | `structural` | File existence check
+  — file absent |
+
+  | SC-4 | Skill renamed from `adversarial-audit` to `audit` | `string` | Grep skill
+  directory — `adversarial-audit` directory absent, `audit` directory present |
+
+  | SC-5 | Dispatch contract reduced to 2 fields: `spec_local_dir`, `artifact_evidence_dir`
+  | `string` | Grep all task files — no `audit_phase` references in dispatch contracts
+  |
+
+  | SC-6 | All 15 task files self-contained — no conditional logic on `audit_phase`
+  | `string` | Grep all task files — zero `if audit_phase` or equivalent conditional
+  branches |
+
+  | SC-7 | Artifact directory uses `./tmp/{issue-N}/artifacts/{task-name}/` | `string`
+  | Grep task files — artifact paths follow this structure |
+
+  | SC-8 | Pre-clean step (step 0) at top of each task checklist | `string` | Grep
+  task files — pre-clean step present, scoped to task directory |
+
+  | SC-9 | No `INSUFFICIENT_FAMILIES` error state exists in any remaining code | `string`
+  | Grep codebase — zero occurrences of `INSUFFICIENT_FAMILIES` |
+
+  | SC-10 | All cross-references updated from `adversarial-audit` to `audit` | `string`
+  | Grep skills/ — zero `adversarial-audit` references remain |
+
+  | SC-11 | No dual-auditor cross-validation references remain (auditor_1, auditor_2,
+  cross-family) | `string` | Grep skills/audit/ — zero references to phantom auditor
+  types |
+
+  | SC-12 | Task files contain sub-agent-only content — no orchestrator routing, no
+  "restart from step 0" | `string` | Grep task files — zero occurrences of orchestrator-level
+  instructions |
+
+  | SC-13 | Result contracts include `remediation_required: true` flag | `string`
+  | Grep task files — all result contract templates include `remediation_required`
+  |
+
+  | SC-14 | Each task file has hard persona differentiation — distinct point-of-view
+  anchoring per role | `string` | Grep task files — Generator says "meticulous, non-judgmental",
+  Evaluator says "decisive and binary", Path Provider says "synthesizer, not an evaluator"
+  |
+
+  | SC-15 | SKILL.md documents DiMo role chain dispatch (same agent, different task
+  files) | `string` | Grep SKILL.md — DiMo role chain section present |
+
+
+  ## Change Control
+
+
+  | Section | Scope |
+
+  |---------|-------|
+
+  | `.opencode/agents/auditor-deepseek-flash.md` | Delete |
+
+  | `.opencode/agents/auditor-gemma4.md` | Delete |
+
+  | `.opencode/agents/auditor-mistral-large.md` | Delete |
+
+  | `.opencode/agents/auditor-qwen3.5.md` | Delete |
+
+  | `.opencode/tools/resolve-models` | Delete |
+
+  | `.opencode/tests/qualification/qualified-auditor-pool.sh` | Delete |
+
+  | `.opencode/skills/adversarial-audit/` → `audit/` | Rename directory |
+
+  | `.opencode/skills/audit/tasks/*.md` | Modify (15 files) — embed hard persona differentiation,
+  rules, artifact paths, `remediation_required` |
+
+  | `.opencode/skills/audit/SKILL.md` | Modify — add DiMo role chain dispatch section
+  |
+
+  | `.opencode/skills/*/SKILL.md` | Update cross-references (20+ files) |
+
+  | `.opencode/tests/behaviors/` | Update 43 behavioral test files |
+
+
+  **No changes outside `.opencode/`.**
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:27:01+00:00'
-updated_at: '2026-12-03T20:27:01+00:00'
+updated_at: '2026-12-03T20:27:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1672
