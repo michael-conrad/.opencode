@@ -1,7 +1,137 @@
 title: '[SPEC] Copyright and Provenance Headers for New Code Files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nNew code files created in this repository lack copyright and\
+  \ provenance metadata. This spec defines a copyright/header system that is **license-agnostic**\
+  \ (files live in repos with different licenses), uses **SPDX identifiers** for portability,\
+  \ and adds a **provenance** line tracking origin (AI-generated, AI-assisted, human-written,\
+  \ derived) — complementing the existing `Co-authored with AI` byline in `080-code-standards.md`.\n\
+  \n## Problem Statement\n\n1. **No copyright headers exist** on any Python or documentation\
+  \ files in this repo\n2. **No project-root LICENSE file** — the README declares\
+  \ MIT but no LICENSE file exists at root (only Apache-2.0 inside skill-creator)\n\
+  3. **Files are portable** — skill cards and scripts get copied into repos with different\
+  \ licenses; the license must travel with the file\n4. **No provenance tracking**\
+  \ — the existing `080-code-standards.md` byline system covers *who* created content\
+  \ (`Co-authored with AI`), but not *how* it was created (fully AI, AI-assisted,\
+  \ human, derived)\n5. **The term \"provenance\"** is already used in the codebase\
+  \ for submodule tracking (`git-workflow --task provenance`); this spec uses the\
+  \ same term but in a different context (file-level origin metadata, not cross-repo\
+  \ commit tracking)\n\n## Design Decisions\n\n### D1. SPDX Standard for License and\
+  \ Copyright\n\nUse `SPDX-License-Identifier` and `SPDX-FileCopyrightText` for file-level\
+  \ headers. SPDX is the industry standard (Linux Foundation), tool-supported (`reuse`\
+  \ CLI), and portable across repos.\n\n**Rationale:** When a skill card file is copied\
+  \ into a repo under Apache-2.0, the SPDX header travels with it and is immediately\
+  \ parseable. No ambiguity about which license applies.\n\n### D2. Provenance Categories\n\
+  \n| Category | Meaning | Header Value |\n|----------|---------|--------------|\n\
+  | AI-generated | Entirely written by AI agent | `Provenance: AI-generated` |\n|\
+  \ AI-assisted | Human wrote, AI assisted (autocomplete, suggestions) | `Provenance:\
+  \ AI-assisted` |\n| Human-written | Entirely human-authored | `Provenance: Human-written`\
+  \ |\n| Derived | Adapted from another source (with attribution to source) | `Provenance:\
+  \ Derived from <source>` |\n\n**Rationale:** Four categories cover all realistic\
+  \ authorship scenarios. \"Derived\" captures copy-paste or adaptation from external\
+  \ sources, which is explicitly excluded from AI attribution in `080-code-standards.md`\
+  \ — this gives those files their own provenance marker instead of forcing them into\
+  \ \"human-written\" when they aren't original work.\n\n### D3. Provenance Distinct\
+  \ from Byline\n\nThe `Provenance:` line is a **separate concept** from the existing\
+  \ `Co-authored with AI: <AgentName> (<ModelId>)` byline:\n\n- **Byline** = *who*\
+  \ created it (identity attribution) — already specified in `080-code-standards.md`\n\
+  - **Provenance** = *how* it was created (origin category) — new concept from this\
+  \ spec\n\nFiles with `Provenance: AI-generated` MUST also include the `Co-authored\
+  \ with AI` byline. Files with `Provenance: AI-assisted` SHOULD include the byline\
+  \ if AI contributions are substantive. Files with `Provenance: Human-written` MUST\
+  \ NOT include the byline. Files with `Provenance: Derived` MUST NOT include the\
+  \ AI byline but MUST attribute the source.\n\n### D4. Header Format by File Type\n\
+  \nAlign the header format table with the existing byline table in `080-code-standards.md`\
+  \ §AI Co-Authored Attribution. The provenance header extends the existing table,\
+  \ it does not replace it.\n\n#### Python Files (`.py`)\n\n```python\n# SPDX-FileCopyrightText:\
+  \ <year> <dev.name>\n# SPDX-License-Identifier: MIT\n# Provenance: AI-generated\n\
+  \"\"\"Module description.\n\nCo-authored with AI: <AgentName> (<ModelId>)\n\"\"\"\
+  \n```\n\nComment-style `# SPDX-*` and `# Provenance:` lines above the module docstring.\
+  \ The byline remains inside the docstring per existing convention.\n\n#### Skill\
+  \ Cards (SKILL.md)\n\n```yaml\n---\nname: skill-name\ndescription: ...\nlicense:\
+  \ MIT\nprovenance: AI-generated\n---\n```\n\nSPDX headers don't apply to YAML frontmatter.\
+  \ Instead, add `license:` (already a required field per `validate_skill_cards.py`\
+  \ REQ-1) and a new `provenance:` field to the frontmatter. The byline remains in\
+  \ the body per existing convention.\n\n#### Markdown Files (guidelines, docs, README)\n\
+  \n```markdown\n<!-- SPDX-FileCopyrightText: <year> <dev.name> -->\n<!-- SPDX-License-Identifier:\
+  \ MIT -->\n<!-- Provenance: AI-generated -->\n\n# Title\n\n...content...\n\nCo-authored\
+  \ with AI: <AgentName> (<ModelId>)\n```\n\nHTML comment headers at the top of the\
+  \ file, byline at the bottom per existing convention.\n\n#### Other File Types\n\
+  \n| File Type | Header Location | Format |\n|-----------|----------------|--------|\n\
+  | `.yaml` / `.yml` | First comment line | `# SPDX-FileCopyrightText: <year> <dev.name>`\
+  \ |\n| `.toml` | First comment line | `# SPDX-License-Identifier: MIT` |\n| `.json`\
+  \ | Not applicable (no comments) | Provenance tracked in companion `.json.license`\
+  \ file (REUSE convention) |\n| `.sh` | First comment lines | Same `#` format as\
+  \ Python |\n\n### D5. License-Agnostic: Per-Repo Configuration\n\nThe `SPDX-License-Identifier`\
+  \ value reflects **the repository's license**, not a universal constant. Each repo\
+  \ sets its own license. The header format remains the same; only the SPDX expression\
+  \ changes:\n\n| Repo License | Header Value |\n|-------------|-------------|\n|\
+  \ MIT | `SPDX-License-Identifier: MIT` |\n| Apache-2.0 | `SPDX-License-Identifier:\
+  \ Apache-2.0` |\n| Dual-licensed | `SPDX-License-Identifier: MIT OR Apache-2.0`\
+  \ |\n| Proprietary | `SPDX-License-Identifier: LicenseRef-proprietary` |\n\n**This\
+  \ spec does not prescribe a license.** It prescribes a header format that carries\
+  \ whatever license the repo uses.\n\nFor this repo specifically, the spec recommends\
+  \ adding a root-level `LICENSE` file (MIT, matching the README declaration) since\
+  \ the current state has no root LICENSE file but declares MIT in the README.\n\n\
+  ### D6. Year and Copyright Holder\n\n- `<year>`: The year the file was created.\
+  \ For substantial modifications in subsequent years, append additional years: `2025-2026\
+  \ <dev.name>`\n- `<dev.name>`: From session init, matching the existing placeholder\
+  \ system in `skill-creator/SKILL.md`\n- For `Provenance: Derived from <source>`:\
+  \ `<source>` is a URL, repository path, or descriptive name of the original work\n\
+  \n### D7. Files Exempt from Headers\n\nThese align with the existing exemption table\
+  \ in `080-code-standards.md`:\n\n| File Type | Reason |\n|-----------|--------|\n\
+  | LICENSE files | Standard legal templates |\n| `pyproject.toml`, `uv.lock` | Auto-generated/boilerplate\
+  \ configuration |\n| Empty `__init__.py` | No content |\n| Standard `.gitignore`\
+  \ | Established template |\n| Copy-pasted code/docs (Derived already covers this)\
+  \ | Original source holds copyright |\n| Binary files (images, fonts) | Not text-parseable\
+  \ |\n\n### D8. Implementation Mechanism\n\nThis spec proposes adding headers to\
+  \ **new files only** — there is no retroactive bulk migration of existing files.\
+  \ The implementation is:\n\n1. **Guideline update** — Extend `080-code-standards.md`\
+  \ §AI Co-Authored Attribution with the provenance header table and format specification\n\
+  2. **Skill-creator update** — Add `provenance:` to SKILL.md frontmatter requirements\
+  \ in `validate_skill_cards.py` (REQ-level check) and `init_skill.py` (template generation)\n\
+  3. **Tooling: `add-header` script** — A new `.opencode/tools/add-header` script\
+  \ that:\n   - Reads the repository's license from the root LICENSE file or pyproject.toml\n\
+  \   - Interactively prompts for provenance category (or accepts `--provenance` flag)\n\
+  \   - Inserts the correct header format based on file type\n   - Uses session init\
+  \ values for `<dev.name>`, `<AgentName>`, `<ModelId>`\n4. **Enforcement testing**\
+  \ — Behavioral test verifying agent adds headers when creating new files\n\n## Success\
+  \ Criteria\n\n1. **SC-1:** New Python files created by the agent include `# SPDX-FileCopyrightText:`,\
+  \ `# SPDX-License-Identifier:`, and `# Provenance:` lines above the module docstring\n\
+  2. **SC-2:** New SKILL.md files include `provenance:` field in YAML frontmatter\n\
+  3. **SC-3:** New Markdown files include `<!-- SPDX-* -->` and `<!-- Provenance:\
+  \ -->` HTML comment headers\n4. **SC-4:** Files with `Provenance: AI-generated`\
+  \ also include the `Co-authored with AI` byline per existing `080-code-standards.md`\
+  \ convention\n5. **SC-5:** Files with `Provenance: Derived from <source>` include\
+  \ source attribution and do NOT include AI byline\n6. **SC-6:** Files with `Provenance:\
+  \ Human-written` do NOT include AI byline\n7. **SC-7:** This repository has a root-level\
+  \ `LICENSE` file matching the README's declared MIT license\n8. **SC-8:** `validate_skill_cards.py`\
+  \ validates `provenance:` as a required frontmatter field with value in `{AI-generated,\
+  \ AI-assisted, Human-written, Derived}`\n9. **SC-9:** Behavioral enforcement test\
+  \ confirms agent adds headers when creating new files\n\n## Scope\n\n### In Scope\n\
+  \n- Copyright header format and provenance category specification\n- Guideline update\
+  \ to `080-code-standards.md`\n- Skill-creator `validate_skill_cards.py` update for\
+  \ `provenance:` field\n- Skill-creator `init_skill.py` template update for `provenance:`\
+  \ field\n- New `add-header` tooling script\n- Root-level `LICENSE` file (MIT)\n\
+  - Behavioral enforcement test\n- Update to `080-code-standards.md` §Files Requiring\
+  \ Attribution table\n\n### Out of Scope\n\n- Retroactive migration of existing files\
+  \ (separate spec if desired)\n- Automated linting/pre-commit hook for header enforcement\
+  \ (future work)\n- Changing any existing file's license\n- Renaming or reorganizing\
+  \ the existing submodule `provenance` task (different concept)\n- Provenance tracking\
+  \ for binary files\n- REUSE compliance tooling (the `reuse` CLI is not a dependency)\n\
+  \n## Dependencies\n\n- Existing `080-code-standards.md` §AI Co-Authored Attribution\
+  \ (byline table and format)\n- Existing `skill-creator/SKILL.md` placeholder enforcement\
+  \ (`<AgentName>`, `<ModelId>`, `<dev.name>`)\n- Existing `validate_skill_cards.py`\
+  \ REQ-1 frontmatter validation\n- Existing `init_skill.py` template generation\n\
+  - Session init variables: `dev.name`, `AgentName`, `ModelId`, `github.owner`, `github.repo`\n\
+  \n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n| Provenance term collision\
+  \ with submodule provenance task | Different context (file-level origin vs. cross-repo\
+  \ commit tracking); disambiguation in guideline text |\n| Agents forget to add headers\
+  \ when creating new files | Behavioral enforcement test + `add-header` tool reduces\
+  \ friction |\n| Invalid SPDX identifiers | `add-header` tool validates against SPDX\
+  \ license list |\n| Dual-license ambiguity for downstream consumers | SPDX `OR`\
+  \ expression lets consumers choose; this spec doesn't prescribe a specific license\
+  \ |\n\n## Revision Notes\n\n- v1.0 — Initial spec"
 created_at: '2026-12-03T19:08:24+00:00'
-updated_at: '2026-12-03T19:08:24+00:00'
+updated_at: '2026-12-03T19:08:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/44
