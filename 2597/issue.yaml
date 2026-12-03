@@ -4,9 +4,82 @@ status: closed
 labels:
 - bug
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2597/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2597)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2597/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why — a live regression with two facets, one root cause
+
+
+  **Facet 1 — remote issue filed with a fabricated local-artifacts pointer and no
+  local record.** `.opencode#2551` (BUG report, 2026-10) carries the header *"Local
+  artifacts: `.opencode/.issues/2554/`"* — the folder of the unrelated, closed Ainglish
+  spec issue #2554. No `2551/` directory exists in the `.opencode` issues-data store,
+  no history entry ever added one, and the issue has no local binding. The creation
+  flow''s local-mirror step either never ran or invented the pointer; nothing in the
+  current deck forbids an unresolvable local-artifacts pointer.
+
+
+  **Facet 2 — the audit halted on the missing artifact instead of repairing it.**
+  On the developer''s `spec audit: .opencode#2551` authorization (2026-10-13), no
+  local spec artifact existed; the current deck''s cards contain no mechanism that
+  (a) verifies the artifact''s local presence before an audit, or (b) mandates mirroring
+  the remote-tracked content when it is absent. The audit died on fail reasons about
+  absence — fail reasons the developer ruled fabricated, because the repair was available
+  fact work, not a blocker.
+
+
+  **Attic evidence (audited 2026-10-13):** the retired `audit` skill''s spec-audit
+  entry criteria mandated the mirror — *"If the spec is only on GitHub (not locally
+  mirrored), the orchestrator MUST mirror it as .md files in spec_local_dir/ first.
+  Dispatching without a valid spec_local_dir is a CRITICAL VIOLATION"* — and the retired
+  spec-creation create task enforced local == remote by construction, with an explicit
+  renumber/migrate repair pattern and BLOCKED states instead of silent fallbacks.
+  The #2490 rip-and-replace retired this machinery; the #2550/#2575 restorations rebuilt
+  the verdict semantics but did not restore the local-record construction guarantee,
+  a repair path for absent local records, or the audit entry gate.
+
+
+  ## Final what — four cards, one mechanism, wording adapted per card''s semantic
+  context (re-wording in scope)
+
+
+  1. **`issues` (store owner):** mirror-repair rule — absent local record / unresolvable
+  pointer → create at the remote-assigned number, mirror the remote-tracked content
+  into `{N}/`, correct the pointer; plus a creation-time pointer-resolution check.
+  Cross-references ticket-state hygiene (§6), which governs the adjacent moment (state
+  divergence for an existing record).
+
+  2. **`spec` (authoring side):** construction guarantee in the write-and-persist
+  step — the remote body''s local-artifacts pointer must resolve at write time; a
+  mid-flow local write failure BLOCKs, never leaving a fabricated pointer.
+
+  3. **`verify` (audit dispatch):** entry gate — an audit requires the artifact verified
+  present locally; absent → mirror-repair per the issues card, then proceed. Absence
+  of a local artifact is never a fail reason or halt ground by itself.
+
+  4. **`plan` (pipeline consumer):** one clause in consume-validated-specs — consuming
+  a spec whose local record is absent routes through the issues card''s mirror-repair
+  first.
+
+  5. **Ledger entry (#2534):** attic sources, #2490 retirement, observed failure,
+  placement decisions (including the `work` card exclusion — it already states the
+  stage-level principle).
+
+
+  Each card''s existing text may be re-worded where needed to carry the restored rules
+  in that card''s own voice; the SCs bind semantic elements, not literal wording,
+  and other semantics stay untouched. Full spec, SCs, and verification methods live
+  in the local store.'
 created_at: '2026-10-13T19:35:37+00:00'
-updated_at: '2026-12-03T17:57:15+00:00'
+updated_at: '2026-12-03T19:02:04+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2597
 closed_at: '2026-10-13T19:44:56+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2597
