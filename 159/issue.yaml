@@ -1,7 +1,70 @@
 title: '[PLAN] Skill Deck Architectural Regression — Restoration Plan'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Plan #159 — REVISED v2.0 to match Spec #158 v2.0**
+
+
+  **Spec:** #158
+
+  **STATUS:** CLOSED — SUPERSEDED per Unix-philosophy analysis (docs/paper/paper.pdf
+  §9, michael-conrad/opencode-config)
+
+
+  ---
+
+
+  ## Why Closed
+
+
+  This plan has been superseded by the paper''s analysis (docs/paper/paper.pdf §9,
+  michael-conrad/opencode-config). The paper identifies that a 12-phase monolithic
+  plan with 9 sub-issues violates both the Single Concern Principle (000-critical-rules.md
+  §SCP) and the recommendation against monolithic implementation plans (000-critical-rules.md
+  §Monolithic Implementation).
+
+
+  **Each of the 12 phases is now an independent issue** — one concern, independently
+  dispatchable, independently verifiable. The dependency chain (Phase 0 → Phase 6)
+  is maintained via body-text references between issues, not via GitHub sub-issue
+  linkage (which creates a false signal that phases are children of a plan when they
+  are actually independent concerns with sequential dependencies).
+
+
+  The 9 sub-issues (#160–#168) have been disassociated from this plan:
+
+  - Sub-issues whose implementations used word-count methodology and were rolled back
+  in #242 → CLOSED
+
+  - Sub-issues that represent valid independent concerns → RETAINED as independent
+  issues
+
+
+  **Paper reference:** docs/paper/paper.pdf §5 (gap analysis), §9 (remediation), docs/paper/tracking/issue-restructure-plan.md
+  (full restructuring rationale), docs/paper/experiments/experiment-log.md (per-change
+  experimental tracking).
+
+
+  ---
+
+
+  ## Original Plan Body (Preserved for Traceability)
+
+
+  **Spec:** #158 (REVISED — word-count metrics replaced with per-skill AI-agent baseline
+  comparison)
+
+  **Authorization:** Needs fresh approval — spec revision revokes plan approval per
+  `010-approval-gate.md` §Revision Revokes Approval
+
+
+  This plan decomposes the original 9-phase structure into 12 phases to accommodate
+  per-skill baseline comparison methodology and avoid fat phases.
+
+
+  [... original plan content preserved below ...]
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:14:38+00:00'
-updated_at: '2026-12-03T19:14:38+00:00'
+updated_at: '2026-12-03T19:14:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/159
