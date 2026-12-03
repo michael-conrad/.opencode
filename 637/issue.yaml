@@ -1,8 +1,99 @@
 title: '[SPEC-FIX] Fix 2: execSync timeout retry with exponential backoff at all 10
   call sites'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Fix Spec for Bug #629 — Symptom B
+
+
+  **Parent bug:** https://github.com/michael-conrad/.opencode/issues/629
+
+
+  ### Root Cause
+
+
+  All 10 `execSync` call sites in `session-enforcement.ts` have timeout parameters
+  but zero retry logic. When `execSync` times out (err.killed, SIGTERM), the catch
+  block only logs diagnostics and returns empty/fallback values. No retry is attempted,
+  leaving the session unresponsive.
+
+
+  ### Fix Approach
+
+
+  Add a shared retry wrapper function `execSyncWithRetry(command, options)` that all
+  10 call sites use:
+
+
+  1. **Retry parameters**: baseDelay=1000ms, multiplier=2, maxAttempts=3, jitter=±250ms,
+  maxDelay=10000ms
+
+  2. **Retry triggers**: timeout errors only (err.killed === true, err.signal ===
+  ''SIGTERM'', err.code matching timeout)
+
+  3. **Fail-safe**: after all retries exhausted, disable plugin enforcement for current
+  turn, write diagnostic, permit session to continue
+
+  4. **Refactor**: consolidate all 10 call sites to use the shared wrapper
+
+
+  ### Success Criteria
+
+
+  | SC | Verification |
+
+  |----|-------------|
+
+  | **SC-1A** | Shared wrapper `execSyncWithRetry` exists with configurable retry
+  parameters |
+
+  | **SC-1B** | All 10 execSync call sites use the wrapper |
+
+  | **SC-2** | Retry implements exponential backoff (baseDelay=1000, multiplier=2,
+  maxAttempts=3, jitter=±250ms, maxDelay=10000ms) |
+
+  | **SC-3** | Only timeout errors trigger retry (non-timeout errors pass through
+  immediately) |
+
+  | **SC-4** | After all retries exhausted, plugin disables enforcement for current
+  turn via `writeDiagnostic` + non-blocking return |
+
+  | **SC-5** | Non-timeout errors still propagate (catch block handles as before)
+  |
+
+  | **SC-6** | Behavioral test: stub execSync to timeout → verify 3 retries attempted
+  + fail-safe activated |
+
+
+  ### Files Affected
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/plugins/session-enforcement.ts` | EDIT — add shared wrapper + replace
+  10 call sites |
+
+
+  ### Risks
+
+
+  | Risk | Mitigation |
+
+  |------|-----------|
+
+  | Wrapper increases latency (3 retries × 5-30s = up to 90s worst case) | Fail-safe
+  prevents indefinite blocking; retries only on timeout, not on success |
+
+  | Non-timeout errors accidentally retried | Explicit `err.killed && err.signal ===
+  ''SIGTERM''` guard |
+
+  | Shared wrapper changes semantics of existing error handling | Wrapper throws on
+  non-timeout errors (preserving existing catch behavior); only intercepts timeout
+  |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T19:52:02+00:00'
-updated_at: '2026-12-03T19:52:02+00:00'
+updated_at: '2026-12-03T19:52:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/637
