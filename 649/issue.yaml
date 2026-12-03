@@ -1,8 +1,66 @@
 title: '[SPEC] Dark Prose Implementation Pipeline — sequencing, branching, and verification
   orchestration'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Dark Prose Implementation Pipeline — sequencing, branching, and verification\
+  \ orchestration\n\n## Prerequisites\n\nAll 11 dark prose specs must pass adversarial\
+  \ audit before implementation begins.\n\n## Problem\n\n11 specs across ~60 files,\
+  \ no documented execution plan. Without orchestration:\n- Merge conflicts when multiple\
+  \ specs modify the same file\n- Broken verification gates when specs are implemented\
+  \ out of dependency order\n- Inconsistent PR strategy (individual vs stacked)\n\
+  - No checkpoint between waves to verify the weave is coherent\n\n## Solution\n\n\
+  Define the execution pipeline: waves, branches, PR strategy, verification checkpoints,\
+  \ and rollback protocol.\n\n### Wave Structure\n\n```\nWave 1:    #622 ───── #624\
+  \          (routing + tier labels, independent)\n               │\nWave 2:    #625\
+  \                    (needs #622 + #624)\n               │\nWave 3:    #626    \
+  \                (Change 7 needs #625 Phase 1)\n               │\nWave 4:    #627\
+  \ ───── #640         (reference card + guideline body, independent of each other,\
+  \ need prior waves)\n               │\nWave 5:    #633 ─── #634 ─── #635  (output-layer\
+  \ specs, need #627)\n               │\nWave 6:    #641 ───── #642         (compliance\
+  \ gate + measurement, need all prior)\n               │\nWave 7:    #643 ───── #644\
+  \         (backfill + skill protocol, need all prior)\n               │\nWave 8:\
+  \    #645 ───── #646 ─── #648 (boundary + sync + audit, need all prior)\n      \
+  \         │\nWave 9:    #647                    (investigation only — no implementation,\
+  \ run anytime)\n```\n\n### Branch Strategy Per Wave\n\nEach wave gets its own work\
+  \ branch off dev:\n- `feature/dark-prose-wave-1`\n- `feature/dark-prose-wave-2`\n\
+  - etc.\n\nWithin a wave, each spec gets its own feature branch stacked on the wave\
+  \ branch:\n- `feature/dark-prose-wave-1/622-routing`\n- `feature/dark-prose-wave-1/624-tier`\n\
+  \n### PR Strategy\n\n- Each wave branch merges to dev via a single PR containing\
+  \ all specs in that wave\n- Each spec within a wave is verified independently before\
+  \ the wave PR is created\n- Wave PRs are reviewed and merged sequentially — Wave\
+  \ 2 PR is created only after Wave 1 PR is merged\n- No cross-wave stacking — each\
+  \ wave merges to dev cleanly\n\n### Verification Checkpoints\n\nBetween each wave:\n\
+  1. Run the effectiveness measurement suite (#642) to confirm no regression\n2. Run\
+  \ the compliance gate (#641) on all modified files\n3. If either fails, the wave\
+  \ PR is blocked until fixed\n\n### Rollback Protocol\n\nIf a deployed wave causes\
+  \ a regression:\n1. Identify which spec caused the regression (run individual spec\
+  \ verification)\n2. Revert that spec's feature branch from the wave\n3. Re-run verification\
+  \ on remaining specs\n4. If the wave is unrecoverable, revert the entire wave PR\
+  \ and re-implement\n\n## Files Changed\n\n- `.opencode/AGENTS.md` — Add Implementation\
+  \ Pipeline section documenting wave structure and dependencies\n\n## Success Criteria\n\
+  \n| SC-ID | Criterion | Verification |\n|-------|-----------|-------------|\n| SC-1\
+  \ | AGENTS.md contains Implementation Pipeline section with wave structure table\
+  \ | Read AGENTS.md |\n| SC-2 | Wave dependencies match spec prerequisites documented\
+  \ in each spec body | Cross-reference each spec's prerequisites against wave ordering\
+  \ |\n| SC-3 | Branch naming convention documented per wave | Read Branch Strategy\
+  \ section |\n| SC-4 | PR strategy documented (wave branch merges to dev, sequential\
+  \ wave ordering) | Read PR Strategy section |\n| SC-5 | Verification checkpoints\
+  \ documented between waves | Read Verification Checkpoints section |\n| SC-6 | Rollback\
+  \ protocol documented | Read Rollback Protocol section |\n| SC-7 | No blame-adjacent\
+  \ patterns in any pipeline documentation text | grep returns 0 |\n\n## Risk Analysis\n\
+  \n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Merge conflict when two specs modify the same file in different waves | Low |\
+  \ Medium | Wave ordering prevents this — files modified in Wave 1 are not modified\
+  \ again until Wave 3+ |\n| Wave PR blocked by one spec's failure — blocks all other\
+  \ specs in that wave | Medium | Medium | Spec-level verification before wave PR.\
+  \ Failed spec is reverted individually, wave PR proceeds without it. |\n| Verification\
+  \ checkpoint failure between waves blocks pipeline indefinitely | Low | Medium |\
+  \ Checkpoints catch real regressions. If a checkpoint fails, the regression must\
+  \ be fixed before proceeding — this is by design, not a blockage. |\n\n## Out of\
+  \ Scope\n\n- Individual spec implementation details — each spec has its own plan\n\
+  - CI/CD integration — the pipeline is manual orchestration\n- Automated PR creation\
+  \ or wave management — each wave is created and reviewed by a human\n- Consumer\
+  \ repo deployment — this pipeline covers the source repo only"
 created_at: '2026-12-03T19:53:11+00:00'
-updated_at: '2026-12-03T19:53:11+00:00'
+updated_at: '2026-12-03T19:53:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/649
