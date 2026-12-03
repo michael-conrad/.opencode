@@ -2,7 +2,6 @@ number: 869
 title: '[PHASE] #866: Edit Task Files — Replace task() with orchestrator-routing markers'
 status: closed
 labels:
-- needs-approval
 - plan-phase
 body: '## Phase 2: Edit Task Files — Replace `task()` with orchestrator-routing markers
 
@@ -49,7 +48,7 @@ body: '## Phase 2: Edit Task Files — Replace `task()` with orchestrator-routin
 
   - Phase 1 (audit results used as the definitive target list)'
 created_at: '2026-05-24T17:35:44Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:07+00:00'
 remote_issue: 869
 remote_url: https://github.com/michael-conrad/.opencode/issues/869
 promoted_at: '2026-08-27T03:25:12.256001+00:00'
