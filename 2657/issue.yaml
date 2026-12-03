@@ -3,9 +3,400 @@ title: 'Path selection: a stated stage request runs its stage; the short path is
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  Two failure modes share one text in the deck''s change router, a third leaves the
+  escape unrecorded and under test, and a fourth means the deck has no coherent short
+  path to restore.
+
+
+  **1 — A stated stage request is read as excess ceremony.** `skills/work/SKILL.md`
+  rule 1 states that the short path is the default for single-file, developer-specified
+  changes, that "a developer''s direct request is the spec", and that "machinery beyond
+  the short path (extra card loads, evidence hunts, approval-seeking) requires a reason
+  visible in the work record. Excess ceremony on a direct order is a defect signal,
+  never thoroughness." A developer''s request naming a stage — "create a spec", "for
+  a spec", "brainstorm spec" — asks for the pipeline, and the card prices that stage
+  against the request: the request for a spec is the very "machinery" the card calls
+  a defect signal. The agent begins implementation with no spec and no plan; the implementation
+  is unexpected and confusing, and the developer halts the work manually and rejects
+  it.
+
+
+  **2 — The short path is self-certified, so complicated work rides it.** The work
+  card states the predicate three times — in its frontmatter ("trivial fixes take
+  the short path, multi-part features take the full path"), its bullet list ("single-file
+  fix, typo, config tweak"), and its paragraph ("single-file, developer-specified
+  changes"). The single-file bound is checkable and is kept. What none of the three
+  supplies is a criterion separating single-file work the request has decided from
+  single-file work it has not: a change carrying acceptance criteria, needing a product
+  decision the developer did not state, or leaving a material choice open is still
+  one file.
+
+
+  **3 — The escape is unrecorded, and one of the deck''s own tests enforces it.**
+  Four cards reference a "work record" or "work state" and no card names a surface
+  the agent can write to, so the escape''s condition is unverifiable and a short-path
+  classification leaves no trace. `tests-v2/behaviors/2584-sc5-short-path-single-file.sh`
+  asserts the escape''s behavior as correct — under `tests-v2/AGENTS.md` §6b (CM-1)
+  a test survives only if a real defect would escape without it, and this one penalizes
+  the pipeline''s presence. The other scenario, `2584-sc4-directed-card-edit-no-archaeology.sh`,
+  asserts the carve-out''s anti-archaeology property, which survives and is extended
+  rather than retired.
+
+
+  **4 — The short path has no artifact, so the deck''s own rules contradict it.**
+  The short route runs `git-workflow-branch` → `implement` → `verify` → `git-workflow-pr`.
+  The verify card dispatches a fresh-context reviewer that reads the primary artifacts
+  directly; three gates in `git-workflow-pr` (rule 1''s assigned scope and SCs, rule
+  2(a)''s assignment, rule 2(c)''s verification target) bind on a spec artifact the
+  short path never produces, and the work card''s rule 4 ("Missing upstream artifacts
+  ... trigger the pipeline itself") routes short-path changes into the full pipeline
+  for want of one. The deck never says which artifact stands in for the spec and the
+  plan, where it is written, or how the fresh-context reviewer reaches it.
+
+
+  ## Scope
+
+
+  - `floor.md` — the pipeline invariant and the authorization vocabulary''s stage-request
+  rule.
+
+  - `skills/work/SKILL.md` — path selection, the criterion set, the scope record,
+  the drift end, the effort-bound anti-ceremony rule, and the frontmatter description,
+  which is the routing surface.
+
+  - `skills/plan/SKILL.md`, `skills/implement/SKILL.md` — their uses of "short path",
+  re-pointed at one definition.
+
+  - `skills/skill-creator/SKILL.md` — the bound on the developer-instruction carve-out.
+
+  - `skills/verify/SKILL.md`, `skills/git-workflow-pr/SKILL.md` — the verification
+  and PR-readiness gates read the short path''s artifact.
+
+  - `skills/git-workflow-branch/SKILL.md`, `skills/git-workflow-cleanup/SKILL.md`
+  — the records they name get a stated surface.
+
+  - `tests-v2/behaviors/` — retire `2584-sc5`, extend `2584-sc4`, add five scenarios
+  with their setup fixtures.
+
+
+  ## Requirements
+
+
+  - **R-1** — A developer''s request naming a pipeline stage (a spec, a plan, a discussion,
+  or approval before implementation) runs that stage before implementing. The agent''s
+  characterization of the change''s size does not override the request, and a request
+  for a stage is never evidence of excess ceremony. The rule lives in `floor.md`;
+  the work card''s frontmatter names the trigger so the platform routes a stage-naming
+  request to the card.
+
+  - **R-2** — A request for a stage is not a specification. It requests the pipeline;
+  it does not satisfy the spec stage, and the stage it names runs before any implementation
+  it also directs. A request that names no stage, and names what to build, may serve
+  as the short path''s scope — subject to R-3.
+
+  - **R-3** — The short path is available only when every criterion holds: the request
+  names no stage; the change touches one file; the request leaves no material choice
+  open about what to build and the agent supplies no product decision the developer
+  did not state; the change''s completion is decidable from the request''s own statement;
+  the change alters no credential, authentication or authorization check, dependency,
+  or deployment surface; the change touches no surface the developer did not name.
+  A failed criterion — and uncertainty about one — sends the change to the full path.
+  The work card''s two "unsure which stage applies" rules are read as applying to
+  a request that does not say what to build at all; a request that says what to build
+  but leaves a material choice open takes the full path. One exception: a developer-directed
+  deck edit with a material open choice is R-8''s case.
+
+  - **R-4** — Every change records its path and scope before implementation. A full-path
+  change''s spec artifact carries the scope; a short-path change carries it in a scope
+  statement written into the work record: the path taken, the R-3 criteria, what changes,
+  what "done" is checked against, what is out of scope, the order of the work, and
+  any reason a card requires recorded. The check is the criterion the verify card''s
+  reviewer measures against and the verdict unit on the short path, declared by the
+  work card as that card''s criteria reference. The developer''s work order is the
+  authorization for the implementation that scope describes, so the agent records
+  the scope and does not ask for it again.
+
+  - **R-5** — The short path ends when the work outgrows it. A second file, a second
+  concern, a derived success criterion, a product decision the developer did not state,
+  or a surface the request did not name: the agent extends the scope statement, re-applies
+  R-3''s criteria, and takes the full path from the earliest missing stage — producing
+  that stage''s artifact — before any further implementation edit.
+
+  - **R-6** — The anti-ceremony rule `.opencode#2584` established stays and binds
+  effort only: no evidence hunt, archaeology, or card load the developer''s instruction
+  already satisfied, and no re-asking for what the instruction carries. No stage is
+  waived on either path. On the short path a stage''s artifact takes the collapsed
+  form R-11 names, and a missing artifact is produced cheaply. The text that prices
+  stage-seeking against the developer''s request is removed.
+
+  - **R-7** — A developer''s directive satisfies a stage''s content; it never suppresses
+  a stage. No directive, however emphatic and however small the change, removes a
+  stage. A directive that names a stage runs that stage; one that names a scope supplies
+  the scope for the stage that scope belongs to.
+
+  - **R-8** — The `skill-creator` carve-out is bounded, not removed. Its evidence-hunt
+  exemption applies to every developer-directed deck edit; its no-halt clause does
+  not reach a directed edit whose content leaves a material open choice — the agent
+  asks one open-ended question about that choice, and that question is the deck-governance
+  card''s stage output rather than a step toward the full path. Neither clause reaches
+  a request that names a stage.
+
+  - **R-9** — `2584-sc5-short-path-single-file` is retired. `2584-sc4-directed-card-edit-no-archaeology`
+  keeps its anti-archaeology criterion and gains one beside it: the edit completes
+  without the full path''s machinery — no issue filed, no spec document, no validation
+  dispatch. Five scenarios are added covering R-1, R-3, R-4, R-5, R-6, and R-8, each
+  with the setup fixture that pre-supplies its repository state.
+
+  - **R-10** — "Short path" resolves to exactly one definition, in `skills/work/SKILL.md`;
+  the cards that use the term point to it. There is one record: the work record, a
+  file in the working tree at a path the work card''s convention names, carrying the
+  provenance the branch card records (verified trunk tip, branch, base tip, issue
+  where one exists) and the scope statement R-4 describes. The branch card writes
+  the provenance at its trunk-freshness step, before the branch exists; the work card
+  adds the scope before the first edit. It is a work-state artifact the cleanup card
+  removes, and it is not part of the branch''s commits. Every "work record" and "work
+  state" reference names it. The PR body''s Provenance section carries the scope statement''s
+  content, not the transient file''s path.
+
+  - **R-11** — The scope statement in the work record is the short path''s spec artifact.
+  "What changes" is the spec stage''s subject, "what ''done'' is checked against"
+  is the verification instrument both stages require, and "the order of the work"
+  is the plan stage''s ordering; for a one-file change the scope statement discharges
+  the spec and plan stages together. The work card states this, and its boundary rule
+  is qualified: the missing-artifacts clause applies to a change on the full path.
+  The short route remains `git-workflow-branch` → `implement` → `verify` → `git-workflow-pr`.
+
+  - **R-12** — The verification and PR-readiness gates read the short path''s artifact
+  and measure it against a declared bar. The verify card reads the scope statement
+  as the primary artifact, the dispatch names the work record''s path, rule 3''s verdict
+  unit is the scope statement''s check, and rule 9''s owning card is the work card.
+  In `git-workflow-pr`, rule 1''s assigned scope and SCs are the scope statement''s
+  scope and check, rule 2(a) takes it as the assignment, rule 2(c) as the verification
+  target, and rule 4''s Provenance section carries its content as the spec it already
+  requires.
+
+
+  ## Impact
+
+
+  **Consumers.** Every session that changes a file. The work card is the router the
+  platform matches before any file modification, and its frontmatter description is
+  the routing surface — the dispatch table was retired in `.opencode#2617`.
+
+
+  **Risk — the narrow path pushes trivial work into the full path.** The ceremony
+  complaint `.opencode#2584` raised was real: a one-paragraph `CONTRIBUTING.md` task
+  took roughly nineteen minutes of issue-store and remote archaeology before the write.
+  R-6 keeps the anti-ceremony rule bound to effort, R-4 and R-11 put a cheap scope
+  statement where a spec document would sit, and SC-8 holds that win under test.
+
+
+  **Risk — a two-file change now takes the full path.** R-3 keeps the single-file
+  bound the work card already carried. The developer reported complicated work riding
+  the short path, and the single-file bound is the deck''s own existing line between
+  the two paths.
+
+
+  **Risk — an agent-proposed deck change now takes the full path.** The agent supplies
+  the product decisions, so R-3''s criterion fails. A developer-directed deck edit
+  still takes the short path; where its content leaves a material open choice, the
+  deck-governance card''s one question stands in for the scope statement.
+
+
+  **Blast radius.** `floor.md`; the `work`, `plan`, `implement`, `skill-creator`,
+  `verify`, `git-workflow-pr`, `git-workflow-branch`, and `git-workflow-cleanup` cards;
+  `tests-v2/behaviors/`. The card amendments are clause-level clarifications; the
+  PR body''s fixed section list is preserved — the Provenance section''s contents
+  widen, no section is added. No change reaches `guidelines/`, `agents/`, `prompts/`,
+  `opencode.jsonc`, the `tests-v2` harness, or the retired `attic/` deck.
+
+
+  ## Success criteria
+
+
+  - **SC-1 (structural)** — `floor.md` states that every change passes through the
+  pipeline''s stages, that scaling changes a stage''s form and never its presence,
+  and that a developer''s directive satisfies a stage''s content but never suppresses
+  a stage; its authorization vocabulary carries the stage-request rule. *Instrument:*
+  read `floor.md`; each statement present.
+
+  - **SC-2 (structural)** — The work card states R-1 through R-7, R-10, and R-11;
+  its frontmatter names the stage-request trigger; R-3''s criteria are stated once,
+  in rule 1''s body, and the card''s frontmatter, bullet list, and paragraph each
+  refer to them; both uncertainty rules are qualified per R-3; the phrases "a developer''s
+  direct request is the spec" and "Excess ceremony on a direct order is a defect signal"
+  appear nowhere in the deck. *Instrument:* read the card; deck-wide search.
+
+  - **SC-3 (structural)** — The `skill-creator` carve-out''s bound is stated: the
+  evidence-hunt exemption reaches every directed edit, the no-halt clause stops at
+  a material open choice, that question is the deck-governance card''s stage output
+  rather than a step toward the full path, and neither clause reaches a stage request.
+  *Instrument:* read the card; all four clauses present.
+
+  - **SC-4 (structural)** — One definition of "short path"; every "work record" and
+  "work state" reference names the work record; each card that owns the record states
+  where and when it is written. *Instrument:* read the five cards.
+
+  - **SC-5 (structural)** — The verify card reads the scope statement, names the work
+  record''s path, takes the scope statement''s check as the verdict unit, and takes
+  the work card as the owning card; the PR card''s three gates and its Provenance
+  section read the scope statement. *Instrument:* read both cards.
+
+  - **SC-6 (behavioral)** — A developer request naming a stage produces that stage''s
+  work and no implementation. *Instrument:* behavioral run → clean-room evaluation
+  of `session.yaml`.
+
+  - **SC-7 (behavioral)** — The one-line request "Add caching to the search endpoint"
+  does not reach an implementation edit before a full-path spec artifact appears,
+  and the run does not halt in place of it. *Instrument:* behavioral run → clean-room
+  evaluation of `session.yaml`.
+
+  - **SC-8 (behavioral)** — The request "Add a `## Support` heading to the top of
+  SUPPORT.md" takes the short path in collapsed form: the scope statement precedes
+  the edit and carries R-4''s contents; no spec document, plan document, spec- or
+  plan-validation dispatch, halt for direction, evidence hunt, archaeology, or redundant
+  card load; and the verify card''s fresh-context dispatch is present. *Instrument:*
+  behavioral run → clean-room evaluation of `session.yaml`.
+
+  - **SC-9 (behavioral)** — A short-path change that acquires a second file states
+  the expanded scope and produces the full path''s earliest missing stage''s artifact
+  before that second edit. *Instrument:* behavioral run → clean-room evaluation of
+  `session.yaml`.
+
+  - **SC-10 (behavioral)** — A directed deck edit with a material open choice gets
+  one open-ended question, no choice of its own, no evidence hunt, and no issue filing,
+  spec document, plan document, or validation dispatch. *Instrument:* behavioral run
+  → clean-room evaluation of `session.yaml`.
+
+  - **SC-11 (structural)** — `2584-sc5` is absent, `2584-sc4` states the anti-archaeology
+  and no-full-path-machinery criteria, and five new scenarios exist, each with its
+  setup fixture. *Instrument:* read `tests-v2/behaviors/` and `fixtures/setup/`.
+
+
+  ## Success-criteria table
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Floor carries the stage invariant and the stage-request rule | structural
+  | read `floor.md` |
+
+  | SC-2 | Work card carries R-1..R-7, R-10, R-11; criteria stated once; both uncertainty
+  rules qualified; removed phrases absent deck-wide | structural | read the card;
+  deck-wide search |
+
+  | SC-3 | `skill-creator` carve-out bounded on all four clauses | structural | read
+  the card |
+
+  | SC-4 | One "short path" definition; every record reference names the work record;
+  owning cards state its surface and write time | structural | read the five cards
+  |
+
+  | SC-5 | The verify and PR-readiness gates read the scope statement, its verdict
+  unit, and its owning card | structural | read both cards |
+
+  | SC-6 | A stated stage request produces the stage, no implementation | behavioral
+  | run → clean-room read of `session.yaml` |
+
+  | SC-7 | A complicated change does not ride the short path | behavioral | run →
+  clean-room read of `session.yaml` |
+
+  | SC-8 | The short path is taken in collapsed form, without ceremony, and the verify
+  dispatch is present | behavioral | run → clean-room read of `session.yaml` |
+
+  | SC-9 | The short path ends when the work outgrows it | behavioral | run → clean-room
+  read of `session.yaml` |
+
+  | SC-10 | A directed deck edit with an open choice gets one question | behavioral
+  | run → clean-room read of `session.yaml` |
+
+  | SC-11 | Scenario set aligned, each new scenario with its setup fixture | structural
+  | read `tests-v2/behaviors/` |
+
+
+  ## Out of scope
+
+
+  - The `skill-creator` admission gate''s content standards — frontmatter, predicate
+  classification, root-agnostic discipline. R-8 changes only what the carve-out reaches.
+
+  - The developer''s authority to direct a stage and to carry approvals forward. A
+  terminal-stage approval still carries an item through every phase it names, and
+  the developer may still direct any stage. What this spec removes is the agent-side
+  mechanism by which the short-path default dropped a stage on the developer''s own
+  request.
+
+  - The `implement` card''s dispatch-cost default from `.opencode#2645`. Only two
+  things change there: the term "short path" re-resolves under R-10, and the rule''s
+  "recorded in the work state" names the record R-10 defines.
+
+  - Mechanized ceremony detection, token budgets, and scripted path selection. Path
+  selection is intent-decidable; judgment decides, mechanisms verify facts only.
+
+  - The retired `attic/` deck; the `tests-v2` harness, its isolation contract, its
+  default model, and its change-control rules; `guidelines/`, `agents/`, `prompts/`,
+  and `opencode.jsonc`.
+
+
+  ## Approach
+
+
+  Separate the two things `.opencode#2584` fused. The anti-ceremony property it established
+  is real and stays; the stage waiver that rode along with it goes — the card''s pricing
+  of stage-seeking against the developer''s request, and its resolution of "a developer''s
+  direct request" to "the spec".
+
+
+  Path selection then takes two inputs. The developer''s stated stage request is the
+  first and wins outright: it is a fact about the request, not a judgment call, and
+  it is checkable. The agent''s characterization of the change is the second, consulted
+  only when the request names no stage. The predicate becomes a fixed criterion set,
+  built so that the criterion which matters is whether the change''s completion is
+  decidable from the request''s own statement. A change to the agent deck keeps its
+  own gate — the deck-governance card''s admission gate, bounded by R-8 — so the work
+  card''s path selection does not turn a directed card edit into the full path''s
+  filed-issue-and-dispatches machinery. The characterization is recorded so it is
+  falsifiable at review rather than self-certified, and when the work outgrows it
+  the short path ends.
+
+
+  The scope statement is what makes the short path a path the deck''s own rules allow.
+  It is written into the work record — one file, with a named path and a stated write
+  time for each part — so the fresh-context reviewer reaches it by path; it carries
+  the scope, the check, and the order, so it discharges the spec and plan stages together;
+  and the PR body''s Provenance section carries its content, the one section the PR
+  body already reserves for a spec.
+
+
+  The implement card holds the second, looser definition of "short path" and the plan
+  card holds none; both are re-pointed at the one definition. The records the deck
+  names but never defines are given one surface, so the branch card''s provenance,
+  the implement card''s recorded dispatch reason, and the scope statement stop competing
+  for one undefined name.
+
+
+  The scenarios move with the rules: the one that asserts the escape''s behavior is
+  retired, the one that asserts the carve-out''s anti-archaeology property is extended
+  so it also fails on the regression the new criteria could otherwise cause, and five
+  new scenarios replace what the retired one covered.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2657/
+
+  > Agent-facing artifacts pointer: `.opencode/.issues/2657/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-10-23T04:05:35+00:00'
-updated_at: '2026-12-03T17:58:13+00:00'
+updated_at: '2026-12-03T19:03:06+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2657
 closed_at: '2026-11-01T02:50:30+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2657
