@@ -1,7 +1,107 @@
 title: '[BUG] Skill deck Trigger Dispatch Table / Invocation incompleteness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2407/
+
+
+  ## Problem
+
+
+  Three skill-deck defects leave documented tasks unreachable and two authoritative
+  docs in conflict: (1) the `issue-operations` and `issue-operations-core` Trigger
+  Dispatch Tables list `single-task-check`, `post-creation`, `capabilities`, and `body-edit`,
+  but the Invocation tables contain no dispatch string for any of them — the task
+  files exist but are unreachable via the documented dispatch path; (2) the `research`
+  skill''s `research-multi` task exists but is referenced nowhere in the SKILL.md
+  TDT/Invocation (research.md step 1 tells agents to use it), and the Invocation table
+  is malformed markdown that will not render; (3) `080-code-standards.md` mandates
+  `provenance:` in SKILL.md frontmatter while `reference/skill-card-schema.md` says
+  body-only "(not frontmatter)", and `skildeck lint` flags the frontmatter form as
+  an unknown field on 16 skills. Agents following the documented dispatch path cannot
+  reach these tasks; agents following 080-code-standards produce cards the linter
+  flags.
+
+
+  ## Scope
+
+
+  In-scope:
+
+
+  - Add canonical Invocation dispatch strings for `single-task-check`, `post-creation`,
+  `capabilities`, `body-edit` to `.opencode/skills/issue-operations/SKILL.md` (TDT
+  lines 38, 40, 45, 46) and `.opencode/skills/issue-operations-core/SKILL.md` (TDT
+  lines 27, 29, 32, 33). Task files exist in `.opencode/skills/issue-operations-core/tasks/`
+  (`single-task-check.md`, `post-creation.md`, `capabilities.md`, `body-edit.md`).
+
+  - Add a `research-multi` row to the `research` skill TDT/Invocation (`.opencode/skills/research/SKILL.md`).
+  `research/tasks/research-multi.md` exists; `research/tasks/research.md` line 27
+  directs "Multi-modality query → use `research-multi` task instead", but no dispatch
+  string exists.
+
+  - Fix the malformed Invocation markdown table in `.opencode/skills/research/SKILL.md`
+  lines 54-57: header row `| Task | Call via task() |` is followed by a blank line
+  and data rows with NO `|---|---|` separator — the table will not render.
+
+  - Resolve the provenance frontmatter conflict: `.opencode/guidelines/080-code-standards.md`
+  lines 382-388 instruct `provenance: AI-generated` in SKILL.md YAML frontmatter;
+  `.opencode/reference/skill-card-schema.md` (SPDX + Provenance Headers, lines 132-139)
+  says provenance goes in the body as an HTML comment "(not frontmatter)". `skildeck
+  lint` flags frontmatter `provenance` as an unknown field on 16 skills. Reconcile
+  the two docs to one authoritative location and align the linter so the documented
+  form is not flagged.
+
+
+  **Out of scope:**
+
+
+  - Missing task files referenced by dispatch strings (e.g., `push-artifacts.md`,
+  `route.md`, `check-limits.md`, `decompose.md`, `completion.md` in other skills)
+  — separate defect class, tracked elsewhere.
+
+  - skildeck analysis module failures (missing `sym-*` scripts) — separate defect.
+
+  - Dispatch contract mismatches and task-card-internal-dispatch lint findings — separate
+  defects.
+
+
+  ## Approach
+
+
+  Each defect is a small, independent documentation fix in the skill deck. For (1)
+  and (2), add canonical `task(subagent_type="general", prompt: concat("You are a
+  sub-agent. Follow the instructions in [<task>](.opencode/skills/<skill>/tasks/<task>.md).
+  "))` dispatch strings to the Invocation tables so every TDT row is reachable, and
+  add `research-multi` to the research TDT. For the malformed table, restore the markdown
+  `|---|---|` separator row so the Invocation renders. For (3), pick one authoritative
+  location for `provenance` (frontmatter per 080-code-standards vs body per skill-card-schema),
+  update the other doc to match, and update `skildeck lint`''s field allowlist so
+  the documented form is not flagged as unknown. All changes are verified by re-running
+  `skildeck lint`/`validate` and by rendering the affected SKILL.md files.
+
+
+  ## Impact
+
+
+  - Risk: agents silently skip `post-creation`, `single-task-check`, `capabilities`,
+  and `body-edit` because no dispatch string exists — mitigation: add canonical dispatch
+  strings and a behavioral test asserting the dispatcher reaches these tasks.
+
+  - Risk: `research-multi` unreachable means multi-modality research falls back to
+  single-modality or inline work, and the malformed table hides the Invocation entirely
+  — mitigation: add the TDT row + dispatch string and fix the table separator.
+
+  - Risk: the provenance conflict persists, so agents following 080-code-standards
+  produce linter-flagged cards and may strip provenance to silence the linter — mitigation:
+  reconcile the two docs and the linter in one change.
+
+  - Dependencies: none external. Call to action: approve this bug report so a fix
+  spec can be created.
+
+
+  🤖 OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731) created
+
+  '
 created_at: '2026-12-03T20:33:20+00:00'
-updated_at: '2026-12-03T20:33:20+00:00'
+updated_at: '2026-12-03T20:33:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2407
