@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Adversarial audit task files: fix dispatch chain (3-level indirection,
+  consensus in wrong context, plan-fidelity inline work)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:48:34+00:00'
+updated_at: '2026-12-03T19:48:34+00:00'
