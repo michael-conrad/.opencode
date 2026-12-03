@@ -1,8 +1,40 @@
 title: '[BUG] tsconfig.json uses deprecated baseUrl option — will break on TypeScript
   7.0; also pre-existing type errors masked by deprecation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Bug Report\n\n### Problem\n\nTwo related issues discovered during SC-7 verification\
+  \ of #436:\n\n1. **`tsconfig.json` uses deprecated `baseUrl` option** — TypeScript\
+  \ reports `TS5101: Option 'baseUrl' is deprecated and will stop functioning in TypeScript\
+  \ 7.0`. Currently this exits with code 0 (warning), but will become a hard error\
+  \ in TypeScript 7.0, breaking the build entirely.\n\n2. **Pre-existing type errors\
+  \ masked by the deprecation** — Adding `ignoreDeprecations: \"6.0\"` to suppress\
+  \ TS5101 reveals 18+ type errors including:\n   - Missing `@types/node` (cannot\
+  \ find names `fs`, `path`, `crypto`, `child_process`, `process`)\n   - `Part`/`TextPart`\
+  \ type mismatches (`{ type: \"text\"; text: string }` missing `id`, `sessionID`,\
+  \ `messageID` properties)\n   - `TemplateStringsArray` type mismatch in `env-loader.ts`\n\
+  \nThese type errors exist on BOTH `session-enforcement.ts` and `env-loader.ts` and\
+  \ are NOT caused by #436's changes.\n\n### Steps to Reproduce\n\n1. Install Node.js\
+  \ locally to `.node/` in the `.opencode` submodule\n2. Run `PATH=.node/bin:$PATH\
+  \ npx tsc --noEmit` from `.opencode/`\n3. Observe TS5101 deprecation warning (exit\
+  \ 0)\n4. Add `\"ignoreDeprecations\": \"6.0\"` to `tsconfig.json` compilerOptions\n\
+  5. Run again — 18+ type errors appear (exit 2)\n\n### Expected Behavior\n\n- `tsc\
+  \ --noEmit` should exit 0 with zero errors\n- `baseUrl` should be migrated to the\
+  \ modern approach or the deprecation properly addressed\n- `@types/node` should\
+  \ be installed or type declarations provided\n- `Part` and `TextPart` types should\
+  \ be compatible with usage in `session-enforcement.ts`\n\n### Actual Behavior\n\n\
+  - TS5101 deprecation warning masks 18+ real type errors\n- Without `ignoreDeprecations`,\
+  \ exit 0 (deprecation treated as warning)\n- With `ignoreDeprecations`, exit 2 (real\
+  \ type errors surface)\n\n### Impact\n\n- Build will break completely on TypeScript\
+  \ 7.0 when `baseUrl` is removed\n- Type safety is currently not enforced — the type\
+  \ errors are silent\n\n### Affected Files\n\n- `tsconfig.json` — deprecated `baseUrl`\
+  \ and `paths` options\n- `plugins/session-enforcement.ts` — missing `@types/node`,\
+  \ `Part`/`TextPart` mismatches\n- `plugins/env-loader.ts` — missing `@types/node`,\
+  \ `TemplateStringsArray` mismatch\n\n### Root Cause\n\n1. `tsconfig.json` uses `baseUrl`\
+  \ + `paths` for module resolution — a pattern deprecated since TypeScript 5.0\n\
+  2. `@types/node` is not installed as a devDependency — Node.js built-in type declarations\
+  \ are missing\n3. `Part` type from `@opencode-ai/plugin` appears to have changed\
+  \ (now requires `id`, `sessionID`, `messageID`)\n\nCo-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:36:50+00:00'
-updated_at: '2026-12-03T19:36:50+00:00'
+updated_at: '2026-12-03T19:36:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/441
