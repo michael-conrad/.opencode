@@ -467,7 +467,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2245/`](https://github.c
 
   '
 created_at: '2026-08-04T04:50:57+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:58:30+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2245
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -478,3 +478,4 @@ sweep_evidence: 'Implemented by commit 808e645b and verified live: helpers.sh ha
   (SC-5) and skills/verification-before-completion/tasks/verify.md (SC-6) exist only
   under .opencode/attic/.'
 number: 2245
+remote_url: https://github.com/michael-conrad/.opencode/issues/2245
