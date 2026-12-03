@@ -185,7 +185,7 @@ body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
   > - `.opencode/tests-v2/behaviors/git-workflow/` — Add behavioral enforcement tests
   > per SC'
 created_at: '2026-08-20T19:10:08Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:59:14+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -197,3 +197,4 @@ sweep_evidence: All three documentation targets (.opencode/skills/git-workflow-b
   the new deck.
 number: 2313
 github_url: https://github.com/michael-conrad/.opencode/issues/2313
+remote_url: https://github.com/michael-conrad/.opencode/issues/2313
