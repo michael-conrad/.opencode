@@ -1,8 +1,161 @@
 title: '[SPEC] Capability-Aware Auditor Selection & Dispatch — Thinking Levels and
   Multimodal Awareness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "STATUS: 1.3 (DRAFT)\n\n## Summary\n\nThe adversarial-audit skill currently\
+  \ selects two cross-family auditors based solely on model family diversity — no\
+  \ consideration is given to whether a model supports thinking (chain-of-thought\
+  \ reasoning) or multimodal (vision) capabilities. This spec adds capability-aware\
+  \ selection: auditors are partitioned into thinking and non-thinking buckets, one\
+  \ is selected from each (when available) using randomized selection via `shuf`,\
+  \ and thinking-capable auditors receive `thinking: max` (the model's highest supported\
+  \ level) in their dispatch context. Model capabilities are declared in agent frontmatter\
+  \ as the single source of truth.\n\n## Motivation\n\nNine auditor models are qualified\
+  \ and available. Several support thinking with different level sets (e.g., DeepSeek\
+  \ V4 Pro supports `[\"low\", \"medium\", \"high\", \"max\"]`, GLM 5.1 supports its\
+  \ own set, others support none). Several support vision in addition to text. Currently:\n\
+  \n1. The `resolve-models` selection algorithm ignores these capabilities entirely\n\
+  2. Thinking-capable auditors are dispatched without thinking enabled — a wasted\
+  \ capability\n3. Selection is deterministic (always picks the same family-priority\
+  \ model), removing diversity\n4. Agent frontmatter has no mechanism to declare model\
+  \ capabilities\n\nAccuracy and correctness ALWAYS trump cost/speed/context usage.\
+  \ When a model supports thinking, it MUST be dispatched with the maximum thinking\
+  \ level available. Randomized selection across compatible models ensures perspective\
+  \ diversity across audit runs.\n\n## Fix Approach\n\n### 1. Agent Frontmatter —\
+  \ Capability Declaration (9 files)\n\nAdd two new frontmatter fields to each `.opencode/agents/auditor-*.md`:\n\
+  \n```yaml\nthinking: [\"low\", \"medium\", \"high\", \"max\"]   # actual levels\
+  \ per-model — null/[] if unsupported\nmultimodal: [\"text\", \"vision\"]       \
+  \         # or [\"text\"]\n```\n\nCapability values are discovered by probing each\
+  \ model via `opencode-cli run`, not assumed from training data. This frontmatter\
+  \ is the single source of truth.\n\n### 2. resolve-models.md — Capability-Aware\
+  \ Selection\n\nReplace Steps 5-6 with:\n\n**Step 5 — Partition into thinking/non-thinking\
+  \ buckets:**\n- Read each candidate agent's frontmatter via `read` tool\n- `thinking`\
+  \ field non-null and non-empty → thinking bucket\n- `thinking` field null or `[]`\
+  \ → non-thinking bucket\n\n**Step 6 — Random cross-family selection via `shuf`:**\n\
+  \nShuffle each bucket via `shuf`. Select candidates from the shuffled buckets, enforcing\
+  \ cross-family diversity. Within-bucket retry: if both selected candidates belong\
+  \ to the same family, discard the second and pick the next candidate from the shuffled\
+  \ list. If the bucket is exhausted without finding a different family, that bucket\
+  \ cannot provide two cross-family auditors — fall through to the appropriate single-bucket\
+  \ scenario.\n\n| Scenario | Action |\n|----------|--------|\n| ≥1 thinking + ≥1\
+  \ non-thinking, different families | Select 1 from shuffled thinking bucket, select\
+  \ 1 from shuffled non-thinking bucket — retry non-thinking pick if same family as\
+  \ thinking auditor. If non-thinking bucket exhausted with all same-family: fall\
+  \ through to only-thinking scenario |\n| Only thinking models, ≥2 families | Select\
+  \ 2 from shuffled thinking bucket, retry second pick if same family as first. If\
+  \ bucket exhausted with all same-family: fall through to SINGLE_FAMILY |\n| Only\
+  \ non-thinking models, ≥2 families | Select 2 from shuffled non-thinking bucket,\
+  \ retry second pick if same family as first. If bucket exhausted with all same-family:\
+  \ fall through to SINGLE_FAMILY |\n| 1 family total | Return `{ auditor_1: null,\
+  \ auditor_2: null, error: \"SINGLE_FAMILY\", available_family: \"<family>\" }` |\n\
+  \n**Step 7 — Return result contract:**\n\nPreserve all existing fields (`family_1`,\
+  \ `family_2`, `orchestrator_family`, `excluded_families`, `candidates_available`).\
+  \ Add two new fields:\n\n```json\n{\n  \"auditor_1\": \"auditor-<family>-<variant>\"\
+  ,\n  \"auditor_2\": \"auditor-<family>-<variant>\",\n  \"auditor_1_thinking\": true,\n\
+  \  \"auditor_2_thinking\": true,\n  \"family_1\": \"<family>\",\n  \"family_2\"\
+  : \"<family>\",\n  \"orchestrator_family\": \"<family>\",\n  \"excluded_families\"\
+  : [\"<family>\", ...],\n  \"candidates_available\": N\n}\n```\n\nThe `auditor_*_thinking`\
+  \ fields are derived from the agent frontmatter — `true` if the selected model's\
+  \ `thinking` field is non-null and non-empty.\n\n**Selection priority within a bucket\
+  \ is always random via `shuf`** — no deterministic priority ordering. This ensures\
+  \ different audit runs cycle through available models for perspective diversity.\n\
+  \n**Error name migration:** The existing `INSUFFICIENT_FAMILIES` error name is deprecated\
+  \ and replaced by `SINGLE_FAMILY` (clearer semantics — exactly one family, not \"\
+  insufficient\" which could mean any N<2). The `cross-validate.md` task's Step 2\
+  \ must update its error check from `INSUFFICIENT_FAMILIES` to `SINGLE_FAMILY` in\
+  \ the same change. No backward compatibility shim — this is a single-spec coordinated\
+  \ change across both files.\n\n### 3. cross-validate.md — Thinking Passthrough and\
+  \ Single-Family Proxy\n\n**Steps 3-4 (auditor dispatch):** After `resolve-models`\
+  \ returns auditor types, read the corresponding agent `.md` frontmatter. If `thinking`\
+  \ is non-null:\n- Extract the last element of the thinking levels array (the model's\
+  \ maximum)\n- Include `thinking: <max_level>` in the dispatch context\n- If `thinking`\
+  \ is null/empty, dispatch normally without thinking\n\n**Step 2 (single-family proxy\
+  \ fallback):** When `resolve-models` returns `SINGLE_FAMILY`:\n- Use the same model\
+  \ for both auditors but with **different proxy prompts**:\n  - Auditor 1: standard\
+  \ adversarial prompt\n  - Auditor 2: standard prompt + \"Approach this from a completely\
+  \ different angle. If you find yourself agreeing with what you'd normally conclude,\
+  \ try to find counter-evidence instead.\"\n- Both dispatched with `task(subagent_type=\"\
+  <same-auditor-type>\")`\n\n**Exception to cross-family rule:** The SINGLE_FAMILY\
+  \ proxy fallback dispatches two instances of the same auditor model — this is an\
+  \ explicit, documented exception to the cross-family diversity invariant. It is\
+  \ permitted ONLY when `resolve-models` returns `SINGLE_FAMILY` (no alternative families\
+  \ exist). In all other scenarios, cross-family diversity MUST be enforced. The `cross-validate.md`\
+  \ task file documents this exception at the dispatch point, and `adversarial-audit/SKILL.md`\
+  \ rule `adversarial-audit-002` is restructured to include the SINGLE_FAMILY exception.\n\
+  \n### 4. adversarial-audit/SKILL.md Updates\n\n- Update overview to mention capability-aware\
+  \ selection and thinking passthrough\n- Operating protocol:\n  - Rule 8: thinking-capable\
+  \ auditors always receive `thinking: <max>` in dispatch context\n  - Rule 9: selection\
+  \ within each bucket randomized via `shuf`; retry on same-family collision\n  -\
+  \ Rule 10: SINGLE_FAMILY proxy prompt fallback when only one family available —\
+  \ explicit exception to cross-family invariant\n- Dispatch audit table: add `thinking_capable:\
+  \ bool` to auditor row\n- yaml rules:\n  - Add thinking passthrough rule (`adversarial-audit-008`)\n\
+  \  - Add random-selection-with-retry invariant (`adversarial-audit-009`)\n  - Add\
+  \ single-family proxy fallback rule with exception clause (`adversarial-audit-010`)\n\
+  \  - Restructure `adversarial-audit-002` (cross-family diversity) to include SINGLE_FAMILY\
+  \ exception: \"Cross-family auditor selection required — same-family auditors defeat\
+  \ cross-validation. Exception: SINGLE_FAMILY proxy fallback when only one family\
+  \ exists.\"\n\n## Success Criteria\n\n| SC# | Criterion | Verification |\n|-----|-----------|-------------|\n\
+  | SC-1 | All 9 `auditor-*.md` files have `thinking` and `multimodal` frontmatter\
+  \ fields with discovered (not assumed) values | Content verification — grep for\
+  \ `thinking:` and `multimodal:` in each file |\n| SC-2 | `resolve-models.md` partitions\
+  \ candidates into thinking/non-thinking buckets and selects randomly via `shuf`\
+  \ | Content verification — bucket partition logic and `shuf` usage documented in\
+  \ task file |\n| SC-3 | `resolve-models.md` returns one thinking + one non-thinking\
+  \ auditor from different families (when both buckets populated) | Behavioral test\
+  \ — run resolve-models and verify result types |\n| SC-4 | `resolve-models.md` selects\
+  \ two auditors from thinking bucket with different families (when non-thinking bucket\
+  \ empty) — and both receive `thinking: <max>` in dispatch context | Behavioral test\
+  \ — simulate only-thinking scenario, verify both auditor_*_thinking=true and dispatch\
+  \ includes thinking |\n| SC-5 | `resolve-models.md` selects two auditors from non-thinking\
+  \ bucket with different families (when thinking bucket empty) | Behavioral test\
+  \ — simulate only-non-thinking scenario, verify both auditor_*_thinking=false |\n\
+  | SC-6 | `resolve-models.md` returns `SINGLE_FAMILY` error when only one family\
+  \ available — and the old `INSUFFICIENT_FAMILIES` error name no longer appears anywhere\
+  \ in the codebase | Behavioral test — simulate single-family scenario; content verification\
+  \ — `rg INSUFFICIENT_FAMILIES` returns zero matches |\n| SC-7 | `cross-validate.md`\
+  \ passes `thinking: <max>` to thinking-capable auditors | Content verification —\
+  \ dispatch context construction includes conditional thinking field |\n| SC-8 |\
+  \ `cross-validate.md` handles `SINGLE_FAMILY` with proxy-prompt fallback | Content\
+  \ verification — proxy prompt logic in task file |\n| SC-9 | `adversarial-audit/SKILL.md`\
+  \ reflects capability-aware protocol, with `adversarial-audit-002` restructured\
+  \ to include SINGLE_FAMILY exception, and all existing result contract fields preserved\
+  \ | Content verification — overview, protocol, rules updated; rule adversarial-audit-002\
+  \ includes exception clause; Step 7 result contract preserves family_1, family_2,\
+  \ orchestrator_family, excluded_families, candidates_available |\n| SC-10 | Random\
+  \ selection produces different auditor pairings across runs (non-deterministic)\
+  \ — and intra-bucket retry prevents same-family pairings when two different families\
+  \ exist | Behavioral test — run resolve-models with ≥2 families in one bucket, verify\
+  \ different-family pairings every run |\n| SC-11 | Thinking passthrough never uses\
+  \ assumed/fixed level names — always reads model's actual levels array | Content\
+  \ verification — code/logic uses `levels[-1]` not hardcoded string |\n\n## Files\
+  \ Affected\n\n| File | Change |\n|------|--------|\n| `.opencode/agents/auditor-deepseek-v4.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-deepseek-flash.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-deepseek-v3.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-glm-5.1.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-glm-5.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-mistral-large.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-kimi-k2.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-qwen3.5.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/agents/auditor-devstral-2.md`\
+  \ | Add `thinking`, `multimodal` frontmatter |\n| `.opencode/skills/adversarial-audit/tasks/resolve-models.md`\
+  \ | Steps 5-7: bucket partition + random selection + retry; rename INSUFFICIENT_FAMILIES\
+  \ → SINGLE_FAMILY throughout; preserve existing result contract fields |\n| `.opencode/skills/adversarial-audit/tasks/cross-validate.md`\
+  \ | Steps 2-4: thinking passthrough, single-family proxy with documented exception;\
+  \ update INSUFFICIENT_FAMILIES → SINGLE_FAMILY references |\n| `.opencode/skills/adversarial-audit/SKILL.md`\
+  \ | Overview, protocol, dispatch audit, rules; restructure adversarial-audit-002\
+  \ with SINGLE_FAMILY exception; add rules 008-010 |\n\n## Revision Notes\n\n- 1.3:\
+  \ Addressed CONFLICT-FREE finding — documented SINGLE_FAMILY proxy as explicit exception\
+  \ to cross-family invariant (adversarial-audit-002 restructured); preserved all\
+  \ existing result contract fields (family_1, family_2, orchestrator_family, excluded_families,\
+  \ candidates_available) in Step 7 with new auditor_*_thinking fields added (not\
+  \ replacing); SC-9 updated to verify field preservation |\n- 1.2: Documented INSUFFICIENT_FAMILIES\
+  \ → SINGLE_FAMILY rename as coordinated change across both files (no shim); added\
+  \ cross-family retry loop for shuf within-bucket to prevent same-family pairings;\
+  \ SC-6 updated to verify old error name absent; SC-10 updated to include retry verification\
+  \ |\n- 1.1: Split conflated SC-4 into distinct SC-4 (only-thinking + both receive\
+  \ thinking:max) and SC-5 (only-non-thinking + no thinking); renumbered; SC-10 allows\
+  \ same-result-by-chance |\n- 1.0: Initial spec — 2026-05-04\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:33:26+00:00'
-updated_at: '2026-12-03T19:33:26+00:00'
+updated_at: '2026-12-03T19:33:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/392
