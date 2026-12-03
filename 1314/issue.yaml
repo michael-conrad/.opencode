@@ -160,4 +160,11 @@ body: '> Full spec and plan artifacts: [`.issues/1314/`](https://github.com/mich
   and MUST NOT base implementation on this summary.
 
   '
-updated_at: '2026-06-21T05:39:41+00:00'
+updated_at: '2026-12-03T18:42:46+00:00'
+status: closed
+labels:
+- spec
+- approved-for-pr
+- approved-for-implementation
+- browser-automation
+remote_url: https://github.com/michael-conrad/.opencode/issues/1314
