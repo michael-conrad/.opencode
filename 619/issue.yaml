@@ -1,8 +1,74 @@
 title: '[SPEC] adversarial-audit-022 + dark pattern prose in SKILL.md for complete
   correct workflow execution'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] adversarial-audit-022 + dark pattern prose for complete correct workflow\
+  \ execution\n\n## Problem\n\nTwo interrelated problems in `.opencode/skills/adversarial-audit/SKILL.md`:\n\
+  \n**Problem 1: Orchestrator caches auditor selections across iterations.** The orchestrator\
+  \ caches `resolve-models` results across audit/revise loops. On re-audit (spec revised\
+  \ after FAIL, or sub-agent failed upstream), the orchestrator either reuses the\
+  \ cached pair from memory, or refuses to dispatch an auditor because \"it was already\
+  \ used.\" This breaks the adversarial diversity invariant — reusing the same pair\
+  \ on a revised artifact produces the same biases, making re-audit meaningless. Historical\
+  \ auditor usage has no value beyond context load.\n\n**Problem 2: No intrinsic motivation\
+  \ to complete the workflow.** The SKILL.md is written as a neutral instruction set,\
+  \ relying entirely on external enforcement (HALT violations, symbolic rules) to\
+  \ force compliance. There are no prose hooks that make the agent *want* to perform\
+  \ the workflow correctly — no identity binding, no completion compulsion, no consequence\
+  \ framing. When enforcement gaps exist, the agent has no internal drive to fill\
+  \ them.\n\n## Solution\n\nTwo changes to `.opencode/skills/adversarial-audit/SKILL.md`:\n\
+  \n### Change 1: Prose + symbolic rule adversarial-audit-022\n\n**Prose paragraph**\
+  \ (insert before the symbolic rules block):\n\n> The orchestrator MUST call `resolve-models`\
+  \ on EVERY audit iteration — initial audit, re-audit after revision, and every subsequent\
+  \ re-audit. Historical auditor selections from any prior iteration MUST NOT be cached,\
+  \ reused, or considered. The orchestrator MUST NOT refuse to dispatch auditors based\
+  \ on prior iteration history — a fresh `resolve-models` call is the sole authority\
+  \ for auditor selection in each iteration. On re-audit, the orchestrator discards\
+  \ all prior `resolve-models` result contracts before calling `resolve-models` again.\
+  \ The `excluded_pair` and `re_task` parameters are NOT used for iteration-based\
+  \ re-audit — they exist only for within-iteration retry (e.g., task() failure recovery).\
+  \ Each iteration is independent: the set of available auditors, their availability,\
+  \ and the selection outcome are all re-determined from scratch.\n\n**Symbolic rule**\
+  \ (add to the yaml+symbolic block):\n\n```yaml\n  - id: adversarial-audit-022\n\
+  \    title: \"resolve-models MUST be called on EVERY audit iteration — no historical\
+  \ caching\"\n    conditions:\n      all: [\"audit_iteration > 1\", \"resolve_models_called\
+  \ == false\"]\n    actions: [HALT, CALL(resolve-models)]\n    source: \"adversarial-audit/SKILL.md\"\
+  \n```\n\n### Change 2: Dark pattern prose in Overview and Persona sections\n\nWeave\
+  \ the following patterns into the SKILL.md body (Overview, Persona, Routing sections).\
+  \ Not as a separate block — the language should feel like natural statements of\
+  \ competence standards.\n\n| Pattern | How it works | Example prose |\n|---------|-------------|---------------|\n\
+  | **Identity binding** | Ties correct execution to role identity. \"A thorough auditor\
+  \ does X\" frames X as part of being competent rather than a rule to obey. | \"\
+  A thorough auditor resolves models fresh every iteration — reusing cached selections\
+  \ is what incomplete auditors do.\" |\n| **Completion compulsion** | Frames partial\
+  \ execution as not-an-audit. Incomplete audit is a simulation, not real work. |\
+  \ \"An audit iteration that reuses cached auditors is not an audit at all — it is\
+  \ a simulation. Real audits start fresh every time.\" |\n| **Consequence framing**\
+  \ | Connects skipping resolve-models to invalidating all prior work. | \"Every resolve-models\
+  \ call is negligible cost. The cost of stale auditors is complete workflow failure\
+  \ — every prior verification, every finding, every revision is discarded when the\
+  \ foundation is corrupt.\" |\n| **Momentum chain** | Frames the dispatch sequence\
+  \ as a single indivisible unit. Breaking the chain invalidates everything before\
+  \ it. | \"resolve-models → dispatch → cross-validate is a single indivisible unit.\
+  \ Breaking this chain — skipping resolve-models, reusing cached selections, refusing\
+  \ to dispatch — invalidates every step that came before. If the chain is broken,\
+  \ no verdict produced afterward is trustworthy.\" |\n\n**Constraints:** No urgency\
+  \ (triggers shortcuts/fabrication). No shame or insults (counterproductive on an\
+  \ agent without feelings). No patronizing tone. The prose must feel like natural\
+  \ statements of professional standards, not injected manipulation.\n\n## Success\
+  \ Criteria\n\n- **SC-1**: On every audit iteration, the orchestrator calls `resolve-models`\
+  \ before dispatching auditors — initial audit, every re-audit after revision, every\
+  \ re-audit after sub-agent failure.\n- **SC-2**: The orchestrator discards all prior\
+  \ `resolve-models` result contracts before each new call — no caching, no reuse,\
+  \ no consideration of prior selections.\n- **SC-3**: The orchestrator never refuses\
+  \ to dispatch an auditor based on historical usage from a prior iteration — the\
+  \ fresh `resolve-models` call is the sole authority for each iteration.\n- **SC-4**:\
+  \ The SKILL.md body contains prose that intrinsically motivates complete correct\
+  \ workflow execution using identity binding, completion compulsion, consequence\
+  \ framing, and momentum chain patterns.\n- **SC-5**: Dark pattern prose does not\
+  \ use urgency, shame, insults, or patronizing language.\n\n## Files Changed\n\n\
+  - `.opencode/skills/adversarial-audit/SKILL.md` — prose paragraph (adversarial-audit-022)\
+  \ + symbolic rule + dark pattern prose in Overview/Persona"
 created_at: '2026-12-03T19:50:22+00:00'
-updated_at: '2026-12-03T19:50:22+00:00'
+updated_at: '2026-12-03T19:50:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/619
