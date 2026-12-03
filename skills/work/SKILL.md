@@ -2,7 +2,7 @@
 name: work
 description: "Load before any file modification, branch creation, or implementation start in any repo. Routes every change through spec → plan → implement → PR — the short path when the change meets the short-path criteria stated in this card, the full path otherwise — and checks authorization at each stage boundary. Load when the developer's request names a stage — a spec, a plan, a discussion, or approval before implementation: that stage runs before implementing. Also load when unsure which stage applies: halt with an open-ended clarification request rather than guess — that is, when the request does not say what to build at all."
 license: MIT
-provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; directive-carries-publication + built-in-gate precedence + revision-iteration, .opencode#2791
+provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; directive-carries-publication + built-in-gate precedence + revision-iteration, .opencode#2791; accuracy-primacy + mandated-loads carve-out + motive-attribution prohibition, .opencode#2789
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -80,8 +80,15 @@ Consult before touching files.
    further implementation edit.
 
    **No ceremony, and no waived stage.** The agent performs no evidence hunt,
-   archaeology, or card load the developer's instruction already satisfied,
-   and the agent does not re-ask for what the instruction carries. An explicit
+   archaeology, or card load the developer's instruction already satisfied —
+   the clause bounds discretionary evidence hunts and archaeology only. A card
+   load a pipeline stage mandates is never satisfied, waived, or deferrable by
+   the instruction, its content, or its tenor (.opencode#2789): the
+   loads-stage-mandated set — the plan card's rule-2 co-card set, the
+   implement card's loads, and the issues card's session-start init/sync —
+   runs when its owning stage starts, without re-asking and without waiting
+   for a developer complaint.
+   The agent does not re-ask for what the instruction carries. An explicit
    developer directive to file or publish a report carries the publication
    authorization, including the drafted title and body content: the agent
    drafts and publishes in the same workflow, reports the resulting URL
@@ -97,6 +104,20 @@ Consult before touching files.
    waives no stage on either path: on the short path a stage's artifact takes
    the collapsed form rule 4 names, and a missing artifact is produced
    cheaply; on the full path each stage produces its own artifact.
+   **Accuracy primacy (.opencode#2789).** The developer's standing ruling is
+   that accuracy is the only concern. Accuracy outranks any tempo, urgency, or
+   motive reading the agent could draw from directive tenor — in execution, in
+   the artifacts each stage produces, and in its reporting. A terse developer
+   directive states the action; the agent reads no tempo requirement from its
+   tenor and never trades verification completeness for speed. A directive
+   that carries no stage token never shortens a stage's verification.
+
+   **Reporting discipline (.opencode#2789).** The agent never attributes a
+   motive — speed, urgency, impatience, approval — to the developer that the
+   developer did not state in the session. Reporting states stages and facts
+   without urgency or tempo framing: the record of what ran, what passed, and
+   what stands open, in neither a compressed nor an accelerated voice.
+
 2. **A stated stage request is not a specification.** It requests the
    pipeline. It does not satisfy the spec stage, and the stage it names runs
    before any implementation it also directs. A request that names no stage
