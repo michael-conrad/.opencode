@@ -1,8 +1,88 @@
 title: '[SPEC] Standardized Halt Output Format — CONTINUE/HALT Pipeline Signals for
   All Skill Completion Tasks (Depends on #527)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC: Standardized Halt Output Format — CONTINUE/HALT Pipeline Signals\n\n\
+  **Depends on:** #527 (authorization scope model overhaul — provides `for_*` scopes\
+  \ and `halt_at` boundaries)\n\n## Problem\n\nEvery skill task completion outputs\
+  \ a chat summary, URL, and byline — but with no standardized pipeline signal. The\
+  \ orchestrator must infer what happens next from context, which causes two failures:\n\
+  \n1. **Agent proceeds autonomously without authorization** — no explicit \"stop\
+  \ here\" marker, so the agent keeps going\n2. **Orchestrator misroutes** — no standard\
+  \ \"next step\" declaration in the skill's output, so the orchestrator guesses\n\
+  \nThe fix from #529 (YAML verdicts with `next_step`) solves this for auditors. This\
+  \ spec solves it for **all** skill completion tasks across the entire skill deck.\n\
+  \n## Design\n\nEvery skill completion task outputs a standard 4-part block:\n\n\
+  ```\n<executive summary — prose, flexible, formatted for human reading>\n\n<URL\
+  \ if relevant — issue, PR, branch compare — skipped if none>\n\n\U0001F916 AI: <AgentName>\
+  \ (<ModelId>)\n\n<PIPELINE SIGNAL — exactly one of:>\nCONTINUE: <skill --task>\n\
+  HALT\n```\n\n**Pipeline signal rules:**\n- The skill task file hardcodes `CONTINUE:\
+  \ <standard_next_step>` — it knows its standard workflow position\n- `HALT` is emitted\
+  \ when the skill has no standard next step (terminal skills, ad-hoc invocations)\n\
+  - The orchestrator reads the CONTINUE value and checks `authorization_scope.halt_at`\
+  \ (from #527)\n  - If CONTINUE target is within scope → proceed\n  - If CONTINUE\
+  \ target exceeds `halt_at` → convert to HALT\n\n**The skill does not need to know\
+  \ the authorization scope.** It always outputs the standard workflow's CONTINUE\
+  \ value. The orchestrator enforces scope boundaries.\n\n## Standard Workflow Chain\n\
+  \n| Skill | Standard CONTINUE Value |\n|-------|------------------------|\n| brainstorming\
+  \ | `CONTINUE: spec-creation` |\n| spec-creation | `CONTINUE: adversarial-audit\
+  \ --task spec-audit` |\n| adversarial-audit (spec audit) | `CONTINUE: approval-gate\
+  \ --task verify-authorization` |\n| approval-gate (verify-auth) | `CONTINUE: writing-plans`\
+  \ (if plan approved) |\n| writing-plans | `CONTINUE: adversarial-audit --task plan-fidelity,concern-separation`\
+  \ |\n| adversarial-audit (plan audit) | `CONTINUE: divide-and-conquer --task assemble-work`\
+  \ |\n| divide-and-conquer (implementer) | `CONTINUE: code-quality-reviewer` |\n\
+  | code-quality-reviewer | `CONTINUE: verification-before-completion --task verify`\
+  \ |\n| verification-before-completion | `CONTINUE: finishing-a-development-branch\
+  \ --task checklist` |\n| finishing-a-development-branch | `CONTINUE: git-workflow\
+  \ --task review-prep` |\n| git-workflow (review-prep) | `CONTINUE: HALT` (scope\
+  \ boundary — orchestrator checks halt_at) |\n| git-workflow (cleanup) | `HALT` (terminal)\
+  \ |\n| verification-enforcement | `HALT` (no standard next step — called inline)\
+  \ |\n| executing-plans | `CONTINUE: divide-and-conquer --task assemble-work` |\n\
+  | receiving-code-review | `CONTINUE: git-workflow --task review-prep` |\n| requesting-code-review\
+  \ | `CONTINUE: git-workflow --task review-prep` |\n| systematic-debugging | `CONTINUE:\
+  \ spec-creation --task write` (bug → fix spec) |\n| issue-operations | `HALT` (utility\
+  \ — no standard workflow chain) |\n| conflict-resolution | `CONTINUE: git-workflow\
+  \ --task pre-work` (resume workflow) |\n| correspondence | `HALT` (no standard next\
+  \ step) |\n| sre-runbook | `HALT` (no standard next step) |\n| changelog-generator\
+  \ | `HALT` (no standard next step) |\n| ui-design | `CONTINUE: ui-engineer` |\n\
+  | research | `CONTINUE: spec-creation` (findings → spec) |\n\n**Skills with `HALT`**\
+  \ either have no standard workflow position (utility skills) or are terminal stages.\
+  \ Orchestrator never proceeds past HALT.\n\n## Orchestrator Enforcement\n\n```python\n\
+  pipeline_signal = extract_from_skill_output(signal_pattern)\n\nif pipeline_signal\
+  \ == \"HALT\":\n    stop()  # No further action\n    return\n\nif pipeline_signal.startswith(\"\
+  CONTINUE:\"):\n    next_step = parse_continue_target(pipeline_signal)\n    if scope_level(authorization_scope)\
+  \ >= scope_level_required_for(next_step):\n        invoke(next_step)  # Proceed\
+  \ within scope\n    else:\n        stop()  # halt_at boundary reached\n```\n\nThe\
+  \ orchestrator checks whether the NEXT step is within scope. This means:\n- `for_spec`\
+  \ scope → spec-creation completes, outputs `CONTINUE: adversarial-audit --task spec-audit`\
+  \ → orchestrator checks: is spec-audit within `for_spec` scope? → NO (spec-audit\
+  \ is post-spec) → convert to HALT\n- `for_implementation` scope → spec-creation\
+  \ → audit → plan → approval → implement → reviewer → VbC → finishing → review-prep\
+  \ → HALT (review-prep is the terminal step, orchestrator checks halt_at: implementation_complete\
+  \ → converts BEFORE review-prep)\n\n## Success Criteria\n\n- **SC-1:** Every skill\
+  \ completion task that has a standard workflow position outputs `CONTINUE: <next_step>`\
+  \ in its halt output\n- **SC-2:** Every terminal/utility/adhoc skill completion\
+  \ task outputs `HALT`\n- **SC-3:** Orchestrator reads CONTINUE value and checks\
+  \ `authorization_scope.halt_at` — if CONTINUE target exceeds scope, converts to\
+  \ HALT\n- **SC-4:** Orchestrator never infers next step from context — only from\
+  \ explicit pipeline signal\n- **SC-5:** Executive summary + byline always present;\
+  \ URL conditional on relevance\n- **SC-6:** Behavioral test: skill in `for_spec`\
+  \ scope outputs CONTINUE and orchestrator converts to HALT at the scope boundary\n\
+  - **SC-7:** Behavioral test: skill in `for_pr` scope outputs CONTINUE and orchestrator\
+  \ proceeds to PR\n- **SC-8:** All skill completion task files audited and updated\
+  \ with standard 4-part output format\n\n## Files Affected\n\nEvery skill directory\
+  \ with a `completion.md` or completion section — audit and update with the standard\
+  \ format. Plus orchestrator routing in `divide-and-conquer/tasks/assemble-work.md`\
+  \ and `approval-gate` pipeline dispatch.\n\n## Risks\n\n| Risk | Impact | Mitigation\
+  \ |\n|------|--------|------------|\n| CONTINUE value hardcoded in completion task\
+  \ becomes stale | Medium | Part of standard workflow documentation — updated when\
+  \ workflow changes |\n| Ad-hoc invocation emits CONTINUE when user expects HALT\
+  \ | Low | Orchestrator always checks scope; `standard` scope = `for_review_prep`\
+  \ from #527, so ad-hoc with no scope = user must authorize for each step anyway\
+  \ |\n| Utility skills with HALT emit no pipeline signal at all | Low | HALT is the\
+  \ expected signal — orchestrator stops, user decides next |\n\n## PR Boundary\n\n\
+  **Must merge after #527.** This spec depends on the `for_*` scope model and `halt_at`\
+  \ boundaries established by #527.\n\nCo-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-12-03T19:43:55+00:00'
-updated_at: '2026-12-03T19:43:55+00:00'
+updated_at: '2026-12-03T19:44:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/531
