@@ -1,7 +1,48 @@
 title: 'Phase 2: Routing enforcement (issue-operations dispatcher)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2: Routing enforcement
+
+
+  **Parent:** #683
+
+  **Absorbs:** #571
+
+
+  ### Files Changed
+
+
+  - `guidelines/000-critical-rules.md` — Add Platform Routing Bypass + Platform API
+  Deliberation Prohibited critical violation sections
+
+  - `guidelines/060-tool-usage.md` — Add Platform Routing Mandate subsection
+
+  - `skills/issue-operations/SKILL.md` — Add 7 new read/query tasks to task table
+
+  - `skills/issue-operations/tasks/read-issue.md` — New
+
+  - `skills/issue-operations/tasks/read-comments.md` — New
+
+  - `skills/issue-operations/tasks/read-labels.md` — New
+
+  - `skills/issue-operations/tasks/read-sub-issues.md` — New
+
+  - `skills/issue-operations/tasks/list-issues.md` — New
+
+  - `skills/issue-operations/tasks/search-issues.md` — New
+
+  - `skills/issue-operations/tasks/update-issue.md` — New
+
+
+  ### Key Requirements
+
+
+  - All `github_*` / `gitbucket-api` issue calls MUST route through `issue-operations`
+  dispatcher
+
+  - Agent MUST NOT deliberate about platform API selection
+
+  - Direct calls outside `issue-operations/platforms/` are Tier 1 violation'
 created_at: '2026-12-03T19:56:34+00:00'
-updated_at: '2026-12-03T19:56:34+00:00'
+updated_at: '2026-12-03T19:56:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/687
