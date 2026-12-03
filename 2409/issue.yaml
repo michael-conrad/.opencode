@@ -1,8 +1,94 @@
 title: '[BUG] Skill deck broken dispatch references: 4 untracked missing task files
   (release-promoter, version-manager, github-mcp, test-driven-development)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2409/
+
+
+  ## Problem
+
+
+  Four SKILL.md files reference task or reference files that do not exist on disk.
+  Orchestrators dispatching the canonical task() strings for these entries receive
+  a missing task file — the sub-agent has nothing to execute, returning BLOCKED per
+  critical-rules-074 (missing task card → investigation report + fatal HALT). Unlike
+  the 28 missing task cards tracked in #2039, the brainstorming cards in #2400/#2405,
+  and the TDT/Invocation incompleteness in #2407 (whose scope explicitly excludes
+  "missing task files ... tracked elsewhere"), these 4 items are untracked anywhere
+  in the issue tracker.
+
+
+  ## Scope
+
+
+  In-scope (4 verified broken references):
+
+
+  - `.opencode/skills/release-promoter/SKILL.md:61` — Invocation table routes `completion`
+  → `.opencode/skills/release-promoter/tasks/completion.md`, which is MISSING. Actual
+  task files present: `create-release.md`, `tag.md`, `operating-protocol.md`.
+
+  - `.opencode/skills/version-manager/SKILL.md:61` — Invocation table routes `completion`
+  → `.opencode/skills/version-manager/tasks/completion.md`, which is MISSING. Actual
+  task files present: `bump.md`, `discover.md`, `operating-protocol.md`.
+
+  - `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md:129,130,133`
+  — DISPATCH_GATE "Forbidden in task() Prompts" Correct Pattern column references
+  `.opencode/skills/issue-operations/platforms/github-mcp/tasks/creation.md` (3 occurrences),
+  which is MISSING. The github-mcp `tasks/` directory contains only `spec-mirror.md`.
+
+  - `.opencode/skills/test-driven-development/SKILL.md:276` — "Read [the enforcement
+  test template and usage guide](.opencode/tests-v2/README.md)", which is MISSING.
+  The `.opencode/tests-v2/` directory contains `AGENTS.md` but no `README.md`.
+
+
+  **Out of scope:**
+
+
+  - The 28 missing task cards tracked in #2039 (brainstorming, programming-principles,
+  skill-creator, multimodal-dispatch, using-git-worktrees, issue-operations-core push-artifacts,
+  etc.) and the brainstorming cards in #2400/#2405.
+
+  - TDT/Invocation dispatch-string incompleteness, research-multi unreachability,
+  and the provenance frontmatter conflict tracked in #2407.
+
+  - skildeck CLI tooling defects (missing sym-* modules, validate/lint false positives)
+  tracked in #2408.
+
+
+  ## Approach
+
+
+  For each broken reference, either create the missing task file (with entry criteria,
+  inline-only steps, and exit criteria per the canonical task-card structure) or repoint
+  the SKILL.md dispatch string to the actual existing task file — whichever matches
+  the skill is canonical structure. For github-mcp, either create `tasks/creation.md`
+  for the platform sub-skill or repoint the Correct Pattern examples to the real creation
+  procedure. For test-driven-development, either create `.opencode/tests-v2/README.md`
+  or repoint the Read link to `.opencode/tests-v2/AGENTS.md`. All changes are verified
+  by re-running `skildeck lint`/`validate` and by resolving every dispatch reference
+  to an on-disk file.
+
+
+  ## Impact
+
+
+  - Risk: release-promoter/version-manager `completion` dispatch returns BLOCKED mid-release,
+  halting the release workflow — mitigation: create or repoint the completion task
+  card.
+
+  - Risk: github-mcp creation is the documented correct dispatch pattern for GitHub
+  issue creation; a missing task file breaks the platform primary operation — mitigation:
+  create the task file or repoint the Correct Pattern examples.
+
+  - Risk: TDD agents following the enforcement-test Read link hit a dead reference
+  — mitigation: create README.md or repoint to AGENTS.md.
+
+  - Dependencies: none external. Call to action: approve this bug report so a fix
+  spec can be created.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash) created'
 created_at: '2026-12-03T20:33:36+00:00'
-updated_at: '2026-12-03T20:33:36+00:00'
+updated_at: '2026-12-03T20:33:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2409
