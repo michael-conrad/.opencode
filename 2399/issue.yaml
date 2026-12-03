@@ -1,8 +1,29 @@
 title: '[BUG] approval-gate apply-label task concatenates approved-for-{scope} producing
   invalid label approved-for-for_pr'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe `approval-gate` apply-label task concatenates `approved-for-{scope}`\
+  \ literally, producing invalid labels such as `approved-for-for_pr` when the resolved\
+  \ scope is `for_pr`.\n\n## Facts\n\n- **File:** `.opencode/skills/approval-gate/tasks/apply-label.md`\
+  \ (lines 5, 16-17, 22, 29, 38). The task template literally writes `approved-for-{scope}`\
+  \ to the local `issue.yaml` labels array via `local-issues update ... --labels approved-for-{scope}`.\n\
+  - **Canonical label set:** Defined in `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md`\
+  \ (lines 63-68) and `.opencode/skills/issue-operations/platforms/local/SKILL.md`\
+  \ (lines 159-166). The scope is mapped to a label that strips the `for_` prefix:\n\
+  \  - `for_spec` → `approved-for-spec`\n  - `for_plan` → `approved-for-plan`\n  -\
+  \ `for_implementation` → `approved-for-implementation`\n  - `for_pr` → `approved-for-pr`\n\
+  \  - `for_review_prep` → `approved-for-review-prep`\n- **Defect:** With scope `for_pr`,\
+  \ the apply-label template produces `approved-for-for_pr` — NOT in the canonical\
+  \ label set, and NOT what `git-workflow-pr/tasks/pr-creation.md` (lines 83-84) expects\
+  \ as the PR-created marker (`approved-for-pr`). The same defect would produce `approved-for-for_implementation`\
+  \ for scope `for_implementation`.\n- **Concrete failure observed 2026-08-28:** after\
+  \ `\"SHARED-DAO#35 approved for PR\"` resolved to scope `for_pr`, the apply-label\
+  \ task wrote `labels: [approved-for-for_pr]` to the canonical local `issue.yaml`\
+  \ for issue #35 on `NewSRX-Tech-LLC/SHARED-DAO` (GitBucket). Downstream PR-created\
+  \ reconciliation (`git-workflow-pr` completion.md / pr-creation.md) expects `approved-for-pr`.\n\
+  \n## Expected Behavior\n\nThe apply-label task MUST map scope → canonical label\
+  \ per the authoritative label tables (e.g. `for_pr` → `approved-for-pr`), not string-concatenate\
+  \ `approved-for-{scope}`.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)\n"
 created_at: '2026-12-03T20:32:30+00:00'
-updated_at: '2026-12-03T20:32:30+00:00'
+updated_at: '2026-12-03T20:32:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2399
