@@ -2,13 +2,12 @@ title: '[SPEC] brainstorming terminal-state gate — explicit user finalization 
   before spec-creation dispatch'
 status: closed
 labels:
-- needs-approval
 - spec-draft
 - approved-for-pr
 - spec-cleared
 body: ''
 created_at: '2026-09-21T14:38:44+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:55:55+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2457
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
