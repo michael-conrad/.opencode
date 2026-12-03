@@ -39,7 +39,10 @@ spec:
       coincides with scope). Re-validation round 2 follows.
   - round: 2
     date: 2026-12-03
-    reviewer: fresh-context validation dispatch (ses_dc38ef17bffePtjMSUd6J8Xeq6)
+    reviewer: >-
+      fresh-context validation dispatch (ses_dc38db727ffed7q80u8kNoiI6X; its
+      verdict notification duplicated delivery under
+      ses_dc38ef17bffePtjMSUd6J8Xeq6)
     verdict: PASS
     findings: []
     note: >-
