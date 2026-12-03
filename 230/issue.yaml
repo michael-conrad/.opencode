@@ -1,8 +1,352 @@
 title: '[SPEC] Runbook Creation Skill — Prose-Based, Technology-Agnostic, Stripped-Down
   Format'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec: Runbook Creation Skill Revision
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-29
+
+  ORIGIN: NewsRx/.opencode#6 — imported for upstream tracking
+
+
+  ---
+
+
+  ## Problem
+
+
+  The current runbook creation skill produces output that is:
+
+
+  - **Template-driven** — static sections, form-fillout style
+
+  - **Vendor-specific** — assumes AWS, Render, specific services
+
+  - **Bloated** — pricing tables, promotional fluff, troubleshooting matrices for
+  scenarios that don''t apply
+
+  - **Presumptive** — adds Multi-AZ, dev/test tiers, extra tags, cost comparisons
+  without being asked
+
+  - **Disconnect from reality** — writes instructions without querying live infrastructure
+  state, producing steps that fail at runtime
+
+
+  This creates noise, confusion, and wasted time editing out irrelevant content —
+  and runbooks that don''t actually work.
+
+
+  ## Requirements
+
+
+  ### 1. Prose-Based Instructions (NOT Templates)
+
+
+  Runbooks must be **prose-based operational procedures**, not static templates with
+  placeholder sections.
+
+
+  **Correct:**
+
+  ```
+
+  Step 1 — Create DB Subnet Group
+
+
+  RDS requires a DB subnet group object before creating a DB instance. This does NOT
+  create new subnets — it only creates a logical grouping that references existing
+  VPC subnets.
+
+
+  No DB subnet groups exist in this account. Create one:
+
+
+  1. In the RDS console left navigation, choose **Subnet groups**
+
+  ...
+
+  ```
+
+
+  **Incorrect:**
+
+  ```
+
+  ## Step 1 — [STEP NAME]
+
+
+  **Description:** [Fill in description]
+
+
+  **Procedure:**
+
+  1. [Step 1]
+
+  2. [Step 2]
+
+
+  **Verify:** [Verification criteria]
+
+  ```
+
+
+  ### 2. Technology-Agnostic Structure
+
+
+  The skill must not assume:
+
+  - **Cloud provider** — AWS, Azure, GCP, on-prem
+
+  - **Service type** — database, compute, storage, networking
+
+  - **Deployment target** — Render, EC2, Kubernetes, bare metal
+
+
+  Runbook structure adapts to the technology being documented, not a fixed template.
+
+
+  ### 3. Stripped-Down Content (NO Fluff)
+
+
+  **Prohibited unless explicitly requested:**
+
+
+  | Content Type | Why Excluded |
+
+  |--------------|-------------|
+
+  | Pricing tables | Distracting for DevOps execution |
+
+  | Cost comparisons | Not relevant to provisioning |
+
+  | "Free tier", "included", "no additional cost" notes | Promotional fluff |
+
+  | Multi-AZ / HA options | Add complexity not requested |
+
+  | Dev/Test vs Production tiers | Assumes deployment tier |
+
+  | Vendor-specific integrations (Render, JuiceFS, etc.) | Assumes deployment target
+  |
+
+  | Troubleshooting matrices for inapplicable scenarios | Noise |
+
+  | NAT Gateway comparisons | Assumes network architecture |
+
+  | Co-housed service notes | Assumes co-location requirements |
+
+
+  **Required content only:**
+
+  - Operational steps (what to click, what to enter)
+
+  - Verification criteria (what "done" looks like)
+
+  - Tagging requirements (only `project.N` unless told otherwise)
+
+  - Security notes (SSL enforcement, firewall rules)
+
+
+  ### 4. Query Live State — Write Reality-Based Instructions
+
+
+  **This is the most critical requirement.** The skill MUST query actual infrastructure
+  state via API calls before writing any runbook step that references resources, names,
+  IDs, or configurations.
+
+
+  **What must be queried and embedded in the runbook:**
+
+
+  | Resource Type | Query | What Gets Embedded |
+
+  |--------------|-------|---------------------|
+
+  | VPCs | `describe-vpcs` | VPC ID, CIDR, name |
+
+  | Subnets | `describe-subnets` | Subnet IDs, AZs, CIDRs, names, ALL existing tags
+  |
+
+  | Security groups | `describe-security-groups` | Group IDs, names, rules |
+
+  | Route tables | `describe-route-tables` | Routes, associations, peering connections
+  |
+
+  | VPC peering | `describe-vpc-peering-connections` | Peering IDs, peer VPCs, status
+  |
+
+  | DB subnet groups | `describe-db-subnet-groups` | Existing groups, subnets, status
+  |
+
+  | RDS instances | `describe-db-instances` | Existing instances, engine, status |
+
+  | Secrets | `describe-secrets` | Existing secrets, ARN patterns |
+
+
+  **Anti-patterns (FORBIDDEN):**
+
+
+  ```
+
+  # WRONG — "check if X exists, create if needed"
+
+  "Check if a DB subnet group exists. If yes, reuse it. If no, create one."
+
+  ```
+
+
+  ```
+
+  # WRONG — reference resources without tags
+
+  "Select subnet NewsRx 1B private"  — missing: what tags does it have? does it need
+  new tags?
+
+  ```
+
+
+  ### 5. Tagging — Query First, Then Instruct
+
+
+  The tagging section is where reality-based runbooks matter most. The skill MUST:
+
+
+  1. **Query existing tags** on all referenced resources before writing tagging instructions
+
+  2. **Match conventions** — if an existing resource uses `[PEER]` prefix, `PeerService`,
+  `PeerAccount`, `Peered` tags, the runbook must instruct the operator to apply the
+  same tag structure to new resources
+
+  3. **Never assume tag state** — write the complete set of tags to apply, including
+  tags that "should already exist"
+
+  4. **Include explicit tagging steps** — every resource that needs tags gets a numbered
+  step, not a table reference
+
+
+  ### 6. No Assumptions About Deployment Target
+
+
+  Don''t assume:
+
+  - Render, ECS, Kubernetes, EC2, or any specific compute platform
+
+  - External connectivity requirements
+
+  - Specific client types (JuiceFS, web apps, etc.)
+
+
+  ### 7. Handle AWS Field Validation Errors in-Runbook
+
+
+  AWS console operations have field validation rules that commonly trip up operators.
+  The runbook must document known validation errors as callout notes at the relevant
+  step.
+
+
+  | Step | Error Message | Cause | Fix |
+
+  |------|--------------|-------|-----|
+
+  | DB Subnet Group creation | "The parameter DBSubnetGroupDescription must not contain
+  non-printable control characters" | Em dashes, smart quotes, Unicode in description
+  | Use plain ASCII |
+
+  | DB Subnet Group creation | "The DB subnet group doesn''t meet AZ coverage requirement"
+  | Only 1 AZ in subnet group | Add subnets from at least 2 AZs |
+
+  | Security Group description | Same non-printable character restriction | Same cause
+  | Same fix: plain ASCII only |
+
+
+  ### 8. Single-Subnet Default Is Wrong — Use 2-AZ Minimum for RDS
+
+
+  AWS RDS **requires** at least 2 Availability Zones in a DB subnet group, even for
+  Single-AZ deployments.
+
+
+  **Default behavior:**
+
+  - Always include **2 subnets from 2 different AZs** in the DB subnet group
+
+  - Document the 2-AZ requirement with a callout note
+
+  - Co-locate the primary subnet with existing services (EFS, etc.)
+
+  - Choose the secondary subnet from the nearest available AZ with a private subnet
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] **Zero pricing/cost content** — no tables, no comparisons, no "free tier"
+  notes
+
+  - [ ] **Zero vendor-specific assumptions** — no Render, no JuiceFS, no platform-specific
+  integrations
+
+  - [ ] **Prose-based steps** — natural language procedures, not template fill-in-the-blanks
+
+  - [ ] **Verified state** — references actual infrastructure state from API queries
+
+  - [ ] **Tag-matching** — queries existing tags and produces instructions to apply
+  matching tags
+
+  - [ ] **Minimal tags** — only `project.N` unless told otherwise
+
+  - [ ] **2-AZ minimum for RDS** — always includes 2 subnets in DB subnet group
+
+  - [ ] **Validation error callouts** — known AWS field validation errors documented
+  inline
+
+  - [ ] **No promotional language** — "no additional cost", "included", "free tier"
+  removed
+
+  - [ ] **Complete tagging steps** — every resource gets numbered steps, not just
+  a table reference
+
+
+  ## Implementation Approach
+
+
+  1. Audit current runbook skill — identify template-driven sections
+
+  2. Remove static template structure — replace with prose generation logic
+
+  3. Add state verification step — query all infrastructure APIs before writing any
+  step
+
+  4. Add tag-query step — before writing tagging instructions, query existing tags
+  and match conventions
+
+  5. Strip prohibited content types — pricing, vendor assumptions, fluff
+
+  6. Default to 2-AZ for RDS — always include minimum 2 AZs in DB subnet group
+
+  7. Add validation error callouts — known AWS console errors documented inline
+
+  8. Test with real infrastructure — verify against actual AWS state
+
+
+  ## References
+
+
+  - Session artifact: `docs/runbooks/rds-postgresql-provisioning.md` (hermes repo)
+  — example of stripped-down format
+
+  - AWS RDS pricing API blocked by MSP policy — skill should not attempt pricing lookups
+  by default
+
+  - Bug #5 (NewsRx/.opencode) — VERIFICATION-GAP markers subvert verification mandate
+  (related: same session)
+
+  - Related: michael-conrad/.opencode#179 — Global Audit: Prose Over Static Templates
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:18:54+00:00'
-updated_at: '2026-12-03T19:18:54+00:00'
+updated_at: '2026-12-03T19:18:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/230
