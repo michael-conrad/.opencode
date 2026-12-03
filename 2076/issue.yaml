@@ -1,8 +1,7 @@
 title: '[SPEC] Skill card and task card architecture documentation standards for .opencode/
   module'
 status: closed
-labels:
-- '[SPEC],needs-approval'
+labels: []
 body: "## Objective\n\nDocument the canonical skill card (SKILL.md) and task card\
   \ (tasks/<name>.md) architecture requirements and recommended structure in the .opencode/\
   \ module, AND re-align all existing documentation to match research findings. This\
@@ -285,8 +284,9 @@ body: "## Objective\n\nDocument the canonical skill card (SKILL.md) and task car
   \ | SC-20, SC-21 | Phase 7 |\n| REQ-11 | SC-22, SC-23, SC-24, SC-25, SC-26 | Phase\
   \ 8 |\n| Audit | SC-14 | Phase 5 |\n"
 created_at: '2026-07-23T02:56:34+00:00'
-updated_at: '2026-07-23T04:51:22+00:00'
+updated_at: '2026-12-03T18:55:35+00:00'
 closed_at: '2026-07-23T04:33:23+00:00'
 close_reason: completed
 number: 2076
 github_url: https://github.com/michael-conrad/.opencode/issues/2076
+remote_url: https://github.com/michael-conrad/.opencode/issues/2076
