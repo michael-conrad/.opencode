@@ -1,7 +1,447 @@
 title: '[PLAN] #86 — Local-first issue architecture'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #86
+
+
+  ## Goal
+
+
+  Implement local-first issue architecture with simplified identity model, `.issues/`
+  as primary layer, and intelligent bidirectional sync between local and remote issue
+  tracking.
+
+
+  ## Architecture
+
+
+  Three-phase implementation addressing Concern A (Identity Model), Concern B (`.issues/`
+  Primary Layer), and Concern C (Intelligent Sync). Each phase builds on the previous
+  with clear dependency boundaries.
+
+
+  ## Tech Stack
+
+
+  - Python: `session_context_identity.py`, `session_context_triggers.py`, `session-init`,
+  local-issues tool
+
+  - TypeScript: `session-enforcement.ts` plugin
+
+  - Markdown: guideline files, issue format
+
+  - Git: submodule detection, remote operations
+
+
+  ## File Structure
+
+
+  | File | Action | Responsibility |
+
+  |------|--------|----------------|
+
+  | `.opencode/scripts/session_context_identity.py` | Modify | Remove `identity_source:
+  submodule`, emit only `root` or `local` |
+
+  | `.opencode/tools/session-init` | Modify | Remove submodule identity detection
+  |
+
+  | `.opencode/guidelines/060-tool-usage.md` | Modify | Update identity_source table
+  to two rows only |
+
+  | `.opencode/skills/issue-operations/tasks/creation.md` | Modify | Add local-first
+  stage before platform routing |
+
+  | `.opencode/skills/issue-operations/platforms/local/SKILL.md` | Modify | Enhance
+  local platform with sync capabilities |
+
+  | `.opencode/tools/local-issues` | Modify | Add promotion/sync logic |
+
+  | `.opencode/plugins/session-enforcement.ts` | Verify | Confirm no identity_source-specific
+  code (already verified SC-3) |
+
+  | `.opencode/tests/behaviors/scenarios/identity-model-*.sh` | Create | Behavioral
+  tests for new identity model |
+
+  | `.opencode/tests/behaviors/scenarios/local-first-creation.sh` | Create | Behavioral
+  test for local-first issue creation |
+
+  | `.opencode/tests/behaviors/scenarios/sync-classification.sh` | Create | Behavioral
+  test for bidirectional sync logic |
+
+
+  ## Phase 1: Identity Model Simplification (Concern A)
+
+
+  **Why this phase exists:** The `identity_source: submodule` conflates "parent repo
+  has no remote" with "borrow a submodule''s remote." This must be eliminated first
+  because downstream routing depends on identity. Two states only: `root` (has remote)
+  and `local` (no remote).
+
+
+  **What it must accomplish:**
+
+  - `session_context_identity.py` never emits `identity_source: submodule`
+
+  - Parent repo with no remote gets `github.platform: local`
+
+  - Agent working in submodule directory uses that submodule''s remote for that submodule''s
+  operations
+
+  - All behavioral tests updated and passing
+
+
+  **How to verify completion:**
+
+  - Run `session_context_identity.py` from parent repo → verify `github.platform:
+  local`
+
+  - Run from inside submodule → verify `github.platform: github` (using submodule''s
+  remote)
+
+  - Behavioral tests: `bash .opencode/tests/behaviors/run-all.sh` passes
+
+  - Content-verification: `bash .opencode/tests/test-enforcement.sh` passes
+
+
+  **What could go wrong:**
+
+  - Agent still routes to GitHub API from parent repo → verify `github.platform: local`
+  in session context
+
+  - Submodule operations break → verify path-based repo detection still works
+
+  - Existing tests assume `submodule` identity source → update tests first (RED phase)
+
+
+  **Dependencies:** None — foundational change
+
+
+  ### Task 1: Update `session_context_identity.py`
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: verify current behavior emits `submodule`
+  identity source |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL (exit code 1) — current code
+  emits `submodule` |
+
+  | Step 3 | Edit session_context_identity.py | Remove `submodule` logic. Emit `root`
+  if repo has `.git/config` with remote, else `local` |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — no `submodule` emission |
+
+  | Step 5 | Commit | `fix: remove identity_source: submodule, use only root and local`
+  |
+
+
+  ### Task 2: Update `session-init` Tool
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: verify session-init detects submodule identity
+  mode |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL — submodule logic present |
+
+  | Step 3 | Edit session-init | Remove submodule detection. Check for own remote
+  only |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — no submodule mode |
+
+  | Step 5 | Commit | `fix: remove submodule identity detection from session-init`
+  |
+
+
+  ### Task 3: Update `060-tool-usage.md` Guideline
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Read guideline | Verify current table has `submodule` row |
+
+  | Step 2 | Edit guideline | Update identity_source table to show only `root` and
+  `local` rows |
+
+  | Step 3 | Run content-verification | `bash .opencode/tests/test-enforcement.sh`
+  passes |
+
+  | Step 4 | Commit | `docs: update identity_source table to two states only` |
+
+
+  ### Task 4: Update Behavioral Tests
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Identify affected tests | Grep for `submodule` in `.opencode/tests/behaviors/`
+  |
+
+  | Step 2 | Update test expectations | Replace `submodule` with `local` for parent-repo
+  scenarios |
+
+  | Step 3 | Run behavioral tests | `bash .opencode/tests/behaviors/run-all.sh` passes
+  |
+
+  | Step 4 | Commit | `test: update behavioral tests for simplified identity model`
+  |
+
+
+  ---
+
+
+  ## Phase 2: `.issues/` as Primary Layer (Concern B)
+
+
+  **Why this phase exists:** `.issues/` was designed as the drafting/staging layer
+  for ALL repos but the current architecture bypasses it for repos with GitHub access.
+  This phase makes `.issues/` mandatory first-stage for issue creation regardless
+  of remote presence.
+
+
+  **What it must accomplish:**
+
+  - All issue creation starts in `.issues/` (local-first)
+
+  - Remote API is publication layer, not creation layer
+
+  - Local copy retains full-fidelity detail
+
+  - Remote copy is exec-summary style
+
+  - Format is prose-driven with YAML frontmatter
+
+
+  **How to verify completion:**
+
+  - Create issue from repo with GitHub remote → verify `.issues/` file created first
+
+  - Inspect local `.issues/` file → verify full detail
+
+  - Inspect promoted GitHub issue → verify concise summary
+
+  - Behavioral test: agent creates local-first, then promotes
+
+
+  **What could go wrong:**
+
+  - Two-stage creation breaks atomic issue creation → implement as single transaction
+  with local-first guarantee
+
+  - Agent never promotes to remote → add semantic readiness criteria (not developer
+  signalling)
+
+  - Format changes break existing `.issues/` data → remediate on encounter, not via
+  backward compat
+
+
+  **Dependencies:** Phase 1 (identity model must be correct for routing)
+
+
+  ### Task 5: Update `creation.md` for Local-First
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: create issue → verify GitHub API called
+  directly (no local-first stage) |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL — current behavior routes directly
+  to GitHub |
+
+  | Step 3 | Edit creation.md | Add Step 0.9: Create in `.issues/` first. Step 1.1:
+  Promote to remote (via platform routing) |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — local file created first,
+  then promoted |
+
+  | Step 5 | Commit | `feat: add local-first stage to issue creation workflow` |
+
+
+  ### Task 6: Enhance `local/SKILL.md` Platform
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Read current platform | Verify current local platform capabilities |
+
+  | Step 2 | Edit local/SKILL.md | Add promotion task, sync task, format remediation
+  task |
+
+  | Step 3 | Update local-issues tool | Implement promotion logic, format check |
+
+  | Step 4 | Commit | `feat: add promotion and sync capabilities to local platform`
+  |
+
+
+  ### Task 7: Implement Format Remediation
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Identify old-format files | Scan `.issues/` for format violations |
+
+  | Step 2 | Add remediation logic | On encounter: auto-remediate with warning comment
+  |
+
+  | Step 3 | Test remediation | Create old-format file, verify remediated on read
+  |
+
+  | Step 4 | Commit | `feat: add format remediation for legacy .issues/ files` |
+
+
+  ---
+
+
+  ## Phase 3: Intelligent Bidirectional Sync (Concern C)
+
+
+  **Why this phase exists:** Without sync, `.issues/` and GitHub diverge. Agent must
+  semantically classify changes and auto-sync non-conflicting updates while flagging
+  conflicts for developer review.
+
+
+  **What it must accomplish:**
+
+  - Agent reads both local and remote on issue access
+
+  - Classifies changes: correction/clarification → auto-sync; scope/intent change
+  → flag
+
+  - Promotion timing: agent determines semantic readiness
+
+  - Developer approval via GitHub (`approved #N`) reflects to local
+
+  - Sync is semantic, not text diff
+
+
+  **How to verify completion:**
+
+  - Developer edits GitHub issue (correction) → auto-synced to local without blocking
+
+  - Developer edits GitHub issue (scope change) → flagged for review
+
+  - Agent promotes local spec to remote when semantically ready
+
+  - Behavioral test: sync classification works correctly
+
+
+  **What could go wrong:**
+
+  - Sync misclassifies change → conservative approach (flag when uncertain)
+
+  - Agent never promotes → clear readiness criteria + developer override
+
+  - Conflicts block workflow → escalation path to developer
+
+
+  **Dependencies:** Phases 1-2 (identity model + local-first creation must exist)
+
+
+  ### Task 8: Implement Sync Classification Logic
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: developer correction on GitHub not reflected
+  in local |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL — no sync logic |
+
+  | Step 3 | Implement classification | Correction/clarification → auto-sync. Scope/intent
+  → flag. Uncertain → flag. |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — classification syncs correctly
+  |
+
+  | Step 5 | Commit | `feat: add semantic sync classification for bidirectional sync`
+  |
+
+
+  ### Task 9: Implement Promotion Criteria
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Define criteria | Semantic readiness: clear scope, no TBDs, all SCs defined
+  |
+
+  | Step 2 | Implement promotion check | Agent evaluates readiness before suggesting
+  promotion |
+
+  | Step 3 | Test promotion | Local spec not ready → no promotion. Ready → promotion
+  suggested. |
+
+  | Step 4 | Commit | `feat: add semantic readiness criteria for issue promotion`
+  |
+
+
+  ### Task 10: Implement Approval Reflection
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: `approved #N` on GitHub not reflected in
+  local `.issues/` |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL — approval not synced |
+
+  | Step 3 | Implement reflection | On approval detected → sync to local `.issues/`
+  YAML frontmatter |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — approval reflected |
+
+  | Step 5 | Commit | `feat: reflect GitHub approvals to local .issues/ files` |
+
+
+  ---
+
+
+  ## PR Boundaries
+
+
+  | Boundary | Spec | Must Be Merged Before Starting | Status |
+
+  |----------|------|--------------------------------|--------|
+
+  | None | — | — | Stacked PR with 3 phases |
+
+
+  **Note:** Issue #460 (gap-fill bypass fix) must be merged before beginning implementation.
+  This is tracked outside the PR boundary system because #460 is a separate issue,
+  not a phase dependency.
+
+
+  ---
+
+
+  STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:38:27+00:00'
-updated_at: '2026-12-03T19:38:27+00:00'
+updated_at: '2026-12-03T19:38:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/462
