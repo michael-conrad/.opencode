@@ -1,7 +1,60 @@
 title: '[Task: #2264] Shared-trunk submodule no regression'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2264
+
+
+  ## Phase 4 — Shared-trunk submodule no regression
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `red` |
+
+  | Target | `.opencode/hooks/pre-commit` Gate 2 |
+
+  | SCs | SC-4 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  file: .opencode/hooks/pre-commit
+
+  scenario: submodule sharing parent trunk (master), staged pointer at shared trunk
+  tip
+
+  expected: hook allows the commit (no regression)
+
+  sc_ids: [SC-4]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 16. **RED (**sub-agent**).** Write a behavioral test running the stale-pointer
+  check against a submodule sharing the parent trunk; assert the hook currently allows
+  the commit (passes before change — establishes baseline). **→ SC-4**
+
+  - [ ] 17. **GREEN (**sub-agent**).** Apply the per-submodule lookup and confirm
+  the shared-trunk submodule still passes. **→ SC-4**
+
+  - [ ] 18. **GREEN doublecheck (**clean-room**).** Re-run the behavioral test against
+  the shared-trunk submodule; assert no regression. **→ SC-4**
+
+  - [ ] 19. **Checkpoint commit (**inline**).** Commit the shared-trunk regression
+  test.
+
+  - [ ] 20. **VbC (**clean-room**).** Re-run the behavioral test against the shared-trunk
+  submodule; assert no regression. **→ SC-4**'
 created_at: '2026-12-03T20:28:58+00:00'
-updated_at: '2026-12-03T20:28:58+00:00'
+updated_at: '2026-12-03T20:29:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2273
