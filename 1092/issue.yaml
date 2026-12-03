@@ -1,7 +1,37 @@
 title: '[PLAN-PHASE] Phase 3: Update auditors - SC-8,9'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Update Auditors
+
+
+  **Parent plan:** [#1086](https://github.com/michael-conrad/.opencode/issues/1086)
+
+  **Spec:** [#1086](https://github.com/michael-conrad/.opencode/issues/1086)
+
+
+  **SC coverage:** SC-8, SC-9
+
+
+  **Goal:** Expand PF-6 for RED/GREEN separation and add new TQ-11 for sequential
+  TDD ordering.
+
+
+  **Handoff:** Phase 1-2 deliver updated TDD skill and producer task files. This phase
+  adds audit criteria that verify those mandates are followed.
+
+
+  ### Items
+
+
+  - Item 3.1: plan-fidelity — PF-6 expanded for RED/GREEN separation (SC-8)
+
+  - Item 3.2: test-quality-audit — new TQ-11 for sequential TDD (SC-9)
+
+
+  ### Exit Criteria
+
+
+  - SC-8, SC-9 PASS with structural content verification'
 created_at: '2026-12-03T20:17:22+00:00'
-updated_at: '2026-12-03T20:17:22+00:00'
+updated_at: '2026-12-03T20:17:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1092
