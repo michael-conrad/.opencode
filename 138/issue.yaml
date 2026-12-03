@@ -1,5 +1,26 @@
 number: 138
 title: '[SPEC] Spec/Plan Writer Injection — Dark Prose and Distribution-Shifting Requirements
   in Spec and Plan Outputs'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- sub-issue
 status: closed
+body: 'Phase 4 of Plan #101 — Clean-Room Sub-Agent Mandate
+
+
+  Sub-issue for Phase 4: Add clean-room dispatch protocol to skildeck verify-structure
+  classification. Run full behavioral and content-verification test suites.
+
+
+  **Success Criteria:** SC-20, plus cross-phase validation of all SC-1–SC-19
+
+
+  **Tasks:**
+
+  - Task 4.1: Update skildeck verify-structure Classification (SC-20)
+
+  - Task 4.2: Full Test Suite Validation
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/138
+updated_at: '2026-12-03T18:38:05+00:00'
