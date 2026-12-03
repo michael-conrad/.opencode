@@ -2,7 +2,10 @@ title: '[SPEC] Baseline generation for audit — first-run audit snapshots with 
   and lifecycle'
 status: closed
 labels:
-- spec,adversarial-audit,drift-detection,baseline
+- spec
+- adversarial-audit
+- drift-detection
+- baseline
 body: "---\ntype: SPEC\nstatus: DRAFT\nversion: 3.0\ncreated: 2026-07-01\nupdated:\
   \ 2026-07-09\nlabels: [SPEC, audit, baseline, drift-detection]\npriority: medium\n\
   ---\n\n# [SPEC] Baseline generation for audit — first-run audit snapshots with schema\
@@ -117,10 +120,11 @@ body: "---\ntype: SPEC\nstatus: DRAFT\nversion: 3.0\ncreated: 2026-07-01\nupdate
   \ (closed as partially superseded). The consolidation work from #483 is complete;\
   \ this spec addresses the remaining baseline-generation gap.\n"
 created_at: '2026-07-10T03:12:39+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:49:00+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: audit baseline-generation + 080-code-standards retired
 number: 1645
 github_url: https://github.com/michael-conrad/.opencode/issues/1645
+remote_url: https://github.com/michael-conrad/.opencode/issues/1645
