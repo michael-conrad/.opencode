@@ -1,8 +1,57 @@
 title: '[SPEC-FIX] Complete unified root detection — fix 44 remaining tools/impl/hooks
   scripts still using git rev-parse'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nPR #260 unified root detection across 37 scripts in `tests/`,\
+  \ `scripts/`, `skills/`, and `guidelines/` but **missed 44 files** in `tools/`,\
+  \ `tools/impl/`, and `hooks/` that still use the prohibited `git rev-parse --show-cdup`\
+  \ and `git rev-parse --show-toplevel` patterns. The spec #249 file inventory never\
+  \ enumerated the `tools/` or `hooks/` directories — so they were never replaced.\n\
+  \n**Impact:** When `.opencode/` is a git submodule, any `.opencode/tools/guidelines`,\
+  \ `.opencode/tools/memory`, etc. command run from a worktree context resolves the\
+  \ project root incorrectly (returns submodule root rather than parent repo root).\n\
+  \n## Root Cause\n\nSpec #249 enumerated affected files across `tests/`, `scripts/`,\
+  \ `skills/`, and `guidelines/` but never scanned `tools/`, `tools/impl/`, or `hooks/`.\
+  \ Plan #251 faithfully reproduced the incomplete inventory. PR #260 faithfully implemented\
+  \ the incomplete plan.\n\n## Files Affected (44 unique files)\n\n### tools/ dispatcher\
+  \ scripts (14 files)\n.opencode/tools/file-exists\n.opencode/tools/gitbucket-api\n\
+  .opencode/tools/guidelines\n.opencode/tools/help\n.opencode/tools/jupyter\n.opencode/tools/jupyter-start\n\
+  .opencode/tools/jupyter-stop\n.opencode/tools/md\n.opencode/tools/memory\n.opencode/tools/py\n\
+  .opencode/tools/session-init\n.opencode/tools/skildeck\n.opencode/tools/symbolic\n\
+  .opencode/tools/-- (any other in tools/ using legacy pattern)\n\n### tools/impl/\
+  \ scripts (28 files)\n.opencode/tools/impl/guidelines-edit\n.opencode/tools/impl/guidelines-read\n\
+  .opencode/tools/impl/guidelines-search\n.opencode/tools/impl/guidelines-show\n.opencode/tools/impl/jupyter-start\n\
+  .opencode/tools/impl/jupyter-stop\n.opencode/tools/impl/memory-clear\n.opencode/tools/impl/memory-read\n\
+  .opencode/tools/impl/memory-update\n.opencode/tools/impl/memory-write\n.opencode/tools/impl/py-ls\n\
+  .opencode/tools/impl/py-mkpkg\n.opencode/tools/impl/sym-analyze\n.opencode/tools/impl/sym-complete\n\
+  .opencode/tools/impl/sym-conflicts\n.opencode/tools/impl/sym-decomposition\n.opencode/tools/impl/sym-drift\n\
+  .opencode/tools/impl/sym-enforcement\n.opencode/tools/impl/sym-entailment\n.opencode/tools/impl/sym-exhaustive\n\
+  .opencode/tools/impl/sym-extract\n.opencode/tools/impl/sym-extract-dot\n.opencode/tools/impl/sym-flow\n\
+  .opencode/tools/impl/sym-guards\n.opencode/tools/impl/sym-report\n.opencode/tools/impl/sym-states\n\
+  .opencode/tools/impl/sym-triggers\n.opencode/tools/impl/sym-*\n\n### hooks/ shell\
+  \ scripts (2 files)\n.opencode/hooks/pre-commit\n.opencode/hooks/pre-push\n\n##\
+  \ Fix Approach\n\nMechanical replacement:\n- **Python scripts**: Replace `subprocess.check_output([\"\
+  git\", \"-C\", ..., \"rev-parse\", \"--show-cdup\"])` + `(BASE_DIR / CDUP).resolve()`\
+  \ with the canonical walk-up-to-.opencode Python pattern\n- **Shell hooks**: Replace\
+  \ `PROJECT_ROOT=$(git rev-parse --show-toplevel ...)` with the canonical shell walk-up\
+  \ pattern\n- **Variable name preservation**: Maintain the original variable name\
+  \ used (PROJECT_ROOT, BASE_DIR, etc.) — only replace the detection logic\n\n## Canonical\
+  \ Pattern\n\n**Python:**\n```python\n_path = Path(__file__).resolve().parent\nwhile\
+  \ _path.name != \".opencode\":\n    _path = _path.parent\nPROJECT_ROOT = _path.parent\n\
+  ```\n\n**Shell:**\n```bash\nPROJECT_ROOT=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\"\
+  )\" && pwd)\"\nwhile [ \"$(basename \"$PROJECT_ROOT\")\" != \".opencode\" ]; do\n\
+  \    PROJECT_ROOT=\"$(dirname \"$PROJECT_ROOT\")\"\ndone\nPROJECT_ROOT=\"$(dirname\
+  \ \"$PROJECT_ROOT\")\"\n```\n\n## Success Criteria\n\n| ID | Criterion |\n|----|-----------|\n\
+  | SC-1 | Zero `git rev-parse --show-cdup` in any `.opencode/tools/` or `.opencode/tools/impl/`\
+  \ file |\n| SC-2 | Zero `git rev-parse --show-toplevel` in any `.opencode/hooks/`\
+  \ file |\n| SC-3 | Zero `../..` traversals in `.opencode/tools/` or `.opencode/hooks/`\
+  \ |\n| SC-4 | All 44 files use the canonical walk-up pattern with identical logic\
+  \ |\n| SC-5 | Variable names preserved — scripts use the same output variable as\
+  \ before |\n| SC-6 | Full enforcement verification: `rg '--show-cdup|--show-toplevel|\\\
+  .\\./\\.\\.' .opencode/` returns zero production hits (excluding guideline 210-scripting.md)\
+  \ |\n\n## Supersedes\n\nThis completes the fix begun in #249 / #251 / #260 by covering\
+  \ the missed directories.\n\n---\n\nSTATUS: 1.0 (IMPLEMENTING)\n\nCo-authored with\
+  \ AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:22:32+00:00'
-updated_at: '2026-12-03T19:22:32+00:00'
+updated_at: '2026-12-03T19:22:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/273
