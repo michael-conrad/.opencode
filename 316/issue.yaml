@@ -3,7 +3,6 @@ title: '[SPEC] Sub-Agent Role Taxonomy — Per-Role Curated Skill Visibility via
   Agent Files'
 status: closed
 labels:
-- needs-approval
 - '[SPEC]'
 - blocked-on:294
 body: '## Why
@@ -264,7 +263,7 @@ body: '## Why
 
   🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-05-02T12:34:08Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:32+00:00'
 remote_issue: 316
 remote_url: https://github.com/michael-conrad/.opencode/issues/316
 promoted_at: '2026-08-27T03:25:11.742682+00:00'
