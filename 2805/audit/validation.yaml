@@ -42,3 +42,26 @@ validation:
           superseded; enumeration complete but restatement requires layout
           restructuring of SC table and requirement set, so targeted-delta is
           inadmissible.
+    - round: 2
+      artifact: spec.md
+      artifact_state: >-
+        revision 2 (2026-12-03, same-day developer directives; whole-artifact
+        scoping verdict) — deck tree stamp-free, runtime bylines with status
+        iconography, stamps in consuming repos, attribution reference created
+      reviewer: fresh-context dispatch (foreground, one in flight)
+      verdict: FAIL
+      findings: >-
+        (1) factual defect — stamp-copy figure in Root Cause stated ~139
+        copies; reproducible figure is ~119 lines/~110 files at the revision-1
+        tip (misstated current-state count). (2) structural — cost frame
+        missing per-SC entry for SC-6. (3) research adequacy — Alternatives
+        field missing the publish-step generated-substitution alternative and
+        its rejection ground (report #2805 names it as co-equal branch).
+      adjudicated_classes: factual-misstatement (spec class); layout class 9; research-adequacy family
+    - round: 3
+      artifact: spec.md
+      artifact_state: revision 2 after remediation of round-2 findings
+      reviewer: fresh-context dispatch (foreground, one in flight; full-artifact read)
+      verdict: PASS
+      findings: zero findings; all round-2 remediations verified reproducible in place
+      adjudicated_classes: none — no findings raised
