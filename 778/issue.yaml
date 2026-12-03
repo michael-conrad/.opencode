@@ -1,7 +1,66 @@
 title: '[Task: #777] Phase 1 — Core Rule + Guideline Prose'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #777
+
+  **Parent Spec:** #762
+
+  **Phase:** 1 of 5
+
+
+  ## Objective
+
+
+  Add `critical-rules-hard-fail` Tier 2 rule to `000-critical-rules.md` and "Hard
+  Failure Discipline — Universal Invariant" prose section to `065-verification-honesty.md`.
+
+
+  ## SCs Covered
+
+
+  - **SC-1:** `critical-rules-hard-fail` rule in 000-critical-rules.md (Tier 2) —
+  covers all four failure types (verdict, sub-agent result, cleanup gate, SC-verification
+  gate, phase-completion gate) with remediation-first sequence (remediate → re-verify
+  → HALT only on double-failure). Includes dark-prose-001 confirmshaming.
+
+  - **SC-2:** "Hard Failure Discipline — Universal Invariant" prose section in 065-verification-honesty.md
+  after Verification Comparison Semantics block. Includes dark-prose-002 ("Verification
+  IS Completion — there is no valid state called ''implemented but unverified''")
+  and dark-prose-007 cost-frame language. Add `verification-honesty-hard-fail` symbolic
+  rule.
+
+
+  ## Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/guidelines/000-critical-rules.md` | Add `critical-rules-hard-fail`
+  single Tier 2 rule with dark-prose-001 |
+
+  | `.opencode/guidelines/065-verification-honesty.md` | Add "Hard Failure Discipline"
+  prose section + symbolic rule |
+
+
+  ## TDD
+
+
+  | Phase | Action |
+
+  |-------|--------|
+
+  | RED | Behavioral test `# SC-1` and `# SC-2` assertions fail |
+
+  | GREEN | Add rule prose to both files |
+
+  | REFACTOR | Lint, format, verify |
+
+  | COMMIT | Test + changes committed together |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:03:15+00:00'
-updated_at: '2026-12-03T20:03:15+00:00'
+updated_at: '2026-12-03T20:03:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/778
