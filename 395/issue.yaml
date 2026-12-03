@@ -1,8 +1,127 @@
 title: '[SPEC-FIX] Auditor Sub-Agent Recursion — Set task:deny on All Auditor Agent
   Permissions'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Auditor Sub-Agent Recursion — Set `task: deny` on All Auditor
+  Agent Permissions
+
+
+  **STATUS: 1.1 (REVISED)**
+
+
+  ## Root Cause
+
+
+  All 9 auditor agent files (`agents/auditor-*.md`) have `task: allow` in their permission
+  block. When dispatched by the adversarial-audit orchestrator with a scoped read-only
+  instruction, the devstral-2 auditor expanded scope and recursively dispatched sub-agents
+  (to run tests, then to bash) instead of returning a verdict. The permission block
+  enabled this.
+
+
+  **Permission scan — all 9 auditors have `task: allow`:**
+
+
+  | Agent | task |
+
+  |---|---|
+
+  | `auditor-deepseek-v4` | allow |
+
+  | `auditor-deepseek-flash` | allow |
+
+  | `auditor-deepseek-v3` | allow |
+
+  | `auditor-glm-5.1` | allow |
+
+  | `auditor-glm-5` | allow |
+
+  | `auditor-mistral-large` | allow |
+
+  | `auditor-kimi-k2` | allow |
+
+  | `auditor-qwen3.5` | allow |
+
+  | `auditor-devstral-2` | allow |
+
+
+  Auditors are leaf evaluators. They receive evidence text + criteria from the orchestrator,
+  read it, and return JSON verdicts. There is no legitimate sub-task for them to delegate.
+  Clean-room semantics are enforced by the orchestrator''s `cross-validate` dispatch
+  context — not by auditor nesting.
+
+
+  ## Fix Approach
+
+
+  Three-layer defense-in-depth:
+
+
+  ### Layer 1: Permission Block (Absolute Gate)
+
+  Set `task: deny` on all 9 auditor agent files. This is a permission-level block
+  — the agent runtime prevents `task()` dispatch entirely regardless of model behavior.
+
+
+  ### Layer 2: Prompt-Text Prohibition (Instructional)
+
+  Add to the auditor prompt body in each agent file: "You are a LEAF evaluator. Do
+  NOT dispatch sub-agents under any circumstances. Your role is to read evidence,
+  evaluate criteria, and return verdicts."
+
+
+  ### Layer 3: SKILL.md Operating Protocol (Enforcement)
+
+  Add to `adversarial-audit/SKILL.md` Operating Protocol: "Auditors are read-only
+  leaf evaluators. They MUST NOT dispatch sub-agents. Clean-room isolation is provided
+  by the orchestrator, not by auditor nesting."
+
+
+  ## Acceptance Criteria
+
+
+  | # | Criteria | Evidence |
+
+  |---|---|---|
+
+  | **SC1** | All 9 `agents/auditor-*.md` files have `task: deny` in permission block
+  | `grep ''task: deny'' agents/auditor-*.md` — exactly 9 matches |
+
+  | **SC2** | All 9 auditor prompt bodies contain the text `"Do NOT dispatch sub-agents
+  under any circumstances"` | `grep ''Do NOT dispatch sub-agents under any circumstances''
+  agents/auditor-*.md` — exactly 9 matches |
+
+  | **SC3** | `adversarial-audit/SKILL.md` Operating Protocol contains `"leaf evaluator"`
+  | `grep ''leaf evaluator'' skills/adversarial-audit/SKILL.md` — exactly 1 match
+  |
+
+  | **SC4** | No regression — all 9 auditor agent files remain otherwise identical
+  (same model lines, same permission fields other than `task`, same prompt body other
+  than the added leaf-evaluator sentence) | `git diff --stat` shows exactly 10 files
+  changed (9 agents + 1 SKILL.md) with only `task: allow → deny` and the one added
+  sentence in each file |
+
+
+  ## Revision Notes
+
+
+  | Version | Date | Description |
+
+  |---|---|---|
+
+  | **1.0** | 2025-05-05 | Initial draft |
+
+  | **1.1** | 2025-05-05 | SC2 evidence tightened to grep for exact quoted text from
+  Layer 2. SC4 re-scoped from behavioral testing to a diff-only regression check (verifies
+  no unintended file changes). |
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)
+
+  '
 created_at: '2026-12-03T19:33:49+00:00'
-updated_at: '2026-12-03T19:33:49+00:00'
+updated_at: '2026-12-03T19:33:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/395
