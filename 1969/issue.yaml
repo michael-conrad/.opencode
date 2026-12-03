@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec-fix
 - process-integrity
 number: 1969
@@ -10,3 +9,4 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: spec-creation-validation + critical-rules retired
 closed_at: '2026-10-05T00:00:00+00:00'
+updated_at: '2026-12-03T17:53:53+00:00'
