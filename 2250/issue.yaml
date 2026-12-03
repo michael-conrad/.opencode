@@ -1,7 +1,6 @@
 title: '[SPEC] Plan Writer and Plan Audit Skill Card Internal-Consistency Audit Remediation'
 status: closed
 labels:
-- needs-approval
 - SPEC
 body: '> **Full spec and artifacts: [`.opencode/.issues/2250/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2250)**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
@@ -847,7 +846,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2250/`](https://github.c
 
   '
 created_at: '2026-08-06T03:08:46+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:54:20+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2250
 remote_url: git@github.com:michael-conrad/.opencode.git
 closed_at: '2026-10-05T19:39:01+00:00'
