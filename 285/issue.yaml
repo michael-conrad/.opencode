@@ -1,8 +1,20 @@
 title: 'Phase 2: Guideline Progressive-Disclosure Frontmatter — Add trigger_on/load_when
   to All 26 Guideline Files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Add YAML frontmatter blocks (`trigger_on`, `tier`, `load_when`) to all 26 guideline
+  files in `.opencode/guidelines/`. Uses the enforcement gate trigger map defined
+  in the plan. This enables the session-enforcement plugin to build a compact guideline
+  index.
+
+
+  **PR Merge Boundary:** Requires #274 PR merged first (per Phase 1 gate in #284).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:23:31+00:00'
-updated_at: '2026-12-03T19:23:31+00:00'
+updated_at: '2026-12-03T19:23:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/285
