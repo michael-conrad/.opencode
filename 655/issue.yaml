@@ -1,8 +1,57 @@
 title: 'Phase 2: Tool + Wrapper — executable resolve-models + thin task file (Spec
   #632)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2: Tool + Wrapper
+
+
+  **Parent Plan:** [#650](https://github.com/michael-conrad/.opencode/issues/650)
+
+  **Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### SCs Covered
+
+  - **SC-1**: YAML output contract (4 keys, regex patterns, family_1 != family_2)
+
+  - **SC-2**: Non-deterministic output (5 invocations, ≥2 distinct pairs)
+
+  - **SC-3**: Orchestrator family exclusion
+
+  - **SC-4**: Thin task wrapper (≤200 words, 4 content blocks, no prohibited content)
+
+  - **SC-5a**: Sub-Agent Task Context Audit table row
+
+  - **SC-5b**: Tool path appears ONLY in resolve-models.md (SKILL.md invariant exempt)
+
+  - **SC-5c**: Encapsulation Rules subsection in SKILL.md
+
+  - **SC-7a**: `--test-insufficient-families` error output
+
+  - **SC-7b**: `--excluded-pair` all families excluded error
+
+  - **SC-9b**: `--excluded-pair` specific family exclusion
+
+  - **SC-9c**: `--re-task` produces different pair
+
+
+  ### Files
+
+  - CREATE `.opencode/tools/resolve-models` (executable script)
+
+  - REPLACE `.opencode/skills/adversarial-audit/tasks/resolve-models.md` (thin wrapper)
+
+  - EDIT `.opencode/skills/adversarial-audit/SKILL.md` (table row, rules, encapsulation)
+
+
+  ### Prerequisite
+
+  Phase 1 complete
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:57+00:00'
-updated_at: '2026-12-03T19:53:57+00:00'
+updated_at: '2026-12-03T19:54:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/655
