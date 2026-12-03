@@ -1,7 +1,30 @@
 title: '[PHASE] Phase 2: Local &lt;7B Benchmarks — L5, L6, L7'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 2: Local &lt;7B Benchmarks — L5, L6, L7
+
+
+  **Why this phase exists:** Small models run fastest and establish baseline measurements.
+  The &lt;7B group provides comparative data against the ≥7B group in the paper''s
+  size-class analysis.
+
+
+  **What it must accomplish:** L5→L6→L7, each runs T1-T4. `ollama stop` after each
+  model to free VRAM. 12 result.json files.
+
+
+  **Dependencies:** Phase 1 (test-model.sh exists, cache populated), #294
+
+
+  **Tasks:**
+
+  - Task 3: Execute L5-L7 Benchmarks
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:15+00:00'
-updated_at: '2026-12-03T19:28:15+00:00'
+updated_at: '2026-12-03T19:28:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/337
