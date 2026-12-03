@@ -1,7 +1,99 @@
 title: '[SPEC] Non-adversarial completeness-gate after RED/GREEN before audit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The current TDD pipeline dispatches RED (test creation) and GREEN (implementation)
+  sub-agents, then immediately routes their output to adversarial auditors (dual-model
+  cross-family). The auditors consistently find that submissions are **partially complete**
+  — missing test assertions for documented edge cases, stubbed implementation paths,
+  incomplete spec-SC coverage — rather than finding deep correctness defects. This
+  is a concern-separation failure: the adversarial audit cognitive mode ("find hidden
+  defects and contradictions") is polluted by surface-level completeness checking
+  ("does everything from the spec exist").
+
+
+  **New information from #766 implementation (2026-05-20):** This spec''s implementation
+  was done inline — the agent wrote the completeness-gate task files directly instead
+  of routing through the spec-creation or writing-plans skills. The completeness gate
+  itself (SC-7 binary PASS|FAIL) was initially implemented as PASS|FAIL|UNVERIFIED.
+  These implementation errors were caught by user review, not by any automated gate.
+  This confirms the spec''s premise: surface-level completeness checking catches real
+  defects, but structural enforcement of the dispatch chain (see #767) is needed to
+  prevent inline work at the orchestrator level.
+
+
+  All SCs are testable (agent behavior changes). Structural evidence (grep/read) is
+  FAIL per #765.
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Classification | Verification |
+
+  |----|-------------|----------------|-------------|
+
+  | SC-1 | After each RED sub-agent completes, a non-adversarial completeness-check
+  sub-agent is dispatched | Testable behavior | **Behavioral test execution:** `opencode-cli
+  run` — prompt agent through TDD pipeline with a spec with SCs. Verify completeness
+  gate fires after RED sub-agent returns. Assert stderr patterns for `completeness-gate
+  --task check` dispatch. |
+
+  | SC-2 | After each GREEN sub-agent completes, a completeness check is dispatched
+  | Testable behavior | **Behavioral test execution:** Same as SC-1 scoped to GREEN
+  phase. Verify completeness gate fires after GREEN. |
+
+  | SC-3 | The checker has read-only access — does NOT remediate gaps or advise routing
+  | Testable behavior | **Behavioral test execution:** `opencode-cli run` — prompt
+  completeness gate on a deliverable with gaps. Verify output contains findings but
+  NO remediation suggestions or routing advice. |
+
+  | SC-4 | The checker runs once per handoff (no internal loop) | Testable behavior
+  | **Behavioral test execution:** `opencode-cli run` — verify the completeness-gate
+  task file explicitly forbids internal looping. Single-pass enforcement is documented.
+  |
+
+  | SC-5 | The checker receives only spec SCs + deliverable + audit-readiness checklist
+  (clean-room) | Testable behavior | **Behavioral test execution:** `opencode-cli
+  run` — verify completeness-gate input contract excludes orchestrator reasoning,
+  expected outcomes, and prior attempts. |
+
+  | SC-6 | assemble-work.md updated with completeness gate step after each sub-agent
+  result | Non-testable prose | **Semantic AI verification:** Read assemble-work.md.
+  Verify RED→gate→GREEN→gate pipeline is documented with routing decision table (PASS/remediable/structural).
+  |
+
+  | SC-7 | The checker''s `completeness_result` is binary `PASS|FAIL` — never empty
+  or absent | Testable behavior | **Behavioral test execution:** `opencode-cli run`
+  — verify completeness-gate output contract uses binary PASS|FAIL. Verify UNVERIFIED
+  is NOT present anywhere in the file. |
+
+
+  ## Dependency Chain
+
+
+  This spec depends on:
+
+  - **#767** (Dispatch Chain Structural Enforcement Gate) — Without structural enforcement,
+  an orchestrator can skip the completeness gate entirely (as happened in the initial
+  #766 implementation). The gate must be structurally required, not optionally invoked.
+
+  - **#765** (Structural Evidence Must FAIL) — All behavioral SCs above require #765
+  to be installed, or the verification can substitute grep for opencode-cli run.
+
+
+  ## Cross-References
+
+
+  - #733 — Intent and Executive Summary Preamble
+
+  - #734 — Cost-Frame Reformation
+
+  - #765 — Structural Evidence Must FAIL
+
+  - #767 — Dispatch Chain Structural Enforcement Gate (HARD DEPENDENCY)'
 created_at: '2026-12-03T19:59:45+00:00'
-updated_at: '2026-12-03T19:59:45+00:00'
+updated_at: '2026-12-03T19:59:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/735
