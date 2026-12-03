@@ -1,8 +1,30 @@
 title: '[BUG] #1120 exec summary has unresolved {N} placeholder and missing spec/plan
   artifacts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nIssue #1120 (https://github.com/michael-conrad/.opencode/issues/1120)\
+  \ was created with an exec summary body that contains unresolved `{N}` template\
+  \ variables and no backing spec/plan artifacts on the `issues-data` branch.\n\n\
+  ## Defect 1: Unresolved `{N}` placeholder\n\nThe exec summary body contains `{N}`\
+  \ where it should contain `1120`:\n\n1. **Spec reference blockquote** (line 1 of\
+  \ body): \n   ```\n   > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/{N}\n\
+  \   ```\n   → Should be `https://github.com/michael-conrad/.opencode/tree/issues-data/1120`\n\
+  \n2. **AI Agent Instructions section**:\n   ```\n   The authoritative spec and plan\
+  \ artifacts are at {N}.\n   ```\n   → Should be `1120`\n\nBoth produce 404 links\
+  \ when clicked.\n\n## Defect 2: Missing spec/plan artifacts\n\nNo `1120/` directory\
+  \ exists on the `issues-data` branch (confirmed via `git ls-tree`). No `.issues/1120/`\
+  \ directory exists locally. The exec summary references artifacts that do not exist.\n\
+  \nPer #1112's R-1 spec reference blockquote requirement, the exec summary should\
+  \ point to `.issues/1120/` on the `issues-data` branch — but that directory was\
+  \ never created.\n\n## Root Cause\n\nThese are defects in the exec summary body\
+  \ of #1120 itself, which was generated via the #1112 exec summary format spec. The\
+  \ `{N}` variable substitution failed, and the `push-artifacts` step (per `issue-operations`)\
+  \ was not completed.\n\n## Evidence\n\n| Check | Method | Result |\n|-------|--------|--------|\n\
+  | `{N}` in body | Read issue #1120 body | Found: `tree/issues-data/{N}` and `artifacts\
+  \ are at {N}` |\n| `1120/` dir on `issues-data` | `git ls-tree --name-only issues-data`\
+  \ | Not found |\n| `.issues/1120/` locally | `ls -d .issues/1120/` | Not found |\n\
+  | `issues-data/1120` branch | GitHub list branches | Not found |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:18:04+00:00'
-updated_at: '2026-12-03T20:18:04+00:00'
+updated_at: '2026-12-03T20:18:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1123
