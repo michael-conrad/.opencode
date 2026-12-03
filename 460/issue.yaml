@@ -1,8 +1,117 @@
 title: '[SPEC-FIX] Gap-fill cascade bypass for for_pr scope — path selection missing
   gap-fill scopes'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Gap-fill cascade logic does not execute when authorization scope is `for_pr`, causing
+  agents to block on missing implementation details instead of gap-filling.
+
+
+  ## Root Cause
+
+
+  **File:** `skills/approval-gate/tasks/verify-authorization.md` lines 53-55
+
+
+  Path selection logic only checks for `standard` scope when deciding to skip gap-fill-cascade
+  (step 5b.5+5c). When scope is `for_pr` with 0 sub-issues, the path logic matches
+  fast-path and skips gap-fill entirely.
+
+
+  ### Current Path Table
+
+
+  | Condition | Path |
+
+  |-----------|------|
+
+  | 1 issue + `standard` scope + 0 sub-issues + explicit auth | fast-path (skip 2,
+  4.5, 4.6, 5, 5b, 5b.5+5c) |
+
+  | 1 issue + sub-issues OR plan with phases | medium-path (0.5, 1, 4.5, 4.6, 5, then
+  6) |
+
+  | Multi-issue authorization set | full-path (all steps) |
+
+
+  ## Required Fix
+
+
+  Add path for gap-fill scopes to ensure gap-fill-cascade executes for scope values
+  that require it:
+
+
+  ### New Path Table
+
+
+  | Condition | Path |
+
+  |-----------|------|
+
+  | 1 issue + `standard` scope + 0 sub-issues + explicit auth | fast-path (skip gap-fill)
+  |
+
+  | 1 issue + scope ∈ {for_pr, for_implementation, for_plan, for_code_review} + 0
+  sub-issues | gap-fill-path (0.5, 1, 5b.5+5c, then 6) |
+
+  | 1 issue + sub-issues OR plan with phases | medium-path (0.5, 1, 4.5, 4.6, 5, then
+  6) |
+
+  | Multi-issue authorization set | full-path (all steps) |
+
+
+  ## Implementation Steps
+
+
+  1. Update path selection logic in `skills/approval-gate/tasks/verify-authorization.md`
+  lines 53-55
+
+  2. Add new gap-fill-path that includes steps 5b.5+5c for gap-fill scopes
+
+  3. Define gap-fill scope set: `{for_pr, for_implementation, for_plan, for_code_review}`
+
+
+  ## Verification Criteria
+
+
+  - [ ] Path table updated with gap-fill-path
+
+  - [ ] Gap-fill scope set defined
+
+  - [ ] `for_pr` authorization triggers gap-fill-cascade when 0 sub-issues
+
+  - [ ] Agent does not block on missing implementation details for gap-fill scopes
+
+  - [ ] Fast-path still skips gap-fill for `standard` scope
+
+
+  ## Impact
+
+
+  **Without this fix:**
+
+  - `for_pr` authorization fails to cascade (gap-fill skipped)
+
+  - Agent blocks on missing implementation instead of gap-filling
+
+  - Cascade logic exists but is never reached for gap-fill scopes
+
+
+  **With this fix:**
+
+  - All gap-fill scopes trigger appropriate cascade logic
+
+  - Agent correctly fills implementation gaps
+
+  - Authorization flow works for all scope types
+
+
+  ---
+
+
+  🤖 OpenCode (ollama-cloud/glm-5) ✅ spec created'
 created_at: '2026-12-03T19:38:12+00:00'
-updated_at: '2026-12-03T19:38:12+00:00'
+updated_at: '2026-12-03T19:38:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/460
