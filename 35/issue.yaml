@@ -1,0 +1,8 @@
+title: '[FIX] Agent solicits authorization for already-authorized, unambiguous pipeline-scoped
+  phrases'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:07:57+00:00'
+updated_at: '2026-12-03T19:07:57+00:00'
