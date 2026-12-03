@@ -1,7 +1,10 @@
 title: 'Phase 3: Remediation — High-ROI Sycophancy Targets'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Apply reference card patterns from Phase 2 to remediate HIGH-risk sycophancy
+  locations identified in Phase 1 audit. Priority: auditor personas, verification-before-completion
+  persona, cross-validate.md Step 6 expansion, task purpose statements. See parent
+  spec #920 for target list.'
 created_at: '2026-12-03T20:10:48+00:00'
-updated_at: '2026-12-03T20:10:48+00:00'
+updated_at: '2026-12-03T20:10:54+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/924
