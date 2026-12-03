@@ -1,7 +1,110 @@
 title: '[PLAN] Gate 4: content-based submodule-pointer-only commit blocker'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan: Gate 4 — Content-Based Submodule-Pointer-Only Commit Blocker\n\n**Spec:**\
+  \ [#892](https://github.com/michael-conrad/.opencode/issues/892) — `[SPEC] Gate\
+  \ 4: content-based submodule-pointer-only commit blocker in pre-commit hook`\n**Authorization:**\
+  \ Issue #892 labeled `approved-for-implementation`. Pipeline scope: `for_pr` — plan\
+  \ auto-approved.\n**Status:** Auto-approved via pipeline scope.\n\n### Key Finding\
+  \ — Gate 4 Does NOT Exist\n\nLive verification of `hooks/pre-commit` confirms:\n\
+  - Total file length: 96 lines\n- Only Gate 1 (branch protection, lines 11-33) and\
+  \ Gate 3 (submodule bump, lines 36-81) exist\n- GATE_NAMES has 2 entries: `(\"Gate\
+  \ 1 (branch protection)\" \"Gate 3 (submodule bump)\")`\n- No Gate 4 code exists\
+  \ anywhere\n\nThis corrects the false claim from the superseded plan #897. Full\
+  \ implementation is required.\n\n### Success Criteria (from spec #892)\n\n| ID |\
+  \ Criterion | Evidence Type | Phase |\n|----|-----------|---------------|-------|\n\
+  | SC-1 | Pre-commit hook blocks commit where only staged change is a submodule pointer\
+  \ | `behavioral` | 2 (RED) / 3 (GREEN) |\n| SC-2 | Pre-commit hook allows commit\
+  \ where staged changes include any non-submodule-pointer file | `behavioral` (regression)\
+  \ | 1 |\n| SC-3 | Gate 4 error message lists the actual changed submodule paths\
+  \ from `git diff --cached --name-only` | `string` | 3 |\n| SC-4 | Gate 4 reads submodule\
+  \ paths from `git submodule status`, not hardcoded values | `structural` | 3 |\n\
+  | SC-5 | Gate 4 fires on ALL branches, including `pair-*`, `rollback/*`, `hotfix/*`\
+  \ | `behavioral` | 2 (RED) / 3 (GREEN) |\n| SC-6 | Gate 4 does NOT fire on repos\
+  \ without `.gitmodules` | `behavioral` (regression) | 1 |\n\n### Files Affected\n\
+  \n| File | Change Type | Phase |\n|------|-------------|-------|\n| `hooks/pre-commit`\
+  \ | Modify — add Gate 4 after Gate 3, update GATE_NAMES | 3 |\n| `tests/behaviors/gate4-regression.sh`\
+  \ | Create — behavioral regression test (SC-2, SC-6) | 1 |\n| `tests/behaviors/gate4-red-phase.sh`\
+  \ | Create — behavioral RED test (SC-1, SC-5, must FAIL) | 2 |\n| `tests/behaviors/gate4-green-verification.sh`\
+  \ | Create — behavioral GREEN/structural test (SC-3, SC-4) | 4 |\n\n---\n\n### Phase\
+  \ 1: Regression Tests (SC-2, SC-6)\n\n**Why:** Regression tests verify existing\
+  \ behavior is preserved. SC-2 ensures Gate 4 allows mixed-content commits. SC-6\
+  \ ensures Gate 4 does not fire on repos without submodules. Run BEFORE the RED phase\
+  \ — these MUST PASS before Gate 4 exists.\n\n**What:**\n1. Read behavioral test\
+  \ template at `tests/behaviors/template.sh`\n2. Create `tests/behaviors/gate4-regression.sh`:\n\
+  \   - `SCENARIO_NAME=\"gate4-regression\"`\n   - SC-2 test: Stage a regular file\
+  \ alongside a submodule pointer change → commit proceeds without Gate 4 block\n\
+  \   - SC-6 test: In repo without `.gitmodules` → commit proceeds normally\n3. Run\
+  \ test — must PASS immediately (no Gate 4 yet)\n4. Commit\n\n**SC coverage:** SC-2,\
+  \ SC-6\n\n**How to verify:** `bash .opencode/tests/behaviors/gate4-regression.sh`\
+  \ — returns exit 0\n\n**TDD Items:**\n- **Item 1:** Create regression behavioral\
+  \ test script for SC-2 and SC-6\n- **Item 2:** Run test — verify PASS — commit\n\
+  \n---\n\n### Phase 2: RED Phase Test (SC-1, SC-5)\n\n**Why:** RED test verifies\
+  \ that submodule-pointer-only commits are NOT blocked (because Gate 4 doesn't exist\
+  \ yet). This test MUST FAIL (exit non-zero) in this phase. The test proves the behavioral\
+  \ test is correct — it catches the absence of the feature.\n\n**What:**\n1. Create\
+  \ `tests/behaviors/gate4-red-phase.sh`:\n   - `SCENARIO_NAME=\"gate4-red\"`\n  \
+  \ - SC-1 test: On branch `feature/anything`, stage ONLY a submodule pointer change,\
+  \ attempt commit\n   - Assertions that verify the commit is NOT blocked (because\
+  \ Gate 4 doesn't exist):\n     - `assert_forbidden_pattern_absent \"submodule-pointer-only\
+  \ commit blocked\"`\n     - `assert_forbidden_pattern_absent \"Gate 4.*FAILED\"\
+  `\n   - The overall test MUST return non-zero exit code (RED)\n2. Run test — verify\
+  \ FAIL (exit non-zero, assertion catches absence of Gate 4)\n3. Commit\n\n**SC coverage:**\
+  \ SC-1, SC-5\n\n**How to verify:** `bash .opencode/tests/behaviors/gate4-red-phase.sh`\
+  \ — returns exit 1 or non-zero\n\n**TDD Items:**\n- **Item 3:** Create RED phase\
+  \ behavioral test for SC-1 and SC-5\n- **Item 4:** Run test — verify FAIL (non-zero\
+  \ exit) — commit\n\n---\n\n### Phase 3: Implement Gate 4 in hooks/pre-commit\n\n\
+  **Why:** Gate 4 blocks commits where ALL staged files are submodule pointer entries.\
+  \ Content-based detection, dynamic submodule paths, no branch exemptions.\n\n**What:**\n\
+  1. Read `hooks/pre-commit` to understand existing structure\n2. Add Gate 4 after\
+  \ Gate 3 (after line 82, before the GATE_NAMES report section)\n3. Gate 4 design:\n\
+  \   - Skip if `.gitmodules` not present (defer to Gate 3's `.gitmodules` check pattern)\n\
+  \   - Read submodule paths dynamically: `git submodule status | awk '{print $2}'`\n\
+  \   - Get staged files: `git diff --cached --name-only`\n   - For each staged file,\
+  \ check if it EXACTLY matches a submodule path (`=`, not `=~`)\n   - If ALL staged\
+  \ files are exact submodule path matches → BLOCK with error message\n   - Error\
+  \ message must list the actual changed file paths from `git diff --cached --name-only`\n\
+  \   - No branch exemptions — fires on EVERY branch including `pair-*`, `rollback/*`,\
+  \ `hotfix/*`\n   - No author exemptions\n4. Update GATE_NAMES to include `\"Gate\
+  \ 4 (submodule pointer)\"` as third entry\n5. GATE_EXIT_CODES gets an additional\
+  \ entry\n\n**SC coverage:** SC-1 through SC-6 (implementation enables all)\n\n**How\
+  \ to verify:** Source inspection + behavioral tests in Phase 4\n\n**TDD Items:**\n\
+  - **Item 5:** Add Gate 4 code block to `hooks/pre-commit`\n- **Item 6:** Update\
+  \ GATE_NAMES array\n- **Item 7:** Commit\n\n---\n\n### Phase 4: GREEN/Structural\
+  \ Verification (SC-3, SC-4)\n\n**Why:** Re-run the RED test — it now PASSES because\
+  \ Gate 4 exists. Structural verification of SC-3 (error message shows dynamic file\
+  \ list) and SC-4 (no hardcoded submodule paths).\n\n**What:**\n1. Re-run `gate4-red-phase.sh`\
+  \ — now exits 0 (PASSES with Gate 4)\n2. Create `tests/behaviors/gate4-green-verification.sh`:\n\
+  \   - Structural: verify Gate 4 source has `git submodule status` dynamic path detection\
+  \ (SC-4)\n   - Structural: verify error message uses dynamic `$f` file path variable\
+  \ (SC-3)\n   - Structural: verify no hardcoded submodule path strings\n   - Structural:\
+  \ verify no branch name matching\n   - Structural: verify exact path match (`=`\
+  \ not `=~`)\n   - Behavioral: run submodule-pointer-only commit and verify blocked\
+  \ (SC-1 cross-check)\n3. Run — verify PASS\n4. Commit\n\n**SC coverage:** SC-3,\
+  \ SC-4\n\n**How to verify:** `bash .opencode/tests/behaviors/gate4-green-verification.sh`\
+  \ — returns exit 0\n\n**TDD Items:**\n- **Item 8:** Re-run RED test — verify it\
+  \ now PASSES\n- **Item 9:** Create GREEN verification test for SC-3 and SC-4\n-\
+  \ **Item 10:** Run — commit\n\n---\n\n### Phase 5: Verification Pipeline\n\n**Why:**\
+  \ Post-implementation gates catch defects missed during implementation.\n\n**What:**\n\
+  1. Run VbC: `skill({name: \"verification-before-completion\"})` — verify all SCs\
+  \ met\n2. Run adversarial audit: `skill({name: \"adversarial-audit\"})` — cross-validate\
+  \ evidence\n3. Run finishing checklist: `skill({name: \"finishing-a-development-branch\"\
+  })`\n4. Run review-prep: `skill({name: \"git-workflow\"}) --task review-prep`\n\
+  5. Create PR: `skill({name: \"git-workflow\"}) --task pr-creation`\n\n### Dependency\
+  \ Graph\n\n```\nPhase 1 (Regression tests — PASS before Gate 4)\n  │\n  ▼\nPhase\
+  \ 2 (RED test — FAIL before Gate 4)\n  │\n  ▼\nPhase 3 (Implement Gate 4)\n  │\n\
+  \  ▼\nPhase 4 (GREEN/structural — PASS after Gate 4)\n  │\n  ▼\nPhase 5 (Verification\
+  \ pipeline)\n```\n\nAll phases are sequential — each builds on the prior phase's\
+  \ test infrastructure.\n\n### Verification Summary\n\n| SC | Evidence Type | Verification\
+  \ Method | Phase |\n|----|--------------|-------------------|-------|\n| SC-1 |\
+  \ `behavioral` | RED test fails (Phase 2), GREEN test passes (Phase 4) | 2, 4 |\n\
+  | SC-2 | `behavioral` (regression) | Regression test: mixed-content commit proceeds\
+  \ | 1 |\n| SC-3 | `string` | Structural: grep error message shows `$f` dynamic file\
+  \ list | 4 |\n| SC-4 | `structural` | Source inspection: `git submodule status`\
+  \ dynamic path, no hardcoded values | 4 |\n| SC-5 | `behavioral` | RED test on pair/hotfix/rollback\
+  \ branches | 2, 4 |\n| SC-6 | `behavioral` (regression) | Non-submodule repo: commit\
+  \ proceeds without Gate 4 trigger | 1 |\n\n---\n\n\U0001F916 Co-authored with AI:\
+  \ deepseek-v4-flash (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:08:55+00:00'
-updated_at: '2026-12-03T20:08:55+00:00'
+updated_at: '2026-12-03T20:09:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/902
