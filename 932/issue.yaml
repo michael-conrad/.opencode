@@ -2,6 +2,129 @@ title: '[SPEC] Auditor Disk-Offload — YAML artifacts on disk, frugal result co
 status: open
 labels:
 - needs-approval
-body: ''
+body: "## Problem\n\nAuditor sub-agents and cross-validate pass full verdict content\
+  \ (raw_verdict YAML with per-SC evidence, explanations, remediation text) through\
+  \ the orchestrator's result contracts. The orchestrator context holds this content\
+  \ across the cost function `byte × remaining_dispatches²` — once from each auditor's\
+  \ contract, again from cross-validate's contract that echoes the raw_verdicts back.\n\
+  \nFor a typical 11-SC audit with ~200 words per criterion, that's ~2,200 words ×\
+  \ 3 passes = 6,600 words of auditor content in orchestrator context. The orchestrator\
+  \ never reads most of it at routing time — it only needs consensus and next_step.\n\
+  \n## Fix\n\nFlip the flow: auditors and cross-validate write full output to `./tmp/artifacts/`\
+  \ as YAML files on disk. They return frugal result contracts (also YAML) with only\
+  \ routing-significant data. The orchestrator never holds full verdict content.\n\
+  \n## Naming Convention (DEFINED HERE — canonical source for all disk artifacts across\
+  \ the implementation-pipeline)\n\n```\n./tmp/artifacts/pipeline-{issue}-{step_label}-{STATUS}-{timestamp}.yaml\n\
+  ```\n\nThis naming convention is defined by this spec. All pipeline steps (including\
+  \ those in #915's implementation-pipeline) follow this convention.\n\n**Components:**\n\
+  - `{issue}` — GitHub issue number (e.g., `928`)\n- `{step_label}` — the pipeline\
+  \ step label. For auditors: `audit-{auditor_type}`. For cross-validate: `cross-validate`.\
+  \ For non-auditor pipeline steps: the step label from #915's pipeline (e.g., `sc-coherence-gate`,\
+  \ `pre-red-baseline`, `red-phase`).\n- `{STATUS}` — uppercase PASS/FAIL/UNVERIFIED\n\
+  - `{timestamp}` — ISO 8601 compact format: `YYYYMMDDTHHMMSSZ`\n\n**Auditor artifacts:**\n\
+  ```\n./tmp/artifacts/pipeline-928-audit-auditor-deepseek-flash-PASS-20260527T030000Z.yaml\n\
+  ./tmp/artifacts/pipeline-928-audit-auditor-mistral-large-FAIL-20260527T030100Z.yaml\n\
+  ```\n\n**Cross-validate artifact:**\n```\n./tmp/artifacts/pipeline-928-cross-validate-FAIL-20260527T030200Z.yaml\n\
+  ```\n\n## Auditor YAML Schema (disk artifact)\n\nSingle structured YAML document\
+  \ (not `---`-delimited blocks). One top-level `per_criterion` list.\n\n```yaml\n\
+  audit_phase: spec_creation\nauditor_type: auditor-deepseek-flash\nfamily: deepseek\n\
+  issue_number: 928\ngenerated_at: \"2026-05-27T03:00:00Z\"\norchestrator_model: \"\
+  ollama/deepseek-v4-flash:cloud\"\nsummary:\n  total_criteria: 11\n  pass: 9\n  fail:\
+  \ 2\nper_criterion:\n  - criterion_id: \"SC-1\"\n    declared_evidence_type: \"\
+  structural\"\n    result: \"PASS\"\n    evidence: |\n      Verified by: ls .opencode/agents/auditor-deepseek-v3.md\n\
+  \      File does not exist. Deletion confirmed.\n    explanation: \"\"\n    remediation:\
+  \ \"\"\n    next_step: \"proceed\"\n    tool_calls_made:\n      - srclight_get_signature\n\
+  \      - ls\n  - criterion_id: \"SC-6\"\n    declared_evidence_type: \"structural\"\
+  \n    result: \"FAIL\"\n    evidence: |\n      Verified by: ls .opencode/agents/auditor-gemma4.md\n\
+  \      File exists but frontmatter missing permission block.\n    explanation: \"\
+  Gemma4 agent card created correctly\"\n    remediation: \"Add tool permission block\
+  \ to auditor-gemma4.md frontmatter\"\n    next_step: \"re-evaluate\"\n    tool_calls_made:\n\
+  \      - ls\n      - read\n```\n\n## Cross-Validate YAML Schema (disk artifact)\n\
+  \n```yaml\nphase: cross-validate\nissue_number: 928\ngenerated_at: \"2026-05-27T03:02:00Z\"\
+  \norchestrator_model: \"ollama/deepseek-v4-flash:cloud\"\nauditor_1:\n  type: auditor-deepseek-flash\n\
+  \  family: deepseek\n  artifact: \"./tmp/artifacts/pipeline-928-audit-auditor-deepseek-flash-PASS-20260527T030000Z.yaml\"\
+  \nauditor_2:\n  type: auditor-mistral-large\n  family: mistral\n  artifact: \"./tmp/artifacts/pipeline-928-audit-auditor-mistral-large-FAIL-20260527T030100Z.yaml\"\
+  \nsummary:\n  overall_consensus: FAIL\n  next_step: \"remediate then re-audit\"\n\
+  \  total_criteria: 11\n  agreed: 9\n  disagreed: 2\n  evidence_type_mismatches:\
+  \ 1\n  dark_pattern_violations: 0\nfindings:\n  - criterion_id: \"SC-1\"\n    declared_evidence_type:\
+  \ \"structural\"\n    auditor_1_result: PASS\n    auditor_2_result: PASS\n    consensus:\
+  \ PASS\n    agreement: true\n    evidence_type_mismatch: false\n  - criterion_id:\
+  \ \"SC-6\"\n    declared_evidence_type: \"structural\"\n    auditor_1_result: PASS\n\
+  \    auditor_2_result: FAIL\n    consensus: FAIL\n    agreement: false\n    evidence_type_mismatch:\
+  \ false\n    auditor_1_note: \"Accepted file-existence evidence. Over-strict.\"\n\
+  \    auditor_2_note: \"Found missing permission block.\"\n  - criterion_id: \"SC-8\"\
+  \n    declared_evidence_type: \"string\"\n    auditor_1_result: PASS\n    auditor_2_result:\
+  \ PASS\n    consensus: PASS\n    agreement: true\n    actual_evidence_type: \"structural\"\
+  \n    evidence_type_mismatch: true\n    mismatch_detail: \"Both auditors used ls\
+  \ (structural) for string evidence SC. PASS consensus, EVIDENCE_TYPE_MISMATCH on\
+  \ type label.\"\n```\n\n## Frugal Result Contracts (YAML only — NO JSON)\n\n**Auditor\
+  \ returns:**\n```yaml\nstatus: DONE\nartifact_path: \"./tmp/artifacts/pipeline-928-audit-auditor-deepseek-flash-PASS-20260527T030000Z.yaml\"\
+  \nsummary: \"11 criteria evaluated. 9 PASS, 2 FAIL.\"\n```\n\n**Cross-validate returns:**\n\
+  ```yaml\nstatus: DONE\noverall_consensus: FAIL\nnext_step: \"remediate then re-audit\"\
+  \nartifact_path: \"./tmp/artifacts/pipeline-928-cross-validate-FAIL-20260527T030200Z.yaml\"\
+  \nsummary: \"11 SCs: 9 agreed, 2 disagreed, 1 evidence_type_mismatch\"\n```\n\n\
+  ## Flow Change\n\n1. Auditor writes full YAML to disk → returns `{status, artifact_path,\
+  \ summary}`\n2. Orchestrator holds artifact_path strings (~80 bytes each)\n3. Cross-validate\
+  \ receives artifact paths → reads YAMLs from disk → writes findings YAML to disk\
+  \ → returns `{status, overall_consensus, next_step, artifact_path, summary}`\n4.\
+  \ Orchestrator routes based on consensus/next_step\n\n## Transition Plan\n\nAtomic\
+  \ commit. All files updated in one commit. No backwards compatibility shim.\n\n\
+  ## Subsumes #834\n\n## Auditor Permission Hardening (REVISED per #939)\n\n**openocode\
+  \ last-matching-rule-wins precedence bug:** Scoped `edit: {\"*\": \"deny\", \"./tmp/artifacts/*.yaml\"\
+  : \"allow\"}` silently denies all writes because the final wildcard deny overrides\
+  \ the earlier allow. Similarly, individual per-tool `github_*` deny entries before\
+  \ allow entries are silently overridden.\n\n**Simplified block:** `edit: allow`\
+  \ is safe because auditors are sandboxed by `bash:deny`, `task:deny`, `question:deny`,\
+  \ `todowrite:deny`. The only write-capable tools available are `write` and `edit`\
+  \ (built-in MCP). With `bash:deny` and `task:deny`, auditors can write files but\
+  \ cannot execute them, spawn sub-agents, or make outbound network calls.\n\nThe\
+  \ `github_*: deny` wildcard with specific read allows is the only reliable pattern\
+  \ due to the last-matching-rule-wins bug.\n\n### Permission Block (all 6 auditor\
+  \ agent cards)\n\n```yaml\npermission:\n  read: allow\n  glob: allow\n  grep: allow\n\
+  \  skill: allow\n  webfetch: allow\n  websearch: allow\n  edit: allow\n  bash: deny\n\
+  \  task: deny\n  todowrite: deny\n  question: deny\n  doom_loop: deny\n  github_*:\
+  \ deny\n  github_issue_read: allow\n  github_search_issues: allow\n  github_list_issues:\
+  \ allow\n  srclight_*: allow\n```\n\n## Success Criteria\n\n| SC# | Criterion |\
+  \ Evidence Type | Verification Method |\n|-----|-----------|---------------|---------------------|\n\
+  | SC-1 | Spec-audit writes auditor YAML to `./tmp/artifacts/pipeline-{issue}-audit-{auditor_type}-*.yaml`\
+  \ | behavioral | opencode-cli run spec audit → read stderr.log from behavioral-evidence-*\
+  \ directory for tool dispatch of skill(\"adversarial-audit\"), write tool invocation\
+  \ to ./tmp/artifacts/, and YAML artifact content on disk |\n| SC-2 | Spec-audit\
+  \ returns frugal YAML contract (status, artifact_path, summary only) | behavioral\
+  \ | opencode-cli run spec audit → read stderr.log from behavioral-evidence-* directory\
+  \ confirming frugal contract return with exactly 3 fields |\n| SC-3 | Cross-validate\
+  \ reads auditor YAMLs from disk (not task context) | behavioral | opencode-cli run\
+  \ cross-validate → read stderr.log from behavioral-evidence-* directory confirming\
+  \ read tool invoked on auditor YAML paths, not raw_verdict passed in prompt |\n\
+  | SC-4 | Cross-validate writes findings YAML to `./tmp/artifacts/pipeline-{issue}-cross-validate-*.yaml`\
+  \ | behavioral | opencode-cli run cross-validate → read stderr.log from behavioral-evidence-*\
+  \ directory for write tool invocation |\n| SC-5 | Cross-validate returns frugal\
+  \ YAML contract (status, overall_consensus, next_step, artifact_path, summary) |\
+  \ behavioral | opencode-cli run cross-validate → read stderr.log from behavioral-evidence-*\
+  \ directory confirming frugal contract with exactly 5 fields |\n| SC-6 | EVIDENCE_TYPE_MISMATCH\
+  \ appears in cross-validate YAML (not as separate artifact) | behavioral | opencode-cli\
+  \ run with misclassified evidence type → read cross-validate findings YAML on disk\
+  \ for evidence_type_mismatch flag AND read stderr.log from behavioral-evidence-*\
+  \ directory confirming evidence type gate enforcement |\n| SC-7 | No reference to\
+  \ FAIL-only cross-validate artifact in cross-validate.md | string | grep for \"\
+  FAIL artifact\" or \"FAIL-artifact\" in cross-validate.md → 0 matches |\n| SC-8\
+  \ | All auditor task files (6 tasks) use disk-offload pattern | structural | Each\
+  \ task file calls behavior consistent with artifact writing |\n| SC-9 | No ` ```json\
+  \ ` references in auditor task files and cross-validate.md | string | grep for `\
+  \ ```json ` in `skills/adversarial-audit/tasks/` → 0 matches |\n| SC-10 | `edit:\
+  \ allow` present in all 6 auditor agent files — no scoped `edit` path patterns.\
+  \ Scoped `edit: {\"*\": \"deny\", ...}` is INVALID due to opencode last-matching-rule-wins\
+  \ bug (#939); `edit: allow` is sandboxed by `bash:deny`, `task:deny`, `question:deny`,\
+  \ `todowrite:deny` | string | grep for `edit: allow` in all auditor cards → 6 matches,\
+  \ no scoped `edit:` blocks |\n| SC-11 | `github_*: deny` wildcard appears before\
+  \ `github_issue_read: allow`, `github_search_issues: allow`, `github_list_issues:\
+  \ allow` in all 6 auditor files. This is intentional per #939 — the wildcard is\
+  \ the only reliable pattern due to opencode last-matching-rule-wins bug | string\
+  \ | Verify ordering via file read of each auditor card |\n| SC-12 | All 6 auditor\
+  \ files have identically structured permission blocks | string | Compare all 6 permission\
+  \ blocks |\n| SC-13 | No `write:` section exists in any auditor agent frontmatter\
+  \ | string | grep for `write:` in `.opencode/agents/auditor-*.md` → 0 matches |\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-12-03T04:13:41+00:00'
-updated_at: '2026-12-03T04:13:41+00:00'
+updated_at: '2026-12-03T04:14:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/932
