@@ -1,8 +1,137 @@
 title: '[PLAN] Git hook root detection — walk-up hangs when hooks execute outside
   .opencode/'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #318
+
+
+  Phase: Single (all items independent, implement sequentially)
+
+
+  ### Item 1 — Fix pre-commit root detection
+
+
+  Replace walk-up loop (lines 91-95) with:
+
+  ```bash
+
+  PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+
+  ```
+
+
+  **SC-1**: `hooks/pre-commit` uses `git rev-parse --show-toplevel` for project root
+  detection (not walk-up loop)
+
+
+  ### Item 2 — Fix pre-push root detection
+
+
+  Replace walk-up loop (lines 56-60) with:
+
+  ```bash
+
+  PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+
+  ```
+
+
+  **SC-2**: `hooks/pre-push` uses `git rev-parse --show-toplevel` for project root
+  detection (not walk-up loop)
+
+
+  ### Item 3 — Verify other hooks unaffected
+
+
+  Read `pre-merge-commit`, `prepare-commit-msg`, `post-commit` to confirm none use
+  root detection.
+
+
+  **SC-3**: All other hooks verified unaffected
+
+
+  ### Item 4 — Update guidelines/210-scripting.md
+
+
+  Add a "Hooks Exception" section after the Prohibited Patterns section:
+
+
+  ```markdown
+
+  ## Hooks Exception
+
+
+  Git hooks execute from `.git/hooks/`, which is outside `.opencode/`. The walk-up-to-`.opencode`
+  pattern cannot function in hook context — hooks are structurally different from
+  all other `.opencode/` scripts.
+
+
+  **For hook files ONLY:**
+
+  - `git rev-parse --show-toplevel` is PERMITTED for project root detection
+
+  - Hooks are repo-scoped by definition and `--show-toplevel` correctly returns the
+  repo root
+
+  - All other scripts continue to use the walk-up pattern exclusively
+
+
+  **This exception applies to:** `pre-commit`, `pre-push`, `pre-merge-commit`, `prepare-commit-msg`,
+  `post-commit`
+
+  ```
+
+
+  **SC-4**: `guidelines/210-scripting.md` updated with Hooks Exception section
+
+
+  ### Item 5 — Record carve-out in #249 tracking
+
+
+  Update `.issues/open/007-unified-root-detection-walk-up/spec.md` with carve-out
+  record:
+
+  - Add `carve_outs` frontmatter field listing #318 with reason: "Hooks execute from
+  .git/hooks/, outside .opencode/ tree"
+
+  - Add Phase Progress table entry for #318 carve-out
+
+
+  **SC-5**: Issue #249 tracking updated to record hooks as deliberate carve-out
+
+
+  ### Item 6 — Behavioral enforcement test
+
+
+  Create new behavioral test scenario that:
+
+  1. Creates a temporary git repo with `.git/hooks/pre-commit` containing the walk-up
+  loop
+
+  2. Runs `git commit` and verifies it hangs (RED — confirms the bug)
+
+  3. Replaces with `git rev-parse --show-toplevel` variant
+
+  4. Runs `git commit` and verifies it succeeds without hang (GREEN — confirms the
+  fix)
+
+
+  Test file: `tests/behaviors/hooks-root-detection-no-hang.sh`
+
+
+  **SC-6**: Behavioral enforcement test added and passes
+
+
+  ---
+
+
+  **Execution order:** Item 3 → Item 1 → Item 2 → Item 4 → Item 5 → Item 6
+
+
+  Items 1, 2 independent. Items 3, 4, 5, 6 have dependency ordering as shown.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:26:11+00:00'
-updated_at: '2026-12-03T19:26:11+00:00'
+updated_at: '2026-12-03T19:26:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/319
