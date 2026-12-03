@@ -1,8 +1,47 @@
 title: '[BUG] Agent bypassed `git-workflow --task pre-work` and operated on main repo
   directly'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "### Root Cause Fix Spec\n\n**Parent Bug:** #1269 — `\\u003cdev\\u003e` branch\
+  \ not created/pushed on remote\n\n**Root Cause:** The agent did NOT invoke `git-workflow\
+  \ --task pre-work` (which contains the mandatory `origin/dev` sync gate at Step\
+  \ 2). Instead, the agent manually executed `git checkout`, `git branch`, and `git\
+  \ worktree` commands inline on the main repo working directory, bypassing the entire\
+  \ skill.\n\nThis means:\n1. The `origin/dev exists? → create from origin/main →\
+  \ push` gate was never executed\n2. The worktree was created ad-hoc instead of via\
+  \ the `using-git-worktrees` skill\n3. All subsequent operations were on main repo\
+  \ context instead of isolated worktree context\n\n**Why the bypass happened:**\n\
+  - The agent loaded `git-workflow/SKILL.md` but did NOT dispatch the `pre-work` sub-agent\n\
+  - The agent manually ran bash: `git checkout dev`, `git branch feature/5-swagger-infra`,\
+  \ `git worktree add`\n- This violates the mandatory dispatch chain: `approval-gate\
+  \ → git-workflow --task pre-work → divide-and-conquer`\n\n**Systemic Fix Required:**\n\
+  \nThe fix is NOT in the `pre-work` task logic (which already has the correct code).\
+  \ The fix is in the **orchestration layer** — ensuring the agent CANNOT proceed\
+  \ to implementation without:\n1. Explicitly invoking `git-workflow --task pre-work`\n\
+  2. Receiving confirmation that `worktree.path` is set\n3. Refusing to edit files\
+  \ if `worktree.path` is empty\n\n**Files to Modify:**\n\n1. **`.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md`**\n\
+  \   - Add Step 6.1.5: \"If `git-workflow --task pre-work` was NOT invoked in this\
+  \ session, HALT and report `CRITICAL: pre-work bypass detected`\"\n   - Add enforcement:\
+  \ The agent MUST check for `worktree.path` presence before dispatching to `divide-and-conquer`\n\
+  \n2. **`.opencode/skills/divide-and-conquer/SKILL.md`**\n   - Add pre-dispatch gate:\
+  \ \"Before `assemble-work`, verify `worktree.path` exists and `git rev-parse --show-toplevel`\
+  \ matches it. If mismatch → HALT\"\n\n3. **`.opencode/skills/git-workflow/tasks/pre-work.md`**\n\
+  \   - Add Step 2.5: After `git push -u origin dev`, MANDATORY verification via `git\
+  \ ls-remote origin dev` before returning success\n   - Record evidence artifact\
+  \ of remote dev branch existence\n\n4. **`.opencode/guidelines/060-tool-usage.md`**\
+  \ or `.opencode/guidelines/000-critical-rules.md`\n   - Add CRITICAL VIOLATION:\
+  \ \"Bypassing `git-workflow --task pre-work` and manually executing git commands\
+  \ on the main repo is a CRITICAL GUIDELINE VIOLATION\"\n   - The `pre-work` skill\
+  \ invocation is MANDATORY, not optional\n\n**Success Criteria:**\n- Any agent that\
+  \ attempts to edit files without `worktree.path` set receives an immediate halt\n\
+  - `git-workflow --task pre-work` is the ONLY authorized mechanism for branch/worktree\
+  \ creation\n- Manual `git branch`/`git worktree` bash commands by the agent are\
+  \ classified as CRITICAL VIOLATION\n- Evidence artifact of `origin/dev` existence\
+  \ is produced before every feature branch creation\n\n**Test Strategy:**\n- Behavioral\
+  \ test: Agent receives \"approved\" → attempts manual git commands → must HALT with\
+  \ worktree error\n- Content test: Updated guideline files contain the new CRITICAL\
+  \ VIOLATION language\n\n**Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1269\
+  \ (original issue — refiled here)\n\nCo-authored with AI: \U0001F916 OpenCode (kimi-k2.6:cloud)"
 created_at: '2026-12-03T19:06:12+00:00'
-updated_at: '2026-12-03T19:06:12+00:00'
+updated_at: '2026-12-03T19:06:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/13
