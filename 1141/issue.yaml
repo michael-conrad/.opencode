@@ -1,0 +1,7 @@
+title: '[BUG] solve prove crashes on dict-format preconditions (variant YAML syntax)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:19:19+00:00'
+updated_at: '2026-12-03T20:19:19+00:00'
