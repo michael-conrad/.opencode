@@ -1,7 +1,270 @@
 number: 694
 title: '[SPEC] Wire Declared Adversarial Audit Gates Into Implementation Pipeline'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}, {"name": "audit-infrastructure",
-  "color": "ededed", "description": ""}, {"name": "pipeline", "color": "ededed", "description":
-  ""}]""'
+labels:
+- spec
+- audit-infrastructure
+- pipeline
 github_url: https://github.com/michael-conrad/.opencode/issues/694
 status: closed
+body: "---\ntype: SPEC\nstatus: DRAFT\nversion: 2.0\ncreated: 2026-05-18\nupdated:\
+  \ 2026-05-18\npriority: high\n---\n\n# [SPEC] Wire Declared Adversarial Audit Gates\
+  \ Into Implementation Pipeline\n\n## Problem Statement\n\nSix mandatory adversarial\
+  \ audit gates are declared in symbolic rules and task files but have **zero procedural\
+  \ invocation** in the pipeline. The implementation flow runs from pre-work through\
+  \ assembly to review-prep without ever dispatching these gates, making every declared\
+  \ enforcement rule a dead letter.\n\nAdditionally, the `approval-gate` auto-dispatch\
+  \ table (`enforcement/auto-dispatch-table.md`) duplicates implementation pipeline\
+  \ knowledge that `divide-and-conquer` already owns, creating a maintenance liability\
+  \ and correctness gap where the dispatch list diverges from the actual mandatory\
+  \ steps.\n\n**Source audit (2026-05-18) confirmed 5 of 6 gaps as fully existing,\
+  \ 1 as partial:**\n\n| # | Gap | Source Finding | Confirmed |\n|---|-----|---------------|-----------|\n\
+  | 1 | `coherence-extraction` never invoked | Task exists at `adversarial-audit/tasks/coherence-extraction.md`\
+  \ (197 lines, well-defined). `pre-work.md` (598 lines) has NO call to it. | ✅ **Confirmed**\
+  \ |\n| 2 | `coherence-maintenance` never dispatched pre-RED | Task exists (248 lines).\
+  \ Symbolic rule `divide-and-conquer-012` in `divide-and-conquer/SKILL.md` mandates\
+  \ it. But `assemble-work.md` Step 3 never calls coherence-maintenance before RED\
+  \ routing — the symbolic rule is dead letter. | ✅ **Confirmed** |\n| 3 | `test-quality-audit`\
+  \ orphaned | Task exists (155 lines) with 5 criteria (assertion plausibility, cross-boundary,\
+  \ edge-case, weakening, RED evidence). Not invoked anywhere in assemble-work pipeline.\
+  \ | ✅ **Confirmed** |\n| 4 | RED sub-agent contract lacks test artifacts | Current\
+  \ contract: `{status, files_changed, summary}` — no `test_artifact_paths` field.\
+  \ | ✅ **Confirmed** |\n| 5 | VbC lacks mandatory `./tmp/artifacts/` artifact path\
+  \ | `verify.md` lines 122-168 already forbid file-existence-as-behavioral-evidence\
+  \ and have behavioral/structural distinction. But no explicit `./tmp/artifacts/test-output-*.json`\
+  \ path is listed as mandatory evidence type for behavioral SCs. | ⚠️ **Partial —\
+  \ gap narrowed but not closed** |\n| 6 | Auto-dispatch table duplicates pipeline\
+  \ knowledge | `approval-gate/enforcement/auto-dispatch-table.md` lines 30-38 list\
+  \ 5-step dispatch order. 15 files reference this table. | ✅ **Confirmed** |\n\n\
+  ## Concern Enumeration (Single Concern Principle)\n\nThis spec addresses **ONE concern**:\
+  \ wiring declared-but-uninvoked adversarial audit gates into the implementation\
+  \ pipeline.\n\n✅ **IN SCOPE:**\n- Running `coherence-extraction` in `pre-work` to\
+  \ produce baseline\n- Dispatching `coherence-maintenance` gate before RED sub-agents\
+  \ in `assemble-work`\n- Dispatching `test-quality-audit` gate after RED, before\
+  \ GREEN sub-agents in `assemble-work`\n- Requiring RED sub-agents to produce `./tmp/artifacts/`\
+  \ test execution artifacts\n- Strengthening VbC evidence type table to list `./tmp/artifacts/test-output-*.json`\
+  \ as mandatory for behavioral SCs\n- Removing implementation pipeline steps from\
+  \ `approval-gate` auto-dispatch table (ownership correction)\n\n❌ **OUT OF SCOPE\
+  \ (separate concerns requiring separate specs):**\n- Consolidating auditor skills\
+  \ into adversarial-audit (see closed #60 in opencode-config)\n- Adding new audit\
+  \ types not present in existing tasks\n- Modifying non-auditor skills beyond the\
+  \ pipeline wiring touchpoints\n- Changing the adversarial-audit task file formats\
+  \ or result contracts\n- Refactoring clean-room dispatch patterns\n\n## Architecture\
+  \ — Phased Implementation\n\n### Phase 1: Auto-Dispatch Table Ownership Correction\
+  \ (GAP-6)\n\n**Target:** `approval-gate/enforcement/auto-dispatch-table.md`\n\n\
+  **Entry criteria:** None — foundational change, no prerequisites.\n\n**Change:**\
+  \ Replace the \"Dispatch Order (Mandatory)\" table (lines 30-38) with a single routing\
+  \ target:\n\n```markdown\n## Dispatch Target\n\nAfter plan approval, the single\
+  \ dispatch target is:\n\n- `divide-and-conquer --task assemble-work`\n\nThe complete\
+  \ implementation pipeline (including coherence gate, test-quality audit, verification,\
+  \ finishing, and review-prep) is owned by `divide-conquer`. See `divide-and-conquer/tasks/assemble-work.md`\
+  \ for the full dispatch order.\n\n**Rationale:** Implementation pipeline knowledge\
+  \ must be owned by one skill. `divide-and-conquer` owns execution. `approval-gate`\
+  \ owns authorization boundaries and routing targets — not step-by-step dispatch\
+  \ order.\n```\n\n**Impact analysis:** 15 files reference `auto-dispatch-table.md`.\
+  \ Of these, most reference the Context Differentiation table (lines 7-15) and Scope-Dependent\
+  \ Routing (lines 17-28) — NOT the Dispatch Order table. The Dispatch Order table\
+  \ (lines 30-38) is the only section to remove. The Context Differentiation and Scope-Dependent\
+  \ Routing tables remain.\n\n****SC-1 (Auto-Dispatch Ownership):** After Phase 1,\
+  \ `auto-dispatch-table.md` no longer contains the 5-step dispatch order. `divide-and-conquer/tasks/assemble-work.md`\
+  \ is the single authoritative source for implementation pipeline order.\n\n**Verification\
+  \ — Structural (deterministic):**\n- `grep -c \"pre-work|assemble-work|verification-before-completion|finishing-a-development-branch|review-prep\"\
+  \ .opencode/skills/approval-gate/enforcement/auto-dispatch-table.md` returns 0 matches\
+  \ in the Dispatch Target section\n- `grep -c \"Dispatch Order\" .opencode/skills/approval-gate/enforcement/auto-dispatch-table.md`\
+  \ returns 0 after change\n\n**Verification — Enforcement test (deterministic assertion\
+  \ helpers):**\n```bash\nbash .opencode/tests/with-test-home opencode-cli run 'check\
+  \ auto-dispatch-table.md dispatch order' 2>&1\nassert_forbidden_pattern_absent \"\
+  pre-work\" \"No implementation pipeline steps in auto-dispatch table\"\n```### Phase\
+  \ 2: Coherence-Extraction in Pre-Work (GAP-1)\n\n**Target:** `git-workflow/tasks/pre-work.md`\n\
+  \n**Entry criteria:** Phase 1 complete.\n\n**Change:** Add a new step between Step\
+  \ 4 (Verify Branch Environment) and Step 5 (Report Ready):\n\n**Step 4.5: Generate\
+  \ Coherence Baseline**\n\nRun coherence-extraction before yielding back to orchestration:\n\
+  \n```bash\n# Coherence baseline generation (mandatory before any code modification)\n\
+  task(subagent_type=\"general\", prompt=\"adversarial-audit --task coherence-extraction\
+  \ with authorization_scope=<scope>\")\n```\n\nThe sub-agent produces `./tmp/artifacts/baseline-coherence-<YYYYMMDD>.json`\
+  \ containing:\n- Current guideline yaml+symbolic rules (IDs, conditions, actions)\n\
+  - Current skill task listings\n- Timestamp\n\n**SC-2 (Coherence Baseline Exists):**\
+  \ After pre-work completes, `./tmp/artifacts/baseline-coherence-*.json` exists with\
+  \ non-empty content.\n\n**Verification — Structural (deterministic):**\n- `ls ./tmp/artifacts/baseline-coherence-*.json`\
+  \ returns non-empty (post-change baseline exists)\n- `grep -c \"coherence-extraction\"\
+  \ .opencode/skills/git-workflow/tasks/pre-work.md` returns >= 1\n\n**Verification\
+  \ — Enforcement test (deterministic assertion helpers):**\n```bash\nbash .opencode/tests/with-test-home\
+  \ opencode-cli run 'run pre-work on a new feature branch' 2>&1\nassert_required_pattern_present\
+  \ \"baseline-coherence\" \"Baseline file generated during pre-work\"\n```\n\n**Constraint:**\
+  \ Baseline must be generated before any code modification. If the agent is in `for_review_prep`\
+  \ scope (no code changes planned), the baseline step may be skipped. All other scopes\
+  \ require it.\n\n### Phase 3: RED Sub-Agent Contract Extension + Coherence-Maintenance\
+  \ Gate (GAP-2 + GAP-4)\n\n**Target:** `divide-and-conquer/tasks/assemble-work.md`\
+  \ Step 3 items 2-3\n\n**Entry criteria:** Phase 2 complete (baseline must exist\
+  \ before coherence check).\n\n**Change A — Updated sub-agent contract (item 3):**\n\
+  \nCurrent:\n```yaml\n{status, files_changed, summary}\n```\n\nUpdated:\n```yaml\n\
+  {status, files_changed, summary, test_artifact_paths: [\"./tmp/artifacts/test-output-<issue>-<phase>.json\"\
+  ]}\n```\n\nThe `test_artifact_paths` field contains paths to test execution output\
+  \ files. For specs without behavioral SCs, this field may be empty (no test artifacts\
+  \ required).\n\n**Change B — Coherence-maintenance gate before RED dispatch (item\
+  \ 2):**\n\nAfter building task context (item 2), before spawning the RED sub-agent\
+  \ (item 3):\n\n```\n2a. Coherence-Maintenance Gate:\n    - Dispatch `adversarial-audit\
+  \ --task coherence-maintenance`  \n      with baseline path from pre-work and current\
+  \ state\n    - If coherence-maintenance returns BLOCKED: apply remediation loop\
+  \ (Step 3.5)\n    - If coherence-maintenance returns FAIL with uncontrolled drift:\
+  \ HALT, report, wait for developer\n    - If coherence-maintenance returns PASS:\
+  \ proceed to item 3\n```\n\n**SC-3 (Coherence Check Before RED):** Before RED dispatch\
+  \ in `assemble-work`, coherence-maintenance is dispatched. If baseline is missing,\
+  \ coherence-maintenance returns BLOCKED (not silent PASS).\n\n**Verification — Structural\
+  \ (deterministic):**\n- `grep -c \"coherence-maintenance\" .opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ returns >= 1\n- `grep -B5 \"coherence-maintenance\" .opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ confirms appears before RED dispatch\n\n**Verification — Enforcement test (deterministic\
+  \ assertion helpers):**\n```bash\nbash .opencode/tests/with-test-home opencode-cli\
+  \ run 'execute assemble-work on multi-item set' 2>&1\nassert_required_pattern_present\
+  \ \"coherence-maintenance\" \"Coherence gate dispatched before RED\"\n```\n\n**SC-4\
+  \ (RED Sub-Agent Artifacts):** RED sub-agent result contract includes `test_artifact_paths`\
+  \ field pointing to `./tmp/artifacts/test-output-*.json`.\n\n**Verification — Structural\
+  \ (deterministic):**\n- `grep -c \"test_artifact_paths\" .opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ returns >= 1\n- `grep -c \"test-output\" .opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ returns >= 1\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'execute RED sub-agent\
+  \ with behavioral SCs' 2>&1\nassert_required_pattern_present \"test_artifact_paths\"\
+  \ \"RED contract includes artifact paths\"\n```\n\n### Phase 4: Test-Quality-Audit\
+  \ Gate (GAP-3)\n\n**Target:** `divide-and-conquer/tasks/assemble-work.md` Step 3\n\
+  \n**Entry criteria:** Phase 3 complete (RED contract must include `test_artifact_paths`).\n\
+  \n**Change:** Insert a test-quality-audit gate between RED sub-agent return and\
+  \ GREEN sub-agent dispatch:\n\n```\n3a. RED sub-agent returns result contract (includes\
+  \ test_artifact_paths)\n3b. Test-Quality-Audit Gate:\n    - Dispatch `adversarial-audit\
+  \ --task test-quality-audit`\n      with `spec_success_criteria`, `file_paths_changed`,\
+  \ `vbc_artifact_path`\n      derived from RED sub-agent result contract\n    - If\
+  \ test-quality-audit returns FAIL: apply remediation loop (Step 3.5):\n      1st\
+  \ non-PASS → re-task RED with fresh model pair\n      2nd → adversarial-audit --task\
+  \ spec-audit\n      3rd → BLOCKED\n    - If test-quality-audit returns PASS: proceed\
+  \ to item 4 (GREEN sub-agent)\n3c. If RED sub-agent did NOT produce `./tmp/artifacts/`\
+  \ output:\n    - test-quality-audit returns BLOCKED (not FAIL)\n    - RED sub-agent\
+  \ is re-tasked to produce artifacts first\n```\n\n**SC-5 (Test-Quality Gate Between\
+  \ RED and GREEN):** Session log shows test-quality-audit dispatch between RED return\
+  \ and GREEN dispatch.\n\n**Verification — Structural (deterministic):**\n- `grep\
+  \ -c \"test-quality-audit\" .opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ returns >= 1\n- Confirm position between RED return and GREEN dispatch via grep\
+  \ context\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'execute pipeline\
+  \ for behavioral SCs' 2>&1\nassert_required_pattern_present \"test-quality-audit\"\
+  \ \"Test quality gate between RED and GREEN\"\n```\n\n### Phase 5: VbC Behavioral\
+  \ Evidence Strengthening (GAP-5)\n\n**Target:** `verification-before-completion/tasks/verify.md`\
+  \ Evidence Types section\n\n**Entry criteria:** Phase 4 complete (test artifacts\
+  \ exist from RED + quality audit).\n\n**Change:** Add to the Behavioral Evidence\
+  \ table in `verify.md`:\n\n```markdown\n| Type | Description | Storage | Valid For\
+  \ |\n| -- | -- | -- | -- |\n| Test execution artifact | `./tmp/artifacts/test-output-*.json`\
+  \ with PASS/FAIL results | Issue comment + file path | Behavioral SCs (MANDATORY)\
+  \ |\n```\n\nAdd an explicit rule at the end of the \"Behavioral Evidence\" subsection:\n\
+  \n> **For behavioral SCs, `./tmp/artifacts/` test execution output is MANDATORY\
+  \ evidence. File existence alone (structural evidence) is INSUFFICIENT for behavioral\
+  \ SCs. The RED sub-agent's test artifacts produce the required behavioral evidence\
+  \ showing FAIL before implementation and PASS after.**\n\n**SC-6 (VbC Requires Test\
+  \ Artifacts for Behavioral SCs):** `verify.md` Evidence Types table includes a mandatory\
+  \ `./tmp/artifacts/test-output-*.json` row for behavioral SCs. VbC returns FAIL/MISSING-EVIDENCE\
+  \ when only structural evidence is provided for a behavioral SC.\n\n**Verification\
+  \ — Structural (deterministic):**\n- `grep -c \"test-output\" .opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ returns >= 1\n- `grep -c \"MANDATORY\" .opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ returns >= 1\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'attempt VbC with\
+  \ structural-only evidence for behavioral SC' 2>&1\nassert_required_pattern_present\
+  \ \"MISSING-EVIDENCE\" \"VbC rejects structural-only evidence\"\n```\n\n## Pipeline\
+  \ Change: Before vs After\n\n**Before (current — 5 of 6 gaps confirmed):**\n```\n\
+  pre-work → assemble-work\n             └── per-item: RED sub-agent → GREEN sub-agent\
+  \ → VbC → finishing → review-prep\n                  [coherence-maintenance declared\
+  \ in divide-and-conquer-012 but never dispatched]\n                  [test-quality-audit\
+  \ defined at adversarial-audit/tasks/ but never invoked]\n                  [coherence-extraction\
+  \ defined at adversarial-audit/tasks/ but never runs]\n```\n\n**After (this spec\
+  \ — phased wiring):**\n```\nPhase 1: auto-dispatch-table.md → single routing target\n\
+  Phase 2: pre-work (includes coherence-extraction baseline generation)\nPhase 3:\
+  \ assemble-work Step 2a (coherence-maintenance gate)\n         assemble-work Step\
+  \ 3 contract (includes test_artifact_paths)\nPhase 4: assemble-work Step 3b (test-quality-audit\
+  \ gate)\nPhase 5: verify.md Evidence Types (mandatory ./tmp/artifacts/ path)\n\n\
+  Full pipeline:\npre-work (Phase 2: coherence-extraction)\n  → assemble-work\n  \
+  \     └── per-item:\n             1. coherence-maintenance gate (Phase 3)\n    \
+  \         2. RED sub-agent (writes + runs tests, produces ./tmp/artifacts/)\n  \
+  \           3. test-quality-audit gate (Phase 4)\n             4. GREEN sub-agent\n\
+  \             5. VbC (requires test artifacts for behavioral SCs — Phase 5)\n  \
+  \           6. finishing → review-prep\n```\n\n## Touchpoint Files\n\n| File | Phase\
+  \ | Change |\n|------|-------|--------|\n| `approval-gate/enforcement/auto-dispatch-table.md`\
+  \ | Phase 1 | Replace 5-step Dispatch Order table with single routing target to\
+  \ `divide-and-conquer --task assemble-work` |\n| `git-workflow/tasks/pre-work.md`\
+  \ | Phase 2 | Add Step 4.5: coherence-extraction baseline generation after branch\
+  \ verification, before yield |\n| `divide-and-conquer/tasks/assemble-work.md` Step\
+  \ 3 | Phase 3+4 | Item 2a: coherence-maintenance gate. Item 3: extended contract\
+  \ with `test_artifact_paths`. Item 3b: test-quality-audit gate |\n| `verification-before-completion/tasks/verify.md`\
+  \ | Phase 5 | Add \"Test execution artifact\" row to Behavioral Evidence table;\
+  \ add mandatory artifact rule |\n\n## Constraints\n\n### CONS-1: Coherence-Extraction\
+  \ Must Run Before Any Code Modification\nBaseline must reflect pre-modification\
+  \ state. Running coherence-extraction after implementation begins produces a baseline\
+  \ contaminated by the implementation, defeating coherence detection.\n\n### CONS-2:\
+  \ Coherence-Maintenance Requires Baseline\nIf `coherence-maintenance` is invoked\
+  \ and no baseline exists, it must not silently PASS. It must return BLOCKED with\
+  \ a clear message: \"Baseline not found — run coherence-extraction first or check\
+  \ pre-work step.\"\n\n### CONS-3: Test-Quality-Audit Requires RED Sub-Agent Artifacts\n\
+  The `test-quality-audit` task requires `vbc_artifact_path` and `file_paths_changed`\
+  \ in its task context. If the RED sub-agent did not produce `./tmp/artifacts/` output,\
+  \ `test-quality-audit` returns BLOCKED, not FAIL.\n\n### CONS-4: Single Ownership\
+  \ of Implementation Pipeline\nAfter Phase 1, `approval-gate` MUST NOT contain implementation\
+  \ pipeline step lists. Any future pipeline step additions are made in `divide-and-conquer`\
+  \ task files.\n\n### CONS-5: Behavioral Evidence Must Include Execution Output\n\
+  `./tmp/artifacts/test-output-*.json` is the mandatory evidence type for behavioral\
+  \ SCs. \"Test file exists\" alone is structural evidence and is INSUFFICIENT.\n\n\
+  ### CONS-6: Phases Are Dependency-Locked\nPhase 1 must complete before Phase 2 (dispatch\
+  \ target must be correct before adding pipeline steps). Phase 2 must complete before\
+  \ Phase 3 (baseline must exist before coherence check). Phase 3 must complete before\
+  \ Phase 4 (RED contract must include artifacts before quality audit). Phase 4 must\
+  \ complete before Phase 5 (test artifacts must exist before VbC can require them).\n\
+  \n## Risks\n\n### RISK-1: Context Window Overflow from Gate Proliferation\n**Likelihood:**\
+  \ Medium | **Impact:** High\n**Scenario:** Each per-item loop now dispatches coherence-maintenance\
+  \ (1 gate) + RED sub-agent + test-quality-audit (1 gate) + GREEN sub-agent. For\
+  \ a work set of 3 issues, this adds 6 gate dispatches.\n**Mitigation:** Coherence\
+  \ gate runs ONCE per work session (at baseline generation in pre-work), not per-item.\
+  \ Test-quality-audit runs per-item. Add context budget warning before test-quality-audit\
+  \ dispatch if remaining context is below 25%.\n\n### RISK-2: Baseline Staleness\
+  \ Across Sessions\n**Likelihood:** Medium | **Impact:** Low\n**Scenario:** Baseline\
+  \ generated in session 1 reused in session 2 after guidelines changed.\n**Mitigation:**\
+  \ `coherence-maintenance` checks baseline timestamp. `./tmp/artifacts/` is gitignored\
+  \ and session-scoped. Pre-work regenerates it each session.\n\n### RISK-3: Test-Quality-Audit\
+  \ Blocking Implementation Progress\n**Likelihood:** Low | **Impact:** Medium\n**Scenario:**\
+  \ Test-quality-audit FAILS on tautological assertions, blocking GREEN dispatch even\
+  \ though SCs are met.\n**Mitigation:** The 3-attempt remediation loop from `assemble-work.md`\
+  \ Step 3.5 applies.\n\n### RISK-4: Auto-Dispatch Table References Break\n**Likelihood:**\
+  \ Low | **Impact:** Low\n**Scenario:** 15 files reference `auto-dispatch-table.md`.\
+  \ Removing the Dispatch Order section breaks references expecting specific line\
+  \ content.\n**Mitigation:** Only the Dispatch Order table (lines 30-38) is removed;\
+  \ Context Differentiation and Scope-Dependent Routing tables remain. All 15 references\
+  \ point to routing/scope context, not the Dispatch Order.\n\n## Documentation Sources\n\
+  \n- `.opencode/skills/adversarial-audit/tasks/coherence-extraction.md` — coherence\
+  \ baseline generation task (197 lines, invoked in Phase 2)\n- `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md`\
+  \ — drift detection task (248 lines, invoked in Phase 3)\n- `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md`\
+  \ — test quality audit task (155 lines, invoked in Phase 4)\n- `.opencode/skills/git-workflow/tasks/pre-work.md`\
+  \ — pre-work task (598 lines, target for Phase 2 coherence-extraction step)\n- `.opencode/skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ — work assembly task (462 lines, target for Phase 3 and Phase 4 gate wiring)\n\
+  - `.opencode/skills/divide-and-conquer/SKILL.md` — divide-and-conquer skill card\
+  \ (target for Phase 3, divide-and-conquer-012 already declared)\n- `.opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ — VbC verification task (378 lines, target for Phase 5 evidence table)\n- `.opencode/skills/approval-gate/enforcement/auto-dispatch-table.md`\
+  \ — auto-dispatch routing (64 lines, target for Phase 1 dispatch table removal)\n\
+  - `.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md` —\
+  \ auto-dispatch task (cross-reference update for Phase 1)\n- `.opencode/tests/behaviors/helpers.sh`\
+  \ — assertion helpers for enforcement tests\n- `.opencode/tests/with-test-home`\
+  \ — isolated opencode-cli test runner wrapper\n- `.opencode/guidelines/091-incremental-build.md`\
+  \ — incremental build discipline (cross-reference for phased SC structure)\n\n##\
+  \ Dependencies\n\n### DEP-1: No External Spec Dependencies\nThis spec modifies pipeline\
+  \ wiring within existing skills without requiring other specs to be implemented\
+  \ first.\n\n### DEP-2: Phase Internal Dependency Chain\nPhases are dependency-locked\
+  \ per CONS-6. Implementation MUST proceed Phase 1 → 2 → 3 → 4 → 5 sequentially.\n\
+  \n## Change Control\n\n### Status History\n\n| Version | Date | Status | Change\
+  \ |\n|---------|------|--------|--------|\n| 1.0 | 2026-05-18 | DRAFT | Initial\
+  \ specification |\n| 2.0 | 2026-05-18 | REVISED | Restructured into 5 dependency-ordered\
+  \ phases with TDD-compliant SCs; added source-audit confirmation table; replaced\
+  \ Architecture section with phased implementation plan |\n| 2.1 | 2026-05-18 | REVISED\
+  \ | Added Documentation Sources (12 entries); split SC-1 through SC-6 verification\
+  \ into Structural (deterministic grep/ls) + Enforcement test (helpers.sh assertions)\
+  \ per SC-DET gate |\n\n### Revision Notes\n\nVersion 2.0 changes based on source-code\
+  \ audit and adversarial audit recommendations:\n- Restructured flat Architecture\
+  \ section into 5 sequential dependency-locked phases\n- Each phase has entry criteria,\
+  \ specific file target, and exit criteria\n- Each SC has Given/When/Then format\
+  \ + RED test specification\n- Added source-audit confirmation table (5 of 6 gaps\
+  \ confirmed)\n- Added CONS-6 (phase dependency lock)\n- Removed redundant Before/After\
+  \ diagram in favor of phased pipeline flow\n- Each touchpoint file change is now\
+  \ linked to its implementing phase\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)\n\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/694
+updated_at: '2026-12-03T18:39:33+00:00'
