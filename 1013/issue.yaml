@@ -4,7 +4,6 @@ title: '[BUG] review-prep deletes evidence artifacts + invalid URLs — task ins
 status: closed
 labels:
 - bug
-- needs-approval
 - sub-agent
 body: '> **Scope revision: `.opencode#1222` SC-13 protects behavioral evidence artifacts
   from deletion at the hand-off boundary via `artifact_hash` pinning — a file listed
@@ -74,7 +73,7 @@ body: '> **Scope revision: `.opencode#1222` SC-13 protects behavioral evidence a
 
   🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-06-04T05:03:29Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:34+00:00'
 remote_issue: 1013
 remote_url: https://github.com/michael-conrad/.opencode/issues/1013
 promoted_at: '2026-08-27T03:25:12.513586+00:00'
