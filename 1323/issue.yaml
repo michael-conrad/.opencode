@@ -1,8 +1,143 @@
 title: '[SPEC-FIX] Derive .issues/ path prefix and browser URL from session-init repo
   entry instead of hardcoding'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Issue bodies contain a blockquote like:
+
+
+  ```
+
+  > **Full spec and artifacts:** [`.issues/N/`](https://github.com/{owner}/{repo}/tree/issues-data/N/)
+
+  ```
+
+
+  The `.issues/N/` path is hardcoded. For issues filed against a submodule repo, the
+  actual filesystem path differs from `.issues/N/` — the correct prefix is whatever
+  the repo entry''s `issues:` field says in the session-init `## Repo Information`
+  table. The GitHub URL is also hardcoded to `https://github.com` with missing `{owner}/{repo}`
+  in the path.
+
+
+  This causes AI agents reading issue bodies to look in the wrong filesystem location
+  for local spec artifacts.
+
+
+  ## Root Cause
+
+
+  Three generator files construct the blockquote template with hardcoded values instead
+  of deriving them from the session-init `## Repo Information` table:
+
+
+  | File | Lines | Issue |
+
+  |------|-------|-------|
+
+  | `spec-creation/tasks/write.md` Step 6.8 | 479-489 | Hardcoded `https://github.com`,
+  missing `{owner}/{repo}` in URL, hardcoded `.issues/` prefix |
+
+  | `spec-creation/tasks/completion.md` Step 5 | 31-34 | Same pattern |
+
+  | `issue-operations/tasks/creation.md` | 240-248 | Uses `{{REMOTE_BROWSER_URL}}`
+  but still hardcodes `.issues/` prefix |
+
+
+  Two consumer-side files also need updating to document the prefix convention:
+
+
+  | File | Issue |
+
+  |------|-------|
+
+  | `.opencode/.issues/AGENTS.md` | Uses bare `.issues/` paths without clarifying
+  that the prefix comes from the repo entry''s `issues:` field |
+
+  | `.issues/AGENTS.md` | Same gap |
+
+
+  ## Status Update (2026-06-22)
+
+
+  Issue #1321 (closed) already fixed `write.md`, `completion.md`, and both `AGENTS.md`
+  files. The remaining actionable defect is in `creation.md:241`:
+
+
+  ```
+
+  > Full spec and plan artifacts: {{BROWSER_URL}}/{{OWNER}}/{{REPO}}/tree/issues-data/{{ISSUES_PREFIX}}N/
+
+  ```
+
+
+  The `{{ISSUES_PREFIX}}` in the URL path produces `tree/issues-data/.issues/N/` —
+  a 404 on the issues-data branch (the branch root IS `{N}/`, not `.issues/{N}/`).
+  The URL must use `tree/issues-data/N/` without the prefix.
+
+
+  ## Fix
+
+
+  ### `issue-operations/tasks/creation.md`
+
+
+  Replace the blockquote URL path to remove `{{ISSUES_PREFIX}}` from the URL:
+
+
+  ```
+
+  > Full spec and plan artifacts: {{BROWSER_URL}}/{{OWNER}}/{{REPO}}/tree/issues-data/N/
+
+  ```
+
+
+  The `{{ISSUES_PREFIX}}` is still used for the local path reference (the first line
+  of the blockquote), just not in the URL path.
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/issue-operations/tasks/creation.md` | Remove `{{ISSUES_PREFIX}}`
+  from URL path in blockquote |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `creation.md` blockquote URL path uses `tree/issues-data/N/` without `{{ISSUES_PREFIX}}`
+  | `string` | `grep` for `ISSUES_PREFIX` absent from URL path in `creation.md` blockquote
+  |
+
+  | SC-2 | `creation.md` blockquote still uses `{{ISSUES_PREFIX}}` for the local path
+  reference (first line) | `string` | `grep` confirms `ISSUES_PREFIX` present in local
+  path reference |
+
+
+  ## Non-Goals
+
+
+  - Fixing existing issues with wrong paths (#1314, #1097, #1062, #1061) — stale artifacts,
+  generator fix prevents future issues
+
+  - Changing the `local-issues` tool — already handles resolution via qualified names
+
+  - Adding new session-init fields — the `## Repo Information` table already has `url`
+  and `issues:` fields per entry
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:25:54+00:00'
-updated_at: '2026-12-03T20:25:54+00:00'
+updated_at: '2026-12-03T20:26:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1323
