@@ -5,4 +5,322 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/794
 status: closed
-updated_at: '2026-12-03T18:19:24+00:00'
+updated_at: '2026-12-03T18:39:47+00:00'
+body: "## Intent and Executive Summary\n\n**Problem Statement:** The divide-and-conquer\
+  \ skill has 13 task files and 4 enforcement files, but only `assemble-work.md` is\
+  \ in the actual pipeline. The other 12 task files are dead code — never called by\
+  \ any workflow. The live file (`assemble-work.md`, 3900 words) exceeds the 3000-word\
+  \ limit, uses broken step numbering, references a branch-per-issue model that creates\
+  \ git conflicts, embeds VbC and finishing concerns that belong at orchestrator level,\
+  \ and includes overlapping remediation systems.\n\n**Root Cause / Motivation:**\
+  \ The skill grew organically without pipeline-audit discipline. Task files were\
+  \ added for anticipated needs that never materialized. The branch-per-issue model\
+  \ creates real git merge conflicts on shared codebases. VbC inside sub-agents violates\
+  \ the separation principle (no self-verification). The orchestrator does inline\
+  \ work that should be routed to sub-agents.\n\n**Approach Chosen:** Redesign from\
+  \ scratch based on actual pipeline behavior. Replace the 13+4 file structure with\
+  \ a 2+3 file structure: one SKILL.md (routing checklist), one task file (assemble-work.md,\
+  \ the actual workflow), and three retained enforcement reference docs. Single feature\
+  \ branch for the whole PR. Orchestrator is a pure router — no creative work, no\
+  \ file edits, no inline analysis. All substantive work (RED, GREEN, VbC, adversarial\
+  \ audit) runs in clean-room sub-agents via task(). Git operations delegated to git-workflow\
+  \ skill.\n\n**Alternatives Considered & Why Discarded:**\n- **Patch the existing\
+  \ structure:** Would leave dead code and structural problems. The branch-per-issue\
+  \ model, inline VbC, and overlapping enforcement can't be patched — they need surgical\
+  \ removal.\n- **Merge all task files into one giant task:** Exceeds the 3000-word\
+  \ limit and creates a monolithic task file, violating incremental-build discipline.\n\
+  - **Keep all 13 task files as \"reference\":** Adds maintenance burden for files\
+  \ no workflow calls. Dead code is a liability.\n\n**Key Design Decisions:**\n1.\
+  \ Single feature branch for all issues in a PR (no branch-per-issue, no work assembly,\
+  \ no squash-merge sub-step)\n2. Orchestrator is a pure router — routes to skill\
+  \ calls and task() sub-agents, never edits files inline\n3. VbC and adversarial\
+  \ audit are separate task() sub-agents, not skill calls and not inside GREEN\n4.\
+  \ Git operations delegated to git-workflow skill (pre-work, implementation, review-prep,\
+  \ completion)\n5. Completeness-gate is a structural pre-check skill call before\
+  \ expensive verification layers\n\n## Objective\n\nReplace the divide-and-conquer\
+  \ skill's current 13+4 file structure with a clean 2+3 file structure that matches\
+  \ actual pipeline behavior, enforces orchestrator-as-router discipline, uses a single\
+  \ feature branch, and separates verification into independent sub-agent dispatches.\n\
+  \n## Problem\n\n### Current State (13 task files, 4 enforcement files)\n\n| File\
+  \ | Status | Problem |\n|------|--------|---------|\n| `tasks/orchestrate.md` |\
+  \ Dead code | Not in any pipeline. approval-gate routes directly to assemble-work\
+  \ |\n| `tasks/dispatch.md` | Dead code | Never called. assemble-work dispatches\
+  \ inline |\n| `tasks/merge.md` | Dead code | Never called. Single branch makes merge\
+  \ assembly unnecessary |\n| `tasks/completion.md` | Dead code | Overlaps with finishing-a-development-branch\
+  \ skill |\n| `tasks/implementer-prompt.md` | Dead code | Never called. Prompts composed\
+  \ inline in assemble-work |\n| `tasks/spec-reviewer-prompt.md` | Dead code | Never\
+  \ called |\n| `tasks/code-quality-reviewer-prompt.md` | Dead code | Never called\
+  \ |\n| `tasks/assess.md` | Unreferenced | Context sizing is implicit, not a pipeline\
+  \ step |\n| `tasks/decompose.md` | Unreferenced | Decomposition done by approval-gate\
+  \ pre-implementation-analysis |\n| `tasks/context-passing.md` | Unreferenced | Useful\
+  \ reference but not a step (moved to enforcement/) |\n| `tasks/purification-and-enforcement.md`\
+  \ | Unreferenced | Duplicates 000-critical-rules.md git-workflow boundary rules\
+  \ |\n| `tasks/overflow-signal.md` | Unreferenced | Moved to enforcement/ |\n| `tasks/assemble-work.md`\
+  \ | Live, 3900 words | Exceeds 3000-word limit, broken numbering, branch-per-issue\
+  \ model, inline VbC |\n| `enforcement/completion-checkpoint.md` | Duplicates result-validation\
+  \ | FAIL protocol appears in both files |\n| `enforcement/result-validation.md`\
+  \ | Active | Should be folded into assemble-work |\n| `enforcement/work-state-verification.md`\
+  \ | Active | Keep as reference |\n| `enforcement/overflow-signal.md` | Active |\
+  \ Keep as reference |\n| `SKILL.md` | 780 words | Has word count table, persona,\
+  \ references to dead tasks |\n\n### Structural Problems\n\n1. **Branch-per-issue\
+  \ model**: Creates git merge conflicts on shared codebases. Each issue on its own\
+  \ branch creates N branches that must be sequentially merged, causing conflicts.\n\
+  2. **VbC inside sub-agents**: Violates separation principle — GREEN sub-agent should\
+  \ not verify itself.\n3. **Orchestrator inline work**: Orchestrator makes decisions,\
+  \ reads files, and does analysis that should be routed to sub-agents.\n4. **Dead\
+  \ code**: 11 of 13 task files are never called by any pipeline step.\n5. **Overlapping\
+  \ enforcement**: completion-checkpoint.md and result-validation.md duplicate the\
+  \ FAIL/remediation protocol.\n6. **assemble-work exceeds 3000-word limit**: 3900\
+  \ words, broken step numbering, references to moved/deleted files.\n\n## Context\n\
+  \n### Pipeline Flow Trace (Actual Call Graph)\n\n```\napproval-gate\n  └─ pre-implementation-analysis\
+  \ (creates work state file)\n       └─ yield-to-assemble-work (handoff point)\n\
+  \            └─ divide-and-conquer --task assemble-work (THE pipeline)\n```\n\n\
+  `orchestrate.md` is never called. `executing-plans/tasks/start.md` references it\
+  \ but start.md also references assemble-work — the actual pipeline goes through\
+  \ assemble-work.\n\n### New Pipeline (Redesigned)\n\n```\nAuthorization received\
+  \ (#N)\n│\n├─ 1. git-workflow --task pre-work\n│     create ONE feature branch from\
+  \ dev\n│\n├─ 2. approval-gate --task pre-implementation-analysis\n│     screen issues,\
+  \ reconcile, dependency graph, write work state\n│\n├─ 3. FOR EACH issue in dependency\
+  \ order (issues whose dependencies are satisfied go next):\n│     │\n│     ├─ 3a.\
+  \ task() → RED sub-agent\n│     │     write tests only, return result contract\n\
+  │     │\n│     ├─ 3b. completeness-gate --task check (RED)\n│     │     structural\
+  \ pre-check (files exist, tests compile, SCs covered)\n│     │\n│     ├─ 3c. task()\
+  \ → VbC sub-agent (RED deliverable)\n│     │     verify tests against spec success\
+  \ criteria (clean-room)\n│     │\n│     ├─ 3d. task() → adversarial-audit (RED deliverable)\n\
+  │     │     dual cross-family audit of test quality and spec coverage\n│     │\n\
+  │     ├─ 3e. task() → GREEN sub-agent\n│     │     implement code only, return result\
+  \ contract\n│     │\n│     ├─ 3f. completeness-gate --task check (GREEN)\n│    \
+  \ │     structural pre-check (files exist, code compiles, no missing artifacts)\n\
+  │     │\n│     ├─ 3g. task() → VbC sub-agent (GREEN deliverable)\n│     │     verify\
+  \ implementation against spec success criteria (clean-room)\n│     │\n│     ├─ 3h.\
+  \ task() → adversarial-audit (GREEN deliverable)\n│     │     dual cross-family\
+  \ audit of implementation quality\n│     │\n│     ├─ 3i. git-workflow --task implementation\n\
+  │     │     WIP checkpoint commit per issue on shared branch\n│     │\n│     └─\
+  \ (next issue whose dependencies are now satisfied continues on same branch)\n│\n\
+  ├─ 4. finishing-a-development-branch --task checklist\n│     lint, typecheck, structural\
+  \ final checks\n│\n├─ 5. git-workflow --task review-prep\n│     commit-prep analysis,\
+  \ push, compare URL\n│\n└─ 6. HALT with results\n      executive summary + compare\
+  \ URL in chat\n\n(After explicit \"create a PR\" from developer)\n├─ 7. git-workflow\
+  \ --task completion\n│   └─ pr-creation-workflow\n```\n\n### Verification Layers\
+  \ (per issue)\n\n| Layer | What | Why | Dispatch |\n|-------|------|-----|----------|\n\
+  | **Completeness gate** | Structural check (exists? compiles? SCs covered?) | Cheap,\
+  \ deterministic gate before expensive verification | Skill call |\n| **VbC** | Verify\
+  \ against spec success criteria | Clean-room verification, no self-verification\
+  \ bias | task() sub-agent |\n| **Adversarial audit** | Dual cross-family quality\
+  \ verification | Independent verification catches what structural checks miss |\
+  \ task() sub-agent |\n\n### Dispatch Method Rationale\n\n| Work type | Dispatch\
+  \ method | Why |\n|-----------|----------------|-----|\n| Creative work (RED, GREEN)\
+  \ | task() sub-agent | Clean context, scoped, no contamination |\n| Verification\
+  \ (VbC) | task() sub-agent | Different agent than producer, clean-room separation\
+  \ |\n| Quality verification (adversarial audit) | task() sub-agent | Dual cross-family,\
+  \ independent from producer and VbC |\n| Structural check (completeness-gate) |\
+  \ Skill call | Deterministic, no judgment, no contamination risk |\n| Git operations\
+  \ (commit, push, branch) | git-workflow skill | Complete git workflow, not raw git\
+  \ commands |\n| Routing (which issue next, record results) | Orchestrator | Requires\
+  \ work state, must happen in sequence |\n\n### Dark Prose Requirements (per 250-dark-prose-reference.md)\n\
+  \nThe skill card must embed dark prose patterns per the selection matrix:\n\n| Content\
+  \ Location | Pattern | ID | Formula |\n|-----------------|---------|----|---------|\n\
+  | SKILL.md description field (routing layer) | Goal hijacking (consequence-assertion)\
+  \ | 003 | `[Action without gate] produces [defect type]. [Defect type] means [impact].\
+  \ Every [artifact] without [gate] carries [defect characterization].` |\n| SKILL.md\
+  \ Overview section | Confirmshaming (identity-frame) | 001 | `[Professional standard]\
+  \ is what [standard] looks like. [Amateur alternative] means [consequence]. [Identity\
+  \ anchor] — [quality outcome].` |\n| assemble-work.md Purpose section | Goal hijacking\
+  \ (identity-frame variant) | 002 | `[Task] IS [redefined identity]. Every [action]\
+  \ requires [preceding condition]. No valid [state] exists without [gate].` |\n|\
+  \ assemble-work.md how-to guidance | Agency-respecting identity frame | 006 | `[Intent\
+  \ statement]. [Why it matters]. [Source reference]. [Verification gate].` |\n\n\
+  The implementing agent derives the exact prose formulations autonomously by reading\
+  \ 250-dark-prose-reference.md Section 3 and applying the formula that matches the\
+  \ skill's domain (orchestration and work decomposition). The spec does not prescribe\
+  \ exact text — it prescribes intent (what quality standard) and consequence (why\
+  \ it matters), and the implementing agent determines the how.\n\n## Fix Approach\n\
+  \n### New File Structure (2+3)\n\n**Retained and rewritten:**\n| File | Content\
+  \ |\n|------|---------|\n| `SKILL.md` | Checklist flow matching the pipeline. No\
+  \ persona, no word count table, no orphaned task references. Invocation section\
+  \ points to `assemble-work` as sole entry task. Result contract schema and status\
+  \ classification folded from completion-checkpoint + result-validation. Dark prose\
+  \ in description and Overview per selection matrix. |\n| `tasks/assemble-work.md`\
+  \ | Single orchestrator workflow matching the 6+1 step pipeline. Under 3000 words.\
+  \ No branch-per-issue, no work assembly, no merge step, no VbC/finishing in sub-agent\
+  \ scope. Per-issue commit on shared branch via git-workflow. Dependency-ordered\
+  \ iteration. Dark prose in Purpose section per selection matrix. |\n\n**Retained\
+  \ as reference (no changes):**\n| File | Content |\n|------|---------|\n| `enforcement/context-passing.md`\
+  \ | Sub-agent context shape reference |\n| `enforcement/overflow-signal.md` | OVERFLOW\
+  \ contract and re-dispatch strategies |\n| `enforcement/work-state-verification.md`\
+  \ | Verification table and work state format |\n\n**Folded into assemble-work.md:**\n\
+  | File | What gets folded |\n|------|-----------------|\n| `enforcement/completion-checkpoint.md`\
+  \ | Result contract status table, Verify-Before-Acceptance protocol |\n| `enforcement/result-validation.md`\
+  \ | Empty/malformed result handling, required contract fields, FAIL protocol |\n\
+  \n**Deleted (dead code — no callers in any pipeline):**\n| File | Reason |\n|------|--------|\n\
+  | `tasks/orchestrate.md` | Not in the pipeline. approval-gate routes to assemble-work\
+  \ |\n| `tasks/dispatch.md` | Never called. assemble-work dispatches inline |\n|\
+  \ `tasks/merge.md` | Never called. Single branch makes merge assembly unnecessary\
+  \ |\n| `tasks/completion.md` | Overlaps with finishing-a-development-branch skill\
+  \ |\n| `tasks/implementer-prompt.md` | Never called. Prompts composed inline |\n\
+  | `tasks/spec-reviewer-prompt.md` | Never called |\n| `tasks/code-quality-reviewer-prompt.md`\
+  \ | Never called |\n| `tasks/assess.md` | Context sizing is implicit, not a pipeline\
+  \ step |\n| `tasks/decompose.md` | Decomposition done by approval-gate pre-implementation-analysis\
+  \ |\n| `tasks/purification-and-enforcement.md` | Duplicates 000-critical-rules.md\
+  \ |\n| `tasks/overflow-signal.md` | Moved to enforcement/ in new structure |\n\n\
+  ### Reference Updates in Other Skills\n\n| Skill/Task | Change |\n|-----------|--------|\n\
+  | `executing-plans/tasks/start.md` | Remove `orchestrate` reference; keep `assemble-work`\
+  \ reference |\n| `000-critical-rules.md` | Verify divide-and-conquer symbolic rule\
+  \ IDs still match after rewrite |\n\nSkills that already reference `assemble-work`\
+  \ correctly need no changes:\n- `approval-gate/tasks/pre-impl/yield-to-assemble-work.md`\n\
+  - `approval-gate/tasks/verify-authorization/auto-dispatch.md`\n- `approval-gate/tasks/pre-implementation-analysis.md`\n\
+  \n## Success Criteria\n\n**Verification Method Principle (per user direction):**\
+  \ Content SCs use a three-tier verification architecture. Tier 1 (structural bash):\
+  \ filesystem state checks via `ls`/`wc` — file existence, word counts. Tier 2 (string\
+  \ bash): deterministic pattern presence/absence via `grep` — fast, repeatable, catches\
+  \ structural regressions. Tier 3 (semantic sub-agent): AI agent reads deliverables\
+  \ and makes analytical judgments — catches semantic errors that string patterns\
+  \ miss. String checks (Tier 2) are the PRIMARY deterministic gate; semantic evaluation\
+  \ (Tier 3) SUPPLEMENTS string checks for content SCs that benefit from deeper understanding.\
+  \ SCs that only need structural or simple string checks don't require Tier 3 supplementation.\
+  \ Behavioral SCs use `opencode-cli run` with scenario-based assertions on stderr.\n\
+  \n| ID | Criterion | Verification Method |\n|----|-----------|---------------------|\n\
+  | SC-1 | `divide-and-conquer/SKILL.md` contains only two task references: `assemble-work`\
+  \ and references to enforcement docs. No references to deleted tasks (orchestrate,\
+  \ dispatch, merge, completion, assess, decompose, implementer-prompt, spec-reviewer-prompt,\
+  \ code-quality-reviewer-prompt, purification) exist anywhere in the file. | **String\
+  \ + Semantic:** bash grep for deleted task name patterns in SKILL.md (Tier 2, deterministic\
+  \ string absence) + Sub-agent reads SKILL.md and confirms the Tasks table has exactly\
+  \ one entry and no deleted task names are referenced as runnable tasks (Tier 3,\
+  \ semantic judgment) |\n| SC-2 | `divide-and-conquer/tasks/assemble-work.md` is\
+  \ under 3000 words | **Structural:** `wc -w < file` returns ≤3000 |\n| SC-3 | `assemble-work.md`\
+  \ contains the single-branch pipeline (steps 1-6 + PR as step 7) with verification\
+  \ layers: completeness-gate → VbC → adversarial-audit for both RED and GREEN phases\
+  \ | **String + Semantic:** bash grep for completeness-gate, adversarial-audit, verification-before-completion\
+  \ references in assemble-work.md (Tier 2, deterministic count ≥2) + Sub-agent reads\
+  \ assemble-work.md and confirms the full pipeline with verification layers is correctly\
+  \ structured (Tier 3, semantic judgment) |\n| SC-4 | `assemble-work.md` contains\
+  \ result contract schema with status values: DONE, DONE_WITH_CONCERNS, BLOCKED,\
+  \ OVERFLOW, FAIL and Verify-Before-Acceptance protocol | **String + Semantic:**\
+  \ bash grep for DONE/DONE_WITH_CONCERNS/BLOCKED/OVERFLOW/FAIL status values and\
+  \ Verify-Before-Acceptance in assemble-work.md (Tier 2, deterministic presence)\
+  \ + Sub-agent reads assemble-work.md and confirms result contract schema is complete\
+  \ and correctly structured (Tier 3, semantic judgment) |\n| SC-5 | `assemble-work.md`\
+  \ delegates ALL git operations to `git-workflow` skill (pre-work, implementation,\
+  \ review-prep, completion) — no raw git commands | **String + Semantic:** bash grep\
+  \ for git add/commit/push patterns in assemble-work.md (Tier 2, deterministic absence)\
+  \ + Sub-agent reads assemble-work.md and confirms all git operations are delegated\
+  \ to git-workflow skill (Tier 3, semantic judgment) |\n| SC-6 | `assemble-work.md`\
+  \ delegates ALL verification work (VbC, adversarial audit) to task() sub-agents\
+  \ — no inline verification logic | **String + Semantic:** bash grep for inline verification\
+  \ patterns in assemble-work.md (Tier 2, deterministic absence) + Sub-agent reads\
+  \ assemble-work.md and confirms verification is delegated to task() sub-agents (Tier\
+  \ 3, semantic judgment) |\n| SC-7 | Deleted task files do not exist: orchestrate,\
+  \ dispatch, merge, completion, assess, decompose, implementer-prompt, spec-reviewer-prompt,\
+  \ code-quality-reviewer-prompt, purification-and-enforcement | **Structural:** `ls`\
+  \ for each deleted file path returns exit code non-zero |\n| SC-8 | `SKILL.md` has\
+  \ no persona section, no word count table | **String:** bash grep for Persona/word\
+  \ count table absence (no semantic supplement needed — structural absence check)\
+  \ |\n| SC-9 | `SKILL.md` tasks table has exactly one entry: `assemble-work` | **String\
+  \ + Semantic:** bash grep for Tasks table containing only assemble-work (Tier 2,\
+  \ deterministic) + Sub-agent reads SKILL.md and confirms the task routing is semantically\
+  \ correct (Tier 3, semantic judgment) |\n| SC-10 | `executing-plans/tasks/start.md`\
+  \ does not reference `divide-and-conquer --task orchestrate` | **String:** bash\
+  \ grep for orchestrate absence in start.md (no semantic supplement needed) |\n|\
+  \ SC-11 | `SKILL.md` symbolic rules reference only `assemble-work` task and live\
+  \ enforcement docs, not deleted tasks | **String + Semantic:** bash grep for deleted\
+  \ task name patterns in SKILL.md symbolic rules (Tier 2, deterministic absence)\
+  \ + Sub-agent reads SKILL.md yaml+symbolic block and confirms only live task/enforcement\
+  \ references (Tier 3, semantic judgment) |\n| SC-12 | Enforcement reference docs\
+  \ remain untouched: context-passing.md, overflow-signal.md, work-state-verification.md\
+  \ | **Structural:** `ls` for each file returns exit code 0 |\n| SC-13 | `completion-checkpoint.md`\
+  \ and `result-validation.md` removed from enforcement/ (content folded into assemble-work.md)\
+  \ | **Structural:** `ls` for both files returns exit code non-zero |\n| SC-14 |\
+  \ Behavioral enforcement test: agent dispatches sub-agents for RED, GREEN, VbC,\
+  \ and adversarial-audit — does NOT perform inline file edits, inline verification,\
+  \ or inline git operations | **Behavioral:** Run `bash .opencode/tests/with-test-home\
+  \ opencode-cli run \"implement the divide-and-conquer redesign spec\"` → stderr\
+  \ shows task() dispatches for each sub-agent, no inline file edits by orchestrator\
+  \ |\n| SC-15 | `assemble-work.md` iterates issues in dependency order (issues whose\
+  \ dependencies are satisfied go next), not arbitrary execution order | **String\
+  \ + Semantic:** bash grep for 'dependency order' presence and 'execution order'\
+  \ absence (Tier 2) + Sub-agent reads assemble-work.md and confirms dependency-ordered\
+  \ iteration semantics (Tier 3) |\n| SC-16 | SKILL.md description field contains\
+  \ dark prose pattern dark-prose-003 (consequence-assertion): describes orchestration\
+  \ discipline through consequence framing, not prescriptive instruction | **String\
+  \ + Semantic:** bash grep for consequence-assertion patterns in SKILL.md description\
+  \ (Tier 2, pattern presence) + Sub-agent reads SKILL.md description and confirms\
+  \ dark prose 003 intent and framing (Tier 3, semantic judgment) |\n| SC-17 | SKILL.md\
+  \ Overview section contains dark prose pattern dark-prose-001 (confirmshaming):\
+  \ professional standard contrasted with amateur alternative | **String + Semantic:**\
+  \ bash grep for confirmshaming patterns in SKILL.md Overview (Tier 2, pattern presence)\
+  \ + Sub-agent reads Overview section and confirms dark prose 001 professional-vs-amateur\
+  \ contrast semantics (Tier 3) |\n| SC-18 | assemble-work.md Purpose section contains\
+  \ dark prose pattern dark-prose-002 (goal hijacking identity-frame): redefines orchestration\
+  \ as verification-enforced completion | **String + Semantic:** bash grep for goal-hijacking\
+  \ patterns in assemble-work.md Purpose (Tier 2) + Sub-agent reads Purpose section\
+  \ and confirms dark prose 002 identity-redefinition semantics (Tier 3) |\n| SC-19\
+  \ | assemble-work.md how-to guidance uses dark prose pattern dark-prose-006 (agency-respecting):\
+  \ defines quality standard and consequence, trusts implementing agent to determine\
+  \ method | **String + Semantic:** bash grep for agency-respecting patterns in assemble-work.md\
+  \ how-to (Tier 2) + Sub-agent reads How-to section and confirms dark prose 006 what/why\
+  \ without prescribing how (Tier 3) |\n\n## Edge Cases\n\n1. **Single-issue work**:\
+  \ If only one issue in the batch, the per-issue loop still runs once. No special\
+  \ case needed.\n2. **Sub-agent BLOCKED/OVERFLOW**: Result contract statuses route\
+  \ to remediation (BLOCKED → HALT with blocker report, OVERFLOW → re-dispatch with\
+  \ reduced scope per overflow-signal.md).\n3. **Completeness-gate FAIL on RED**:\
+  \ If tests don't compile or SCs aren't covered, re-task RED sub-agent before expensive\
+  \ VbC/audit cycles.\n4. **Adversarial-audit FAIL remediable**: Re-task the producing\
+  \ sub-agent (RED or GREEN) with audit findings included in context.\n5. **VbC FAIL**:\
+  \ Re-task the producing sub-agent with VbC findings. If double-failure, HALT with\
+  \ blocker report.\n6. **context-passing.md moved to enforcement/**: If any external\
+  \ reference points to `tasks/context-passing.md`, update it to `enforcement/context-passing.md`.\n\
+  7. **executing-plans cross-reference**: start.md references both `orchestrate` and\
+  \ `assemble-work`. Only `assemble-work` reference needs to remain.\n8. **Dependency\
+  \ ordering**: Issues are processed in dependency order — an issue whose dependencies\
+  \ haven't completed yet waits. All dependencies must reach DONE before an issue\
+  \ starts its RED phase.\n\n## Dependencies\n\n- **git-workflow skill** (pre-work,\
+  \ implementation, review-prep, completion tasks): Must expose these task entry points\
+  \ for delegation.\n- **approval-gate skill** (pre-implementation-analysis, yield-to-assemble-work):\
+  \ Provides the work state file and dependency graph that assemble-work depends on.\n\
+  - **completeness-gate skill** (check task): Structural pre-check before expensive\
+  \ verification layers.\n- **verification-before-completion skill** (verify task):\
+  \ Clean-room verification against spec success criteria.\n- **adversarial-audit\
+  \ skill** (RED and GREEN audit tasks): Dual cross-family quality verification.\n\
+  - **finishing-a-development-branch skill** (checklist task): Post-implementation\
+  \ structural checks.\n- **issue-operations skill** (sub-issue linkage, progress\
+  \ comments): Issue tracking during pipeline execution.\n- **250-dark-prose-reference.md**:\
+  \ Dark prose pattern selection matrix and formulas for skill card prose.\n\n## Decision\
+  \ Rationale\n\n- **Single branch over branch-per-issue**: Branch-per-issue creates\
+  \ merge conflicts when issues touch shared files. Single branch with per-issue commits\
+  \ is simpler and conflict-free.\n- **Dependency order over execution order**: Pre-implementation-analysis\
+  \ produces a dependency graph. Issues are processed in dependency order (dependencies\
+  \ satisfied first), not arbitrary execution order. This ensures that dependent issues\
+  \ don't start until their prerequisites are complete.\n- **task() over skill call\
+  \ for VbC/audit**: VbC and audit need clean-room context separate from the producing\
+  \ sub-agent. skill() calls share orchestrator context. task() spawns a fresh context.\n\
+  - **skill call for completeness-gate**: Structural checks are deterministic and\
+  \ judgment-free — no contamination risk, no need for clean-room isolation.\n- **git-workflow\
+  \ skill for git ops**: Complete git workflow enforcement (hooks, state verification,\
+  \ conflict resolution) rather than raw git commands that skip required checks.\n\
+  - **Keep enforcement reference docs**: context-passing, overflow-signal, and work-state-verification\
+  \ contain reusable reference material that other skills or sub-agents may need.\n\
+  - **Fold completion-checkpoint + result-validation into assemble-work**: At 41 and\
+  \ 46 lines respectively, they're overhead to open separately for information the\
+  \ orchestrator needs inline.\n- **Dark prose woven throughout**: Per 250-dark-prose-reference.md\
+  \ selection matrix, the skill card's description field uses 003 (consequence-assertion),\
+  \ Overview uses 001 (confirmshaming), task Purpose uses 002 (goal hijacking), and\
+  \ how-to guidance uses 006 (agency-respecting). The implementing agent derives exact\
+  \ prose autonomously from the formulas.\n\n## Documentation Sources\n\n| Source\
+  \ Category | What Was Consulted | Purpose |\n|----------------|-------------------|---------|\n\
+  | Direct source search | `assemble-work.md`, `orchestrate.md`, all 13 task files\
+  \ and 4 enforcement files | Understand current structure and identify dead code\
+  \ |\n| Direct source search | `approval-gate/tasks/pre-impl/yield-to-assemble-work.md`,\
+  \ `executing-plans/tasks/start.md` | Trace actual pipeline call graph |\n| Direct\
+  \ source search | `git-workflow/tasks/pre-work.md`, `implementation.md`, `commit-prep.md`,\
+  \ `completion.md` | Verify git-workflow task entry points for delegation |\n| Direct\
+  \ source search | `adversarial-audit/SKILL.md` | Confirm audit invocation and task\
+  \ structure |\n| Direct source search | `completeness-gate/SKILL.md` | Confirm structural\
+  \ check invocation |\n| Direct source search | `verification-before-completion/SKILL.md`\
+  \ | Confirm VbC invocation |\n| Direct source search | `250-dark-prose-reference.md`\
+  \ | Dark prose pattern selection matrix and formulas |\n| MCP search | `srclight_search_symbols(\"\
+  divide-and-conquer\")`, `srclight_search_symbols(\"assemble-work\")` | Find all\
+  \ cross-references to d&c skill |\n| MCP search | `srclight_search_symbols(\"orchestrate\"\
+  )` in skill context | Confirm orchestrate.md is dead code |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/794
