@@ -1,8 +1,106 @@
 title: '[SPEC-FIX] Exhaustive Issue Closure in Cleanup — Recursive Sub-Issue and Plan
   Traversal'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Intent and Executive Summary
+
+
+  **Problem Statement:** The git-workflow cleanup task closed parent spec issues (#733-#736,
+  #767) and some plan issues (#739, #740) but missed orphaned sub-issues (#741-#745)
+  and a plan issue (#738). The cleanup logic only closes issues directly listed in
+  the PR body — it does not traverse the sub-issue hierarchy to find every open issue
+  that should be closed.
+
+
+  **Root Cause / Motivation:** The cleanup task reads `Fixes #N` / `Implements #N`
+  from the PR body and closes those exact issue numbers. It does not:
+
+  - Read sub-issues of closed plans via `github_issue_read(method=get_sub_issues)`
+
+  - Find plan issues that reference closed specs via body cross-references
+
+  - Detect phase sub-issues whose parent plan was closed
+
+
+  **Approach Chosen:** Add an exhaustive issue closure procedure to the cleanup task
+  that:
+
+  1. Closes all issues listed in the PR body (existing behavior)
+
+  2. Reads sub-issues of each closed issue and closes them recursively
+
+  3. Searches for plan issues that reference the closed spec numbers
+
+  4. Validates that the branch content is on `dev` before closing (prevent premature
+  closure)
+
+
+  **Key Design Decisions:**
+
+  - Recursive traversal — close parent, then find and close children
+
+  - Verification gate — do not close any issue unless the merged branch content is
+  confirmed on dev
+
+  - Idempotent — already-closed issues are skipped gracefully
+
+
+  ---
+
+
+  ## Problem
+
+
+  During cleanup of PR #768 (michael-conrad/.opencode), the following issues were
+  orphaned open:
+
+  - **#738** — [PLAN] for spec #733 (preamble) — never closed
+
+  - **#741** through **#745** — Phase sub-issues of plan #740 — never closed
+
+
+  The cleanup ran through the standard git-workflow cleanup task, which closed #733-#736
+  and #767 from the PR body''s "Implements" lines, plus #739-#740 (plans that happened
+  to be listed). But #738 and #741-#745 were missed because they weren''t in the PR
+  body.
+
+
+  ## Affected Files
+
+
+  `skills/git-workflow/tasks/cleanup/issue-closure.md` — Add exhaustive issue closure
+  procedure
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Classification | Verification |
+
+  |----|-------------|----------------|-------------|
+
+  | SC-1 | After closing PR-listed issues, cleanup reads sub-issues of each and closes
+  them recursively | Testable behavior | `opencode-cli run` — simulate cleanup with
+  a closed parent issue that has sub-issues. Verify sub-issues are read and closed.
+  |
+
+  | SC-2 | Cleanup searches for plan issues referencing closed spec numbers and closes
+  them | Testable behavior | `opencode-cli run` — simulate cleanup where a plan issue
+  exists referencing a closed spec. Verify plan is found and closed. |
+
+  | SC-3 | Cleanup validates merged content is on dev before closing any issue | Testable
+  behavior | `opencode-cli run` — simulate cleanup with incomplete merge. Verify issues
+  are NOT closed. |
+
+  | SC-4 | Already-closed issues are skipped with a log message (idempotent) | Non-testable
+  prose | Semantic AI verification: read issue-closure.md — verify idempotency handling
+  documented |
+
+
+  ## Dependency Chain
+
+
+  No hard dependencies — this is a procedural fix to an existing task file.'
 created_at: '2026-12-03T20:02:12+00:00'
-updated_at: '2026-12-03T20:02:12+00:00'
+updated_at: '2026-12-03T20:02:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/770
