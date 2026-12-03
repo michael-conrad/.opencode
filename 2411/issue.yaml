@@ -1,4 +1,93 @@
 labels:
 - approved-for-pr
 - spec-cleared
-updated_at: '2026-08-29T16:13:23+00:00'
+updated_at: '2026-12-03T18:59:41+00:00'
+body: '> **Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2411/**
+
+
+  ## Problem
+
+
+  Multiple guideline condensation specs (e.g., #2347, #2348, #2349, #2350, #2352,
+  #2353, #2354, #2357) contained success criteria imposing hard byte-count, token-count,
+  percentage, or line-count reduction thresholds as PASS/FAIL criteria (e.g., "post-condensation
+  byte count < N bytes", "reduced by at least N tokens", "~N% reduction", "token count
+  ≤ N"). These are false targets: the condensation savings are an emergent property
+  of correctly implementing the content-based SCs (which define WHAT to move/retain/remove),
+  not a target to optimize toward. A hard numerical threshold incentivizes aggressive
+  trimming to hit a number rather than faithful implementation, causes agent malfunction,
+  and improper reworking.
+
+
+  ## Scope
+
+
+  - **In:** Add a rule to the `Prohibited Content Patterns` section of `.opencode/reference/spec-structure-standards.md`
+  prohibiting false numerical targets (hard byte-count, token-count, percentage, or
+  line-count reduction thresholds) as PASS/FAIL criteria in specs.
+
+  - **In:** The rule MUST state that SCs define WHAT to move/retain/remove; savings
+  are an emergent property of correctly implementing content-based SCs; a hard numerical
+  threshold is a FAIL.
+
+  - **In:** Include correct/incorrect examples demonstrating the prohibited pattern
+  vs. the compliant content-based SC.
+
+  - **In:** Anchor the rule so spec-creation pipeline tasks (validate/audit) enforce
+  it.
+
+  - **In:** A behavioral enforcement test is expected — a spec-creation test scenario
+  that asserts the agent flags/refuses a false numerical target.
+
+
+  **Out of scope:**
+
+  - Retroactively revising the existing condensation specs (#2347, #2348, #2349, #2350,
+  #2352, #2353, #2354, #2357) — separate remediation.
+
+  - Changing the evidence type taxonomy or other sections of `spec-structure-standards.md`.
+
+  - Altering the preload mechanism or `opencode.jsonc`.
+
+
+  ## Approach
+
+
+  Add a new entry to the `Prohibited Content Patterns` section of `.opencode/reference/spec-structure-standards.md`,
+  the canonical reference read by both spec-creation producers (`spec-creation/tasks/create.md`)
+  and spec-audit tasks. The entry classifies hard numerical reduction thresholds as
+  FAIL and provides correct/incorrect examples. Because the spec-creation validate/audit
+  pipeline reads this reference via mandatory Read-links, the rule is automatically
+  anchored into enforcement. A behavioral enforcement test scenario asserts the agent
+  flags/refuses a spec containing a false numerical target.
+
+
+  ## Impact
+
+
+  - **Risk:** Existing condensation specs contain the now-prohibited thresholds. **Mitigation:**
+  The rule applies to new/revised specs; remediation of existing specs is explicitly
+  out of scope.
+
+  - **Risk:** The rule could be misread as banning all quantitative SCs. **Mitigation:**
+  The rule targets reduction thresholds as PASS/FAIL targets only — content-based
+  measurable SCs remain valid.
+
+  - **Risk:** Enforcement depends on spec-creation validate/audit tasks reading the
+  reference. **Mitigation:** The reference is already read via mandatory Read-links;
+  the behavioral test verifies enforcement.
+
+  - **Depends on:** `.opencode/reference/spec-structure-standards.md` and the spec-creation
+  pipeline reading it.
+
+  - **Action:** Approve to proceed with implementation.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2411
