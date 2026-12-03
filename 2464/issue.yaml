@@ -1,8 +1,47 @@
 title: '[BUG] spec-creation create.md blockquote template uses stale issues-data path
   .issues/N - pushed blockquote 404s'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+  spec-creation/tasks/create.md Step 4 blockquote template emits `https://github.com/<owner>/<repo>/tree/issues-data/.issues/{N}/`.
+  The actual issues-data branch layout keys directories at the branch root (verified:
+  `199/` exists at branch root via git ls-tree / web browse; `.issues/199/` returns
+  404). Remote issue #199 in NewsRx/hermes-ingest-pubmed carries the resulting broken
+  blockquote: `> Full spec and plan artifacts: https://github.com/NewsRx/hermes-ingest-pubmed/tree/issues-data/.issues/199/`
+  — a 404 link.
+
+
+  ## Expected behavior
+
+  Template should emit the factually correct layout path `tree/issues-data/{N}/` so
+  pushed blockquote URLs resolve. Observed working form (used by create runs on 2026-09-23
+  for issues-data/205/): `https://github.com/NewsRx/hermes-ingest-pubmed/tree/issues-data/205/`.
+
+
+  ## Steps to reproduce
+
+  1. Create a spec via spec-creation create task (any issue).
+
+  2. Observe the Spec Reference Blockquote written to the remote issue body uses `tree/issues-data/.issues/{N}/`.
+
+  3. Fetch the URL — 404.
+
+
+  ## Component affected
+
+  `.opencode/skills/spec-creation/tasks/create.md` Step 4 template. Existing damage:
+  NewsRx/hermes-ingest-pubmed#199 body blockquote (needs repair after template fix).
+
+
+  ## Discovered during
+
+  Spec-creation runs 2026-09-23 for hermes-ingest-pubmed local issues #204/#205 (the
+  #205 create sub-agent flagged this; #2462 filed separately for the SC-table column-count
+  conflict found in the same run).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-12-03T20:34:18+00:00'
-updated_at: '2026-12-03T20:34:18+00:00'
+updated_at: '2026-12-03T20:34:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2464
