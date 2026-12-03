@@ -1,9 +1,54 @@
 title: '[SPEC] Notebook MCP deny-by-default + dedicated notebook-ops subagent'
-status: open
+status: closed
 labels:
-- needs-approval
 - spec
-body: ''
+body: "## Why\n\nMeasured evidence from `opencode.db` (3,444 sessions, 2026-03 → 2026-10):\
+  \ the the-notebook-mcp server has **0 tool uses in seven months** and currently\
+  \ logs `status=failed` (\"server unavailable\") on every session start — it contributes\
+  \ startup latency now and ~3-5K tokens of schema whenever it does load. Its config\
+  \ is also duplicated (global and project config both define it).\n\nDeveloper statements\
+  \ fixing the design: the `tools/jupyter*` shell scripts \"were supposed to have\
+  \ been purged in favor of the notebook plugin\" — the MCP is the sole intended path\
+  \ for notebook work, no alternative-path pairing applies. The server being broken\
+  \ right now \"is not relevant\": the card is designed for the intended end-state,\
+  \ and ships now so the intent-match surface exists when the server is healthy.\n\
+  \nConstraint from the developer: **no plugin removals** — this deck is shared across\
+  \ projects. The token cost must therefore be cut by *hiding*, not deleting.\n\n\
+  Mechanism (verified against opencode docs + source, Oct 2026): a blanket `permission`\
+  \ deny rule on a tool pattern (`\"the-notebook_*\": \"deny\"`) removes the tool's\
+  \ schema from the LLM request entirely (v1 `resolveTools`/`Permission.disabled`;\
+  \ v2 `whollyDisabled`). Servers must stay `enabled: true` — a globally disabled\
+  \ server cannot be re-enabled per-agent. Agent-level permission rules take precedence\
+  \ over global rules (docs: permissions, agents; mcp-servers \"Per agent\").\n\n\
+  Design principle adopted in exploration: **every global deny is paired with a dedicated\
+  \ subagent card that allows the pattern** — no deny ships without its allow-surface.\n\
+  \n## Final What\n\n1. Deck config (`.opencode/opencode.jsonc`) gains `\"permission\"\
+  : { \"the-notebook_*\": \"deny\" }`. Both existing the-notebook-mcp server definitions\
+  \ stay exactly as configured (global and project duplicate — no removals).\n2. New\
+  \ subagent card `.opencode/agent/notebook-ops.md`:\n   - `mode: subagent`, dispatched\
+  \ via the task tool on notebook/jupyter intent.\n   - Explicit `permission: { \"\
+  the-notebook_*\": \"allow\" }` (never rely on the `ask` default).\n   - Minimal,\
+  \ matchable description (~20 words): *\"Jupyter notebook operations via notebook\
+  \ MCP — start/stop server, create and run notebooks, manage kernels. Dispatch for\
+  \ notebook work.\"*\n   - Card body carries the notebook tool-handling instructions\
+  \ (server start/stop on port 18888, notebook lifecycle, kernel management) and one\
+  \ standing rule: if the notebook MCP is unavailable, report that in the result —\
+  \ do not retry tool calls.\n   - A health-check-first instruction in the card body\
+  \ prevents dispatching into a dead server from producing confusing partial work.\n\
+  \n## Verification\n\n- Behavioral runs (server healthy): main agent session exposes\
+  \ no `the-notebook_*` tools; notebook-ops dispatch exposes them and completes a\
+  \ server start/stop or notebook operation without a permission stall.\n- Behavioral\
+  \ run (server unavailable): the notebook-ops session reports the unavailability\
+  \ instead of retrying.\n- First-turn invariance: once the server is fixed, first-turn\
+  \ `tokens.input` for a standard main-agent session does **not** grow vs the post-change\
+  \ baseline (the deny prevents schema regrowth) — measured from `opencode.db`.\n\
+  - Structural checks: deny rule present, card frontmatter and description word-count,\
+  \ both server definitions untouched.\n\nOut of scope: ragsync (not set up yet —\
+  \ developer instruction), the `tools/jupyter*` script purge (separate deck-debt\
+  \ item — recorded, not part of this change), floor external-access table rewrite\
+  \ (separate governed edit covering all three plugin changes), MCP definition relocation\
+  \ or deduplication.\n"
 created_at: '2026-10-10T02:47:40+00:00'
-updated_at: '2026-10-10T02:48:01+00:00'
+updated_at: '2026-12-03T19:01:42+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2570
+remote_url: https://github.com/michael-conrad/.opencode/issues/2570
