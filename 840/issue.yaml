@@ -1,5 +1,464 @@
 number: 840
 title: '[SPEC] Git-Workflow Skill Restructure: Self-Enforcing Pipeline with Verification-Gate'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/840
 status: closed
+body: "## Objective\n\nRestructure the `git-workflow` skill so that pipeline bypass\
+  \ is architecturally impossible through data-flow dependency rather than prose prohibition.\
+  \ Each pipeline step produces YAML artifacts that the next step requires as mandatory\
+  \ inputs. If an artifact doesn't exist or is invalid, the next step fails with a\
+  \ structured BLOCKED result — not a warning.\n\n## Problem Statement\n\nThe agent\
+  \ repeatedly bypasses PR creation requirements (VbC tables, audit cross-validation,\
+  \ verification attestation) because current enforcement is entirely reactive prose\
+  \ — guideline text, symbolic rules, and warning blocks injected after violations.\
+  \ The agent can and does ignore these.\n\nRoot causes identified:\n\n1. **No verification\
+  \ gate in git-workflow.** VbC and audit are called by `divide-and-conquer/assemble-work`,\
+  \ not by git-workflow. There's no structural dependency. The agent skips straight\
+  \ from implementation → review-prep → PR creation without running verification.\n\
+  \n2. **enforcement-gate doesn't check VbC/audit completion.** It checks submodule\
+  \ liveness, commit counts, existing PR state, and merge conflicts — not whether\
+  \ verification artifacts exist.\n\n3. **VbC/audit check is too late.** Step 4.75\
+  \ in `create-pr.md` checks `./tmp/artifacts/` after squash/push — the horse has\
+  \ left the barn. Changes are already on the remote.\n\n4. **review-prep pushes before\
+  \ verification.** The agent pushes unverified code.\n\n5. **pre-work.md is 3,622\
+  \ words** — 21% over the atomic task limit. Too complex for reliable agent following.\n\
+  \n6. **SKILL.md routing table has wrong word counts.** `pre-work` listed at ~480\
+  \ (actual 3,622). `create-pr` sub-task listed at ~550 (actual 1,671). False signals\
+  \ about complexity.\n\n7. **4 referenced submodule sub-agent tasks don't exist as\
+  \ files.** Listed in SKILL.md but implemented as commands elsewhere.\n\n8. **commit-prep.md\
+  \ is unrouted.** 1,131 words, not in the SKILL.md task table. Invisible to the agent.\n\
+  \n9. **pre-merge-verification.md is a 67-word stub** duplicating verify-merge.md.\n\
+  \n10. **Task nesting is inconsistent.** Some tasks have sub-task directories (`pr-creation/`,\
+  \ `cleanup/`, `review-prep/`, `provenance/`), others are flat monoliths.\n\n11.\
+  \ **Artifact format is JSON** — poor for LLM parsing. YAML is more natural.\n\n\
+  12. **BLOCKED messages and SKILL.md prose are reactive plain text.** They use advisory\
+  \ language (\"should,\" \"must ensure,\" \"please verify\") that agents rationalize\
+  \ around. Dark prose + bright-line rules close the conceptual gap.\n\n13. **\"PASS\
+  \ with caveats\" IS FAIL.** The verification-gate must treat any non-100%-clean\
+  \ PASS as FAIL. \"PASS with concerns,\" \"functionally equivalent,\" \"PASS with\
+  \ notes,\" \"PASS with caveats,\" and \"inconclusive\" are all FAIL — requiring\
+  \ remediation, not advancement. This is the architectural enforcement of `000-critical-rules.md`\
+  \ §critical-rules-020 and `065-verification-honesty.md` §Hard Failure Discipline.\n\
+  \n14. **Evidence chain integrity is not verified.** VbC YAML and audit YAML are\
+  \ summary artifacts — they claim PASS but may reference behavioral evidence logs\
+  \ (`./tmp/behavioral-evidence-SC-*.log`), penetration testing outputs, and other\
+  \ test artifacts that don't exist. A summary PASS with missing underlying evidence\
+  \ is a fabrication, not a verification. The gate must verify the evidence chain:\
+  \ summary YAML exists, AND every evidence artifact referenced in the YAML exists\
+  \ on disk.\n\n15. **Sub-agents cannot dispatch sub-agents.** When a sub-agent attempts\
+  \ `task()` to dispatch a further sub-agent, the dispatch fails. The sub-agent then\
+  \ bypasses workflow requirements to work around the failure. Pre-work decomposition\
+  \ must account for this: the orchestrator dispatches each pre-work sub-task individually,\
+  \ not through an intermediary routing file that tries to dispatch its own sub-agents.\n\
+  \n## Context\n\n- **Affected skill:** `skills/git-workflow/` (within this `.opencode`\
+  \ repo)\n- **Pipeline flow:** authorization → pre-work → implementation → VbC →\
+  \ audit → verification-gate → review-prep → pr-creation → cleanup\n- **Current gap:**\
+  \ No structural dependency between VbC/audit and review-prep/pr-creation; no evidence\
+  \ chain verification\n- **Parent repo:** `michael-conrad/opencode-config` (where\
+  \ this submodule is checked out)\n- **Issue #66** (closed, not_planned) addressed\
+  \ dispatch standardization, not pipeline architecture\n- **Dark prose reference:**\
+  \ `250-dark-prose-reference.md` — this spec mandates dark prose for all agent-facing\
+  \ BLOCKED messages, bright-line rules for all enforcement gates, and appropriate\
+  \ dark prose patterns for SKILL.md sections\n- **Critical rules reference:** `000-critical-rules.md`\
+  \ §critical-rules-020 (soft-passing prohibition) and §critical-rules-hard-fail (hard\
+  \ failure discipline) — verification-gate enforces these architecturally, not just\
+  \ via prose\n- **Evidence preservation reference:** `060-tool-usage.md` §3 — behavioral\
+  \ evidence artifacts (`./tmp/behavioral-evidence-*.{log,json}`) MUST NOT be deleted\
+  \ before PR merge cleanup\n\n## Dark Prose and Bright-Line Requirements\n\nAll agent-facing\
+  \ text in the restructured skill MUST conform to the dark prose patterns defined\
+  \ in `250-dark-prose-reference.md`. This is a structural requirement, not an advisory\
+  \ one.\n\n### Pattern Selection (per Section 2 Matrix)\n\n| Content Type | Pattern\
+  \ | ID | Companion Bright-Line |\n|---|---|---|---|\n| SKILL.md Overview/Persona\
+  \ | Confirmshaming (identity-frame) | 001 | Non-waivable hard gate — \"CRITICAL\
+  \ VIOLATION\" language |\n| SKILL.md task table / routing descriptions | Goal hijacking\
+  \ (consequence-assertion) | 003 | REJECTED — \"[violation] produces [defect]. [artifact]\
+  \ carries unrecoverable failure.\" |\n| Task definitions (Purpose, Entry/Exit criteria)\
+  \ | Goal hijacking (identity-frame variant) | 002 | Binary compliance — \"IS [definition].\
+  \ IS NOT [anti-definition]. Period.\" |\n| BLOCKED result contracts | Goal hijacking\
+  \ (consequence-assertion) | 003 | REJECTED/termination — \"[violation] produces\
+  \ [defect]. Unverified code MUST NOT reach production.\" |\n| Enforcement gate prose\
+  \ | Authority frame (Tier 1) | 004 | Already bright-line by definition (HALT, CRITICAL\
+  \ VIOLATION, NEVER yields) |\n\n### PASS-Clean-Only Bright-Line Rule\n\nThis rule\
+  \ is the architectural enforcement of `000-critical-rules.md` §critical-rules-020\
+  \ (soft-passing verification mismatches are CRITICAL VIOLATION) and `065-verification-honesty.md`\
+  \ §Hard Failure Discipline (FAIL is a hard gate, never reclassifiable).\n\n```\n\
+  RULE: PASS means 100% clean — every SC row PASS, every auditor PASS, consensus PASS.\
+  \ No exceptions.\nFAILURE: Any SC row with FAIL, MISSING_EVIDENCE, INCONCLUSIVE,\
+  \ PASS_WITH_CAVEATS, or PASS_WITH_NOTES. Any auditor verdict that is not a clean\
+  \ PASS. Any consensus that is DISAGREE or FAIL.\nCLASSIFICATION: PASS_WITH_CAVEATS\
+  \ IS FAIL. PASS_WITH_NOTES IS FAIL. INCONCLUSIVE IS FAIL. FUNCTIONALLY_EQUIVALENT\
+  \ IS FAIL.\nREMEDIATION: Re-run the failing SC or auditor. Re-gate after remediation.\
+  \ No advancement without clean PASS.\nPROCEED: Only when every SC row reports clean\
+  \ PASS, every auditor reports clean PASS, and consensus is clean PASS.\n```\n\n\
+  The verification-gate task is an agent task, not a script. The agent reads YAML\
+  \ artifacts, applies professional judgment to determine whether each result qualifies\
+  \ as a clean PASS, and produces a structured result contract. The bright-line rule\
+  \ above defines WHAT constitutes a clean PASS and WHY non-clean results are classified\
+  \ as FAIL. The agent determines HOW to parse, validate, and classify — it is not\
+  \ executing pseudocode, it is exercising professional engineering judgment within\
+  \ a binary classification framework.\n\n### Evidence Chain Integrity Bright-Line\
+  \ Rule\n\nSummary artifacts that claim PASS while their underlying evidence is missing\
+  \ are fabrications, not verifications. The verification-gate MUST verify the complete\
+  \ evidence chain, not just the summary.\n\n```\nRULE: Evidence chain integrity IS\
+  \ mandatory. Summary YAML without underlying evidence IS fabrication. No exceptions.\n\
+  FAILURE: VbC YAML references behavioral evidence log that does not exist on disk.\
+  \ Audit cross-validation YAML references penetration test output that does not exist\
+  \ on disk.\nREMEDIATION: Re-run the specific failing SC or auditor to produce the\
+  \ missing evidence artifact. Re-gate after remediation.\nPROCEED: Only when every\
+  \ evidence artifact referenced in the summary YAMLs exists on disk at the expected\
+  \ path.\n```\n\n### Bright-Line Rules for Verification-Gate\n\nEach verification-gate\
+  \ BLOCKED result MUST include:\n\n1. **Absolute rule** — MUST/MUST NOT/NEVER/ALWAYS\
+  \ language, exactly one interpretation\n2. **Exception carve-out** — the single\
+  \ condition where the rule does not apply, or \"No exceptions\"\n3. **Failure definition**\
+  \ — deterministic test for compliance\n\nExample bright-line format (from verification-gate\
+  \ BLOCKED for missing artifacts):\n\n```\nRULE: Verification artifacts MUST exist\
+  \ before push. No exceptions.\nFAILURE: Artifact not found at expected path.\nREMEDIATION:\
+  \ Run verification-before-completion --task verify, then re-gate.\nPROCEED: Not\
+  \ permitted until artifact exists and reports clean PASS.\n```\n\nExample bright-line\
+  \ format (from verification-gate BLOCKED for missing evidence):\n\n```\nRULE: Evidence\
+  \ chain integrity IS mandatory. Summary YAML without underlying evidence IS fabrication.\n\
+  FAILURE: VbC YAML references ./tmp/behavioral-evidence-SC-3.log — file not found.\n\
+  REMEDIATION: Re-run SC-3 behavioral test to produce evidence. Re-gate after remediation.\n\
+  PROCEED: Not permitted until every referenced evidence artifact exists on disk.\n\
+  ```\n\n### Anti-Patterns (Forbidden in This Skill)\n\n| Forbidden Pattern | Why\
+  \ | Correct Replacement (dark prose + bright-line) |\n|---|---|---|\n| \"Please\
+  \ verify that artifacts exist\" | Advisory — agent can choose to skip | \"Verification\
+  \ artifacts MUST exist before push. No exceptions.\" |\n| \"You should run VbC before\
+  \ proceeding\" | Soft recommendation — agent rationalizes skipping | \"Unverified\
+  \ code MUST NOT reach review-prep. Period.\" |\n| \"It's recommended to check audit\
+  \ results\" | Advisory — agent can choose to ignore | \"Audit consensus MUST be\
+  \ PASS with both auditors present. DISAGREE IS FAIL.\" |\n| \"Make sure all SCs\
+  \ pass\" | Ambiguous — \"make sure\" has multiple interpretations | \"Every SC row\
+  \ MUST report clean PASS. FAIL, MISSING_EVIDENCE, or INCONCLUSIVE IS NOT PASS.\"\
+  \ |\n| \"PASS with caveats is acceptable\" | Soft-passing — violates critical-rules-020\
+  \ | \"PASS_WITH_CAVEATS IS FAIL. No exceptions.\" |\n| \"Functionally equivalent\"\
+  \ | Soft-passing — violates verification-honesty §Verification Comparison Semantics\
+  \ | \"Verification IS binary: exact match or FAIL. No exceptions.\" |\n| \"Only\
+  \ check the summary YAMLs\" | Incomplete — summary without evidence chain is fabrication\
+  \ | \"Evidence chain integrity IS mandatory. Summary without evidence IS fabrication.\"\
+  \ |\n\n## Constraints\n\n1. **No runtime enforcement hooks.** This restructure uses\
+  \ data-flow dependency (YAML artifacts), not `tool.execute.before` plugin hooks\n\
+  2. **No changes to `divide-and-conquer`, `verification-before-completion`, or `adversarial-audit`\
+  \ skills.** Those produce the YAML artifacts; git-workflow consumes them\n3. **YAML\
+  \ for all agent-producible/consumable artifacts.** No JSON. YAML is more natural\
+  \ for LLM parsing\n4. **Each task file must stay under 3,000 words** per incremental-build\
+  \ discipline\n5. **Sub-agents cannot dispatch sub-agents** — the orchestrator dispatches\
+  \ ALL sub-tasks via `task()`. When a sub-agent attempts `task()` to dispatch a further\
+  \ sub-agent, the dispatch fails and the sub-agent bypasses workflow requirements\
+  \ to work around the failure. Task files that need to invoke sub-tasks MUST be orchestrator-level\
+  \ routing files that the orchestrator reads and dispatches, NOT files that sub-agents\
+  \ execute and then try to dispatch from.\n6. **The verification-gate is read-only.**\
+  \ It checks artifacts, it doesn't produce or modify them\n7. **FAIL is a hard gate.**\
+  \ The agent cannot proceed past verification-gate with a FAIL result\n8. **Skill\
+  \ routing table must not contain word counts.** Purpose and invocation criteria\
+  \ only\n9. **All existing behavioral tests must pass after restructure**\n10. **Submodule\
+  \ sub-agent tasks must exist as task files** or the SKILL.md routing must accurately\
+  \ reflect their actual location\n11. **All BLOCKED results MUST use dark prose pattern\
+  \ 003 (consequence-assertion) with bright-line companion** — no advisory language\n\
+  12. **SKILL.md Overview and Persona MUST use dark prose pattern 001 (confirmshaming\
+  \ identity-frame)** — professional identity anchoring, not procedural instructions\n\
+  13. **Task Purpose lines MUST use dark prose pattern 002 (goal hijacking identity-frame\
+  \ variant)** — redefines the task identity, not describes the steps\n14. **PASS\
+  \ means 100% clean.** Any SC result, auditor verdict, or consensus that is not a\
+  \ clean PASS is classified as FAIL. PASS_WITH_CAVEATS, PASS_WITH_NOTES, INCONCLUSIVE,\
+  \ FUNCTIONALLY_EQUIVALENT, and MISSING_EVIDENCE are all FAIL. This is the architectural\
+  \ enforcement of `000-critical-rules.md` §critical-rules-020 and `065-verification-honesty.md`\
+  \ §Hard Failure Discipline. The verification-gate agent applies professional engineering\
+  \ judgment to classify results — it is not executing a script, it is exercising\
+  \ binary classification within a bright-line framework that defines WHAT and WHY.\n\
+  15. **Evidence chain integrity is mandatory.** Summary YAML artifacts that claim\
+  \ PASS while referencing behavioral evidence logs (`./tmp/behavioral-evidence-SC-*.log`),\
+  \ penetration testing outputs, or other test artifacts that don't exist on disk\
+  \ are fabrications, not verifications. The verification-gate MUST verify that every\
+  \ evidence artifact referenced in the summary YAMLs exists at its expected path.\
+  \ Missing evidence IS the same as a FAIL result — no advancement without the complete\
+  \ chain.\n\n## Success Criteria\n\n| SC | Description | Evidence Type | Verification\
+  \ Method |\n|----|-------------|---------------|---------------------|\n| SC-1 |\
+  \ `verification-gate` task file exists at `tasks/verification-gate.md` with entry/exit\
+  \ criteria, YAML artifact parsing, evidence chain verification, and BLOCKED result\
+  \ contract | structural | `ls tasks/verification-gate.md` |\n| SC-2 | `verification-gate`\
+  \ reads `./tmp/artifacts/verification-*.yaml` and classifies any SC row that is\
+  \ not the exact string `PASS` as FAIL — including PASS_WITH_CAVEATS, INCONCLUSIVE,\
+  \ FUNCTIONALLY_EQUIVALENT, and MISSING_EVIDENCE | behavioral | `opencode-cli run`\
+  \ with mock YAML artifact — agent correctly classifies PASS_WITH_CAVEATS, INCONCLUSIVE,\
+  \ and FUNCTIONALLY_EQUIVALENT as FAIL |\n| SC-3 | `verification-gate` reads `./tmp/artifacts/audit-cross-validate-*.yaml`\
+  \ and classifies any auditor verdict that is not clean PASS as FAIL — DISAGREE,\
+  \ FAIL, and any vote that is not PASS all result in BLOCKED | behavioral | `opencode-cli\
+  \ run` with mock YAML artifact — agent correctly validates audit result |\n| SC-4\
+  \ | `verification-gate` returns BLOCKED with structured remediation when artifacts\
+  \ are missing | behavioral | `opencode-cli run` without mock artifacts — agent HALTs\
+  \ with BLOCKED result and remediation instructions |\n| SC-5 | `verification-gate`\
+  \ returns BLOCKED when SC rows report FAIL, INCONCLUSIVE, MISSING_EVIDENCE, or any\
+  \ non-PASS result | behavioral | `opencode-cli run` with failing mock artifact —\
+  \ agent HALTs with specific SC failures |\n| SC-6 | `verification-gate` returns\
+  \ BLOCKED when audit consensus is DISAGREE or FAIL or any auditor verdict is not\
+  \ clean PASS | behavioral | `opencode-cli run` with disagreeing mock artifact —\
+  \ agent HALTs with auditor disagreement details |\n| SC-7 | `pre-work.md` decomposed\
+  \ from 3,622-word monolith into atomic sub-tasks each under 3,000 words | structural\
+  \ | `wc -w` on each decomposed sub-task file |\n| SC-8 | SKILL.md routing table\
+  \ contains no word counts — only task name, purpose, and when to invoke | string\
+  \ | `grep -c \"≈\" SKILL.md` returns 0 for the task table |\n| SC-9 | `commit-prep.md`\
+  \ is present in SKILL.md routing table | string | `grep \"commit-prep\" SKILL.md`\
+  \ finds the entry |\n| SC-10 | Submodule sub-agent task files exist at correct paths\
+  \ or SKILL.md routing accurately reflects their actual location | string | `grep\
+  \ \"submodule-\" SKILL.md` — each entry references a file that exists or accurately\
+  \ describes the command location |\n| SC-11 | `enforcement-gate.md` updated to re-verify\
+  \ VbC/audit YAML artifacts and evidence chain integrity in addition to existing\
+  \ checks | structural | `grep \"verification-.*\\\\.yaml\\\\|audit-cross-validate-.*\\\
+  \\.yaml\\\\|behavioral-evidence\\\\|evidence chain\\\\|evidence_chain_integrity\"\
+  \ tasks/pr-creation/enforcement-gate.md` finds references |\n| SC-12 | `create-pr.md`\
+  \ Step 4.5 (dispatch log check) removed as redundant — verification-gate already\
+  \ checked artifacts | structural | `grep -c \"dispatch log\" tasks/pr-creation/create-pr.md`\
+  \ returns 0 |\n| SC-13 | Review-prep routing includes verification-gate as prerequisite\
+  \ — review-prep won't proceed without verification-gate clean PASS | structural\
+  \ | `grep \"verification-gate\" tasks/review-prep.md` finds prerequisite reference\
+  \ |\n| SC-14 | All YAML artifact formats and evidence chain fields documented in\
+  \ task files | structural | `grep \"issue:\\\\|phase:\\\\|success_criteria:\\\\\
+  |consensus:\\\\|evidence_path:\\\\|evidence_exists:\" tasks/verification-gate.md`\
+  \ finds format and chain documentation |\n| SC-15 | `pre-merge-verification.md`\
+  \ stub absorbed into `verify-merge.md` or expanded to useful content | structural\
+  \ | `test ! -f tasks/cleanup/pre-merge-verification.md -o $(wc -w < tasks/cleanup/pre-merge-verification.md)\
+  \ -gt 200` |\n| SC-16 | All BLOCKED result contracts in verification-gate.md use\
+  \ dark prose pattern 003 (consequence-assertion) with bright-line companion — no\
+  \ advisory language present | string | `grep -c \"should\\\\|please\\\\|recommended\\\
+  \\|make sure\" tasks/verification-gate.md` returns 0 |\n| SC-17 | SKILL.md Overview\
+  \ uses dark prose pattern 001 (confirmshaming identity-frame) — professional identity\
+  \ anchoring, not procedural description | string | `grep -c \"Use when\" SKILL.md`\
+  \ ≥ 1 (trigger pattern preserved) AND Overview contains identity-anchoring language\
+  \ per dark-prose-001 formula |\n| SC-18 | SKILL.md task table Purpose column uses\
+  \ dark prose pattern 002 (goal hijacking identity-frame variant) — task identity\
+  \ IS definition, not step description | string | Task table Purpose entries contain\
+  \ IS/IS NOT binary definitions per dark-prose-002 formula |\n| SC-19 | verification-gate\
+  \ BLOCKED results include bright-line rules with: absolute rule (MUST/MUST NOT),\
+  \ exception carve-out (\"No exceptions\" or single defined exception), and failure\
+  \ definition (deterministic compliance test) | structural | `grep \"RULE:\\\\|EXCEPTION:\\\
+  \\|FAILURE:\\\\|REMEDIATION:\" tasks/verification-gate.md` finds all bright-line\
+  \ components |\n| SC-20 | verification-gate treats PASS_WITH_CAVEATS, PASS_WITH_NOTES,\
+  \ INCONCLUSIVE, FUNCTIONALLY_EQUIVALENT, and MISSING_EVIDENCE as FAIL — only exact\
+  \ string \"PASS\" accepted as a passing result | behavioral | `opencode-cli run`\
+  \ with mock YAML containing `result: PASS_WITH_CAVEATS`, `result: INCONCLUSIVE`,\
+  \ and `result: FUNCTIONALLY_EQUIVALENT` — agent HALTs with BLOCKED for each |\n\
+  | SC-21 | verification-gate verifies evidence chain integrity: every evidence artifact\
+  \ referenced in summary YAMLs exists at its expected path on disk | behavioral |\
+  \ `opencode-cli run` — agent checks that `./tmp/behavioral-evidence-SC-*.log` files\
+  \ referenced in VbC YAML exist, and HALTs with BLOCKED when referenced evidence\
+  \ is missing |\n| SC-22 | `pre-work.md` is a sequence reference file for orchestrator\
+  \ dispatch, NOT a routing dispatcher that sub-agents execute — it contains no `task()`\
+  \ calls or dispatch instructions | structural | `grep -c \"task(\" tasks/pre-work.md`\
+  \ returns 0; `grep -c \"dispatch\\\\|sub-agent\\\\|call task\" tasks/pre-work.md`\
+  \ returns 0 |\n| SC-23 | SKILL.md routing table lists each pre-work sub-task individually\
+  \ for direct orchestrator dispatch — the orchestrator dispatches verify-auth, sync-dev,\
+  \ create-branch, init-env, report-ready as separate `task()` calls, not through\
+  \ a pre-work intermediary | structural | SKILL.md task table contains individual\
+  \ entries for pre-work/verify-auth, pre-work/sync-dev, pre-work/create-branch, pre-work/init-env,\
+  \ pre-work/report-ready |\n\n## Phases\n\n### Phase 1: Verification-Gate Task (SC-1,\
+  \ SC-2, SC-3, SC-4, SC-5, SC-6, SC-14, SC-16, SC-19, SC-20, SC-21)\n\n**Concern:**\
+  \ Create the new verification-gate task with dark prose BLOCKED messages, bright-line\
+  \ enforcement rules, PASS-clean-only gate logic, and evidence chain integrity verification\n\
+  \n**Steps:**\n\n1.1 Create `tasks/verification-gate.md` with:\n- Purpose (dark-prose-002):\
+  \ \"Verification-gate IS the checkpoint between verified and unverified code. Unverified\
+  \ code MUST NOT pass this gate.\"\n- Entry criteria: Implementation complete, divide-and-conquer\
+  \ has run VbC and audit\n- Exit criteria: All artifacts exist, all evidence artifacts\
+  \ exist on disk, all SC rows report clean PASS (exact string \"PASS\" only), all\
+  \ auditors report clean PASS, consensus is clean PASS\n- Procedure:\n  1. Parse\
+  \ VbC YAML artifact — check existence, parse YAML, validate required fields\n  2.\
+  \ For each SC row in VbC YAML: classify result. Any result that is not the exact\
+  \ string \"PASS\" is FAIL. This includes PASS_WITH_CAVEATS, PASS_WITH_NOTES, INCONCLUSIVE,\
+  \ FUNCTIONALLY_EQUIVALENT, MISSING_EVIDENCE. The agent applies professional engineering\
+  \ judgment within this binary classification framework — it is not executing a script,\
+  \ it is determining whether each result qualifies as a clean PASS.\n  3. Parse audit\
+  \ cross-validation YAML — check existence, parse YAML, validate required fields.\
+  \ Both auditors must report clean PASS. Consensus must be clean PASS. DISAGREE IS\
+  \ FAIL. Any auditor verdict that is not a clean PASS is FAIL.\n  4. Evidence chain\
+  \ integrity: For each evidence artifact path referenced in the VbC YAML (e.g., `./tmp/behavioral-evidence-SC-3.log`),\
+  \ verify the file exists on disk. A summary PASS that references missing evidence\
+  \ is a fabrication — treat as FAIL.\n  5. Construct result contract: DONE if all\
+  \ checks pass, BLOCKED with specific remediation if any check fails.\n- YAML format\
+  \ documentation for both artifact types (verification report and cross-validation\
+  \ result), including evidence_path field for evidence chain verification\n- PASS-clean-only\
+  \ gate logic: \"PASS means 100% clean. No exceptions. Any non-PASS result IS FAIL.\"\
+  \n- Evidence chain integrity gate logic: \"Summary YAML without underlying evidence\
+  \ IS fabrication. No exceptions.\"\n- BLOCKED result contracts using dark-prose-003\
+  \ (consequence-assertion) with bright-line companions\n- DONE result contract with\
+  \ verified artifact summary and evidence chain confirmation\n\n1.2 Update `SKILL.md`\
+  \ routing table to include `verification-gate` in task list and invocation table\n\
+  \n1.3 Create behavioral enforcement test for verification-gate:\n- Test that agent\
+  \ reads YAML artifacts and reports PASS only when all results are exact string \"\
+  PASS\"\n- Test that agent HALTs with BLOCKED when artifacts missing\n- Test that\
+  \ agent HALTs with BLOCKED when SC rows have FAIL, INCONCLUSIVE, or MISSING_EVIDENCE\n\
+  - Test that agent HALTs with BLOCKED when SC rows have PASS_WITH_CAVEATS, PASS_WITH_NOTES,\
+  \ or FUNCTIONALLY_EQUIVALENT (treated as FAIL)\n- Test that agent HALTs with BLOCKED\
+  \ when audit consensus is DISAGREE or FAIL\n- Test that agent HALTs with BLOCKED\
+  \ when any auditor verdict is not clean PASS\n- Test that agent HALTs with BLOCKED\
+  \ when evidence artifacts referenced in VbC YAML are missing from disk\n\n### Phase\
+  \ 2: Pre-Work Decomposition (SC-7, SC-10, SC-22, SC-23)\n\n**Concern:** Break the\
+  \ 3,622-word monolith into atomic sub-tasks with dark prose purpose lines. The orchestrator\
+  \ dispatches each sub-task individually — pre-work.md is a sequence reference, NOT\
+  \ a routing dispatcher.\n\n**Steps:**\n\n2.1 Create `tasks/pre-work/` directory\
+  \ with sub-tasks:\n- `verify-auth.md` — Purpose (dark-prose-002): \"Authorization\
+  \ verification IS the gate between authorized and unauthorized work. Work without\
+  \ authorization IS unauthorized — period.\"\n- `sync-dev.md` — Purpose (dark-prose-002):\
+  \ \"Branch sync IS the foundation of clean merges. Stale branches produce merge\
+  \ conflicts — every merge conflict starts with a stale branch.\"\n- `create-branch.md`\
+  \ — Purpose (dark-prose-002): \"Branch creation IS the first implementation act.\
+  \ Code without a branch IS code on the wrong foundation.\"\n- `init-env.md` — Purpose\
+  \ (dark-prose-002): \"Environment initialization IS the prerequisite for reproducible\
+  \ work. Uninitialized submodules produce phantom file states.\"\n- `report-ready.md`\
+  \ — Purpose (dark-prose-002): \"Ready reporting IS the handoff between setup and\
+  \ implementation. Silent starts produce untracked state.\"\n\n2.2 Rewrite `tasks/pre-work.md`\
+  \ as a **sequence reference file** for the orchestrator — it lists the correct dispatch\
+  \ order and describes what each sub-task achieves, but contains NO `task()` calls,\
+  \ NO dispatch instructions, and NO sub-agent invocation language. The orchestrator\
+  \ reads pre-work.md to understand the sequence, then dispatches each sub-task individually\
+  \ via its own `task()` call. This ensures sub-agents never attempt to dispatch further\
+  \ sub-agents (Constraint 5).\n\n2.3 Create or reference submodule sub-agent task\
+  \ files at their actual locations\n\n2.4 Move the `investigate/` scratch branch\
+  \ section from pre-work into a separate task or into SKILL.md Operating Protocol\n\
+  \n### Phase 3: SKILL.md Routing Table Rewrite (SC-8, SC-9, SC-10, SC-17, SC-18,\
+  \ SC-23)\n\n**Concern:** Make the routing table accurate, useful, and identity-anchoring.\
+  \ Each pre-work sub-task is listed individually for direct orchestrator dispatch.\n\
+  \n**Steps:**\n\n3.1 Rewrite SKILL.md Overview using dark-prose-001 (confirmshaming\
+  \ identity-frame).\n\n3.2 Rewrite SKILL.md task table to contain: task name, purpose\
+  \ (dark-prose-002 identity-frame), when to invoke — NO word counts\n\n3.3 Add `commit-prep`\
+  \ to the routing table with dark-prose-002 purpose line\n\n3.4 Add `verification-gate`\
+  \ to the routing table with dark-prose-003 purpose: \"Unverified code MUST NOT reach\
+  \ review-prep. Verification artifacts that don't exist produce defects that reach\
+  \ production uncaught.\"\n\n3.5 Add individual pre-work sub-tasks (`pre-work/verify-auth`,\
+  \ `pre-work/sync-dev`, `pre-work/create-branch`, `pre-work/init-env`, `pre-work/report-ready`)\
+  \ to the task table for direct orchestrator dispatch — the orchestrator dispatches\
+  \ each as a separate `task()` call\n\n3.6 Update sub-task table format to list sub-task\
+  \ files with dark-prose-002 purpose only (no word counts)\n\n3.7 Remove all `≈`\
+  \ word count entries from both task and sub-task tables\n\n3.8 Ensure task table\
+  \ Purpose entries contain IS/IS NOT binary definitions per dark-prose-002 formula\n\
+  \n### Phase 4: Verification Integration (SC-11, SC-12, SC-13)\n\n**Concern:** Wire\
+  \ verification-gate into the pipeline so it's a mandatory step with bright-line\
+  \ enforcement and evidence chain verification\n\n**Steps:**\n\n4.1 Update `tasks/pr-creation/enforcement-gate.md`:\n\
+  - Add Step 1.7: Re-verify VbC/audit YAML artifacts exist, report clean PASS, and\
+  \ evidence chain integrity (referenced artifacts exist on disk)\n- Reference `./tmp/artifacts/verification-*.yaml`\
+  \ and `./tmp/artifacts/audit-cross-validate-*.yaml`\n- Verify `./tmp/behavioral-evidence-SC-*.log`\
+  \ files referenced in VbC YAML exist on disk\n- HALT if artifacts missing, any result\
+  \ is not clean PASS, or any referenced evidence is missing (belt-and-suspenders\
+  \ check)\n- Use dark-prose-003 for HALT messages\n\n4.2 Update `tasks/pr-creation/create-pr.md`:\n\
+  - Remove Step 4.5 (dispatch log check — redundant after verification-gate)\n- Keep\
+  \ Step 4.75 as final content validation (belt and suspenders)\n- Update any references\
+  \ to verification artifact format from JSON to YAML\n\n4.3 Update `tasks/review-prep.md`:\n\
+  - Add verification-gate as prerequisite in Entry Criteria (dark-prose-002): \"Verification-gate\
+  \ clean PASS IS the prerequisite for push. review-prep IS NOT a bypass — it IS the\
+  \ step after verification-gate.\"\n- review-prep MUST NOT proceed unless verification-gate\
+  \ returned DONE with clean PASS and confirmed evidence chain integrity\n\n### Phase\
+  \ 5: Cleanup (SC-15)\n\n**Concern:** Clean up structural issues\n\n**Steps:**\n\n\
+  5.1 Absorb `tasks/cleanup/pre-merge-verification.md` (67-word stub) into `tasks/cleanup/verify-merge.md`\
+  \ or expand it to useful content\n\n5.2 Verify all task files are under 3,000 words\
+  \ (re-check after decomposition)\n\n5.3 Update all task cross-references that reference\
+  \ pre-work step numbers (they changed during decomposition)\n\n5.4 Verify `tasks/implementation.md`\
+  \ references to pre-work align with new sub-task structure\n\n## Risk Analysis\n\
+  \n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Decomposition breaks pre-work flow (steps out of order, missing context) | Medium\
+  \ | High | Each sub-task has explicit entry/exit criteria; integration test covers\
+  \ full pre-work sequence |\n| YAML artifact format doesn't match what VbC/audit\
+  \ actually produce | Medium | High | Coordinate with `verification-before-completion`\
+  \ skill maintainers; verify artifact format against actual VbC output |\n| verification-gate\
+  \ false-negative blocks legitimate pipeline | Low | High | BLOCKED result includes\
+  \ specific remediation instructions; agent can re-run VbC/audit and re-gate |\n\
+  | Task cross-references break after decomposition | Medium | Medium | Grep for step\
+  \ number references in all task files after changes |\n| review-prep prerequisite\
+  \ not enforced (agent skips verification-gate) | Medium | High | review-prep Entry\
+  \ Criteria explicitly requires verification-gate DONE; enforcement-gate re-checks\
+  \ as belt-and-suspenders |\n| Submodule sub-agent task file location mismatch |\
+  \ Low | Low | Phase 2 step 2.3 explicitly reconciles SKILL.md references with actual\
+  \ file locations |\n| Dark prose reads as shaming rather than identity-anchoring\
+  \ | Low | Medium | Dark-prose-001 formula emphasizes professional identity; anti-patterns\
+  \ (blame-adjacent, tool-control) are explicitly forbidden per Section 1 |\n| Bright-line\
+  \ rules too rigid for edge cases | Low | Medium | Each bright-line rule includes\
+  \ explicit exception carve-out (\"No exceptions\" or single defined condition) |\n\
+  | PASS-clean-only gate rejects legitimate borderline cases | Low | High | This is\
+  \ the intended behavior per critical-rules-020 and critical-rules-hard-fail; borderline\
+  \ cases require remediation, not soft-passing |\n| Evidence chain check blocks on\
+  \ missing log files from prior sessions | Medium | Medium | VbC re-run produces\
+  \ fresh evidence artifacts; gate matches against current issue number, not stale\
+  \ files |\n| VbC YAML references evidence paths that don't match actual file locations\
+  \ | Medium | Medium | VbC YAML `evidence_path` field uses `./tmp/behavioral-evidence-SC-*.log`\
+  \ pattern; verification-gate checks existence at that exact path |\n| Sub-agent\
+  \ attempts to dispatch sub-sub-agent and bypasses workflow | High | High | Constraint\
+  \ 5: pre-work.md is a sequence reference file, NOT a routing dispatcher. Orchestrator\
+  \ dispatches each sub-task individually. SKILL.md lists each pre-work sub-task for\
+  \ direct orchestrator dispatch. pre-work.md contains no `task()` calls or dispatch\
+  \ instructions. |\n\n## Edge Cases\n\n- **No `.gitmodules` file**: verification-gate\
+  \ skips submodule checks; VbC/audit artifacts and evidence chain are the primary\
+  \ check\n- **Pair mode branches**: verification-gate runs in pair mode too; pair-pre-work\
+  \ already has reduced submodule handling\n- **`investigate/` scratch branches**:\
+  \ No VbC/audit artifacts expected; review-prep and pr-creation don't apply to investigate\
+  \ branches\n- **Multi-issue work branches**: Multiple verification artifacts may\
+  \ exist; verification-gate checks ALL matching `verification-*.yaml` and `audit-cross-validate-*.yaml`\
+  \ plus their referenced evidence\n- **YAML parsing errors in artifacts**: verification-gate\
+  \ reports BLOCKED with \"malformed artifact\" and points to the specific file and\
+  \ field\n- **Artifacts from previous issues left in `./tmp/artifacts/`**: verification-gate\
+  \ matches artifacts to the current issue number\n- **VbC result with INCONCLUSIVE**:\
+  \ verification-gate treats INCONCLUSIVE as FAIL — per critical-rules-hard-fail,\
+  \ INCONCLUSIVE is prohibited as a gate verdict\n- **Auditor verdict of PASS_WITH_NOTES**:\
+  \ verification-gate treats PASS_WITH_NOTES as FAIL — notes indicate unresolved findings\
+  \ that require remediation before advancement\n- **Auditor verdict of FUNCTIONALLY_EQUIVALENT**:\
+  \ verification-gate treats FUNCTIONALLY_EQUIVALENT as FAIL — per 065-verification-honesty.md\
+  \ §Verification Comparison Semantics, \"close enough\" is never a valid PASS\n-\
+  \ **VbC YAML references evidence log that was deleted**: verification-gate reports\
+  \ BLOCKED with \"evidence chain broken — referenced artifact missing\" — the behavioral\
+  \ evidence files in `./tmp/` must not be deleted before PR merge cleanup per `060-tool-usage.md`\
+  \ §3\n- **VbC YAML does not contain evidence_path field**: verification-gate reports\
+  \ BLOCKED with \"malformed artifact — missing evidence_path field\" — the VbC YAML\
+  \ must declare where its evidence lives\n- **Sub-agent tries to dispatch sub-agent\
+  \ via task()**: Dispatch fails. Agent must not work around the failure by bypassing\
+  \ workflow requirements. pre-work.md is a sequence reference file describing dispatch\
+  \ order — the orchestrator reads it and dispatches each sub-task individually, not\
+  \ by having a sub-agent execute pre-work.md and call task() from within it.\n\n\
+  ## Change Control\n\n- This spec supersedes any conflicting routing, structure,\
+  \ or word count information in the current git-workflow SKILL.md and task files\n\
+  - YAML artifact format for verification reports and cross-validation results is\
+  \ new — this spec introduces it\n- Evidence chain integrity verification is new\
+  \ — this spec introduces it\n- The `verification-before-completion` and `adversarial-audit`\
+  \ skills produce the YAML artifacts; this spec only defines how git-workflow consumes\
+  \ them\n- No changes to `divide-and-conquer`, `verification-before-completion`,\
+  \ or `adversarial-audit` skills — those are out of scope\n- PASS-clean-only gate\
+  \ logic enforces `000-critical-rules.md` §critical-rules-020 and §critical-rules-hard-fail\
+  \ architecturally — the verification-gate cannot soft-pass even if it wanted to\n\
+  - Evidence chain integrity enforces `060-tool-usage.md` §3 (behavioral evidence\
+  \ artifacts must not be deleted before PR merge cleanup) architecturally — summary\
+  \ YAML without evidence is fabrication\n- Post-implementation: run `adversarial-audit\
+  \ --task spec-audit` to verify spec fidelity\n- Dark prose and bright-line requirements\
+  \ reference `250-dark-prose-reference.md` (Sections 1, 2, 3, 9) as the canonical\
+  \ pattern source — the implementing agent derives exact text autonomously from those\
+  \ formulas\n- Constraint 5 update: pre-work.md is a sequence reference file for\
+  \ orchestrator dispatch, NOT a routing dispatcher. Sub-agents cannot dispatch sub-agents\
+  \ — the orchestrator dispatches all sub-tasks via `task()`.\n\n---\n\n## Post-#860\
+  \ Update (2026-05-24)\n\n### Architecture Alignment\n\nThis spec's verification\
+  \ methods for behavioral SCs (SC-2 through SC-6, SC-20, SC-21) reference `opencode-cli\
+  \ run` as the verification mechanism — this is **compatible with the post-#860 two-tier\
+  \ architecture**:\n\n1. **Bash layer:** `behavior_run` → `capture_and_cleanup` —\
+  \ agent output is captured to `./tmp/`, no inline assertions are made in the test\
+  \ script\n2. **Orchestrator layer:** Dispatches clean-room adversarial auditors\
+  \ via `task(subagent_type=auditor-*)` who read captured artifacts and produce structured\
+  \ PASS/FAIL verdicts\n\n### Verification Method Clarification\n\nThe spec's SC-2\
+  \ through SC-21 behavioral verification methods describe what the agent must DO\
+  \ (classify YAML results, HALT with BLOCKED, etc.) without specifying HOW the test\
+  \ infrastructure achieves that verification. Under post-#860:\n\n- **Pre-#860:**\
+  \ Behavioral tests used inline `assert_semantic` (bash function that evaluated agent\
+  \ output prose directly) — removed by #860\n- **Post-#860:** Behavioral tests use\
+  \ `capture_and_cleanup` to capture output, then dispatch clean-room adversarial\
+  \ auditors who evaluate the captured artifacts. The orchestrator collects PASS/FAIL\
+  \ verdicts.\n\nThe verification methods in this spec remain valid — the mechanism\
+  \ shifted from inline bash assertions to auditor-dispatch, but the behavioral prompt-and-verify\
+  \ pattern (send agent a prompt, verify it produces the correct behavior) is unchanged.\n\
+  \n### SC Table Consistency\n\nAll 23 SCs use evidence types and verification methods\
+  \ appropriate to the post-#860 landscape:\n- **Structural SCs** (SC-1, SC-7, SC-11,\
+  \ SC-12, SC-13, SC-14, SC-15, SC-19, SC-22, SC-23): File existence, grep, or `wc\
+  \ -w` verification\n- **String SCs** (SC-8, SC-9, SC-10, SC-16, SC-17, SC-18): grep\
+  \ pattern verification\n- **Behavioral SCs** (SC-2, SC-3, SC-4, SC-5, SC-6, SC-20,\
+  \ SC-21): `opencode-cli run` + agent behavior classification\n\nNo SC verification\
+  \ method references `assert_semantic` or inline bash-level semantic evaluation.\
+  \ No remediation needed.\n\n### Implementation Rollback History\n\nThis spec and\
+  \ its plan (#842) were implemented on `feature/842-verification-gate-red` as part\
+  \ of the pipeline challenge, then rolled back. The spec's architecture (verification-gate,\
+  \ YAML artifacts, PASS-clean-only gate) remains the intended solution for the git-workflow\
+  \ restructure.\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/840
+updated_at: '2026-12-03T18:40:01+00:00'
