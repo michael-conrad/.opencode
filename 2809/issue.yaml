@@ -1,0 +1,8 @@
+title: 'Store hygiene: 31 records diverge from platform truth — corrupt schema payloads
+  pass validate-yaml silently; local-open/remote-closed divergence'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T18:22:30+00:00'
+updated_at: '2026-12-03T18:22:30+00:00'
