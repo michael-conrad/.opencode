@@ -1,8 +1,67 @@
 title: '[SPEC-FIX] local-issues create missing autonumbering — --number required with
   no fallback'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `local-issues create` requires `--number` as a mandatory argument (`required=True`).
+  There is no autonumbering fallback. The `.counter` file exists in `.issues/.counter`
+  but `cmd_create` never reads it.
+
+
+  Local issues created on the local platform need autonumbering before promotion.
+  Without it, every local create must be manually numbered.
+
+
+  ## Root Cause
+
+
+  Phase 1 (#981 §1.4) defined `create` with `--number, --title, --labels` but omitted
+  autonumbering. The original #979 spec mentions autonumbering implicitly via `.counter`
+  but no implementation was written.
+
+
+  ## Fix
+
+
+  `cmd_create` should read `.counter` when `--number` is not provided:
+
+
+  1. Make `--number` optional (remove `required=True`, add `default=None`)
+
+  2. If `args.number` is None: read `.issues/.counter`, increment, write back
+
+  3. If `.counter` file doesn''t exist: create it starting at 1
+
+  4. If `.counter` is corrupt or unreadable: fail with clear error message
+
+  5. Update `cmd_create`''s issue-exists check to only run when `--number` is explicitly
+  given (autonumbered issues cannot conflict by definition)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `local-issues create --title "X"` (no --number) creates issue #1, reads/writes
+  .counter | behavioral |
+
+  | SC-2 | `local-issues create --title "Y"` (no --number) after SC-1 creates issue
+  #2 | behavioral |
+
+  | SC-3 | `.counter` increments correctly after each autonumbered create | string
+  |
+
+  | SC-4 | `--number 101` still works when explicitly provided | behavioral |
+
+  | SC-5 | `.counter` created at 1 if missing | behavioral |
+
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash) created'
 created_at: '2026-12-03T20:13:22+00:00'
-updated_at: '2026-12-03T20:13:22+00:00'
+updated_at: '2026-12-03T20:13:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1002
