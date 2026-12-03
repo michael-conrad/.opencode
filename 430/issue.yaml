@@ -1,7 +1,37 @@
 title: '[SPEC] Remove AgentName/ModelId emission from session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  `session-init` emits `AgentName:` and `ModelId:` as empty placeholders (lines 791-792),
+  but ALL AgentName/ModelId injection is banned per spec #404 requirements. `session_context_identity.py`
+  and `session-enforcement.ts` already had their AgentName/ModelId emission removed
+  — `session-init` is the last remaining source.
+
+
+  ## Fix Approach
+
+
+  1. Remove lines 791-792 from `.opencode/tools/session-init` (the `print("AgentName:
+  ")` and `print("ModelId: ")` lines)
+
+  2. Remove `AgentName, ModelId` from the canonical variable names comment at line
+  26
+
+
+  ## Success Criteria
+
+
+  1. `grep -n "AgentName\|ModelId" .opencode/tools/session-init` returns no matches
+
+  2. Session-init output no longer contains `AgentName:` or `ModelId:` lines
+
+
+  ## Related
+
+
+  Spec #404 (which removed all other AgentName/ModelId injection sources)'
 created_at: '2026-12-03T19:36:05+00:00'
-updated_at: '2026-12-03T19:36:05+00:00'
+updated_at: '2026-12-03T19:36:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/430
