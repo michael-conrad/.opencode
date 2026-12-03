@@ -1,7 +1,64 @@
 title: '[Task: #2271] Add behavioral enforcement test'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2271
+
+
+  ## Phase 2 — Add behavioral enforcement test
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `green` |
+
+  | Target | `.opencode/tests-v2/behaviors/stacked-pr-organization.sh` |
+
+  | SCs | SC-2 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  test_file: .opencode/tests-v2/behaviors/stacked-pr-organization.sh
+
+  fixture_spec: .opencode/tests-v2/behaviors/fixtures/issues/100-stacked-branch-for-pr/spec.md
+
+  fixture_sc: SC-4
+
+  harness: with-test-home
+
+  assertion: exactly one feature branch and one PR (stacked commits, one per issue)
+
+  sc_ids: [SC-2]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 5. **RED (**sub-agent**).** Write the failing `stacked-pr-organization.sh`
+  behavioral test that dispatches a real-domain prompt via `opencode run` through
+  `with-test-home`, forcing the single-scope/multi-issue scenario. **→ SC-2**
+
+  - [ ] 6. **GREEN (**sub-agent**).** Implement the test to assert exactly one feature
+  branch and one PR (stacked commits, one per issue) using the stderr-based assertion
+  helpers. **→ SC-2**
+
+  - [ ] 7. **GREEN doublecheck (**clean-room**).** Run the behavioral test and verify
+  it passes against the real model, confirming the single-branch/single-PR assertion.
+  **→ SC-2**
+
+  - [ ] 8. **Checkpoint commit (**inline**).** Commit the behavioral test and its
+  implementation together as one atomic slice.
+
+  '
 created_at: '2026-12-03T20:30:13+00:00'
-updated_at: '2026-12-03T20:30:13+00:00'
+updated_at: '2026-12-03T20:30:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2282
