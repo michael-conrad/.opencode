@@ -1,0 +1,8 @@
+title: '[BUG] #1120 exec summary has unresolved {N} placeholder and missing spec/plan
+  artifacts'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:18:04+00:00'
+updated_at: '2026-12-03T20:18:04+00:00'
