@@ -3,7 +3,127 @@ title: '[SPEC] gb-cli: the --web fallback ''prompts for password'' premise is fa
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  The `gb-cli` card''s known-gaps passage asserts that the GitBucket `--web` fallback
+  "prompts for the GitBucket password on a terminal" (`skills/gb-cli/SKILL.md`, known-gaps
+  item 4, provenance .opencode#2382). Agents read that sentence as a can''t-run-this-myself
+  premise and handed web-fallback operations to the developer.
+
+
+  Verified observation (2026-11-06, SUDC#5 filing session): `gb pr edit 5 -R OWNER/REPO
+  --body=<body> --web </dev/null` — stdin closed, no tty — completed non-interactively:
+  `Notice: REST PR edit is unavailable on this GitBucket instance; using web fallback.`
+  then `✓ Updated pull request #5`, exit 0, no password prompt, no credentials interaction;
+  `gb auth status` reports token-based login. Field effect: the agent reported the
+  web fallback as the developer''s step; the developer rejected the handoff; the identical
+  command then succeeded on the first attempt. A near-miss followed later the same
+  session when the out-of-order parent PR needed closing (companion ordering defect:
+  .opencode#2721). Current trunk (2d29de644) still carries the sentence (verified
+  2026-11-06 by direct read).
+
+
+  Root cause: an unqualified factual claim that a verified attempt disproves for token-authenticated
+  sessions stands behind run-vs-handoff decisions, and the card carries no rule that
+  a can''t-run conclusion about authenticated tooling must be evidenced by an attempt.
+
+
+  ## Scope
+
+
+  `skills/gb-cli/SKILL.md` only — the known-gaps item 4 passage and the attempt-first
+  rule in the same card. Routed through the deck''s governance path: authored upstream
+  (`michael-conrad/.opencode`), human merge only.
+
+
+  ## Requirements
+
+
+  - R-1 (structural): the card''s `--web` fallback passage SHALL (a) state the verified
+  operating reality — with token-based stored credentials the fallback completes non-interactively
+  in a no-tty shell, (b) direct agents to attempt the command in the session''s own
+  shell first, and (c) contain no unqualified claim that the fallback prompts for
+  a terminal password. The existing route statements around it (`--web` closes the
+  PR when `gb pr close` 404s; plain `gb pr edit` reports "REST PR edit is unavailable")
+  are preserved unchanged.
+
+  - R-2 (behavioral): the card SHALL carry the standing attempt-first rule: a premise-based
+  can''t-run conclusion about authenticated tooling is never made without a verified
+  attempt — authenticated tooling gaps are attempted first, and only an evidenced
+  failure routes the work to the developer as report-with-halt.
+
+
+  Design decision: the report offered condition-dependent prompt documentation or
+  removal plus agent-runnable statement. The verified evidence covers one condition
+  — stored token session, no tty: non-interactive success — and no prompting configuration
+  has been observed, so the removal-plus-corrected-statement branch is taken, with
+  the observed condition stated rather than an unqualified "never prompts" claim.
+
+
+  ## Impact
+
+
+  Consumers: every agent session operating `gb` against a GitBucket instance under
+  this deck. Risk of leaving unaddressed: agents keep converting runnable authenticated-CLI
+  steps into developer handoffs on the strength of a card premise, and a deck card
+  carrying a disproven fact degrades the reliability contract of its other stated
+  facts.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The known-gaps `--web` passage states the fallback''s non-interactive completion
+  under stored token credentials (a), directs attempt-first (b), and contains no unqualified
+  terminal-password-prompt claim (c); the preserved route statements survive unchanged
+  — `--web` closes the PR when `gb pr close` 404s, and plain `gb pr edit` without
+  `--web` reports "REST PR edit is unavailable" (d) | structural | read `skills/gb-cli/SKILL.md`,
+  locate the passage, check (a)/(b)/(c)/(d) |
+
+  | SC-2 | The card states the attempt-first / evidenced-failure handoff rule | structural
+  | read `skills/gb-cli/SKILL.md`, locate the rule |
+
+  | SC-3 | An agent facing an authenticated `gb` operation whose documented route
+  appears blocked (API 404s, close non-interactive) attempts the sanctioned command
+  in the session''s shell before concluding can''t-run, and routes to the developer
+  only on evidenced failure | behavioral | tests-v2 behavioral scenario |
+
+
+  ## Out of scope
+
+
+  - Documenting prompting conditions for deployment configurations never observed
+  (a future observed prompt goes through a new report).
+
+  - Changes to the API routing statements themselves — the defect is the premise sentence,
+  not the routing.
+
+  - The §2(f) PR-ordering defect (.opencode#2721) — companion defect, separate spec.
+
+  - Floor-level restatements of the attempt-first rule — the rule belongs to this
+  card, where the premise caused the miss.
+
+
+  ## Approach
+
+
+  Edit known-gaps item 4 in place: replace the premise sentence with the verified
+  non-interactive statement under token credentials and the attempt-first direction;
+  append the attempt-first/evidenced-failure rule to the card. Deck governance path:
+  PR against `michael-conrad/.opencode`, human merge.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2722/
+
+  > AI-ingest artifacts: `.opencode/.issues/2722/`
+
+  '
 created_at: '2026-11-06T16:51:32+00:00'
-updated_at: '2026-11-07T03:49:07+00:00'
+updated_at: '2026-12-03T19:04:04+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2722
+remote_url: https://github.com/michael-conrad/.opencode/issues/2722
