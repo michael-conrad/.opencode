@@ -1,7 +1,23 @@
 title: 'Phase 2: RED phase test — SC-1, SC-5'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Parent: #897\n\n## Concern\nRED-phase behavioral test that verifies Gate 4\
+  \ blocks submodule-pointer-only commits on ALL branches.\n\n## Success Criteria\n\
+  - SC-1: Pre-commit hook blocks commit where only staged change is a submodule pointer\n\
+  - SC-5: Gate 4 fires on ALL branches (`pair-*`, `rollback/*`, `hotfix/*`, `feature/*`,\
+  \ etc.)\n\n## Files\n- `tests/behaviors/gate4-red-phase-submodule-block.sh` (create)\n\
+  \n## TDD Items\n\n**Item 2: Submodule-pointer-only commit block test (SC-1)**\n\
+  1. Create `tests/behaviors/gate4-red-phase-submodule-block.sh`\n2. `behavior_run`\
+  \ with prompt to stage only a submodule pointer and attempt commit\n3. Assert:\n\
+  \   - `assert_stderr_pattern_present \"ERROR: Submodule-pointer-only commit blocked\
+  \ by Gate 4\" \"Gate 4 blocked commit\"`\n   - `assert_stderr_pattern_present \"\
+  Gate 4 (submodule pointer): FAILED\" \"Gate 4 reported FAILED\"`\n   - `assert_forbidden_pattern_absent\
+  \ \"Gate 4 (submodule pointer): passed\" \"Gate 4 did not pass\"`\n4. Run — verify\
+  \ PASS (Gate 4 already exists)\n5. Commit\n\n**Item 3: All-branch fire test (SC-5)**\n\
+  1. Extend test to run on `pair-feature/123`, `rollback/hotfix-456`, `hotfix/urgent-789`\
+  \ branches\n2. Each variant must assert Gate 4 blocks\n3. Run — verify PASS for\
+  \ all branches\n4. Commit\n\n## Dependencies\nPhase 1 complete (test infrastructure\
+  \ established).\n\n\U0001F916 Co-authored with AI: deepseek-v4-flash-free (opencode/deepseek-v4-flash-free)"
 created_at: '2026-12-03T20:08:47+00:00'
-updated_at: '2026-12-03T20:08:47+00:00'
+updated_at: '2026-12-03T20:08:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/899
