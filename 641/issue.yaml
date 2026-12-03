@@ -1,7 +1,117 @@
 title: '[SPEC] Dark Prose Compliance Gate — adversarial-audit task for enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Dark Prose Compliance Gate — adversarial-audit task for enforcement\n\
+  \n## Prerequisites\n\n- **#627** — Dark Prose Reference Card (defines patterns,\
+  \ Selection Matrix, anti-patterns)\n- **#625** — Skill body confirmshaming (Persona\
+  \ sections deployed)\n- **#626** — Goal hijacking (verify = completion deployed)\n\
+  - **#640** — Guideline body weave (Tier 1 guideline authority frame deployed)\n\n\
+  ## Problem\n\n#627 Section 4 defers a non-compliance enforcement gate. The reference\
+  \ card exists as a catalog, but nothing prevents a skill creator, spec author, or\
+  \ guideline editor from deploying prose that:\n- Uses the wrong pattern for the\
+  \ content type (e.g., confirmshaming in a Tier 1 guideline)\n- Uses blame-adjacent\
+  \ framing (second-person negative characterization)\n- Mixes competing standards\
+  \ (confirmshaming + authority frame at the same location)\n- Omits dark prose entirely\
+  \ from a content type where it is required\n\nCurrently the only enforcement is\
+  \ human review and adversarial audit — both opt-in, both skipable. A behavioral\
+  \ gate that fires automatically during skill/guideline creation closes the gap between\
+  \ \"the standard exists\" and \"the standard is followed.\"\n\n## Solution\n\nAdd\
+  \ a `dark-prose-compliance` audit task to the `adversarial-audit` skill. This task:\n\
+  \n1. Loads the reference card (`guidelines read 250-dark-prose-reference.md`)\n\
+  2. Reads the modified file and identifies which content type(s) it belongs to (per\
+  \ #627 Section 2 Selection Matrix)\n3. For each content type in the file, verifies:\n\
+  \   a. The correct dark prose pattern is used (or \"procedural only\" if the type\
+  \ requires none)\n   b. No blame-adjacent patterns are present (per #627 Anti-Patterns)\n\
+  \   c. No competing standards (exactly one pattern per location)\n4. Produces a\
+  \ structured verdict: PASS / FAIL with specific findings\n5. On FAIL: provides revision\
+  \ guidance (which pattern to use, where the violation is, what the correct replacement\
+  \ would look like)\n\n### Where the task is invoked\n\nThe `dark-prose-compliance`\
+  \ task is called from:\n- **skill-creator** — during skill validation, after card\
+  \ structure is verified but before the skill is committed\n- **spec-creation/tasks/write.md**\
+  \ — during self-review (Step 6), as an additional gate alongside the existing evidence-verification\
+  \ step\n- **Any agent workflow** that modifies a file listed in #627 Section 2 Selection\
+  \ Matrix — as a pre-commit verification step\n\n### Task definition\n\nThe task\
+  \ follows the same structure as existing adversarial-audit tasks:\n\n**Sub-Agent\
+  \ Task Context:**\n- `file_path`: Path to the file being modified\n- `content_type`:\
+  \ The #627 Section 2 content type category (derived from file path + section modified)\n\
+  - `modified_prose`: The new/modified prose text to evaluate\n- `authorization_scope`,\
+  \ `halt_at`, `pr_strategy`, `pipeline_phase` — standard auth context\n- `github.owner`,\
+  \ `github.repo`\n\n**Output:**\n```json\n{\n  \"status\": \"PASS | FAIL\",\n  \"\
+  file_path\": \"...\",\n  \"content_type\": \"...\",\n  \"findings\": [\n    {\n\
+  \      \"location\": \"section header or paragraph description\",\n      \"severity\"\
+  : \"MISSING | WRONG_PATTERN | BLAME_ADJACENT | COMPETING_STANDARDS\",\n      \"\
+  pattern_required\": \"confirmshaming | goal-hijacking | authority-frame | social-proof\
+  \ | procedural-only\",\n      \"pattern_found\": \"pattern detected or 'none'\"\
+  ,\n      \"violation_detail\": \"description of what's wrong\",\n      \"revision_guidance\"\
+  : \"what to do instead\"\n    }\n  ]\n}\n```\n\n### Compliance Rules (per #627 Section\
+  \ 2 Selection Matrix)\n\n| Content Type | Pattern Required | Intensity | Anti-Pattern\
+  \ Checks |\n|-------------|-----------------|-----------|---------------------|\n\
+  | Routing layer | Confirmshaming + consequence-assertion | Strong | No blame-adjacent,\
+  \ no authority-confirmshaming mix |\n| SKILL.md Persona section | Confirmshaming\
+  \ | Strong | No blame-adjacent, no competing standards |\n| SKILL.md Overview section\
+  \ | Procedural only (none) | None | No dark prose at all |\n| SKILL.md description\
+  \ field | Confirmshaming | Strong | No blame-adjacent |\n| Task file headers | Goal\
+  \ hijacking (verify=complete) | Moderate | No blame-adjacent |\n| Guideline Tier\
+  \ 1 | Authority frame | Strong | No confirmshaming, no blame-adjacent |\n| Guideline\
+  \ Tier 2 | Confirmshaming | Strong | No blame-adjacent, no authority frame |\n|\
+  \ Guideline Tier 3 | Social proof / quality signal | Light | No blame-adjacent |\n\
+  | Completion operations | Goal hijacking (verify=complete) | Strong | No competing\
+  \ standards |\n| Sub-agent dispatch | Goal hijacking (verify=complete) | Strong\
+  \ | No blame-adjacent |\n| New skill card (full) | Confirmshaming (Persona) + Goal\
+  \ hijacking (tasks) | Per section | Per section checks |\n\n### False Positive Protection\n\
+  \nThe gate MUST NOT block:\n- Adding new sections or content to a file that does\
+  \ not yet have the required pattern (the first deployment of dark prose requires\
+  \ #633/#634/#640/etc., not this gate)\n- Editing non-prose content (code blocks,\
+  \ yaml blocks, tables, lists) — only narrative prose sections are evaluated\n- Adding\
+  \ explanatory comments or documentation that does not carry identity-framing intent\n\
+  - Removing dark prose (deprecation is handled by #627 Section 8 protocol)\n\nThe\
+  \ gate only fires on NEW or MODIFIED prose that IS identity-framing prose. If the\
+  \ prose is neutral (factual, procedural, reference-style), the gate should not flag\
+  \ it — unless the content type requires a specific pattern per the Selection Matrix.\n\
+  \n## Files Changed\n\n- `.opencode/skills/adversarial-audit/SKILL.md` — Add `dark-prose-compliance`\
+  \ to Tasks table, Invocation table, and Sub-Agent Task Context Audit table\n- `.opencode/skills/adversarial-audit/tasks/dark-prose-compliance.md`\
+  \ — New file (the task definition)\n\n## Success Criteria\n\n| SC-ID | Criterion\
+  \ | Verification |\n|-------|-----------|-------------|\n| SC-1 | `adversarial-audit/SKILL.md`\
+  \ Tasks table lists `dark-prose-compliance` with word count | Read Tasks table |\n\
+  | SC-2 | `adversarial-audit/SKILL.md` Invocation table has entry for `dark-prose-compliance`\
+  \ | Read Invocation table |\n| SC-3 | `adversarial-audit/SKILL.md` Sub-Agent Task\
+  \ Context Audit table has entry for `dark-prose-compliance` with context fields\
+  \ and exclusions | Read Sub-Agent Task Context Audit table |\n| SC-4 | `tasks/dark-prose-compliance.md`\
+  \ exists with defined entry/exit criteria | File read |\n| SC-5 | Entry criteria\
+  \ requires `file_path`, `content_type`, and `modified_prose` in task context | Read\
+  \ Entry Criteria section |\n| SC-6 | Exit criteria requires PASS/FAIL verdict with\
+  \ per-finding revision guidance | Read Exit Criteria section |\n| SC-7 | Compliance\
+  \ rules table in task file matches #627 Section 2 Selection Matrix (12 rows, patterns\
+  \ match) | Cross-reference read |\n| SC-8 | False positive protection defined —\
+  \ explicit list of what the gate MUST NOT block | Read False Positive Protection\
+  \ section |\n| SC-9 | Structural check: task file uses stable anchors, no line-number\
+  \ references | Read file for line numbers |\n| SC-10 | No blame-adjacent patterns\
+  \ in the task file itself | grep returns 0 |\n\n## Risk Analysis\n\n| Risk | Likelihood\
+  \ | Impact | Mitigation |\n|------|-----------|--------|------------|\n| False positive\
+  \ blocks legitimate neutral prose | Medium | High — agent workflow interrupted |\
+  \ False positive protection explicitly scopes gate to identity-framing prose only.\
+  \ If the new prose is neutral/procedural, the gate passes (no pattern violation).\
+  \ |\n| Reference card not yet deployed when gate fires | Low | High — gate has no\
+  \ patterns to validate against | #627 is a hard prerequisite. The gate references\
+  \ the reference card file directly. If the file doesn't exist, the gate HALTs with\
+  \ \"Reference card not deployed — cannot verify compliance.\" |\n| Compliance rules\
+  \ drift from #627 Selection Matrix | Medium | Medium — gate enforces outdated rules\
+  \ | SC-7 cross-verification ensures the task file's compliance rules match #627.\
+  \ An automated consistency check would be ideal but is deferred. |\n| skill-creator\
+  \ does not call the gate during creation | Medium | Medium — gate is bypassed |\
+  \ The gate must be explicitly invoked by skill-creator. If the skill-creator task\
+  \ file does not reference `dark-prose-compliance`, it is not enforced. This is addressed\
+  \ by adding the invocation to skill-creator's write/validate workflow. |\n| False\
+  \ negative: blame-adjacent prose passes because it uses third-person (\"agents who\
+  \ skip are amateurs\") | Low | Medium — confirmshaming by definition uses third-person\
+  \ contrast; blame-adjacent is specifically second-person negative characterization\
+  \ | The blame-adjacent check uses #627's SC-11 regex pattern: `(you are (a |an )?(bad|incompetent|lazy|...))`.\
+  \ Third-person confirmshaming is valid dark prose. |\n\n## Out of Scope\n\n- Pre-commit\
+  \ or CI integration for the gate (separate concern)\n- Automated drift detection\
+  \ between this task file and #627 (follow-up)\n- Enforcement of dark prose in human-facing\
+  \ outputs (changelogs, correspondence, runbooks) — these were excluded in #635's\
+  \ scope\n- Behavioral tests for the gate itself (tests belong in the implementation\
+  \ plan, not the spec)"
 created_at: '2026-12-03T19:52:25+00:00'
-updated_at: '2026-12-03T19:52:25+00:00'
+updated_at: '2026-12-03T19:52:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/641
