@@ -1,7 +1,305 @@
 title: '[SPEC] Dark Prose Backfill — extend weave to all untouched skill task files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Dark Prose Backfill — extend weave to all untouched skill task files
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card
+
+  - **#625** — Skill body confirmshaming
+
+  - **#626** — Goal hijacking (verify = completion)
+
+  - **#633** — Spec/Plan Output Weave
+
+  - **#634** — Sub-agent Runtime Weave
+
+  - **#635** — Peripheral Output Weave
+
+  - **#640** — Guideline Body Weave
+
+  - **#641** — Dark Prose Compliance Gate
+
+  - **#642** — Effectiveness Measurement suite (for verification)
+
+
+  ## Problem
+
+
+  ~50 task files across ~18 skills were never targeted by a dark prose spec. They
+  carry neutral procedural prose while adjacent files in the same skills have identity-framing
+  Personas. The frame collapses when an agent opens a task file after reading an identity-framed
+  Persona.
+
+
+  Additionally, no systematic audit has verified that every prior dark prose implementation
+  actually deployed what its spec required. If a prior spec''s SCs were only partially
+  met during implementation, the backfill would be applying new prose onto an incomplete
+  foundation.
+
+
+  ## Solution
+
+
+  Three phases:
+
+
+  ### Phase A: Prior Implementation Audit
+
+
+  Before any backfill, verify every prior dark prose spec''s files were correctly
+  implemented. This catches gaps from earlier implementations before adding new prose
+  on top.
+
+
+  Each prior spec''s success criteria are checked against live files:
+
+
+  | Spec | Audit Scope | Key Checks |
+
+  |------|------------|------------|
+
+  | #622 | default.txt, AGENTS.md, 38 SKILL.md descriptions | No "CRITICAL VIOLATION"
+  in Skill Dispatch section; identity-frame present; 38 closing sentences appended
+  |
+
+  | #625 | 38 SKILL.md Persona sections | Each Persona has confirmshaming sentence;
+  no neutral-only Persona; Phase 1 complete |
+
+  | #626 | verification-before-completion, finishing-a-development-branch, completion-core,
+  approval-gate, divide-and-conquer files | "Verification IS completion" in Overviews;
+  halt_at renamed; Entry Gate present; rule 9 added |
+
+  | #627 | 250-dark-prose-reference.md, INDEX.md, AGENTS.md | File exists with 8 sections;
+  INDEX.md entry present; AGENTS.md row added |
+
+  | #633 | spec-creation and writing-plans task files + Personas | 6 injection points
+  verified present; no blame-adjacent patterns |
+
+  | #634 | orchestrate.md, implementer-prompt.md, spec-reviewer-prompt.md, code-quality-reviewer-prompt.md,
+  context-passing.md | 7 injection points verified present; SC-8/SC-9 pass |
+
+  | #635 | issue-operations comment/creation, requesting-code-review prepare.md |
+  3 injection points verified present; SC-4/SC-5 pass |
+
+  | #640 | 000-critical-rules.md, 010-approval-gate.md, 020-go-prohibitions.md | Authority
+  frame in overviews; 15 rewritten rule descriptions; no confirmshaming |
+
+  | #641 | adversarial-audit/SKILL.md, tasks/dark-prose-compliance.md | Task exists
+  in SKILL.md; task file has entry/exit criteria |
+
+  | #642 | 13 behavioral test files, dark-prose-analytics.py | All test files exist;
+  analytics script runs without error |
+
+
+  **Audit method:** For each spec, run the SC verification commands specified in the
+  spec''s Success Criteria table. Any FAIL means the prior implementation was incomplete
+  — file a sync issue and block the backfill until resolved.
+
+
+  ### Phase B: Backfill
+
+
+  After Phase A confirms all prior implementations are complete, backfill dark prose
+  into all remaining uncovered task files.
+
+
+  | Content Type | Pattern | Intensity |
+
+  |-------------|---------|-----------|
+
+  | Task file headers (Purpose, Entry Criteria, Exit Criteria) | Goal hijacking (verify=complete)
+  | Moderate |
+
+  | Task file procedure steps | No change (procedural only) | None |
+
+  | Task file section intros (prose before enumerated steps) | Confirmshaming (identity-frame)
+  | Light |
+
+
+  ### Scope
+
+
+  All task files (`.md` in `.opencode/skills/*/tasks/`) NOT targeted by any prior
+  spec. Excludes:
+
+
+  - #626 targets (verification-before-completion, finishing-a-development-branch,
+  completion-core, divide-and-conquer, approval-gate task files)
+
+  - #633 targets (spec-creation, writing-plans task files)
+
+  - #634 targets (orchestrate.md, implementer-prompt.md, spec-reviewer-prompt.md,
+  code-quality-reviewer-prompt.md, context-passing.md)
+
+  - #635 targets (comment.md, creation.md, prepare.md)
+
+  - #641 target (dark-prose-compliance.md)
+
+  - All SKILL.md files (covered by #625)
+
+
+  ### Task Files Per Skill
+
+
+  | Skill | Uncovered Task Files | Pattern |
+
+  |-------|---------------------|---------|
+
+  | brainstorming | explore.md, enforcement.md | Confirmshaming |
+
+  | systematic-debugging | diagnose.md, reproduce.md, fix.md, verify-fix.md | Confirmshaming
+  + Consequence-assertion |
+
+  | conflict-resolution | classify.md, resolve.md, escalate.md | Confirmshaming |
+
+  | receiving-code-review | categorize.md, respond.md, fix-and-verify.md | Confirmshaming
+  |
+
+  | changelog-generator | generate.md, format.md | Confirmshaming |
+
+  | ui-design | wireframe.md, prototype.md, review.md | Confirmshaming |
+
+  | ui-engineer | implement.md, test-component.md | Confirmshaming |
+
+  | skill-creator | create.md, validate.md, update.md | Confirmshaming + Compliance-gate
+  ref |
+
+  | sre-runbook | create.md, review.md | Confirmshaming |
+
+  | research | discover.md, analyze.md | Confirmshaming |
+
+  | correspondence | draft.md, review.md | Confirmshaming |
+
+  | test-driven-development | implement-tdd.md, red-green-refactor.md | Confirmshaming
+  |
+
+  | verification | verify-claim.md | Confirmshaming |
+
+  | verification-enforcement | verify.md, revisit.md | Confirmshaming |
+
+  | local | create.md, comment.md, close.md | Confirmshaming |
+
+  | github-mcp | create-issue.md, comment-issue.md | Confirmshaming |
+
+  | gitbucket-api | create-issue.md, comment-issue.md | Confirmshaming |
+
+  | mcp-tool-usage | selection-guide.md | Confirmshaming |
+
+  | multimodal-dispatch | dispatch.md, capability-probe.md | Confirmshaming |
+
+  | issue-review | analyze.md, classify.md | Confirmshaming |
+
+  | request-code-review | request.md (prepare.md covered by #635) | Confirmshaming
+  |
+
+  | engineering-approach | verify-before-complete.md | Exempt per #626 |
+
+
+  ### Backfill Formula
+
+
+  **## Purpose section:** Add confirmshaming sentence to existing purpose paragraph.
+
+
+  Before: `"Use a systematic process to narrow down the cause of a bug or error."`
+
+  After: `"Use a systematic process to narrow down the cause of a bug or error. Patching
+  without root cause analysis is guessing — systematic debugging finds the real defect."`
+
+
+  **## Entry Criteria header:** Preserve header, add identity-frame comment line below.
+
+
+  **## Exit Criteria header:** Preserve header, add identity-frame comment line below.
+
+
+  ### Exemptions
+
+
+  Task files exempt if: entirely procedural (numbered steps only, no prose paragraphs);
+  reference document (glossary, template, FAQ); or already carries dark prose from
+  a prior spec.
+
+
+  ## Files Changed
+
+
+  ~50 task files across ~21 skills.
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-A1 | All prior dark prose specs (#622, #625, #626, #627, #633, #634, #635,
+  #640, #641, #642) have all SCs passing against live files before any backfill begins
+  | Run each spec''s SC verification commands; confirm zero FAIL |
+
+  | SC-A2 | Any FAIL found in Phase A is filed as a sync issue before backfill proceeds
+  | github_list_issues with label `sync` returns non-empty for each failed spec |
+
+  | SC-B1 | Every uncovered task file has at least one identity-framing sentence in
+  its Purpose section | Count uncovered files → read each Purpose |
+
+  | SC-B2 | No procedural step text modified — only section intros and headers | git
+  diff shows zero changes to numbered/lettered step lines |
+
+  | SC-B3 | No blame-adjacent patterns in any backfill prose | grep returns 0 |
+
+  | SC-B4 | Each backfill uses exactly one pattern per location per #627 Anti-Patterns
+  | Read each injection point |
+
+  | SC-B5 | Backfill does not duplicate prose from prior specs | Cross-reference read
+  |
+
+  | SC-B6 | Compliance gate (#641) passes on all modified files | Run on 5 random
+  samples → all PASS |
+
+  | SC-B7 | Effectiveness suite (#642) passes after backfill completes — no regression
+  introduced | Run `run-dark-prose-suite.sh` → 13/13 PASS |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Phase A finds incomplete prior implementations | Medium | High — blocks backfill
+  | File sync issues, fix prior specs first. SC-A1 prevents backfill on broken foundation.
+  |
+
+  | Overwriting procedural text | Medium | High | SC-B2: git diff verification |
+
+  | ~50 file edits in one spec is large surface | Medium | Medium | Batch by skill
+  (21 batches, 2-4 files each) |
+
+  | Backfill creates regression in effectiveness suite | Medium | Medium | SC-B7:
+  run suite after completion |
+
+
+  ## Out of Scope
+
+
+  - Changes to SKILL.md files — covered by #625
+
+  - Changes to guideline files — covered by #640
+
+  - Files already covered by #626/#633/#634/#635
+
+  - New patterns or prose strategies
+
+  - Behavioral tests for the backfill — covered by #642
+
+  - Post-creation edits — future modifications use #641'
 created_at: '2026-12-03T19:52:33+00:00'
-updated_at: '2026-12-03T19:52:33+00:00'
+updated_at: '2026-12-03T19:52:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/643
