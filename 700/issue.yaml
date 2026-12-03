@@ -1,7 +1,46 @@
 title: 'Phase 1: Restore auditor cards with frontmatter'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1: Restore auditor cards with frontmatter
+
+
+  Part of [plan #699](https://github.com/michael-conrad/.opencode/issues/699).
+
+
+  Restore all 7 `agents/auditor-*.md` files from pre-truncation state (commit `738b1de6`,
+  103 lines each), preserving `glm-5.md` YAML output format.
+
+
+  ### Tasks
+
+
+  1. Restore `agents/auditor-deepseek-flash.md` from `738b1de6` (103 lines)
+
+  2. Restore `agents/auditor-deepseek-v3.md` from `738b1de6`
+
+  3. Restore `agents/auditor-glm-5.md` from `738b1de6` — preserve current YAML output
+  format
+
+  4. Restore `agents/auditor-glm-5.1.md` from `738b1de6`
+
+  5. Restore `agents/auditor-kimi-k2.md` from `738b1de6`
+
+  6. Restore `agents/auditor-mistral-large.md` from `738b1de6`
+
+  7. Restore `agents/auditor-qwen3.5.md` from `738b1de6`
+
+
+  ### SC Coverage
+
+  - SC-1: Frontmatter presence (model:, mode:, description:, permission:)
+
+  - SC-2: Model fields match wrapped models
+
+  - SC-7: Clean-room mandate and context taint detection
+
+  - SC-8: glm-5.md YAML output format preserved
+
+  '
 created_at: '2026-12-03T19:57:29+00:00'
-updated_at: '2026-12-03T19:57:29+00:00'
+updated_at: '2026-12-03T19:57:35+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/700
