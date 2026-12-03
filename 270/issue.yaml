@@ -1,7 +1,120 @@
 title: '[SPEC-FIX] Cleanup Fails to Park Parent Repo on dev After Post-Merge Sync'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  After PR #260 merged (walk-up root detection, plan #251), the cleanup task synced
+  the `.opencode/` submodule to `dev` tip correctly (`1aace4e`), but the parent repo
+  was left on `pair-spec/262-model-aware-behavioral-testing` instead of being parked
+  on `dev`. The AGENTS.md dev parking instruction explicitly covers both repos:
+
+
+  ```
+
+  git checkout dev && git pull && git submodule init && git submodule foreach "git
+  checkout dev && git pull"
+
+  ```
+
+
+  Yet the programmatic cleanup workflow (`cleanup/branch-cleanup.md` Step 1) only
+  performs the submodule portion — `git checkout dev` inside `.opencode/` — with no
+  parent-repo parking step.
+
+
+  **Expected state after cleanup:** Both parent repo AND submodule on `dev` tip, ready
+  for the next dev cycle. Dirty submodule pointer on the parent repo is expected and
+  normal when the submodule has advanced beyond the parent''s recorded SHA — no action
+  needed for that.
+
+
+  **Actual state:** Parent repo left on feature/pair branch. Submodule correctly on
+  `dev`.
+
+
+  ## Root Cause
+
+
+  `cleanup/branch-cleanup.md` Step 1 performs dev sync only inside the submodule directory.
+  There is no programmatic step to checkout the parent repo to `dev`. The AGENTS.md
+  parking instruction is documentation at the top level but the cleanup task — the
+  sole post-merge automated gate — doesn''t enforce it.
+
+
+  This is distinct from #269 (parent/child closure verification) — both are cleanup
+  pipeline gaps discovered in the same post-merge analysis, but they have different
+  root causes and fix targets.
+
+
+  ## Fix Approach
+
+
+  Add a parent-repo dev parking step to `cleanup/branch-cleanup.md` after submodule
+  dev sync completes and before the final HALT. The step must:
+
+
+  1. Detect whether running from a worktree (use main repo path) or directly in the
+  parent repo
+
+  2. `git checkout dev` in the parent repo
+
+  3. `git pull origin dev --ff-only` in the parent repo
+
+  4. Verify parent repo `git branch --show-current` returns `dev`
+
+  5. Do NOT attempt to resolve dirty submodule pointers — those are expected and normal
+
+
+  ## Files Affected
+
+
+  - `skills/git-workflow/tasks/cleanup/branch-cleanup.md` — Add parent-repo parking
+  step between submodule dev sync (Step 1) and worktree removal (Step 2)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | After cleanup completes, parent repo `git branch --show-current` returns
+  `dev` |
+
+  | SC-2 | After cleanup completes, submodule `git branch --show-current` returns
+  `dev` (existing behavior, unchanged) |
+
+  | SC-3 | Parent repo `git pull origin dev --ff-only` succeeds (parent dev is synced)
+  |
+
+  | SC-4 | Dirty submodule pointer on parent repo does NOT trigger cleanup failure
+  or corrective action |
+
+  | SC-5 | Cleanup correctly detects worktree context and uses main repo path for
+  parent checkout when applicable |
+
+
+  ## Non-Requirements
+
+
+  - No changes to submodule parking behavior (already correct)
+
+  - No submodule pointer resolution or auto-commit on parent repo
+
+  - No changes to pair-mode cleanup (separate task)
+
+  - No changes to the AGENTS.md parking instruction (already correct as documentation)
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT — NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:22:17+00:00'
-updated_at: '2026-12-03T19:22:17+00:00'
+updated_at: '2026-12-03T19:22:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/270
