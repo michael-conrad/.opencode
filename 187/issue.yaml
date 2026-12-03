@@ -1,8 +1,120 @@
 title: 'Bug: cleanup task leaves repo dirty — stale branches, orphaned worktrees,
   and unparked dev not cleaned'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Bug Report\n\n### Symptom\n\nAfter running `git-workflow --task cleanup`\
+  \ following PR #184 merge, the repository was left in a dirty state:\n\n1. **14\
+  \ stale local branches** not deleted in the parent repo (9 with no remote tracking,\
+  \ 5 with stale remote refs)\n2. **12 stale local branches** not deleted in the `.opencode`\
+  \ submodule repo\n3. **5 stale stashes** left in `.opencode` submodule\n4. **Orphaned\
+  \ worktree** at `.worktrees/main` left intact\n5. **`.opencode` submodule parked\
+  \ on `feature/160-phase0-audit`** instead of `dev`\n6. **9 stale remote refs** between\
+  \ both repos\n\n### Evidence\n\n**Parent repo — merged PR branches still present\
+  \ locally:**\n\n| Branch | PR | Ahead | Behind | Status |\n|--------|-----|-------|--------|--------|\n\
+  | `feature/106-universal-cleanroom` | #108 | 1 | 139 | Merged, should delete |\n\
+  | `feature/73-prose-first-architecture` | #85 | 7 | 139 | Merged, should delete\
+  \ |\n| `feature/82-automatic-prerequisite-operations` | #84 | 1 | 139 | Merged,\
+  \ should delete |\n| `feature/91-verify-issue-tool-hierarchy-fix` | #100 | 1 | 139\
+  \ | Merged, should delete |\n| `feature/62-72-73-11-stacked` | #74 | 3 | 139 | Merged,\
+  \ should delete |\n| `chore/park-submodule-dev-tip` | #181 | 0 | 16 | Merged, should\
+  \ delete |\n\n**Parent repo — local-only branches (no remote tracking, likely superseded):**\n\
+  \n| Branch | Ahead | Behind | Likely Status |\n|--------|-------|--------|---------------|\n\
+  | `feature/144-142-96-pr-stack` | 8 | 139 | Stale |\n| `feature/158-phase-2-opencode-submodule-update`\
+  \ | 7 | 139 | Merged via work branch |\n| `feature/158-phase-2-restore-workflows`\
+  \ | 12 | 139 | Merged via work branch |\n| `feature/158-skill-deck-regression-phases-0-1`\
+  \ | 6 | 139 | Merged (submodule bumps) |\n| `feature/171-agent-readonly-spiral-fix`\
+  \ | 7 | 139 | Stale |\n| `feature/178-behavioral-tests-mandate` | 1 | 17 | Dealt\
+  \ with via PR #183 |\n| `specfix/40-41-skill-card-v2` | 1 | 145 | Merged via PR\
+  \ #75 |\n| `pair-feature/158-phase-2.5-mermaid-flowcharts` | 1 | 17 | Stale |\n\
+  | `chore/update-opencode-submodule-post-100` | 1 | 139 | Merged via PR #100 |\n\n\
+  **`.opencode` submodule repo — current state:**\n\n| Condition | Detail |\n|-----------|--------|\n\
+  | Current branch | `feature/160-phase0-audit` (NOT parked on `dev`) |\n| Merged-into-dev\
+  \ branches still local | `feature/134-127-126-109-spec-fixes`, `feature/152-single-concern-principle`,\
+  \ `specfix/103-gitignore-missing-patterns`, `specfix/55-pr-merge-boundaries`, `work/144-142-96-fixes`\
+  \ |\n| Ahead-but-stale branches | `feature/142-question-as-auth-fix` (1/8), `feature/144-skildeck-tools-fix`\
+  \ (5/8), `feature/158-phase-2-restore-workflows` (1/124), `feature/92-phase5-validation`\
+  \ (1/6) |\n| Active branches still on feature | `feature/160-phase0-audit` (8/0),\
+  \ `pair-178-behavioral-mandate` (2/0), `pair-180-submodule-verification` (6/0) |\n\
+  | Stale stashes | 5 stashes from old branches (feature/158, feature/92, feature/103,\
+  \ specfix/103) |\n| Remote | `git@github.com:michael-conrad/opencode-config.git`\
+  \ |\n| Worktrees | 1 (orphaned from feature/160-phase0-audit) |\n\n**Stale remote\
+  \ refs (both repos combined):**\n\n| Remote Branch | Repo | Status |\n|---------------|------|--------|\n\
+  | `origin/feature/106-universal-cleanroom` | parent | Stale |\n| `origin/feature/152-single-concern-principle`\
+  \ | both | Stale |\n| `origin/feature/158-phase-2-opencode-submodule-update` | both\
+  \ | Stale |\n| `origin/feature/158-phase-2-restore-workflows` | both | Stale |\n\
+  | `origin/feature/92-phase5-validation` | both | Stale |\n| `origin/feature/160-phase0-audit`\
+  \ | .opencode | Stale |\n| `origin/pair-178-behavioral-mandate` | .opencode | Stale\
+  \ |\n| `origin/pair-180-submodule-verification` | .opencode | Stale |\n| `origin/pair-182-trigger-cleanup`\
+  \ | .opencode | Stale |\n| `origin/chore/park-submodule-dev-tip` | .opencode | Stale\
+  \ |\n\n### Root Cause\n\n**Three interrelated gaps:**\n\n#### Gap 1: Cleanup only\
+  \ processes the current PR's branch\n\nThe `cleanup` task's `branch-cleanup` subtask\
+  \ (Step 4: \"Clean Other Merged Branches\") directs the agent to run `git branch\
+  \ --merged dev` and delete each merged branch. However, the cleanup sub-agent that\
+  \ ran for PR #184 only processed the single merged branch (`feature/160-phase0-audit`)\
+  \ and one stale pair branch — it did NOT scan for other merged branches.\n\nStep\
+  \ 4 is not enforced as mandatory. The task file lists it as a procedural step but\
+  \ the sub-agent treated it as optional — likely because the step is framed as a\
+  \ checklist item (\"For each merged branch\") rather than a mandatory gate with\
+  \ verification evidence.\n\n#### Gap 2: \"Ahead but superseded\" branches escape\
+  \ detection\n\n`git branch --merged dev` only lists branches whose commits are **fully\
+  \ contained** in dev. Branches that are ahead of dev (even by 1 commit, like submodule\
+  \ bumps) are NOT listed by `--merged`, so they escape the cleanup sweep. These \"\
+  ahead by N\" branches need a different detection strategy — they should be checked\
+  \ for whether their unique commits consist entirely of submodule bumps or squash-merged\
+  \ content already on dev.\n\n#### Gap 3: Submodule repo is never cleaned up\n\n\
+  The `cleanup` task has NO step for cleaning up the `.opencode` submodule repo. After\
+  \ PR merge, the submodule's git state is left as-is:\n\n- The submodule stays parked\
+  \ on whatever feature branch the work was done on (e.g., `feature/160-phase0-audit`)\
+  \ instead of being switched back to `dev`\n- Merged branches in the submodule are\
+  \ never deleted\n- Stale stashes in the submodule are never cleaned\n- The submodule\
+  \ worktree (inside `.git/modules/.opencode`) is never pruned\n- Remote refs in the\
+  \ submodule are never pruned\n\nThis is a structural omission — the cleanup task\
+  \ only operates on the parent repo, treating the submodule as opaque. But `.opencode`\
+  \ is a git repo with its own branches, stashes, worktrees, and remote refs that\
+  \ accumulate just like the parent.\n\n### Impact\n\n- **Developer confusion:** 14+\
+  \ stale branches in each repo make `git branch` output noisy\n- **Orphaned worktrees:**\
+  \ Worktrees in both repos take disk space and trigger `orphaned_worktrees` session\
+  \ warnings\n- **Stale remote refs:** `git fetch` shows remote branches that no longer\
+  \ correspond to open PRs\n- **Submodule not parked:** `.opencode` sitting on `feature/160-phase0-audit`\
+  \ instead of `dev` means next session starts on wrong branch\n- **Stale stashes:**\
+  \ 5 old stashes in `.opencode` from dead branches\n- **Regression from expected\
+  \ behavior:** Cleanup SHOULD leave the repo in a clean, ready-for-next-work state\n\
+  - **Subsequent sessions start dirty:** Next agent session sees orphaned worktrees,\
+  \ stale branches, and wrong submodule branch — triggering multiple session warnings\n\
+  \n### Fix Approach\n\n**Phase 1: Immediate manual cleanup** — Developer-driven branch\
+  \ deletion, stash cleanup, and submodule parking. No spec needed.\n\n**Phase 2:\
+  \ Fix the cleanup task for comprehensive repo+submodule cleanup:**\n\n1. **Enforce\
+  \ Step 4 as mandatory** — Add a verification gate to `cleanup/branch-cleanup.md`\
+  \ Step 4 that produces an evidence artifact showing ALL local branches were evaluated\
+  \ (not just the current PR's branch)\n\n2. **Add Step 4.5 \"Ahead-but-superseded\"\
+  \ detection** — Branches that are ahead of dev but whose unique commits consist\
+  \ entirely of submodule bumps or squash-merged content already on dev should be\
+  \ detected and cleaned with content-verified deletion per `000-critical-rules.md`\
+  \ §Content Verification Before Branch Deletion\n\n3. **Add Step 5.5 \"Submodule\
+  \ repo cleanup\"** — After parent repo cleanup, enter each submodule directory and\
+  \ run the same cleanup steps:\n   - `git checkout dev && git pull origin dev --ff-only`\n\
+  \   - Delete all merged branches (`git branch --merged dev`)\n   - Delete stale\
+  \ worktrees\n   - Prune stale stashes (`git stash list` → drop old stashes)\n  \
+  \ - Prune remote refs (`git fetch --prune && git remote prune origin`)\n   - Verify\
+  \ clean state with `git branch -vv` and `git worktree list`\n\n4. **Add stash cleanup**\
+  \ — `git stash list` should be checked and old stashes from dead branches should\
+  \ be dropped\n\n5. **Add mandatory final verification** — Both parent repo AND submodule\
+  \ should produce `git branch -vv`, `git worktree list`, and `git stash list` evidence\
+  \ showing clean state\n\n6. **Add \"park on dev\" gate** — Both parent repo and\
+  \ submodule MUST end on `dev` branch, verified by `git branch --show-current`\n\n\
+  **Success Criteria:**\n\n- [ ] After `cleanup` runs, parent `git branch` shows only\
+  \ `dev` and `main` (or active feature branch)\n- [ ] After `cleanup` runs, `.opencode`\
+  \ submodule `git branch` shows only `dev` and `main`\n- [ ] After `cleanup` runs,\
+  \ both repos `git worktree list` shows only the main working tree\n- [ ] After `cleanup`\
+  \ runs, `git fetch --prune` produces no output in either repo\n- [ ] After `cleanup`\
+  \ runs, both repos are parked on `dev` branch (verified by `git branch --show-current`)\n\
+  - [ ] After `cleanup` runs, both repos have no stale stashes from dead branches\n\
+  - [ ] Cleanup sub-agent ALWAYS processes ALL local branches (not just current PR's\
+  \ branch) with evidence\n- [ ] \"Ahead but superseded\" branches are detected and\
+  \ cleaned with content-verified deletion\n- [ ] Submodule repo cleanup is mandatory\
+  \ (not optional) during parent repo cleanup\n- [ ] Behavioral enforcement test confirms\
+  \ cleanup scans ALL local branches in BOTH repos\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:16:04+00:00'
-updated_at: '2026-12-03T19:16:04+00:00'
+updated_at: '2026-12-03T19:16:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/187
