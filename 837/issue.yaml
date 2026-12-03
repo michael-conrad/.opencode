@@ -3,7 +3,6 @@ title: '[SPEC] Remove commit-per-issue enforcement from pre-push hook — defer 
   enforcement'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '## Intent and Executive Summary
 
@@ -226,7 +225,7 @@ body: '## Intent and Executive Summary
   *Migrated from michael-conrad/opencode-config#130 — the affected files live in the
   `.opencode` submodule.*'
 created_at: '2026-05-23T06:30:09Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:35+00:00'
 remote_issue: 837
 remote_url: https://github.com/michael-conrad/.opencode/issues/837
 promoted_at: '2026-08-27T03:25:12.159289+00:00'
