@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Hard runtime gate for FAIL verification results — prevent orchestrator
+  from proceeding past FAIL'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:30:06+00:00'
+updated_at: '2026-12-03T19:30:06+00:00'
