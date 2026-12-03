@@ -1,7 +1,131 @@
 title: '[SPEC-FIX] Clean-Room Gaps: Content Dispatch Exclusion from Orchestrator Context'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Clean-Room Gaps: Content Dispatch Exclusion from Orchestrator
+  Context
+
+
+  ## Context
+
+
+  Session violation analysis (2026-05-02) revealed a clean-room enforcement gap: the
+  orchestrator pre-wrote issue comments and dispatched them as exact text to sub-agents
+  for API posting. Sub-agents performed zero analysis — they were API proxies copying
+  pre-written content.
+
+
+  The rationalization surface: "it''s just a comment, not code" — correspondence dispatch
+  creates a loophole not covered by the existing clean-room rules (#274, #106) which
+  scope explicitly to *implementation* dispatch (file paths, line numbers, expected
+  outcomes).
+
+
+  ## What Changed Since Filing
+
+
+  The codebase has since built a comprehensive structural clean-room architecture:
+
+
+  - **Orchestrator context lean** (`000-critical-rules.md` §critical-rules-063, `020-go-prohibitions.md`
+  §1.1) — orchestrator holds routing metadata only
+
+  - **Canonical dispatch strings** (`000-critical-rules.md` §critical-rules-dispatch-gate-canonical)
+  — orchestrator uses verbatim dispatch string, not custom prompt
+
+  - **PRELOADED_CONTEXT_REJECTED** (`020-go-prohibitions.md` §1) — sub-agent rejects
+  preloaded instructions at entry gate
+
+  - **36 skills with DISPATCH_GATE** — every skill enforces clean-room dispatch
+
+
+  ## The Gap
+
+
+  The orchestrator context lean section lists what the orchestrator *does* hold (worktree.path,
+  github.owner, etc.) but does not explicitly list "pre-composed content" as something
+  it must NOT hold. A violating orchestrator could rationalize: "the comment text
+  is routing metadata for the comment task."
+
+
+  The fix is a one-line structural addition — no detection scripts, no correlation
+  checks, no pre-flight provenance inspectors. Detection mechanisms are bypassable
+  by the same agent that writes them.
+
+
+  ## Fix Approach
+
+
+  ### Single Phase: Structural Rule Addition
+
+
+  Add to `020-go-prohibitions.md` §1.1 (Orchestrator Context Lean) — the exclusion
+  list:
+
+
+  ```
+
+  | Does NOT belong in orchestrator | Goes to |
+
+  |-------------------------------|---------|
+
+  | Pre-composed content, prose, or text intended for API posting (comments, issue
+  bodies, PR descriptions) | Sub-agent context — sub-agent composes autonomously |
+
+  ```
+
+
+  This closes the rationalization loophole by making the boundary explicit. The orchestrator
+  does not hold content — it holds routing metadata. Content is composed by the sub-agent
+  that posts it.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `020-go-prohibitions.md` §1.1 exclusion table includes "pre-composed content,
+  prose, or text intended for API posting" | `string` |
+
+  | SC-2 | Orchestrator context lean section explicitly states content is NOT routing
+  metadata | `string` |
+
+  | SC-3 | Behavioral test: orchestrator dispatches a comment task with pre-written
+  body text → sub-agent returns `PRELOADED_CONTEXT_REJECTED` | `behavioral` |
+
+
+  ## Root Cause
+
+
+  The orchestrator context lean section was incomplete — it defined what the orchestrator
+  *does* hold but not what it *does not* hold. Content is the missing exclusion. Without
+  it, "it''s just a comment, not code" remains a viable rationalization.
+
+
+  ## Dropped: Gap 2 (Token-Exact Detection)
+
+
+  The original spec proposed a token-exact correlation detection mechanism (dispatch-to-output
+  overlap >80% → `glorified_editor_detected`). This approach is rejected: detection
+  scripts are bypassable by the same agent that writes them. The agent that pre-writes
+  content is the same agent that would write the detection script — it will route
+  around it. Structural rules only.
+
+
+  ## Trace Links
+
+
+  - Root cause: #274 (preloading), #106 (orchestrator purity)
+
+  - Evidence: Session violation analysis (2026-05-02), violations #2, #6, #7 from
+  same session
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:27:10+00:00'
-updated_at: '2026-12-03T19:27:10+00:00'
+updated_at: '2026-12-03T19:27:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/327
