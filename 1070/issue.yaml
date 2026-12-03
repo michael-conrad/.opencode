@@ -1,7 +1,37 @@
 title: '[PLAN] Remove texted MCP plugin, add viewport-editor'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #937 — Remove texted MCP, add viewport-editor
+
+
+  **Status:** PLAN — DRAFT
+
+
+  ## Items
+
+
+  | Item | Description | Dependency |
+
+  |------|-------------|------------|
+
+  | 1 | Replace `"texted"` MCP block in `opencode.jsonc` with `"viewport-editor"`
+  block | None |
+
+  | 2 | Delete `.opencode/tools/run-texted-mcp` | None |
+
+
+  Both items are independent and can be executed in any order.
+
+
+  ## Success Criteria
+
+
+  Same as spec #937 SC-1 through SC-4.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:15:26+00:00'
-updated_at: '2026-12-03T20:15:26+00:00'
+updated_at: '2026-12-03T20:15:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1070
