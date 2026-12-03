@@ -1,0 +1,7 @@
+title: '[SPEC-FIX] Auth errors must HALT release-promotion, not silently downgrade'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:14:23+00:00'
+updated_at: '2026-12-03T19:14:23+00:00'
