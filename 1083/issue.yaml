@@ -1,7 +1,37 @@
 title: '[PLAN-PHASE] Phase 5: Regression verification + full compliance'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 5: Regression Verification + Full Compliance
+
+
+  **Parent plan:** [#1078](https://github.com/michael-conrad/.opencode/issues/1078)
+
+  **Spec:** [#1059](https://github.com/michael-conrad/.opencode/issues/1059)
+
+
+  **SC coverage:** SC-3 (regression) + all SCs
+
+
+  **Goal:** Run full command suite in single-repo setup, run ALL behavioral tests,
+  generate compliance report.
+
+
+  ### Items
+
+
+  - Item 5.1: Single-repo regression check (create/read/update/close/delete/comment/list)
+
+  - Item 5.2: Full behavioral suite run (SC-1 through SC-8)
+
+  - Item 5.3: Compliance report generation
+
+
+  ### Exit Criteria
+
+
+  - All 9 SCs PASS with behavioral evidence
+
+  - Single-repo regression confirmed clean'
 created_at: '2026-12-03T20:16:41+00:00'
-updated_at: '2026-12-03T20:16:41+00:00'
+updated_at: '2026-12-03T20:16:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1083
