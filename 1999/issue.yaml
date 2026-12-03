@@ -130,7 +130,7 @@ body: '## Summary
 
   '
 created_at: '2026-07-19T14:32:05+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:54:16+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -142,3 +142,4 @@ sweep_evidence: All three named targets (skills/git-workflow-cleanup/tasks/check
   be a new design decision, not this ticket.
 number: 1999
 github_url: https://github.com/michael-conrad/.opencode/issues/1999
+remote_url: https://github.com/michael-conrad/.opencode/issues/1999
