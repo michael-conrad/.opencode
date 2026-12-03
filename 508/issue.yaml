@@ -1,7 +1,11 @@
 title: '[PLAN-PHASE] Phase 5: Update verification-enforcement SKILL.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Sub-issue of #501.
+
+
+  Add reference to Documentation Sources as required section in verification-enforcement
+  SKILL.md with cross-reference to spec-audit.'
 created_at: '2026-12-03T19:41:52+00:00'
-updated_at: '2026-12-03T19:41:52+00:00'
+updated_at: '2026-12-03T19:41:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/508
