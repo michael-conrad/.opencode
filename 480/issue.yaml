@@ -1,7 +1,96 @@
 title: 'Spec: Fix Post-Merge Closure Verification Enforcement Gaps'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nEliminate systemic bypass vulnerabilities in the post-merge\
+  \ closure verification procedural chain. The previous session demonstrated that\
+  \ every step in the audit chain can be skipped or short-circuited without detection.\n\
+  \n## Evidence\n\nDuring implementation of #468/#476 (#478), the post-merge closure\
+  \ verification was skipped entirely:\n\n1. A single `task(subagent_type=\"general\"\
+  )` was dispatched with full orchestrator context (expected outcomes, what to find,\
+  \ which files to check) — **clean-room violation** per `adversarial-audit-007`\n\
+  2. No dual cross-family auditors were dispatched — **single-auditor violation**\
+  \ per `adversarial-audit-001`\n3. The sub-agent returned empty output — **abnormal\
+  \ termination** per `assemble-work.md` Step 6 — but was accepted silently\n4. No\
+  \ procedural compliance gate detected the bypass\n\n## Problem Statement\n\n###\
+  \ Root Cause\n\nThe enforcement chain has five independent gaps, any one of which\
+  \ allows bypass:\n\n| # | Location | Problem |\n|---|----------|---------|\n| 1\
+  \ | `verify-merge.md` Step 2 | Dispatches via `task(subagent_type=\"general\")`\
+  \ with inline prompt instead of routing through the skill. The `general` sub-agent\
+  \ receives full orchestrator context — clean-room violation. |\n| 2 | `closure-verification.md`\
+  \ Step 8 | Cross-validate dispatch payload leaks PR number, title, state, spec details\
+  \ — violates `cross-validate.md` Step 3 which mandates evidence payload ONLY. |\n\
+  | 3 | `closure-verification.md` | Does not call `resolve-models` before `cross-validate`.\
+  \ `cross-validate.md` requires pre-resolved `auditor_1`/`auditor_2` but they are\
+  \ never set — always null. |\n| 4 | `verify-merge.md` | No gate verifying the audit\
+  \ procedure was actually followed. Evidence check only looks for `consensus = PASS`\
+  \ — no verification that dual cross-family auditors were used. |\n| 5 | All steps\
+  \ | Each step trusts the previous step's output. If a step is skipped entirely,\
+  \ there is no detection mechanism. |\n\n### Why This Exists\n\n- `verify-merge.md`\
+  \ Step 2 was written before the adversarial-audit skill existed; it uses the old\
+  \ `task(general)` pattern as a workaround\n- `closure-verification.md` was written\
+  \ before #476 standardized dispatch tables; the cross-validate payload was never\
+  \ stripped down\n- `resolve-models` integration was missed when `closure-verification.md`\
+  \ was first created\n- Procedural compliance gates were never added because the\
+  \ discipline assumed the chain would be followed\n\n## Context\n\n- **Affected files**:\
+  \ `skills/git-workflow/tasks/cleanup/verify-merge.md`, `skills/adversarial-audit/tasks/closure-verification.md`\n\
+  - **Dependencies**: None (self-contained fix)\n- **Pipeline**: Already deployed\
+  \ — changes must close gaps without breaking existing functionality\n\n## Constraints\n\
+  \n1. Do NOT create new skills or task files — only modify existing ones\n2. Do NOT\
+  \ add new yaml+symbolic rules that duplicate existing ones — only add rules that\
+  \ enforce missing gates\n3. Do NOT change `cross-validate.md` — the clean-room protocol\
+  \ there is correct; the leak is upstream\n4. Every change must make the chain harder\
+  \ to bypass, not harder to understand\n5. Dual cross-family auditor dispatch is\
+  \ ALWAYS required. No exceptions. No trivial-PR skip. No documented-skip-reason\
+  \ loophole.\n\n## Phases\n\n### Phase 1: Fix verify-merge.md Dispatch (Gap #1, #4)\n\
+  \n**Steps:**\n\n1.1 Replace Step 2's `task(subagent_type=\"general\", prompt=...)`\
+  \ with a direct dispatch:\n```\nadversarial-audit --task closure-verification --pr\
+  \ <N>\n```\nNo inline prompt. No orchestrator reasoning. The skill handles all internal\
+  \ dispatch.\n\n1.2 Add Step 2.5: Procedural Compliance Gate — verify the returned\
+  \ result contract has:\n- `cross_validation` field present (non-null, non-empty)\n\
+  - Exactly 2 auditor entries in `cross_validation` (never 1, never 0)\n- Auditors\
+  \ from different model families (`auditor_family` differs — NEVER same family)\n\
+  - `overall_consensus` is PASS or FAIL (not null)\n\nIf any check fails: HALT and\
+  \ report the specific compliance violation.\n\n### Phase 2: Fix closure-verification.md\
+  \ (Gap #2, #3)\n\n**Steps:**\n\n2.1 Add Step 0: Call `resolve-models` to get `auditor_1`/`auditor_2`\
+  \ before Step 8. The orchestrator calls:\n```\nresolve-models → { auditor_1: \"\
+  auditor-glm-5.1\", auditor_2: \"auditor-deepseek-v4\" }\n```\nresolve-models is\
+  \ ALWAYS required before cross-validate. No skip path.\n\n2.2 Add entry criteria:\
+  \ `auditor_1` and `auditor_2` must be non-null. If either is missing → BLOCKED.\n\
+  \n2.3 Revise Step 8 evidence payload. Before:\n```python\nprompt=f\"\"\"Use adversarial-audit\
+  \ skill --task cross-validate with:\nevidence_payload:\n---\nPR:\nNumber: {pr[\"\
+  number\"]}\nTitle: {pr[\"title\"]}\n...\n\"\"\"\n```\n\nAfter — strip to bare minimum:\n\
+  ```python\nprompt=f\"\"\"Use adversarial-audit skill --task cross-validate with:\n\
+  auditor_1: {auditor_1}\nauditor_2: {auditor_2}\nevidence_payload: {evidence_payload}\n\
+  evaluation_criteria: {evaluation_criteria}\naudit_phase: post_merge\n\"\"\"\n```\n\
+  \nNo PR number, no PR title, no spec number, no spec body — only the evidence payload\
+  \ and criteria.\n\n2.4 Add symbolic rule `closure-verification-004`:\n```yaml\n\
+  \  - id: closure-verification-004\n    title: \"audit_phase must be post_merge or\
+  \ block\"\n    conditions:\n      all: [\"audit_phase != 'post_merge'\", \"closure_verification_invoked\
+  \ == true\"]\n    actions: [BLOCK, REQUIRE_AUDIT_PHASE]\n    source: \"closure-verification.md\
+  \ §Entry Criteria\"\n```\n\n## Risk Analysis\n\n| Risk | Likelihood | Impact | Mitigation\
+  \ |\n|------|-----------|--------|------------|\n| resolve-models fails (no cross-family\
+  \ pair) | Low | High | HALT, report — do NOT fall back to single auditor |\n| Verify-merge\
+  \ gate catches false positives | Low | Medium | Gate checks field presence, not\
+  \ content semantics |\n| Existing behavioral tests fail | Low | Medium | Run `bash\
+  \ .opencode/tests/behaviors/run-all.sh` after changes |\n\n## Edge Cases\n\n- **resolve-models\
+  \ fails**: HALT and report — no fallback path. Single-auditor evaluation is prohibited.\n\
+  - **audit_phase mismatch**: If called without `audit_phase: post_merge`, return\
+  \ BLOCKED immediately at entry criteria.\n\n## Verification\n\n| SC | Description\
+  \ | Verification Method |\n|----|-------------|-------------------|\n| SC-1 | `verify-merge.md`\
+  \ Step 2 dispatches via skill call, not `task(subagent_type=\"general\")` | grep\
+  \ for `subagent_type=\"general\"` in Step 2 — must be absent |\n| SC-2 | `verify-merge.md`\
+  \ has procedural compliance gate after audit returns | Section `Step 2.5` exists\
+  \ with 2+ auditor check |\n| SC-3 | `closure-verification.md` calls `resolve-models`\
+  \ before Step 8 | `resolve-models` present in procedure before cross-validate section\
+  \ |\n| SC-4 | `closure-verification.md` evidence payload stripped of orchestrator\
+  \ bias | No `pr[\"number\"]`, `pr[\"title\"]`, `spec[\"body\"]` in cross-validate\
+  \ dispatch payload |\n| SC-5 | Entry criteria enforce `audit_phase: post_merge`\
+  \ | Symbolic rule `closure-verification-004` exists |\n| SC-6 | All existing behavioral\
+  \ tests pass | `bash .opencode/tests/behaviors/run-all.sh` |\n\n## Change Control\n\
+  \n- This spec supersedes any implicit closure verification rules in individual task\
+  \ files that conflict with these changes\n- Post-implementation: `adversarial-audit\
+  \ --task closure-verification --pr 478` to verify the fix against the original bypass\n\
+  \n\U0001F916 OpenCode (ollama-cloud/deepseek-v4-flash) ✅ completed"
 created_at: '2026-12-03T19:39:35+00:00'
-updated_at: '2026-12-03T19:39:35+00:00'
+updated_at: '2026-12-03T19:39:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/480
