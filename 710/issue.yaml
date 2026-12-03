@@ -1,7 +1,88 @@
 title: '[PLAN] Skill Routing Dissonance — #708'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #708 — Skill Routing Dissonance
+
+
+  **Spec:** #708
+
+  **Scope:** for_implementation
+
+  **Status:** DRAFT
+
+
+  ### Phases
+
+
+  #### Phase 1: adversarial-audit DISPATCH_GATE
+
+  - **File:** `skills/adversarial-audit/SKILL.md` §DISPATCH_GATE
+
+  - **Change:** Update DISPATCH_GATE table rows to reference `subagent_type` from
+  resolve-models result contract (`result.auditor_1`/`result.auditor_2`) instead of
+  "one per auditor family"
+
+  - **Entry:** Phase 0 (#605) complete ✓
+
+  - **Exit:** DISPATCH_GATE references resolve-models result contract (SC-1)
+
+
+  #### Phase 2: Group A routing clauses — 13 files
+
+  - **Files:** approval-gate, brainstorming, changelog-generator, engineering-approach,
+  executing-plans, finishing-a-development-branch, issue-review, sre-runbook, sync-guidelines,
+  systematic-debugging, verification-before-completion, divide-and-conquer, writing-plans
+
+  - **Change:** Replace existing auditor clause with correct subagent_type override
+  pattern
+
+  - **Entry:** Phase 1 complete
+
+  - **Exit:** Group A clause corrected in all 13 files (SC-2)
+
+
+  #### Phase 3: Group B-4 routing clauses — 4 files
+
+  - **Files:** spec-creation, git-workflow, issue-operations, pr-creation-workflow
+
+  - **Change:** Add conditional-default pattern with auditor routing reference
+
+  - **Entry:** Phase 1 complete
+
+  - **Exit:** Group B-4 gains auditor clause in all 4 files (SC-3)
+
+
+  #### Phase 4: assemble-work.md — context-dependent subagent_type
+
+  - **File:** `skills/divide-and-conquer/tasks/assemble-work.md` line 131
+
+  - **Change:** Replace hardcoded `task(subagent_type="general")` with conditional
+  dispatch using resolve-models subagent_type for audit tasks
+
+  - **Entry:** Phase 1 complete
+
+  - **Exit:** assemble-work.md uses context-dependent subagent_type (SC-4)
+
+
+  #### Phase 5: Enforcement tests
+
+  - **Change:** Add behavioral test (audit dispatch uses auditor-*) and content-verification
+  test (no unconditional general remains)
+
+  - **Entry:** Phases 1-4 complete
+
+  - **Exit:** Behavioral test (SC-5) + content-verification test (SC-6) passing
+
+
+  ### Authorization
+
+  Auto-approved via spec-to-plan cascade (spec #708 approved for green).
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:58:10+00:00'
-updated_at: '2026-12-03T19:58:10+00:00'
+updated_at: '2026-12-03T19:58:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/710
