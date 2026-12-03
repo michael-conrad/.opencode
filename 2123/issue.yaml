@@ -1,8 +1,152 @@
 title: '[SPEC] Compact 020-go-prohibitions.md — remove duplication with 000, move
   skill-specific sections'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `020-go-prohibitions.md` is ~420 lines / ~43KB. It has significant content duplication
+  with `000-critical-rules.md` (which is being compacted to keep those rules). Additionally,
+  some sections are only relevant when specific skills are dispatched.
+
+
+  ## Proposed Solution
+
+
+  ### Remove (duplicated in 000-critical-rules.md):
+
+
+  | Section | Lines | Duplicated In |
+
+  |---|---|---|
+
+  | §1.1 Orchestrator Context Discipline | 80-135 | 000 (Orchestrator Context Lean,
+  Result Contract Frugality) |
+
+  | ALWAYS DO — inline work / poisoned pipeline | 214, 222-223 | 000 (Inline Work
+  = Poisoned Pipeline) |
+
+  | ALWAYS DO — "continue" gate non-waiver | 225 | 000 (Gate Non-Waiver Principle)
+  |
+
+  | ALWAYS DO — cost-blind verification | 226 | 000, 065 |
+
+  | PRELOADED_CONTEXT_REJECTED | 237-242 | 000 (Canonical Dispatch String) |
+
+  | Submodule-only PR prohibition | 244-250 | 000 |
+
+  | §6 Progressive Iterative Implementation | 392-404 | 000 (Checkpoint Rollback)
+  |
+
+  | "stop" command | 406-420 | 000 |
+
+
+  ### Move to skill/task cards:
+
+
+  | Section | Destination |
+
+  |---|---|
+
+  | §5 Multi-task Plan Without Sub-issues | `approval-gate` skill card |
+
+  | §4.5 Project-Local Tool Installation Pattern | `mcp-tool-usage` skill card |
+
+
+  ### Keep (universal, not duplicated elsewhere):
+
+
+  - §1: GO prohibitions (lines 9-75)
+
+  - §1.2: Interpretive Questions (lines 137-144)
+
+  - Authorization-Free Actions (lines 148-162)
+
+  - `for_analysis` Scope (lines 164-198)
+
+  - §1.5: Soliciting Authorization (lines 252-274)
+
+  - §1.6: Discussion Mode Mandates (lines 276-305)
+
+  - §2: Iterative Feedback (lines 307-313)
+
+  - §4: Node.js Prohibition (lines 317-351)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Remove §1.1 Orchestrator Context Discipline | string | grep for absence
+  of ''Orchestrator Context Discipline'' |
+
+  | SC-2 | Remove duplicated ALWAYS DO items (inline work, continue, cost-blind, PRELOADED,
+  submodule-only PR) | string | grep for absence of each duplicated rule header |
+
+  | SC-3 | Remove §6 Progressive Iterative Implementation | string | grep for absence
+  of ''Progressive Iterative Implementation'' |
+
+  | SC-4 | Remove "stop" command section | string | grep for absence of ''terminal
+  halt'' |
+
+  | SC-5 | Move §5 Multi-task Plan Without Sub-issues to approval-gate skill card
+  | string | grep for multi-task plan content in approval-gate/SKILL.md |
+
+  | SC-6 | Move §4.5 Project-Local Tool Installation Pattern to mcp-tool-usage skill
+  card | string | grep for project-local tool rules in mcp-tool-usage/SKILL.md |
+
+  | SC-7 | All 8 keep sections remain | string | grep for each section header |
+
+  | SC-8 | Final file size < 250 lines | structural | wc -l |
+
+
+  ## Implementation Plan
+
+
+  ### Phase 1: Remove duplicated sections (Orchestrator Context, ALWAYS DO duplicates,
+  Progressive Iterative, stop)
+
+  ### Phase 2: Move Multi-task Plan section to approval-gate skill card
+
+  ### Phase 3: Move Project-Local Tool section to mcp-tool-usage skill card
+
+  ### Phase 4: Verify all 8 keep sections remain and file is < 250 lines
+
+
+  ## Files Affected
+
+
+  - `.opencode/guidelines/020-go-prohibitions.md` — compacted
+
+  - `.opencode/skills/approval-gate/SKILL.md` — receives §5
+
+  - `.opencode/skills/mcp-tool-usage/SKILL.md` — receives §4.5
+
+
+  ## Risks
+
+
+  - **Content loss**: Removed sections must be verified to exist in 000 or target
+  skill cards. Mitigation: SC-1 through SC-6 verify each move/removal.
+
+  - **Cross-reference breakage**: Other files referencing removed sections by name.
+  Mitigation: grep for cross-references before removing.
+
+
+  ## Dependencies
+
+
+  - Depends on 000-critical-rules.md compaction (spec #2121) — the duplicated rules
+  must remain in 000 after its compaction.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:28:08+00:00'
-updated_at: '2026-12-03T20:28:08+00:00'
+updated_at: '2026-12-03T20:28:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2123
