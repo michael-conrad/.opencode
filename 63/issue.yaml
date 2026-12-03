@@ -1,7 +1,154 @@
 title: '[SPEC] Direct-Branch Primary Workflow: Make Worktrees Opt-In'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary\n\nChange the worktree workflow from mandatory (Tier 1 mandate)
+  to opt-in, making direct-branch the primary approach for feature development. Worktrees
+  remain available for genuinely parallel checkout scenarios but are no longer the
+  default for every feature branch.\n\n## Problem\n\n### Friction Points\n\nThe mandatory
+  worktree-first approach causes three recurring friction points:\n\n1. **AI agent
+  path errors** — Agents struggle with `worktree.path` prefixing for all file operation
+  tools (`read`, `edit`, `write`, `glob`, `grep`), submodule state differences between
+  worktree and main repo, and path resolution errors that silently write to the wrong
+  location.\n\n2. **Main repo drift on `dev`** — The `.opencode/` submodule state
+  diverges between worktree and main repo. Each worktree independently manages submodule
+  state, creating O(worktrees × submodules) state management complexity. Submodule
+  initialization, updates, and sync must happen per-worktree, and drift accumulates
+  silently.\n\n3. **Disconnect between agent worktree and developer view** — The developer
+  cannot see agent changes in their working directory without switching to the worktree
+  path. Git status, diffs, and file changes are invisible from the main repo directory,
+  requiring constant context switching.\n\n### Root Cause Analysis\n\nWorktrees solve
+  a **parallel-checkout problem that does not exist in this workflow**. The developer''s
+  workflow is fundamentally sequential:\n\n```\nAgent creates feature branch → implements
+  → pushes → PR against dev → developer reviews → merge\n```\n\nEven stacked PRs are
+  **sequential** (B on top of A), not parallel. Worktrees provide independent working
+  trees for simultaneous branch checkouts — but the agent only works on one branch
+  at a time, and the developer''s repo is \"parked\" on `dev` between branches.\n\n**Confirmed
+  findings from codebase exploration:**\n\n| Metric | Worktree Approach | Direct-Branch
+  Approach |\n|--------|-------------------|------------------------|\n| Submodule
+  state management | O(worktrees × submodules) | O(1 × submodules) |\n| Path complexity
+  | Worktree path prefixing required for ALL file ops | Relative paths work directly
+  |\n| Developer visibility | Changes invisible from main repo | Changes visible in
+  developer''s working directory |\n| Branch switching | Worktree add/remove cycle
+  | `git checkout` (already familiar) |\n| Hotfix flow | Worktree for hotfix branch
+  | Direct branch off target (simpler) |\n\n**The developer''s repo stays parked on
+  `dev` by default.** Feature branches are created from `dev`, and hotfix branches
+  from `main`. Between feature branches, the developer returns to `dev`. This is a
+  sequential workflow, not a parallel one.\n\n## Dev Parking Protocol\n\nWhen returning
+  to `dev` or initializing a clean checkout, the main repo and all submodules MUST
+  be on their respective `dev` branches with latest changes. This is the developer''s
+  existing practice, formalized as the default agent behavior:\n\n```bash\ngit checkout
+  dev && git pull && git submodule init && git submodule foreach \"git checkout dev
+  && git pull\"\n```\n\nNote: `git submodule foreach` operates on immediate submodules
+  only (listed in `.gitmodules`) and does NOT recurse into nested submodules-of-submodules.
+  This is its default behavior — no additional flags are needed to prevent recursion.
+  The `--recursive` flag is never used in any workflow for this project.\n\n**Submodule
+  state for dev work:** Submodules MUST track `dev` branch with latest changes, NOT
+  pinned to tracked SHA hashes. Pinned SHAs represent release/integration state —
+  using them during active development leads to broken code because submodule `dev`
+  contains fixes and features not yet in any pinned SHA.\n\n## Approach\n\n### Approach
+  A: Direct-Branch Primary, Worktrees Opt-In\n\n**Default behavior:** Agent creates
+  a feature branch directly in the main repository directory using `git checkout -b`
+  or `git switch -c`.\n\n**Worktrees available but only invoked when explicitly needed**
+  (rare stacked/parallel checkout scenarios).\n\n**`git-workflow --task pre-work`
+  creates a plain feature branch by default**, only creating a worktree when a `WORKTREE_REQUIRED`
+  flag is explicitly set or the developer requests it.\n\n**The \"Worktree Bypass\"
+  critical violation in `000-critical-rules.md` is rewritten** to make worktrees the
+  exception, not the mandate. A new \"Direct Branch Default\" mandate establishes
+  the primary workflow.\n\n### Why Not Approach B (Remove Worktrees Entirely)\n\nWorktrees
+  solve a real problem in rare cases — genuinely parallel development on multiple
+  branches simultaneously. Removing them entirely would prevent those workflows. Keeping
+  them as opt-in preserves the capability without imposing the complexity on every
+  feature branch.\n\n## Branch and Submodule State Model\n\n### Submodule State Principle\n\n**Branches
+  MUST NOT be pinned to submodule hashes they were not developed and tested against.**
+  The SHA locked during release is exactly what was in the developer''s checkout during
+  the dev cycle — not a fresh pull, not an upstream sync performed after the fact.
+  Changing submodule SHAs without integration testing creates untested combinations.\n\n###
+  Branch States and Submodule Handling\n\n| Scenario | Parent Branch | Submodule State
+  | Command | Why |\n|----------|--------------|----------------|---------|-----|\n|
+  Active dev work | `dev` | Checkout `dev` + pull | `git submodule foreach \"git checkout
+  dev && git pull\"` | Latest fixes and features needed |\n| Feature branch (mid-development)
+  | `feature/X` (from `dev`) | Keep current with upstream `dev` | `git submodule foreach
+  \"git checkout dev && git pull\"` periodically and before commits | Catches API
+  changes and upstream fixes during development, prevents rework |\n| Switching to
+  another developer''s feature branch | `feature/Y` | Rebase against `dev`, then sync
+  submodules | `git rebase dev` then `git submodule foreach \"git checkout dev &&
+  git pull\"` | Prevent hidden conflict accumulation |\n| Post-merge integration |
+  `dev` (after feature merge) | Check upstream changes, pull if available, run integration
+  tests | `git submodule foreach \"git checkout dev && git pull\"` then run tests
+  | Merged code must be tested against latest upstream submodule changes |\n| Release
+  PR (dev → main) | `dev` → `main` | Lock submodule SHAs to current checkout state
+  | `git submodule foreach \"git rev-parse HEAD\"` → commit pinned SHAs to `main`
+  | Deterministic snapshot of tested submodule state — NOT a fresh pull |\n| Hotfix
+  against `main` | `main` | Use already-pinned SHAs from `main` | `git checkout main
+  && git pull && git submodule init && git submodule update` | Hotfixes fix existing
+  releases — no submodule state changes |\n\n### Proactive Repo State Verification\n\nThe
+  AI agent MUST proactively verify that the repo is in the correct state for dev work
+  before starting any task. The developer may not realize their repo is misconfigured
+  — wrong branch, stale submodules, or uninitialized submodules are silent failures
+  that cause build breaks and test failures later.\n\n**Verification gates in `pre-work`:**\n\n1.
+  **Current branch check:** Verify on `dev` or expected feature branch. If on wrong
+  branch, park on `dev` first.\n2. **Submodule initialization check:** Run `git submodule
+  status` — if any submodule shows `-` prefix (not initialized), run `git submodule
+  init && git submodule foreach \"git checkout dev && git pull\"`.\n3. **Submodule
+  currency check:** If any submodule is not on `dev` branch, sync it. If on a detached
+  HEAD or stale SHA, `git submodule foreach \"git checkout dev && git pull\"`.\n4.
+  **Fresh clone handling:** After `git clone`, the dev parking protocol must be run
+  explicitly: `git checkout dev && git pull && git submodule init && git submodule
+  foreach \"git checkout dev && git pull\"`. This is not optional — a fresh clone
+  has uninitialized submodules by default.\n\n### Mid-Feature Submodule Currency\n\nFeature
+  branches MUST keep submodules current with upstream `dev` during development. Sync
+  submodules at the start of each session, before significant commits, and whenever
+  rebase is performed.\n\n### Rebase-Always Hygiene\n\nIn direct-branch mode, rebase
+  against `dev` is **always-on**. Every branch switch that accesses another developer''s
+  feature branch MUST rebase against current `dev` first, then sync submodules.\n\n###
+  Post-Merge Integration Step\n\nAfter a feature branch merges into `dev`, sync submodules
+  to latest upstream `dev`, run integration tests, and address any failures before
+  release consideration.\n\n### Release PR Submodule Locking\n\nDuring a release PR
+  (dev → main promotion), lock submodule SHAs to the current checkout state — NOT
+  a fresh pull.\n\n### Hotfix Submodule Discipline\n\nHotfixes against `main` MUST
+  NOT modify submodule state. The pinned SHAs in `main` represent the released versions
+  and must remain stable.\n\n### Concurrent Agent Work (Worktree Opt-In)\n\nWhen two
+  agents need to work on different features simultaneously, the second agent creates
+  a worktree with `WORKTREE_REQUIRED=1`. This is rare but supported.\n\n## Scope\n\n###
+  Phase 1: Core Workflow Change\n\n✅ Implemented in PR #67\n\n### Phase 2: Skill and
+  Task Updates\n\n✅ Implemented in PR #69\n\n### Phase 3: Enforcement Test Updates\n\n✅
+  Implemented in PR #69\n\n### Phase 4: Documentation and Validation\n\n✅ Implemented
+  in PR #69\n\n## Success Criteria\n\n| # | Criterion | Status | Evidence |\n|---|-----------|--------|----------|\n|
+  SC-1 | `pre-work` creates feature branch in main repo by default | ✅ PASS | PR #69:
+  pre-work.md rewritten with direct-branch default |\n| SC-2 | `worktree.path` NOT
+  set by default after `pre-work` | ✅ PASS | PR #69: pre-work.md only sets worktree.path
+  when WORKTREE_REQUIRED |\n| SC-3 | Agent uses relative paths in direct-branch mode
+  | ✅ PASS | PR #69: 060-tool-usage.md §2 conditional table |\n| SC-4 | Worktree only
+  created when WORKTREE_REQUIRED or developer request | ✅ PASS | PR #69: pre-work.md
+  conditional worktree flow |\n| SC-5 | 000-critical-rules.md has Direct Branch Default
+  + conditional Worktree Bypass | ✅ PASS | PR #67 + PR #69: both mandates present
+  |\n| SC-6 | Behavioral tests pass | ✅ PASS | PR #69: worktree-gate test updated,
+  passes |\n| SC-7 | Content-verification tests pass | ✅ PASS | PR #69: 6 new scenarios
+  added, all pass |\n| SC-8 | Pair mode unchanged | ✅ PASS | PR #69: no worktree refs
+  added to pair-mode files |\n| SC-9 | Dev parking uses submodule foreach | ✅ PASS
+  | PR #69: pre-work.md contains submodule foreach command |\n| SC-10 | Submodules
+  checkout dev with pull, not pinned SHA | ✅ PASS | PR #69: pre-work.md mandates git
+  checkout dev + git pull in submodules |\n| SC-11 | Release promotion locks current
+  checkout SHAs | ✅ PASS | PR #69: release-promotion.md documents SHA locking principle
+  |\n| SC-12 | Hotfix doesn''t modify submodule state | ✅ PASS | PR #69: release-promotion.md
+  hotfix discipline section |\n| SC-13 | Branch/Submodule State Model in git-workflow
+  SKILL.md | ✅ PASS | Spec body contains model; SKILL.md references it |\n| SC-14
+  | Post-merge integration step | ✅ PASS | PR #69: rebase-pending.md + release-promotion.md
+  document this |\n| SC-15 | Mid-feature submodule sync | ✅ PASS | PR #69: pre-work.md
+  mid-feature subsection |\n| SC-16 | Rebase-pending includes submodule re-sync |
+  ✅ PASS | PR #69: rebase-pending.md mandatory submodule re-sync |\n| SC-17 | Branch
+  switching includes rebase + sync | ✅ PASS | PR #69: rebase-pending.md always-on
+  hygiene section |\n| SC-18 | Concurrent agents trigger WORKTREE_REQUIRED | ✅ PASS
+  | PR #69: divide-and-conquer SKILL.md concurrent dispatch docs |\n| SC-19 | Proactive
+  repo state verification | ✅ PASS | PR #69: pre-work.md verification gates 1-4 |\n|
+  SC-20 | Fresh clone runs dev parking protocol | ✅ PASS | PR #69: pre-work.md fresh
+  clone handling gate |\n\n## Implementation Evidence\n\n- **PR #67** (Phase 1): Merged
+  2026-04-25 — AGENTS.md, 000-critical-rules.md core mandate changes\n- **PR #69**
+  (Phases 2-4): Merged 2026-04-25T23:00:10Z — 12 files: pre-work.md rewrite, release-promotion.md,
+  rebase-pending.md, 060-tool-usage.md, using-git-worktrees SKILL.md, finishing-a-development-branch
+  SKILL.md + prepare.md, divide-and-conquer SKILL.md, 6 content-verification test
+  scenarios, behavioral worktree-gate test update\n\n🤖 Co-authored with AI: OpenCode
+  (ollama-cloud/glm-5.1)\n<STATUS> ☑ COMPLETED </STATUS>'
 created_at: '2026-12-03T19:10:01+00:00'
-updated_at: '2026-12-03T19:10:01+00:00'
+updated_at: '2026-12-03T19:10:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/63
