@@ -3,9 +3,125 @@ status: closed
 labels:
 - bug
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — spec
+
+
+  ## Why — the audit vocabulary survived the #2490 re-rip; the audit criteria did
+  not
+
+
+  The floor''s authorization vocabulary and the verify card still require audits to
+  run on a fixed criteria set, but the deck now carries exactly one criteria set (`spec/references/validation-standards.md`
+  — 7 defect classes covering only the SC-table layer). Audited 2026-10-13 against
+  the pre-rip deck preserved under `attic/` (tag `pre-rip`):
+
+
+  - **Plans are never audited.** No plan-side criteria set exists anywhere in the
+  deck and the plan card has no validation dispatch — a plan reaches `implement` unchecked.
+  The pre-rip deck carried plan holistic dimensions (11), plan-level decomposition
+  criteria (#2116), and a full plan-fidelity audit.
+
+  - **Implementation audits lost their substance.** The test-quality families (edge-case
+  completeness, cross-boundary coverage, assertion-weakening detection, RED evidence,
+  sequential RED→GREEN) and the reverse drift direction (implementation beyond the
+  spec, spec-required surfaces missing, signature mismatch) exist nowhere in the current
+  deck; the implement card''s test-value gate catches fabricated assertions but not
+  absent ones.
+
+  - **The spec criteria set is an SC-table-only shadow of the pre-rip spec-validation
+  pipeline.** The pre-rip spec-audit''s analysis families (reasoning soundness, claim
+  accuracy, blast radius, research adequacy, gap analysis, scope narrowness, cross-reference
+  sufficiency), the holistic dimensions the current classes do not cover (escape hatches,
+  feasibility, safety), and the six decomposition criteria from the producer-side
+  validate step (#2116) — all lost in the rip; #2550 rebuilt the verdict semantics
+  (single fresh-context reviewer) but not the criteria depth.
+
+  - **The evidence-type rule survives only as two named examples.** The general principle
+  — an instrument that cannot in principle detect the criterion''s failure mode produces
+  no evidence — was the pre-rip minimum-method matrix''s load-bearing content.
+
+  - **No routing row covers an on-demand audit** of an existing artifact, though the
+  floor vocabulary names `audit` / `remediate [and re-audit]`.
+
+  - **The writer side has no audit-readiness discipline.** The spec card''s creation
+  steps govern what goes into the artifact but never direct the writer to check the
+  finished draft against the bar it will be judged by — the validation standards are
+  positioned as the reviewer''s criteria only — so mechanical-consistency defects
+  surface solely through the fresh-context dispatch. Observed directly: this issue''s
+  own spec ran three FAIL rounds before its clean PASS, and all eight findings across
+  those rounds were writer-catchable mechanical-consistency defects. The developer
+  directed (2026-10-13) that the writer cards aim at audit passage from first creation
+  — reducing re-audit/revise loop work, explicitly not a 100% hit target.
+
+
+  Developer constraints bind the restoration (2026-10-13): least ceremony — `floor.md`
+  gains nothing; no banned apparatus returns (artifact chains, multi-role dispatch
+  chains, keyword lists, numeric verdict thresholds); restored text is re-authored
+  per consuming card, never transplanted from the attic. Design decision accepted
+  2026-10-13: the behavioral/structural classification stays binary; the instrument-capability
+  rule is restored in judgment form.
+
+
+  ## Final what — four cards, one new reference, one routing row; criteria depth lives
+  one level deep
+
+
+  1. **`spec`** — the validation step gains the producer-side self-check (before dispatching
+  the fresh-context reviewer, the writer applies the same validation standards to
+  the completed draft in their own context and remediates what it finds — duty-of-care
+  hygiene that spends the dispatch on judgment-level defects; never a self-approval
+  gate), and `spec/references/validation-standards.md` — defect classes expanded to
+  carry the restored analysis families, each judgment-phrased: bidirectional traceability,
+  fabricated claims, internal contradiction, escape hatches, feasibility, gap analysis,
+  scope narrowness, research adequacy, blast radius, cross-reference sufficiency,
+  decomposition (atomicity, single deliverable, binary verifiability, PR-gate viability,
+  ceremony, covered-by-prior), and defect class 5 sharpened to the general instrument-capability
+  form, plus safety. The verdict contract, loop, and criteria-invariance sections
+  keep their meaning.
+
+  2. **`plan`** — new `plan/references/plan-validation-standards.md` with the plan-side
+  families re-authored for the per-SC item format (item coverage in both directions,
+  dependency ordering, instrument reality, scope discipline, safety, and the shared
+  families), self-contained with its own verdict contract and revise→re-validate loop;
+  the plan card gains a fresh-context validation dispatch step executed before `implement`
+  consumes the plan (full path), carrying the same pre-dispatch self-check against
+  the same reference.
+
+  3. **`implement`** — test-quality requirements integrated with the existing test-value
+  gate (edge cases and error conditions, cross-boundary reality, no assertion weakening,
+  RED confirmed before each GREEN, sequential per-item cycles), and SC fidelity extended
+  with the reverse drift direction: no deliverable the spec does not state, no spec-required
+  surface missing — drift is reported, never silently absorbed.
+
+  4. **`verify`** — the instrument-capability rule as a general reviewer rule (the
+  behavioral-provenance step becomes an instance), and the criteria-set ownership
+  mechanism: the audited artifact''s producing card owns that artifact''s audit criteria
+  reference and the reviewer reads it — making the floor''s fixed-criteria-set requirement
+  non-vacuous.
+
+  5. **`routing.md`** — one row: an on-demand audit of an existing artifact routes
+  to the verify card with the artifact''s criteria set.
+
+  6. **Ledger entry (#2534)** — attic sources, #2490 retirement, observed failure,
+  placements, declined candidates.
+
+
+  Excluded by the ceremony constraint: the 4-type evidence taxonomy and DDL cost model,
+  DiMo chains and verdict-artifact chains, the lexical self-consistency gate, closure-verification
+  depth, PR-body template audit, deck-content audit criteria, and the fixed 7-analytical-artifacts
+  mandate (explore already produces them conditionally). Full spec, SCs, and verification
+  methods live in the local store.
+
+  '
 created_at: '2026-10-13T20:34:15+00:00'
-updated_at: '2026-12-03T17:57:19+00:00'
+updated_at: '2026-12-03T19:02:09+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2601
 closed_at: '2026-10-14T02:55:47+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2601
