@@ -1,7 +1,19 @@
 title: 'Phase 4: Verification-Evidence-Check Gate and Blocked State'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #740
+
+
+  Add Step 4.75 verification-evidence-check gate:
+
+  - Block PR creation when verification/audit artifacts missing or FAIL
+
+  - Return structured `status: BLOCKED` contract with blockers[], remediation, next_step
+
+  - No banner — unverified PR simply does not exist
+
+
+  SC-10, SC-16'
 created_at: '2026-12-03T20:01:00+00:00'
-updated_at: '2026-12-03T20:01:00+00:00'
+updated_at: '2026-12-03T20:01:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/744
