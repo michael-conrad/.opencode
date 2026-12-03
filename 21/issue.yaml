@@ -1,5 +1,34 @@
 number: 21
 title: '[SPEC] Fork Detection — Resolve Parent Repo for Submodule/Forked Repo Identity'
-labels: '[[{"name": "needs-approval", "color": "ededed", "description": ""}]""'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/601
-status: open
+status: closed
+body: '## Prerequisite
+
+
+  STATUS: ❌ MOOT FOR THIS REPO
+
+
+  ---
+
+
+  **Resolution:** This spec proposes PEP 723 tool infrastructure (`src/tools/<tool>/`
+  subfolders) for non-Ollama modalities. This repo (`opencode-config`) is a **guidelines/skills
+  submodule** — it has no `src/` directory and no application code. The tool infrastructure
+  described here would belong in the parent application repo (`snea-shoebox-editor`),
+  not in the config submodule.
+
+
+  **Additionally:** The prerequisite `multimodal-dispatch` (#1223) is an issue in
+  the parent repo (`Brothertown-Language/snea-shoebox-editor`), further confirming
+  this spec targets the wrong repository.
+
+
+  If this capability is still needed, it should be re-filed against the parent application
+  repo with paths adjusted for that repo''s structure.
+
+
+  🤖 Co-authored with AI: unknown (version detection failed) (ollama-cloud/glm-5.1)
+  ✅ completed'
+remote_url: https://github.com/michael-conrad/.opencode/issues/21
+updated_at: '2026-12-03T18:37:17+00:00'
