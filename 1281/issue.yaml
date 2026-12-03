@@ -1,8 +1,54 @@
 title: '[SPEC-FIX] Uplift SC-1 through SC-4 evidence type from string to behavioral
   per critical-rules-BEH-EV'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Spec #1280 declares SC-1 through SC-4 as `string` evidence type (grep-based content-verification).
+  However, per `000-critical-rules.md` §critical-rules-BEH-EV, changes that affect
+  runtime behavior are automatically uplifted to `behavioral` evidence type regardless
+  of author declaration.
+
+
+  Adding "discrete" language to enforcement blocks in `session-enforcement.ts` affects
+  runtime behavior — these blocks are injected into agent prompts and influence agent
+  dispatch decisions. Therefore, SC-1 through SC-4 must be `behavioral`, not `string`.
+
+
+  ## Affected Spec
+
+
+  - `.opencode#1280` — Success Criteria table, SC-1 through SC-4
+
+
+  ## Required Change
+
+
+  | ID | Current Evidence Type | Required Evidence Type |
+
+  |----|----------------------|----------------------|
+
+  | SC-1 | `string` | `behavioral` |
+
+  | SC-2 | `string` | `behavioral` |
+
+  | SC-3 | `string` | `behavioral` |
+
+  | SC-4 | `string` | `behavioral` |
+
+
+  ## Verification Method
+
+
+  Each SC must use `assert_semantic` with clean-room AI inspector, not grep. The behavioral
+  test verifies the enforcement block output includes the required language.
+
+
+  ## Labels
+
+
+  `spec-fix`, `approved-for-pr`'
 created_at: '2026-12-03T20:23:41+00:00'
-updated_at: '2026-12-03T20:23:41+00:00'
+updated_at: '2026-12-03T20:23:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1281
