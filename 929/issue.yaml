@@ -3,7 +3,6 @@ title: '[SPEC] Refactor Behavioral Test Scripts — Artifact-Only Generators wit
   AI Evaluation'
 status: closed
 labels:
-- needs-approval
 - spec
 - '[SPEC]'
 - approved-for-pr
@@ -299,7 +298,7 @@ body: "## Summary\n\nCurrent behavioral test scripts in `.opencode/tests/behavio
   \ meta-test scripts to Affected Files and Risks table.\n\nCo-authored with AI: OpenCode\
   \ (deepseek-v4-flash)"
 created_at: '2026-05-27T02:38:11Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:32+00:00'
 remote_issue: 929
 remote_url: https://github.com/michael-conrad/.opencode/issues/929
 promoted_at: '2026-08-27T03:25:12.352753+00:00'
