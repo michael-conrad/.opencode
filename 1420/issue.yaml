@@ -1,7 +1,7 @@
 labels:
-- needs-approval
 - '[SPEC-FIX]'
 number: 1420
 title: '[SPEC-FIX] Missing rule mandating YAML for LLM-to-LLM structured data transfers'
 github_url: https://github.com/michael-conrad/.opencode/issues/1420
 status: closed
+updated_at: '2026-12-03T17:52:19+00:00'
