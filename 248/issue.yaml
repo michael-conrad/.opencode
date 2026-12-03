@@ -1,7 +1,12 @@
 title: '[TRACKING] Gate Dependency Tree — Prescriptive Runtime Enforcement Pipeline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: The Gate Dependency Tree concept has been superseded by the current
+  enforcement architecture. Gate 1 (dispatch-entry pre-commit hook) was implemented
+  and merged in PR #247. The remaining gates (1.5, 2, 3, 4) are now covered by `session-enforcement.ts`,
+  `000-critical-rules.md` symbolic rules, and the skill dispatch pipeline. The tracking
+  role this issue served is no longer needed — enforcement is now handled through
+  the critical violations system and behavioral test suite.'
 created_at: '2026-12-03T19:19:51+00:00'
-updated_at: '2026-12-03T19:19:51+00:00'
+updated_at: '2026-12-03T19:19:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/248
