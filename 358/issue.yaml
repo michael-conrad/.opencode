@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Git hooks resolve .opencode/tmp relative to submodule root, creating
+  nested .opencode/.opencode/ path failure'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:30:13+00:00'
+updated_at: '2026-12-03T19:30:13+00:00'
