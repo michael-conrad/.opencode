@@ -1,7 +1,69 @@
 title: '[PLAN] Submodule Sync Discipline — Tag-Based Hash Permanence (Issue #215)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## [PLAN] Submodule Sync Discipline — Tag-Based Hash Permanence\n\n**Parent\
+  \ spec**: #215\n**Authorization scope**: `for_pr` — halt_at `pr_created`, pr_strategy\
+  \ `stacked`\n**Gap-fill cascade**: Spec exists, no plan exists → auto-creating plan\
+  \ (approved via for_pr scope)\n\n### Phase 1: Rewrite pre-work.md\n- Replace Steps\
+  \ 2.7 and 3.5 with `submodule-tag-prework` sub-agent dispatch\n- Preserve Steps\
+  \ 2.5-2.6 (submodule init/currency, dev-tip verification)\n- Tag replaces bump commit\
+  \ — no separate commit for submodule bumps\n- **SC-1, SC-2, SC-9, SC-17, SC-18,\
+  \ SC-19, SC-20**\n\n### Phase 2: Rewrite review-prep/push-and-cleanup.md + review-prep.md\n\
+  - Replace Step 0 with `submodule-feature-push` sub-agent dispatch\n- Push submodule\
+  \ feature branches (not dev), tag tip with `<parent>/<issue>-<sub>`, push tags\n\
+  - Provenance tracking preserved, updated for feature-branch push context\n- **SC-4,\
+  \ SC-10, SC-16, SC-17, SC-18, SC-19, SC-20**\n\n### Phase 3: Rewrite enforcement-gate.md\
+  \ + pr-creation.md\n- Replace Step 0 with `submodule-liveness-check` sub-agent dispatch\n\
+  - Liveness verification only — NOT auto-remediation\n- PR blocked if unreachable\
+  \ hash detected\n- **SC-5, SC-11, SC-17, SC-18, SC-19, SC-20**\n\n### Phase 4: Rewrite\
+  \ cleanup/branch-cleanup.md + cleanup.md\n- Remove Step 5.6 entirely (no dependency-sync\
+  \ PR)\n- Step 5.5 dispatches `submodule-dev-restore` sub-agent\n- Exit criteria\
+  \ updated: remove \"dependency-sync PR created\"\n- **SC-6, SC-12, SC-17, SC-18,\
+  \ SC-19, SC-20**\n\n### Phase 5: Rewrite SKILL.md\n- Remove dependency-sync task\
+  \ entry\n- Add Sub-Agent Task Table (4 submodule sub-agents: tag-prework, feature-push,\
+  \ liveness-check, dev-restore)\n- Update provenance section for tag-based workflow\n\
+  - Update submodule worktree mechanics for tag discipline\n- Add tag-based submodule\
+  \ sync rules + sub-agent dispatch rules to yaml+symbolic\n- Remove dependency-sync\
+  \ result contract\n- Add dispatch audit table entries\n- **SC-14, SC-17, SC-18,\
+  \ SC-19, SC-20**\n\n### Phase 6: Update AGENTS.md (parent repo: opencode-config)\n\
+  - Update Submodule Discipline section for tag-based discipline\n- Update Submodule\
+  \ State Model\n- Remove dependency-sync references\n- Add sub-agent dispatch requirement\
+  \ for submodule operations\n- **SC-15, SC-17**\n\n### Phase 7: Rewrite dependency-sync.md\
+  \ → DELETE\n- Entire file removed\n- No replacement task\n- SKILL.md entry removed\n\
+  - **SC-7**\n\n### Phase 8: Rewrite release-promotion.md, provenance.md, dev-push-provenance.md\n\
+  - Provenance updated for tag-based workflow\n- Submodule pushes are feature-branch\
+  \ pushes with tip tags, not dev pushes\n- **SC-16**\n\n### Phase 9: Create new commands/\
+  \ files\n- `.opencode/commands/submodule-tag-prework.md`\n- `.opencode/commands/submodule-tag-feat.md`\n\
+  - `.opencode/commands/submodule-verify.md`\n- All declared as mandatory workflow\
+  \ steps, not optional utilities\n- **SC-13**\n\n### Phase 10: Behavioral + content-verification\
+  \ enforcement tests\n- 8 behavioral tests (submodule-tag-prework, verify-reachability,\
+  \ squash-merge-safety, no-mid-implementation-resync, feature-branch-push, cleanup-no-depsync-pr,\
+  \ sub-agent-dispatch, sub-agent-clean-room)\n- 2 content-verification tests (submodule-sync-discipline,\
+  \ submodule-sub-agent-architecture)\n- **PRIMARY**: Behavioral RED/GREEN TDD\n-\
+  \ **SECONDARY**: Content-verification sanity checks\n\n### Phase 11: Update 000-critical-rules.md\n\
+  - Add critical violation: skipping mandatory submodule tags at pre-work\n- Add critical\
+  \ violation: performing submodule git operations inline instead of sub-agent dispatch\n\
+  \n---\n\n## Dependency Ordering\n\n```\nPhase 1 (pre-work) ──────┐\nPhase 7 (delete\
+  \ dep-sync)─┤\n                          ├──→ Phase 2 (review-prep) ──→ Phase 3\
+  \ (enforcement-gate) ──→ Phase 4 (cleanup)\nPhase 9 (commands) ───────┘\n      \
+  \                                                        ↓\n                   \
+  \                         Phase 5 (SKILL.md) ← Phase 8 (provenance)\n          \
+  \                                       ↓\n                                    \
+  \        Phase 6 (AGENTS.md)\n                                                 ↓\n\
+  \                                            Phase 10 (tests)\n                \
+  \                                 ↓\n                                          \
+  \  Phase 11 (critical-rules)\n```\n\n**Constraint:** Phase 7 must complete before\
+  \ Phase 2 (no orphaned references to dep-sync). Phase 9 (commands) must complete\
+  \ before Phases 1-4 (task files reference commands). Phases 5-6 must complete before\
+  \ Phase 10 (tests verify SKILL.md + AGENTS.md content).\n\n---\n\n## Result Contracts\n\
+  \nEach phase produces a result contract:\n```yaml\nstatus: DONE | BLOCKED\nphase:\
+  \ <number>\nfiles_modified: [<paths>]\nscs_covered: [<SC-IDs>]\n```\n\n## Exit Criteria\n\
+  \n- [ ] All 17+ affected files rewritten or verified\n- [ ] dependency-sync.md deleted,\
+  \ no orphan references\n- [ ] SKILL.md has Sub-Agent Task Table with 4 submodule\
+  \ sub-agents\n- [ ] AGENTS.md reflects tag-based discipline\n- [ ] 3 new commands/\
+  \ files created\n- [ ] 8 behavioral tests + 2 content-verification tests created\
+  \ and passing\n- [ ] 000-critical-rules.md updated\n- [ ] All 20 success criteria\
+  \ met\n"
 created_at: '2026-12-03T19:46:06+00:00'
-updated_at: '2026-12-03T19:46:06+00:00'
+updated_at: '2026-12-03T19:46:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/557
