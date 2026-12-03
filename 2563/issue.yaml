@@ -1,10 +1,135 @@
 title: '[SPEC] Submodule discipline rule set for deck skill cards'
-status: open
+status: closed
 labels:
-- needs-approval
 - spec
 - skills
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2563/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2563/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2563/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  Agents developing in parent repos with submodules have repeatedly shipped bitrot,
+  and every failure class is recorded:
+
+
+  - PRs cut against stale submodule pointers — .opencode#2431 ("fired for real during
+  Butter #304"); .opencode#2555 (open regression, 2026-10-07: PR cut without capturing
+  dependent submodule pointers sitting at trunk tip locally).
+
+  - Pre-work ordering defect — opencode-config#255: feature branch created before
+  trunk-tip sync.
+
+  - Recursive/nested submodule checkout moving nested HEADs and incorporating bitrot
+  into the product — .opencode#2467 (v1.5.0 release-prep incident, developer directive
+  recorded); .opencode#2306 (second violation). The pre-rip "NEVER use --recursive"
+  guideline was retired untouched in the #2490 rip-and-replace.
+
+  - Agents running a submodule''s own tooling directly instead of the parent repo''s
+  build framework — .opencode#2318 (pre-rip rule with verbatim text and behavioral
+  tests, lost in the rip); misapplication family #372/#2469.
+
+  - Stale ticket state feeding the developer wrong facts — .opencode#2306: local store
+  mirror says open while the remote issue is closed (discovered 2026-10-09 during
+  evidence research for this item).
+
+  - Discovered defect, re-attributed at spec validation: the .opencode#2496 incident
+  record cited "tracked in opencode-config#116" for the snea-phonetics incident, but
+  remote #116 is an unrelated spec — a dangling citation in the issue record, not
+  the card. Remediated as store hygiene during the spec stage (local mirror + remote
+  body corrected; no correct target number exists).
+
+
+  The live deck today carries only fragments: a pointer-rides-alongside note in `git-workflow-branch`,
+  no pointer language anywhere in `git-workflow-pr`''s pre-create checklist, no recursive-vs-non-recursive
+  stance in `ci-boundary`, and no ticket-state-divergence correction rule in `issues`.
+
+
+  ## Final what
+
+
+  Eight rules scoped into the appropriate skill cards of the `.opencode` deck, plus
+  discovered-defect fixes:
+
+
+  **Parent-side rules**
+
+  1. **Trunk-tip freshness** — before any work: parent trunk pulled to its remote
+  tip, submodule pointers synced to the submodules'' remote trunk tips; no branch
+  and no commit when the parent has nothing to contribute beyond pointer bumps.
+
+  2. **Real-work sequence** — when the parent has content beyond pointer bumps: sync
+  first, then feature branch, then an immediate pointer-capture commit (pointer-only,
+  sanctioned at branch level), then work.
+
+  3. **PR surface** — parent-repo PRs include pending pointer bumps; pointer-bump-only
+  PRs forbidden; release PRs exempt (changelog/version/tag prep are the content).
+  `git-workflow-commit` #5 is amended to draw the branch-level vs review-surface line
+  explicitly.
+
+  4. **Ordering gate** — parent-repo PR creation blocks while any submodule PR is
+  pending; unblocks at merge; the parent PR then carries the pointer to the merged
+  submodule trunk tip (re-sync and re-verify before creation).
+
+  5. **Execution boundary** — build/test/verification runs through the parent repo''s
+  own framework; never reach into a submodule''s tooling (implementation-workflow
+  reference, with a pointer line in `ci-boundary`).
+
+
+  **Submodule-side rule**
+
+  6. **No recursion** — never recursive checkout: CI `submodules: recursive`, `git
+  clone --recursive`, `git submodule update --init --recursive`. Zero reason; defective
+  every time. This is the entire submodule-side set.
+
+
+  **Remediation**
+
+  7. **Deinit cleanup** — false-modified submodule status caused by divergent nested
+  submodule state is cleared with `git submodule foreach git submodule deinit --all
+  --force` run from the parent repo root (verified on git 2.43.0 this session: gitlinks
+  and `.gitmodules` preserved; nested uncommitted content destroyed by design; restorable
+  via `git submodule update --init --recursive`).
+
+
+  **Ticket-state hygiene**
+
+  8. **Stale ticket states corrected on discovery** — local mirror flags are reconciled
+  to remote-tracker reality; stale state must never feed developer instructions (issues
+  card; first application: #2306''s stale-open local mirror is corrected under this
+  item).
+
+
+  **Discovered-defect fixes**
+
+  - The #2496 incident record''s dangling opencode-config#116 citation removed (store
+  hygiene — re-attributed at validation; the `ci-boundary` card itself never carried
+  it).
+
+  - The #2318 execution-behavior enforcement tests adapted to the new placement under
+  the tests-v2 harness.
+
+  - Deck-debt ledger records this admission''s evidence base.
+
+
+  Evidence base: .opencode#2431, #2555, #2467, #2306, #2318, #2496, #372, #2469; opencode-config#255;
+  opencode-config#2440/#2489 history (the removed freshness *gate* was unsatisfiable
+  mid-work — the new rules are a start-of-work sync action plus fact-decidable PR
+  checks, not a resurrected gate).
+
+
+  Full success criteria (13 SCs across four phases), requirements, per-SC items, and
+  edge cases live in the spec under **Local artifacts** above.
+
+  '
 created_at: '2026-10-09T18:16:17+00:00'
-updated_at: '2026-10-09T18:19:21+00:00'
+updated_at: '2026-12-03T19:01:32+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2563
+remote_url: https://github.com/michael-conrad/.opencode/issues/2563
