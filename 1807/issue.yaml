@@ -4,3 +4,24 @@ number: 1807
 title: '[SUB] Phase 9: Update guidelines'
 github_url: https://github.com/michael-conrad/.opencode/issues/1807
 status: closed
+body: '## Phase 9 — Update guidelines
+
+
+  **Parent:** #1784
+
+
+  Update the following guidelines to reflect the new SKILL.md structure:
+
+  - `skill-creator` skill — validation rules for routing-only SKILL.md with DISPATCH_GATE
+
+  - `080-code-standards.md` — if it references SKILL.md structure
+
+
+  **Success Criteria:**
+
+  - Guidelines accurately reflect the new routing-only + DISPATCH_GATE structure
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1807
+updated_at: '2026-12-03T18:51:59+00:00'
