@@ -1,8 +1,551 @@
 title: '[SPEC] Guideline Body Weave — authority-frame prose rewrite for Tier 1 guideline
   files (#622 Stage 3)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Guideline Body Weave — authority-frame prose rewrite for Tier 1 guideline
+  files
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card (defines authority frame pattern dark-prose-004)
+
+  - **#622** — Routing confirmshaming (establishes identity-frame pattern)
+
+  - **#624** — Tier recalibration (ensures Tier labels correct for authority frame
+  mapping)
+
+  - **#625** — Skill body confirmshaming (Persona sections establish dark prose pattern)
+
+  - **#626** — Goal hijacking (verify = completion)
+
+
+  ## Dependency Note
+
+
+  This spec is #622 Stage 3, deferred from the original Stage 1 routing confirmshaming
+  rollout. See #622 Staging section: `Stage 3 (deferred): guidelines/000-critical-rules.md,
+  010-approval-gate.md, 020-go-prohibitions.md`.
+
+
+  ## Problem
+
+
+  Three Tier 1 guideline files — `000-critical-rules.md` (1409 lines), `010-approval-gate.md`
+  (403 lines), and `020-go-prohibitions.md` (379 lines) — are written in sterile procedural
+  language. Their introductory paragraphs describe WHAT the file contains without
+  explaining WHY the rules matter.
+
+
+  The existing prose pattern says:
+
+
+  > "This file provides critical rules. Tier 1 mandates are now prescriptively enforced
+  by session-enforcement.ts."
+
+
+  > "Enforced by hooks/pre-commit Gate 2b (authorization_scope + halt_at check)."
+
+
+  These sentences are factually correct but motivationally flat. They tell the agent
+  what the file IS but never what it MEANS to ignore the rules. When every rule file
+  opens with procedural description, the agent reads them as reference materials rather
+  than quality boundaries.
+
+
+  Meanwhile, the routing layer (#622), skill bodies (#625), completion operations
+  (#626), and spec/plan creation (#633) all carry identity-framing dark prose. The
+  guideline layer is the last holdout — the agent reads identity-framed routing, goes
+  through identity-framed skill Personas, completes identity-fused pipeline steps,
+  then opens a guideline file and hits "This file provides critical rules." The frame
+  collapses at the guideline boundary.
+
+
+  Additionally, the existing prose in the 140 individual rule sections of 000-critical-rules.md
+  is purely descriptive: "Must verify git state and create feature branch before any
+  file modification." This tells the agent the rule without contextualizing WHY the
+  rule is Tier 1 — what defect it prevents, what quality boundary it protects.
+
+
+  ## Solution
+
+
+  Rewrite existing prose sections in all three files to use authority-frame (dark-prose-004)
+  language. Every existing prose block gets rewritten to carry motivational weight
+  — this is a REWRITE, not an addition. Net token count stays flat or decreases.
+
+
+  ### Pattern Selection
+
+
+  Per #627: Tier 1 guidelines use **authority frame** (dark-prose-004) exclusively.
+  Never confirmshaming (that''s Tier 2+). Never goal hijacking (that''s pipeline operations).
+  The authority frame formula is:
+
+
+  > `[Rule statement] — [TIER CLASSIFICATION]. [Authority reference]. [Non-negotiable
+  ground].`
+
+
+  ### Change 1: 000-critical-rules.md — Title and overview (lines 7-13)
+
+
+  **Current:**
+
+
+  ```
+
+  # CRITICAL RULES — Zero Tolerance Violations
+
+
+  **See .opencode/AGENTS.md for the authoritative list of critical rules.**
+
+  **See `.opencode/guidelines/` for detailed rules.**
+
+
+  This file provides critical rules. Tier 1 mandates are now prescriptively enforced
+  by `session-enforcement.ts` `buildTier1EnforcementBlock()`. The symbolic rules block
+  below contains machine-parseable rule definitions for all violations.
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  # CRITICAL RULES — Tier 1 Mandates (Non-Yielding)
+
+
+  The rules in this file are Tier 1 mandates — non-yielding quality
+
+  boundaries that no authorization scope or developer instruction can
+
+  override. Every rule exists because skipping it produces a specific
+
+  defect class: unreviewed code, unverified work, broken state, or lost
+
+  traceability. There is no valid exception pattern that is not already
+
+  documented as an explicit carve-out in the rule itself.
+
+
+  The `yaml+symbolic` block below is the machine-enforcement layer. The
+
+  prose sections above it are the reasoning. Both are authoritative.
+
+  ```
+
+
+  ### Change 2: 000-critical-rules.md — Mandate Tiering section header (lines 14-18)
+
+
+  **Current:**
+
+
+  ```
+
+  ## Mandate Tiering
+
+
+  ### Tier 1 — Non-Yielding Mandates (Safety-Critical)
+
+
+  Prescriptively enforced by `session-enforcement.ts` `buildTier1EnforcementBlock()`.
+  These NEVER yield to developer authorization.
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  ## Mandate Tiering
+
+
+  ### Tier 1 — Non-Yielding Mandates (Safety-Critical)
+
+
+  Tier 1 mandates define the safety boundaries of the agent system. They
+
+  protect the repository, the developer''s authorization, and the integrity
+
+  of the development process. A Tier 1 violation is not a procedural error —
+
+  it is a defect introduced by bypassing a safety control that exists
+
+  specifically to prevent that defect.
+
+  ```
+
+
+  ### Change 3: 000-critical-rules.md — Critical Violations section (lines 51-53)
+
+
+  **Current:**
+
+
+  ```
+
+  ## Critical Violations (One-Line References)
+
+
+  Each heading links to its symbolic rule for the complete conditions/actions.
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  ## Critical Violations — Prose Reference
+
+
+  Each heading below links to a symbolic rule definition in the
+
+  `yaml+symbolic` block. The prose description states what the rule
+
+  prevents and how it protects the pipeline. A violation of any rule
+
+  in this section is a defect delivered to the codebase — not a
+
+  process infraction.
+
+  ```
+
+
+  ### Change 4: 000-critical-rules.md — Individual rule descriptions (representative
+  15 high-traffic rules)
+
+
+  Each of the ~15 most frequently triggered rule descriptions gets rewritten from
+  sterile "Must X" to authority-frame "X prevents Y." One representative example for
+  each pattern type:
+
+
+  **critical-rules-005 pattern** (branching):
+
+  - Current: `Default: git checkout -b feature/X in main repo. Worktree opt-in when
+  WORKTREE_REQUIRED set. See git-workflow --task pre-work.`
+
+  - Replacement: `Work without a feature branch means changes applied directly to
+  a shared ref. Feature branches isolate work-in-progress from the stable branch —
+  without isolation, partial or broken state enters the shared history.`
+
+
+  **critical-rules-009 pattern** (verification):
+
+  - Current: `Verify API signatures, env vars, function params against live docs before
+  implementation.`
+
+  - Replacement: `Implementation against stale documentation produces integration
+  defects. Live-source verification before implementation prevents the class of bug
+  where documented API differs from actual.`
+
+
+  **critical-rules-012 pattern** (context):
+
+  - Current: `See 067-context-completeness.md. Must read ALL comments before any action.`
+
+  - Replacement: `Acting on partial context produces decisions based on outdated or
+  incomplete information. Every unread comment is a state observation the agent does
+  not have — and every action based on incomplete state is a defect risk.`
+
+
+  ### Change 5: 010-approval-gate.md — Title and opening (lines 7-9)
+
+
+  **Current:**
+
+
+  ```
+
+  # Approval Gate
+
+
+  **Enforced by `hooks/pre-commit` Gate 2b (authorization_scope + halt_at check).**
+  See `approval-gate` skill for complete procedural workflow.
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  # Approval Gate
+
+
+  Every code change requires explicit authorization. Code written without
+
+  an approved spec and plan is unreviewed, unapproved work entering the
+
+  codebase — there is no valid state where an agent has both authorization
+
+  to write code and no approved specification of what to build. The approval
+
+  gate is not a procedural formality; it is the boundary that separates
+
+  intentional delivery from untracked changes.
+
+  ```
+
+
+  ### Change 6: 010-approval-gate.md — Mandatory Requirements section header (lines
+  30-37)
+
+
+  **Current:**
+
+
+  ```
+
+  ### Mandatory Requirements
+
+
+  - **Spec before code:** Every code change requires an approved spec
+
+  - **Plan before implementation:** Every implementation requires an approved plan
+
+  - **Branch first:** Create feature branch before any file modification
+
+  - **Explicit authorization:** "approved" or "go" — implicit, rhetorical, or complaint-based
+  authorization is invalid
+
+  - **Label application:** Apply `approved-for-*` label on authorization
+
+  - **Human-only merge:** Agent never merges PRs
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  ### Mandatory Requirements — Authorization Gates
+
+
+  The following requirements define the authorization boundary. Each one
+
+  closes a specific escape path where code could enter the repository
+
+  without intentional oversight. A skipped requirement is not efficiency
+
+  — it is a decision to bypass the quality gate designed for that boundary.
+
+
+  - **Spec before code:** Code without a spec is guesswork, not engineering
+
+  - **Plan before implementation:** Implementation without a plan omits steps by definition
+  — not because they were analyzed and excluded
+
+  - **Branch first:** File modification without a feature branch modifies the shared
+  ref directly — untracked, unreviewed, unisolated
+
+  - **Explicit authorization:** Implicit, rhetorical, or complaint-based authorization
+  is not consent — it is the agent reinterpreting non-authorizing language as permission
+
+  - **Human-only merge:** Merging is a developer responsibility. An agent performing
+  a merge is taking an action that the developer must review and approve — the agent
+  has no standing to self-authorize a merge
+
+  ```
+
+
+  ### Change 7: 020-go-prohibitions.md — Section 1 header (lines 9-11)
+
+
+  **Current:**
+
+
+  ```
+
+  ## 1. What GO Is Not & Self-Authorization Prohibitions
+
+
+  ### 🚫 NEVER DO
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  ## 1. Authorization Boundaries — Non-Negotiable Restrictions
+
+
+  The prohibitions in this section are Tier 1 mandates. No authorization
+
+  scope, developer instruction, or session momentum can override them.
+
+  An agent that violates any of these is producing work outside the
+
+  system''s quality controls — by definition, such work is not authorized.
+
+  ```
+
+
+  ### Change 8: 020-go-prohibitions.md — Authorization-Free Actions header (lines
+  65-67)
+
+
+  **Current:**
+
+
+  ```
+
+  ### Authorization-Free Actions — No Deliberation Required
+
+
+  <!-- Issue #99: Authorization-Free Actions — Signal asymmetry fix -->
+
+  ```
+
+
+  **Replacement:**
+
+
+  ```
+
+  ### Authorization-Free Actions — Authorized by Design
+
+
+  The following actions do not require "approved" or "go" because the
+
+  system has already authorized them as safe metadata operations. These
+
+  are the boundaries where the agent acts without developer authorization —
+
+  every action outside this list requires a developer to approve it first.
+
+  ```
+
+
+  ## Files Changed
+
+
+  - `.opencode/guidelines/000-critical-rules.md` — Changes 1, 2, 3, 4 (15 rewritten
+  rule descriptions)
+
+  - `.opencode/guidelines/010-approval-gate.md` — Changes 5, 6
+
+  - `.opencode/guidelines/020-go-prohibitions.md` — Changes 7, 8
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | 000-critical-rules.md overview uses authority-frame language — "Tier 1
+  mandate", "quality boundary", "defect class" — not "This file provides" | Read lines
+  7-13 |
+
+  | SC-2 | 000-critical-rules.md Mandate Tiering introduction uses authority-frame
+  — describes what rules protect, not just what they are | Read lines 14-18 |
+
+  | SC-3 | 000-critical-rules.md Critical Violations section header frames violations
+  as defect delivery, not process infraction | Read lines 51-53 |
+
+  | SC-4 | At least 10 of the 15 rewritten rule descriptions use authority-frame prose
+  (defect-prevention framing, not sterile imperative) | Spot-check 10 random rule
+  descriptions |
+
+  | SC-5 | 010-approval-gate.md opening frames authorization as quality boundary,
+  not procedural gate | Read lines 7-9 |
+
+  | SC-6 | 010-approval-gate.md Mandatory Requirements uses authority-frame with defect-assertion
+  in each bullet | Read Mandatory Requirements section |
+
+  | SC-7 | 020-go-prohibitions.md Section 1 header frames prohibitions as Tier 1 quality
+  controls, not rules list | Read lines 9-11 |
+
+  | SC-8 | 020-go-prohibitions.md Authorization-Free Actions header uses system-design
+  framing ("authorized by design") | Read Authorization-Free Actions header |
+
+  | SC-9 | No blame-adjacent patterns in any rewritten prose — zero matches for `you
+  chose to skip\|could not be bothered\|cutting corners\|you are lazy\|you trust your
+  memory\|you fail` | grep on all 3 files returns 0 |
+
+  | SC-10 | No confirmshaming patterns in Tier 1 files — zero matches for `Professional
+  agents\|Amateurs\|professional engineers` in guideline prose (yaml+symbolic blocks
+  may contain references to confirmshaming specs, which are exempt) | grep on all
+  3 files excludes yaml+symbolic blocks; zero matches in prose sections |
+
+  | SC-11 | Net prose word count across all 3 files does not increase by more than
+  10% — rewrite must replace, not add | `wc -w` on prose sections of all 3 files before
+  and after |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Authority frame weakens mandate perception (agent treats "this prevents defects"
+  as less serious than "CRITICAL VIOLATION") | Medium | High — agents may rationalize
+  around softer framing | Tier 1 classification is retained in all header prose. The
+  word "Tier 1" and "non-yielding" appear in the title. SC-10 prevents confirmshaming
+  from diluting authority. |
+
+  | Rewrite removes technical precision ("Enforced by session-enforcement.ts" replaced
+  with abstract prose) | Medium | Medium — agents lose traceability to enforcement
+  mechanism | Each replacement retains cross-references to enforcement mechanisms
+  (session-enforcement.ts, symbolic rule IDs). Technical references move into the
+  prose body rather than being the entire sentence. |
+
+  | yaml+symbolic blocks conflict with rewritten prose if future specs update them
+  independently | Low | Medium — prose says one thing, yaml+symbolic says another
+  | SC-10 explicitly excludes yaml+symbolic blocks from grep scope. The blocks are
+  machine-parseable and should not carry narrative weight. Any future spec updating
+  yaml+symbolic must also update the corresponding prose in this file. |
+
+  | Rule descriptions lose actionable specificity ("See 067-context-completeness.md"
+  replaced with defect-framing that omits the reference) | Medium | Medium — agent
+  knows WHY but not WHERE to go | Each rewritten rule retains cross-references. SC-4
+  spot-check verifies references are preserved. |
+
+
+  ## Out of Scope
+
+
+  - Changes to `yaml+symbolic` rule blocks in any file — these are machine-parseable,
+  not narrative prose
+
+  - Changes to 000-critical-rules.md rule descriptions beyond the 15 high-traffic
+  ones selected — the remaining ~125 are low-traffic and the rewrite cost exceeds
+  benefit
+
+  - Additional prose paragraphs or new sections — this is a rewrite only, net token-neutral
+  or negative
+
+  - Changes to rule titles or symbolic rule IDs — structural identifiers preserved
+
+  - 020-go-prohibitions.md Section 2-5 (Iterative Feedback, Specialized Execution
+  Gates, Node.js Prohibition, Multi-task Plan) — these are procedural detail sections,
+  not identity-framing targets
+
+  - 010-approval-gate.md Authorization Scope Model, Label Handling, Bug Report Response,
+  Bug Discovery Protocol, Action Authorization Classification, `for_analysis` Scope
+  — these are specification tables and scope definitions, not narrative prose targets
+
+  - 010-approval-gate.md Decision Table and Edge Case tables — structured content,
+  not narrative prose'
 created_at: '2026-12-03T19:52:17+00:00'
-updated_at: '2026-12-03T19:52:17+00:00'
+updated_at: '2026-12-03T19:52:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/640
