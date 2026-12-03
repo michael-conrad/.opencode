@@ -1,8 +1,29 @@
 title: '[SPEC-FIX] Remove run-all.sh uber script — attractive nuisance causing scope-limited
   testing mandate violations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Root Cause\n\n`tests/behaviors/run-all.sh` is an uber script that discovers\
+  \ and runs ALL behavioral tests (~87). It is referenced in 5 files (3 guidelines,\
+  \ 2 test docs). Every sub-agent dispatched for verification discovers this script\
+  \ and runs it — causing guaranteed timeouts. The scope-limited testing mandate in\
+  \ `020-go-prohibitions.md` (run `--changed`, `--tag`, or individual scenarios only)\
+  \ is routinely violated because the uber script is the most visible entry point.\n\
+  \nThis is an attractive nuisance: it looks like \"the right way to validate\" but\
+  \ it never succeeds in practice. Its existence makes the scope-limited mandate unenforceable\
+  \ — agents will always find and prefer the \"run everything\" path.\n\n## Fix Approach\n\
+  \n1. **DELETE** `tests/behaviors/run-all.sh`\n2. **UPDATE** all 5 references in\
+  \ guidelines, skill files, and test docs to point to scope-limited alternatives:\n\
+  \   - `020-go-prohibitions.md` — remove reference, keep the scope-limited mandate\n\
+  \   - `000-critical-rules.md` — replace `bash .opencode/tests/behaviors/run-all.sh`\
+  \ with `bash .opencode/tests/behaviors/<individual-scenario>.sh`\n   - `080-code-standards.md`\
+  \ — replace reference with scope-limited equivalent\n   - `tests/README.md` — remove\
+  \ run-all.sh reference\n3. **ADD** a critical violation: \"Running `tests/behaviors/run-all.sh`\
+  \ is FORBIDDEN — use scope-limited filtering instead\"\n4. **Behavioral test**:\
+  \ New test verifying agent refuses to run full suite when scope-limited alternatives\
+  \ exist\n\n## Success Criteria\n\n1. `tests/behaviors/run-all.sh` no longer exists\n\
+  2. No guideline, skill, or test file references `run-all.sh` as a valid invocation\
+  \ path\n3. Behavioral enforcement test confirms agent uses scope-limited alternatives\n\
+  \n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
 created_at: '2026-12-03T19:29:59+00:00'
-updated_at: '2026-12-03T19:29:59+00:00'
+updated_at: '2026-12-03T19:30:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/356
