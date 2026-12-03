@@ -2,7 +2,6 @@ number: 797
 title: '[SPEC] tmp/ Cleanup in PR Merge Workflow and Age-Based Sweep'
 status: closed
 labels:
-- needs-approval
 - spec
 body: "---\ntype: SPEC\nstatus: DRAFT\nversion: 1.0\ncreated: 2026-05-21\nlabels:\
   \ [SPEC, cleanup, git-workflow]\npriority: medium\n---\n\n# [SPEC] tmp/ Cleanup\
@@ -143,7 +142,7 @@ body: "---\ntype: SPEC\nstatus: DRAFT\nversion: 1.0\ncreated: 2026-05-21\nlabels
   | 1.0 | 2026-05-21 | DRAFT | Initial specification |\n\n### Revision Notes\n\nNone\
   \ — initial version.\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-05-21T14:32:35Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:04+00:00'
 remote_issue: 797
 remote_url: https://github.com/michael-conrad/.opencode/issues/797
 promoted_at: '2026-08-27T03:25:12.048519+00:00'
