@@ -1,8 +1,38 @@
 title: '[PLAN] Cross-repo cleanup — submodule issue closure, branch cleanup, dev-tip
   verification'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for Spec #76
+
+
+  **Spec:** opencode-config#76 — Cross-repo cleanup: submodule issue closure, branch
+  cleanup, dev-tip verification
+
+  **Spec URL:** https://github.com/michael-conrad/opencode-config/issues/76
+
+
+  ## Phases
+
+
+  ### Phase 1: Submodule Detection and Routing Context
+
+  Add submodule routing context to `cleanup.md` and `assemble-work.md` dispatch audit.
+
+
+  ### Phase 2: Submodule Issue Closure
+
+  Add submodule-aware closure to `issue-closure.md`. Route closure API calls to correct
+  submodule repo.
+
+
+  ### Phase 3: Submodule Branch Cleanup
+
+  Add submodule branch cleanup descent to `branch-cleanup.md`.
+
+
+  ### Phase 4: Dev-Tip Verification
+
+  Add final Step 4 to `cleanup.md` verifying all repos at dev tip.'
 created_at: '2026-12-03T19:44:33+00:00'
-updated_at: '2026-12-03T19:44:33+00:00'
+updated_at: '2026-12-03T19:44:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/541
