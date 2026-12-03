@@ -1,8 +1,25 @@
 title: '[PLAN-SUB] Phase 3: Behavioral Enforcement Test — clean-room dispatch proving
   agent follows invariant'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Sub-issue for plan #376 Phase 3.
+
+
+  Parent plan: #376
+
+  Specs: #369, #371
+
+
+  Implements Item 3.1 (behavioral enforcement test + scenario registration).
+
+
+  Depends on: Phases 1 + 2 (#376 sub-issues 1, 2).
+
+
+  STATUS: pending
+
+
+  🤖 Co-authored with AI: OpenCode (unknown (version detection failed))'
 created_at: '2026-12-03T19:32:20+00:00'
-updated_at: '2026-12-03T19:32:20+00:00'
+updated_at: '2026-12-03T19:32:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/379
