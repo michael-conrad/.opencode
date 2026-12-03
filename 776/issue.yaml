@@ -1,7 +1,41 @@
 title: '[PLAN] Phase 2: pre-work calls local-issues setup before directory creation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #772 (local-issues setup + creation flow — #698)
+
+  **Parent Spec:** #698
+
+
+  ## Phase 2: pre-work Calls `local-issues setup` Before Directory Creation
+
+
+  - **Target file:** `git-workflow/tasks/pre-work.md` Step 3.7
+
+  - **SC coverage:** SC-2
+
+
+  ### TDD Items
+
+
+  1. **RED:** Create behavioral test verifying `pre-work` does NOT call `local-issues
+  setup` before mkdir
+
+  2. **GREEN:** Insert `local-issues setup` call as step 1 before Step 3.7 existing
+  directory creation
+
+  3. **GREEN:** Update step numbering to `local-issues setup` → `mkdir -p .issues//`
+
+  4. **REFACTOR:** Verify SC-2 pass (setup precedes mkdir in file)
+
+  5. **COMMIT:** test + change together
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:02:59+00:00'
-updated_at: '2026-12-03T20:02:59+00:00'
+updated_at: '2026-12-03T20:03:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/776
