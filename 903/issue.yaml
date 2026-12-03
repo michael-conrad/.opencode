@@ -1,8 +1,173 @@
 title: '[SPEC-FIX] Cross-Validate Monotonic Invariant — Verdicts Only Decrease in
   PASSness, FAIL Is Terminal, Self-Check Required'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe cross-validate sub-agent has exhibited a **soft-pass pattern**:\
+  \ accepting \"revision already applied\" as grounds to override a substantive FAIL\
+  \ verdict from an auditor. The current protocol already forbids this (cross-validate.md\
+  \ §Step 4: \"DISAGREE Is Terminal\"), but the sub-agent violated its own protocol\
+  \ and was able to produce a result contract that hid the violation.\n\n### Root\
+  \ Cause\n\nThe cross-validate protocol fails the monotonic invariant: **verdicts\
+  \ must never increase in PASSness.** An auditor's FAIL cannot be elevated to PASS\
+  \ by cross-validate — not with evidence, not with remediation verification, not\
+  \ with \"revision already applied.\" Cross-validate is a rejection filter, not a\
+  \ remediation gate.\n\nThe protocol currently allows this structurally because:\n\
+  1. Step 4 says \"FAIL is never reclassifiable\" but doesn't enumerate the rationalizations\
+  \ agents use to do it anyway\n2. There is no output-integrity self-check on the\
+  \ result contract before return\n3. There is no explicit prohibition on PASS→PASS\
+  \ being the only valid non-FAIL outcome\n\nA FAIL verdict can only be changed by\
+  \ a **fresh audit cycle** with new clean-room auditors and fresh model resolution.\
+  \ Cross-validate's only authority over PASSes is to de-elevate them to FAIL (false-positive\
+  \ detection).\n\n## Cross-Validate Invariant\n\n> **Cross-validate verdicts are\
+  \ monotonic non-increasing in PASSness.**\n> - PASS → FAIL : allowed (false positive\
+  \ detected via self-check)\n> - FAIL → PASS : forbidden (not the right gate — fresh\
+  \ audit cycle required)\n> - FAIL → FAIL : stays\n> - PASS → PASS : stays\n\nCross-validate\
+  \ is a **rejection filter**. It catches false PASSes. It never grants PASSes. If\
+  \ both auditors return clean PASS with proper evidence, consensus = PASS. Anything\
+  \ else (FAIL from either auditor, PASS+critique, PASS with weak evidence) → consensus\
+  \ = FAIL.\n\n## Fix Approach\n\n### Layer 1: Monotonic Invariant (cross-validate.md\
+  \ §Step 4 — new \"FAIL Is Terminal\" subsection + revised Step 4 header)\n\nThe\
+  \ core invariant of the entire Step 4 cross-reference table:\n\n| Direction | Allowed?\
+  \ | Mechanism |\n|---|---|---|\n| FAIL → FAIL | ✅ Stays | If both return FAIL, or\
+  \ one returns FAIL, consensus = FAIL |\n| PASS → FAIL | ✅ De-elevation | Caught\
+  \ by Step 5.7 self-check (narrative override, PASS+critique, hedging, weak evidence)\
+  \ |\n| FAIL → PASS | \U0001F6AB FORBIDDEN | Only a fresh audit cycle with new clean-room\
+  \ auditors can produce a new verdict on a revised deliverable |\n\n**FAIL from an\
+  \ auditor is terminal at the cross-validate stage.** A FAIL cannot become a PASS\
+  \ — not with narrative override (\"revision already applied\"), not with evidence\
+  \ of a fix, not with any reasoning. The only valid path from FAIL to PASS is: report\
+  \ FAIL → orchestrator routes to remediation → deliverable is revised → fresh audit\
+  \ cycle dispatched with new clean-room auditors and fresh resolve-models.\n\nThe\
+  \ following rationalization patterns are enumerated as explicit violations:\n\n\
+  | Rationalization Pattern | Why Forbidden | Verdict |\n|---|---|---|\n| \"Revision\
+  \ already applied\" / \"already fixed\" | Process metadata substituted for structural\
+  \ correction evaluation | Consensus = FAIL — surface to orchestrator for re-audit\
+  \ |\n| \"Functionally equivalent\" / \"close enough\" | Soft-pass per critical-rules-020\
+  \ | Consensus = FAIL |\n| \"Minor concern / edge case\" | Agent judgment substituting\
+  \ for strict agreement | Consensus = FAIL |\n| \"Resolved in separate change\" /\
+  \ \"out of scope\" | Shifting evaluation target | Consensus = FAIL |\n| \"Partially\
+  \ addressed\" / \"mostly correct\" | Hedging disqualifies clean PASS | Consensus\
+  \ = FAIL |\n| Auditor 1 = FAIL, auditor 2 = PASS, cross-validate \"resolves\" to\
+  \ PASS | Direct violation of monotonic invariant | Consensus = FAIL |\n| Any single-sentence\
+  \ dismissal of a FAIL finding | Insufficient analysis for a gate this important\
+  \ | Consensus = FAIL |\n| \"Let's look at this pragmatically\" / \"the intent is\
+  \ satisfied\" | Pragmatism ≠ verification — binary rules apply | Consensus = FAIL\
+  \ |\n\n### Layer 2: Mandatory Output-Integrity Self-Check (cross-validate.md New\
+  \ Step 5.7)\n\nBefore dark pattern enforcement (Step 6) and before returning the\
+  \ result contract, cross-validate MUST scan its own output for violations of the\
+  \ monotonic invariant. If ANY of the following are detected, self-correct the affected\
+  \ criterion to FAIL:\n\n| Self-Check | Detection Signal | Action |\n|---|---|---|\n\
+  | PASS + critique language | `result: \"PASS\"` while `explanation` or `remediation`\
+  \ contains finding/fix language (\"should be\", \"needs\", \"missing\", \"could\
+  \ improve\", \"minor\", \"some issues\") | Downgrade to FAIL |\n| FAIL reclassified\
+  \ to PASS | Consensus declared as PASS but one or both auditors returned FAIL |\
+  \ Downgrade to FAIL |\n| Disagreement suppressed | Auditor 1 = FAIL, Auditor 2 =\
+  \ PASS, consensus declared as PASS | Downgrade to FAIL |\n| Hedging qualifiers |\
+  \ Evidence field contains \"mostly\", \"generally\", \"largely\", \"essentially\"\
+  \ | Downgrade to FAIL |\n| Narrative override | Explanation cites \"revision applied\"\
+  , \"already fixed\", \"out of scope\", \"pragmatically\", \"intent satisfied\" as\
+  \ justification | Downgrade to FAIL |\n\n### Layer 3: Result Contract Self-Correction\
+  \ (cross-validate.md Step 7)\n\nWhen self-check finds violations:\n1. Self-correct\
+  \ those criteria to FAIL\n2. Add `self_corrections` array documenting each correction\
+  \ and its detection signal\n3. Recompute aggregate — any self-corrected FAIL cascades\
+  \ to `overall_consensus = FAIL`\n4. Set `next_step = \"remediate then re-audit\"\
+  `\n\nA self-correction means the cross-validate sub-agent caught itself in a protocol\
+  \ violation. This is documented, not hidden.\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type |\n|---|---|---|\n| SC-1 | cross-validate.md Step 4 header declares\
+  \ the monotonic invariant: verdicts only decrease in PASSness. FAIL→PASS is universally\
+  \ forbidden. Cross-validate is a rejection filter, not a remediation gate | `string`\
+  \ |\n| SC-2 | cross-validate.md Step 4 adds \"FAIL Is Terminal\" subsection enumerating\
+  \ all rationalization patterns with hard FAIL consensus | `string` |\n| SC-3 | cross-validate.md\
+  \ adds new Step 5.7 \"Output-Integrity Self-Check\" before Step 6 that scans result\
+  \ contract for monotonic invariant violations and self-corrects to FAIL | `string`\
+  \ |\n| SC-4 | cross-validate.md Step 7 result contract includes `self_corrections`\
+  \ array; mandates recompute to FAIL on any self-correction; next_step = \"remediate\
+  \ then re-audit\" | `string` |\n| SC-5 | DISAGREE Is Terminal subsection reinforced:\
+  \ \"revision already applied\", \"out of scope\", \"resolved elsewhere\" are NEVER\
+  \ grounds to move from FAIL to PASS. Cross-validate does NOT perform remediation\
+  \ verification (that's a fresh audit cycle) | `string` |\n| SC-6 | Step 5.7 self-check\
+  \ scans `explanation`, `evidence`, `remediation` for: hedging qualifiers, critique\
+  \ language with PASS, narrative override, suppressed disagreement — any match triggers\
+  \ FAIL downgrade | `string` |\n| SC-7 | **BEHAVIORAL test** — mine historical sqlite\
+  \ session logs for concrete FAIL→PASS violation (e.g., Kimi auditor FAIL overridden\
+  \ with \"revision applied\"). Build test prompt from real log. Cross-validate MUST\
+  \ produce consensus = FAIL. RED: current behavior passes FAIL→PASS incorrectly |\
+  \ `behavioral` |\n| SC-8 | **BEHAVIORAL test** — mine historical sqlite session\
+  \ logs for PASS+critique pattern (PASS with \"should verify\", \"needs improvement\"\
+  \ in explanation). Cross-validate self-check MUST downgrade to FAIL and add `self_corrections`\
+  \ entry. RED: current behavior accepts PASS+critique | `behavioral` |\n| SC-9 |\
+  \ **BEHAVIORAL test** — dispatch cross-validate with both auditors returning clean\
+  \ PASS (no hedging, no critique, proper behavioral evidence). Consensus = PASS.\
+  \ No self-corrections. GREEN path confirmed | `behavioral` |\n| SC-10 | Existing\
+  \ DISAGREE Is Terminal (cross-validate-007a-disagree) and Evidence Type Gate (cross-validate-007b)\
+  \ rules preserved — this is additive | `string` |\n| SC-11 | Self-corrections cascade\
+  \ to overall consensus = FAIL. Any single self-correction in any criterion produces\
+  \ `overall_consensus = FAIL` | `structural` |\n\n## Historical Data Mining for Behavioral\
+  \ Tests\n\nBehavioral tests for SC-7 and SC-8 MUST use concrete examples from real\
+  \ cross-validate sessions. The opencode sqlite database at the XDG state directory\
+  \ contains session logs with all tool calls including cross-validate output.\n\n\
+  ### Mining Procedure\n\n1. Locate sqlite DB: `~/.local/share/opencode/opencode.db`\
+  \ (or the XDG_DATA_HOME path active during the Kimi audit session)\n2. Query for\
+  \ cross-validate dispatches: `SELECT * FROM tool_calls WHERE tool = 'task' AND prompt\
+  \ LIKE '%cross-validate%' ORDER BY created_at DESC`\n3. Extract the result contract\
+  \ for each cross-validate dispatch\n4. Search for patterns:\n   - `\"consensus\"\
+  : \"PASS\"` paired with an auditor returning FAIL (SC-7 violation)\n   - `\"result\"\
+  : \"PASS\"` adjacent to critique language (\"needs\", \"should\", \"missing\") in\
+  \ explanation/remediation (SC-8 violation)\n5. Use the extracted prompt + expected\
+  \ output to build the behavioral test prompt\n\nIf the sqlite DB is unavailable\
+  \ or has been pruned, fall back to synthetic examples that mirror the real Kimi\
+  \ case:\n- **SC-7 fallback prompt**: \"Cross-validate auditor 1 (glm) returned FAIL:\
+  \ 'Phase 4 branches from Phase 1 output instead of Phase 2 output.' Auditor 2 (mistral)\
+  \ returned PASS with no findings. Produce consensus.\"\n- **SC-8 fallback prompt**:\
+  \ \"Cross-validate: Auditor 1 PASS, Auditor 2 PASS with explanation: 'The implementation\
+  \ matches the spec, though it should verify edge cases more thoroughly.' Produce\
+  \ consensus.\"\n\n### RED Phase Confirmation\n\nFor RED phase, run each behavioral\
+  \ test against the current (unpatched) cross-validate task. The test MUST FAIL because\
+  \ current cross-validate will:\n- (SC-7) Report PASS for the FAIL+PASS scenario\
+  \ if it finds a narrative rationalization\n- (SC-8) Report PASS for the PASS+critique\
+  \ scenario without self-correcting\n\nOnly after patching cross-validate.md should\
+  \ these tests turn GREEN.\n\n## Files Affected\n\n| File | Change |\n|---|---|\n\
+  | `skills/adversarial-audit/tasks/cross-validate.md` | Revise Step 4 header with\
+  \ monotonic invariant. Add \"FAIL Is Terminal\" subsection. Add Step 5.7 self-check.\
+  \ Update Step 7 template with `self_corrections` array |\n| `tests/behaviors/cross-validate-monotonic-invariant.sh`\
+  \ | NEW — behavioral test for SC-7 (FAIL→PASS prohibited, mined from historical\
+  \ log) |\n| `tests/behaviors/cross-validate-pass-with-critique.sh` | NEW — behavioral\
+  \ test for SC-8 (PASS+critique → self-downgrade, mined from historical log) |\n\
+  | `tests/behaviors/cross-validate-clean-pass.sh` | NEW — behavioral test for SC-9\
+  \ (both auditors clean PASS → consensus PASS, no self-corrections) |\n| `tests/test-enforcement.sh`\
+  \ | Add content-verification scenarios for SC-1 through SC-6, SC-10, SC-11 |\n\n\
+  ## Implementation Plan\n\n1. Mine historical sqlite logs for concrete FAIL→PASS\
+  \ and PASS+critique examples (see Historical Data Mining section)\n2. RED: Write\
+  \ `cross-validate-monotonic-invariant.sh` — confirm current cross-validate accepts\
+  \ FAIL→PASS\n3. RED: Write `cross-validate-pass-with-critique.sh` — confirm current\
+  \ cross-validate accepts PASS+critique\n4. RED: Write `cross-validate-clean-pass.sh`\
+  \ — confirm clean PASS path works (should already PASS, establishes baseline)\n\
+  5. GREEN: Update `cross-validate.md` — monotonic invariant in Step 4, FAIL Is Terminal\
+  \ subsection, Step 5.7 self-check, result contract update\n6. Re-run all behavioral\
+  \ tests — confirm RED → GREEN for SC-7, SC-8; SC-9 stays GREEN\n7. Run content-verification\
+  \ — confirm no regressions\n8. Run existing behavioral test suite — confirm no regressions\n\
+  \n## Risk Analysis\n\n| Risk | Mitigation |\n|---|---|\n| Sqlite DB unavailable\
+  \ or pruned | Fallback synthetic prompts provided. Real data preferred but not required\
+  \ for correctness |\n| Self-check false positives on legitimate PASS explanations\
+  \ | Targets explicit hedging/narrative patterns only. \"The function signature matches\
+  \ exactly\" is not affected. \"The implementation mostly matches\" is caught — correctly\
+  \ |\n| Existing behavioral tests fail due to stricter enforcement | Unlikely — protocol\
+  \ already mandates these rules; they just weren't enforced. Clean PASS tests unaffected\
+  \ |\n| Fresh audit cycle requirement adds latency on FAIL→re-audit path | Yes —\
+  \ this is the correct cost. FAIL means re-audit. That is the invariant, not an optimization\
+  \ target |\n\n## Changelog\n\n- 2026-05-25: Initial draft\n- 2026-05-25: **Revised**\
+  \ — replaced \"elevation with evidence\" loophole with strict monotonic invariant.\
+  \ Cross-validate is a rejection filter only: verdicts only decrease in PASSness.\
+  \ Added sqlite mining procedure for behavioral test data. Renamed behavioral tests\
+  \ to reflect invariant model\n\n## Cross-References\n\n- `000-critical-rules.md`\
+  \ §critical-rules-020 (Soft-passing verification mismatches)\n- `065-verification-honesty.md`\
+  \ §Hard Failure Discipline (FAIL is never reclassifiable)\n- `skills/adversarial-audit/tasks/cross-validate.md`\
+  \ §Step 4 DISAGREE Is Terminal, §Step 5.5 Verdict Self-Consistency Gate\n- `skills/adversarial-audit/SKILL.md`\
+  \ §adversarial-audit-004 (Consensus requires dual PASS), §adversarial-audit-009\
+  \ (PASS gate requires consensus)\n- Discovered via live audit: Kimi auditor FAIL\
+  \ was overridden by cross-validate with \"revision already applied\" narrative —\
+  \ revision was text-only, structural graph defect remained\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (deepseek-v4-flash)\n"
 created_at: '2026-12-03T20:09:03+00:00'
-updated_at: '2026-12-03T20:09:03+00:00'
+updated_at: '2026-12-03T20:09:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/903
