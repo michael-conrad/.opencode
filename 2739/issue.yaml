@@ -3,8 +3,87 @@ title: 'floor: ambiguous-scope-word halt recurs on release-pipeline request — 
 status: closed
 labels:
 - bug
-body: ''
+body: '> Converted from a developer bug report into the governing spec (issues-card
+  work-entry conversion, .opencode#2707); revised per spec audit 2026-11-16.
+
+
+  ## Problem
+
+  The ambiguous-scope-word halt (floor: "not already fixed by session context") fired
+  on a release-pipeline request in a consuming repo whose session-init repo table
+  enumerated the root repo — the agent read "all repos" as unfixed, halted pre-action,
+  and asserted "no repos", despite the floor''s own rule that session-init enumeration
+  fixes the set and the root repo always being tracked. The #2730 mechanism does not
+  close the class: an agent finding no registered submodules can still read the set
+  as unfixed.
+
+
+  ## Scope
+
+  Revise the floor''s target-entity-scoping paragraph: zero-repo target sets cannot
+  arise; enumerated members are acted on with residual ambiguity recorded — never
+  a pre-action halt while a fixed member is unprocessed.
+
+
+  ## Requirements
+
+  - R-1: The floor states the zero-repo floor — the root repo is always fixed by session
+  context.
+
+  - R-2: Ambiguous scope word + enumerated members → act on the enumerated members,
+  record residual ambiguity about non-enumerated candidates (e.g. a nested deck checkout
+  with its own .git), never halt pre-action.
+
+  - R-3: The halt for a genuinely unfixed set stands unchanged.
+
+
+  ## Success criteria
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Floor''s scoping clause states the zero-repo floor and the act+record disposition.
+  | Structural | Read floor.md; grep the clause. |
+
+  | SC-2 | Ambiguous-scope request with an enumerated root repo proceeds on it and
+  records residue, no halt. | Behavioral | Tier-1 clean-room dispatch (behavioral-testing
+  card, instruction-surface change class); verdict persisted to the issue''s artifacts.
+  |
+
+  | SC-3 | Diff touches only the scoping paragraph + floor provenance line. | Structural
+  | `git diff` on floor.md. |
+
+
+  ## Out of scope
+
+  Token semantics (.opencode#2740''s spec); session-init enumeration mechanics; deck-governance
+  process.
+
+
+  ## Approach
+
+  Target-entity-scoping paragraph revision in `floor.md` (always-loaded surface —
+  proceed-or-halt definition before card dispatch), through the deck-governance (`skill-creator`)
+  gate and this repo''s PR process.
+
+
+  ## Impact
+
+  Consumers: agents in every consuming repo holding release/pull requests with scope
+  words. Risk: low — narrows one halt branch; the genuine-set halt stands.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2739/
+
+  > AI artifacts pointer: `{.opencode/.issues}2739/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-16T16:38:31+00:00'
-updated_at: '2026-12-03T17:59:10+00:00'
+updated_at: '2026-12-03T19:04:22+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2739
 phase: pr
+remote_url: https://github.com/michael-conrad/.opencode/issues/2739
