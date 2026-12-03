@@ -27,6 +27,17 @@ spec:
         - 'sections/9 edge cases — quote-free'
         - 'the validation record''s own round-2 scoping entry (this append)'
       grounds: 'the enumeration completed against current state: no passage outside the touched set cites issue.yaml''s current body as the quotes'' source; the filed-state pointer is checkable via `git -C .opencode/.issues show d36cf0d81:2791/issue.yaml`; quote texts byte-preserved'
+    - date: '2026-12-02'
+      revision: 'round-3 remediation (rule-quote accuracy fix)'
+      verdict: 'targeted-delta'
+      touched_passages:
+        - 'spec.md section 1, Root Cause / Motivation — the rule-1 quote replaced with the rule''s heading plus its exact contiguous sentence'
+      consumer_set:
+        - 'the touched sentence itself'
+        - 'sections/3 and sections/4 — R-1/SC-1 and related texts describe "the no-ceremony paragraph" without quoting its text (no restatement needed)'
+        - 'section 7 Documentation Sources row 1 — pointer row, quotes no card text'
+        - 'the remote body — quotes the tail span with a leading-ellipsis truncation mark only (contiguous verbatim span, not the composite; no remote edit required)'
+      grounds: 'grep over spec.md showed the replaced composite at exactly one location; every other "ceremony/re-ask" occurrence is descriptive, not quoted; enumeration complete against current state'
   rounds:
     - round: 1
       date: '2026-12-02'
@@ -68,3 +79,17 @@ spec:
         - class: 'mis-scoped revision'
           classification: 'finding'
       reviewer_notes: 'remediation integrity, deck-rule quote, platform-gate quote, repo-boundary containment, remote body, layout, traceability all verified clean; root cause is single — the conversion''s in-place record-body rewrite postdating the spec''s provenance citations'
+    - round: 3
+      date: '2026-12-02'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc5ef543affe0fHK740XiSRGum)'
+      verdict: 'FAIL'
+      findings:
+        - class: 'cross-reference sufficiency'
+          finding: 'the Root Cause field quoted work-card rule 1 as "the agent performs no ceremony … and the agent does not re-ask for what the instruction carries" — the head span grafts the paragraph heading''s noun into the sentence after "performs no"; the composite exists in no historical state of the card (git log -S "performs no ceremony" returns zero commits); the tail span was verbatim'
+          location: 'spec.md section 1, Root Cause / Motivation'
+          remediation: 'quote replaced with the rule''s heading ("No ceremony, and no waived stage.") plus its exact contiguous sentence ("The agent performs no evidence hunt, archaeology, or card load the developer''s instruction already satisfied, and the agent does not re-ask for what the instruction carries")'
+          classification: 'finding'
+      all_classes_adjudicated:
+        - class: 'cross-reference sufficiency'
+          classification: 'finding'
+      reviewer_notes: 'all other checks clean: gate quote byte-matches the binary at step 4; five filed-state quotes verbatim at d36cf0d81 (typographic glyphs only); filed-state and rewrite commits date-check; scoping of the round-2 delta verified complete; remote body, trunk tip, repo containment, layout, traceability conform'
