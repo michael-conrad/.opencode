@@ -5,9 +5,73 @@ labels:
 - spec-draft
 - approved-for-pr
 - spec-cleared
-body: ''
+body: '> **Full spec and artifacts: [`.issues/2457/`](https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2457/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2457/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The brainstorming explore flow''s terminal transition ("User approves? → Invoke
+  spec-creation") dispatches the spec-creation pipeline without requiring an explicit
+  user finalization signal. Any affirmative-looking user message (refinement, correction,
+  clarification answer) can be classified by the agent as approval, silently ending
+  requirements exploration. Observed live 2026-09-21 during brainstorming for #2456:
+  the agent treated successive design refinements as implicit approval and entered
+  spec-creation.
+
+
+  ## Scope
+
+
+  - Add a HARD GATE at the brainstorming explore flow''s Step 6 → Step 7 transition
+  (`.opencode/skills/brainstorming/tasks/explore.md` "Process Flow" + `explore/exploration-workflow.md`
+  "Step 7").
+
+  - New behavioral enforcement scenario under `.opencode/tests-v2/behaviors/`, registered
+  in `test-enforcement.sh`.
+
+  - Not included: other brainstorming task cards, spec-creation skill, approval-gate
+  vocabulary, test-harness helper changes.
+
+
+  ## Approach
+
+
+  - Define finalization-signal semantics: a recognized, unforgeable user statement
+  that the discussion is complete — never agent inference (R-2). Non-finalization
+  input (refinements, corrections, clarification answers) holds the agent in an `awaiting_finalization`
+  discussion state (R-3, R-5). The finalization signal stays distinct from `approved`/`go`
+  implementation authorization (R-4).
+
+  - Prove the gate behaviorally: refinement-only message → spec-creation dispatch
+  ABSENT; explicit finalization message → dispatch PRESENT — via `with-test-home opencode
+  run` evaluated through clean-room `session.yaml` inspection (per tests-v2/AGENTS.md;
+  stderr grep helpers are forbidden).
+
+
+  ## Impact
+
+
+  - Success criteria: SC-1 (gate text, single mechanism), SC-2 (scenario, refinement-only
+  leg → dispatch absent), SC-3 (finalization leg → dispatch present). Full traceability
+  in the authoritative spec.
+
+  - Stacked into existing for_pr work on #2456; shares the feature branch and PR strategy
+  (stacked).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-09-21T14:38:44+00:00'
-updated_at: '2026-12-03T17:55:55+00:00'
+updated_at: '2026-12-03T19:00:11+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2457
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -18,3 +82,4 @@ sweep_evidence: 'Targets .opencode/skills/brainstorming/tasks/explore.md and exp
   lives in the live explore card (''Design approval is NOT finalization: only the
   developer''s explicit final statement moves this to spec creation'').'
 number: 2457
+remote_url: https://github.com/michael-conrad/.opencode/issues/2457
