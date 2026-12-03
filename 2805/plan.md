@@ -51,7 +51,7 @@ items act on.
 - **Deliverable:** every remaining live occurrence of the token removed or
   rewritten by surface class: (a) stamped attribution footers /
   trailer-shaped lines → `🤖 Co-authored with AI` (static
-  model-id-free form; match each line's existing formatting — markdown italic,
+  model-id-free static form, agent name removed per the 2026-12-03 revision;
   code comment, fixture narrative quoting, yaml fixture comment); (b)
   `tests-v2/behaviors/fixtures/issues/4299-sc3-analyze-target/spec.md`'s
   `- **Model**: huggingface/zai-org/GLM-5.3-Flash` line → a runtime-derived

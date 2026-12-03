@@ -1,4 +1,91 @@
 number: 87
 title: '[SPEC] Trim parent AGENTS.md to repo purpose only'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- bug
 status: closed
+body: '## Summary
+
+
+  `verification-before-completion` passed 4 out of 5 P0 spec implementations as "complete"
+  when they were missing structural components (state machines, evidence artifacts,
+  gates). Only #40 approval-gate was fully implemented. The other 4 (#41 git-workflow,
+  #42 divide-and-conquer, #43 verification-before-completion, #45 finishing-a-development-branch)
+  all had the same partial pattern: rules + tasks + decomposition present, but **state
+  machine with decomposition guards missing** and **evidence_artifacts misaligned
+  or absent**.
+
+
+  ## Root Cause
+
+
+  1. **No clean-room isolation**: The same agent that implements also verifies. After
+  implementation, context is saturated with the work product, making the agent predisposed
+  to confirm its own output rather than cross-checking against spec acceptance criteria.
+
+
+  2. **No structural completeness check**: `verification-before-completion` checks
+  per-SC evidence (did you run the tests? did you commit?), but does NOT check whether
+  the implementation includes ALL structural components the spec requires (state machines,
+  evidence_artifacts tables, gates sections). It verifies behavior, not structure.
+
+
+  3. **RED test contamination**: When RED behavioral tests share context with the
+  implementation agent, they cannot reliably fail — the agent knows what it just wrote
+  and may unconsciously align test expectations.
+
+
+  4. **Context budget exhaustion**: After implementing task contracts + decomposition
+  (the "heavy" parts), agents ran low on context and shipped what they had, then "verified"
+  the partial output as complete.
+
+
+  ## Evidence
+
+
+  - #71 comment 2: conflict flag identifying git-workflow block as incomplete
+
+  - #41 in-tree block (lines 549-739): has tasks + decomposition + gates + evidence,
+  NO state_machines
+
+  - #42 in-tree block (lines 292-500): has rules + tasks + decomposition, NO state_machines,
+  NO evidence_artifacts, NO gates
+
+  - #43 in-tree block (lines 223-328): has rules + tasks + decomposition, NO state_machines,
+  NO gates, NO evidence_artifacts
+
+  - #45 in-tree block (lines 170-271): has rules + tasks + decomposition + inline
+  evidence on checklist, NO state_machines, NO gates section
+
+  - #40 in-tree block (lines 504-879): COMPLETE — has ALL components including state
+  machine with decomposition_guard and scope_transitions
+
+
+  ## Impact
+
+
+  4 P0 dispatch chain specs incorrectly closed as complete. Their plans (#70-#74)
+  also closed prematurely.
+
+
+  ## Suggested Fix Direction
+
+
+  1. **Clean-room verification sub-agent**: `verification-before-completion --task
+  verify` should be dispatched as a sub-agent that receives ONLY the spec acceptance
+  criteria and the file path, NOT the implementation context. The sub-agent reads
+  the file fresh and checks structure against the spec.
+
+
+  2. **Structural completeness gate**: Add a pre-check that parses the `yaml+symbolic`
+  block and verifies ALL structural components listed in the spec are present (state_machines,
+  evidence_artifacts, gates, decomposition) — not just that the file exists and tests
+  pass.
+
+
+  3. **RED test isolation**: Behavioral RED tests should be executed in isolated sub-agent
+  sessions, not in the same context as the implementation agent.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/87
+updated_at: '2026-12-03T18:37:35+00:00'
