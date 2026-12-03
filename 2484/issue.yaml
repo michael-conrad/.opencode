@@ -1,7 +1,44 @@
 title: 'Missing task card: release-promoter/tasks/completion.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Defect
+
+
+  The `release-promoter` skill''s SKILL.md Trigger Dispatch Table and Invocation section
+  reference `[complete release promotion](.opencode/skills/release-promoter/tasks/completion.md)`,
+  but the file does not exist.
+
+
+  **Directory listing of `.opencode/skills/release-promoter/tasks/`:**
+
+  - `tag.md` — present
+
+  - `create-release.md` — present
+
+  - `operating-protocol.md` — present
+
+  - `completion.md` — **MISSING** (confirmed via glob, not inferred)
+
+
+  ## Impact
+
+
+  Any workflow end for the release-promoter skill dispatches the `completion` task
+  card, which fails BLOCKED with `MISSING_TASK_CARD`. During the snea-shoebox-editor
+  v0.4.0 release promotion (2026-10-01), tag creation and GitHub Release creation
+  succeeded, but the final completion step (push idempotency check, lifecycle event
+  append, executive summary) could not execute. The release itself was completed successfully;
+  only the bookkeeping step was blocked.
+
+
+  ## Expected
+
+
+  The referenced task card exists, or the SKILL.md TDT/Invocation entries are corrected
+  to point at an existing task card.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-12-03T20:35:00+00:00'
-updated_at: '2026-12-03T20:35:00+00:00'
+updated_at: '2026-12-03T20:35:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2484
