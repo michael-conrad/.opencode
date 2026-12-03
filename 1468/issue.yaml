@@ -1,8 +1,8 @@
 labels:
-- needs-approval
 - plan
 - fix
 number: 1468
 title: '[PLAN] Fix platform sub-skill descriptions and add Trigger Dispatch Tables'
 github_url: https://github.com/michael-conrad/.opencode/issues/1468
 status: closed
+updated_at: '2026-12-03T17:52:36+00:00'
