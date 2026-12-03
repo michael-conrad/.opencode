@@ -1,7 +1,111 @@
 title: '[REGRESSION] Platform question-tool picklist used during developer discussion'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  During hermes-admin#2 spec exploration (session 2026-10-05), the agent — having
+  loaded the `explore` card and the floor — needed the developer''s decision on where
+  a generated Render setup-and-verification runbook should live. It invoked the platform
+  `question` tool, which presents a constrained-choice picklist (three pre-fabricated
+  options, single-select by default). The developer dismissed the picklist outright
+  and reported the regression: the tool pigeonholed him instead of the mandated discussion
+  format — one item at a time, in order of importance, open-ended phrasing.
+
+
+  Two always-relevant mandates were violated by one tool selection:
+
+
+  - **floor.md (always injected):** "Standing formula: *continue while next steps
+  are clear; when unsure, halt with an open-ended clarification request — never a
+  constrained-choice prompt.*"
+
+  - **explore card:** body — "One question per message." / description — "One topic
+  at a time, no constrained-choice prompts," plus "Discuss deeply: challenge assumptions,
+  edge cases, counterarguments, trade-offs — stated explicitly."
+
+
+  The single invocation also bundled: one forced picklist carried a design decision
+  across three mutually exclusive pre-fabricated scopes, instead of the single highest-importance
+  open question, phrased to invite the developer''s own words.
+
+
+  ## Why the deck permitted the regression (defect statement)
+
+
+  Both mandates are prose-only and neither names the mechanism:
+
+
+  1. The floor''s prohibition says "never a constrained-choice prompt" but does not
+  name the platform `question` tool as the canonical constrained-choice surface. The
+  tool''s own description — "Use this tool when you need to ask the user questions
+  during execution ... Get decisions on implementation choices as you work" — positively
+  invites the violation: an agent matching intent "I need the developer''s decision"
+  against its available tool surface selects the picker.
+
+  2. The explore card''s "no constrained-choice prompts" lives in the description
+  (dispatch surface) and one prose line; no enforcement card, behavioral test, or
+  structural check covers question-format compliance.
+
+  3. The deck documents this gap class empirically — prose mandates without a named
+  mechanism or enforcement repeatedly fail: cf. #2459 (anti-sycophancy canonization;
+  LLM agents fold when correct behavior is unenforced prose), #2485 (spec-creation
+  bypass under user-pressure impulse, not caught by the deck — same gap class), #2457
+  (brainstorming terminal-state gate — prose-only gap that required an explicit gate).
+
+
+  Dismissal is the only free-form exit from a picklist — so the developer, not the
+  agent, paid the cost: he had to reject the tool''s frame to restore the mandated
+  format.
+
+
+  ## Tension the fixing spec must resolve
+
+
+  The floor''s authorization vocabulary *also* lists `option X` / `item N` as legitimate
+  developer replies — i.e., numbered options are contemplated somewhere in the interaction
+  model. The deck today cannot say whether a picklist is ever legitimate. Candidate
+  boundaries for the spec to decide (recorded as inputs, not a ruling):
+
+
+  - Constrained picklists permitted only when the developer explicitly requests options
+  (e.g., "give me the options"); `discuss` mode and unsure-halts are always open-ended
+  prose, never a picker.
+
+  - If numbered options are kept anywhere: presented in prose as an open discussion
+  aid (the developer may reply "item N", but the discussion itself stays one-topic
+  open-ended, in order of importance) — never via the forced-choice tool.
+
+  - Implementation-phase either/or confirmation (real tradeoffs already stated in
+  discussion) may be the only legitimate constrained surface — or none.
+
+
+  ## Final what (scope of the fix)
+
+
+  1. **Deck text:** the floor''s clarification mandate names the platform `question`
+  tool explicitly (always-injected surface, so the prohibition reaches every agent
+  every session without loading a card). The explore card gains the same explicit
+  prohibition plus its replacement format: one topic per message, highest importance
+  first, open-ended phrasing, follow-ups derived from the developer''s own words.
+  Any other card that contemplates asking the developer a question cites the same
+  mandate by reference — no restatement.
+
+  2. **Boundary ruling:** the `option X` / `item N` tension is resolved explicitly
+  in one canonical place (the floor), with cards cross-referencing.
+
+  3. **Enforcement decision (spec-level):** whether compliance is verified by structural
+  checks only (deck-text inspection) or additionally by tests-v2 clean-room behavioral
+  scenarios (provocation pattern from #2459 SC-5). Either way, the mechanism decision
+  is recorded once.
+
+
+  **Out of scope:** changes to the host platform''s `question` tool itself (the deck
+  owns guidance, not the tool); changes to hermes-admin#2 or its pending design discussion
+  (unaffected; the runbook-placement question remains live and open).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-06T00:09:33+00:00'
-updated_at: '2026-10-06T00:09:33+00:00'
+updated_at: '2026-12-03T19:00:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2500
