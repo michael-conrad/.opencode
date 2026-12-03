@@ -1,0 +1,8 @@
+title: 'Spec (from #2720 triage): floor ambiguity halt must not fire on enumerated/card-bounded
+  target sets'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:36:49+00:00'
+updated_at: '2026-12-03T20:36:49+00:00'
