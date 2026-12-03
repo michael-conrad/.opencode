@@ -1,8 +1,11 @@
 title: '[SPEC-FIX] Formalize verification-before-completion Skill Card (P0 Dispatch
   Chain)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec reopened — implementation was incomplete. In-tree v2.0 block has rules
+  + tasks + decomposition but is missing: state machine with decomposition guards,
+  gates section, and dispatch-chain-mapped evidence_artifacts. Same partial-implementation
+  pattern as #41 and #42.'
 created_at: '2026-12-03T19:08:17+00:00'
-updated_at: '2026-12-03T19:08:17+00:00'
+updated_at: '2026-12-03T19:08:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/43
