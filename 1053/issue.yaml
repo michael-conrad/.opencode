@@ -1,7 +1,113 @@
 title: '[SPEC] Untrack .issues/ from main repo to eliminate cross-repo contamination'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `.issues/` files are tracked on `dev` (and all downstream feature branches). The
+  `/.issues/` entry in `.gitignore` has no effect because it only applies to untracked
+  files. This produces cross-repo contamination:
+
+
+  - The `issues-data` orphan branch worktree at `.opencode/.issues/` writes spec-artifact
+  updates to disk
+
+  - Because `.issues/` is tracked, those updates show up as modified tracked files
+  in the `.opencode` submodule
+
+  - Feature branches accumulate `.issues/` changes in their commit history — mixing
+  `issues-data` content into production branch history (visible in PR diffs)
+
+
+  ### Evidence
+
+
+  ```shell
+
+  $ git ls-tree -r dev -- .issues/ | head -5
+
+  100644 blob ... .issues/.counter
+
+  100644 blob ... .issues/242/state.md
+
+  100644 blob ... .issues/352/spec.md
+
+  ...
+
+  ```
+
+
+  `.issues/` is fully tracked on `dev`. The `.gitignore` entry `/.issues/` is inert.
+
+
+  ## Solution
+
+
+  Use `git rm --cached` to remove `.issues/` from git tracking while preserving the
+  working tree. After this:
+
+
+  - `/.issues/` in `.gitignore` takes effect for all future operations
+
+  - The `issues-data` worktree at `.opencode/.issues/` becomes truly separate from
+  the main repo
+
+  - Feature branches stop accumulating `.issues/` changes
+
+  - Cross-repo contamination in PR diffs is eliminated
+
+
+  ## Files Affected
+
+
+  | File | Change | Type |
+
+  |------|--------|------|
+
+  | `.opencode/` (submodule root) | `git rm --cached -r .issues/` | Remove from index
+  |
+
+  | `.gitignore` | Verify `/.issues/` entry exists (already present) | Verification
+  only |
+
+
+  ## Implementation
+
+
+  ```shell
+
+  git rm --cached -r .issues/
+
+  git commit -m "chore: untrack .issues/ from main repo — issues-data is orphan-branch
+  worktree"
+
+  git push origin dev
+
+  ```
+
+
+  This is a single commit on `dev` (not a feature branch), which requires special
+  handling per the three-branch workflow.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `.issues/` files no longer tracked on dev | `structural` | `git ls-tree
+  -r dev -- .issues/` returns empty |
+
+  | SC-2 | `.issues/` files still exist on disk | `structural` | `ls .issues/` returns
+  non-empty |
+
+  | SC-3 | Feature branch commits no longer include `.issues/` changes | `structural`
+  | New feature branch diff excludes `.issues/` |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:15:10+00:00'
-updated_at: '2026-12-03T20:15:10+00:00'
+updated_at: '2026-12-03T20:15:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1053
