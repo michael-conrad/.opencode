@@ -1,8 +1,31 @@
 title: '[BUG] implementation-pipeline step 10 (adversarial-audit) dispatches to single
   `general` sub-agent instead of resolve-models → dual auditors'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Permanent Retraction
+
+
+  This bug report is INVALID and permanently closed. The error was in my dispatch,
+  not in the pipeline design.
+
+
+  The orchestrator (me) dispatched step 10 to `task(subagent_type="general")` with
+  inline tool commands, expected outcomes, and pre-written artifact paths — all DISPATCH_GATE
+  violations per `020-go-prohibitions.md` §1.1. The proper routing for step 10 is:
+
+
+  `task(subagent_type="general", prompt="execute verification-audit from adversarial-audit")`
+
+
+  The clean-room sub-agent would independently call `resolve-models` and dispatch
+  both auditors. I bypassed this entirely.
+
+
+  The pipeline dispatch table correctly delegates step labels to sub-agents. My error
+  was preloading the sub-agent context instead of trusting the clean-room flow.
+
+
+  🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:13:38+00:00'
-updated_at: '2026-12-03T20:13:38+00:00'
+updated_at: '2026-12-03T20:13:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1018
