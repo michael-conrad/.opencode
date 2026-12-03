@@ -209,4 +209,8 @@ body: "---\ntitle: Add secret redaction plugin (opencode-vibeguard) for mandator
   \ appears redundant or unnecessary, follow it anyway — the cost of following an\
   \ extra step is negligible compared to the cost of rework from a skipped step.\n\
   \n---\n\n\U0001F916 "
-updated_at: '2026-07-17T02:44:47+00:00'
+updated_at: '2026-12-03T18:54:00+00:00'
+status: closed
+labels:
+- approved-for-pr
+remote_url: https://github.com/michael-conrad/.opencode/issues/1974
