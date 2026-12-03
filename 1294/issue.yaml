@@ -1,8 +1,86 @@
 title: '[SPEC-FIX] local-issues requires-python too strict (>=3.12), fails on systems
   with older Python'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  `local-issues` fails with `ModuleNotFoundError: No module named ''yaml''` when run
+  on systems where the available Python is < 3.12. The script''s PEP 723 inline metadata
+  declares `requires-python = ">=3.12"`, which causes `uv run --script` to either
+  refuse to run or fail to set up the environment — so pyyaml never gets installed.
+
+
+  ## Root Cause
+
+
+  File `.opencode/tools/local-issues`, line 6:
+
+
+  ```toml
+
+  requires-python = ">=3.12"
+
+  ```
+
+
+  Per PEP 723, `uv run --script` enforces `requires-python` by checking the system
+  Python. On systems where Python < 3.12, uv will not use that interpreter, and the
+  alternative (`uv` finding or creating a matching environment) may fail on systems
+  without 3.12 installed. The result: uv doesn''t install `pyyaml`, and `import yaml`
+  raises `ModuleNotFoundError`.
+
+
+  The bash guard (`"exec" "uv" "run" "--script" "$0" "$@"`) is correct and works fine
+  on other PEP 723 scripts that declare a compatible `requires-python`.
+
+
+  ## Fix
+
+
+  Change line 6 from:
+
+  ```
+
+  requires-python = ">=3.12"
+
+  ```
+
+  to:
+
+  ```
+
+  requires-python = ">=3.10"
+
+  ```
+
+
+  (Python 3.10 is the minimum supported Python for `uv`-managed scripts; the actual
+  code uses no 3.12-only features.)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Running `python3 .opencode/tools/local-issues init` on a system with Python
+  < 3.12 succeeds without ModuleNotFoundError | `behavioral` | Execute command, verify
+  exit code 0 |
+
+  | SC-2 | Running `./.opencode/tools/local-issues init` (shebang path) on Python
+  >= 3.10 still works | `behavioral` | Execute command, verify exit code 0 |
+
+  | SC-3 | `requires-python` in the script header reads `>=3.10` | `string` | grep
+  for `requires-python` confirms the new value |
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:24:31+00:00'
-updated_at: '2026-12-03T20:24:31+00:00'
+updated_at: '2026-12-03T20:24:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1294
