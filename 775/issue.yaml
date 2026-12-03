@@ -1,7 +1,46 @@
 title: '[PLAN] Phase 3: remote-first creation ordering'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #772 (local-issues setup + creation flow — #698)
+
+  **Parent Spec:** #698
+
+
+  ## Phase 3: Remote-First Creation Ordering
+
+
+  - **Target file:** `issue-operations/tasks/creation.md` Step 2
+
+  - **SC coverage:** SC-4, SC-5
+
+
+  ### TDD Items
+
+
+  1. **RED:** Create behavioral test verifying creation task creates local BEFORE
+  remote (current behavior)
+
+  2. **GREEN:** Add Step 2.0 platform check table (github/gitbucket → remote-first,
+  local → local-first)
+
+  3. **GREEN:** Add Step 2.1 remote-first flow: create remote → extract number → write
+  local directory with remote number → record remote_issue ID → advance counter
+
+  4. **GREEN:** Preserve Step 2.2 local-first flow for `github.platform == local`
+
+  5. **GREEN:** Add counter advancement: `max(counter, remote_number) + 1`
+
+  6. **REFACTOR:** Verify SC-4 and SC-5 pass
+
+  7. **COMMIT:** test + change together
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:02:52+00:00'
-updated_at: '2026-12-03T20:02:52+00:00'
+updated_at: '2026-12-03T20:02:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/775
