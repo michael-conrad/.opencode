@@ -1,7 +1,18 @@
 number: 814
 title: '[SPEC-FIX] Preserve existing AI co-authored bylines — prevent identity overwrite
   on edit'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "guidelines",
-  "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
+- approved-for-pr
+- guidelines
 github_url: https://github.com/michael-conrad/.opencode/issues/814
 status: closed
+body: 'Implementation verified on dev branch (commit `f5291d30`). The "Preserve Existing
+  Bylines" subsection with all 4 rules (never overwrite, append-don''t-replace, format
+  consistency, multi-agent ordering) has been added to `080-code-standards.md`. Merged
+  via PR #825.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/814
+updated_at: '2026-12-03T18:39:55+00:00'
