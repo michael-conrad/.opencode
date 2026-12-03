@@ -4,4 +4,89 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/427
 status: closed
-updated_at: '2026-12-03T18:19:10+00:00'
+updated_at: '2026-12-03T18:39:02+00:00'
+body: '## Summary
+
+
+  The `needs-approval` label is currently described as "deprecated" in three platform
+  files and one guideline. This is incorrect — `needs-approval` is the **default**
+  label for unapproved issues, replaced by `approved-for-*` at time of authorization.
+  The deprecation language causes agents to stop applying it.
+
+
+  ## Requirements
+
+
+  - Spec created from user request: "needs-approval needs to be put back, it wasn''t
+  supposed to be deprecated, the label is supposed to be replaced by approved-for-*
+  AT TIME OF APPROVAL on a per ticket basis"
+
+
+  ## Acceptance Criteria
+
+
+  Files to edit (all under `.opencode/`):
+
+  1. **`guidelines/010-approval-gate.md`**: Line 240 — change `"(replaces the deprecated
+  needs-approval label)"` → `"(needs-approval is the default for unapproved issues;
+  approved-for-* replaces it at time of authorization)"`
+
+  2. **`skills/issue-operations/platforms/github-mcp/SKILL.md`**: Line 63 — remove
+  deprecation language, clarify `needs-approval` is the default
+
+  3. **`skills/issue-operations/platforms/gitbucket-api/SKILL.md`**: Line 90 — same
+  fix
+
+  4. **`skills/issue-operations/platforms/local/SKILL.md`**: Line 113 — same fix
+
+
+  ## Non-Goals
+
+
+  - No changes to task files (they already apply `needs-approval` on creation and
+  swap at approval)
+
+  - No behavior changes, documentation only
+
+  - No removal of the `approved-for-*` label system — both labels coexist (one for
+  unapproved, one for approved)
+
+
+  ## Fix Approach
+
+
+  | File | Current (wrong) | Replacement (correct) |
+
+  |------|----------------|----------------------|
+
+  | `guidelines/010-approval-gate.md:240` | `"(replaces the deprecated needs-approval
+  label)"` | `"(needs-approval is the default for unapproved issues; approved-for-*
+  replaces it at time of authorization)"` |
+
+  | `platforms/github-mcp/SKILL.md:63` | `"**Deprecated:** The \`needs-approval\`
+  label is deprecated and MUST NOT be applied to new issues."` | `"\`needs-approval\`
+  is the default label for unapproved issues. It is applied on creation and replaced
+  by the corresponding \`approved-for-*\` label at time of authorization."` |
+
+  | `platforms/gitbucket-api/SKILL.md:90` | Same deprecation line | Same replacement
+  |
+
+  | `platforms/local/SKILL.md:113` | Same deprecation line | Same replacement |
+
+
+  ## Verification
+
+
+  - `grep -r "deprecated.*needs-approval" .opencode/` returns zero matches
+
+  - Existing behavioral tests pass for label lifecycle
+
+
+  ---
+
+
+  **STATUS:** DRAFT
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/427
