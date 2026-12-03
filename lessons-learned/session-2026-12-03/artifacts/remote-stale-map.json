@@ -1,0 +1,2223 @@
+{
+"2796": [
+"enhancement",
+"needs-approval",
+"spec"
+],
+"2793": [
+"needs-approval",
+"spec"
+],
+"2792": [
+"needs-approval",
+"spec"
+],
+"2791": [
+"needs-approval",
+"spec",
+"spec-fix"
+],
+"2786": [
+"needs-approval",
+"spec"
+],
+"2780": [
+"needs-approval",
+"spec"
+],
+"2772": [
+"needs-approval",
+"spec"
+],
+"2771": [
+"needs-approval",
+"spec"
+],
+"2763": [
+"needs-approval",
+"spec"
+],
+"2755": [
+"needs-approval",
+"spec"
+],
+"2753": [
+"needs-approval",
+"spec"
+],
+"2746": [
+"needs-approval",
+"spec-draft"
+],
+"2736": [
+"needs-approval"
+],
+"2734": [
+"bug",
+"needs-approval",
+"[SPEC]"
+],
+"2732": [
+"needs-approval"
+],
+"2731": [
+"needs-approval",
+"spec"
+],
+"2730": [
+"needs-approval",
+"spec"
+],
+"2728": [
+"needs-approval",
+"spec"
+],
+"2726": [
+"needs-approval",
+"spec"
+],
+"2725": [
+"needs-approval",
+"spec"
+],
+"2724": [
+"needs-approval",
+"spec"
+],
+"2723": [
+"needs-approval",
+"spec"
+],
+"2722": [
+"needs-approval",
+"spec"
+],
+"2721": [
+"needs-approval",
+"spec"
+],
+"2720": [
+"needs-approval",
+"spec"
+],
+"2717": [
+"needs-approval",
+"spec-passed-review"
+],
+"2715": [
+"needs-approval",
+"spec-passed-review"
+],
+"2713": [
+"needs-approval",
+"spec"
+],
+"2712": [
+"needs-approval",
+"spec",
+"regression"
+],
+"2704": [
+"needs-approval",
+"bug-report",
+"[SPEC]",
+"tests"
+],
+"2683": [
+"needs-approval",
+"spec",
+"regression",
+"skills"
+],
+"2670": [
+"needs-approval",
+"spec"
+],
+"2668": [
+"needs-approval",
+"spec"
+],
+"2667": [
+"needs-approval",
+"spec"
+],
+"2665": [
+"needs-approval",
+"spec"
+],
+"2662": [
+"needs-approval",
+"spec"
+],
+"2661": [
+"needs-approval",
+"spec"
+],
+"2660": [
+"needs-approval",
+"spec"
+],
+"2658": [
+"needs-approval",
+"spec"
+],
+"2657": [
+"needs-approval",
+"spec"
+],
+"2656": [
+"needs-approval",
+"spec",
+"regression",
+"skills"
+],
+"2655": [
+"needs-approval",
+"spec"
+],
+"2654": [
+"needs-approval",
+"spec",
+"regression",
+"skills"
+],
+"2653": [
+"needs-approval",
+"spec",
+"regression",
+"skills"
+],
+"2644": [
+"bug",
+"needs-approval"
+],
+"2642": [
+"needs-approval",
+"spec-fix",
+"[SPEC]",
+"local-issues"
+],
+"2640": [
+"needs-approval"
+],
+"2636": [
+"bug",
+"needs-approval",
+"tests"
+],
+"2624": [
+"needs-approval",
+"spec"
+],
+"2618": [
+"needs-approval",
+"spec",
+"spec-draft",
+"spec-passed-review"
+],
+"2617": [
+"needs-approval",
+"spec"
+],
+"2615": [
+"needs-approval",
+"spec"
+],
+"2601": [
+"bug",
+"needs-approval",
+"spec"
+],
+"2597": [
+"bug",
+"needs-approval",
+"spec"
+],
+"2582": [
+"needs-approval",
+"spec",
+"tests",
+"infrastructure"
+],
+"2557": [
+"needs-approval"
+],
+"2554": [
+"needs-approval",
+"spec"
+],
+"2551": [
+"bug",
+"needs-approval"
+],
+"2550": [
+"needs-approval",
+"spec"
+],
+"2549": [
+"needs-approval",
+"spec"
+],
+"2548": [
+"needs-approval",
+"spec"
+],
+"2543": [
+"needs-approval",
+"spec"
+],
+"2542": [
+"bug",
+"needs-approval"
+],
+"2541": [
+"needs-approval",
+"spec"
+],
+"2528": [
+"needs-approval"
+],
+"2527": [
+"needs-approval"
+],
+"2478": [
+"needs-approval",
+"spec",
+"spec-passed-review"
+],
+"2475": [
+"bug",
+"needs-approval"
+],
+"2474": [
+"needs-approval",
+"spec",
+"spec-passed-review"
+],
+"2465": [
+"needs-approval",
+"spec-draft"
+],
+"2460": [
+"needs-approval",
+"spec",
+"spec-draft"
+],
+"2459": [
+"needs-approval",
+"spec-draft"
+],
+"2458": [
+"needs-approval",
+"spec",
+"spec-draft",
+"spec-passed-review"
+],
+"2457": [
+"needs-approval",
+"approved-for-pr",
+"spec-draft",
+"spec-cleared"
+],
+"2452": [
+"needs-approval",
+"spec-draft"
+],
+"2451": [
+"needs-approval",
+"spec-draft",
+"spec-cleared"
+],
+"2450": [
+"needs-approval",
+"spec-cleared"
+],
+"2447": [
+"needs-approval",
+"spec-draft",
+"spec-cleared"
+],
+"2441": [
+"needs-approval",
+"[SPEC]",
+"spec-draft"
+],
+"2439": [
+"needs-approval",
+"spec-cleared"
+],
+"2411": [
+"needs-approval",
+"approved-for-pr",
+"spec-draft"
+],
+"2392": [
+"needs-approval",
+"spec-draft"
+],
+"2391": [
+"needs-approval",
+"spec-draft"
+],
+"2390": [
+"needs-approval",
+"spec-draft"
+],
+"2374": [
+"needs-approval",
+"spec-draft"
+],
+"2373": [
+"needs-approval",
+"spec-draft"
+],
+"2372": [
+"needs-approval",
+"spec-draft"
+],
+"2364": [
+"needs-approval",
+"spec-draft"
+],
+"2363": [
+"needs-approval",
+"spec-draft"
+],
+"2362": [
+"needs-approval",
+"spec-draft"
+],
+"2360": [
+"needs-approval",
+"spec-draft"
+],
+"2359": [
+"needs-approval",
+"spec-draft"
+],
+"2357": [
+"needs-approval",
+"spec-draft"
+],
+"2355": [
+"needs-approval",
+"spec-draft"
+],
+"2356": [
+"needs-approval",
+"spec-draft"
+],
+"2354": [
+"needs-approval",
+"spec-draft"
+],
+"2353": [
+"needs-approval",
+"spec-draft"
+],
+"2352": [
+"needs-approval",
+"spec-draft"
+],
+"2350": [
+"needs-approval",
+"spec-draft"
+],
+"2351": [
+"needs-approval",
+"spec-draft"
+],
+"2349": [
+"needs-approval",
+"spec-draft"
+],
+"2348": [
+"needs-approval",
+"spec-draft"
+],
+"2347": [
+"needs-approval",
+"spec-draft"
+],
+"2340": [
+"needs-approval",
+"spec-draft"
+],
+"2333": [
+"bug",
+"needs-approval"
+],
+"2327": [
+"needs-approval",
+"spec",
+"spec-draft"
+],
+"2326": [
+"needs-approval"
+],
+"2324": [
+"needs-approval",
+"spec-fix",
+"spec-passed-review"
+],
+"2322": [
+"needs-approval",
+"spec-passed-review"
+],
+"2319": [
+"needs-approval",
+"spec-draft",
+"spec-passed-review"
+],
+"2317": [
+"needs-approval",
+"spec-draft",
+"spec-passed-review"
+],
+"2270": [
+"bug",
+"needs-approval"
+],
+"2252": [
+"needs-approval",
+"spec-draft"
+],
+"2251": [
+"needs-approval",
+"spec-draft"
+],
+"2250": [
+"needs-approval",
+"spec-draft"
+],
+"2248": [
+"needs-approval",
+"[SPEC]",
+"spec-draft",
+"spec-cleared"
+],
+"2228": [
+"needs-approval",
+"[SPEC]",
+"approved-for-pr",
+"spec-draft"
+],
+"2225": [
+"needs-approval",
+"approved-for-pr",
+"spec-cleared"
+],
+"2207": [
+"needs-approval",
+"spec",
+"approved-for-pr",
+"approved-for-plan",
+"spec-draft",
+"spec-cleared"
+],
+"2178": [
+"needs-approval",
+"implemented",
+"spec-draft"
+],
+"2167": [
+"needs-approval",
+"approved-for-pr"
+],
+"2165": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"2162": [
+"needs-approval",
+"[SPEC]",
+"approved-for-pr"
+],
+"2159": [
+"needs-approval",
+"spec-fix"
+],
+"2137": [
+"needs-approval",
+"spec"
+],
+"2094": [
+"needs-approval",
+"[SPEC]"
+],
+"2090": [
+"needs-approval"
+],
+"2089": [
+"needs-approval"
+],
+"2076": [
+"needs-approval",
+"[SPEC]"
+],
+"2059": [
+"needs-approval",
+"spec-fix"
+],
+"2058": [
+"needs-approval"
+],
+"2026": [
+"needs-approval"
+],
+"2015": [
+"needs-approval",
+"spec"
+],
+"1996": [
+"needs-approval",
+"spec",
+"approved-for-pr",
+"process-integrity"
+],
+"1994": [
+"needs-approval",
+"spec-fix",
+"process-integrity"
+],
+"1992": [
+"needs-approval",
+"spec",
+"process-integrity"
+],
+"1969": [
+"needs-approval",
+"spec-fix",
+"process-integrity"
+],
+"1954": [
+"needs-approval"
+],
+"1953": [
+"needs-approval",
+"spec"
+],
+"1952": [
+"needs-approval",
+"spec-fix",
+"enforcement",
+"behavioral-test"
+],
+"1921": [
+"needs-approval",
+"approved-for-pr"
+],
+"1902": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1900": [
+"needs-approval",
+"approved-for-pr"
+],
+"1885": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1862": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1844": [
+"needs-approval",
+"approved-for-pr"
+],
+"1836": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1835": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr",
+"spec-creation"
+],
+"1834": [
+"needs-approval",
+"approved-for-pr"
+],
+"1783": [
+"needs-approval",
+"spec",
+"approved-for-pr",
+"approved-for-plan"
+],
+"1777": [
+"needs-approval",
+"spec-fix"
+],
+"1776": [
+"needs-approval",
+"spec-fix"
+],
+"1740": [
+"needs-approval",
+"approved-for-pr",
+"[SPEC-FIX]"
+],
+"1680": [
+"needs-approval",
+"spec-fix"
+],
+"1678": [
+"needs-approval",
+"spec"
+],
+"1675": [
+"needs-approval",
+"spec"
+],
+"1674": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"1669": [
+"needs-approval",
+"spec"
+],
+"1643": [
+"needs-approval",
+"spec"
+],
+"1632": [
+"needs-approval",
+"spec"
+],
+"1616": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1615": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"1614": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"1605": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr",
+"approved-for-plan"
+],
+"1601": [
+"needs-approval",
+"spec"
+],
+"1563": [
+"bug",
+"needs-approval"
+],
+"1538": [
+"needs-approval",
+"spec",
+"fix",
+"label-application"
+],
+"1535": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1534": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1533": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1532": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1531": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1530": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1529": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1528": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1527": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1526": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1525": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1524": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1523": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1522": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1521": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1520": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1519": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1518": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1517": [
+"needs-approval",
+"spec",
+"fix"
+],
+"1516": [
+"needs-approval",
+"spec-fix"
+],
+"1515": [
+"needs-approval",
+"spec-fix"
+],
+"1514": [
+"needs-approval",
+"spec-fix"
+],
+"1512": [
+"needs-approval",
+"spec-fix"
+],
+"1469": [
+"needs-approval",
+"plan",
+"fix"
+],
+"1468": [
+"needs-approval",
+"plan",
+"fix"
+],
+"1462": [
+"documentation",
+"needs-approval",
+"spec-fix",
+"writing-plans"
+],
+"1461": [
+"needs-approval",
+"spec-fix",
+"pipeline",
+"writing-plans"
+],
+"1448": [
+"needs-approval",
+"spec-fix"
+],
+"1447": [
+"needs-approval",
+"spec-fix"
+],
+"1432": [
+"needs-approval",
+"spec"
+],
+"1430": [
+"needs-approval",
+"spec"
+],
+"1429": [
+"needs-approval",
+"spec"
+],
+"1428": [
+"needs-approval",
+"spec"
+],
+"1427": [
+"needs-approval",
+"spec"
+],
+"1421": [
+"needs-approval",
+"[SPEC]",
+"approved-for-pr"
+],
+"1420": [
+"needs-approval",
+"[SPEC-FIX]"
+],
+"1419": [
+"needs-approval",
+"[SPEC-FIX]"
+],
+"1418": [
+"needs-approval",
+"[SPEC]"
+],
+"1368": [
+"bug",
+"needs-approval"
+],
+"1278": [
+"needs-approval",
+"approved-for-pr",
+"[SPEC-FIX]"
+],
+"1258": [
+"needs-approval",
+"spec",
+"approved-for-implementation"
+],
+"1247": [
+"needs-approval",
+"spec-fix"
+],
+"1245": [
+"needs-approval",
+"spec-fix"
+],
+"1244": [
+"needs-approval",
+"spec-fix"
+],
+"1222": [
+"needs-approval",
+"spec"
+],
+"1205": [
+"bug",
+"needs-approval"
+],
+"1166": [
+"needs-approval",
+"[SPEC]",
+"consolidation"
+],
+"1165": [
+"needs-approval",
+"[SPEC]",
+"maintenance"
+],
+"1120": [
+"needs-approval"
+],
+"1107": [
+"needs-approval",
+"approved-for-pr"
+],
+"1077": [
+"needs-approval"
+],
+"1074": [
+"needs-approval"
+],
+"1064": [
+"needs-approval",
+"spec"
+],
+"1062": [
+"needs-approval",
+"spec"
+],
+"1061": [
+"needs-approval",
+"spec"
+],
+"1044": [
+"needs-approval"
+],
+"1042": [
+"bug",
+"needs-approval",
+"spec-fix"
+],
+"1041": [
+"bug",
+"needs-approval",
+"spec-fix"
+],
+"1035": [
+"bug",
+"needs-approval",
+"[SPEC-FIX]",
+"adversarial-audit"
+],
+"1033": [
+"bug",
+"needs-approval"
+],
+"1032": [
+"needs-approval",
+"spec-fix"
+],
+"1031": [
+"needs-approval"
+],
+"1030": [
+"needs-approval",
+"spec-fix"
+],
+"1029": [
+"needs-approval",
+"spec-fix"
+],
+"1028": [
+"needs-approval",
+"spec-fix"
+],
+"1027": [
+"bug",
+"needs-approval"
+],
+"1025": [
+"needs-approval",
+"spec-fix"
+],
+"1024": [
+"bug",
+"needs-approval"
+],
+"1023": [
+"bug",
+"needs-approval"
+],
+"1022": [
+"bug",
+"needs-approval"
+],
+"1021": [
+"bug",
+"needs-approval"
+],
+"1020": [
+"bug",
+"needs-approval"
+],
+"1019": [
+"bug",
+"needs-approval"
+],
+"1016": [
+"bug",
+"needs-approval",
+"spec-fix"
+],
+"1014": [
+"needs-approval"
+],
+"1013": [
+"bug",
+"needs-approval",
+"sub-agent"
+],
+"1012": [
+"bug",
+"needs-approval",
+"sub-agent"
+],
+"1011": [
+"bug",
+"needs-approval",
+"spec",
+"sub-agent"
+],
+"1010": [
+"needs-approval",
+"spec"
+],
+"1009": [
+"needs-approval",
+"spec",
+"approved-for-RED"
+],
+"1008": [
+"bug",
+"needs-approval"
+],
+"1007": [
+"needs-approval",
+"[SPEC]"
+],
+"1004": [
+"needs-approval",
+"spec-fix"
+],
+"1003": [
+"needs-approval",
+"spec",
+"approved-for-implementation"
+],
+"999": [
+"needs-approval",
+"sub-issue"
+],
+"998": [
+"needs-approval",
+"sub-issue"
+],
+"997": [
+"needs-approval",
+"sub-issue"
+],
+"996": [
+"needs-approval",
+"sub-issue"
+],
+"995": [
+"needs-approval",
+"sub-issue"
+],
+"994": [
+"needs-approval",
+"sub-issue"
+],
+"993": [
+"needs-approval",
+"sub-issue"
+],
+"992": [
+"needs-approval",
+"sub-issue"
+],
+"991": [
+"needs-approval",
+"sub-issue"
+],
+"990": [
+"needs-approval",
+"sub-issue"
+],
+"989": [
+"needs-approval",
+"sub-issue"
+],
+"988": [
+"needs-approval",
+"sub-issue"
+],
+"987": [
+"needs-approval",
+"sub-issue"
+],
+"986": [
+"needs-approval",
+"sub-issue"
+],
+"985": [
+"needs-approval",
+"plan"
+],
+"977": [
+"bug",
+"needs-approval"
+],
+"975": [
+"needs-approval",
+"spec"
+],
+"974": [
+"needs-approval",
+"spec-fix"
+],
+"972": [
+"needs-approval",
+"[SPEC-FIX]"
+],
+"958": [
+"needs-approval",
+"spec",
+"[SPEC]"
+],
+"955": [
+"needs-approval",
+"spec"
+],
+"954": [
+"needs-approval",
+"spec"
+],
+"952": [
+"needs-approval",
+"spec",
+"tools"
+],
+"951": [
+"needs-approval",
+"spec",
+"tools"
+],
+"947": [
+"needs-approval",
+"spec",
+"brainstorming",
+"discussion-reform",
+"question-tool"
+],
+"944": [
+"needs-approval",
+"spec-fix",
+"critical"
+],
+"936": [
+"needs-approval",
+"spec"
+],
+"929": [
+"needs-approval",
+"spec",
+"[SPEC]",
+"approved-for-pr"
+],
+"928": [
+"needs-approval",
+"spec",
+"[SPEC]",
+"approved-for-pr"
+],
+"920": [
+"needs-approval",
+"spec",
+"sycophancy"
+],
+"918": [
+"needs-approval"
+],
+"917": [
+"needs-approval",
+"spec",
+"spec-fix",
+"approved-for-pr"
+],
+"916": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"912": [
+"needs-approval",
+"spec"
+],
+"909": [
+"needs-approval",
+"spec",
+"pipeline"
+],
+"901": [
+"needs-approval",
+"sub-issue"
+],
+"900": [
+"needs-approval",
+"sub-issue"
+],
+"890": [
+"needs-approval",
+"spec-fix"
+],
+"889": [
+"needs-approval",
+"spec-fix"
+],
+"885": [
+"needs-approval",
+"spec-fix"
+],
+"883": [
+"needs-approval",
+"plan"
+],
+"882": [
+"needs-approval"
+],
+"881": [
+"needs-approval"
+],
+"880": [
+"needs-approval"
+],
+"879": [
+"needs-approval"
+],
+"878": [
+"needs-approval"
+],
+"877": [
+"needs-approval"
+],
+"876": [
+"needs-approval"
+],
+"875": [
+"needs-approval"
+],
+"874": [
+"needs-approval"
+],
+"873": [
+"needs-approval"
+],
+"871": [
+"needs-approval",
+"plan-phase"
+],
+"870": [
+"needs-approval",
+"plan-phase"
+],
+"869": [
+"needs-approval",
+"plan-phase"
+],
+"868": [
+"needs-approval",
+"plan-phase"
+],
+"867": [
+"needs-approval",
+"plan-phase"
+],
+"866": [
+"needs-approval",
+"plan"
+],
+"865": [
+"needs-approval",
+"plan"
+],
+"862": [
+"needs-approval",
+"spec-fix",
+"approved-for-implementation"
+],
+"860": [
+"needs-approval",
+"spec"
+],
+"858": [
+"needs-approval",
+"[SPEC-FIX]"
+],
+"857": [
+"needs-approval"
+],
+"855": [
+"needs-approval"
+],
+"854": [
+"needs-approval",
+"plan"
+],
+"851": [
+"needs-approval",
+"spec"
+],
+"850": [
+"needs-approval",
+"spec"
+],
+"849": [
+"needs-approval",
+"spec",
+"approved-for-implementation"
+],
+"847": [
+"needs-approval",
+"task"
+],
+"846": [
+"needs-approval",
+"task"
+],
+"845": [
+"needs-approval",
+"task"
+],
+"844": [
+"needs-approval",
+"task"
+],
+"843": [
+"needs-approval",
+"task"
+],
+"837": [
+"needs-approval",
+"spec"
+],
+"836": [
+"needs-approval",
+"[SPEC]",
+"approved-for-implementation"
+],
+"834": [
+"needs-approval",
+"spec-fix"
+],
+"833": [
+"needs-approval",
+"spec",
+"spec-fix"
+],
+"829": [
+"needs-approval",
+"[PLAN]"
+],
+"827": [
+"needs-approval",
+"[PLAN]"
+],
+"828": [
+"needs-approval",
+"[PLAN]"
+],
+"811": [
+"needs-approval",
+"spec"
+],
+"807": [
+"needs-approval",
+"spec"
+],
+"806": [
+"needs-approval",
+"spec"
+],
+"802": [
+"needs-approval",
+"spec-fix"
+],
+"801": [
+"needs-approval",
+"spec-fix"
+],
+"800": [
+"needs-approval",
+"spec"
+],
+"799": [
+"needs-approval",
+"spec"
+],
+"798": [
+"needs-approval",
+"spec-fix"
+],
+"797": [
+"needs-approval",
+"spec"
+],
+"795": [
+"needs-approval",
+"spec"
+],
+"794": [
+"needs-approval",
+"spec"
+],
+"793": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"786": [
+"needs-approval",
+"sub-issue"
+],
+"769": [
+"needs-approval",
+"spec"
+],
+"764": [
+"needs-approval",
+"spec"
+],
+"763": [
+"needs-approval",
+"spec"
+],
+"755": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"754": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"753": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"752": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"751": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"750": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"749": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"748": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"747": [
+"needs-approval",
+"plan",
+"sub-issue"
+],
+"746": [
+"needs-approval",
+"plan",
+"approved-for-plan"
+],
+"734": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"732": [
+"needs-approval",
+"spec",
+"brainstorming",
+"research"
+],
+"731": [
+"needs-approval",
+"spec",
+"brainstorming",
+"default-behavior"
+],
+"725": [
+"needs-approval"
+],
+"724": [
+"needs-approval"
+],
+"723": [
+"needs-approval"
+],
+"722": [
+"needs-approval"
+],
+"701": [
+"needs-approval",
+"sub-issue"
+],
+"699": [
+"needs-approval",
+"plan"
+],
+"695": [
+"needs-approval",
+"spec-fix",
+"approved-for-pr"
+],
+"693": [
+"needs-approval",
+"spec"
+],
+"682": [
+"needs-approval",
+"spec"
+],
+"676": [
+"needs-approval",
+"spec",
+"spec-fix"
+],
+"657": [
+"needs-approval",
+"spec-fix"
+],
+"646": [
+"needs-approval",
+"spec"
+],
+"642": [
+"needs-approval",
+"spec"
+],
+"629": [
+"bug",
+"needs-approval"
+],
+"620": [
+"needs-approval",
+"plan"
+],
+"618": [
+"needs-approval",
+"spec"
+],
+"616": [
+"needs-approval",
+"spec"
+],
+"614": [
+"needs-approval",
+"spec"
+],
+"607": [
+"needs-approval",
+"spec"
+],
+"604": [
+"needs-approval",
+"spec"
+],
+"602": [
+"needs-approval",
+"spec",
+"approved-for-implementation",
+"plugin"
+],
+"601": [
+"needs-approval",
+"spec"
+],
+"599": [
+"needs-approval",
+"spec-fix",
+"critical-rules",
+"approval-gate"
+],
+"598": [
+"needs-approval",
+"spec"
+],
+"595": [
+"needs-approval"
+],
+"594": [
+"needs-approval",
+"spec",
+"writing-plans",
+"plan-autonomy"
+],
+"593": [
+"needs-approval",
+"spec",
+"skill-deck"
+],
+"592": [
+"needs-approval",
+"spec",
+"skill-deck"
+],
+"590": [
+"needs-approval",
+"spec",
+"skill-deck"
+],
+"589": [
+"needs-approval",
+"spec",
+"skill-deck"
+],
+"588": [
+"needs-approval",
+"spec",
+"session-enforcement"
+],
+"585": [
+"needs-approval",
+"spec-fix",
+"issue-operations"
+],
+"583": [
+"needs-approval",
+"spec",
+"spec-fix",
+"spec-creation"
+],
+"582": [
+"needs-approval",
+"spec"
+],
+"580": [
+"needs-approval",
+"spec"
+],
+"574": [
+"needs-approval",
+"plan-phase",
+"bugfix"
+],
+"572": [
+"needs-approval",
+"plan"
+],
+"571": [
+"needs-approval",
+"spec",
+"for-implementation"
+],
+"528": [
+"needs-approval",
+"[SPEC-FIX]"
+],
+"521": [
+"needs-approval",
+"[SPEC]",
+"approved-for-pr"
+],
+"517": [
+"needs-approval",
+"spec-fix"
+],
+"514": [
+"bug",
+"needs-approval",
+"guidelines"
+],
+"513": [
+"needs-approval",
+"plan-phase"
+],
+"512": [
+"needs-approval",
+"plan-phase"
+],
+"511": [
+"needs-approval",
+"plan-phase"
+],
+"510": [
+"needs-approval",
+"plan-phase"
+],
+"508": [
+"needs-approval",
+"plan-phase"
+],
+"493": [
+"bug",
+"needs-approval",
+"local-issues"
+],
+"483": [
+"needs-approval",
+"spec",
+"architecture",
+"consolidation",
+"audit-infrastructure"
+],
+"481": [
+"needs-approval",
+"spec"
+],
+"480": [
+"needs-approval",
+"spec"
+],
+"474": [
+"needs-approval",
+"deferred",
+"follow-up"
+],
+"473": [
+"needs-approval",
+"phase"
+],
+"472": [
+"needs-approval",
+"phase"
+],
+"471": [
+"needs-approval",
+"phase"
+],
+"470": [
+"needs-approval",
+"phase"
+],
+"468": [
+"needs-approval",
+"spec",
+"regression",
+"approved-for-pr"
+],
+"457": [
+"needs-approval",
+"sub-issue"
+],
+"433": [
+"needs-approval",
+"spec",
+"enforcement"
+],
+"430": [
+"needs-approval",
+"spec"
+],
+"421": [
+"bug",
+"needs-approval",
+"skill-creator"
+],
+"406": [
+"needs-approval",
+"spec-fix"
+],
+"405": [
+"needs-approval",
+"spec"
+],
+"401": [
+"bug",
+"needs-approval",
+"spec"
+],
+"396": [
+"needs-approval"
+],
+"392": [
+"needs-approval"
+],
+"367": [
+"needs-approval",
+"spec"
+],
+"364": [
+"needs-approval",
+"approved-for-pr"
+],
+"362": [
+"needs-approval"
+],
+"361": [
+"needs-approval",
+"approved-for-pr"
+],
+"348": [
+"needs-approval",
+"plan",
+"approved-for-implementation"
+],
+"324": [
+"needs-approval",
+"phase",
+"implementation"
+],
+"323": [
+"needs-approval",
+"sub-issue"
+],
+"322": [
+"needs-approval",
+"sub-issue"
+],
+"321": [
+"needs-approval",
+"sub-issue"
+],
+"316": [
+"needs-approval",
+"[SPEC]",
+"blocked-on:294"
+],
+"274": [
+"needs-approval",
+"approved-for-pr"
+],
+"259": [
+"bug",
+"needs-approval"
+],
+"249": [
+"needs-approval",
+"spec-fix"
+],
+"246": [
+"needs-approval",
+"[SPEC]"
+],
+"236": [
+"needs-approval",
+"runbook",
+"priority: high"
+],
+"219": [
+"needs-approval",
+"spec-fix"
+],
+"217": [
+"enhancement",
+"needs-approval"
+],
+"211": [
+"needs-approval",
+"spec-fix"
+],
+"210": [
+"needs-approval",
+"spec-fix"
+],
+"208": [
+"needs-approval",
+"[SPEC]"
+],
+"207": [
+"needs-approval",
+"spec-fix"
+],
+"204": [
+"needs-approval",
+"spec-fix"
+],
+"203": [
+"needs-approval",
+"FEATURE"
+],
+"191": [
+"bug",
+"needs-approval"
+],
+"169": [
+"needs-approval"
+],
+"158": [
+"needs-approval",
+"spec-fix"
+],
+"154": [
+"needs-approval",
+"spec-fix"
+],
+"153": [
+"needs-approval",
+"spec-fix"
+],
+"152": [
+"needs-approval",
+"spec-fix"
+],
+"151": [
+"needs-approval",
+"spec-fix",
+"security"
+],
+"150": [
+"needs-approval",
+"spec-fix"
+],
+"134": [
+"needs-approval",
+"spec-fix"
+],
+"128": [
+"needs-approval",
+"spec-fix"
+],
+"127": [
+"needs-approval",
+"spec-fix"
+],
+"126": [
+"needs-approval",
+"spec-fix"
+],
+"122": [
+"needs-approval",
+"spec-fix"
+],
+"118": [
+"needs-approval",
+"spec-fix"
+],
+"115": [
+"needs-approval",
+"spec-fix",
+"regression"
+],
+"114": [
+"bug",
+"needs-approval"
+],
+"112": [
+"needs-approval",
+"spec-fix"
+],
+"111": [
+"needs-approval",
+"spec-fix"
+],
+"110": [
+"needs-approval",
+"spec-fix"
+],
+"109": [
+"needs-approval",
+"spec",
+"spec-fix"
+],
+"106": [
+"needs-approval",
+"spec-fix"
+],
+"105": [
+"needs-approval",
+"spec-fix"
+],
+"104": [
+"needs-approval",
+"spec-fix"
+],
+"103": [
+"bug",
+"needs-approval"
+],
+"99": [
+"needs-approval",
+"spec-fix"
+],
+"98": [
+"needs-approval",
+"spec-fix"
+],
+"91": [
+"needs-approval",
+"spec"
+],
+"87": [
+"bug",
+"needs-approval"
+],
+"80": [
+"needs-approval"
+],
+"77": [
+"needs-approval",
+"spec"
+],
+"73": [
+"bug",
+"needs-approval"
+],
+"72": [
+"needs-approval",
+"spec"
+],
+"71": [
+"needs-approval",
+"plan"
+],
+"62": [
+"needs-approval",
+"spec-fix"
+],
+"60": [
+"needs-approval",
+"spec"
+],
+"58": [
+"needs-approval",
+"spec",
+"approved-for-pr"
+],
+"57": [
+"needs-approval",
+"spec"
+],
+"55": [
+"needs-approval",
+"spec"
+],
+"54": [
+"needs-approval",
+"spec"
+],
+"53": [
+"needs-approval",
+"spec"
+],
+"52": [
+"needs-approval",
+"spec"
+],
+"51": [
+"needs-approval",
+"spec"
+],
+"50": [
+"needs-approval",
+"spec"
+],
+"49": [
+"needs-approval",
+"spec"
+],
+"48": [
+"needs-approval",
+"spec"
+],
+"47": [
+"needs-approval",
+"spec"
+],
+"46": [
+"needs-approval",
+"spec"
+],
+"45": [
+"needs-approval",
+"spec"
+],
+"44": [
+"needs-approval",
+"[SPEC]"
+],
+"43": [
+"needs-approval",
+"spec"
+],
+"42": [
+"needs-approval",
+"spec"
+],
+"41": [
+"needs-approval",
+"spec"
+],
+"40": [
+"needs-approval",
+"spec"
+],
+"39": [
+"needs-approval",
+"spec"
+],
+"38": [
+"needs-approval",
+"spec-fix",
+"plan"
+],
+"28": [
+"needs-approval",
+"docs"
+],
+"26": [
+"needs-approval",
+"spec"
+],
+"24": [
+"needs-approval",
+"spec-fix",
+"bug-report"
+],
+"23": [
+"needs-approval",
+"spec-fix",
+"bug-report"
+],
+"21": [
+"needs-approval"
+],
+"20": [
+"needs-approval",
+"plan"
+],
+"19": [
+"needs-approval",
+"spec"
+],
+"16": [
+"enhancement",
+"needs-approval"
+],
+"12": [
+"enhancement",
+"needs-approval"
+],
+"11": [
+"needs-approval",
+"spec"
+],
+"10": [
+"bug",
+"needs-approval"
+],
+"9": [
+"needs-approval",
+"spec-fix"
+],
+"8": [
+"needs-approval",
+"spec"
+],
+"7": [
+"needs-approval"
+],
+"6": [
+"needs-approval",
+"tracking"
+]
+}

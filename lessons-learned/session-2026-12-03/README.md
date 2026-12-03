@@ -1,0 +1,78 @@
+# Session corrections catalog — 2026-12-03
+
+Session context: triage of .opencode#2805 (converted bug-report record →
+governing spec, delivered at the approval gate). During the triage's
+search-before-filing sweep the following store-hygiene defect classes were
+rediscovered/discovered, repaired, or recorded.
+
+## R-1 — Stale `needs-approval` on closed tickets (repaired in this session)
+
+- **Classification:** systemic (tool root cause: `_ensure_needs_approval()`
+  create-time force-injection; `cmd_close()` never strips the label). Root
+  cause recorded in ticket https://github.com/michael-conrad/.opencode/issues/2807
+  (filed from this session).
+- **Observation:** parsed census over `.opencode/.issues/*\/issue.yaml`
+  (status closed ∧ `'needs-approval' in labels`) found 375 local stale
+  records; platform census (REST issues list, closed, label filter, PRs
+  filtered out) found 518 closed tickets carrying it platform-side. Two
+  in-hand instances (.opencode#2803, .opencode#2781) were caught during
+  search-before-filing and repaired first; the rest repaired in the class
+  sweep.
+- **Repair (this session):** label-preserving sweep — local side via
+  `local-issues update --labels` (remaining labels joined, or `""` to clear;
+  tool auto-commit+push per record), remote side via `gh issue edit
+  --remove-label needs-approval`; idempotent, resumable, aborts on any tool
+  failure. Post-verify: local re-census 0, remote re-census 0, full
+  `validate-yaml` exit 0 at the synced store HEAD. Instruments:
+  `artifacts/hygiene-sweep.py`, census snapshots in `artifacts/`.
+- **Collateral recovery (same workflow):** 29 of the 375 records carried
+  corrupt string label payloads (legacy double-wrapped JSON-object text
+  parsed by YAML as a string). The sweep's join mangled their payload text
+  (space/comma characters dropped). Recovery: the store's git history holds
+  the exact pre-sweep bytes; for each record the payload's JSON label names
+  were extracted (`re.findall` over the parent-of-first-sweep-commit bytes),
+  minus `needs-approval`, written as a proper label list, and cross-checked
+  against the remote twin — 28 verified clean, 1 (#2186) repaired to the
+  tool-normalized split of its own comma-joined token
+  (`bug,spec-fix` → `['bug','spec-fix']`), with the remote twin's labels
+  concurrently edited by outside activity during the sweep window
+  (`spec,spec-draft`) recorded here rather than fought. Final preservation
+  verification over all 375 records: labels equal to their per-record repair
+  expectation; every other field byte-parse-identical to the pre-sweep git
+  bytes; zero violations (`artifacts/final-verify.py`, `final-verify.log`).
+- **Dispositions:** pre-repair counts (375 local / 518 remote), post-repair
+  zero on both sides, store integrity green (validate-yaml exit 0, doctor
+  HEALTHY both stores, sync up-to-date). Root cause (tool behavior) is NOT
+  repaired by the data sweep — ticketed as #2807.
+
+## R-2 — Discovered classes recorded as tickets (repair work tracked, not executed in-session)
+
+Discovered during the same census; each verified to have no existing
+tracking ticket (search-before-filing done 2026-12-03):
+
+1. **Mirror-absent (167):** closed platform tickets with no local record
+   folder. §7 mirror-repair class. →
+   https://github.com/michael-conrad/.opencode/issues/2808
+2. **State divergence + corrupt payloads (31 + variants):** records with
+   non-list `labels` payload and/or absent `status` — silently passing
+   `validate-yaml`'s current taxonomy (also observed: comma-joined
+   single-token labels, e.g. #2186); records local-`open` while the platform
+   is closed. §6 true-state reconciliation + validator-taxonomy gap. →
+   https://github.com/michael-conrad/.opencode/issues/2809
+3. **Tool root cause of R-1 (above):** →
+   https://github.com/michael-conrad/.opencode/issues/2807
+
+Rationale for record-and-ticket instead of in-session repair: the label
+sweep is a zero-judgment update; mirror-creation involves per-record content
+mirroring (create + content judgment) and the divergence class is
+intent-decidable per record — both are their own repair work items, tracked
+so they are not lost. Concurrent-session store activity was observed during
+the census (the local record set grew between two censuses) and on the
+platform side (#2186 labels edited mid-sweep), which raises
+bulk-store-mutation contention for any long sweep; the filed tickets let the
+classes complete in dedicated, smaller sessions.
+
+## Evidence
+
+- `artifacts/`: census JSON snapshots, sweep + recovery + verification
+  scripts, their logs, and the three filed-ticket bodies.

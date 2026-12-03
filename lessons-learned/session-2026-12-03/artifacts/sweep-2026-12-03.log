@@ -1,0 +1,43 @@
+12:47:11 LOCAL pre-repair count: 375
+12:47:59 local progress 25/375
+12:48:49 local progress 50/375
+12:49:38 local progress 75/375
+12:50:28 local progress 100/375
+12:51:19 local progress 125/375
+12:52:09 local progress 150/375
+12:52:58 local progress 175/375
+12:53:47 local progress 200/375
+12:54:39 local progress 225/375
+12:55:28 local progress 250/375
+12:56:16 local progress 275/375
+12:57:07 local progress 300/375
+12:57:59 local progress 325/375
+12:58:50 local progress 350/375
+12:59:39 local progress 375/375
+12:59:41 LOCAL post-sweep count: 0
+12:59:47 REMOTE pre-repair count: 518
+13:00:33 remote progress 25/518
+13:01:23 remote progress 50/518
+13:02:13 remote progress 75/518
+13:03:03 remote progress 100/518
+13:03:51 remote progress 125/518
+13:04:37 remote progress 150/518
+13:05:30 remote progress 175/518
+13:06:17 remote progress 200/518
+13:06:51 REMOTE-FAIL 875 rc=1: failed to update https://github.com/michael-conrad/.opencode/issues/875: GraphQL: Something went wrong while executing your query on 2026-12-03T18:06:51Z. Please include `E13C:16252:0ACD:25C3:6B11AFBB
+13:07:14 LOCAL pre-repair count: 0
+13:07:16 LOCAL post-sweep count: 0
+13:07:19 REMOTE pre-repair count: 299
+13:08:12 remote progress 25/299
+13:08:58 remote progress 50/299
+13:09:44 remote progress 75/299
+13:10:35 remote progress 100/299
+13:11:26 remote progress 125/299
+13:12:12 remote progress 150/299
+13:13:03 remote progress 175/299
+13:13:52 remote progress 200/299
+13:14:42 remote progress 225/299
+13:15:29 remote progress 250/299
+13:16:22 remote progress 275/299
+13:17:09 REMOTE post-sweep count: 5
+13:17:09 REMOTE RESIDUAL: ['[2796]', '[2793]', '[2792]', '[2791]', '[2786]']

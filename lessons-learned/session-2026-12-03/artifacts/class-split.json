@@ -1,0 +1,838 @@
+{
+ "divergence": [
+  {
+   "n": 21,
+   "local_status": "open",
+   "local_labels": "[[{\"name\": \"needs-approval\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 126,
+   "local_status": "open",
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 601,
+   "local_status": "open",
+   "local_labels": [
+    "needs-approval",
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 750,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "plan",
+    "sub-issue"
+   ]
+  },
+  {
+   "n": 847,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "task"
+   ]
+  },
+  {
+   "n": 870,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "plan-phase"
+   ]
+  },
+  {
+   "n": 871,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "plan-phase"
+   ]
+  },
+  {
+   "n": 873,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 874,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 875,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 876,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 877,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 878,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 879,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 880,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 881,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 882,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 995,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "sub-issue"
+   ]
+  },
+  {
+   "n": 1011,
+   "local_status": "open",
+   "local_labels": [
+    "spec",
+    "needs-approval",
+    "sub-agent",
+    "bug"
+   ],
+   "remote_labels": [
+    "bug",
+    "needs-approval",
+    "spec",
+    "sub-agent"
+   ]
+  },
+  {
+   "n": 2090,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 2167,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "approved-for-pr"
+   ]
+  },
+  {
+   "n": 2178,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "implemented",
+    "spec-draft"
+   ]
+  },
+  {
+   "n": 2228,
+   "local_status": null,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "[SPEC]",
+    "approved-for-pr",
+    "spec-draft"
+   ]
+  },
+  {
+   "n": 2270,
+   "local_status": null,
+   "local_labels": [
+    "needs-approval"
+   ],
+   "remote_labels": [
+    "bug",
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 2411,
+   "local_status": null,
+   "local_labels": [
+    "approved-for-pr",
+    "spec-cleared"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "approved-for-pr",
+    "spec-draft"
+   ]
+  },
+  {
+   "n": 2541,
+   "local_status": "open",
+   "local_labels": [
+    "needs-approval",
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2551,
+   "local_status": "open",
+   "local_labels": [
+    "bug",
+    "needs-approval"
+   ],
+   "remote_labels": [
+    "bug",
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 2640,
+   "local_status": "open",
+   "local_labels": [
+    "needs-approval"
+   ],
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 2655,
+   "local_status": "open",
+   "local_labels": [
+    "needs-approval",
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2753,
+   "local_status": "open",
+   "local_labels": [
+    "spec",
+    "needs-approval"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2755,
+   "local_status": "open",
+   "local_labels": [
+    "spec",
+    "needs-approval"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  }
+ ],
+ "no_folder_mirror_absent": [
+  6,
+  7,
+  8,
+  9,
+  11,
+  12,
+  16,
+  19,
+  20,
+  24,
+  26,
+  28,
+  38,
+  41,
+  43,
+  44,
+  45,
+  47,
+  48,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  57,
+  58,
+  71,
+  72,
+  73,
+  77,
+  80,
+  98,
+  99,
+  104,
+  105,
+  110,
+  111,
+  115,
+  118,
+  122,
+  127,
+  128,
+  134,
+  151,
+  152,
+  153,
+  191,
+  203,
+  204,
+  207,
+  208,
+  210,
+  211,
+  217,
+  219,
+  236,
+  246,
+  249,
+  259,
+  274,
+  321,
+  322,
+  323,
+  324,
+  348,
+  361,
+  362,
+  364,
+  367,
+  392,
+  396,
+  401,
+  405,
+  406,
+  421,
+  430,
+  433,
+  457,
+  468,
+  470,
+  471,
+  472,
+  473,
+  474,
+  480,
+  481,
+  483,
+  493,
+  508,
+  510,
+  511,
+  512,
+  513,
+  514,
+  517,
+  521,
+  528,
+  571,
+  572,
+  574,
+  580,
+  583,
+  585,
+  598,
+  657,
+  695,
+  763,
+  764,
+  769,
+  793,
+  801,
+  850,
+  854,
+  885,
+  951,
+  1009,
+  1010,
+  1019,
+  1020,
+  1021,
+  1023,
+  1027,
+  1029,
+  1032,
+  1033,
+  1061,
+  1062,
+  1064,
+  1074,
+  1077,
+  1107,
+  1165,
+  1244,
+  1247,
+  1258,
+  1278,
+  1421,
+  1432,
+  1538,
+  1605,
+  1614,
+  1615,
+  1616,
+  1669,
+  1678,
+  1740,
+  1783,
+  1835,
+  1836,
+  1844,
+  1921,
+  1952,
+  1953,
+  1954,
+  1996,
+  2058,
+  2162,
+  2207,
+  2225,
+  2390,
+  2391,
+  2392,
+  2475,
+  2730,
+  2731
+ ],
+ "local_clean_remote_stale": [
+  {
+   "n": 23,
+   "local_labels": "[[{\"name\": \"[SPEC]\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"approved-for-pr\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix",
+    "bug-report"
+   ]
+  },
+  {
+   "n": 39,
+   "local_labels": "[[]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 42,
+   "local_labels": "[[{\"name\": \"SPEC-FIX\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 46,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 60,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"consolidation\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"architecture\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"audit-infrastructure\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 62,
+   "local_labels": "[[{\"name\": \"dep-sync\", \"color\": \"ededed\", \"description\": \"\"}]\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 87,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "bug",
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 91,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 103,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "bug",
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 106,
+   "local_labels": "[[{\"name\": \"SPEC-FIX\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 109,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"brainstorming\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"research\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"verification\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 112,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 114,
+   "local_labels": "[{\"name\": \"bug\", \"color\": \"d73a4a\", \"description\": \"Something isn't working\"}, {\"name\": \"tier-2\", \"color\": \"ededed\", \"description\": \"\"}]\n",
+   "remote_labels": [
+    "bug",
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 150,
+   "local_labels": "[[{\"name\": \"SPEC-FIX\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 154,
+   "local_labels": "[[{\"name\": \"spec\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 169,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 582,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 604,
+   "local_labels": "[[{\"name\": \"SPEC-FIX\", \"color\": \"ededed\", \"description\": \"\"}, {\"name\": \"skill-fix\", \"color\": \"ededed\", \"description\": \"\"}]\"\"",
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 1120,
+   "local_labels": [
+    "SPEC"
+   ],
+   "remote_labels": [
+    "needs-approval"
+   ]
+  },
+  {
+   "n": 1834,
+   "local_labels": "[[]\"",
+   "remote_labels": [
+    "needs-approval",
+    "approved-for-pr"
+   ]
+  },
+  {
+   "n": 2076,
+   "local_labels": [
+    "[SPEC],needs-approval"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "[SPEC]"
+   ]
+  },
+  {
+   "n": 2094,
+   "local_labels": [
+    "needs-approval,[SPEC]"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "[SPEC]"
+   ]
+  },
+  {
+   "n": 2137,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2159,
+   "local_labels": null,
+   "remote_labels": [
+    "needs-approval",
+    "spec-fix"
+   ]
+  },
+  {
+   "n": 2248,
+   "local_labels": [
+    "approved-for-pr",
+    "[SPEC]"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "[SPEC]",
+    "spec-draft",
+    "spec-cleared"
+   ]
+  },
+  {
+   "n": 2439,
+   "local_labels": [
+    "approved-for-pr"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec-cleared"
+   ]
+  },
+  {
+   "n": 2450,
+   "local_labels": [
+    "approved-for-pr",
+    "spec-cleared"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec-cleared"
+   ]
+  },
+  {
+   "n": 2451,
+   "local_labels": [
+    "approved-for-pr",
+    "spec-cleared"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec-draft",
+    "spec-cleared"
+   ]
+  },
+  {
+   "n": 2452,
+   "local_labels": [
+    "approved-for-pr",
+    "spec-cleared"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec-draft"
+   ]
+  },
+  {
+   "n": 2458,
+   "local_labels": [
+    "approved-for-review"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec",
+    "spec-draft",
+    "spec-passed-review"
+   ]
+  },
+  {
+   "n": 2474,
+   "local_labels": [
+    "spec",
+    "rejected",
+    "closed"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec",
+    "spec-passed-review"
+   ]
+  },
+  {
+   "n": 2720,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2721,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2722,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2723,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2724,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2725,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2726,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  },
+  {
+   "n": 2771,
+   "local_labels": [
+    "spec"
+   ],
+   "remote_labels": [
+    "needs-approval",
+    "spec"
+   ]
+  }
+ ]
+}

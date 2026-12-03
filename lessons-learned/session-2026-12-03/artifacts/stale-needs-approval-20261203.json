@@ -1,0 +1,6175 @@
+[
+ {
+  "number": 10,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1003,
+  "labels": [
+   "spec",
+   "approved-for-implementation"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1003"
+ },
+ {
+  "number": 1004,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1004"
+ },
+ {
+  "number": 1007,
+  "labels": [
+   "[SPEC]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1007"
+ },
+ {
+  "number": 1008,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1008"
+ },
+ {
+  "number": 101,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1012,
+  "labels": [
+   "bug",
+   "sub-agent"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1012"
+ },
+ {
+  "number": 1013,
+  "labels": [
+   "bug",
+   "sub-agent"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1013"
+ },
+ {
+  "number": 1014,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1014"
+ },
+ {
+  "number": 1016,
+  "labels": [
+   "bug",
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1016"
+ },
+ {
+  "number": 1022,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1022"
+ },
+ {
+  "number": 1024,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1024"
+ },
+ {
+  "number": 1025,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1025"
+ },
+ {
+  "number": 1028,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1028"
+ },
+ {
+  "number": 1030,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1030"
+ },
+ {
+  "number": 1031,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1031"
+ },
+ {
+  "number": 1035,
+  "labels": [
+   "bug",
+   "[SPEC-FIX]",
+   "adversarial-audit"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1035"
+ },
+ {
+  "number": 1041,
+  "labels": [
+   "bug",
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1041"
+ },
+ {
+  "number": 1042,
+  "labels": [
+   "bug",
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1042"
+ },
+ {
+  "number": 1044,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1044"
+ },
+ {
+  "number": 1166,
+  "labels": [
+   "[SPEC]",
+   "consolidation"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1166"
+ },
+ {
+  "number": 1205,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "b",
+   "u",
+   "g",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "d",
+   "7",
+   "3",
+   "a",
+   "4",
+   "a",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "o",
+   "m",
+   "e",
+   "t",
+   "h",
+   "i",
+   "n",
+   "g",
+   " ",
+   "i",
+   "s",
+   "n",
+   "'",
+   "t",
+   " ",
+   "w",
+   "o",
+   "r",
+   "k",
+   "i",
+   "n",
+   "g",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1209,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 1210,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 1222,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1245,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "-",
+   "f",
+   "i",
+   "x",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "d",
+   "7",
+   "3",
+   "a",
+   "4",
+   "a",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "p",
+   "e",
+   "c",
+   "i",
+   "f",
+   "i",
+   "c",
+   "a",
+   "t",
+   "i",
+   "o",
+   "n",
+   " ",
+   "f",
+   "o",
+   "r",
+   " ",
+   "a",
+   " ",
+   "b",
+   "u",
+   "g",
+   " ",
+   "f",
+   "i",
+   "x",
+   "\"",
+   "}",
+   "]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 130,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1368,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1418,
+  "labels": [
+   "[SPEC]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1419,
+  "labels": [
+   "[SPEC-FIX]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1420,
+  "labels": [
+   "[SPEC-FIX]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1427,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1428,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1429,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1430,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1447,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1448,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1461,
+  "labels": [
+   "spec-fix",
+   "pipeline",
+   "writing-plans"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1462,
+  "labels": [
+   "documentation",
+   "spec-fix",
+   "writing-plans"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1468,
+  "labels": [
+   "plan",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1469,
+  "labels": [
+   "plan",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 147,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1512,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1514,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1515,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1516,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1517,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1518,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1519,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1520,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1521,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1522,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1523,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1524,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1525,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1526,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1527,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1528,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1529,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1530,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1531,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1532,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1533,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1534,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1535,
+  "labels": [
+   "spec",
+   "fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1563,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 158,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "[",
+   "S",
+   "P",
+   "E",
+   "C",
+   "]",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1601,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1632,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1643,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1674,
+  "labels": [
+   "spec",
+   "approved-for-pr"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1675,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1680,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 17,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 170,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "[",
+   "S",
+   "P",
+   "E",
+   "C",
+   "]",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 176,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1776,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1777,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1862,
+  "labels": [
+   "spec-fix",
+   "approved-for-pr"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1872,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1885,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/1885"
+ },
+ {
+  "number": 1900,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1902,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1969,
+  "labels": [
+   "spec-fix",
+   "process-integrity"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1992,
+  "labels": [
+   "superseded",
+   "spec",
+   "process-integrity"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 1994,
+  "labels": [
+   "spec-fix",
+   "process-integrity"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2012,
+  "labels": [
+   "SPEC-FIX"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2015,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2026,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2059,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2059"
+ },
+ {
+  "number": 2089,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2165,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2186,
+  "labels": [
+   "bug,spec-fix"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2196,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2217,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2250,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": "git@github.com:michael-conrad/.opencode.git"
+ },
+ {
+  "number": 2251,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2252,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 227,
+  "labels": [
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "b",
+   "u",
+   "g",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "d",
+   "7",
+   "3",
+   "a",
+   "4",
+   "a",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "o",
+   "m",
+   "e",
+   "t",
+   "h",
+   "i",
+   "n",
+   "g",
+   " ",
+   "i",
+   "s",
+   "n",
+   "'",
+   "t",
+   " ",
+   "w",
+   "o",
+   "r",
+   "k",
+   "i",
+   "n",
+   "g",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "p",
+   "r",
+   "i",
+   "o",
+   "r",
+   "i",
+   "t",
+   "y",
+   "-",
+   "h",
+   "i",
+   "g",
+   "h",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\n"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2317,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2319,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2319"
+ },
+ {
+  "number": 2322,
+  "labels": [
+   "spec-passed-review"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2322"
+ },
+ {
+  "number": 2324,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2324"
+ },
+ {
+  "number": 2326,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2326"
+ },
+ {
+  "number": 2327,
+  "labels": [
+   "spec",
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2327"
+ },
+ {
+  "number": 2333,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2333"
+ },
+ {
+  "number": 2340,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2340"
+ },
+ {
+  "number": 2346,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2346"
+ },
+ {
+  "number": 2347,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2347"
+ },
+ {
+  "number": 2348,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2348"
+ },
+ {
+  "number": 2349,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2349"
+ },
+ {
+  "number": 2350,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2350"
+ },
+ {
+  "number": 2351,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2351"
+ },
+ {
+  "number": 2352,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2352"
+ },
+ {
+  "number": 2353,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2353"
+ },
+ {
+  "number": 2354,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2354"
+ },
+ {
+  "number": 2355,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2355"
+ },
+ {
+  "number": 2356,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2356"
+ },
+ {
+  "number": 2357,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2357"
+ },
+ {
+  "number": 2358,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2358"
+ },
+ {
+  "number": 2359,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2359"
+ },
+ {
+  "number": 2360,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2360"
+ },
+ {
+  "number": 2362,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2362"
+ },
+ {
+  "number": 2363,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2363"
+ },
+ {
+  "number": 2364,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2364"
+ },
+ {
+  "number": 2365,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2365"
+ },
+ {
+  "number": 2367,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2367"
+ },
+ {
+  "number": 2369,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2369"
+ },
+ {
+  "number": 2370,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2370"
+ },
+ {
+  "number": 2371,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2371"
+ },
+ {
+  "number": 2372,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2372"
+ },
+ {
+  "number": 2373,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2373"
+ },
+ {
+  "number": 2374,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2374"
+ },
+ {
+  "number": 2382,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2382"
+ },
+ {
+  "number": 2384,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2387,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2388,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2389,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2394,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2402,
+  "labels": [
+   "spec-cleared",
+   "approved-for-pr",
+   "pr-created"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2404,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2410,
+  "labels": [
+   "approved-for-pr",
+   "spec-draft",
+   "spec-cleared"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2422,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2441,
+  "labels": [
+   "spec-draft",
+   "[SPEC]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2447,
+  "labels": [
+   "approved-for-pr",
+   "spec-draft",
+   "spec-cleared"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2447"
+ },
+ {
+  "number": 2457,
+  "labels": [
+   "spec-draft",
+   "approved-for-pr",
+   "spec-cleared"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2459,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2459"
+ },
+ {
+  "number": 2460,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2460"
+ },
+ {
+  "number": 2461,
+  "labels": [
+   "bug",
+   "confirmed"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2461"
+ },
+ {
+  "number": 2465,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2465"
+ },
+ {
+  "number": 2466,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2478,
+  "labels": [
+   "spec",
+   "spec-passed-review"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2478"
+ },
+ {
+  "number": 2481,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2483,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2486,
+  "labels": [
+   "BUG"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2499,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2501,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2505,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2509,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2512,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2527,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2528,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2531,
+  "labels": [
+   "spec",
+   "regression"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2532,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2532"
+ },
+ {
+  "number": 2534,
+  "labels": [
+   "governance"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2534"
+ },
+ {
+  "number": 2538,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2542,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2543,
+  "labels": [
+   "SPEC"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2544,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2548,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2548"
+ },
+ {
+  "number": 2549,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2549"
+ },
+ {
+  "number": 2550,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2553,
+  "labels": [
+   "SPEC-FIX"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2554,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2555,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2557,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2564,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2567,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2569,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2571,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2575,
+  "labels": [
+   "bug",
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2582,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2589,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2589"
+ },
+ {
+  "number": 2590,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2592,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2597,
+  "labels": [
+   "bug",
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2599,
+  "labels": [
+   "bug",
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2601,
+  "labels": [
+   "bug",
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2606,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2612,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2615,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2615"
+ },
+ {
+  "number": 2617,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2618,
+  "labels": [
+   "spec",
+   "spec-draft",
+   "spec-passed-review"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2618"
+ },
+ {
+  "number": 2619,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2620,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2622,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2623,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2624,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2624"
+ },
+ {
+  "number": 2635,
+  "labels": [
+   "bug",
+   "tests"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2636,
+  "labels": [
+   "bug",
+   "tests"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2639,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2642,
+  "labels": [
+   "spec-fix",
+   "local-issues",
+   "[SPEC]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2643,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2644,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2645,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2646,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2647,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2648,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2649,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2652,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2653,
+  "labels": [
+   "spec",
+   "regression",
+   "skills"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2654,
+  "labels": [
+   "spec",
+   "regression",
+   "skills"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2656,
+  "labels": [
+   "spec",
+   "regression",
+   "skills"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2657,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2658,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2659,
+  "labels": [
+   "spec-fix",
+   "documentation"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2660,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2661,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2662,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2663,
+  "labels": [
+   "spec",
+   "tracking"
+  ],
+  "remote_url": "git@github.com:michael-conrad/.opencode.git"
+ },
+ {
+  "number": 2664,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2665,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2667,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "git@github.com:michael-conrad/.opencode.git"
+ },
+ {
+  "number": 2668,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2670,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2670"
+ },
+ {
+  "number": 2675,
+  "labels": [
+   "defect"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2678,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2679,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2683,
+  "labels": [
+   "spec",
+   "regression",
+   "skills"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2699,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2702,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2704,
+  "labels": [
+   "bug-report",
+   "[SPEC]",
+   "tests"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2706,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2712,
+  "labels": [
+   "spec",
+   "regression"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2713,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2715,
+  "labels": [
+   "spec-passed-review"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2717,
+  "labels": [
+   "spec-passed-review"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2728,
+  "labels": [
+   "spec",
+   "delivered"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2732,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2734,
+  "labels": [
+   "bug",
+   "[SPEC]"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2736,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2739,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2740,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2744,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2746,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2748,
+  "labels": [
+   "spec-draft"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2750,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 2763,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2772,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 2780,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2780"
+ },
+ {
+  "number": 2786,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2786"
+ },
+ {
+  "number": 2791,
+  "labels": [
+   "spec",
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2791"
+ },
+ {
+  "number": 2792,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2792"
+ },
+ {
+  "number": 2793,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2793"
+ },
+ {
+  "number": 2795,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2795"
+ },
+ {
+  "number": 2796,
+  "labels": [
+   "spec",
+   "enhancement"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/2796"
+ },
+ {
+  "number": 316,
+  "labels": [
+   "[SPEC]",
+   "blocked-on:294"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/316"
+ },
+ {
+  "number": 40,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 407,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 427,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 588,
+  "labels": [
+   "spec",
+   "session-enforcement"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/588"
+ },
+ {
+  "number": 589,
+  "labels": [
+   "spec",
+   "skill-deck"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/589"
+ },
+ {
+  "number": 590,
+  "labels": [
+   "spec",
+   "skill-deck"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/590"
+ },
+ {
+  "number": 592,
+  "labels": [
+   "spec",
+   "skill-deck"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/592"
+ },
+ {
+  "number": 593,
+  "labels": [
+   "spec",
+   "skill-deck"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/593"
+ },
+ {
+  "number": 594,
+  "labels": [
+   "spec",
+   "writing-plans",
+   "plan-autonomy"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/594"
+ },
+ {
+  "number": 595,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/595"
+ },
+ {
+  "number": 599,
+  "labels": [
+   "spec-fix",
+   "critical-rules",
+   "approval-gate"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/599"
+ },
+ {
+  "number": 602,
+  "labels": [
+   "spec",
+   "approved-for-implementation",
+   "plugin"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/602"
+ },
+ {
+  "number": 607,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/607"
+ },
+ {
+  "number": 614,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/614"
+ },
+ {
+  "number": 616,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/616"
+ },
+ {
+  "number": 618,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/618"
+ },
+ {
+  "number": 620,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/620"
+ },
+ {
+  "number": 629,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/629"
+ },
+ {
+  "number": 642,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/642"
+ },
+ {
+  "number": 646,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/646"
+ },
+ {
+  "number": 673,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 676,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 682,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/682"
+ },
+ {
+  "number": 69,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "p",
+   "l",
+   "u",
+   "g",
+   "i",
+   "n",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 693,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 699,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/699"
+ },
+ {
+  "number": 701,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/701"
+ },
+ {
+  "number": 706,
+  "labels": [],
+  "remote_url": null
+ },
+ {
+  "number": 713,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 722,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/722"
+ },
+ {
+  "number": 723,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/723"
+ },
+ {
+  "number": 724,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/724"
+ },
+ {
+  "number": 725,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/725"
+ },
+ {
+  "number": 731,
+  "labels": [
+   "spec",
+   "brainstorming",
+   "default-behavior"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/731"
+ },
+ {
+  "number": 732,
+  "labels": [
+   "spec",
+   "brainstorming",
+   "research"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/732"
+ },
+ {
+  "number": 734,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 746,
+  "labels": [
+   "plan",
+   "approved-for-plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/746"
+ },
+ {
+  "number": 747,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/747"
+ },
+ {
+  "number": 748,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/748"
+ },
+ {
+  "number": 749,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/749"
+ },
+ {
+  "number": 751,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/751"
+ },
+ {
+  "number": 752,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/752"
+ },
+ {
+  "number": 753,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/753"
+ },
+ {
+  "number": 754,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/754"
+ },
+ {
+  "number": 755,
+  "labels": [
+   "plan",
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/755"
+ },
+ {
+  "number": 786,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/786"
+ },
+ {
+  "number": 794,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "s",
+   "p",
+   "e",
+   "c",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 795,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/795"
+ },
+ {
+  "number": 797,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/797"
+ },
+ {
+  "number": 798,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 799,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/799"
+ },
+ {
+  "number": 800,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/800"
+ },
+ {
+  "number": 802,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/802"
+ },
+ {
+  "number": 806,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/806"
+ },
+ {
+  "number": 807,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/807"
+ },
+ {
+  "number": 811,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/811"
+ },
+ {
+  "number": 816,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 827,
+  "labels": [
+   "[PLAN]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/827"
+ },
+ {
+  "number": 828,
+  "labels": [
+   "[PLAN]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/828"
+ },
+ {
+  "number": 829,
+  "labels": [
+   "[PLAN]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/829"
+ },
+ {
+  "number": 833,
+  "labels": [
+   "spec",
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/833"
+ },
+ {
+  "number": 834,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/834"
+ },
+ {
+  "number": 836,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "[",
+   "S",
+   "P",
+   "E",
+   "C",
+   "]",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 837,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/837"
+ },
+ {
+  "number": 843,
+  "labels": [
+   "task"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/843"
+ },
+ {
+  "number": 844,
+  "labels": [
+   "task"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/844"
+ },
+ {
+  "number": 845,
+  "labels": [
+   "task"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/845"
+ },
+ {
+  "number": 846,
+  "labels": [
+   "task"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/846"
+ },
+ {
+  "number": 849,
+  "labels": [
+   "spec",
+   "approved-for-implementation"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/849"
+ },
+ {
+  "number": 851,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/851"
+ },
+ {
+  "number": 855,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/855"
+ },
+ {
+  "number": 857,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/857"
+ },
+ {
+  "number": 858,
+  "labels": [
+   "[SPEC-FIX]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/858"
+ },
+ {
+  "number": 860,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/860"
+ },
+ {
+  "number": 862,
+  "labels": [
+   "[",
+   "[",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "S",
+   "P",
+   "E",
+   "C",
+   "-",
+   "F",
+   "I",
+   "X",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   ",",
+   " ",
+   "{",
+   "\"",
+   "n",
+   "a",
+   "m",
+   "e",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "n",
+   "e",
+   "e",
+   "d",
+   "s",
+   "-",
+   "a",
+   "p",
+   "p",
+   "r",
+   "o",
+   "v",
+   "a",
+   "l",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "c",
+   "o",
+   "l",
+   "o",
+   "r",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "e",
+   "d",
+   "e",
+   "d",
+   "e",
+   "d",
+   "\"",
+   ",",
+   " ",
+   "\"",
+   "d",
+   "e",
+   "s",
+   "c",
+   "r",
+   "i",
+   "p",
+   "t",
+   "i",
+   "o",
+   "n",
+   "\"",
+   ":",
+   " ",
+   "\"",
+   "\"",
+   "}",
+   "]",
+   "\"",
+   "\""
+  ],
+  "remote_url": null
+ },
+ {
+  "number": 865,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/865"
+ },
+ {
+  "number": 866,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/866"
+ },
+ {
+  "number": 867,
+  "labels": [
+   "plan-phase"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/867"
+ },
+ {
+  "number": 868,
+  "labels": [
+   "plan-phase"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/868"
+ },
+ {
+  "number": 869,
+  "labels": [
+   "plan-phase"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/869"
+ },
+ {
+  "number": 883,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/883"
+ },
+ {
+  "number": 889,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/889"
+ },
+ {
+  "number": 890,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/890"
+ },
+ {
+  "number": 900,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/900"
+ },
+ {
+  "number": 901,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/901"
+ },
+ {
+  "number": 909,
+  "labels": [
+   "spec",
+   "pipeline"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/909"
+ },
+ {
+  "number": 912,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/912"
+ },
+ {
+  "number": 916,
+  "labels": [
+   "spec",
+   "approved-for-pr"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/916"
+ },
+ {
+  "number": 917,
+  "labels": [
+   "spec",
+   "spec-fix",
+   "approved-for-pr"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/917"
+ },
+ {
+  "number": 918,
+  "labels": [],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/918"
+ },
+ {
+  "number": 920,
+  "labels": [
+   "spec",
+   "sycophancy"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/920"
+ },
+ {
+  "number": 928,
+  "labels": [
+   "spec",
+   "[SPEC]",
+   "approved-for-pr"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/928"
+ },
+ {
+  "number": 929,
+  "labels": [
+   "spec",
+   "[SPEC]",
+   "approved-for-pr"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/929"
+ },
+ {
+  "number": 936,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/936"
+ },
+ {
+  "number": 944,
+  "labels": [
+   "spec-fix",
+   "critical"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/944"
+ },
+ {
+  "number": 947,
+  "labels": [
+   "spec",
+   "brainstorming",
+   "discussion-reform",
+   "question-tool"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/947"
+ },
+ {
+  "number": 952,
+  "labels": [
+   "spec",
+   "tools"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/952"
+ },
+ {
+  "number": 954,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/954"
+ },
+ {
+  "number": 955,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/955"
+ },
+ {
+  "number": 958,
+  "labels": [
+   "spec",
+   "[SPEC]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/958"
+ },
+ {
+  "number": 972,
+  "labels": [
+   "[SPEC-FIX]"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/972"
+ },
+ {
+  "number": 974,
+  "labels": [
+   "spec-fix"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/974"
+ },
+ {
+  "number": 975,
+  "labels": [
+   "spec"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/975"
+ },
+ {
+  "number": 977,
+  "labels": [
+   "bug"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/977"
+ },
+ {
+  "number": 985,
+  "labels": [
+   "plan"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/985"
+ },
+ {
+  "number": 986,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/986"
+ },
+ {
+  "number": 987,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/987"
+ },
+ {
+  "number": 988,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/988"
+ },
+ {
+  "number": 989,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/989"
+ },
+ {
+  "number": 990,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/990"
+ },
+ {
+  "number": 991,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/991"
+ },
+ {
+  "number": 992,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/992"
+ },
+ {
+  "number": 993,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/993"
+ },
+ {
+  "number": 994,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/994"
+ },
+ {
+  "number": 996,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/996"
+ },
+ {
+  "number": 997,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/997"
+ },
+ {
+  "number": 998,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/998"
+ },
+ {
+  "number": 999,
+  "labels": [
+   "sub-issue"
+  ],
+  "remote_url": "https://github.com/michael-conrad/.opencode/issues/999"
+ }
+]

@@ -1,0 +1,31 @@
+FIXED 10 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 101 src=string expected=['SPEC-FIX', 'spec'] now=['SPEC-FIX', 'spec'] ok=True
+FIXED 1205 src=string expected=['bug'] now=['bug'] ok=True
+FIXED 1222 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 1245 src=string expected=['spec-fix'] now=['spec-fix'] ok=True
+FIXED 130 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 147 src=string expected=['SPEC-FIX'] now=['SPEC-FIX'] ok=True
+FIXED 158 src=string expected=['[SPEC]'] now=['[SPEC]'] ok=True
+FIXED 17 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 170 src=string expected=['[SPEC]'] now=['[SPEC]'] ok=True
+FIXED 176 src=string expected=[] now=[] ok=True
+FIXED 2026 src=string expected=[] now=[] ok=True
+FIXED 2089 src=string expected=[] now=[] ok=True
+NOTE 2186: payload-set ['bug,spec-fix'] != twin-set [] (list-source)
+FIXED 2186 src=list expected=['bug,spec-fix'] now=['bug', 'spec-fix'] ok=False
+FIXED 227 src=string expected=['bug', 'priority-high'] now=['bug', 'priority-high'] ok=True
+FIXED 40 src=string expected=[] now=[] ok=True
+FIXED 407 src=string expected=['SPEC-FIX'] now=['SPEC-FIX'] ok=True
+FIXED 427 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 673 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 676 src=string expected=['SPEC-FIX', 'spec'] now=['SPEC-FIX', 'spec'] ok=True
+FIXED 69 src=string expected=['spec', 'plugin'] now=['spec', 'plugin'] ok=True
+FIXED 693 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 713 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 734 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 794 src=string expected=['spec'] now=['spec'] ok=True
+FIXED 798 src=string expected=[] now=[] ok=True
+FIXED 816 src=string expected=['SPEC-FIX'] now=['SPEC-FIX'] ok=True
+FIXED 836 src=string expected=['[SPEC]'] now=['[SPEC]'] ok=True
+FIXED 862 src=string expected=['SPEC-FIX'] now=['SPEC-FIX'] ok=True
+DONE fixed=28 flagged=1 [(2186, 'write-verify-fail')]
