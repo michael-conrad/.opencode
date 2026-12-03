@@ -1,8 +1,25 @@
 title: 'Phase 7: Behavioral and Content-Verification Tests for Orchestrator Context
   Reduction'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Add behavioral enforcement tests (SC-8, SC-9) and content-verification scenarios
+  (SC-10):
+
+  - Behavioral: verify orchestrator context is ≤2,500 words
+
+  - Behavioral: verify orchestrator does not preload sub-agents with guideline bodies
+
+  - Content-verification: confirm all guideline files have frontmatter, all SKILL.md
+  files ≤600 words, INDEX.md exists
+
+
+  Depends on all prior phases (tests validate the end state).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:24:00+00:00'
-updated_at: '2026-12-03T19:24:00+00:00'
+updated_at: '2026-12-03T19:24:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/289
