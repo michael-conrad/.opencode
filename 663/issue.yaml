@@ -1,7 +1,41 @@
 title: '[PHASE] Item D: Update AGENTS.md canonical variable list'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase Item D — Update AGENTS.md Canonical Variable List
+
+
+  **Parent plan:** #660
+
+  **Spec:** #630
+
+
+  ### Task
+
+  Remove `AgentName, ModelId` from the documented canonical variable names at line
+  26 of `.opencode/AGENTS.md`.
+
+
+  ### Success Criteria
+
+  - **SC-5**: AGENTS.md line 26 no longer contains `AgentName` or `ModelId`
+
+
+  ### Dependencies
+
+  - None (independent of other items)
+
+
+  ### RED Tests Required
+
+  - `tests/behaviors/630-sc5-agents-vars-clean.sh`
+
+
+  ### Files Affected
+
+  - Modify `.opencode/AGENTS.md` (line 26)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:54:44+00:00'
-updated_at: '2026-12-03T19:54:44+00:00'
+updated_at: '2026-12-03T19:54:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/663
