@@ -1,8 +1,60 @@
 title: '[BUG] Agent treats discussion-mode verbs ("propose", "suggest") as execution
   commands'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The agent has no semantic distinction between discussion-mode verbs ("propose",
+  "suggest", "analyze", "identify", "what about") and execution-mode verbs ("create",
+  "file", "implement", "write"). Both trigger the same artifact-creation pipeline.
+  This causes the agent to file GitHub Issues, write files, and create branches when
+  the user only wanted a discussion.
+
+
+  ## Impact
+
+
+  - User says "propose a fix spec" → agent files a GitHub Issue instead of discussing
+  the proposal
+
+  - User says "identify the root cause" → agent starts implementing a fix instead
+  of analyzing
+
+  - User says "suggest a fix" → agent writes code instead of describing options
+
+  - Each premature execution creates cleanup work and wastes session time
+
+
+  ## Root Cause
+
+
+  No pre-response gate classifies the user''s verb before dispatching skills. The
+  agent matches keywords ("spec" → spec-creation, "fix" → implementation) without
+  checking whether the user''s language indicates discussion or execution intent.
+
+
+  ## Reproduction
+
+
+  1. User: "propose a fix spec for these two problems"
+
+  2. Agent: files a GitHub Issue with full spec body
+
+  3. User expected: a chat discussion of the proposal
+
+
+  ## Suggested Fix
+
+
+  Add a Tier 2 critical rule: when the user uses discussion-mode language ("propose",
+  "suggest", "what about", "how would", "identify", "analyze"), the agent MUST respond
+  in chat only — no GitHub Issues, no file writes, no branch creation. Only explicit
+  execution language ("create", "file", "implement", "write the spec") authorizes
+  artifact creation. Enforce via a pre-response verb classifier gate.
+
+
+  *Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*'
 created_at: '2026-12-03T20:23:16+00:00'
-updated_at: '2026-12-03T20:23:16+00:00'
+updated_at: '2026-12-03T20:23:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1268
