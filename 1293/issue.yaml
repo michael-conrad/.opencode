@@ -1,8 +1,44 @@
 title: '[SPEC-FIX] local-issues tool — bash guard fails when run via python3 (PEP
   723 bypass)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\n`local-issues` fails with `ModuleNotFoundError: No module named\
+  \ 'yaml'` when run as `python3 .opencode/tools/local-issues` (or any invocation\
+  \ that bypasses the `#!/usr/bin/env -S uv run --script` shebang). The script's bash\
+  \ guard on line 14 (`\"exec\" \"uv\" \"run\" \"--script\" \"$0\" \"$@\"`) only fires\
+  \ under bash execution — when Python reads the file, it's a string expression no-op\
+  \ and execution falls through to `import yaml` without uv having installed dependencies.\n\
+  \n## Root Cause\n\nThe PEP 723 inline script metadata (`# /// pyproject.toml`) and\
+  \ the bash guard are independent mechanisms:\n\n- **Shebang path** (`./local-issues`):\
+  \ Kernel fires `uv run --script` → uv installs deps → Python runs fine. Works.\n\
+  - **`python3` path** (`python3 local-issues`): Python reads the file directly, the\
+  \ bash guard string `\"exec\" \"uv\" \"run\" ...` is syntactically valid Python\
+  \ but semantically a no-op (it's a string literal, not an `exec` call). Python continues\
+  \ past it to `import yaml` without pyyaml installed. **Fails.**\n\n## Affected File\n\
+  \n`.opencode/tools/local-issues` (in `michael-conrad/.opencode` repo)\n\n## Fix\
+  \ Approach\n\nReplace the bash guard with a Python-level uv re-execution guard that\
+  \ detects when the script was NOT started via `uv run --script` and re-executes\
+  \ itself under uv:\n\n```python\nimport os, subprocess, sys\n\nif not os.environ.get(\"\
+  UV\") and __name__ == \"__main__\":\n    # Not running under uv — re-execute via\
+  \ uv\n    cmd = [\"uv\", \"run\", \"--script\", __file__] + sys.argv[1:]\n    sys.exit(subprocess.run(cmd).returncode)\n\
+  ```\n\nGuard conditions:\n- `not os.environ.get(\"UV\")` — detects that uv is NOT\
+  \ managing this process (uv sets `UV=1` in the environment)\n- `__name__ == \"__main__\"\
+  ` — prevents guard from triggering on import\n\nWhen the guard fires, it re-executes\
+  \ the script via `uv run --script`, which correctly reads the inline metadata and\
+  \ installs pyyaml (and any other declared deps).\n\n## Success Criteria\n\n| ID\
+  \ | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | Running `python3 .opencode/tools/local-issues init` from an arbitrary repo\
+  \ succeeds (no ModuleNotFoundError) | `behavioral` | Execute command, verify exit\
+  \ code 0 and no import errors |\n| SC-2 | Running `./.opencode/tools/local-issues\
+  \ init` (shebang path) still works | `behavioral` | Execute command, verify exit\
+  \ code 0 |\n| SC-3 | The bash guard string `\"exec\" \"uv\" ...` is removed (replaced\
+  \ by Python guard) | `string` | grep confirms absence of line 14 pattern |\n| SC-4\
+  \ | Guard does not fire when already running under uv (no infinite re-exec loop)\
+  \ | `behavioral` | Set UV=1 env var, run script, verify no subprocess uv spawn |\n\
+  \n## Open Questions\n\n- Should behavior differ when `uv` is not installed at all?\
+  \ (Currently: crash with `FileNotFoundError` from subprocess — acceptable failure\
+  \ mode for a tool that requires uv.)\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:24:22+00:00'
-updated_at: '2026-12-03T20:24:22+00:00'
+updated_at: '2026-12-03T20:24:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1293
