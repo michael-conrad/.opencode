@@ -2,8 +2,77 @@ title: '[SPEC] Eliminate GitHub Issue comment spam from pipeline skills'
 status: closed
 labels:
 - SPEC
-body: ''
+body: '> **Full spec and artifacts: [`.issues/1312-spec-eliminate-github-issue-comment-spam-from-pipeline-skill/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1312-spec-eliminate-github-issue-comment-spam-from-pipeline-skill)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/1312-spec-eliminate-github-issue-comment-spam-from-pipeline-skill/`
+  — spec, plan, research
+
+
+  ## Problem
+
+
+  ~15 skill task files hardcode posting GitHub issue comments as a standard pipeline
+  step: phase-complete signals, exec summaries, verification results, blocker reports,
+  authorization confirmations, closure comments. Each post is a notification to all
+  watchers and permanent noise. The issue tracker is not a job queue.
+
+
+  ## Principles
+
+
+  1. **Comments are stakeholder communication only** — spec revision, scope change,
+  Q&A. Nothing else.
+
+  2. **Labels are advisory stakeholder signals only** — never authorization sources.
+
+  3. **Authorization** comes from chat session commands and local `.issues/{N}/` state
+  files only.
+
+  4. **Pipeline state** goes to lifecycle manifest + chat output — never to issue
+  comments.
+
+  5. **GitHub issue comments are *never* a valid authorization source** — they can
+  be spoofed by any API caller.
+
+
+  ## Affected Files (10)
+
+
+  P0: `completion-core/tasks/completion.md`, `completion-core/SKILL.md`, `implementation-pipeline/SKILL.md`,
+  `implementation-pipeline/tasks/pipeline-executor.md`
+
+  P1: `finishing-a-development-branch/tasks/completion.md`, `git-workflow/tasks/completion.md`,
+  `git-workflow/tasks/cleanup/issue-closure.md`, `approval-gate/tasks/completion.md`,
+  `approval-gate/tasks/reconcile-issue-graph.md`, `approval-gate/tasks/verify-already-implemented.md`
+
+
+  ## Phases
+
+
+  1. Core pipeline (P0) — completion-core and implementation-pipeline stop posting
+  comments; switch to lifecycle events + chat
+
+  2. Pipeline gates (P1) — finishing-a-development-branch and git-workflow use lifecycle
+  events
+
+  3. Approval gate (P1) — advisory labels + local state only; no closure/evidence/reopening
+  comments
+
+  4. Authorization sources — stop reading comments for authorization evidence; local
+  state only
+
+
+  See `.opencode/.issues/1312-spec-eliminate-github-issue-comment-spam-from-pipeline-skill/spec.md`
+  for full 11 SCs, evidence types, and verification methods.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-06-20T15:25:51+00:00'
-updated_at: '2026-06-20T15:25:51+00:00'
+updated_at: '2026-12-03T18:42:44+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1312
 number: 1312
+remote_url: https://github.com/michael-conrad/.opencode/issues/1312
