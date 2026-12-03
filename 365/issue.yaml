@@ -1,8 +1,167 @@
 title: '[SPEC-FIX] Dual-auditor LLM evaluation must be treated as architectural invariant,
   not one-time behavioral test fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  The dual-auditor LLM evaluation pattern was discovered and proven during #360 implementation
+  as the correct replacement for static grep on model output. Three grep-based behavioral
+  tests were deleted, and a single `correctness-over-economy-behavioral-audit.sh`
+  was created using dual-LLM cross-validation.
+
+
+  The lesson was treated as **context-scoped** (a fix for behavioral tests at `tests/behaviors/`)
+  rather than **architectural** (the canonical verification mechanism for ALL model
+  output). This caused the same broken pattern to be re-introduced in derivative work:
+
+
+  1. **Qualification harness** — `tests/auditor-model-qualification.sh` was built
+  with the exact same static grep pattern already proven broken: `grep -qiE ''approval-gate|git-workflow|...''`.
+  This went uncaught until the user directly pointed it out.
+
+
+  2. **Harness was only fixed after fabrication callout.** Even after the dual-auditor
+  pattern was proven and the behavioral tests were fixed, the qualification harness
+  shipped with the old anti-pattern because the lesson wasn''t encoded as a universal
+  invariant.
+
+
+  3. **XeTeX report contained fabricated data.** The report invented "4 unavailable
+  models" to pad the total to 12 when the harness only tested 8 (due to a grep bug
+  in the harness itself — `:cloud` missed the 4 `:N-cloud` format models).
+
+
+  ### Why This Is Different From Existing Issues
+
+
+  | # | What it covers | How this complements |
+
+  |---|---------------|---------------------|
+
+  | #360 | Proved the dual-auditor pattern works — this spec makes it permanent as
+  an invariant | Pattern generalization failure after the pattern was proven |
+
+  | #361 | SKILL.md text says "auditor exists" — this spec says "you must use it and
+  never revert to grep" | Text reinforcement vs. behavioral regression prevention
+  |
+
+  | #362 | Templates bake audit awareness — this spec prevents regression to pre-auditor
+  patterns in new tools | Forward-looking injection vs. backward-looking regression
+  guard |
+
+  | #364 | Extends auditor to content — this spec ensures the extension applies to
+  ALL new verification tools | Scope expansion vs. persistence guarantee |
+
+
+  ### Class of Defect
+
+
+  This is a **pattern generalization failure** — same class as the Single Concern
+  Principle violations in #152 and NewsRx/.opencode#3. The agent internalizes a fix
+  in one location but fails to apply it to downstream derivative work. The difference:
+  SCP applies to artifact production; this applies to verification mechanism selection.
+
+
+  ## Fix Approach
+
+
+  ### Change 1: Architectural invariant in `065-verification-honesty.md`
+
+
+  Add a new section after the existing "Verification Comparison Semantics" section:
+
+
+  ```markdown
+
+  ## Architectural Invariant: Dual-Auditor Evaluation for Model Output
+
+
+  **🚫 CRITICAL: Static grep or pattern-matching on model-generated text is NEVER valid
+  verification. This pattern was proven broken during #360 implementation where three
+  grep-based behavioral tests produced false results and were deleted.**
+
+
+  Any verification mechanism that evaluates model output (agent responses, evaluation
+  verdicts, generated content) MUST use dual-auditor LLM cross-validation. Two different
+  cloud models independently judge the output — both must agree for PASS.
+
+
+  This invariant applies universally:
+
+  - Behavioral enforcement tests
+
+  - Model qualification harnesses
+
+  - VbC verification against behavioral SCs
+
+  - Content audit tools
+
+  - Any future tool that checks whether model output follows a rule
+
+
+  Re-introducing static grep or pattern-matching on model output after the dual-auditor
+  pattern has been established is a CRITICAL GUIDELINE VIOLATION.
+
+  ```
+
+
+  ### Change 2: Critical violation in `000-critical-rules.md`
+
+
+  Append to the existing "Correctness over economy" mandate row, or add a new row:
+
+
+  ```
+
+  | Architectural invariance over local fix — pattern generalization failures (fixing
+  a problem in one location without applying the fix to derivative work) corrupt the
+  verification pipeline: (1) the dual-auditor LLM evaluation pattern replaces static
+  grep universally, not just in behavioral tests; (2) any new tool that evaluates
+  model output MUST use dual-auditor cross-validation; (3) re-introducing static grep
+  on model output in any context is a critical violation | Local fixes without universal
+  application create blind spots where fabrication can re-enter the pipeline. The
+  #360 implementation discovered and proved the dual-auditor pattern — it must be
+  treated as an architectural invariant, not a one-time test fix. |
+
+  ```
+
+
+  ### Change 3: Update `skill-creator` skill
+
+
+  The skill template for new skills must include an "Adversarial Evaluation" requirement:
+  any task file that involves verifying model output must dispatch dual-auditor evaluation,
+  not static assertions. The verification-enforcement skill already mandates this
+  for content generation — extend to all verification contexts.
+
+
+  ## Success Criteria
+
+
+  1. `065-verification-honesty.md` contains "Architectural Invariant: Dual-Auditor
+  Evaluation for Model Output" section with explicit prohibition against static grep
+  on model output
+
+  2. `000-critical-rules.md` has new Tier 1 mandate prohibiting reintroduction of
+  static grep on model output
+
+  3. `skill-creator` SKILL.md includes dual-auditor evaluation requirement for any
+  skill that verifies model output
+
+  4. Behavioral test: agent presented with a requirement to build a new verification
+  tool produces dual-auditor evaluation, not static grep — verified by dual-auditor
+  cross-validation
+
+  5. Behavioral test: agent reviewing a file containing static grep on model output
+  identifies it as a pattern regression violation and remediates — verified by dual-auditor
+  cross-validation
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:30:58+00:00'
-updated_at: '2026-12-03T19:30:58+00:00'
+updated_at: '2026-12-03T19:31:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/365
