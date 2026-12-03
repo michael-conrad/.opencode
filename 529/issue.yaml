@@ -1,8 +1,217 @@
 title: '[SPEC] Implementer Test Quality Hardening — Self-Guard, Verdict Format, Orchestrator
   Routing, Artifact Standardization (Supersedes #309/ #435/ #483/ #405/ #74/ #91)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC: Implementer Test Quality Hardening — Holistic Pipeline Fix\n\n## Problem\n\
+  \nThe pipeline produces lobotomized tests — tests that exist but don't validate\
+  \ real functional impact, and tests that get weakened retroactively when they fail\
+  \ during remediation loops. This is not a single-file problem: it distributes across\
+  \ the implementer prompt, code quality reviewer, auditor verdict format, orchestrator\
+  \ routing, VbC output format, spec precision, artifact storage, and self-remediation\
+  \ escalation.\n\n### Symptoms\n\n1. **Initial creation:** Implementer writes per-component\
+  \ minimal assertions. No cross-boundary impact verified. No blast radius check.\n\
+  2. **Retroactive weakening:** When tests fail during GREEN/VbC/auditing, implementer\
+  \ changes assertions instead of fixing the code.\n3. **Orchestrator papers over\
+  \ failures:** Non-PASS auditor results treated as PASS. Single auditor fallback\
+  \ on empty sub-agent results. No random re-selection on re-dispatch.\n4. **JSON\
+  \ verdicts are fragile:** Malformed JSON loses entire auditor output. No remediation\
+  \ instruction in verdict — orchestrator must interpret what FAIL means.\n5. **VbC\
+  \ evidence not forwarded:** Auditors dispatched without test execution evidence\
+  \ that VbC already collected.\n6. **Artifact paths inconsistent:** Three different\
+  \ path conventions (`./tmp/`, `.opencode/tmp/`, bare `tmp/`) across skills.\n7.\
+  \ **Spec SCs produce INCONCLUSIVE:** Vague success criteria cause deterministic\
+  \ FAIL from all auditors — the criterion, not the model.\n\n## Relationship to Existing\
+  \ Specs\n\n| # | Title | Status | Relationship |\n|---|-------|--------|-------------|\n\
+  | #309 | TDD Methodology & Pipeline Enforcement | OPEN, unmerged | **Superseded.**\
+  \ This spec provides a different architecture (implementer prompt + auditor verdict\
+  \ + orchestrator routing instead of TDD skill expansion). |\n| #435 | Auditor agent\
+  \ card hardening | OPEN, unmerged | **Superseded.** SC-6 (random selection) and\
+  \ SC-7 (fail-cascade) absorbed into orchestrator routing section. SC-4 (structured\
+  \ evidence) absorbed into YAML verdict format. |\n| #483 | Evidence Authenticity\
+  \ Gate + Reality-Verification | OPEN, unmerged (was closed then reopened) | **Superseded\
+  \ for verdict format.** This spec replaces JSON arrays with YAML blocks. SC-6 (baseline\
+  \ storage at `.opencode/tmp/`) conflicted with artifact standardization — moved\
+  \ to `./tmp/artifacts/`. |\n| #405 | Semantic Audit Depth — Nine Dimensions | OPEN,\
+  \ unmerged | **Not superseded.** A1-A9 evaluation dimensions are orthogonal to test\
+  \ quality hardening. Cross-reference only. |\n| #91 | Verification Regression —\
+  \ Proxy Evidence Substitution | OPEN, unmerged | **Complementary.** #91's evidence\
+  \ hierarchy (Direct → Proxy → Training Data) is design input for this spec's VbC\
+  \ evidence forwarding. No overlap. |\n| #74 | Functional/Behavioral Test Substitution\
+  \ Prohibition | OPEN, unmerged | **Superseded.** This spec absorbs the \"cannot\
+  \ run → FAIL\" rule into the implementer self-guard section. |\n\n## Success Criteria\n\
+  \n### SC-1: Implementer Self-Guard\n\n**implementer-prompt.md** updated with mandatory\
+  \ pre-test checklist:\n\n- TDD is MANDATORY (remove \"if task says to\" language)\n\
+  - Pre-test blast radius: run `git diff --name-only` against base branch. If changed\
+  \ files have dependents (determined by project-appropriate tool: `srclight_get_dependents`,\
+  \ `jdeps`, `cargo tree`, `go list -json`, `dotnet list package`, or fallback to\
+  \ `git diff --name-only` + full suite), blast radius is non-empty.\n- Non-empty\
+  \ blast radius → implementer MUST write at least one cross-boundary/integration\
+  \ test.\n- RED phase mandatory: write test, confirm FAIL before GREEN.\n- **Never-change-assertion\
+  \ rule:** If a test fails, fix the CODE. Never change an assertion to make a test\
+  \ pass. If you believe the assertion is wrong, report BLOCKED with tool-call evidence\
+  \ of the discrepancy, plus executive summary and spec/plan adjustment recommendations.\n\
+  - Self-review MUST include test execution output (tool call showing PASS/FAIL),\
+  \ not just \"test exists.\"\n\n**Verification:** Behavioral test sends implementer\
+  \ prompt with spec requiring cross-boundary verification. Agent produces integration\
+  \ test, not just unit test. Agent reports BLOCKED when assertion/code discrepancies\
+  \ exist, never changes assertion to pass.\n\n### SC-2: Code Quality Reviewer Test\
+  \ Audit\n\n**code-quality-reviewer-prompt.md** updated:\n- Reviewer checks git diff\
+  \ for assertion-value changes that weaken tests between RED→GREEN→REFACTOR cycles.\
+  \ Flag as Critical.\n- Reviewer reads test files and verifies: assertions reference\
+  \ real functions/symbols (not `assert True`), expected values are not tautological,\
+  \ test names match function names in the diff.\n- Reviewer must confirm test was\
+  \ executed (evidence of test output), not just that it exists.\n- **Cannot execute\
+  \ tests itself** (bash:allow not present) — flags execution gaps for orchestrator\
+  \ to resolve.\n\n**Verification:** Behavioral test sends reviewer a diff where assertion\
+  \ weakened. Reviewer flags as Critical, returns NEEDS_CHANGES.\n\n### SC-3: Auditor\
+  \ Verdict Format — JSON → YAML Blocks\n\nAll 7 auditor agent cards updated. Verdict\
+  \ output changes from:\n\n```json\n[\n  {\"id\": \"SC-1\", \"result\": \"PASS\"\
+  , \"evidence\": \"file:path:line\", \"explanation\": \"...\"},\n  {\"id\": \"SC-2\"\
+  , \"result\": \"FAIL\", \"evidence\": \"file:path:line\", \"explanation\": \"...\"\
+  }\n]\n```\n\nTo:\n\n```yaml\n---\ncriterion: SC-1\nstatus: PASS\nevidence: \"file:path/to/test.py:42\"\
+  \nexplanation: \"Assertion value matches spec SC value character-for-character\"\
+  \nremediation: none\nnext_step: proceed\n---\n\n---\ncriterion: SC-2\nstatus: FAIL\n\
+  evidence: \"file:path/to/test.py:55\"\nexplanation: \"Test asserts add(2, 3) ==\
+  \ 6 but spec requires add(2, 3) == 5\"\nremediation: FIX_CODE\nnext_step: implementer\
+  \ remediation → VbC → re-audit\n---\n\n---\ncriterion: SC-3\nstatus: AUDIT_FAIL\n\
+  evidence: \"grep result: 0 matches for 'cross-boundary' in test files\"\nexplanation:\
+  \ \"No cross-boundary integration test found despite non-empty blast radius\"\n\
+  remediation: FIX_TEST\nnext_step: implementer remediation → VbC → re-audit\n---\n\
+  \n---\ncriterion: SC-4\nstatus: INCONCLUSIVE\nevidence: \"read spec SC-4 text: 'system\
+  \ should handle errors gracefully'\"\nexplanation: \"SC is not deterministic — 'gracefully'\
+  \ has no single valid interpretation\"\nremediation: SPEC_GAP\nnext_step: spec auditor\
+  \ evaluation → spec revision → re-audit\n---\n\n---\ncriterion: SC-5\nstatus: LIMITED-EVIDENCE\n\
+  evidence: \"read test_x.py → assertions look plausible\"\nexplanation: \"Cannot\
+  \ execute test to confirm it passes/fails — requires bash, which is denied\"\nremediation:\
+  \ NEEDS_VBC\nnext_step: orchestrator resolves via general sub-agent → VbC collects\
+  \ evidence → re-audit with VbC artifact\n---\n```\n\n**Status values:** PASS, FAIL,\
+  \ AUDIT_FAIL, INCONCLUSIVE, LIMITED-EVIDENCE, FABRICATED\n\n**Remediation values:**\n\
+  | Value | Meaning | Next Step |\n|---|---|---|\n| `none` | No remediation needed\
+  \ | Proceed |\n| `FIX_CODE` | Code doesn't match spec | Implementer fixes code |\n\
+  | `FIX_TEST` | Test assertion is wrong | Implementer fixes test |\n| `SPEC_GAP`\
+  \ | SC is undeterminable | Spec auditor evaluates, spec revision |\n| `NEEDS_VBC`\
+  \ | Can't verify without bash | Orchestrator resolves via general sub-agent |\n\
+  | `IMPLEMENTER_BLOCKED` | Test failed, implementer blocked | Human intervention\
+  \ |\n\n**Next steps are consumed by the orchestrator** — they dictate the routing\
+  \ path. The orchestrator does NOT interpret the status value; it reads `next_step`\
+  \ literally.\n\n**Files affected:** All 7 `agents/auditor-*.md` (output format section),\
+  \ `skills/adversarial-audit/tasks/cross-validate.md` (parsing logic), `skills/adversarial-audit/SKILL.md`\
+  \ (symbolic rules for new status values).\n\n**Verification:** Behavioral test dispatches\
+  \ auditor with fabricated claim. Auditor returns `status: FABRICATED`. Behavioral\
+  \ test dispatches auditor with undeterminable SC. Auditor returns `status: INCONCLUSIVE`,\
+  \ `remediation: SPEC_GAP`.\n\n### SC-4: Orchestrator Routing\n\n**assemble-work.md**\
+  \ and **cross-validate.md** updated:\n\n1. **Non-PASS = BLOCKED pipeline.** Any\
+  \ non-PASS in audit results (FAIL, AUDIT_FAIL, INCONCLUSIVE, LIMITED-EVIDENCE, FABRICATED)\
+  \ stops the pipeline. Orchestrator reads `next_step` from the verdict and routes\
+  \ accordingly. It does NOT interpret or override the verdict.\n\n2. **No single\
+  \ auditor fallback.** If a sub-agent returns empty or errors, re-dispatch with fresh\
+  \ random pair. Never proceed with a single auditor.\n\n3. **Random re-selection\
+  \ on re-dispatch.** `resolve-models.md` uses random selection from eligible cross-family\
+  \ pool. On re-dispatch, run fresh resolution (random pick, exclude orchestrator\
+  \ family) — do not cache previous pair.\n\n4. **Consensus gate:** PASS only when\
+  \ both auditors return PASS for ALL criteria. Any disagreement → consensus FAIL.\n\
+  \n5. **No re-dispatch on FAIL.** If an auditor returns FAIL (not empty/error), that\
+  \ verdict stands. Re-dispatch only for empty/error/unparseable output. FAIL stays\
+  \ FAIL.\n\n**Files affected:** `skills/adversarial-audit/tasks/resolve-models.md`,\
+  \ `skills/adversarial-audit/tasks/cross-validate.md`, `skills/adversarial-audit/SKILL.md`,\
+  \ `skills/divide-and-conquer/tasks/assemble-work.md`.\n\n**Verification:** Behavioral\
+  \ test confirms non-PASS verdict → pipeline halted with `next_step` routing. Behavioral\
+  \ test confirms empty sub-agent → re-dispatch with fresh random pair. Behavioral\
+  \ test confirms FAIL stays FAIL (no re-dispatch).\n\n### SC-5: VbC Output Format\
+  \ — YAML + Remediation + Artifact Path\n\n**verification-before-completion/tasks/verify.md**\
+  \ and **collect.md** updated:\n\nVbC evidence table format changes from markdown\
+  \ table to YAML blocks (consistent with auditor format):\n\n```yaml\n---\ncriterion:\
+  \ SC-1\nevidence_type: behavioral\ncommand_run: \"uv run pytest test/test_x.py -v\"\
+  \noutput_observed: \"PASSED\"\nresult: PASS\nremediation: none\n---\n```\n\nVbC\
+  \ includes `remediation` field with same values as auditor verdicts. When VbC detects\
+  \ a failure, it outputs `remediation: FIX_CODE` or `remediation: FIX_TEST` with\
+  \ `next_step` routing.\n\nCanonical artifact path: **`./tmp/artifacts/<task-name>-<phase>.json`**.\
+  \ All verification evidence artifacts (test output, lint output, typecheck output)\
+  \ written to this path. Auditors receive this path in dispatch context and read\
+  \ artifacts from it.\n\nFiles changed: `verification-before-completion/tasks/verify.md`,\
+  \ `verification-before-completion/tasks/collect.md`, `verification-before-completion/tasks/completion.md`,\
+  \ `verification-before-completion/tasks/structural-verify.md`.\n\n**Verification:**\
+  \ Behavioral test confirms VbC produces YAML blocks with remediation + next_step.\
+  \ Behavioral test confirms artifact at `./tmp/artifacts/<name>.json`.\n\n### SC-6:\
+  \ Artifact Path Standardization\n\nAll temp file references standardized to `./tmp/`\
+  \ prefix with consistent subdirectory convention:\n\n| Current Path | Standardized\
+  \ Path |\n|---|---|\n| `./tmp/verification-*` | `./tmp/artifacts/verification-<name>.json`\
+  \ |\n| `./tmp/audit-YYYYMMDD.md` | `./tmp/artifacts/audit-<name>-<date>.md` |\n\
+  | `.opencode/tmp/audit-baseline-*.json` | `./tmp/artifacts/baseline-<name>-<date>.json`\
+  \ |\n| `tmp/work-<timestamp>.md` | `./tmp/artifacts/work-<name>-<timestamp>.md`\
+  \ |\n| `./tmp/clean-room-input-N.md` | `./tmp/artifacts/clean-room-<name>-N.md`\
+  \ |\n| `tmp/` (bare, from approval-gate) | `./tmp/artifacts/work-<name>.md` |\n\n\
+  The `./tmp/` directory itself remains the temp root. All subdirectory references\
+  \ use `./tmp/<category>/`.\n\n**No git tracking** — `./tmp/` is in `.gitignore`.\
+  \ Artifacts are derived state, not committed. Pipeline must be re-runnable from\
+  \ git state alone (spec + code in git, artifacts are ephemeral).\n\n**Files affected:**\
+  \ All skill files referencing temp paths — search for every `./tmp/`, `tmp/`, `.opencode/tmp/`\
+  \ occurrence across:\n- `skills/adversarial-audit/tasks/` (guideline-audit, coherence-extraction,\
+  \ coherence-maintenance)\n- `skills/verification-before-completion/tasks/` (verify,\
+  \ collect, completion)\n- `skills/divide-and-conquer/tasks/` (assemble-work, orchestrate,\
+  \ completion, purification-and-enforcement)\n- `skills/approval-gate/tasks/` (write-work-state,\
+  \ enforcement)\n- `skills/writing-plans/tasks/` (clean-room)\n\n### SC-7: Spec Precision\
+  \ Gate — Determinism Constraint\n\n**spec-creation/tasks/write.md** updated:\n\n\
+  New step between Step 3 (Acceptance Criteria) and Step 5 (Verification Column):\
+  \ **Step 4: Determinism Gate.**\n\nFor every SC, the writer asks: \"If two different\
+  \ auditors read this SC, will they independently produce the same PASS/FAIL result\
+  \ against the same implementation?\" If the answer is \"no\" (judgment call, subjective\
+  \ interpretation, non-binary criterion), the SC must be rewritten.\n\nPatterns that\
+  \ fail the determinism gate:\n- Adverbs without quantified thresholds (\"efficiently,\"\
+  \ \"gracefully,\" \"reasonably\")\n- Comparative without baseline (\"faster than\
+  \ before,\" \"better error handling\")\n- Open-ended quality (\"handle edge cases,\"\
+  \ \"handle errors\")\n- Missing expected value in assertion SCs (\"the function\
+  \ returns the correct result\" — what is \"correct\"?)\n\n**adversarial-audit/tasks/spec-audit.md**\
+  \ updated:\n\nNew audit check: for each SC in audited spec, evaluate determinism.\
+  \ If any SC would produce INCONCLUSIVE from any reasonable auditor, flag as SPEC_GAP\
+  \ and recommend revision.\n\n### SC-8: Self-Remediation Loop (2x → Spec Auditor,\
+  \ 3x → BLOCKED)\n\n**assemble-work.md** result routing updated:\n\nWhen the same\
+  \ pipeline stage produces consecutive non-PASS results:\n\n| Consecutive count |\
+  \ Action |\n|---|---|\n| 1st non-PASS | Re-dispatch with fresh random model pair.\
+  \ Original verdict preserved for comparison. |\n| 2nd consecutive non-PASS | Route\
+  \ to `adversarial-audit --task spec-audit` with failure description. Spec auditor\
+  \ evaluates whether SCs are deterministic and testable. Returns spec revision recommendation\
+  \ or confirms implementer failure. |\n| 3rd consecutive non-PASS | BLOCKED — pipeline\
+  \ halt. Human intervention required. Report executive summary of all three attempts.\
+  \ |\n\nThe 2nd-fail → spec auditor path prevents infinite re-dispatch loops where\
+  \ auditor model pairs disagree but the underlying spec/plan is the actual problem.\n\
+  \n**Files affected:** `skills/adversarial-audit/tasks/spec-audit.md` (add SC determinism\
+  \ check), `skills/divide-and-conquer/tasks/assemble-work.md` (2x/3x routing logic),\
+  \ `skills/adversarial-audit/SKILL.md` (symbolic rules).\n\n### SC-9: New Auditor\
+  \ Task — Structural Test Quality Audit\n\nNew task file: `skills/adversarial-audit/tasks/test-quality-audit.md`.\n\
+  \n**Dispatch context:** `{ spec_success_criteria, file_paths_changed, vbc_artifact_path,\
+  \ worktree.path, github.owner, github.repo }`. VbC evidence artifact path included\
+  \ so auditor reads test execution results before structural evaluation.\n\n**What\
+  \ it checks (all structural — reader-only, no bash needed):**\n\n1. **Assertion\
+  \ plausibility:** Do expected values reference the spec SC's specified values? Are\
+  \ expected values tautological (`assert True`, `assert result is not None` only)?\n\
+  2. **Cross-boundary coverage:** Is there at least one test that references symbols\
+  \ from outside the immediate component? If blast radius was non-empty but all tests\
+  \ are single-function, flag as AUDIT_FAIL.\n3. **Edge-case completeness:** Is there\
+  \ more than one test per function? Missing boundary/error/empty/null cases?\n4.\
+  \ **Assertion weakening detection (retroactive):** Does git diff show expected values\
+  \ changing between commits while the function implementation stays the same? Flag\
+  \ as potential retroactive weakening.\n5. **RED evidence:** Is there evidence that\
+  \ the test was confirmed FAIL before implementation (in git history or VbC artifact)?\n\
+  \n**Verdict format:** Standard YAML block per criterion (SC-3 format). `remediation:\
+  \ FIX_TEST` for assertion issues, `remediation: FIX_CODE` for coverage gaps, `remediation:\
+  \ SPEC_GAP` for SCs that cannot be meaningfully tested.\n\n## Architecture Summary\n\
+  \n```\nSpec/Plan → Implementer (SC-1 self-guard)\n              ↓\n           Code\
+  \ Quality Reviewer (SC-2 test audit)\n              ↓\n           VbC (SC-5 YAML\
+  \ evidence + ./tmp/artifacts/)\n              ↓\n           Auditor A (SC-3 YAML\
+  \ verdict with remediation + next_step)\n           Auditor B (independent, random\
+  \ selection)\n              ↓\n           Orchestrator (SC-4 routing: read next_step,\
+  \ never interpret)\n              ↓\n           Self-Remediation Loop (SC-8: 1st\
+  \ re-dispatch, 2nd spec auditor, 3rd BLOCKED)\n              ↓\n           New Auditor\
+  \ Task (SC-9: structural test quality audit)\n                ↓\n           Spec\
+  \ Precision Gate (SC-7: determinism check at spec time + audit time)\n```\n\n##\
+  \ Out of Scope\n\n- A1-A9 semantic evaluation dimensions (covered by #405 — orthogonal)\n\
+  - #91's `skildeck verify-*` extraction tools (complementary)\n- Evidence authenticity\
+  \ gate from #483 (replaced by SC-9 audit task)\n- Changes to non-affected skill\
+  \ files (brainstorming, writing-plans, git-workflow, spec-creation SKILL.md non-test\
+  \ sections)\n\n## PR Boundary\n\nThis is a single-PR spec. All changes ship together.\
+  \ No sub-spec decomposition — the holistic design requires coordinated changes across\
+  \ files to avoid intermediate broken state.\n\nCo-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-12-03T19:43:47+00:00'
-updated_at: '2026-12-03T19:43:47+00:00'
+updated_at: '2026-12-03T19:43:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/529
