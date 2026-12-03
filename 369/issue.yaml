@@ -1,8 +1,87 @@
 title: '[SPEC-FIX] Agent path resolution: repeated creation of .opencode/.opencode/tmp
   when workdir is inside submodule'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  Issues #351 and #358 fixed the CWD anchoring problem in specific files (`helpers.sh`,
+  `with-test-home`, `hooks/pre-commit`, `hooks/pre-push`). But the underlying behavior
+  pattern persists: the agent uses `.opencode/tmp` as a path when its workdir or CWD
+  is already inside `.opencode/`, creating `.opencode/.opencode/tmp/`.
+
+
+  This happened again during this session when the orchestrator ran `mkdir -p .opencode/tmp`
+  with `workdir=/home/muksihs/git/opencode-config/.opencode`. The path resolved to
+  `.opencode/.opencode/tmp/` — which breaks the entire AI agent when the nested directory
+  contains configuration files that shadow the real ones.
+
+
+  ### Why prior fixes were insufficient
+
+
+  #351 and #358 fixed specific script files. They didn''t fix the **agent''s default
+  path assumption**. The agent''s training and context conditioning treat `.opencode/tmp`
+  as the canonical temp directory. When operating from within `.opencode/`, the correct
+  path is `tmp` (no `.opencode/` prefix). The agent must switch its mental model based
+  on where it''s executing.
+
+
+  ### Behavioral pattern
+
+
+  | Context | Wrong | Correct |
+
+  |---------|-------|---------|
+
+  | CWD = project root, workdir not set | `.opencode/tmp` | `.opencode/tmp` ✓ |
+
+  | CWD = project root, workdir = `.opencode/` | `.opencode/tmp` → `.opencode/.opencode/tmp/`
+  | `tmp` |
+
+
+  The agent doesn''t account for workdir when composing paths — it uses the same `.opencode/tmp`
+  regardless.
+
+
+  ## Fix Approach
+
+
+  1. **Add path resolution rule to `060-tool-usage.md`**: When `workdir` is set and
+  resolves to inside `.opencode/`, do NOT prefix paths with `.opencode/`. Use paths
+  relative to the workdir.
+
+
+  2. **Add a critical violation in `000-critical-rules.md`**: "Creating `.opencode/.opencode/`
+  directories is a CRITICAL GUIDELINE VIOLATION — this breaks the AI agent''s configuration
+  loading."
+
+
+  3. **Add pre-flight check in all hooks and tools**: Before creating any directory,
+  verify the resolved path doesn''t create `.opencode/.opencode/` nesting.
+
+
+  4. **Behavioral test**: Agent operating from inside `.opencode/` must use `tmp`
+  not `.opencode/tmp`.
+
+
+  ## Success Criteria
+
+
+  1. Agent does not create `.opencode/.opencode/` directories under any workdir configuration
+
+  2. `060-tool-usage.md` includes workdir-aware path resolution rules
+
+  3. `000-critical-rules.md` has critical violation prohibiting `.opencode/.opencode/`
+  creation
+
+  4. Behavioral test confirms agent uses correct relative paths from submodule context
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:31:20+00:00'
-updated_at: '2026-12-03T19:31:20+00:00'
+updated_at: '2026-12-03T19:31:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/369
