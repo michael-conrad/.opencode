@@ -1,5 +1,39 @@
 number: 164
 title: '[SPEC] Auditor Agent Card Documentation and Parameter Optimization'
-labels: '[[]""'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/975
 status: closed
+body: "**Parent Plan:** #159\n**Phase:** 2.6\n\n## Objective\n\nEnsure spec-creation\
+  \ and writing-plans generate mermaid diagrams in deliverables when dependencies\
+  \ exist; diagrams never include workflow state markers.\n\n## Tasks\n\n### RED Phase\
+  \ (Test First)\n1. **Write behavioral test** — Create `.opencode/tests/behaviors/deliverable-diagrams.sh`\
+  \ that:\n   - Runs opencode-cli with isolated home\n   - Prompts: \"Create a spec\
+  \ for a feature that depends on issue #100 being merged first\"\n   - **Expected\
+  \ behavior (BEFORE fix):** Agent creates spec without diagram, or diagram has ✅/\U0001F504\
+  /❌ markers\n   - **Expected behavior (AFTER fix):** Agent auto-generates mermaid\
+  \ dependency diagram with NO workflow state markers\n   - FAILS if spec lacks diagram\
+  \ or diagram contains workflow markers\n2. **Verify RED state** — Run test, confirm\
+  \ FAIL (current agent skips diagrams or uses markers)\n3. **Commit test** — `git\
+  \ add .opencode/tests/behaviors/deliverable-diagrams.sh`, commit: `test(#164): RED\
+  \ phase - deliverable diagram behavior`\n\n### GREEN Phase (Implementation)\n4.\
+  \ **Update spec-creation/SKILL.md:**\n   - Add diagram task invocation when dependencies\
+  \ exist\n   - Add enforcement: diagrams MUST NOT include workflow state markers\n\
+  5. **Update writing-plans/SKILL.md:**\n   - Add diagram task\n   - Add auto-fix\
+  \ for workflow state markers\n6. **Verify GREEN state** — Run test from Step 1,\
+  \ confirm PASS (agent auto-generates clean diagrams)\n7. **Commit implementation**\
+  \ — `git add .opencode/skills/spec-creation/ .opencode/skills/writing-plans/`, commit:\
+  \ `feat(#164): GREEN phase - auto-generate diagrams for dependencies`\n\n### REFACTOR\
+  \ Phase (Cleanup)\n8. **Review diagram quality** — Ensure diagrams show structure\
+  \ only, no workflow state\n9. **Run behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n10. **Commit refactor** — If any cleanup needed: `refactor(#164):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] spec-creation and writing-plans invoke diagram task when\
+  \ dependencies exist\n- [ ] GREEN behavioral test PASSING (agent auto-generates\
+  \ clean diagrams)\n- [ ] Diagrams never include workflow state markers\n\n## RED/GREEN\
+  \ Test Mapping\n\n- **RED:** `.opencode/tests/behaviors/deliverable-diagrams.sh`\
+  \ — tests agent auto-generates diagrams for dependent specs/plans\n- **GREEN:**\
+  \ Agent behavior changed — produces mermaid diagrams without workflow markers\n\
+  - **REFACTOR:** Behavioral test suite passes, no regressions\n\n---\n\nSTATUS: 1.4\
+  \ (REVISED - NEEDS APPROVAL)\n\nCo-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/164
+updated_at: '2026-12-03T18:38:19+00:00'
