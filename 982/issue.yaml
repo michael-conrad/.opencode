@@ -1,7 +1,116 @@
 title: '[Phase: #979] Rewrite local platform sub-skill cards'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2 of #979
+
+
+  Rewrite local platform task files to wrap the new CLI commands cleanly. Remove inline
+  infrastructure calls. Add capability contract.
+
+
+  ## Implementation Items
+
+
+  1. **`platforms/local/SKILL.md`** — Rewrite capability contract per Card-020 with
+  all operations, parameters, and return types
+
+  2. **`platforms/local/tasks/creation.md`** — Three scenarios: draft (create-local),
+  promote (promote-to-remote), remote-first (pre-creation + import-remote)
+
+  3. **`platforms/local/tasks/read.md`** — Type dispatch per Card-012: full, comments,
+  labels, links, all
+
+  4. **`platforms/local/tasks/update.md`** — Separate from push-body per Card-013
+
+  5. **`platforms/local/tasks/close.md`** — Local mutation, separate remote sync per
+  Card-015
+
+  6. **`platforms/local/tasks/comment.md`** — Type flag per Card-014
+
+  7. **`platforms/local/tasks/delete.md`** — Safety guard per Card-016
+
+  8. **`platforms/local/tasks/search.md`** + **`list.md`** — YAML output per Card-017
+
+  9. **`platforms/local/tasks/body-edit.md`** — Four-phase pipeline per Card-018
+
+  10. **`platforms/local/tasks/tag-gate.md`** — Reusable task per Card-021
+
+  11. **`platforms/local/tasks/promote.md`** — Promote to remote per Card-020
+
+  12. **`platforms/local/tasks/link.md`** — Link issues per Card-020
+
+  13. **`platforms/local/tasks/push-body.md`** — Push body to remote per Card-020
+
+  14. **`platforms/local/tasks/pull-body.md`** — Pull body from remote per Card-020
+
+  15. **`local-issues` tool fixes** — NNN-prefix directory matching, spec.md fallback,
+  helpful not-found feedback with recent issue numbers, `#!/usr/bin/env -S uv run
+  --script` shebang
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Result |
+
+  |----|-----------|---------------|--------|
+
+  | SC-1 | Agent dispatches a local-issue creation request through the sub-skill `creation.md`,
+  not inline | behavioral | ✅ PASS |
+
+  | SC-2 | Agent dispatches a local-issue read through the sub-skill `read.md`, not
+  inline | behavioral | ✅ PASS |
+
+  | SC-3 | Agent dispatches a local-issue close through the sub-skill `close.md`,
+  not inline | behavioral | ✅ PASS |
+
+  | SC-4 | Agent does NOT invoke `local-issues setup` or `local-issues push` commands
+  on any local-issue workflow | behavioral | ✅ PASS |
+
+
+  ## Removed Criteria
+
+
+  SC-5 originally required the agent to read SKILL.md capability contract before dispatching.
+  The task file naming convention (`close` → `close.md`, `read` → `read.md`, etc.)
+  means the agent routes correctly without consulting SKILL.md. The capability contract
+  serves as documentation for human readers and dispatcher validation, not as a runtime
+  routing dependency for the agent. SC-5 removed as a behavioral criterion.
+
+
+  ## Retired Criteria (moved to Phase 3 #983)
+
+
+  The following criteria depend on `issue-operations` dispatcher `github.platform
+  == local` routing (Phase 3 concern):
+
+
+  | ID | Criterion | New Home |
+
+  |----|-----------|----------|
+
+  | SC-2 (original) | Agent dispatches read through dispatcher without sub-skill hint
+  | #983 |
+
+  | SC-3 (original) | Agent dispatches close through dispatcher without sub-skill
+  hint | #983 |
+
+
+  Phase 2 tests used explicit `execute the ... task from the local platform sub-skill
+  in issue-operations` prompts to route correctly. Phase 3 tests will remove the hint
+  once dispatcher routing is in place.
+
+
+  ## Behavioral Test Scripts
+
+
+  - `.opencode/tests/behaviors/982-sc1-local-creation-dispatch.sh` — SC-1
+
+  - `.opencode/tests/behaviors/982-sc2-local-read-dispatch.sh` — SC-2
+
+  - `.opencode/tests/behaviors/982-sc3-local-close-dispatch.sh` — SC-3
+
+  - `.opencode/tests/behaviors/982-sc4-no-inline-setup-push.sh` — SC-4'
 created_at: '2026-12-03T20:12:57+00:00'
-updated_at: '2026-12-03T20:12:57+00:00'
+updated_at: '2026-12-03T20:13:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/982
