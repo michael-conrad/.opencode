@@ -1,9 +1,53 @@
 number: 1272
 title: '[SPEC] Fix local-issues _discover_all_repos(): replace dot-skip with /*/.git
   pattern matching'
-labels: '[{"name": "spec", "color": "ededed", "description": ""}]'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/1272
 status: closed
 closed_at: '2026-10-07T12:53:36+00:00'
 close_reason: not_planned
-updated_at: '2026-10-07T12:53:36+00:00'
+updated_at: '2026-12-03T18:42:29+00:00'
+body: "## Problem\n\n`_discover_all_repos()` in `.opencode/tools/local-issues` uses\
+  \ `iterdir()` with a dot-directory skip:\n\n```python\nfor entry in sorted(root.iterdir()):\n\
+  \    if not entry.is_dir() or entry.name.startswith(\".\"):\n        continue\n\
+  ```\n\nThis skips `.opencode/` (a valid submodule with a `.git` gitlink file), so\
+  \ `.opencode/.issues/` is never discovered and never synced. The `*/.issues/` sync\
+  \ is broken for any dot-prefixed submodule.\n\n### Root Cause\n\nCommit `67052b08`\
+  \ (\"fix: replace .gitmodules discovery with glob scan in local-issues (#1224)\"\
+  ) replaced the old `_discover_submodules()` (which parsed `.gitmodules` and found\
+  \ `.opencode/` correctly) with a glob scan that skips dot-directories. The old `_discover_subrepos()`\
+  \ also had the dot-skip, but it was only for non-submodule repos — submodules were\
+  \ handled separately by `_discover_submodules()`. When the two were merged into\
+  \ `_discover_all_repos()`, the submodule path was lost and the dot-skip was applied\
+  \ to everything.\n\n## Fix\n\nReplace the `iterdir()` dot-skip with explicit pattern\
+  \ matching against the three valid git repo indicators:\n\n- `/.git/` — parent repo\
+  \ (already handled by `repos.append(root)`)\n- `/*/.git` — immediate child with\
+  \ a `.git` **file** (submodule gitlink, e.g., `.opencode/.git`)\n- `/*/.git/` —\
+  \ immediate child with a `.git` **directory** (non-bare sub-repo)\n\n### Current\
+  \ code (lines 282-283):\n\n```python\nfor entry in sorted(root.iterdir()):\n   \
+  \ if not entry.is_dir() or entry.name.startswith(\".\"):\n        continue\n```\n\
+  \n### Replacement:\n\n```python\nfor entry in sorted(root.iterdir()):\n    if not\
+  \ entry.is_dir():\n        continue\n    git_ref = entry / \".git\"\n    if not\
+  \ git_ref.exists():\n        continue\n    # git_ref is either a file (submodule\
+  \ gitlink) or directory (non-bare repo)\n    resolved = entry.resolve()\n    if\
+  \ resolved in repos:\n        continue\n    result = subprocess.run(\n        [\"\
+  git\", \"-C\", str(resolved), \"rev-parse\", \"--is-bare-repository\"],\n      \
+  \  capture_output=True, text=True, timeout=15,\n    )\n    if result.returncode\
+  \ == 0 and result.stdout.strip() == \"false\":\n        repos.append(resolved)\n\
+  ```\n\nThe key change: remove `entry.name.startswith(\".\")` — a `.git` file or\
+  \ directory is the only signal needed. A dot-prefixed directory without a `.git`\
+  \ ref is correctly ignored (no false positives), and a dot-prefixed directory WITH\
+  \ a `.git` ref (like `.opencode/`) is correctly included.\n\n## Affected Files\n\
+  \n| File | Change |\n|------|--------|\n| `.opencode/tools/local-issues` | Replace\
+  \ `_discover_all_repos()` dot-skip with `/*/.git` pattern matching |\n\n## Success\
+  \ Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | `_discover_all_repos()` includes `.opencode/` when it has a `.git` gitlink\
+  \ file | behavioral |\n| SC-2 | `_discover_all_repos()` does NOT include non-git\
+  \ dot-directories (e.g., `.git/`, `__pycache__/`) | behavioral |\n| SC-3 | `_discover_all_repos()`\
+  \ still includes non-dot sub-repos (unchanged behavior) | behavioral |\n| SC-4 |\
+  \ `local-issues sync` successfully syncs `.opencode/.issues/` when it exists | behavioral\
+  \ |\n| SC-5 | `local-issues list` shows issues from `.opencode/.issues/` | behavioral\
+  \ |\n\n## Labels\n\n- `spec`\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1272
