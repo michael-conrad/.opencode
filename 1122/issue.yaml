@@ -1,8 +1,57 @@
 title: '[BUG] session-init emits spurious "Could not resolve hooks dir" errors for
   issues-data worktrees'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  `session-init` outputs 2 error lines about hooks every session, even though hooks
+  are correctly installed everywhere that matters. This triggers unnecessary investigation
+  and confusion every time a user runs a session.
+
+
+  ## Symptoms
+
+
+  ```
+
+  Could not resolve hooks dir for linked repo: .issues
+
+  Could not resolve hooks dir for linked repo: .opencode/.issues
+
+  Failed to install 2 hook(s)
+
+  ```
+
+
+  Exit code is 0, but the error messages appear as failures and prompt investigation.
+
+
+  ## Root Cause
+
+
+  `install_hooks()` in `tools/session-init` iterates linked repos including `.issues/`
+  and `.opencode/.issues/` — `issues-data` orphan-branch worktrees. Their `.git` is
+  a file (gitdir ref), not a directory. The resolver resolves the ref and looks for
+  a `hooks/` subdirectory, which doesn''t exist in worktree `.git` paths. This increments
+  `failed_count` and prints to stderr.
+
+
+  ## Fix
+
+
+  In `install_hooks()` linked-repo loop, silently skip in two cases:
+
+
+  1. `.git` is a file (worktree/submodule ref) — skip; hooks belong to parent repo
+
+  2. `.git` is a directory but has no `hooks/` subdirectory — skip silently
+
+
+  Both cases: `continue` with no stderr, no `failed_count`.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:17:56+00:00'
-updated_at: '2026-12-03T20:17:56+00:00'
+updated_at: '2026-12-03T20:18:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1122
