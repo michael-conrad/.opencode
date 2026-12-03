@@ -1,7 +1,35 @@
 title: 'Phase 4: Syntax Bug Fixes'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Closure
+
+
+  The two specific syntax bugs described in this issue are already fixed in the codebase:
+
+
+  - `backfill.md:85` — `/skill changelog-generator --task backfill` ✅
+
+  - `date-range.md:48` — `/skill changelog-generator --task date-range "..."` ✅
+
+
+  The `--task` flag is present in both files. The parent plan (#572) was closed as
+  completed on May 21.
+
+
+  ### Remaining Concern
+
+
+  The owner''s comment (May 21) notes that the `/skill` invocation syntax itself is
+  "not a real opencode command" and should be "removed or corrected." This is a broader
+  concern affecting 31 SKILL.md "CLI equivalent" lines, 21 task file examples with
+  `--task`, and 3 remaining instances of `/skill changelog-generator --since-last-release`
+  (without `--task`) in other files.
+
+
+  A new spec has been created to address this broader question: see #577.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:48:11+00:00'
-updated_at: '2026-12-03T19:48:11+00:00'
+updated_at: '2026-12-03T19:48:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/574
