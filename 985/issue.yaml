@@ -2,7 +2,6 @@ number: 985
 title: '[PLAN] Phase 1: Rewrite local-issues CLI tool'
 status: closed
 labels:
-- needs-approval
 - plan
 body: 'Spec: #981
 
@@ -553,7 +552,7 @@ body: 'Spec: #981
 
   🤖 OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-06-02T05:04:47Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:57+00:00'
 remote_issue: 985
 remote_url: https://github.com/michael-conrad/.opencode/issues/985
 promoted_at: '2026-08-27T03:25:12.447654+00:00'
