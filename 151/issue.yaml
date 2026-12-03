@@ -1,0 +1,7 @@
+title: '[SPEC-FIX] Agent credential hunting fallback on tool failure — security regression'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:14:08+00:00'
+updated_at: '2026-12-03T19:14:08+00:00'
