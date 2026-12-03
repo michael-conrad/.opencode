@@ -1,7 +1,60 @@
 title: '[BUG] conflict-resolution skill lacks orphaned-PR / missing-branch tier'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Defect
+
+
+  **Severity: LOW-MEDIUM**
+
+
+  The `conflict-resolution` skill lacks an orphaned-PR / missing-branch tier. The
+  3-tier model (Trivial/Textual/Intent) classifies conflict content only. The orphaned-PR
+  case (branch missing, cannot rebase) is a distinct failure mode with no tier and
+  no handling.
+
+
+  ## Affected files
+
+
+  | File | Location |
+
+  |---|---|
+
+  | `.opencode/skills/conflict-resolution/SKILL.md` | line 12 |
+
+  | `.opencode/skills/conflict-resolution/tasks/classify-and-resolve.md` | lines 35-54
+  |
+
+
+  ## Details
+
+
+  The 3-tier model (Trivial/Textual/Intent) classifies conflict content only. The
+  orphaned-PR case — where the branch is missing and the PR cannot be rebased — is
+  a distinct failure mode that does not fit any of the three tiers. It has no tier
+  and no handling.
+
+
+  ## Observed impact
+
+
+  - A sub-agent encountering an orphaned PR cannot classify it into any existing tier.
+
+  - No handling path exists; the sub-agent is forced to BLOCK with no guidance.
+
+
+  ## Suggested remediation
+
+
+  - Add an orphaned-PR / missing-branch tier (or explicit escalation path) to the
+  conflict-resolution classification model.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:31:13+00:00'
-updated_at: '2026-12-03T20:31:13+00:00'
+updated_at: '2026-12-03T20:31:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2386
