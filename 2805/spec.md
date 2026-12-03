@@ -87,12 +87,6 @@ not distributed through every tracked file.
    same drift (the report's own ground for demanding a structural fix).
 2. Per-session re-stamping of deck files — rejected: every re-stamp becomes a
    new static constant that goes stale at the next model change.
-3. revision 1's constant-free static stamp (`🤖 Co-authored with AI`),
-   landed 2026-12-03 on this branch — superseded by this revision: it removes
-   identity but preserves the staleness/cargo-cult class the report targets;
-   the developer's same-day directive names it defective. It remains on the
-   branch as the prior revision's work; this revision removes the stamps it
-   introduced.
 3. Generated-trailer substitution as a publishing step — rejected: a
    publish-time stamp is still a write-time constant (the recurrence
    survives until re-stamping runs), and the machinery is unnecessary

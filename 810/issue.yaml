@@ -1,8 +1,43 @@
 title: '[SPEC-FIX] Remove useless pre-commit Gate 2 (work state file dispatch evidence
   check)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## [SPEC-FIX] Remove Useless Pre-Commit Gate 2 (Work State File Dispatch Evidence
+  Check)
+
+
+  ### Status Update (2026-05-24) — Post-#860 Remediation
+
+
+  **Implementation status:** Enacted. Verified via live codebase inspection:
+
+
+  - `hooks/pre-commit` currently has **two gates**: Gate 1 (branch protection) and
+  Gate 3 (submodule-bump-only commit prevention)
+
+  - **Gate 2 does NOT exist** — the old work state file dispatch evidence check has
+  been removed
+
+  - Comment on line 2 confirms: "Two independent gates with per-gate exit codes"
+
+  - GATE_NAMES array on line 85 lists: `("Gate 1 (branch protection)" "Gate 3 (submodule
+  bump)")` — no Gate 2
+
+
+  **Prior implementation history:** PR #830 (stacked on `feature/826-810-808-stacked`)
+  and included in parent repo PR #133 — closed/rejected without merge. The `assert_semantic`
+  infrastructure added by #830 was subsequently removed by #860 (2026-05-24). However,
+  the Gate 2 removal was implemented independently and persists in the hooks file.
+
+
+  **Post-#860 architecture impact:** None — Gate 2 removal is structural (hooks file
+  edit), not test-infrastructure-dependent. Already enacted.
+
+
+  **Current state:** Complete. No further implementation needed.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:05:40+00:00'
-updated_at: '2026-12-03T20:05:40+00:00'
+updated_at: '2026-12-03T20:05:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/810
