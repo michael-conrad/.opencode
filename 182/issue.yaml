@@ -1,4 +1,125 @@
 number: 182
 title: '[SPEC] Self-describing tool contract: --description flag for all .opencode/tools/'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- superseded
 status: closed
+body: '## Bug Report
+
+
+  ### Symptoms
+
+
+  1. **Worktree created unnecessarily**: The agent created a `.worktrees/main/` worktree
+  during pre-work instead of using pair mode or direct-branch mode. The direct-branch
+  default was bypassed without `WORKTREE_REQUIRED` being set.
+
+  2. **Submodule detached HEAD**: The `.opencode` submodule was checked out at a detached
+  commit (`c76107f`) instead of being on the `dev` branch at tip. The mandate is submodules
+  must always be on `dev` tip.
+
+  3. **Stale worktrees persisted**: Two stale worktrees (`.worktrees/148-diagram-discipline`
+  and `.worktrees/152-single-concern-principle`) were blocking the submodule `dev`
+  checkout, preventing `git checkout dev` inside `.opencode` from succeeding.
+
+  4. **Session trigger suggests worktree as primary remediation**: The `protected_branch_with_changes`
+  trigger message says "use a worktree" before mentioning pair mode, and pair mode
+  is only suggested as an alternative.
+
+
+  ### Root Cause
+
+
+  The session triggers (`session_context_triggers.py`) and `git-workflow` pre-work
+  task do not enforce pair mode as the default. Pair mode (`pair-` branch prefix)
+  is documented in AGENTS.md as the intended collaborative mode, but the enforcement
+  tooling actively steers the agent toward worktree creation instead:
+
+
+  1. **Trigger message ordering**: The `protected_branch_with_changes` trigger outputs
+  `"use a worktree \`git-workflow --task pre-work\` or switch to pair-mode branch"`
+  — worktree is listed first and is the actionable suggestion (referencing a specific
+  skill task), while pair mode is just a suggestion to rename the branch.
+
+
+  2. **No `pair_mode` detection in pre-work**: The `pre-work` task in `git-workflow`
+  does not check whether the developer''s intent is pair-mode (collaborative work
+  on `dev`-adjacent changes) vs. autonomous feature work. It defaults to creating
+  a feature branch, and only uses worktree when `WORKTREE_REQUIRED` is set. But when
+  the agent finds itself on `dev` with changes, it has no deterministic path to pair
+  mode — it must be explicitly invoked.
+
+
+  3. **No auto-pair-mode trigger**: The `pair_mode_resume` trigger detects existing
+  `pair-` branches but there is no trigger or prompt to *suggest* creating one when
+  changes are on `dev`. The `protected_branch_with_changes` trigger remediation is
+  "use a worktree" not "switch to pair mode."
+
+
+  4. **Submodule park discipline not enforced**: No pre-work step or session trigger
+  verifies that submodules are on `dev` tip. The submodule was left detached, and
+  stale worktrees in the submodule''s git directory blocked `git checkout dev`, causing
+  the detachment to persist across sessions.
+
+
+  5. **Stale worktree cleanup is reactive, not proactive**: Orphaned worktrees are
+  detected by `session_context_triggers.py` but the trigger only *warns* — it does
+  not clean them up or block further work until cleanup is done.
+
+
+  ### Fix Approach
+
+
+  **Fix 1 — Pair mode as primary remediation for protected-branch changes**: Update
+  the `protected_branch_with_changes` trigger in `session_context_triggers.py` to
+  recommend pair mode first: `"switch to a pair-mode branch (\`pair-feature/…\` or
+  \`pair-spec/…\`)"` before mentioning worktree. Pair mode is the intended default
+  for collaborative work; worktree is opt-in isolation.
+
+
+  **Fix 2 — Submodule dev-tip enforcement in pre-work**: Add a step in `git-workflow`
+  pre-work that verifies all submodules are on `dev` tip (not detached HEAD). If a
+  submodule is detached, perform `cd <submodule> && git checkout dev && git pull`
+  and stage the pointer update. This should be an automatic prerequisite, not a manual
+  step.
+
+
+  **Fix 3 — Proactive stale worktree cleanup**: When `session_context_triggers.py`
+  detects orphaned/prunable worktrees, the trigger should provide actionable cleanup
+  commands instead of just warning. Consider adding a `--task cleanup` invocation
+  that removes prunable worktrees as part of session start, or raising the severity
+  to block progress until cleaned.
+
+
+  **Fix 4 — Behavioral enforcement test**: Add a behavioral test that verifies the
+  agent defaults to pair mode (or direct-branch) over worktree creation when `WORKTREE_REQUIRED`
+  is not set, and that submodules are always on `dev` tip after pre-work.
+
+
+  ### Success Criteria
+
+
+  - [ ] `protected_branch_with_changes` trigger recommends pair mode before worktree
+
+  - [ ] Pre-work task includes submodule `git checkout dev && git pull` as automatic
+  step
+
+  - [ ] Stale worktree cleanup is proactive (blocks or auto-cleans) rather than advisory
+
+  - [ ] Submodules are never left in detached HEAD state after any agent session
+
+  - [ ] Behavioral test verifies agent defaults to pair mode/direct-branch over worktree
+  when `WORKTREE_REQUIRED` is not set
+
+
+  ### Impact
+
+
+  Without this fix, every session on `dev` with changes risks creating unnecessary
+  worktrees, leaving submodules detached, and accumulating stale worktrees that block
+  future operations. This is a workflow regression that violates the documented direct-branch
+  default and submodule dev-tip mandate.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/182
+updated_at: '2026-12-03T18:38:33+00:00'
