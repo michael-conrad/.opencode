@@ -9,4 +9,169 @@ sweep_verdict: CLOSE-MOOT
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: three-layer hierarchy mandate rejects new minimal
   scaling design'
-updated_at: '2026-12-03T17:54:02+00:00'
+updated_at: '2026-12-03T18:54:33+00:00'
+body: "## Problem Statement\n\nThe current spec-driven development workflow assumes\
+  \ a single spec document per feature. This works for small, single-phase features\
+  \ but breaks down for multi-phase projects. The result is a monolithic spec that:\n\
+  \n1. **Exceeds effective agent context** — Research shows AI agent performance degrades\
+  \ significantly as context grows, even within theoretical limits (LeanSpec, Databricks,\
+  \ Berkeley Function-Calling Leaderboard). A 246-line spec forces the agent to hold\
+  \ Phase 1 scaffolding details while implementing Phase 3 touch input logic.\n\n\
+  2. **Couples cross-phase success criteria** — SCs that span multiple phases (e.g.,\
+  \ SC-3 maps to Phase 2 AND Phase 3) mean no phase can be independently verified\
+  \ or shipped. A change in Phase 3 retroactively affects Phase 4 verification.\n\n\
+  3. **Mixes vision with implementation** — Project goals, architecture diagrams,\
+  \ port numbers, and Godot API calls live in the same document. These have different\
+  \ change frequencies and different consumers. The vision rarely changes; implementation\
+  \ details change every phase.\n\n4. **Creates wasted spec work** — All phases are\
+  \ written upfront, but assumptions change during implementation. Phase 3 spec work\
+  \ done before Phase 1 merges is frequently invalidated by real learnings.\n\n###\
+  \ Evidence from Downstream\n\nIssue #1 in the downstream project (catacomb-paws)\
+  \ is a concrete example: 246 lines, 4 phases, 14 SCs, with cross-phase SC coupling\
+  \ (SC-3 → Phase 2+3, SC-4 → Phase 3+4). The spec embeds specific Godot API calls,\
+  \ port numbers, and message formats — making it an \"implementation sketch called\
+  \ a spec\" (SDD Anti-patterns #12).\n\n## Proposed Solution: Three-Layer Spec Hierarchy\n\
+  \n### Layer 1: Project Charter (1-2 pages, stable)\n\nA lightweight vision document\
+  \ capturing only what is invariant across all phases:\n\n```\ndocs/charters/<project-name>.md\n\
+  ├── Problem Statement (2-3 sentences)\n├── Goals (what success looks like)\n├──\
+  \ Non-Goals (explicitly out of scope)\n├── Constraints (technology, platform, environment)\n\
+  ├── Architecture Overview (one diagram, 3 paragraphs max)\n└── Phase Map (list of\
+  \ phases with one-line descriptions)\n```\n\n**No SCs. No implementation details.\
+  \ No decision ledger. No risk tables.** This document is rarely revised — it is\
+  \ the north star, not the construction blueprint.\n\n**Sources:** Spec Kit \"constitution\"\
+  \ concept, IBM vision document methodology, DSPI `architecture.md` pattern.\n\n\
+  ### Layer 2: Phase Specs (one per phase, <80 lines, created on-demand)\n\nEach phase\
+  \ gets its own spec, created when that phase is about to begin. Each phase spec\
+  \ is independently verifiable:\n\n```\ndocs/specs/phase-<NN>-<name>.md\n├── SCs\
+  \ (all verifiable within this phase — no cross-phase SCs)\n├── Verification plan\
+  \ (per SC)\n├── Decision ledger (phase-scoped decisions only)\n├── Risk traceability\
+  \ (phase-scoped risks only)\n└── Edge cases (phase-scoped only)\n```\n\n**Key rules:**\n\
+  - **No SC spans multiple phases.** If an SC requires Phase 2 and Phase 3, split\
+  \ it into SC-3a (Phase 2) and SC-3b (Phase 3).\n- **Each phase spec is <80 lines.**\
+  \ Small enough for an agent to hold in context without pollution.\n- **Phase specs\
+  \ are created on-demand**, not all upfront. Phase 2 spec is written after Phase\
+  \ 1 merges, incorporating learnings.\n\n**Sources:** LeanSpec \"partitioning\" strategy,\
+  \ DSPI per-ticket `specs.md`, Augment Code \"task breakdown\" pattern, SDD Anti-patterns\
+  \ #2 \"Big Spec Up Front.\"\n\n### Layer 3: Implementation Plans (one per phase\
+  \ spec)\n\nStandard task breakdown, scoped to one phase. Each task is 30min-3hrs,\
+  \ atomic, independently testable.\n\n**Sources:** Spec Kit tasks, DSPI `*task.md`,\
+  \ every SDD framework.\n\n### The Flow\n\n```\nProject Charter (stable, rarely changes)\n\
+  \    │\n    ├── Phase 1 Spec → Plan → Implement → Merge → Verify\n    │       (learnings\
+  \ feed back into Phase 2 spec)\n    ├── Phase 2 Spec → Plan → Implement → Merge\
+  \ → Verify\n    │       (learnings feed back into Phase 3 spec)\n    ├── Phase 3\
+  \ Spec → Plan → Implement → Merge → Verify\n    └── Phase 4 Spec → Plan → Implement\
+  \ → Merge → Verify\n```\n\n## Research Support\n\n### SDD Anti-patterns (Lopez-Dona,\
+  \ 2026)\n\n| Anti-pattern | Description | Relevance |\n|---|---|---|\n| **#2 Big\
+  \ Spec Up Front** | \"If your spec needs more than one screen, you are describing\
+  \ two features that should be separated\" | Directly describes the monolithic spec\
+  \ problem |\n| **#12 Generated spec as pseudocode** | \"If your spec mentions function\
+  \ signatures, class names, or payload structures, delete them. A good spec survives\
+  \ two different implementations.\" | Issue #1 embeds Godot API calls — would not\
+  \ survive a framework switch |\n| **#13 Fusing user story + spec** | \"The user\
+  \ story answers what the user wants. The spec answers what observable guarantees\
+  \ the system must meet. They are not the same thing.\" | Charter (what/why) vs Phase\
+  \ Spec (observable guarantees) separation |\n\n### Context Engineering (LeanSpec,\
+  \ 2026)\n\n> \"AI performance degrades significantly as context grows, even when\
+  \ you are nowhere near the limit. More context = more confusion = lower accuracy.\"\
+  \n\nFour strategies recommended:\n1. **Partitioning** — Split and load selectively\
+  \ (maps to Phase Specs)\n2. **Compaction** — Remove redundancy (maps to Charter\
+  \ being stable)\n3. **Compression** — Summarize what is done (maps to completed\
+  \ phases being archived)\n4. **Isolation** — Separate unrelated concerns (maps to\
+  \ independent phase specs)\n\n### Spec-Driven Development (BCMS Guide, 2026)\n\n\
+  > \"The spec is the source of truth — but specs should be scoped to independently\
+  \ shippable units, not entire projects.\"\n\n### Augment Code SDD Guide (2026)\n\
+  \n> \"Spec weight proportional to the cost of the change if it goes wrong. Trivial\
+  \ bug fixes do not deserve a spec; big features do.\"\n\nThe three-layer hierarchy\
+  \ naturally scales spec weight: Charter is lightweight, Phase Specs are moderate,\
+  \ Implementation Plans are detailed.\n\n### Spec Kit Workshop Best Practices (2026)\n\
+  \n> \"Keep tasks atomic. One task, one job. If a task is > 3 hours, break it down.\"\
+  \n\nApplied at the spec level: if a spec describes more than one independently shippable\
+  \ phase, break it into phase specs.\n\n## Concrete Example: How Issue #1 Would Be\
+  \ Restructured\n\n### Current (Monolithic — 246 lines)\n\nSingle `spec.md` with:\n\
+  - Project goals, non-goals, constraints\n- Architecture diagram, communication flow\n\
+  - Decision ledger (DEC-1 through DEC-10)\n- Risk traceability table (RISK-1 through\
+  \ RISK-6)\n- 4 phases with cross-phase SCs (SC-3 → Phase 2+3, SC-4 → Phase 3+4)\n\
+  - Implementation details: port numbers, Godot API calls, message formats\n\n###\
+  \ Proposed (Three-Layer)\n\n**Layer 1: `docs/charters/phone-controller.md`** (~40\
+  \ lines)\n- Problem statement, goals, non-goals\n- Constraints (all-Godot stack,\
+  \ LAN-only, Godot 4.7)\n- Architecture overview (one diagram)\n- Phase map: 4 phases\
+  \ with one-line descriptions\n- No SCs, no decisions, no risks\n\n**Layer 2: `docs/specs/phase-01-scaffolding.md`**\
+  \ (~50 lines)\n- SC-1: Two isolated Godot 4.7 projects exist\n- SC-2: MCP plugin\
+  \ installed and enabled\n- SC-10: MCP server entries configured\n- SC-11: AGENTS.md\
+  \ documents port assignments\n- All SCs verifiable within Phase 1\n\n**Layer 2:\
+  \ `docs/specs/phase-02-host.md`** (~70 lines)\n- SC-3a: WebSocket server accepts\
+  \ connections (Phase 2 only)\n- SC-5: QR code displayed with HTTP URL\n- SC-6: HTTP\
+  \ server serves with COOP/COEP headers\n- SC-7: Dynamic port selection\n- SC-9a:\
+  \ Ping/pong keepalive (Phase 2 only)\n- All SCs verifiable within Phase 2\n\n**Layer\
+  \ 2: `docs/specs/phase-03-client.md`** (~60 lines)\n- SC-3b: Client connects and\
+  \ exchanges JSON messages (Phase 3 only)\n- SC-4a: Touch pad sends relative deltas\
+  \ (Phase 3 only)\n- SC-8a: Client GUID generation and persistence (Phase 3 only)\n\
+  - SC-9b: Client responds to ping (Phase 3 only)\n- All SCs verifiable within Phase\
+  \ 3\n\n**Layer 2: `docs/specs/phase-04-integration.md`** (~50 lines)\n- SC-4b: Host\
+  \ applies deltas as movement (Phase 4 only)\n- SC-8b: Host restores state on reconnection\
+  \ (Phase 4 only)\n- SC-12: Full POC test plan passes\n- All SCs verifiable within\
+  \ Phase 4\n\n## Changes Required in Upstream Workflows\n\n### 1. spec-creation skill\n\
+  \nAdd a new task for creating Project Charters (Layer 1), distinct from Phase Specs\
+  \ (Layer 2). The charter template should be minimal — problem, goals, non-goals,\
+  \ constraints, architecture overview, phase map. No SCs, no decision ledger, no\
+  \ risk tables.\n\nThe existing spec-creation flow should be modified to detect when\
+  \ a spec describes multiple independently shippable phases and suggest splitting\
+  \ into a charter + phase specs.\n\n### 2. writing-plans skill\n\nPlans should be\
+  \ scoped to a single phase spec, not a multi-phase charter. The plan references\
+  \ the phase spec's SCs, not the charter's goals.\n\n### 3. approval-gate skill\n\
+  \nAuthorization scope should support phase-level granularity: \"approved Phase 1\"\
+  \ vs \"approved Phase 2.\" The `for_implementation` scope should bind to a specific\
+  \ phase, not the entire project.\n\n### 4. issue-operations skill\n\nSub-issue structure\
+  \ should reflect the phase hierarchy: Charter (parent) → Phase Specs (children)\
+  \ → Implementation Plans (grandchildren). Each phase spec gets its own sub-issue\
+  \ under the charter.\n\n### 5. spec-creation-validation skill\n\nAdd a \"monolith\
+  \ detection\" check: if a spec exceeds ~80 lines or describes multiple independently\
+  \ shippable phases, flag it for decomposition into a charter + phase specs.\n\n\
+  ### 6. spec-creation-decomposition skill\n\nAdd a \"phase independence\" analysis:\
+  \ for each proposed phase, verify that its SCs do not depend on deliverables from\
+  \ other phases. Cross-phase SCs must be split into per-phase sub-SCs.\n\n## Suppositions\n\
+  \n1. **Phase specs are cheaper to revise than monolithic specs.** A 50-line phase\
+  \ spec can be rewritten in minutes when assumptions change. A 246-line monolithic\
+  \ spec requires coordinated revision across all sections.\n\n2. **Phase-level authorization\
+  \ reduces risk.** Approving \"Phase 1 only\" is safer than approving all 4 phases\
+  \ upfront. If Phase 1 reveals a fundamental flaw, no Phase 2-4 spec work was wasted.\n\
+  \n3. **Cross-phase SC coupling is always a design smell.** If an SC truly requires\
+  \ two phases, it should be split into sub-SCs — one per phase — each independently\
+  \ verifiable. The integration SC (Phase 4) verifies the composition.\n\n4. **The\
+  \ charter is the \"constitution\" for the project.** It should change only when\
+  \ the project's fundamental scope or constraints change. Implementation discoveries\
+  \ should update phase specs, not the charter.\n\n5. **Phase specs created on-demand\
+  \ produce better specs.** The Phase 2 spec written after Phase 1 merges incorporates\
+  \ real knowledge about what works and what doesn't. The Phase 2 spec written upfront\
+  \ is based on guesses.\n\n## Non-Goals\n\n- This spec does NOT propose changing\
+  \ the existing single-phase spec workflow. For small, single-phase features, the\
+  \ current approach works fine.\n- This spec does NOT propose a specific file format\
+  \ or template for charters. The upstream should define the canonical template.\n\
+  - This spec does NOT propose changing the verification-before-completion or audit\
+  \ workflows. Those operate on phase specs the same way they operate on current specs.\n\
+  \n## References\n\n1. **SDD Anti-patterns** (Lopez-Dona, 2026) — https://jmlopezdona.github.io/ai-coding-agents-sdd/11-anti-patterns/\n\
+  \   - Anti-pattern #2: Big Spec Up Front\n   - Anti-pattern #12: Generated spec\
+  \ as pseudocode\n   - Anti-pattern #13: Fusing user story and spec\n\n2. **Why Your\
+  \ AI Agent Gets Dumber with Large Specs** (LeanSpec, 2026) — https://www.lean-spec.dev/blog/ai-agent-performance\n\
+  \   - Context engineering: partitioning, compaction, compression, isolation\n  \
+  \ - Databricks long-context performance degradation research\n   - Berkeley Function-Calling\
+  \ Leaderboard\n\n3. **Spec-Driven Development: The Definitive 2026 Guide** (BCMS)\
+  \ — https://thebcms.com/blog/spec-driven-development\n   - Four-phase SDD lifecycle\n\
+  \   - EARS notation for acceptance criteria\n\n4. **What Is Spec-Driven Development?**\
+  \ (Augment Code, 2026) — https://www.augmentcode.com/guides/what-is-spec-driven-development\n\
+  \   - Six-element spec framework\n   - Spec weight proportional to risk\n   - Adversarial\
+  \ agent pattern\n\n5. **Spec Kit Workshop: Best Practices** (2026) — https://roelantd.github.io/spec-kit-workshop/07-best-practices\n\
+  \   - Atomic tasks, consistent sizing\n   - Phase-by-phase validation\n\n6. **SDD\
+  \ Anti-patterns** (SDD Planner) — https://sddplanner.com/spec-driven-design-anti-patterns/\n\
+  \   - Anti-pattern #8: Mixing PRD and spec\n\n7. **DSPI: Design-Specify-Plan-Implement**\
+  \ (dev.to) — https://dev.to/jhagerer/spec-driven-development-based-on-dspi-design-specify-plan-implement-dm2\n\
+  \   - Per-ticket folder structure with separate files per concern\n\n8. **The Art\
+  \ of Software Decomposition** (aspiecoder.com, 2025) — https://aspiecoder.com/2025/02/20/the-art-of-software-decomposition-building-complex-systems-piece-by-piece/\n\
+  \   - Functional decomposition, high cohesion, low coupling\n\n9. **SDD Technical\
+  \ Deep Dive** (Rushi, 2026) — https://www.rushis.com/spec-driven-development-sdd-a-technical-deep-dive-into-the-methodologies-reshaping-ai-assisted-engineering/\n\
+  \   - SDD maturity spectrum: Spec-First → Spec-Anchored → Spec-as-Source\n   - Framework\
+  \ comparison (Spec-Kit, OpenSpec, BMAD, Kiro, Tessl)\n\n10. **Downstream example**\
+  \ — Issue #1 in catacomb-paws: 246-line monolithic spec with 4 phases, 14 SCs, cross-phase\
+  \ coupling. Concrete demonstration of the anti-pattern.\n\n## AI Co-Authored Byline\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/2015
