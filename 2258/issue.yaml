@@ -196,7 +196,7 @@ body: '---
 
   '
 created_at: '2026-08-08T15:58:55+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:58:47+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -207,3 +207,4 @@ sweep_evidence: The SPEC-FIX targets Gate 2 (stale submodule pointer check) at .
   no longer exists.
 number: 2258
 github_url: https://github.com/michael-conrad/.opencode/issues/2258
+remote_url: https://github.com/michael-conrad/.opencode/issues/2258
