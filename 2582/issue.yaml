@@ -1,10 +1,84 @@
 title: '[SPEC] Dockerized test environment for tests-v2 with tiered execution (clean-room
   probe / Docker / host)'
 status: closed
-labels: []
-body: ''
+labels:
+- spec
+- tests
+- infrastructure
+body: '> **Full spec and artifacts: [`.opencode/.issues/2582/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2582)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2582/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  The tests-v2 behavioral harness isolates by host-process convention — an `env -i`
+  allowlist, XDG redirection, snap overrides, and production-DB sha256 verification.
+  Each mandate exists because a leak happened (snap DB pollution, desktop-app SQLite
+  conflicts, the #2538 credential-passthrough regression). This spec converts that
+  isolation axis into structural impossibility for a containerized run path, simplifies
+  GitBucket provisioning (~270 lines of host process management → a container lifecycle),
+  and adopts a three-tier testing strategy.
+
+
+  Developer constraints locked during design (2026-10-11):
+
+
+  - No production folder is mounted into the test container — `tmp/` is the only shared
+  path; the container receives its own copies of anything it needs, staged under `tmp/`
+  scratch. `.tools/` and every other locally-provisioned folder stay outside; pre-provisioned
+  copies in the test home hide agent-provisioning defects.
+
+  - Base system tools (`opencode`, `uv`/`uvx`, git, python3, curl) are baked into
+  the image as the sanctioned baseline; everything agent-managed starts absent.
+
+  - Dockerfile(s) are committed; the base image is pinned by digest; the baseline
+  is a desktop-class Ubuntu userland plus Xvfb (virtual display + screenshot tooling)
+  so agent behavior sees the same environment class as production.
+
+  - Host networking (`--network host`); GitBucket port is Docker-assigned at container
+  creation and discovered via `docker port`; the container runs as the host uid.
+
+  - GPU tooling stays out of the image (nvidia-smi delta documented). Both harnesses
+  stay maintained.
+
+
+  ## Final state
+
+
+  1. **Committed Dockerfiles in `tests-v2/`** — test-agent image (desktop-class Ubuntu
+  userland, baked base tools, Xvfb display stack, host-uid default) and GitBucket
+  image (JRE base + WAR staged from `tmp/` scratch at provision time — the stale public
+  `gitbucket/gitbucket` image is not used).
+
+  2. **GitBucket containerization** — `__ensure_gitbucket()`/`__reset_gitbucket()`
+  become a Docker lifecycle; port discovery via `docker port`; `GB_HOST` exported
+  from the discovered port; `docker rm -f` is the reset.
+
+  3. **Test container execution** — `behavior_run` launches `with-test-home` inside
+  the container via `docker run -d --network host`; only `tmp/` is mounted, so artifacts,
+  the live session DB, `poll-run.sh`, and clean-room evaluation stay host-side and
+  unchanged; abort path uses `docker stop`/`rm -f`.
+
+  4. **Three-tier execution** — scenario scripts carry a tier designation: tier-1
+  clean-room sub-agent probes (eligibility decided by agent judgment, never a scripted
+  checklist), tier-2 Docker harness (default for behavioral scenarios), tier-3 host
+  harness (reserved for scenarios that fight the container). The `behavioral-testing`
+  skill card is amended: the harness-only mandate is scoped per tier, host-path mandates
+  are scoped to the host tier, and the Docker path gets its own isolation contract
+  (mount allowlist, uid, network posture).
+
+  5. **Playbook additions** — new §10 failure classes for the Docker domain: daemon
+  down, port conflict, stale container, image pull failure.'
 created_at: '2026-10-11T18:35:51+00:00'
-updated_at: '2026-12-03T17:57:07+00:00'
+updated_at: '2026-12-03T19:01:52+00:00'
 github_url: .opencode#2582
 closed_at: '2026-10-13T22:27:59+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2582
