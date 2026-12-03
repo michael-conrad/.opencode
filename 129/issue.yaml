@@ -1,7 +1,33 @@
 title: '[TASK] #107 — Phase 1: Core Rule Amendments (Guidelines)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Verification Result: Already Implemented
+
+
+  All SCs for Phase 1 verified as already present in the codebase:
+
+
+  - SC-1 ✅: `000-critical-rules.md` line 1445 — "Inline Work — Performing File Modifications,
+  Analysis, or Verification Without Clean-Room Sub-Agent Dispatch" section exists
+  with universal clean-room mandate
+
+  - SC-2 ✅: FORBIDDEN entries include orchestrator inline work, sub-agent multi-step
+  combination, self-verification, sub-agent receiving orchestrator reasoning, SKILL.md
+  inline work, dispatch without must_receive/must_not_receive
+
+  - SC-3 ✅: REQUIRED entries include ALL task execution uses clean-room sub-agents,
+  orchestrator is pure router, every pipeline stage is logged dispatch, every skill
+  has dispatch audit table, verification by different sub-agent, sub-agents receive
+  minimal context
+
+  - SC-15 ✅: `020-go-prohibitions.md` line 70 — orchestrator purity requirement in
+  ALWAYS DO section
+
+
+  Closing as already implemented. No file changes needed.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5) ✅ verified'
 created_at: '2026-12-03T19:13:04+00:00'
-updated_at: '2026-12-03T19:13:04+00:00'
+updated_at: '2026-12-03T19:13:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/129
