@@ -239,5 +239,5 @@ body: "## Plan for Spec #98 — [SPEC-FIX] Clean-Room Sub-Agent Mandate and Inte
   \ dispatch chain order\n- Adding new pipeline stages or removing existing ones\n\
   - Making pre/post-flight checks blocking for the orchestrator\n- Replacing the `structural-verify`\
   \ reference implementation\n\n## Revision Notes\n\n- v1.0 — Initial plan for spec\
-  \ #98\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
+  \ #98\n\n\U0001F916 "
 remote_url: https://github.com/michael-conrad/.opencode/issues/101

@@ -57,4 +57,4 @@ All files under `.opencode/` — guidelines, skills, and task files.
 
 One-shot find-and-replace across 13 files. Each replacement is a simple link text change — no structural or semantic changes to content.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

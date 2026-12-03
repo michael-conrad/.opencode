@@ -70,4 +70,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 - **Why:** Structural validation returned FAIL on the SC table Documentation Sources column, missing dark-prose-007 cost frames per SC, missing Requirements section with SHALL language, determinism violations (SC-1 `e.g.` escape hatch, SC-2 "successfully" without a threshold), and the Escape-Hatches dimension. Technical substance (root cause: pytamer has no cp314 wheels; fix: tighten requires-python) unchanged.
 - **Who authorized:** spec-creation `revise` pipeline dispatch (issue #2303).
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

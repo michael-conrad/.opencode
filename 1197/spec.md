@@ -72,4 +72,4 @@ Remove every step that reads, parses, verifies, or flags STATUS markers. These s
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/remove-status-markers`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

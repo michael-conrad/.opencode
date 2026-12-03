@@ -20,4 +20,4 @@ Pre-existing — this failure was present before any Phase 5 changes.
 
 Read `playwright-cli/SKILL.md` and fix the YAML frontmatter so it parses correctly with `yaml.safe_load`.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

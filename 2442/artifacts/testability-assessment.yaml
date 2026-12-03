@@ -1,5 +1,5 @@
 # Testability assessment — issue 2442 (backfill, mode: retroactive)
-# Co-authored with AI: OpenCode
+# 
 assessments:
   - sc: SC-1
     evidence_type: structural

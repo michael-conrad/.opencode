@@ -179,4 +179,4 @@ class invariant is judged by review, not by this grep.
    the coverage gap recorded under Coverage evaluation justifies one, it is a
    separate ticket under the §6b admission gate.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

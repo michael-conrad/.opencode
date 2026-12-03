@@ -176,4 +176,4 @@ lives in the pipeline.
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -8,7 +8,7 @@
 #           green-vbc → adversarial-audit → cross-validate → regression-check →
 #           review-prep → exec-summary
 #
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
+# 
 
 domain: local-issues-worktree-pipeline-v1
 variables:

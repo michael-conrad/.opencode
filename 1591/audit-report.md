@@ -120,4 +120,4 @@ The dispatch-table sub-step exposure defect identified in #1591 is **limited to 
 
 The `completion` task appears in dispatch tables across many skills, but it is a universal workflow-end task, not a sub-step of any Operating Protocol. It is only a DEFECT in `spec-creation` because the Operating Protocol explicitly lists it as a numbered step (step 11).
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

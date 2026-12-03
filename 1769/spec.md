@@ -28,4 +28,4 @@ The writing-plans SKILL.md marks 3 tasks (create, retroactive, completion) as `o
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

@@ -203,5 +203,5 @@ This skill operates in the main repo directory (direct-branch mode). When `WORKT
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
-*Co-authored with AI: OpenCode*
+**
+**

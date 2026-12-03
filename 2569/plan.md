@@ -175,4 +175,4 @@ runs last.
 - `reference-integrity` runs before committing any agent-facing markdown
   change.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

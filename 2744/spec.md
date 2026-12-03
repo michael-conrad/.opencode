@@ -92,4 +92,4 @@ Every stated root cause is covered: the missing standard is landed by R-1/R-2, w
 
 All success criteria SHALL pass before this deliverable is complete; partial implementation is not permitted. The validation record at `.issues/2744/audit/validation.yaml` carries the loop history.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

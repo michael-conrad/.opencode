@@ -359,4 +359,4 @@ evidence: "with-test-home opencode run; stderr-based assertions for absence of .
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

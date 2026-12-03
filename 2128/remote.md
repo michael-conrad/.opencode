@@ -54,4 +54,4 @@ Remove 12 Junie-specific items, 2 overlapping sections, 1 covered section, 2 pur
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

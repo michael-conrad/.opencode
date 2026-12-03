@@ -104,4 +104,4 @@ the local record).
 - Filed from session 2026-10-09 after the `.opencode#1205` triage deadlock.
 - Related: `.opencode#1205` (the moot issue whose remote mirror stayed OPEN).
 
-🤖 Co-authored with AI: OpenCode
+🤖 

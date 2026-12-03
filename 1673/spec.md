@@ -214,4 +214,4 @@ The `.issues/` directory is gitignored in the main branch (`.gitignore:/.issues/
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

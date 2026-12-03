@@ -36,4 +36,3 @@ Low — fixed by #1144. Remaining action: update spec to reflect actual fix.
 
 ---
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

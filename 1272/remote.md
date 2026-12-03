@@ -82,4 +82,4 @@ The key change: remove `entry.name.startswith(".")` — a `.git` file or directo
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

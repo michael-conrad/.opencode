@@ -113,4 +113,4 @@ Every implementation pipeline gate from `implementation-pipeline/SKILL.md` Trigg
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

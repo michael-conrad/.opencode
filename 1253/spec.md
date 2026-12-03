@@ -302,4 +302,4 @@ All current-state claims above were verified live on 2026-10-16 (uv 0.11.19):
 - **Vendored file:** `tools/web-search-mcp.py` is vendored
   (provenance header in file); only its dependency pins change — body untouched.
 
-*Co-authored with AI: OpenCode*
+**

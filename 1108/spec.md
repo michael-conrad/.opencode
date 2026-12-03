@@ -49,4 +49,3 @@ All SC-1 through SC-13 must PASS for this spec to be complete.
 
 None — independent from the `solve` spec. Both can be implemented in parallel.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

@@ -137,4 +137,4 @@ Every SC covered exactly once; no orphan items; no items outside the SC set
 No STATUS fields here; implementation state lives in the pipeline; measured
 run history lands in this issue's validation record.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

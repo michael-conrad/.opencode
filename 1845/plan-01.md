@@ -52,4 +52,4 @@ Write and run a behavioral enforcement test that verifies no SC lobotomization o
 
 This is the final phase. After completion, proceed to `verification-before-completion` then `finishing-a-development-branch`.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

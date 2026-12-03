@@ -75,4 +75,4 @@ Each phase file includes the following mandatory pipeline gates:
 - Review-prep — compare URL, PR body
 - Cleanup — post-merge branch deletion, issue closure
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -11,4 +11,4 @@
 - TDD-4: Update `create-and-validate.md` Step 10 validation to verify skill names exist in skill deck (SC-3)
 - TDD-5: Update `create.md` operating protocol Step 7 to reference skill-dispatch format (SC-1)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

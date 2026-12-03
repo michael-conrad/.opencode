@@ -52,4 +52,4 @@ The `dependency_contract` section is referenced only in `research.md` (lines 41,
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

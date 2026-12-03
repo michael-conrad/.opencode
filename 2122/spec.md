@@ -173,4 +173,4 @@ N/A — This spec is a refactoring of internal guideline and skill card files. N
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

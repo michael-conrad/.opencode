@@ -57,4 +57,4 @@ Submodule files: see https://github.com/michael-conrad/.opencode/issues/391
 - 1.0: Initial spec — 2026-05-04
 - 1.1: Revised — stripped `.opencode/` file references (belong to #391); corrected to parent-only scope; added placeholder pattern for tag naming
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

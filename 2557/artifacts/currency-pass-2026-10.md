@@ -71,4 +71,4 @@ the card's selection guidance context (item 9 — tier unchanged).
   across searches (no new mainstream container emerged); considered adequate for
   an advisory tier.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

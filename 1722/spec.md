@@ -17,4 +17,4 @@
 - SC-13: `opencode-cli run` with audit prompt → stderr shows role-differentiated dispatch
 - SC-14: `opencode-cli run` in 1-model-family environment → no `INSUFFICIENT_FAMILIES`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

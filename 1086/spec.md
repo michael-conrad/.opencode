@@ -186,4 +186,4 @@ Phase 2 and Phase 3 are independent (spec/plan writers and auditors each incorpo
 |---------|------|--------|--------|
 | 1.0 | 2026-06-08 | Initial spec | 🤖 OpenCode (ollama-cloud/deepseek-v4-flash) |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

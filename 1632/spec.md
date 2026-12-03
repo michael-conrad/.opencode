@@ -6,4 +6,4 @@ See https://github.com/michael-conrad/.opencode/issues/1817
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

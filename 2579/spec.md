@@ -112,4 +112,4 @@ Each SC maps to exactly one item. RED states were verified against the live tree
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

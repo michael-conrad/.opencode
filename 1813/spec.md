@@ -45,4 +45,4 @@ Add a test that verifies the agent does NOT create a submodule-only PR.
 | `skills/git-workflow/tasks/pre-work.md` | Add no-op branch guard |
 | `tests/behaviors/submodule-only-pr-blocked.sh` | New behavioral test |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

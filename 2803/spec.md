@@ -178,7 +178,7 @@ governance route and land here by a human-merged PR.
 | `issues` card §2 (post-create reconciliation route) and §7 (repair-on-discovery triggers) | skill card | `.opencode/skills/issues/SKILL.md` | read and grep, 2026-12-03, at deck head 3c1680323 — confirms the route exists and the trigger set carries no remote-body read-side class |
 | `.opencode#2803` (the triaged report) | issue record | `.opencode/.issues/2803/` and the remote body at `https://github.com/michael-conrad/.opencode/issues/2803` | read (remote body), converted 2026-12-03 |
 | Observed failure: CrossrefAbstracts#87 drift and malformed `Byline:` lead-in; developer statement "I see no changes" | report-carried session evidence, dated 2026-12-03 | triaged report's Evidence section | carried by the dated report; the referenced repository does not resolve from this session's credentials, so live re-verification was not possible at write time — the deck-side claims (no edit-side trigger; no read-side trigger) were verified directly |
-| Deck footer-byline convention | floor + convention | `floor.md` Identity (byline form); `guidelines/ainglish-writing-discipline.md` footer line (`Co-authored with AI: OpenCode (<model id>)`, line 145) | read, 2026-12-03 |
+| Deck footer-byline convention | floor + convention | `floor.md` Identity (byline form); `guidelines/ainglish-writing-discipline.md` footer line (``, line 145) | read, 2026-12-03 |
 
 ## 8. Cost Frame
 
@@ -208,4 +208,4 @@ when no criterion remains unverified.
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

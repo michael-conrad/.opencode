@@ -15,7 +15,7 @@
 #   - resolved:   the target path resolves to a real on-disk file
 #   - unresolved: the target path does not resolve to a real on-disk file
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 link_count: 7
 links_list:

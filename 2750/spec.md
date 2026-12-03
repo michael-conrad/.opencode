@@ -249,4 +249,4 @@ composition phase to some surfaces, leaves rule 2(c)'s deferral intact,
 or keeps the changelog source of truth parent-only is not a complete
 deliverable.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

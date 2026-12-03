@@ -28,4 +28,4 @@ The `local-issues` tool outputs bare issue numbers (`#7 [open] Title`) and only 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

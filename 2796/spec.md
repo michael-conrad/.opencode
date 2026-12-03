@@ -122,4 +122,4 @@ The deliverable is complete only when every success criterion above passes: SC-1
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

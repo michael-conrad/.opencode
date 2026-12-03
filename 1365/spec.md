@@ -58,4 +58,4 @@ For each claim in the spec's Problem Statement section:
 | SC-5 | Procedure steps for feasibility verification added | `string` | grep for feasibility procedure in spec-audit.md |
 | SC-6 | Behavioral test: spec-audit correctly evaluates a change spec (PASS on accuracy/feasibility, not blanket FAIL) | `behavioral` | `opencode-cli run` → auditor returns PASS for SC-CODEBASE-ACCURACY and SC-FEASIBILITY on a valid change spec |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -99,4 +99,4 @@ The paper will follow the academic peer review pipeline from [#125](https://gith
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -36,4 +36,4 @@ These patterns produced a multi-hour revision cycle for a single issue. Without 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

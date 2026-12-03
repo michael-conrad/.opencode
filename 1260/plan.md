@@ -123,4 +123,4 @@ N/A — single phase. After G16 (exec-summary), proceed to Post-All-Phases Sweep
 
 **Plan created for [michael-conrad/.opencode#1260](https://github.com/michael-conrad/.opencode/issues/1260) (SPEC-FIX: sub-agent detection broken). 1 phase, 3 items, 16 gates.**
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

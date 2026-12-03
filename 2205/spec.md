@@ -128,4 +128,4 @@ Delete `executing-plans/` skill directory. Remove or update all stale `implement
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

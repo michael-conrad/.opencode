@@ -257,7 +257,7 @@ timeout: ">=600000ms bash-tool timeout; no GNU timeout"
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**
 ## Lifecycle Events
 
 | Timestamp | Event | Details |

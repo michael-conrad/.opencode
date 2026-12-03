@@ -109,4 +109,4 @@ This is functionally equivalent to a **linguistic compute virus**: a sequence of
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

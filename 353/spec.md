@@ -43,4 +43,4 @@ The frontmatter validation warning must be promoted from a passive informational
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

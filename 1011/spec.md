@@ -264,4 +264,4 @@ plan-item-anchored scope rule to reference the floor rule (collapsing scope
 governance to two sites) is retirement-review material, not part of this
 change.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

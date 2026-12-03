@@ -101,4 +101,4 @@ After this spec is approved, invoke `writing-plans` to create `.opencode/.issues
 | Direct source search | `ls .opencode/tests-v2/behaviors/` | Identify existing behavioral test patterns |
 | MCP search | `srclight_search_symbols("spec-creation")` | Verify spec-creation pipeline exists |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

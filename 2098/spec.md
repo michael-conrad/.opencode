@@ -79,4 +79,4 @@ For each identified skill, the remediation MUST:
 - All existing trigger phrases still route correctly via dispatcher
 - No functionality lost in the split
 
-🤖 Co-authored with AI: OpenCode (nemotron-3-ultra-free)
+🤖 

@@ -480,4 +480,4 @@ invariants:
 - [ ] PR CREATION — via `github_create_pull_request`, extract `html_url` from response
 - [ ] POST-MERGE CLEANUP — delete merged branches, close issues, sync dev
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

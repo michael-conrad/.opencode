@@ -152,4 +152,4 @@ Items 1–8: file-read assertions against the amended card texts (each item's
 instrument is stated in its RED/GREEN). Item 9: the persisted dispatch
 evidence file, judged per the `behavioral-testing` card's Tier-1 contract.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

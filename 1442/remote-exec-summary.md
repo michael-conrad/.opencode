@@ -40,4 +40,4 @@ After creation, `local-issues sync 1442` MUST be run and the result committed to
 The implementation plan will be created in `.issues/1442/plan.md` after approval.
 AI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

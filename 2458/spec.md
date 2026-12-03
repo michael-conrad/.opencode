@@ -295,5 +295,5 @@ Out-of-scope advisory (won't-fix in this revision): validator note that `spec-cr
 
 ---
 
-Co-authored with AI: OpenCode
-Co-authored with AI: OpenCode (huggingface/deepseek-ai/DeepSeek-V4-Flash-0731)
+
+

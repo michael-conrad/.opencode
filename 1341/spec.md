@@ -8,4 +8,4 @@
 - Item 3.1: Behavioral Test — Orchestrator No Inline Work (SC-14)
 - Item 3.2: Behavioral Test — Behavioral TDD Enforcement (SC-19)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

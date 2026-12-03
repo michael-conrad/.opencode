@@ -198,4 +198,4 @@ SC-3
 
 This plan has 4 phases. Single-task plan (one phase) — no sub-issues needed.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

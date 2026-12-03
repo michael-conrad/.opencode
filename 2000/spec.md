@@ -150,4 +150,4 @@ The skill and task cards hard-code counts for items in other skills (e.g., "22-s
 | Remove `completion` from parent dispatch table | Internal pipeline step — belongs in the sub-skill's task file |
 | Keep `holistic-self-check` as real dispatch entry | User-facing pre-completion check that can be invoked independently |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

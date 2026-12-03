@@ -109,4 +109,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

@@ -73,4 +73,4 @@ A standalone `remediate-legacy` command in the tool's mutation family: detection
 | R-6, SC-4 | the filing's non-actionable-noise complaint — the warning's manual-remediation directive becomes resolvable by the tool it names |
 | Root causes 1–2 | R-1 (the matched actor, structured and recorded) — covered by SC-1/SC-2/SC-3 |
 
-🤖 Co-authored with AI: OpenCode
+🤖 

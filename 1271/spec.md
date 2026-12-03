@@ -142,4 +142,4 @@ if wanted), not a blocker to closure.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

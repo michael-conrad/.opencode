@@ -257,4 +257,4 @@ Verify that all `Read [Text](path)` references in the updated auditor task files
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

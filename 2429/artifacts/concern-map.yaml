@@ -8,7 +8,7 @@ archived_content: |
     # Regenerated 2026-09-03 (scope H): Concern 6 added — spec-creation create-task
     # numbering integrity (remote-number-first flow, SC-11, R-23/R-24); Phase 9 boundary.
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H (validate-findings category 4 FAIL).
-    # Co-authored with AI: OpenCode
+    # 
     status: complete
     source: "formalized from brainstorming preliminary + live verification; scope-H concern derived from spec.md §1 blockquote/§3 SC-11/§5 Item 11 + live read of skills/spec-creation/tasks/create.md (2026-09-03)"
     produced_at: "2026-09-03T22:25:00Z"

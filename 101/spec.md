@@ -81,4 +81,4 @@ Add explicit instruction to `adversarial-audit/SKILL.md` prohibiting the literal
 
 - **v1.0** — Initial creation from infrastructure fixes discovered during remediate/695-audit-verification work
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

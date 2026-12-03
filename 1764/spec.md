@@ -28,4 +28,4 @@ The plan-structure.md task currently uses a flat step list. The spec requires re
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

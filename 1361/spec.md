@@ -61,4 +61,4 @@ This applies to **configuration and tooling defects** that are surfaced as warni
 - Parent: None
 - Children: None
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

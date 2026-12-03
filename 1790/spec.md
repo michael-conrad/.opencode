@@ -87,4 +87,4 @@ These files are **out of scope** for this spec. The root cause (tests written be
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

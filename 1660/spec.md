@@ -177,4 +177,4 @@ The clean-room plan is returned as a result contract field (in-memory markdown),
 6. **AFFECTED FILES EXPANDED** — operating-protocol.md added.
 7. **CROSS-CUTTING NOTED** — #1452 (dispatch target) and #1374 (Plan Format Requirements) acknowledged with ordering guidance.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

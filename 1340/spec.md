@@ -10,4 +10,4 @@
 - TDD-3: Add completion-core step to post-RED sections in `plan-structure.md` (SC-9)
 - TDD-4: Update `create-and-validate.md` Step 10 validation to require post-RED pipeline gates (SC-7, SC-8, SC-9)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

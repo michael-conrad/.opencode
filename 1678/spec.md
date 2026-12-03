@@ -200,4 +200,4 @@ Before any implementation, write behavioral enforcement tests in `.opencode/test
 
 Behavioral tests MUST use stderr-based assertion helpers (`assert_stderr_pattern_present`/`assert_stderr_pattern_absent_all_models`) to verify agent actions (skill dispatches, file reads, tool invocations). Prose-recall prompts are NOT accepted as valid behavioral tests.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

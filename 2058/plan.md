@@ -191,4 +191,4 @@ All mandatory implementation-pipeline steps are enumerated in the phase structur
 
 Authorization scope: `for_pr`, halt_at: `pr_created`. Plan is auto-approved per cascade matrix.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

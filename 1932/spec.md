@@ -327,4 +327,4 @@ The `AGENTS.md` Cross-Reference Load Directive is replaced with the Read-Link Cr
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

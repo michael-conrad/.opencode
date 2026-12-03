@@ -60,4 +60,4 @@ Bug confirmed by running the planner against `tmp/check-pr-problem.yaml` (6 acti
 - No schema changes, no new dependencies
 - Fix already applied and verified in working session
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

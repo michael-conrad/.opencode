@@ -103,4 +103,4 @@ Remove `session-trigger-002`, `session-trigger-003`, and `session-trigger-006` e
 | SC-13 | `session-enforcement.ts` inline work detector (lines 1146-1204) still functions — `getCurrentBranch()` and `isPairModeBranch()` kept | Behavioral test — edit on non-pair branch triggers inline work warning |
 | SC-14 | `session_context_triggers.py` still emits `pair_mode_resume`, `stale_stash`, `merge_conflict`, `unpushed_commits`, `orphaned_worktrees` triggers | Behavioral test — session start with stale stash or pair-mode branch |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -190,4 +190,4 @@ rationale, which only the rule text at the decision point addresses.
 
 Artifacts for agents: `.opencode/.issues/2653/`.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

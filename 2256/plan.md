@@ -935,4 +935,4 @@ The blast radius is confined to the plan skill card set and its reference docume
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

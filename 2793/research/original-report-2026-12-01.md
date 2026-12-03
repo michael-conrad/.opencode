@@ -36,5 +36,5 @@ The deck should scope-match behavioral-evidence routing instead of making one in
 Triage as a deck governance item: amend `.opencode/skills/behavioral-testing/SKILL.md` (§1, §9's applicability posture), `.opencode/skills/verify/SKILL.md` (§11, §12), and/or `tests-v2/AGENTS.md`'s Scope Anchor with the two-sided statement (harness-only in the deck repo; sanctioned non-harness instrument list in consuming repos). Upstream PR through the deck's own change process.
 
 ---
-🤖 Co-authored with AI: OpenCode — filed from the consuming-repo cycle this defect broke.
+🤖  — filed from the consuming-repo cycle this defect broke.
 

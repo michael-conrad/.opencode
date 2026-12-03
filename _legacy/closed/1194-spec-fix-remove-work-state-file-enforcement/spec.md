@@ -31,4 +31,4 @@ Gate tests file existence + string patterns only. Agents fabricate expected arti
 | SC-4 | SKIP_DISPATCH_CHECK references removed | string |
 | SC-5 | Commit without work-*.md succeeds | behavioral |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -359,4 +359,4 @@ repo-aware not-found repair live in `.opencode#2549` and are not repeated here.
 - **`lessons-learned` consumption workflow and store doctrine content** —
   governed by the canonical guide's own process, not by this friction spec.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

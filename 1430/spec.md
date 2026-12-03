@@ -34,4 +34,4 @@ and MUST NOT base implementation on this summary.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

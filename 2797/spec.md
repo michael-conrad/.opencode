@@ -108,4 +108,4 @@ Every success criterion SC-1 through SC-6 passes before the deliverable is compl
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

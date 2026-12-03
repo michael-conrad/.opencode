@@ -182,4 +182,4 @@ The file contains two `critical-rules-012` entries (### [critical-rules-012] sec
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

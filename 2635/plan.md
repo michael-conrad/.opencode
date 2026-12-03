@@ -90,4 +90,4 @@ line — is covered exactly, with no undeclared files touched. Fixtures,
 tables, and `vector_db/` are spec-excluded and untouched. Deletions are
 git-tracked and recoverable; no destructive step lacks rollback.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

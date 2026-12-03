@@ -22,4 +22,4 @@ Under trunk-based development:
 
 https://github.com/michael-conrad/.opencode/issues/1632 — [SPEC] Redesign pre-push Gate 1 for trunk-based development
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -15,4 +15,4 @@ Add complete DISPATCH_GATE subsections to the 3 cards that are missing or incomp
 - SC-DG-2: `playwright-cli/SKILL.md` has complete DISPATCH_GATE; only DISPATCH_GATE section modified
 - SC-DG-3: `solve/SKILL.md` gains missing subsections; existing content preserved
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

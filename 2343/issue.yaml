@@ -33,7 +33,7 @@ body: "## Problem\n\nwriting-plans validate.md Category 1 requires every phase t
   \ under the session workdir.\n\n## Related\n\n- #1459 / #1994 / #2000 (closed) —\
   \ earlier plan-format defect families; #2000 is closed and predates the current\
   \ flat create.md, so this specific create→validate Procedure mismatch is untracked.\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+  \n\U0001F916 "
 created_at: '2026-08-26T22:13:44Z'
 updated_at: '2026-10-05T19:39:01+00:00'
 remote_issue: 2343

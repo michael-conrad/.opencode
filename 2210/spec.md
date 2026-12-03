@@ -323,4 +323,4 @@ Create `reference/cost-model-standards.md` declaring:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

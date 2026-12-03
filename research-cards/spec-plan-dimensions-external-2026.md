@@ -53,4 +53,4 @@ The 2026 external consensus (GitHub Spec Kit, AWS Kiro, EARS notation, agentic-e
 
 No external 2026 source names a dimension the deck's restored criteria miss that outweighs ceremony risk. The six gaps found in the attic-vs-deck re-analysis (solution sufficiency, problem fit, item atomicity, instrument-nature match, approach fidelity, surface coverage) remain the load-bearing expansion; external sources corroborate four of the six. Candidates 1 and 3 above are the only externally-sourced additions worth considering; 2, 4, 5 are declined (duplication or lifecycle ceremony).
 
-*Co-authored with AI: OpenCode*
+**

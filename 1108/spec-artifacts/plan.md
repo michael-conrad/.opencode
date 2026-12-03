@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 
 **Plan structure decision:** separate (multi-task spec with 5 phases across independent concern boundaries)
 
@@ -303,4 +303,3 @@ The spec (#1108) has been updated per pipeline-readiness requirements (see #1110
 
 These changes satisfy PR-1 (atomicity), PR-2 (dependency DAG), PR-3 (single concern), and PR-4 (phase DAG) checks.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

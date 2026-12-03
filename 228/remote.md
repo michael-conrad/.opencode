@@ -85,4 +85,4 @@ Create `.issues/lessons/learned/<lesson-id>/index.md` for each individual lesson
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

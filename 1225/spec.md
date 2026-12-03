@@ -45,4 +45,4 @@ Add a post-merge issue-closure sweep to the `cleanup` task (or as a new sub-task
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

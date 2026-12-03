@@ -56,4 +56,4 @@ The behavioral test PASSES (RED phase — fails before fix, GREEN phase — pass
 - The test must be a real-domain task, not prose-recall
 - The test file should follow the existing pattern in `.opencode/tests-v2/behaviors/`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

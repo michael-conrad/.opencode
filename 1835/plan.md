@@ -50,4 +50,4 @@
 
 This plan was created from the approved spec #1835. The spec has 52 SCs across 4 parts (A-D) and 35+ affected files. The plan uses a 10-phase three-tier structure: 1 global pre-phase, 8 per-file RED/GREEN phases, 1 global post-phase. All implementation-pipeline gate steps are enumerated in the phase structure. Step numbering is globally sequential across all phases. Phase exit criteria for behavioral SCs include both behavior_run artifact generation and behavioral-test-evaluation clean-room dispatch steps.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

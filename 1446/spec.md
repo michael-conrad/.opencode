@@ -89,4 +89,4 @@ Two changes to `write.md`:
 
 After this spec is approved, invoke `writing-plans` to create `.issues/{N}/plan.md` before implementation begins.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -88,4 +88,4 @@ Resolves `.opencode#2661`.
 - Anchors: `skills/issues/SKILL.md` §4 (the hierarchy sentence), `skills/work/SKILL.md` rule 2 (the authorization check), `skills/plan/SKILL.md` (the derivation guard), `skills/git-workflow-pr/SKILL.md` §3 (the deferred PR shape), `.opencode/.issues/2658/` (the measured recomposition), `.opencode/.issues/2582/audit/tier1-dispatch-SC15-20261013.yaml` (the behavioral instrument model).
 - Design converged with the developer in the session of 2026-10-23; the split was performed per the developer's directive, not proposed.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

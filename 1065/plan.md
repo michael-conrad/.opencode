@@ -175,4 +175,4 @@ All 21 variables (p1-p7 red/green/merged) set to `true` → **SAT (+ postconditi
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

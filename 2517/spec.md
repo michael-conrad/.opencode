@@ -102,4 +102,4 @@ alongside `session.yaml`.
 - #2516's floor/vocabulary work (separate spec, in progress).
 
 ---
-*Co-authored with AI: OpenCode*
+**

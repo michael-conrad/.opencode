@@ -109,4 +109,4 @@ If the self-check finds violations in its own output, the sub-agent MUST:
 - `adversarial-audit/SKILL.md` §adversarial-audit-004 (Consensus requires dual PASS), §adversarial-audit-009 (PASS gate requires consensus)
 - Discovered via live audit: Kimi auditor FAIL was overridden by cross-validate with "revision already applied" narrative — revision was text-only, structural graph defect remained
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

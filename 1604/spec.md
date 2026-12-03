@@ -45,4 +45,4 @@ Three defects combine to produce the missing artifact:
 | **Dependencies** | None — single-file change to spec-creation/SKILL.md only |
 | **Rollback** | `git checkout dev -- .opencode/skills/spec-creation/SKILL.md` |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

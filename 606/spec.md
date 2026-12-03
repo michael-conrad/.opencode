@@ -255,4 +255,4 @@ SCENARIO_TAGS["verify-authorization-reapprove-rule"]="content-verification verif
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

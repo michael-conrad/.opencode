@@ -98,4 +98,4 @@ After all removals, grep for `todowrite` in `guidelines/` and `skills/` — conf
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/remove-todowrite-references`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -201,4 +201,4 @@ Verify that Evidence Requirement, No Exceptions, Pre-Response Factual Claim Gate
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flask)
+🤖 

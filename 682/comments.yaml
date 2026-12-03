@@ -83,7 +83,7 @@ comments:
     \ checks within the six main tasks.\n\n### Word Counts Removed from SKILL.md Card\n\
     \nWord counts have no relevance to dispatching agents. Removed from the card.\
     \ The `091-incremental-build.md` limit applies to file authors, not dispatchers.\n\
-    \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
+    \n\U0001F916 "
   created_at: '2026-05-18T02:41:30Z'
   user: michael-conrad
 - body: '## Correction: Execution Mode Architecture
@@ -183,7 +183,7 @@ comments:
     entry needed — this is an implementation detail of `setup-feature`.
 
 
-    🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+    🤖 '
   created_at: '2026-05-18T02:44:34Z'
   user: michael-conrad
 - body: '## Correction: Pair Branches Eliminated
@@ -231,7 +231,7 @@ comments:
     purpose.
 
 
-    🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+    🤖 '
   created_at: '2026-05-18T02:46:22Z'
   user: michael-conrad
 - body: 'Thank you for the history — that confirms the conclusion.
@@ -270,7 +270,7 @@ comments:
     by `setup-feature` dispatching `using-git-worktrees` when set.
 
 
-    🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+    🤖 '
   created_at: '2026-05-18T02:47:14Z'
   user: michael-conrad
 - body: '## Amendment: Scope Gaps from Superseded Issues
@@ -399,6 +399,6 @@ comments:
     ---
 
 
-    🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+    🤖 '
   created_at: '2026-05-20T16:09:08Z'
   user: michael-conrad

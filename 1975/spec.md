@@ -335,4 +335,4 @@ sc_coverage:
       plan_phase: single
 ```
 
-🤖 Co-authored with AI: OpenCode (nemotron-3-ultra-free)
+🤖 

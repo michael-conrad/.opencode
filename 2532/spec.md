@@ -142,4 +142,4 @@ profile.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

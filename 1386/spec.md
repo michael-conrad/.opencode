@@ -54,4 +54,4 @@ For each of the 8 skills:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

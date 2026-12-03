@@ -124,4 +124,4 @@ the item-1 commit; `tools/skildeck lint` runs once at branch completion
 as the deck's consistency gate. The PR carries the executed instrument
 outputs.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3)
+🤖 

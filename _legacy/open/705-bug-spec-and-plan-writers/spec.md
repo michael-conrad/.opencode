@@ -49,4 +49,4 @@ This bug intersects with #763 Principle 3: "Defective spec/plan is on the agent 
 
 Under #763, when an auditor detects SCs written as current-state assertions, the producing agent must autonomously remediate them — rewriting the SCs with MUST/SHALL language — not escalating to the developer.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

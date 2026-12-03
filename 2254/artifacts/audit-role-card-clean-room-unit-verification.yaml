@@ -19,7 +19,7 @@
 # sub-agent" directive) is inventoried as `true`; a card whose Procedure
 # contains no such imperative instruction is inventoried as `false`.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 clean_room_unit_verifications:

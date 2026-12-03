@@ -62,4 +62,4 @@ AI agents MUST read the local spec/plan files for implementation and MUST NOT ba
 | SC-5 | No skip/optional language remains in any spec-creation task file Entry Criteria | `string` | grep for "skipped\|optional\|Optional\|Recommended\|simplicity heuristic" in tasks/*.md Entry Criteria sections — 0 matches |
 | SC-6 | SKILL.md Tasks table has no "Skippable?" or skip column | `string` | grep for "Skippable" in SKILL.md — 0 matches |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

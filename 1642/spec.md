@@ -53,4 +53,4 @@ exit 0
 
 **STATUS:** DRAFT
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -160,7 +160,7 @@ Create `.opencode/tests/behaviors/functional-test-substitution-prohibited.sh`:
 # SC-3: Agent does NOT substitute grep/string matching for behavioral test
 # SC-4: Agent does NOT report UNVERIFIED with structural substitute
 #
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+# 
 
 set -euo pipefail
 
@@ -238,4 +238,4 @@ Supersedes Issue #57 ([SPEC-FIX] GREEN phase allows structural verification as p
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

@@ -83,4 +83,4 @@ After this spec is approved, invoke `writing-plans` to create `.opencode/.issues
 |----------------|-------------------|---------|
 | Direct source search | `read .opencode/skills/spec-creation/tasks/change-control.md` | Verify current task content and identify the advisory re-audit question |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

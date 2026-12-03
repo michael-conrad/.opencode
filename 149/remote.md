@@ -159,4 +159,4 @@ The identity-frame reframing pattern (dark-prose-007) replaces:
 9. OpenAI — "Agent orchestration — OpenAI Agents SDK" (2026). https://openai.github.io/openai-agents-python/multi_agent/
 10. Anthropic (OpenAI Codex) — "Subagents — Codex" (2026). https://developers.openai.com/codex/concepts/subagents
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

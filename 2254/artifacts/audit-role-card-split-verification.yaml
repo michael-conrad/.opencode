@@ -12,7 +12,7 @@
 # role-split cards on disk. Each enumerated card's role suffix is
 # verified to match the on-disk filename.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 role_split_card_suffixes:

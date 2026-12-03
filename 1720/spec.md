@@ -19,4 +19,4 @@
 - SC-3: `qualified-auditor-pool.sh` absent
 - SC-12: Zero occurrences of `INSUFFICIENT_FAMILIES` in codebase
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

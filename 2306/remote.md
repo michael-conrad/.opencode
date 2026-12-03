@@ -34,5 +34,5 @@ source: github
 - Dependencies: `060-tool-usage.md` §4 (authoritative source).
 - Call to action: Review the revised spec reflecting the developer ruling that non-recursive `foreach` is an authorized explicit per-submodule operation.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (ox-alpha)
+🤖 
+🤖 

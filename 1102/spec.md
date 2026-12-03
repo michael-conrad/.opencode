@@ -66,4 +66,4 @@ Currently, worktree initialization is an implicit side effect of the first `list
 - **Depends on:** `.opencode#1156` (slug padding removal) — #1156 changes directory naming from `NNN-slug/` to `NNN/`, which affects how `init` and `sync` create and resolve issue directories. Implement #1156 first or coordinate directory naming.
 - **Superseded by:** None. This is the canonical spec.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

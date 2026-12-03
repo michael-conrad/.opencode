@@ -72,4 +72,4 @@ Add a section to `opencode-config/AGENTS.md` (the repo-specific agent file) docu
 
 - **v1.0** — Initial creation from May 1 paper drift discovery
 
-Co-authored with AI: OpenCode (deepseek-v4-pro)
+

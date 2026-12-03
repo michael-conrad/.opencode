@@ -132,4 +132,4 @@ None. This is standalone — no other PR must merge first.
 - **v1.0** — Initial creation
 - **v2.0** — Fixed misleading line-range reference (838–943) that included preserved trigger/diagnostics code. Replaced with explicit structural deletion targets and added line-number-shift warning. Added exact `echoParts` code before/after for the identityBlock removal. Reduced line estimate from ~105 to ~90. Revised per adversarial audit findings.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

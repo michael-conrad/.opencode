@@ -54,7 +54,7 @@ Phase 4: Add session failure diagnosis documentation
 - Add §Session Failure Diagnosis to tests/AGENTS.md
 - Add cross-reference in .opencode/AGENTS.md
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 ```
 
 ## Phase Completion
@@ -65,4 +65,4 @@ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

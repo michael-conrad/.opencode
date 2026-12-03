@@ -95,4 +95,4 @@ CONTENT_COVERAGE: problem, motivation, approach, alternatives, design-decisions
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -85,4 +85,4 @@ Items 1–6 verify through fact checks (read-assertions on the amended file plus
 
 Implementation state lives in the pipeline; this body carries none.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

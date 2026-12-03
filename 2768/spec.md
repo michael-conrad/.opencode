@@ -105,4 +105,4 @@ Every requirement traces to at least one SC; every SC traces to at least one req
 
 Every success criterion (SC-1 through SC-4) passes before the deliverable is complete; partial implementation is not permitted — a card whose foreclosure, cross-reference, or confinement passes while the behavioral criterion is unrun is not completion.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

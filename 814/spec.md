@@ -6,8 +6,8 @@ When an AI agent edits an existing file (source code docstring, issue comment, P
 
 | Artifact | Content |
 |----------|---------|
-| **Original byline** | `*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*` |
-| **After edit by new agent** | `🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)` |
+| **Original byline** | `**` |
+| **After edit by new agent** | `🤖 ` |
 
 Two independent changes occurred:
 1. **Identity overwrite**: `ollama-cloud/deepseek-v4-flash` → `opencode/deepseek-v4-flash-free` (the editing agent substituted its own model ID for the original author's)
@@ -45,20 +45,20 @@ Add a new subsection (after "Standalone Byline Correction — FORBIDDEN" at line
 # BEFORE edit (existing file):
 """Module description.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 """
 
 # AFTER edit by new agent (CORRECT — preserve + append):
 """Module description with new feature.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
-Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+
+
 """
 
 # AFTER edit by new agent (WRONG — identity overwrite):
 """Module description with new feature.
 
-Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+
 """
 ```
 
@@ -67,12 +67,12 @@ Co-authored with AI: OpenCode (ollama-cloud/glm-5)
 ```markdown
 # BEFORE (existing issue comment):
 Implementation complete.
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 
 
 # AFTER edit (CORRECT — preserve + append):
 Implementation complete with additional changes.
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+🤖 
+🤖 
 ```
 
 ## Success Criteria

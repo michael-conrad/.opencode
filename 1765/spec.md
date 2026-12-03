@@ -28,4 +28,4 @@ New skills are created with procedure text (step definitions, entry/exit criteri
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

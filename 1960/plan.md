@@ -96,4 +96,4 @@
 
 > **Self-remediation protocol:** If any step fails, the agent MUST self-remediate before proceeding. Do not skip the failed step. Do not ask the developer for guidance unless remediation has been exhausted. After remediation, re-verify the step before proceeding to the next step.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

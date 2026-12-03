@@ -305,5 +305,5 @@ The following edge cases are defined for the implementation:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 
+🤖 

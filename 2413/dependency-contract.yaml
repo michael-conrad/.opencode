@@ -43,4 +43,4 @@ cross_phase_edges:
     to: 3
     rationale: "Phase 3 verifies the schema produced by Phase 1 against contract templates. The verification can only run after the Phase 1 artifact is generated."
 
-Co-authored with AI: OpenCode (DeepSeek-V4-Flash)
+

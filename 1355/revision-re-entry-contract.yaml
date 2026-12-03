@@ -26,4 +26,4 @@ revision_re_entry:
       constraints:
         - 'on_partial_revision: cascade_is_limited_to_affected_scs'
 
-Co-authored with AI: OpenCode (deepseek-v4-pro)
+

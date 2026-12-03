@@ -67,4 +67,4 @@ This repo uses [viewport-editor](https://github.com/michael-conrad/viewport-edit
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

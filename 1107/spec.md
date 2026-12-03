@@ -46,4 +46,3 @@ All SC-1 through SC-11 must PASS for this spec to be complete.
 
 None — independent from the `plan` spec.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

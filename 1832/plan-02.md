@@ -66,7 +66,7 @@ Phase 2: Unify model discovery in with-test-home
 - Remove ollama_models() function
 - Add behavioral enforcement tests for SC-2 through SC-6
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 ```
 
 ## Phase Completion
@@ -78,4 +78,4 @@ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

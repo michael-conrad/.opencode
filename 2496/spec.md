@@ -32,4 +32,4 @@ All SCs structural (fact-decidable) — content and dispatch-surface checks.
 
 File remote (this issue) → local spec → submodule feature branch → card + routing edits → skildeck/reference-integrity → PR → human merge.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

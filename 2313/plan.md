@@ -226,4 +226,4 @@ reachability_check: git merge-base --is-ancestor <pointer_sha> origin/$DEFAULT_B
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

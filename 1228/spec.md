@@ -134,4 +134,4 @@ testable, so all criteria are structural with fact-decidable instruments.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

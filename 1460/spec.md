@@ -68,4 +68,4 @@ This was documented as **Lesson 9** in the session-2026-06-27 lessons learned �
 | SC-7 | `--help` output includes description clarifying Z3 scope (bool/int/real/string) | `string` |
 | SC-8 | Behavioral test verifies sub-agent can parse `--output json` from `solve check` | `behavioral` |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 

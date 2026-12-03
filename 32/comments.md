@@ -106,4 +106,4 @@ print(f"  dconf write {PREFIX}default '{profile_id}'")
 - Issue #32 needs approval before implementation
 - Key open question: will gnome-terminal pick up the profile after a clean restart, or is there a registration mechanism we're missing?
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+

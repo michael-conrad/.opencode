@@ -225,4 +225,4 @@ depends on items 1–3.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

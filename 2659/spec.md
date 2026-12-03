@@ -94,4 +94,4 @@ Store history facts, verified this session from the store's own log: the researc
 - Store-entry commit for the research card: `fcf67465` (2026-10-23); last commit on the plan record: `80c7ad97c` (2026-10-14 era).
 - Deck claim the #2615 record fed: `skills/git-workflow-pr/SKILL.md` §4 — corrected by `.opencode#2658`.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

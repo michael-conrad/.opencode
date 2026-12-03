@@ -44,4 +44,4 @@ Developer direction 2026-10-06: a spec to remove the md tool is in order.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

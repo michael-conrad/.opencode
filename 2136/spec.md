@@ -33,4 +33,4 @@ Closes #2121
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

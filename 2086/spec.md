@@ -26,4 +26,4 @@ The audit skill's DiMo chain dispatch pattern tells the orchestrator to dispatch
 | SC-2 | Trigger Dispatch Table header clarifies 4 sequential task() calls per row | string |
 | SC-3 | No remaining language suggesting monolithic single-task dispatch | string |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

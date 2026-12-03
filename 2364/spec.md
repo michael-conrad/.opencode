@@ -158,4 +158,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/Qwen/Qwen3.8-2.4T-A95B)
+🤖 

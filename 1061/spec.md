@@ -225,4 +225,4 @@ This spec depends on the artifact underlay defined in [parent coordination issue
 | Local docs | `implementation-pipeline/SKILL.md` | Verify pipeline step labels for event emission |
 | Requirements analysis | `tmp/spec-output-requirements-analysis.md` items 10, 21, 22, 24, 29, 30, 33, 35, 37 | Source requirements for all success criteria |
 
-**Co-authored with AI: OpenCode (deepseek-v4-flash)**
+****

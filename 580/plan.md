@@ -211,4 +211,4 @@ No transition — single phase, single concern.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

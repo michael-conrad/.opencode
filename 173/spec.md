@@ -50,4 +50,4 @@ The `local-issues` tool (or a companion script) must support setting up `.issues
 2. **`setup` is idempotent**: If the worktree already exists, `setup` should verify it and exit cleanly (no-op).
 3. **Submodule init check**: Before creating a worktree in a submodule, verify `git submodule status` shows it's initialized. If not, print actionable error.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

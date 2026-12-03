@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-authored; plan for spec .opencode#2793 under the deck-governance path, 2026-12-02 -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 
 
 # Plan — Scope-match behavioral-SC evidence routing (.opencode#2793)
 

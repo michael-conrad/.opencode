@@ -27,4 +27,4 @@ The writing-plans `create/plan-structure` and `create/create-and-validate` tasks
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

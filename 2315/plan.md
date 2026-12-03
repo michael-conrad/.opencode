@@ -178,6 +178,6 @@ Check your tool list for a tool named `task`.
 | 2026-09-30T05:50:13Z | `plan_created` | Plan file `.opencode/.issues/2315/plan.md` verified by writing-plans/tasks/completion, phase count = 2 (Phase 1: RAGSync configuration and registration, SC-1..SC-5/SC-7, steps 1-39; Phase 2: Documentation and deck srclight purge, SC-6/SC-8/SC-9 behavioral variant, steps 40-55; Post-implementation gates steps 56-63) following validation pass 5 PASS (all 6 categories; validate-findings @ db878a03) of the revised plan artifacts (plan.md + plan-01 + plan-02 @ 422f0a86; research artifacts @ ccbaa206) against the substantively revised 2026-09-30 spec (SC set SC-1..SC-9 unchanged); dependency-contract.yaml present and consistent; lifecycle event appended and synced to issues-data |
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode
-🤖 Co-authored with AI: OpenCode
+🤖 
+🤖 
+🤖 

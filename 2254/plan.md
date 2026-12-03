@@ -707,4 +707,4 @@ Affected files and impact zones from the blast-radius artifact:
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

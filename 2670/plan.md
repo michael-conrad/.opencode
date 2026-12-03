@@ -64,4 +64,4 @@ Item 1 → Item 2 (Item 2's pointer targets Item 1's row). Item 3, Item 4, Item 
 
 Mechanized enforcement of any kind; attic restorations; changes to the session-init banner, `research`, deprecation-encounter-protocol, or tests-v2 R-20's text; new cards or guidelines; floor restructuring beyond the three clauses; re-review loops.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

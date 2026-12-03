@@ -7,4 +7,4 @@
 - Write behavioral test for SC-9: for_pr scope with missing plan
 - Run tests and iterate until PASS
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

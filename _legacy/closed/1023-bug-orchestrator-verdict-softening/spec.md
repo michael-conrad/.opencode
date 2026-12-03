@@ -20,4 +20,4 @@ Orchestrator nearly reclassified 2 FAIL criteria as intentional design decisions
 - Any per_criterion FAIL -> overall FAIL
 - Remediate the 2 regression FAILs
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

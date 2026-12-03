@@ -91,4 +91,4 @@ All `.opencode/skills/*/SKILL.md` files listed above — `description` field in 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

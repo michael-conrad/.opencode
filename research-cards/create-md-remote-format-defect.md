@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
-<!-- Co-authored with AI: OpenCode (deepseek-v4-flash-free) -->
+<!--  -->
 
 # Research Card: create.md Remote Issue Body Format Defect
 

@@ -239,4 +239,4 @@ After Phase 1's gate 14:
 
 ---
 
-**Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)**
+****

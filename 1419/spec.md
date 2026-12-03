@@ -32,4 +32,4 @@ counter is an infinite-loop defect vector.
 | `guidelines/000-critical-rules.md` | Add Tier 1 critical violation for missing loop counter |
 | `.opencode/.issues/1418/spec.md` | Add SC-11 to success criteria table |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

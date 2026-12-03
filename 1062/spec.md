@@ -219,4 +219,4 @@ All SCs (SC-1 through SC-16) are bound to Phase 1.
 | Local docs | `implementation-pipeline/tasks/` | Verify task directory structure for new files |
 | Requirements analysis | `tmp/spec-output-requirements-analysis.md` items 26, 27, 28, 38 | Source requirements for success criteria |
 
-**Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)**
+****

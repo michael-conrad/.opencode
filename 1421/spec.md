@@ -299,4 +299,4 @@ None — all SCs are phase-specific.
 | Local docs | `guidelines/080-code-standards.md` | Identify insertion point for YAML-only rule |
 | Session evidence | Session `ses_0ffeba217ffeyz4dmcrgle5cLK` | Root cause analysis of gap-fill regression |
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

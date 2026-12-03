@@ -54,4 +54,4 @@ Phase 6: Depth-First Final State (iterate ALL discovered repos depth-first: subm
 | SC-7 | Phase 3 issues are closed cross-repo depth-first | string |
 | SC-8 | Sub-agent executing the revised card produces correct depth-first cleanup ordering | behavioral |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -161,6 +161,6 @@ Register fragment with id `sc-enforcement-gate`:
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-flash)*
+**
 
 🤖 OpenCode (deepseek-flash) ➕ created

@@ -44,4 +44,4 @@ The `pipeline-readiness-gate` task file (`spec-creation/tasks/pipeline-readiness
 **Author:** AI agent
 **Date:** 2026-06-30
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

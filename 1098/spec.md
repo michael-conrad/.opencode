@@ -75,4 +75,4 @@ All three sites already exit with code 1. No exit code changes.
 - Output goes to stderr (`file=sys.stderr`) — consistent with existing error messages
 - The `_print_available_repos()` helper can be called from any error site that needs to show available repos
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

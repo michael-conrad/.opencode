@@ -115,4 +115,4 @@ All owning skills already have the correct trigger phrases in their YAML descrip
 - **Spec author:** OpenCode (deepseek-v4-pro)
 - **Status:** DRAFT
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

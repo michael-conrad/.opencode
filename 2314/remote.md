@@ -40,4 +40,4 @@ The gate is routing text at the dispatch boundaries — the dispatch decision po
 
 **Call to action:** implement the 5 phases in dependency order (dispatch-gate-logic → behavioral-enforcement → behavioral-run-supervision → bypass-path-gates → regression-hardening); all 19 SCs must pass with evidence-type-matched artifacts before completion.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

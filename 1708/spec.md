@@ -40,4 +40,4 @@ The fix is tracked by #1709 (10-phase spec). As of 2026-07-07:
 - Submodules: 30+ submodules, each independently developed
 - Pre-commit hook blocks submodule-pointer-only commits
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

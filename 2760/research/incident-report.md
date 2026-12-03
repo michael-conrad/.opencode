@@ -54,4 +54,4 @@ Contributing factors, from the session's own record:
 
 Suggested deck-side remedies (for triage): a definition-of-stacked-PR pointer in the card's rule 1 or in the authorization-vocabulary entry for `approved for pr`-class tokens; a create-time self-check listing prior open PRs of the same scope before `gh pr create`; an explicit disposition rule for spec-mandated companion PRs (promotion/release shapes); and a precedent note that existing per-layer PRs in consuming repos are violations to remediate, not house style to imitate.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3)
+🤖 

@@ -52,4 +52,4 @@ A comprehensive audit of the entire codebase (skills, guidelines, tests) found t
 - **Depends on:** None — single-file change to `.opencode/guidelines/000-critical-rules.md`
 - **Depended by:** None
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

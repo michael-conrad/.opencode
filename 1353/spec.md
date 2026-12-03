@@ -22,4 +22,4 @@ The PR author created the task files locally during development, staged and comm
 3. Commit pre-existing `skills/implementation-pipeline/tasks/pre-red-baseline.md` — doc-source-currency + SC-ID traceability
 4. Update `skills/implementation-pipeline/tasks/pipeline-executor.md` — expand 14-step table to 16-step with enforcement steps
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

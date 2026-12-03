@@ -142,4 +142,4 @@ rule. Item 4's sweep runs over the completed change. No cycles.
 
 No status fields here; implementation state lives in the pipeline.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -37,4 +37,4 @@ Add checkpoint tag creation as an explicit step in the implementation-pipeline's
 - `#1346` Phase 2 (sub-plan format references the checkpoint tag step)
 - `#1346` Phase 5 (writing-plans skill generates the checkbox from the dispatch table)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

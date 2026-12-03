@@ -40,4 +40,4 @@ The state "work already completed for PR" is never an input assumption; it is a 
 
 Revise rule 1 of `.opencode/skills/git-workflow-pr/SKILL.md` (deck content): invert the assumption — default to not-done; "already complete" is only ever a check outcome; the authorization carries the agent through performing or resuming the remaining workflow to the PR boundary. Deck edit goes through the deck-governance card (`skill-creator`) admission gate and the deck repo's PR process.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

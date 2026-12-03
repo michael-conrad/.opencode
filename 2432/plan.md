@@ -526,7 +526,7 @@ Check your tool list for a tool named `task`.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 
 
 ## lifecycle_events
 

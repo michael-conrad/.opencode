@@ -159,4 +159,4 @@ boundary text the test verifies); Item 11 and 13 are store mutations. The
 branch-level sanction (Item 2) must land with Item 4's commit-card amendment
 consistent in both cards — no card may contradict the sanction.
 
-<!-- 🤖 Co-authored with AI: OpenCode -->
+<!-- 🤖  -->

@@ -281,4 +281,4 @@ If `write.md` exceeds 2,800 words during Item A or B:
 - PDDL domain: `./tmp/pddl/1060/domain.yaml`
 
 <!-- Provenance: AI-generated -->
-<!-- Co-authored with AI: OpenCode (deepseek-v4-flash) -->
+<!--  -->

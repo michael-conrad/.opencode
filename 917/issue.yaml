@@ -93,7 +93,7 @@ body: "\n## Problem\n\nThe `.issues/` worktree on the `issues-data` branch has g
   \ |\n\n## Phases\n\n### Phase 1: CLI Changes (local-issues tool)\n\nImplements Changes\
   \ 1 and 2. RED-before-GREEN for SC-1 through SC-5.\n\n### Phase 2: Pipeline Integration\
   \ (workflow tasks)\n\nImplements Changes 3 and 4. RED-before-GREEN for SC-6 through\
-  \ SC-10.\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+  \ SC-10.\n\n\U0001F916 \n"
 created_at: '2026-05-26T04:26:14Z'
 updated_at: '2026-12-03T17:50:25+00:00'
 remote_issue: 917

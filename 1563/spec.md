@@ -15,4 +15,4 @@ Remove the `verification_sub_agent_dispatched_with_file_list == true` condition 
 - #274 (closed, not_planned)
 - #292 (PR that added the overbroad condition)
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

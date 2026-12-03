@@ -108,4 +108,4 @@ The fix follows a consistent pattern across all affected files:
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

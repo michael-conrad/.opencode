@@ -28,4 +28,4 @@ Minimal rewrite already exists in working directory (~74 lines vs ~1,100 in HEAD
 
 Top 3 risks: opencode-vibeguard dependency for secret redaction, session-init dependency for context injection, no git config enforcement at runtime. Mitigations: verify npm plugin installed, session-init unchanged, pre-commit hooks cover git config.
 
-🤖 Co-authored with AI: OpenCode (nemotron-3-ultra-free)
+🤖 

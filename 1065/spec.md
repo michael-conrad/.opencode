@@ -94,4 +94,4 @@ The `.opencode/` submodule has a manually-created `.issues/` on `issues-data` br
 | Brainstorming session | Current discussion | Qualified-form design, mutation vs read leniency, output format |
 
 <!-- Provenance: AI-generated -->
-<!-- Co-authored with AI: OpenCode (deepseek-v4-flash) -->
+<!--  -->

@@ -60,4 +60,4 @@ Create PR from `feature/1832-test-env-production-parity` → `main` with:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

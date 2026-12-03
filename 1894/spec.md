@@ -124,4 +124,4 @@ The authoritative spec and plan artifacts are at https://github.com/michael-conr
 AI agents MUST read the local spec/plan files for implementation
 and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/nemotron-3-ultra-free)
+🤖 

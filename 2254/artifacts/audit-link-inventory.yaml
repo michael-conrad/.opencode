@@ -18,7 +18,7 @@
 #                 accepted pattern for audit task dispatch links.
 #   - unresolved: the target path does not resolve to a real on-disk file.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 link_count: 5
 links_list:

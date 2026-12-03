@@ -60,4 +60,4 @@ The `github_*` tool name stays in parentheses as a hint to the platform sub-skil
 | SC-5 | All migrated call sites have `<!-- Routes through issue-operations per ... -->` annotation | `string` — grep confirms annotation present |
 | SC-6 | PR operations (`github_create_pull_request`, `github_pull_request_read`) remain in `git-workflow` and `pr-creation-workflow` | `string` — grep confirms these are NOT migrated |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

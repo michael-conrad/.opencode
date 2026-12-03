@@ -110,4 +110,4 @@ made the counter unusable for reservation.
 - Re-reconciling cards (done in #2515).
 
 ---
-*Co-authored with AI: OpenCode*
+**

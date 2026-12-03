@@ -22,4 +22,4 @@ Replace the set notation with plain English: `scope is one of: for_pr, for_imple
 |----|-----------|---------------|---------------------|
 | SC-1 | `auto-dispatch-table.md` gap-fill-path criteria uses plain English, not set notation | `string` | grep confirms no `∈` or `{for_` in the file |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

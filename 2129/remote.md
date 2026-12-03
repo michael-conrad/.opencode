@@ -46,4 +46,4 @@ Remove 8 sections (duplicated or explanatory). Collapse Zero Tolerance + Core Pr
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

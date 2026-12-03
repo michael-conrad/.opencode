@@ -9,4 +9,4 @@
 - TDD-2: Add validation that mapping is exhaustive per dispatch routing table (SC-5)
 - TDD-3: Ensure mapping includes `engineering-approach` for code-implementation concerns (SC-6)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

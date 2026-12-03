@@ -36,4 +36,4 @@ Add a pre-flight step in `pre-work.md` or the routing entry point that proactive
 - Phase: 7 (release-promotion deletion)
 - SC: SC-7 (behavioral — agent routes release PR through `pr-creation-workflow`)
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

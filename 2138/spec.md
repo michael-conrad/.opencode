@@ -90,4 +90,4 @@ A research sub-agent will:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

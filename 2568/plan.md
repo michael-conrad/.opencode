@@ -151,4 +151,4 @@ items (1–4) are in place; Item 8 measures the landed deck and runs last.
   repo carries only the submodule pointer, which rides with real parent-repo
   changes per pointer discipline.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

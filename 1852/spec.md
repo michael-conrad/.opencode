@@ -127,4 +127,4 @@ The cross-reference file tracks both spec-creation locations in its `producer_se
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

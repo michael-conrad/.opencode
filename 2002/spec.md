@@ -45,4 +45,4 @@ Additionally, add a critical-rules entry explicitly classifying direct `github_i
 - Not adding new spec-creation steps
 - Not modifying existing behavioral tests
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

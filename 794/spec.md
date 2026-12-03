@@ -255,4 +255,4 @@ Skills that already reference `assemble-work` correctly need no changes:
 | MCP search | `srclight_search_symbols("divide-and-conquer")`, `srclight_search_symbols("assemble-work")` | Find all cross-references to d&c skill |
 | MCP search | `srclight_search_symbols("orchestrate")` in skill context | Confirm orchestrate.md is dead code |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) created
+🤖  created

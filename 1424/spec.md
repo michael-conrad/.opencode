@@ -58,4 +58,4 @@ None. Self-contained fix to `writing-plans` skill files.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

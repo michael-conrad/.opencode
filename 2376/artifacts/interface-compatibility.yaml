@@ -83,4 +83,4 @@ dependency_contract:
     - The env var fallback pattern (${VAR:-literal}) is preserved; only the literal value changes.
     - No function signature, argument list, or return type changes across any interface.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

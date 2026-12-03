@@ -10,7 +10,7 @@
 # cards. The on-disk state now has ZERO cards carrying YAML frontmatter (first
 # line `---`). This inventory records the accurate post-SC-43 state.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 frontmatter_cards: 0
 

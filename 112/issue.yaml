@@ -74,6 +74,6 @@ body: "## Bug Description\n\nAgent filed fix spec #18 against `michael-conrad/gi
   \ the classification autonomously as part of the design\n- [ ] Behavioral enforcement\
   \ test created and passing\n- [ ] Critical violation entry added to `000-critical-rules.md`\n\
   - [ ] Session context or identity detection extended with sub-folder repo mappings\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
+  \n\U0001F916 "
 remote_url: https://github.com/michael-conrad/.opencode/issues/112
 updated_at: '2026-12-03T18:37:53+00:00'

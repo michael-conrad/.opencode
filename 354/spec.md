@@ -57,4 +57,4 @@ This is purely structural/metadata — zero behavioral impact. These changes are
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

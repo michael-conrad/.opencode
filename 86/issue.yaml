@@ -164,6 +164,6 @@ body: "# [SPEC] Local-First Issue Architecture\n\n## STATUS: 1.1 (DRAFT — NEED
   \ | Changes |\n|---|---|---|---|\n| 1.0 | 2026-04-26 | OpenCode (ollama-cloud/glm-5.1)\
   \ | Initial spec from brainstorming session |\n| 1.1 | 2026-05-07 | OpenCode (ollama-cloud/glm-5)\
   \ | Added R15, R16, SC-21, SC-22 clarifying current state verified by adversarial\
-  \ audit |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5)"
+  \ audit |\n\n\U0001F916 "
 remote_url: https://github.com/michael-conrad/.opencode/issues/86
 updated_at: '2026-12-03T18:37:33+00:00'

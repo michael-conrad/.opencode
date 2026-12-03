@@ -85,4 +85,4 @@ The tilde operator `~=` without a patch version is ambiguous. `~=3.12` means `>=
 - `.opencode/guidelines/070-environment.md`
 - `pyproject.toml` (parent repo)
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

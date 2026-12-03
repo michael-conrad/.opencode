@@ -202,4 +202,4 @@ The orchestrator never makes this determination inline — it tasks a clean-room
 2. **Step order finalization:** Is cross-validate (step 7) before or after adversarial audit (step 8)? Current ordering has cross-validate after VbC and before audit, but cross-validate checks VbC against *existing* audit findings — which requires audit to have run first. The ordering may need to be: VbC → audit → cross-validate.
 3. **Checkpoint commit granularity:** One commit per item (RED+GREEN together) or one batch commit after all items complete?
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

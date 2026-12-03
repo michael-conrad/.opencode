@@ -1,7 +1,7 @@
 # Z3 contract for #1128 plan validation — local-issues chdir fix dependency chain
 # Generated via: .opencode/tools/solve check --state-path ... --contract-path ...
 #
-# Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+# 
 
 domain: local-issues-chdir-fix-v1
 variables:

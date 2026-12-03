@@ -62,4 +62,4 @@ All git workflow task files need to be re-analyzed for:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

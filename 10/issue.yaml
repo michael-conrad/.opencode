@@ -52,6 +52,6 @@ body: "## Problem Statement\n\nThe agent bypassed the mandatory skill dispatch c
   \ halt protocol\n- [x] No manual git commands (`git branch`, `git push`, `git commit`)\
   \ in agent workflow\n- [x] No direct PR creation (`github_create_pull_request`)\
   \ outside skill dispatch\n\n---\n\n**Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1273\
-  \ (original issue — refiled here)\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)\
+  \ (original issue — refiled here)\n\n\U0001F916 \
   \ — THE BUGGY AGENT"
 remote_url: https://github.com/michael-conrad/.opencode/issues/10

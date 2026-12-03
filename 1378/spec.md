@@ -90,4 +90,4 @@ Add to the Evidence Type Taxonomy section:
 
 `[SPEC-FIX]`, `skill`, `guideline`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

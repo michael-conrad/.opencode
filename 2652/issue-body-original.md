@@ -22,4 +22,4 @@ Filing the authorized release PR executes the mandated procedure end-to-end: sof
 
 Either (a) floor carve-out: deck-mandated procedure steps invoked by the directive carry their own authorization — the destructive gate governs actions outside any invoked card's named procedure; or (b) PR card text spells out that squash-at-creation includes the branch rewrite and force-with-lease, so the gate and the card no longer collide. Suggested provenance anchors: git-workflow-pr §3/§5 (squash mandate, ride-along invariant), floor.md "Dispatched sub-agent scope" (the provision actually written for agents receiving prompts, not for the runner's own pipeline stage).
 
-*Co-authored with AI: OpenCode (zai-org/GLM-5.3-Flash)*
+**

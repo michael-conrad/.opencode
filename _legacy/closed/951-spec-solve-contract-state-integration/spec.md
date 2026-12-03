@@ -27,4 +27,4 @@ Adding solve check gates and state update calls to existing task files only.
 | SC-3 | At least one task file has state update calls | structural |
 | SC-4 | Agent executes solve check before dispatch | behavioral |
 
-🤖 Co-authored with AI: OpenCode
+🤖 

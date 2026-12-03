@@ -3,7 +3,7 @@
 # YAML scalar; repair touches validity only (SC-2: minimal preservation).
 archived_content: |
     # Code path inventory — issue 2442 (backfill, mode: retroactive)
-    # Co-authored with AI: OpenCode
+    # 
     paths:
       - sc: SC-1
         target: .opencode/AGENTS.md (worktree section)

@@ -127,4 +127,4 @@ The gate is a sub-task dispatched to `verification-before-completion --task veri
 
 After this spec is approved, invoke `writing-plans` to create `.opencode/.issues/1741/plan.md` before implementation begins.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

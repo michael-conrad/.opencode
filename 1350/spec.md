@@ -118,4 +118,4 @@ Migrate all consuming skills to route through `pr-operations` dispatcher. Each m
 |-------|-------------|--------|
 | **#580** (PR staleness verification) | MEDIUM | #580 adds a staleness check to the PR-creation enforcement gate. If this spec's platform-agnostic PR operations skill routes PR creation through a new dispatcher, #580's enforcement gate should hook into that dispatcher rather than the current `pr-creation` task files. |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

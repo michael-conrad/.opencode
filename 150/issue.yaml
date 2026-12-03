@@ -130,6 +130,6 @@ body: '# Spec-Fix: gitbucket-api wrapper doubles .opencode path in submodule mod
   the root cause in the opencode-config guidelines and tooling.
 
 
-  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+  🤖 '
 remote_url: https://github.com/michael-conrad/.opencode/issues/150
 updated_at: '2026-12-03T18:38:11+00:00'

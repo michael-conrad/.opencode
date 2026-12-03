@@ -331,4 +331,4 @@ Per-SC item enumeration; each SC maps to exactly one item. Items are ordered so 
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

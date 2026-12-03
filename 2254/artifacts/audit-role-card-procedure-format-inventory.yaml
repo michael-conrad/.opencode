@@ -12,7 +12,7 @@
 #   - plain-numbered-list: the `## Procedure` section contains a plain numbered
 #     list item (`N. ` at line start).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 procedure_formats:

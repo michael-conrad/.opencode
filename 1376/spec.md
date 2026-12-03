@@ -95,4 +95,4 @@ The SKILL.md was written as an internal reference document (describing how the p
 
 `[SPEC-FIX]`, `skill`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

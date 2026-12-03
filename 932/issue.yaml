@@ -124,7 +124,7 @@ body: "## Problem\n\nAuditor sub-agents and cross-validate pass full verdict con
   \ files have identically structured permission blocks | string | Compare all 6 permission\
   \ blocks |\n| SC-13 | No `write:` section exists in any auditor agent frontmatter\
   \ | string | grep for `write:` in `.opencode/agents/auditor-*.md` → 0 matches |\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+  \n\U0001F916 \n"
 created_at: '2026-12-03T04:13:41+00:00'
 updated_at: '2026-12-03T04:14:10+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/932

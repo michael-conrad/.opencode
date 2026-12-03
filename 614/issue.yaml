@@ -79,7 +79,7 @@ body: "## Problem\n\nPR #372 (commit `50cfa081`, shipped May 3 2026) implemented
   \ |\n| #363 | .opencode | Implementation plan for #360 (obsolete — close as done)\
   \ |\n| #242 | .opencode | Compression PR that caused the destruction |\n\n## Revision\
   \ Notes\n\n- **v1.0** — Initial creation from deep analysis of #242 wreckage vs\
-  \ PR #372 content\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+  \ PR #372 content\n\n\U0001F916 "
 created_at: '2026-05-16T03:25:33Z'
 updated_at: '2026-12-03T17:47:57+00:00'
 remote_issue: 614

@@ -10,7 +10,7 @@
 # Verifies both Workflows sections are explicitly orchestrator step-by-step with
 # execution-mode sub-bullets per step (prep for SC-32, SC-33).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 artifact_type: workflow-clarity-inventory
 issue_number: 2254

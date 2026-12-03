@@ -45,4 +45,4 @@ The version pin was set to `v0.3.4` and has not been updated through three subse
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -222,4 +222,4 @@ The following sections remain unchanged:
 | Local docs | `.opencode/guidelines/250-dark-prose-reference.md` | Verify dark-prose-001 pattern (confirmshaming identity-frame) |
 | Local docs | `.opencode/guidelines/065-verification-honesty.md` | Verify evidence hierarchy and cost model |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

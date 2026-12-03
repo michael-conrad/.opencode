@@ -9,7 +9,7 @@
 # Confirms each audit role-split card's `# Task:` heading matches its filename.
 # Depends on Phase 1 (the audit role-card surface inventory artifact exists).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 verified_cards: 48
 heading_mismatches: 0

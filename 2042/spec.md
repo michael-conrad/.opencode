@@ -38,4 +38,4 @@ Tests MUST NOT be lobotomized. Removing or weakening a behavioral test assertion
 
 After this spec is approved, invoke `writing-plans` to create `.issues/2042/plan.md` before implementation begins.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

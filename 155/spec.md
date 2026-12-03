@@ -21,4 +21,4 @@ This is dead config — removing it:
 
 - `.opencode/opencode.jsonc` — remove lines 130-134 (the "texted" MCP plugin block)
 
-🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)
+🤖 

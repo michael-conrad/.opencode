@@ -132,4 +132,4 @@ All paths in-repo (`/home/muksihs/git/opencode-config`), read 2026-11-04:
 `.opencode/CHANGELOG.md` (#2411 entry), named tickets' `spec.md` /
 `audit/validation.yaml` in `.opencode/.issues/` and `.issues/`.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

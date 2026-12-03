@@ -100,4 +100,4 @@ A common pattern is first-invocation confusion: the tool/feature exists and work
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

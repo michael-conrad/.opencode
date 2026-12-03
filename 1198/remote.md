@@ -43,4 +43,4 @@ Per superseding `#1222` SC-8 and SC-14, the work state file loses verification s
 | SC-6 | All unconstrained state update calls replaced with contract-based variant | `string` | grep for bare `state update <var>=true` in task files → 0 matches |
 | SC-7 | Work state file stripped of verification significance | `string` | grep for work-state verification in skill files → 0 matches (planning-only references preserved) |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

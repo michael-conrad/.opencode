@@ -228,4 +228,4 @@ Every dispatch step in the implementation plan MUST use the canonical `skill({na
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

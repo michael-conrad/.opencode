@@ -9,4 +9,4 @@ Update the following guidelines to reflect the new SKILL.md structure:
 **Success Criteria:**
 - Guidelines accurately reflect the new routing-only + DISPATCH_GATE structure
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

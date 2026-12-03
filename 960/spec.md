@@ -48,4 +48,4 @@ Single-line `temperature:` value change in each file's YAML frontmatter (line 5)
 ### Risk
 
 Low risk — temperature changes affect output determinism but within documented recommended ranges. Mistral Large 3's decrease from 0.1 to 0.05 may produce slightly more conservative audits. The other three models' increases should produce fuller reasoning output without sacrificing analytical precision.
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

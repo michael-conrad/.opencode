@@ -87,7 +87,7 @@
 
 - [ ] 13. **Checkpoint tag create (**clean-room**).** Dispatch `implementation-pipeline --task checkpoint-tag-create`. Create a git tag per `000-critical-rules.md` §Checkpoint Rollback Exception format: `<parent>/checkpoint/492/phase-1-<submodule>`. **→ All SCs**
 
-- [ ] 14. **Checkpoint commit (**inline**).** Dispatch `git-workflow --task commit-prep`. Commit all changes with message: `feat: add stale-branch detection + auto-rebase to review-prep (#492)`. Include `Co-authored with AI: OpenCode (deepseek-v4-flash)`. **→ All SCs**
+- [ ] 14. **Checkpoint commit (**inline**).** Dispatch `git-workflow --task commit-prep`. Commit all changes with message: `feat: add stale-branch detection + auto-rebase to review-prep (#492)`. Include ``. **→ All SCs**
 
 ### Verification
 

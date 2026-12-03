@@ -173,4 +173,4 @@ Item 6's evaluation (GREEN) runs last, after items 2–4.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

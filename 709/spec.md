@@ -66,4 +66,4 @@ The two-string form (`"echo" "..."`, `"exit" "1"`) is valid as shell commands AN
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

@@ -22,4 +22,4 @@ Exit code is 0, but the error messages are alarming and prompt user investigatio
 2. **Create hooks dir** — if missing, create it and install hooks (wasteful but silent)
 3. **Downgrade to warning/debug** — don't count these as failures
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -115,4 +115,4 @@ Dependencies on [#1060](https://github.com/michael-conrad/.opencode/issues/1060)
 | MCP search | `srclight_search_symbols("assemble-work")` | Locate implementation-pipeline assemble-work task file for gate insertion point |
 | Issue operations | [Issue #850](https://github.com/michael-conrad/.opencode/issues/850) body, [Issue #854](https://github.com/michael-conrad/.opencode/issues/854) coordination plan, [Issue #849](https://github.com/michael-conrad/.opencode/issues/849) co-application mandate, [Issue #853](https://github.com/michael-conrad/.opencode/issues/853) procedural discipline card, [Issue #848](https://github.com/michael-conrad/.opencode/issues/848) distribution-shifting card | Understand full dependency graph, coordination structure, and pattern definitions |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -75,4 +75,4 @@ In `issue-operations/tasks/creation.md` Step 2:
 | `.issues.bak` collision on concurrent runs | Low | Medium | Check `.issues.bak` existence before rename; fail if already exists |
 | Worktree creation succeeds but migration fails | Low | High | Atomic: fail worktree creation if migration would prevent it |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

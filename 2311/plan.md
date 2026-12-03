@@ -148,7 +148,7 @@ expected_behavior: "plan creation completes without DEPENDENCY_CONTRACT_NOT_FOUN
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**
 ## Lifecycle Events
 
 | Timestamp | Event | Details |

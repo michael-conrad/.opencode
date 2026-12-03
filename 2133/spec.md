@@ -180,4 +180,4 @@ This confirms the three defects described in the Problem Statement exist in the 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

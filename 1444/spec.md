@@ -11,4 +11,4 @@ Sub-issue of [#1442](https://github.com/michael-conrad/.opencode/issues/1442) �
 
 **Plan:** `.issues/1442/plan.md` — Phase 2 steps 18-24
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

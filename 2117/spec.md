@@ -383,4 +383,4 @@ R-24. The master reference maintainer note SHALL use the corrected path `skills/
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

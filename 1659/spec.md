@@ -32,4 +32,4 @@ The worktree bootstrap was designed for the old three-branch model: the main wor
 | SC-3 | `main()` no longer calls `bootstrap_worktree_layout()` | `string` | grep for `bootstrap_worktree_layout` in `tools/session-init` returns nothing |
 | SC-4 | Behavioral: `session-init` completes without attempting worktree creation | `behavioral` | `opencode-cli run` with prompt triggering session-init; verify no worktree-related errors |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

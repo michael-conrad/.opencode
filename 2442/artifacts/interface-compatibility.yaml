@@ -3,7 +3,7 @@
 # YAML scalar; repair touches validity only (SC-2: minimal preservation).
 archived_content: |
     # Interface compatibility — issue 2442 (backfill, mode: retroactive)
-    # Co-authored with AI: OpenCode
+    # 
     interfaces:
       - name: agent-instruction-consumption
         type: prose-guidance

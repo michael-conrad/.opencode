@@ -49,6 +49,6 @@ Adopt the RAGSync MCP server as-is and register it declaratively as a default lo
 **Call to action:** Review the 2026-09-30 caching-≠-pinning revision — per the final consolidated developer directives the model remains pinned by name only (`Qwen/Qwen3-Embedding-0.6B-Q`; no revision pin, no checksums, no integrity ledger; weights not committed to the repo), local runtime caching is KEPT as standard embedding-stack behavior so the model is not refetched on every service start (caching is NOT pinning), only the offline/cache-path contingency machinery is dropped, and model unavailability is a hard fail for the RAG service with best-effort no-RAG session continuation (CON-7, SC-2, R-10). This rides alongside the 2026-09-24 revisions (srclight retirement per CON-9; the deck-wide srclight reference purge folded in as first-class scope: CON-10, §3.2 footprint enumeration — 162 matches across 46 files; SC-8 structural sweep + SC-9 behavioral tool-selection run; R-13/R-14; Items 8-9). No SC was added or removed — the SC set remains SC-1..SC-9. Full spec text and artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2315/
 
 ---
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode
-🤖 Co-authored with AI: OpenCode
+🤖 
+🤖 
+🤖 

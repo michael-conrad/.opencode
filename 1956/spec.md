@@ -88,4 +88,4 @@ Single-line change to `.opencode/tests-v2/default-model.sh`: replace `ollama/gpt
 
 After this spec is approved, invoke `writing-plans` to create `.issues/1956/plan.md` before implementation begins.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

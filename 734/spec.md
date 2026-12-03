@@ -93,4 +93,4 @@ Update `writing-plans/tasks/create.md` Plan Phase Structure Requirements section
 
 ## AI Byline
 
-Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+

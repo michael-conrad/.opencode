@@ -143,4 +143,4 @@ After this spec is approved, invoke `writing-plans` to create `.issues/2039/plan
 |------|--------|--------|---------------|
 | 2026-08-29 | Re-scoped from 28 cards to the 10 STILL-MISSING cards; updated Affected Skills table; added Special-Case Decisions section; rewrote SC-1 and SC-2; added SC-4 | Live research analysis (`tmp/opencode-2039-card-analysis.md`) confirmed 18 of the original 28 cards are stale (3 exist, 12 obsolete, 3 renamed/folded) | Developer (revision request) |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -249,5 +249,5 @@ The edge cases below enumerate the input boundaries, failure modes, and recovery
 - **Constraint honored:** No valid success criterion weakened or removed — SC-1..SC-3, R-1..R-3, Items TDD cycles, Traceability mappings, Cost Frame, and SC Enforcement Gate unchanged; revisions confined to the two SPEC_INCOMPLETE findings (added Edge Cases section; stated implicit preconditions).
 
 ---
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (x-preview-f-free)
+🤖 
+🤖 

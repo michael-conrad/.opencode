@@ -154,4 +154,4 @@ This spec complies with all applicable guidelines: `000-critical-rules.md` (no e
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

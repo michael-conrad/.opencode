@@ -126,4 +126,4 @@ This paper's workflow compatibility analysis (Section 4.4) describes three workf
 
 The tool proxy architecture and plugin-level enforcement are independent of the branch model — they apply equally to all three workflow modes.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

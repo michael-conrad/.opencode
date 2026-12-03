@@ -109,4 +109,4 @@ skill_task_selection:
       task: pre-pr-gate
       dispatch: "execute verify task from verification-before-completion"
 
-Co-authored with AI: OpenCode (DeepSeek-V4-Flash)
+

@@ -102,4 +102,4 @@ Add a behavioral test that sends a prompt including the instruction from `design
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

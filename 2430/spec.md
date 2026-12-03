@@ -212,4 +212,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 - 2026-09-02: Revised per validation FAIL findings (spec-creation validation session `ses_f9ab4673dffeysQDNnVK22J0Th`), authorized by the spec-creation validation gate (`revision_reason: validation FAIL findings`). Changes: (1) corrected the card count from 50 to 48 top-level + 3 nested platform cards = 51 and made nested-card scope explicit; (2) decomposed SC-6 into SC-6a (structural) and SC-6b (behavioral); (3) re-declared SC-1 evidence type as `string` and added the Verification Method column; (4) added the required sections per `reference/spec-structure-standards.md` (6-field Intent preamble, Not Included, Requirements, Items, Dependencies, Traceability, Documentation Sources, Enforcement Gate, Cost Frame, Edge Cases); (5) operationalized the SC-5 observable pass condition. All substantive content from the prior body (problem statement, probes, canonical guard text, change requests 1–5, scope/non-goals, affected files, local-issues defect note) is preserved.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

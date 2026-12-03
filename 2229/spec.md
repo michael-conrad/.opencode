@@ -119,4 +119,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 - **TDT references to non-existent task files:** A `SKILL.md` whose Trigger Dispatch Table references a task file that does not exist under `tasks/` is a structural error — flagged by the check.
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

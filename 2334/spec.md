@@ -277,5 +277,5 @@ URL-revision round (2026-08-26) step dispositions: Task-card Step 7 (artifact de
 
 ---
 
-Co-authored with AI: OpenCode (x-preview-f-free)
-Co-authored with AI: OpenCode (ox-alpha)
+
+

@@ -174,4 +174,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash) created
+🤖  created

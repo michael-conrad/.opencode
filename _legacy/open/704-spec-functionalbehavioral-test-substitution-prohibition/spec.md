@@ -75,4 +75,4 @@ This spec is a **blocking dependency** of #763. Principle 6 (skipped functional/
 |---------|------|--------|--------|
 | 1.0 | 2026-05-15 | Initial spec (migrated from opencode-config#74) | |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

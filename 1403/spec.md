@@ -64,4 +64,4 @@ The `assemble-work` contradiction is a spec-editing error where the Invocation s
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

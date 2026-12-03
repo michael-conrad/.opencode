@@ -81,4 +81,4 @@ variables:
 
 `solve check` MUST return SAT before every step transition. UNSAT → HALT with blocker report. Remediate → re-check → repeat until clean PASS.
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

@@ -175,4 +175,4 @@ The Pre-Response Factual Claim Gate (above) subsumes the proactive verification 
 
 ---
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

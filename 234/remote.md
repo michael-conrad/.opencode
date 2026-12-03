@@ -58,4 +58,4 @@ A complete LaTeX document (`.tex` file(s)) covering the workflow philosophy cont
 
 **Cross-Ref:** Closes .opencode#19 (superseded), replaces markdown spec with LaTeX paper format.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

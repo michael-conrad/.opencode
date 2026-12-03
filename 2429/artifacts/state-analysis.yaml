@@ -7,7 +7,7 @@ archived_content: |
     # Regenerated 2026-09-03: scope G added — State 6 (monitoring evidence state) appended.
     # Regenerated 2026-09-03 (scope H): State 7 added (issue-numbering state — remote-number-first per SC-11).
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode
+    # 
     status: complete
     source: "formalized from brainstorming preliminary; State 7 derived from spec.md §3 SC-11/§11 edge cases + live .counter read (value 2429) + git -C .opencode log (2026-09-03)"
     produced_at: "2026-09-03T22:30:00Z"

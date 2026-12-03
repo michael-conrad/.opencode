@@ -106,4 +106,4 @@ naming (target: ≤ 5 net new lines).
   open-ended).
 
 ---
-*Co-authored with AI: OpenCode*
+**

@@ -69,4 +69,4 @@ Deck-debt ledger: the implementation records the admission decision in the deck-
 - Not adding scripted enforcement — solicitation is intent-decidable; scripts are forbidden on it (judgment-reviewed behavioral evidence remains available under Phase 2)
 - Not modifying the `explore`, `discuss`, or `research` cards — Mandates 2–3 are absorbed there
 
-🤖 Co-authored with AI: OpenCode
+🤖 

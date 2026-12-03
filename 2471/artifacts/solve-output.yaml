@@ -32,4 +32,3 @@ notes:
   - "dependency-contract.yaml generated from interface-compatibility.yaml dependency_contract section (step 9) — interface-compatibility.yaml present with a dependency_contract section (extracted as-is, mapped to variables/preconditions/postconditions/phases schema)."
   - "sc-summary.yaml not present at issue root or artifacts/; SC/item mapping derived from testability-assessment.yaml (single SC1, string evidence class) — consistent with analysis-summary.yaml sc_count: 1."
 
-Co-authored with AI: OpenCode

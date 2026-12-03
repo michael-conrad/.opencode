@@ -200,4 +200,4 @@ orphans either direction.
 No STATUS fields or completion markers in this body. Implementation state
 lives in the pipeline; the issue's validation record owns measured history.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

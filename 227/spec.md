@@ -4,4 +4,4 @@ Agent received a purely interrogative question ("why is this suddenly out of sco
 
 This issue was incorrectly filed in `opencode-config` — the target files live in the `.opencode` submodule (`michael-conrad/.opencode`). The correct spec is: michael-conrad/.opencode#227
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

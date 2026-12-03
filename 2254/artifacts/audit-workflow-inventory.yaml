@@ -10,7 +10,7 @@
 # a clean-room `task()` dispatch (DiMo role). Depends on Phase 1 (the audit
 # role-card surface inventory enumerating the 48 role-split cards).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 workflow_name: Run an audit
 workflow_steps: 4

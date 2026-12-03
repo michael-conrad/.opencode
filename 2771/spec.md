@@ -231,4 +231,4 @@ passing under R-4.
 Every success criterion passes before the deliverable is complete; partial
 implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

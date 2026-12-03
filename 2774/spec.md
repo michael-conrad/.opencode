@@ -107,4 +107,4 @@
 
 Every success criterion (SC-1 through SC-6) passes before the deliverable is complete; partial implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

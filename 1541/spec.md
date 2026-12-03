@@ -27,4 +27,4 @@ All files containing the above patterns need revision to:
 
 This spec requires two phases: audit (full scan of all affected files at time of approval) + fix (holistic revision applying findings). A full re-scan is mandatory because the initial investigation may have missed instances or the codebase state may have changed.
 
-🤖 Co-authored with AI: OpenCode (qwen3.6:35b-256k)
+🤖 

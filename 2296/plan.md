@@ -399,4 +399,4 @@ validation_gate: "structural condensation-format check in validate_skill_cards.p
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

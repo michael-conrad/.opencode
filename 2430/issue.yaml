@@ -269,7 +269,7 @@ body: "## Intent and Executive Summary\n\n**Problem Statement:** Sub-agents disp
   \ Enforcement Gate, Cost Frame, Edge Cases); (5) operationalized the SC-5 observable\
   \ pass condition. All substantive content from the prior body (problem statement,\
   \ probes, canonical guard text, change requests 1–5, scope/non-goals, affected files,\
-  \ local-issues defect note) is preserved.\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ local-issues defect note) is preserved.\n\n\U0001F916 \
   \\n"
 created_at: '2026-09-04T23:16:08+00:00'
 updated_at: '2026-10-05T19:39:01+00:00'

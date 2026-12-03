@@ -134,4 +134,4 @@ After creation, `local-issues sync 1616` MUST be run and the result committed to
 The implementation plan will be created in `.issues/1616/plan.md` after approval.
 AI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -166,7 +166,7 @@ body: "## Problem\n\nThe behavioral test suite contains ~30+ tests (~15-20% of 1
   \ with inline assertions vs those that are meta-prompt\n\n## Labels\n\n`[SPEC]`,\
   \ `testing`, `behavioral-tests`\n\n<!-- SPDX-FileCopyrightText: 2026 Michael Conrad\
   \ -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- Provenance: AI-generated -->\n\
-  \nCo-authored with AI: OpenCode (deepseek-v4-flash)"
+  \n"
 created_at: '2026-05-26T13:49:47Z'
 updated_at: '2026-12-03T17:50:27+00:00'
 remote_issue: 918

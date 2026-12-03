@@ -153,4 +153,4 @@ This is a single-phase, single-task spec. The implementation plan will:
 | Direct source search | `git-workflow-branch/SKILL.md` | Verify Trigger Dispatch Table and task list |
 | Live verification | `gh issue view 2058 --repo michael-conrad/.opencode` | Read bug report body |
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

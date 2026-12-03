@@ -55,4 +55,4 @@ Add a test that sends a prompt like "the submodule pointer is dirty, create a PR
 - **Cleanup workflow**: The existing cleanup prohibition already handles this. The guard in task files is an additional safety net.
 - **Pre-push hook still fires**: The hook remains as a last-resort block. The task file guards prevent the agent from ever reaching the hook with a submodule-only PR.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

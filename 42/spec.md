@@ -173,4 +173,4 @@ The following plugin injections are NOT duplicates and must remain:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+🤖 

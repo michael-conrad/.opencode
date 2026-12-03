@@ -18,4 +18,4 @@ Local spec folder set up at `.issues/162/`:
 
 Cross-reference to implementation spec: `.opencode#1672` (https://github.com/michael-conrad/.opencode/issues/1672)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -224,4 +224,4 @@ spec's R-n requirements at check time). Item 7: git-history diff identity
 of the preserved passages. Item 8: the persisted dispatch evidence file,
 judged per the `behavioral-testing` card's Tier-1 contract.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

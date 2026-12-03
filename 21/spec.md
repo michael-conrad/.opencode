@@ -74,4 +74,4 @@ This is an **investigatory spec** — no implementation commitment. The goal is 
 
 STATUS: 0.1 — Investigatory: exploring scope, no implementation commitment
 
-🤖 Co-authored with AI: OpenCode (unknown)
+🤖 

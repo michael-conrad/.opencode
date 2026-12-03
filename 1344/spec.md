@@ -11,4 +11,4 @@
 - Item 2.4: Research Output Template — BLOCKED Handling
 - Item 2.5: Revisit Output Template — Resolution Status
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

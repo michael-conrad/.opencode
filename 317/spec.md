@@ -87,4 +87,4 @@ PROJECT_ROOT = _path.parent
 
 This was discovered during analysis of the hook hang issue. The hook hang is the canary — it proves the defense-in-depth gap: any script that reaches `/` will loop forever, which is always a latent bug even if normal operation avoids triggering it.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

@@ -332,4 +332,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

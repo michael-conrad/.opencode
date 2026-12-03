@@ -34,4 +34,4 @@ Systematic find-and-replace across all affected files: rename file names (`*-gen
 - **Behavioral test assertions reference old names** — mitigated by updating test files in the same change
 - **No dependencies** — this is a self-contained rename within the audit skill
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

@@ -55,4 +55,4 @@ sub-agent dispatches; no harness run required.
 **Verdict: SC-4 SATISFIED** — post-purge, a clean-room deck-edit session
 that routes through the governance card performs no ledger actions.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -236,4 +236,4 @@
 - [ ] C7: All SC-1 through SC-24 pass verification.
 - [ ] C8: Plan stored at `.opencode/.issues/1372/plan.md`.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

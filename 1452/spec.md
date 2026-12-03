@@ -72,4 +72,4 @@ Two one-line changes — replace the dispatch string in both files:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

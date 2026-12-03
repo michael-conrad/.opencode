@@ -203,4 +203,4 @@ initial-development convention (semver FAQ, npm, Cargo, changesets); PEP
 - Risk: a stale dev base can misstate the target between re-derivations —
   bounded by R-4: the release PR's changelog-derived number is authoritative.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

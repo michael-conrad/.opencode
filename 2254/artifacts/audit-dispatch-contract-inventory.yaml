@@ -20,7 +20,7 @@
 # Depends on Phase 5 (the audit role-card dispatch-contract inventory) and
 # Phase 10 (the audit workflow inventory).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 dispatch_union:
   - artifact_evidence_dir

@@ -133,4 +133,4 @@ After this spec is approved, invoke `writing-plans` to create `.issues/{N}/plan.
 | Direct source search | `read skills/git-workflow/tasks/pr-creation/create-pr.md` | Understand existing rebase steps |
 | Direct source search | `read skills/git-workflow/SKILL.md` | Understand dispatch table and task structure |
 
-🤖 Co-authored with AI: OpenCode (ollama/ornith:35b-256k)
+🤖 

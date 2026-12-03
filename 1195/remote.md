@@ -25,4 +25,4 @@ Disposition of the original mandates:
 Full criteria, the re-evaluation record, and the admission-gate trace live in the spec folder above.
 
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

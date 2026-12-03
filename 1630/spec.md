@@ -28,4 +28,4 @@
 
 - Single feature branch, single commit, single PR targeting `dev`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

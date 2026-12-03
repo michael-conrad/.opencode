@@ -7,7 +7,7 @@ archived_content: |
     # SPDX-FileCopyrightText: 2026 Michael Conrad
     # SPDX-License-Identifier: MIT
     # Provenance: AI-generated
-    # Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+    # 
     schema_version: "1.0"
     generated_at: "2026-07-29T23:56:00Z"
     issue_number: 2176

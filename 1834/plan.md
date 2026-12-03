@@ -102,4 +102,4 @@ Issue has `approved-for-pr` label — authorization scope `for_pr`, plan auto-ap
 
 ## Byline
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

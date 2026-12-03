@@ -224,4 +224,4 @@ All SCs pass traceability check.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/nemotron-3-ultra-free)
+🤖 

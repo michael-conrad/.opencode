@@ -110,7 +110,7 @@ body: "# Fix Spec — Resolve Session-Start Context Conflicts\n\n> Research card
   \ planning prompt observes zero pre-reading of tool source | behavioral |\n\n---\n\
   \n**Plan:** https://github.com/michael-conrad/opencode-config/blob/issues-data/1003/plan.md\n\
   **Z3 contract:** https://github.com/michael-conrad/opencode-config/blob/issues-data/1003/artifacts/phase-dependency-contract.yaml\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
+  \n\U0001F916 "
 created_at: '2026-06-03T04:52:39Z'
 updated_at: '2026-12-03T17:51:25+00:00'
 remote_issue: 1003

@@ -65,4 +65,4 @@ Search for `SKIP_BRANCH_PROTECTION` and `SKIP_SUBMODULE_GATE` references in `.op
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/remove-hook-bypass-envvars`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

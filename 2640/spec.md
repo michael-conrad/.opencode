@@ -81,4 +81,4 @@ The structural criteria are content checks run against the amended file. The beh
 5. Sampling-parameter changes (temperature, top_p) — moot with no new agent card, and orthogonal to context retention (the GLM-5.3-Flash vendor envelope is temperature 1.0 / top_p 0.95; research card `glm-5.3-flash-agent-card-settings`, confidence 0.85, sources verified 2026-10-09).
 6. Amendments to adjacent cards (`playwright-cli`, tests-v2 screenshot workflows) — the developer scoped the change to the `multimodal-dispatch` card; adjacent cards route through their own triggers.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

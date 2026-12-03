@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 
 **Plan structure decision:** separate (multi-task spec with 4 phases across dependent concern boundaries)
 
@@ -216,4 +216,3 @@ Phase ordering contract: [`.issues/1110/spec-artifacts/dependency-ordering-verif
 - P4_DONE → P1_DONE AND P2_DONE AND P3_DONE: **VALID** (prove)
 - Phase ordering invariants: P2/P3 depend on P1. P4 depends on P1/P2/P3.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

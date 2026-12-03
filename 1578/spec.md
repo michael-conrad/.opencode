@@ -27,4 +27,4 @@ Detected by `bash .opencode/tests/test-enforcement.sh --tag pr-creation` on 2026
 
 Content-verification FAIL — pre-existing, not a Phase 6 regression.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

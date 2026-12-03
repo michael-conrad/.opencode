@@ -114,7 +114,7 @@ body: "## Intent and Executive Summary\n\n**Problem Statement:** Pre-commit hook
   \ `--no-verify` for this use case but warrants a structural fix |\n| `000-critical-rules.md`\
   \ §critical-rules-049 | Confirmed submodule-pointer-only PR prohibition — this fix\
   \ does NOT weaken that rule, only allows WIP checkpoints on work branches |\n\n\U0001F916\
-  \ Co-authored with AI: OpenCode (deepseek-v4-flash) created"
+  \  created"
 created_at: '2026-06-04T22:43:40Z'
 updated_at: '2026-12-03T17:51:38+00:00'
 remote_issue: 1016

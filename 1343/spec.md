@@ -19,4 +19,4 @@
 - Item 1.12: Auditor Sub-Agent Type References
 - Item 1.13: No Orchestrator Instructions in Task Files
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -28,5 +28,5 @@ Complete rewrite of `130-authority-source.md` establishing the dual-authority pr
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 
+🤖 

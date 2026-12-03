@@ -73,4 +73,4 @@ existed precisely to prevent this.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

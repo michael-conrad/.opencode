@@ -46,7 +46,7 @@ body: '## Problem
   Replace line 2 with the properly tokenized bash guard with spaces between arguments.
 
 
-  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+  🤖 '
 created_at: '2026-06-01T22:25:25Z'
 updated_at: '2026-12-03T17:50:55+00:00'
 remote_issue: 977

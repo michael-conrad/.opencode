@@ -34,4 +34,4 @@ Add a substep under `write.md` Step 6 that: (1) re-checks each SC's evidence typ
 2. **Update completion.md** — Verify post-SC uplift check step ran before spec completion
 3. **Update write.md Operating Protocol checklist** — Add the new step to the procedure checklist
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

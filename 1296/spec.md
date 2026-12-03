@@ -41,4 +41,4 @@ When the tool scans for an existing `.issues/` directory relative to the submodu
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

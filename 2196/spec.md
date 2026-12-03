@@ -72,4 +72,4 @@ Keep the existing skill's infrastructure. Replace the methodology in the task fi
 - None — this is a self-contained task file rewrite
 - Upstream skill is MIT licensed — compatible with this repo's license
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

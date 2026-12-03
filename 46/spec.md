@@ -65,4 +65,4 @@ These test concepts from Spec #386 (correctness-over-economy mandate). Need:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

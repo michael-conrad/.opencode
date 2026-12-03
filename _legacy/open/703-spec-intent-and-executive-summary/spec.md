@@ -89,4 +89,4 @@ This spec intersects with #763 Principle 5: "Missing text artifacts is a fail �
 |---------|------|--------|--------|
 | 1.0 | 2026-05-20 | Initial spec | |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+🤖 

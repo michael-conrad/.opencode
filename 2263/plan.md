@@ -259,7 +259,7 @@ These steps run once after the last phase.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 
 
 ---
 

@@ -39,4 +39,4 @@ This was documented as **Lesson 8** in the session-2026-06-27 lessons learned �
 | SC-4 | Section cross-references skildeck tool as the formal analysis tool for dispatch routing | `string` |
 | SC-5 | Section references Lesson 8 from session-2026-06-27 | `string` |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 

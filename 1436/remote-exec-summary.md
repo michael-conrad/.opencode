@@ -26,4 +26,4 @@ AI agents MUST read the local spec/plan files for implementation and MUST NOT ba
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -459,4 +459,3 @@ After all 3 TDD sub-agents return DONE:
 | Phase 2 checkpoint | 2→terminal | All Phase 2 SCs via grep evidence. Z3 solve check validates full pipeline. |
 | No cross-phase | — | Phase 1 tests do NOT assert Phase 2 SC-IDs. Phase 2 tests do NOT assert Phase 1 SC-IDs. |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

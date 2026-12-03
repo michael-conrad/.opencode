@@ -86,4 +86,3 @@
 | SC-15 | REQ-ITEM-26, REQ-ITEM-38 | 1 | rewrite-entry-criteria | pipeline-auto | `.opencode/skills/writing-plans/tasks/create.md` |
 | SC-16 | REQ-ITEM-27, REQ-ITEM-38 | 1 | rewrite-skill | pipeline-auto | `.opencode/skills/implementation-pipeline/SKILL.md` |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

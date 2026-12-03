@@ -41,4 +41,4 @@
 
 1 → 2 → 3 → 4 → 5 strictly (each stage's acceptance gates the next). Parent-repo submodule-pointer update rides with the next real parent-repo change; root `AGENTS.md` slimming is a parent-repo change staged with it.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

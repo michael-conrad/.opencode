@@ -109,4 +109,4 @@ spec_approved
 
 ⚠️ **Fix Spec only — review, then approve for implementation.**
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

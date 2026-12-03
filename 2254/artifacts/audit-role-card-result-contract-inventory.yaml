@@ -11,7 +11,7 @@
 # yaml block). A role card with no Result Contract block is inventoried with
 # an empty field_names set.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 

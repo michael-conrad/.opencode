@@ -168,4 +168,4 @@ The plan implements exactly what the spec defines:
 
 No phases added beyond what the spec requires. No scope creep.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -241,4 +241,4 @@ partial implementation is not permitted.
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

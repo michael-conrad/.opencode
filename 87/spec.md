@@ -39,4 +39,4 @@ Every removed section subverts the submodule skilldeck:
 | SC-2 | `AGENTS.md` contains zero behavioral rules (no "must", "never", "MUST", "NEVER" as agent mandates) | `grep -iE '\b(must|never|MUST|NEVER)\b' AGENTS.md` returns no results |
 | SC-3 | No circular reference from submodule skilldeck to parent AGENTS.md | Separate submodule issue filed for `git-workflow/SKILL.md` line 85 |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

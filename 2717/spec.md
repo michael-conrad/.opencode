@@ -418,4 +418,4 @@ behavioral-testing card's harness rules.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

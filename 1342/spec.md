@@ -12,4 +12,4 @@
 - TDD-5: Update `plan-structure.md` Post-RED/green format template to expand gate sub-steps into indented checkboxes (SC-14)
 - TDD-6: Add prose-sub-step rejection rule to `create-and-validate.md` Step 10 validation (SC-15)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

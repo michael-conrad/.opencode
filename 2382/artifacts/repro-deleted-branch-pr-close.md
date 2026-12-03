@@ -52,4 +52,4 @@ regardless of branch state; recovery is `gb pr edit <N> --state closed
 --web` (interactive password prompt; requires a terminal).
 
 ---
-🤖 Co-authored with AI: OpenCode
+🤖 

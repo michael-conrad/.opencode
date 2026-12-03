@@ -36,4 +36,4 @@ The current pipeline has no structural integrity verification at three critical 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

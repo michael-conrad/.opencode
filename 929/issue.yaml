@@ -295,7 +295,7 @@ body: "## Summary\n\nCurrent behavioral test scripts in `.opencode/tests/behavio
   \ hardcoded schema). Phase 7 scope is \"discovered dynamically\" (no count). SC-11\
   \ reclassified to `behavioral`. SC-12 added for end-to-end orchestrator evaluation.\
   \ Added explicit OVERALL_RESULT removal to all conversion instructions. Added two\
-  \ meta-test scripts to Affected Files and Risks table.\n\nCo-authored with AI: OpenCode\
+  \ meta-test scripts to Affected Files and Risks table.\n\n\
   \ (deepseek-v4-flash)"
 created_at: '2026-05-27T02:38:11Z'
 updated_at: '2026-12-03T17:50:32+00:00'

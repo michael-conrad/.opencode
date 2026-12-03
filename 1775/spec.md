@@ -27,4 +27,4 @@ SC-9 from `.opencode#1421` is FAIL. The behavioral test `gap-fill-cascade-missin
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

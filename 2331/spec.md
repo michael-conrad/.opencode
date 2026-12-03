@@ -100,4 +100,4 @@ Every success criterion passes before the deliverable is complete; partial imple
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

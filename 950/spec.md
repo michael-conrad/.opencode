@@ -110,4 +110,4 @@ No file changes needed. This spec and its behavioral test reside in the submodul
 
 **Why tag before branch creation?** The pre-work tag captures "dev tip at the moment this work started." If the tag is created after the feature branch already has commits, it captures the feature branch SHA, not dev tip — defeating the purpose of a starting-point anchor. The procedural reorder prevents this category of error.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

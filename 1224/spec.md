@@ -48,4 +48,3 @@ Replace all three functions with a single `_discover_all_repos()` function using
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)

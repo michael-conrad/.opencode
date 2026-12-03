@@ -128,4 +128,4 @@ Per-SC unit tests in `.opencode/tests/test_local_issues/` using sandbox fixture 
 - 2026-09-19 — Revised per spec-audit round-1 evaluator verdict DRAFT (Provenance dimension FAIL): (1) replaced fabricated `_search_issues_in_repo` citation with the actual search-path symbol `_search_in_repo` (grep-verified definition at line 1586 of `.opencode/tools/local-issues`; the formatter `_format_search_results` is at line 1617); (2) re-verified related defects #2404/#2394 on the remote tracker via `gh issue view` — both confirmed OPEN on michael-conrad/.opencode, so the citation was kept and its verification method corrected from "read (issue history)" to explicit remote-read with evidence. No SC criterion was touched. Authorized by: spec-creation revise task (revision_reason: spec-audit round-1 holistic Provenance FAIL).
 
 
-Co-authored with AI: OpenCode
+

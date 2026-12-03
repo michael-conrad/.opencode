@@ -261,7 +261,7 @@ body: "**Plan trace:** [#734 [SPEC] Cost-Frame Reformation — dark-prose-007 pa
   \ plan-fidelity.md |\n| SC-7 | 7 | Content-verification | Artifact file row in verify.md\
   \ table |\n| SC-8 | 8 | Content-verification | Test artifact method row in collect.md\
   \ table |\n| SC-9 | 9 | Content-verification | Step 1a in verify-before-complete.md\
-  \ |\n\n---\n\n*Co-authored with AI: OpenCode (deepseek-v4-flash-free)*\n"
+  \ |\n\n---\n\n**\n"
 created_at: '2026-05-20T17:05:36Z'
 updated_at: '2026-12-03T17:48:41+00:00'
 remote_issue: 746

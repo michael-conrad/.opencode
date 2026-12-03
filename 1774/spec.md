@@ -30,4 +30,4 @@ Fix the agent's release PR workflow bypass by adding trigger phrases, wiring the
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

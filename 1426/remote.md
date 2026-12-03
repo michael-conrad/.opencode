@@ -49,4 +49,4 @@ Implementation plan: [`.opencode/.issues/1426/plan.md`](https://github.com/micha
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -100,4 +100,4 @@ phase_count: 3
 |-----------|-------|---------|
 | 2026-08-29T22:31:00Z | `plan_created` | Plan file at `.opencode/.issues/2413/plan.md` — 3 phases |
 
-Co-authored with AI: OpenCode (DeepSeek-V4-Flash)
+

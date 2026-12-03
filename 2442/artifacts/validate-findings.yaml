@@ -3,7 +3,7 @@
 # YAML scalar; repair touches validity only (SC-2: minimal preservation).
 archived_content: |
     # Validation findings — issue 2442
-    # Co-authored with AI: OpenCode
+    # 
     issue: 2442
     validated_artifacts:
       solve_output: .opencode/.issues/2442/artifacts/solve-output.yaml

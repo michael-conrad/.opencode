@@ -20,4 +20,4 @@ Single-phase, single-file change. Quote the `description` field in the YAML fron
 
 **Full plan:** `.opencode/.issues/1585/plan.md` (23 steps covering RED→GREEN→VbC→audit→review-prep)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

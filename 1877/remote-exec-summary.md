@@ -26,4 +26,4 @@ The implementation plan will be created in `.opencode/.issues/1877/plan.md` afte
 AI agents MUST read the local spec/plan files for implementation
 and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

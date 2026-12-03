@@ -129,4 +129,4 @@ Every SC traces to at least one requirement; every requirement traces to at leas
 
 Every success criterion above passes before the deliverable is complete; partial implementation is not permitted. The deliverable is the floor directive plus nothing else — verification fails if the change ships with any criterion unverified.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

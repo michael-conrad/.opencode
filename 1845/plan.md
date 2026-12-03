@@ -47,4 +47,4 @@ Single-file change to `.opencode/skills/spec-creation/tasks/change-control.md`:
 - [ ] Plan preserves existing behavior for non-audit-triggered revisions
 - [ ] Plan follows single-concern-per-commit discipline
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

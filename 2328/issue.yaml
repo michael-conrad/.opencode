@@ -71,7 +71,7 @@ body: "# [BUG] Four mandatory reference documents cited by spec-creation/tasks/v
   \ the external citations (contradicts current single-source-of-truth design).\n\
   3. Repoint the citations at existing authoritative files (e.g., TDD SKILL.md taxonomy)\
   \ so no dangling reference remains.\n\nOption 1 preserves the declared architecture\
-  \ and is recommended.\n\n\U0001F916 Co-authored with AI: OpenCode (ox-alpha / x-preview-f-free)\n"
+  \ and is recommended.\n\n\U0001F916 \n"
 created_at: '2026-08-26T04:57:19Z'
 updated_at: '2026-10-05T19:39:01+00:00'
 remote_issue: 2328

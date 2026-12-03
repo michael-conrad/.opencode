@@ -168,4 +168,4 @@ Tag convention per `000-critical-rules.md` §Checkpoint Rollback Exception: `<pa
 - Z3 solve tool for work state file verification
 - Checkpoint tag convention from `000-critical-rules.md` §Checkpoint Rollback Exception
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

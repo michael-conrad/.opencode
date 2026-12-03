@@ -8,4 +8,4 @@ TDT has provenance/submodule-sync; desc now includes them.
 
 **PR:** https://github.com/michael-conrad/.opencode/pull/1668
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

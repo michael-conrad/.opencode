@@ -51,4 +51,4 @@ Simplify:
 
 `git-workflow/SKILL.md` line 85 contains "See AGENTS.md §Tag Layers" — a circular reference to content being removed. This requires a separate issue in the `michael-conrad/.opencode` repo to move the tag specification into the skilldeck and remove the pointer to the parent AGENTS.md.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

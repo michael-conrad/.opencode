@@ -38,4 +38,4 @@ and MUST NOT base implementation on this summary.
 - [opencode-config#1873](https://github.com/michael-conrad/opencode-config/issues/1873) — Previous defective implementation
 - [opencode-config#1878](https://github.com/michael-conrad/opencode-config/issues/1878) — PR rejected with "skipped SC => trash => rejected"
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

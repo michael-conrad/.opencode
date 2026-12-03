@@ -4,7 +4,7 @@
 
 # SPEC: `.opencode/tools/plan` — unified-planning PEP 723 Tool
 
-**Co-authored with AI: OpenCode (deepseek-v4-flash)**
+****
 
 ## 1. Purpose & Problem Statement
 
@@ -189,7 +189,7 @@ plan — AI planning via unified-planning (PEP 723 script).
 
 Actions: plan, validate, ground, pddl, discover, state
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+
 """
 ```
 

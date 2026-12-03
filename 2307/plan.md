@@ -134,7 +134,7 @@ See [`plan-02-url-construction-verification.md`](plan-02-url-construction-verifi
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 
 
 ## Lifecycle Events
 

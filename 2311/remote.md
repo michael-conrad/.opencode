@@ -57,4 +57,4 @@ The `dependency_contract` section is referenced only in `research.md` (lines 41,
 - Backfilled `interface-compatibility.yaml` contains only `interface_boundaries`/`compatibility`/`compatibility_conclusion` keys.
 - research.md step 9 returns BLOCKED `DEPENDENCY_CONTRACT_NOT_FOUND` on the backfilled artifact.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

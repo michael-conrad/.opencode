@@ -55,4 +55,4 @@ The structural criteria are content checks run against the amended file. No beha
 2. Model or harness changes — excluded by developer direction (D1); the instrument runs on the single-source default model.
 3. Retrospective work in the #2639 run records — they are evidence, not remediation targets.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

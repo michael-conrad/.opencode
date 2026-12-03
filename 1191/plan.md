@@ -132,4 +132,4 @@ Standard gates pulled from `implementation-pipeline/SKILL.md` §Dispatch Routing
 | SC-5: create-and-validate.md no longer generates implementation-checklist.md | Phase 3 | G3, G6, G11 |
 | SC-6: create-and-validate.md has plan-reference sync step | Phase 3 | G3, G6, G11 |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

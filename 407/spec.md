@@ -62,4 +62,4 @@ None — this is a self-contained removal with no dependencies on other specs or
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)
+🤖 

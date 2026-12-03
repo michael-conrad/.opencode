@@ -102,4 +102,4 @@ History only — the rules and checks live with their R-numbers and SC-numbers.
 - Anchors: `.opencode/.issues/2606/spec.md`; `.opencode/.issues/2582/audit/spec-audit-*.yaml`; `.opencode/.issues/2657/` and `2658/` commit-subject evidence; `.opencode/.issues/2662/audit/re-evaluation.yaml` and its store comment record; `b7ace773` and `c81089a5` in the deck's and the store's histories.
 - Design converged with the developer in the sessions of 2026-10-23/24; the count trigger's form reconciled across the restatements as design decision (1) states it.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/minimax-m3.1-flash)
+🤖 

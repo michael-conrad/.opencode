@@ -12,7 +12,7 @@
 #   (2) no internal sub-agent dispatch (exit criterion presence/missing),
 #   (3) role/name consistency.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 task_card_count: 5
 task_cards:

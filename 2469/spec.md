@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode
+
 
 # [SPEC] Scope .opencode behavioral-test mandates to .opencode-targeted work
 

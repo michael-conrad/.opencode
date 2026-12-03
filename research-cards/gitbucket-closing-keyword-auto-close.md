@@ -1,7 +1,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated — written by a prior session on 2026-10-23; entered the issue store in commit `fcf67465` ("auto: create #.opencode#2658"). Not part of the .opencode#2615 implementation. In-place factual corrections by the .opencode#2659 repair, 2026-10-30. -->
-<!-- Co-authored with AI: OpenCode (minimax-m3.1-flash) -->
+<!--  -->
 
 # Research Card: GitBucket closing-keyword auto-close on PR merge
 

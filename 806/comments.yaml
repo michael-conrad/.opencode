@@ -34,6 +34,6 @@ comments:
     \ rewrite order.\n\n### Dependency Graph Update\n\n```\n#805 (Phase 1 — bright-line\
     \ technique) [COMPLETED]\n  └── #806 (Phase 2 — guideline rewrite + repo-agnosticism)\
     \ [THIS ISSUE]\n        └── #807 (Phase 3 — per-skill/task re-anchors)\n```\n\n\
-    \U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
+    \U0001F916 "
   created_at: '2026-07-02T02:30:41Z'
   user: michael-conrad

@@ -11,7 +11,7 @@ archived_content: |
     # Regenerated 2026-09-03 (scope H): create.md restructure + new fixture scenario
     # script added as direct affected files; local-issues tooling contract noted.
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode
+    # 
     status: complete
     source: "formalized from brainstorming preliminary + live re-verification (stat/grep 2026-09-03; create.md read this session)"
     produced_at: "2026-09-03T22:26:00Z"

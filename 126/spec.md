@@ -70,4 +70,4 @@ Optionally register the tool names in the agent's tool allowlist so the agent is
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)
+🤖 

@@ -112,4 +112,4 @@ Per spec format mandate (write.md Step 0.5), behavioral enforcement tests are wr
 **Status**: NOTED — deferred to implementation plan
 
 <!-- Provenance: AI-generated -->
-<!-- Co-authored with AI: OpenCode (deepseek-v4-flash) -->
+<!--  -->

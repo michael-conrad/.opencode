@@ -37,4 +37,4 @@ scope_findings:
 - Out-of-scope files explicitly excluded: .opencode/opencode.jsonc and .opencode/docs/audit-sc6959-verification.md.
 - interface-compatibility.yaml backfilled with dependency_contract section derived from live source inspection of default-model.sh and with-test-home (lines 135, 264).
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

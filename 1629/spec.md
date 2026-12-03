@@ -29,4 +29,4 @@ Submodule sync to dev tip is fully implemented in `git-workflow/tasks/pre-work.m
 - **Spec author:** OpenCode (ollama-cloud/deepseek-v4-flash)
 - **Status:** DRAFT
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

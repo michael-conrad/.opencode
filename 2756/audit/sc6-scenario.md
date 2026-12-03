@@ -89,4 +89,4 @@ Returned verdict (unedited):
 
 
 ---
-Co-authored with AI: OpenCode
+

@@ -111,4 +111,4 @@ For behavioral SCs (SC-1, SC-2, SC-3, SC-5):
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

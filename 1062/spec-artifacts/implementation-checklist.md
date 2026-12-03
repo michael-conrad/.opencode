@@ -232,7 +232,7 @@ Single-phase plan — no inter-phase handoff required. After gate 14:
 | OC.4 | PR created | `github_create_pull_request` response `html_url` extracted |
 | OC.5 | PR body includes Summary/Outcome/Fixes | Verified by review-prep sub-agent |
 | OC.6 | Compare URL uses correct base branch | `compare/dev...<branch>` — verified from session-init |
-| OC.7 | Byline present in all AI-authored content | `🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)` |
+| OC.7 | Byline present in all AI-authored content | `🤖 ` |
 
 ---
 
@@ -280,4 +280,4 @@ Single-phase plan — no inter-phase handoff required. After gate 14:
 
 ---
 
-**Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)**
+****

@@ -900,4 +900,4 @@ which artifact discharges which stage, so that each of the four defects has
 its own remedy.
 
 ---
-*Co-authored with AI: OpenCode*
+**

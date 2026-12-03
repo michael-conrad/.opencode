@@ -1,5 +1,5 @@
 # Blast radius — issue 2442 (backfill, mode: retroactive)
-# Co-authored with AI: OpenCode
+# 
 scope: submodule (.opencode)
 affected_files:
   - path: .opencode/AGENTS.md

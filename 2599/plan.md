@@ -55,4 +55,4 @@ Items 1→2 (both remove the action's surfaces), then 3–6 are verifications ov
 The submodule's test suite / structural checks (lint, behavior fixtures) run post-implementation per the workflow reference; per the spec's Not-Included, `tests-v2/test-skill-deck-completeness.sh` exercises `skildeck lint` only and must stay green.
 
 ---
-*Co-authored with AI: OpenCode*
+**

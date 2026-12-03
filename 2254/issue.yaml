@@ -695,6 +695,6 @@ body: "> **Full spec and artifacts: [`2254/`](https://github.com/michael-conrad/
   \ full-deck adoption (SC-49). | Spec revision request: adding canonical dispatch\
   \ prompt format SCs. |\n\n---\n\n<!-- SPDX-FileCopyrightText: 2026 Michael Conrad\
   \ -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- Provenance: AI-generated -->\n\
-  \nCo-authored with AI: OpenCode (deepseek-v4-flash)\n"
+  \n\n"
 number: 2254
 status: closed

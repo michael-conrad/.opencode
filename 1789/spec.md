@@ -154,4 +154,4 @@ verify.md has no procedural step to dispatch behavioral-test-evaluation. The beh
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

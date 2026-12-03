@@ -137,4 +137,4 @@ Write a behavioral test that sends a "create a spec" prompt and verifies the age
 | GitHub Issues | `.opencode/issues/1900` | Verify wrong format produced by current skill |
 
 
-Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+

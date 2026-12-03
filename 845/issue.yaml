@@ -77,7 +77,7 @@ body: 'Phase 3 of #842
   exist before the routing table references them.
 
 
-  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+  🤖 '
 created_at: '2026-05-23T15:15:57Z'
 updated_at: '2026-12-03T17:49:41+00:00'
 remote_issue: 845

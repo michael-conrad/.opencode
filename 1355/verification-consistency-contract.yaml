@@ -72,4 +72,4 @@ verification_consistency:
     - 'for_every_sc: pipeline_step_binding_is_valid_for_phase'
     - 'all_scs_behavioral: runtime_behavioral_change_requires_behavioral_evidence'
 
-Co-authored with AI: OpenCode (deepseek-v4-pro)
+

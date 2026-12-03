@@ -4,7 +4,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 
 This checklist MUST be followed step-by-step by the orchestrating agent during implementation. Each phase follows the 14-gate implementation pipeline. See the [plan.md](../plan.md) for per-phase exit criteria and SC-ID traceability.
 
@@ -284,4 +284,3 @@ On any gate returning FAIL:
 - EVIDENCE_TYPE_MISMATCH: structural evidence for behavioural SC → FAIL, never PASS (code-standards-016a)
 - Behavioural evidence files at `./tmp/1107/behavioral-evidence-*` MUST NOT be deleted before PR merge
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

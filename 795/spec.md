@@ -399,4 +399,4 @@ Create `.opencode/tests/behaviors/adversarial-audit-artifact-pre-check.sh`:
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)*
+**

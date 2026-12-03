@@ -38,4 +38,4 @@ This was discovered during root cause analysis of #1789 (VbC verify task procedu
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

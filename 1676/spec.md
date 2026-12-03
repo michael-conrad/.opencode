@@ -171,4 +171,4 @@ Lines 22, 23, 268, 494, 516, 534 in `pre-work.md` contain hardcoded `dev` refere
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -173,4 +173,4 @@ The hybrid pattern remains: pre-authored SKILL.md checklist for orchestrator dis
 - `spec-artifacts/cards.md`: New card for #980 impact
 - `spec.md` Section 9 (Related Issues): Add #980 with impact note
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

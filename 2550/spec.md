@@ -93,4 +93,4 @@ The change passes the deck's own admission gate: the deck-debt ledger entry docu
 - Changes to `floor.md`, `routing.md`, or the tests-v2 harness.
 
 ---
-*Co-authored with AI: OpenCode*
+**

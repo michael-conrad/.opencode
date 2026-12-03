@@ -74,4 +74,4 @@ None — the tool is greenfield work inside this repository; no in-repo prerequi
 
 Every success criterion in section 4 passes before the deliverable is complete; partial implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

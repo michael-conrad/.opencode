@@ -51,4 +51,4 @@ None.
 - v1 — Initial spec
 
 ---
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

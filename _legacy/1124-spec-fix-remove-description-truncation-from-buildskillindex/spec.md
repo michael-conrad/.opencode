@@ -57,4 +57,4 @@ Search all scripts in `tools/` for `.split(".")[0]` or equivalent first-sentence
 
 This issue is an executive summary for human stakeholders. The authoritative spec and plan are at this local path. AI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

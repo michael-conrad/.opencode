@@ -196,4 +196,4 @@ was corrected, and the store and tracker silently diverge.
 | SC-1 | Developer revision instruction (the agent should clearly differentiate local-only store management from remote-API operations) |
 
 ---
-🤖 Co-authored with AI: OpenCode
+🤖 

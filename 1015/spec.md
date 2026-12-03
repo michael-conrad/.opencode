@@ -57,4 +57,4 @@ No orchestrator propagation logic needed — default.txt feeds into all agent co
 - Dark prose analysis (per 250 and 255 reference cards) confirms the prose avoids tool-control anti-patterns: positive attractor (run help, use tools) with the raw-bash alternative named as the inferior path, not as a prohibition
 - SC-2 behavioral test uses `with-test-home` wrapper per standard practice
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

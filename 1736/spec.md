@@ -8,4 +8,4 @@
 - Add YAML-only rule for LLM-to-LLM data transfers to 080-code-standards.md
 - Remove pr_strategy from all authorization_scope template blocks (~29 files)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

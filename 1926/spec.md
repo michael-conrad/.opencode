@@ -59,4 +59,4 @@ turn a FAIL into a PASS is prohibited (R-20).
 - **BLOCKS**: Nothing
 - **INDEPENDENT OF**: #1923 (band-aid), #1924 (citation rewrites — its plan predates the deck restructuring and targets files that no longer exist), #1925 (linting)
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -231,4 +231,4 @@ doc claims are written against the settled deck state; the behavioral run
 executes against the pushed effective commit, so it gates on every structural
 item; the clean-room evaluation follows the run at a run boundary.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

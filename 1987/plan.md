@@ -262,4 +262,4 @@ Each phase follows the full pipeline: coherence gate → pre-red-baseline → RE
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

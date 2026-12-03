@@ -87,4 +87,4 @@
 Every success criterion above passes before the deliverable is complete; partial implementation is not permitted.
 
 ---
-Co-authored with AI: OpenCode
+

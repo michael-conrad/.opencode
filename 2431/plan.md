@@ -616,4 +616,4 @@ Verification coercions (from the implementation-workflow reference card): a DONE
 
 ---
 
-*Co-authored with AI: OpenCode*
+**

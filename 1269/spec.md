@@ -30,4 +30,4 @@ The agent does not apply its own quality gates to its proposals. When proposing 
 
 Add a critical rule: when proposing fixes to routing or dispatch logic, the agent MUST verify the proposal follows the project's own routing discipline (route through `issue-operations`, use platform-agnostic dispatchers, no hardcoded platform API calls). The proposal itself must be subject to the same quality gates as implementation code.
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

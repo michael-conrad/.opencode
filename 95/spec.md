@@ -120,4 +120,4 @@ Every insertion point in the three files must:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -23,4 +23,4 @@ For each of the 15 task files in `.opencode/skills/adversarial-audit/tasks/`:
 - SC-10: Sequential role chain pattern present
 - SC-11: Remediation section specifies restart from step 0
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

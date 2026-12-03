@@ -124,4 +124,4 @@ The writing-plans skill produces a single monolithic `plan.md` file containing a
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -11,4 +11,4 @@ Add a REQ check to `validate_skill_cards.py` that validates complete DISPATCH_GA
 - SC-DG-6: `validate_skill_cards.py` REQ check catches missing DISPATCH_GATE subsections
 - SC-DG-7: Existing 33 working cards not broken by validation change
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

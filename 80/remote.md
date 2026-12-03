@@ -181,4 +181,4 @@ Dark patterns work partly because non-compliance is *hidden* or *costly*. Apply 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

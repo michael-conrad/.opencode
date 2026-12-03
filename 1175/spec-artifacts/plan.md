@@ -106,4 +106,4 @@ Z3 state at `./tmp/1175/state/state.yaml`. Contract: `.opencode/skills/implement
 
 Same pipeline contract. `solve check` MUST return SAT before every step transition.
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

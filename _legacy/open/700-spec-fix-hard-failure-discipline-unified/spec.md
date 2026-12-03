@@ -156,4 +156,4 @@ The correct sequence is:
 | 1.1 | 2026-05-20 | Embed #763 amendments: remediation-first before HALT, remove "remediate OR HALT" option | |
 | 1.2 | 2026-05-20 | Add Accountability Model Alignment section (per #763) — self-contained dependency chain documentation | |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

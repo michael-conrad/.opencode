@@ -45,7 +45,7 @@ Piskala (arXiv:2601.11672) argues that "file- and code-centric interaction model
 | SC-5 | Formal spec exists at `docs/unix-philosophy-skilldeck/investigations/shell-composition-spec.md` | File existence check |
 | SC-6 | Formal spec derives concrete findings from the essay — not an independent re-analysis | Content verification — spec's Background section links to essay |
 | SC-7 | Experiment designs are registered in `docs/unix-philosophy-skilldeck/experiments/experiment-log.md` | Content verification — at least one experiment entry per model compared |
-| SC-8 | Both documents cite AI byline: `Co-authored with AI: OpenCode (deepseek-v4-pro)` | Content verification |
+| SC-8 | Both documents cite AI byline: `` | Content verification |
 
 ### Deliverables
 
@@ -103,4 +103,4 @@ N/A. This spec covers investigation only — no code changes, no guideline/skill
 | §8 (Recommendations) | Shift 5: "Pipeline assembly from contracts, not hardcoded sequence" |
 | Piskala (arXiv:2601.11672) | "From Everything-is-a-File to Files-Are-All-You-Need" — foundational reference for Unix-to-agentic-AI mapping |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

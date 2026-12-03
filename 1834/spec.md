@@ -208,4 +208,4 @@ This spec mandates nine fixes to the spec-creation skill as mandatory pipeline g
 
 After this spec is approved, invoke `writing-plans` to create `.issues/1834/plan.md` before implementation begins.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

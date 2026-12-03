@@ -194,4 +194,4 @@ Fixtures (test data, setup scripts) in `.opencode/tests/behaviors/fixtures/` sho
 >
 > **Local artifacts:** `.opencode/.issues/1927/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings
 
-*Co-authored with AI: OpenCode (opencode/mimo-v2.5-free)*
+**

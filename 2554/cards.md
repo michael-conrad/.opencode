@@ -20,4 +20,4 @@
 - Artifacts preserved under `tmp/2554/artifacts/` (working checkout; not committed — tmp/ is gitignored).
 
 ---
-*Co-authored with AI: OpenCode*
+**

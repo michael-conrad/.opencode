@@ -218,4 +218,4 @@ selectors:
 - [ ] 4. Existing evaluator result contracts remain backward-compatible (new field is additive)
 - [ ] 5. #2011's original intent (behavioral SC enforcement) is preserved
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

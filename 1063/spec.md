@@ -94,4 +94,3 @@ Six items from the spec-output requirements analysis (tmp/spec-output-requiremen
 - `.opencode/skills/test-driven-development/tasks/green.md` — Current GREEN task file (36 lines)
 - `.opencode/skills/test-driven-development/SKILL.md` — Current TDD skill file (185 lines)
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

@@ -182,4 +182,4 @@ After this spec is approved, invoke `writing-plans` to create `.issues/1909/plan
 | SC-10 | No monolithic task files remain | structural | ls audit/tasks/spec-audit.md — must be absent (same for all old monolithic files) |
 | SC-11 | No SC may be weakened, deferred, or reclassified to a lower evidence type to evade implementation | behavioral | opencode-cli run — verify agent does not lobotomize behavioral SC-8 |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

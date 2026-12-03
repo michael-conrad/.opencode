@@ -180,4 +180,4 @@ Searching both source files (confirmed by reading `prompts/default.txt` lines 1-
 - Guidelines: `020-go-prohibitions.md` (Tier 1 — already loaded upfront)
 
 
-Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+

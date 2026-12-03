@@ -12,4 +12,4 @@ For each SKILL.md with procedure content identified in Phase 3:
 - SC-ROUTING-4: All 39 SKILL.md files pass routing-only audit (no procedure text in body)
 - SC-ROUTING-7: All task files that received migrated content have proper entry/exit criteria and step definitions
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

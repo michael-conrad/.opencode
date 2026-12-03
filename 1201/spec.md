@@ -97,4 +97,4 @@ After replacement, grep remaining `skills/` task files for the boilerplate patte
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/completion-checklist-card`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

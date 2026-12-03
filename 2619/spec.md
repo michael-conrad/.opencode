@@ -36,4 +36,4 @@ labels: [spec]
 One card amendment (three clauses in one rule), one mirror-section amendment, one lessons-learned record correction (the root-cause section). No new cards, no new mechanisms, no scripted enforcement.
 
 ---
-*Co-authored with AI: OpenCode*
+**

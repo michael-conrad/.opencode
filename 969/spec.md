@@ -96,4 +96,4 @@ These use `issue-operations` dispatcher for platform-agnostic calls.
 | Closure-verification gap while git-workflow cleanup is being updated | Low | closure-verification was likely not running in practice — removing it before adding to cleanup is acceptable |
 | Spec summary generation blocks on issue-operations dispatcher | Low | issue-operations dispatcher routes correctly for both GitHub and GitBucket; PR reads are supported |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

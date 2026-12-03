@@ -64,4 +64,4 @@ The auto-fallback must work for any engine that returns `UNSOLVABLE_INCOMPLETELY
 
 This issue is an executive summary for human stakeholders. The authoritative spec and plan are at this local path. AI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (nemotron-3-ultra-free)
+🤖 

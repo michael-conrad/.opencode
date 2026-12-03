@@ -58,4 +58,4 @@ The new plugin should be a single file under 300 lines. The `session-init` tool 
 
 The `session-init` tool's `print()` calls should be replaced with YAML file writes. The plugin reads the YAML file and injects it into the system prompt. This eliminates all terminal output from the session-init pipeline.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

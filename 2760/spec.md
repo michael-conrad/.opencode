@@ -110,7 +110,7 @@ Every requirement traces to at least one SC; every SC traces to at least one req
 
 Every success criterion above passes before the deliverable is complete: the six structural content checks against the amended card, the confinement diff, and the behavioral run. Partial implementation is not permitted — a card whose contrast, stance, enumeration, or companion disposition is amended while the remainder stands unamended fails the gate, and a PASS on the text with SC-7 unrun is not completion.
 
-🤖 Co-authored with AI: OpenCode
+🤖 
 
 ## Revision note (.opencode#2760, 2026-11-21)
 

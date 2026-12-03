@@ -46,4 +46,4 @@ The "pr merged" trigger in the git-workflow trigger dispatch table should carry 
 | SC-2 | `for_analysis` scope still blocks cleanup when triggered by non-cleanup triggers (e.g., a question, a bug report) | behavioral |
 | SC-3 | Cleanup operations still blocked under `for_analysis` when no PR merge is confirmed | behavioral |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

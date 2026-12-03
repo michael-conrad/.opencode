@@ -28,4 +28,4 @@ Audit #1384 identified 3 platform sub-skills with NO_TDT, D4 FAIL (no mandatory 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

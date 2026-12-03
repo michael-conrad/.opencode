@@ -89,4 +89,3 @@
 - [ ] Push: `git push -u origin feature/1063-pipeline-enforcement`
 - [ ] Create PR: target `dev`, stacked PR strategy (feature/1063-pipeline-enforcement → dev)
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

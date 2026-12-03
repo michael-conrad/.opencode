@@ -246,4 +246,4 @@ Add a "phase independence" analysis: for each proposed phase, verify that its SC
 
 ## AI Co-Authored Byline
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

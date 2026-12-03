@@ -45,4 +45,4 @@
 - `tests/behaviors/1796-sc4.sh` — verify .opencode/AGENTS.md content
 - `tests/behaviors/1796-sc5.sh` — verify AGENTS.md content
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

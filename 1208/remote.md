@@ -114,4 +114,4 @@ verify:
 | SC-E1 | E | skildeck validate command checks dispatch table presence in SKILL.md | behavioral |
 | SC-E2 | E | skildeck validate reports MISSING_DISPATCH_TABLE for SKILL.md without one | behavioral |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

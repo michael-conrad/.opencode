@@ -274,8 +274,8 @@ body: "> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
   \ | structural |\n\nRED-gate evidence: `tmp/red-gate-2468/sc-assertions.sh` — 6/6\
   \ assertions failing (RED verified) before fix implementation; re-run flips to GREEN.\n\
   \n---\n\U0001F916 OpenCode created\nCo-authored with\
-  \ AI: OpenCode\nCo-authored with AI: OpenCode\
-  \ — round-2 spec-content remediation edit\nCo-authored with AI: OpenCode\
+  \ AI: OpenCode\n\
+  \ — round-2 spec-content remediation edit\n\
   \ — round-3 channel correction (SC-3 stderr→stdout-preamble) design amendment\n\n\
   \n\n\n"
 created_at: '2026-09-29T16:33:21+00:00'

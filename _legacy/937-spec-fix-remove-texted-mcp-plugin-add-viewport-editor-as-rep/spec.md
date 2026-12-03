@@ -73,4 +73,4 @@ This is consistent with the MCP tool usage hierarchy (see `mcp-tool-usage` skill
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

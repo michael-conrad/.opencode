@@ -265,4 +265,4 @@ See spec body SC-1 through SC-12 for the full criteria. Each RED test above maps
 
 Phase state tracked in `.issues/980/spec-artifacts/phase-state.yaml`. Update via `plan state update` or manually after each phase completes.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

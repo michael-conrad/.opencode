@@ -137,4 +137,4 @@ Three changes across three file groups:
 
 After this spec is approved, invoke `writing-plans` to create `.issues/1442/plan.md` before implementation begins.
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

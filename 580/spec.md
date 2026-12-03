@@ -139,4 +139,4 @@ Per `conflict-resolution` skill (unchanged from original):
 >
 > **Local artifacts:** `.opencode/.issues/580/` — implementation plan, dependency contracts, audit findings
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

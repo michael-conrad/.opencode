@@ -93,4 +93,4 @@ No interdependencies — this spec is independent of other open issues.
 | Direct source search | `rg -n 'Read \[§' .opencode/ --type md` | Identify all `Read [§N]` patterns in the codebase |
 | Direct source search | `rg -n 'Read \[§' AGENTS.md` | Verify root AGENTS.md has no bare §N links |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

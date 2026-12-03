@@ -13,4 +13,4 @@ Create behavioral tests that verify:
 - SC-ROUTING-1 through SC-ROUTING-3: behavioral PASS
 - SC-DG-6, SC-DG-7: behavioral PASS
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -85,4 +85,4 @@ All SCs verified with real executed output. Behavioral SCs run in the repo (fres
 
 > **Full spec and artifacts**: `.opencode/.issues/2504/` — this file is the authoritative spec.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -38,4 +38,4 @@ The pre-flight validation gate must be SC-type-aware:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

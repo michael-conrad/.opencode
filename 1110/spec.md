@@ -42,4 +42,3 @@ All SC-1 through SC-13 must PASS for this spec to be complete.
 - `.opencode/skills/writing-plans/tasks/create/plan-structure.md` — modified
 - `.opencode/skills/writing-plans/SKILL.md` — modified
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

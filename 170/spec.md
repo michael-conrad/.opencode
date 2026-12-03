@@ -110,4 +110,4 @@ Bare `"approved #N"` (no qualifier) → `implementation` scope. This matches nat
 8. `.opencode/skills/implementation-pipeline/SKILL.md` — update template
 9. All skill task files with boilerplate `authorization_scope` and `halt_at` templates (~40+ files)
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -45,4 +45,4 @@ Remove the `BEHAVIOR_CONCURRENT` reference from `tests/AGENTS.md` line 228. The 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

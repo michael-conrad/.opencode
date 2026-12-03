@@ -275,4 +275,4 @@ R-5 rather than papered over with a file.
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2734/
 > Local artifacts: `.opencode/.issues/2734/`
 
-🤖 Co-authored with AI: OpenCode
+🤖 

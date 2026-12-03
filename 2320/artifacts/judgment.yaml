@@ -1,7 +1,7 @@
 # Final Judgment for Spec Audit — Issue 2320
 # Arbiter task: spec-audit-arbiter
 # Synthesized from Investigator evidence, Validator reasoning, and Evaluator verdict — no re-evaluation performed.
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
+# 
 path_provider: spec-audit-path-provider
 issue_number: 2320
 generated_at: "2026-08-24T23:30:16-0400"

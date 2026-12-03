@@ -15,7 +15,7 @@
 # Per SC-25/SC-43, all task-card Procedures use the canonical numbered-checkbox
 # format. No plain numbered list remains in any Procedure section.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 task_cards: 55
 procedure_formats:

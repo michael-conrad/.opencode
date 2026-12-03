@@ -95,4 +95,4 @@ This last point needs clarification: after GREEN makes RED pass, including the R
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/test-boundary-separation`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -217,4 +217,4 @@ SC-DG-1 through SC-DG-5 are classified as `string` evidence type. These are stru
 
 After this spec is approved, invoke `writing-plans` to create `.opencode/.issues/1784/plan.md` before implementation begins.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

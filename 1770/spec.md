@@ -28,4 +28,4 @@ The implementation-pipeline SKILL.md marks 2 tasks (assemble-work, pipeline-exec
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

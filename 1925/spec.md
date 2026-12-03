@@ -135,4 +135,4 @@ convention: both surfaces carry the same provenance, cf. `skills/gh-cli/SKILL.md
 - **INDEPENDENT OF**: .opencode#1926 (behavioral tests — remains open,
   unaffected by this spec)
 
-🤖 Co-authored with AI: OpenCode
+🤖 

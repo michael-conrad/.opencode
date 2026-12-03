@@ -53,4 +53,3 @@ notes:
   - "solve model: --contract-path + --query (not --query sat). solve check: --state-path + --contract-path (requires a solver-format state file, not the analysis artifact) — state initialized via 'solve state init' + 'solve state update'. plan plan: --problem <problem.yaml> (not --contract-path/--output) — problem YAML derived from the dependency contract DAG."
   - "dependency-contract.yaml contains a Z3 view (variables + preconditions) derived from the dependency_contract section extracted as-is from interface-compatibility.yaml, so the solve tool can consume it directly."
 
-Co-authored with AI: OpenCode

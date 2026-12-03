@@ -12,4 +12,4 @@
 ### Verification
 - SC-5: No `audit_phase` references in dispatch contracts
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

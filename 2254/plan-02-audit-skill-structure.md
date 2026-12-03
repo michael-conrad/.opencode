@@ -117,4 +117,4 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

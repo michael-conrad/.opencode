@@ -33,4 +33,4 @@ Body-assembly path in the issue-creation chain: `.opencode/skills/spec-creation/
 
 Spec creation for Brothertown-Language/snea-shoebox-editor #36 (db/embed revision) + #1385 (semantic search UI follow-up), 2026-09-29. Developer flagged after body review: "approvals are NOT tracked by github issue comments / NOTHING is tracked by github comments" → "this is a bug in the deck and needs a bug report."
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -7,4 +7,4 @@ For each of the 39 SKILL.md files, identify procedure content to migrate to task
 **Success Criteria:**
 - SC-ROUTING-4: All 39 SKILL.md files pass routing-only audit (no procedure text in body)
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

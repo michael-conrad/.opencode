@@ -51,4 +51,4 @@ Confirm `critical-rules-platform-routing-bypass` (Tier 1) and `critical-rules-pl
 
 This issue is an executive summary for human stakeholders. The authoritative spec and plan are at this local path. AI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

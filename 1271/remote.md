@@ -103,4 +103,4 @@ Before dispatching a research sub-agent, check `.issues/research-cards/` for exi
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

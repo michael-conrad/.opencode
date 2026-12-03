@@ -33,4 +33,4 @@ The PEP 723 header currently declares `requires-python = "~=3.12"` with dependen
 
 Error for reference: "No solution found when resolving script dependencies: Because pytamer==0.1.17 has no wheels with a matching Python ABI tag (e.g., cp314) and up-tamer==1.1.0 depends on pytamer==0.1.17, we can conclude that up-tamer==1.1.0 cannot be used."
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

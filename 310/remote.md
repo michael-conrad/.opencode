@@ -106,4 +106,4 @@ The current recommended agent behavior (lines 370-376) was written for v0.3.4 wh
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

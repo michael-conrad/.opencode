@@ -152,4 +152,4 @@ This issue is an infrastructure prerequisite for [issue #1065](https://github.co
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

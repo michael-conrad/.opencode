@@ -14,4 +14,3 @@
 | 36 | RED/GREEN Step Separation Enforcement (Anti-Merge) | implementation-pipeline/SKILL.md, TDD tasks/red.md, tasks/green.md | SC-1, SC-2, SC-3, SC-4, SC-5, SC-10 |
 | 39 | SC-ID Referencing Format for Plan TDD Tasks | test-driven-development/SKILL.md | SC-11 |
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

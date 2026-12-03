@@ -39,4 +39,4 @@ Both locations should document the field as conditional: the field is present ON
 
 `.opencode/skills/audit/tasks/cross-validate.md` — the `mandatory_remediation` field is a hardcoded unconditional string in the YAML output templates.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 

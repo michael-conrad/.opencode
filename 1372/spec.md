@@ -227,4 +227,4 @@ Every plan MUST pass these validation checks:
 
 `[SPEC-FIX]`, `skill`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

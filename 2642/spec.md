@@ -314,4 +314,4 @@ Discarded alternatives:
 
 ---
 
-*Co-authored with AI: OpenCode*
+**

@@ -11,7 +11,7 @@
 # A role card with no `## Dispatch Contract` section is inventoried with an
 # empty accepted_params set.
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 dispatch_contracts:

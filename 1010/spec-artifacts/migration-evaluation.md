@@ -263,4 +263,4 @@ ENFORCEMENT (Phase 4: behavioral tests)
 
 **The architecture is correct.** The sub-agent pattern (Martin Uke 2025, Azure 2026) is industry-standard. The defect is solely in the dispatch mechanism: 45k words of context contamination prevents the orchestrator from following the dispatch protocol it already has. Fix the context, and the checklist format has a clean surface to bind against.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

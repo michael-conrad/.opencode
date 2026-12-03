@@ -34,4 +34,3 @@ Create the two missing task card files so the pipeline dispatches resolve to rea
 
 After this spec is approved, invoke `writing-plans` to create `.issues/2025/plan.md` before implementation begins.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

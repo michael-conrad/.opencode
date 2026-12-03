@@ -58,4 +58,3 @@ The linter is invoked via the existing skildeck validate workflow. Contract lint
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)

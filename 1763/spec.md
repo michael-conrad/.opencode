@@ -28,4 +28,4 @@ Enforce that the orchestrator uses the canonical dispatch string verbatim after 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

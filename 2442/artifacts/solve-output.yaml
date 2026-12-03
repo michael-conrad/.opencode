@@ -1,5 +1,5 @@
 # Solve output — issue 2442 (research task)
-# Co-authored with AI: OpenCode
+# 
 solve_status: SAT
 model_query: "z3.And(phase1_done, phase2_done)"
 model: {phase1_done: true, phase2_done: true}

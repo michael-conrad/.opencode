@@ -88,4 +88,3 @@ Replace `.gitmodules` path reference in tag suffix rule with discovered repo dir
 
 ---
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)

@@ -10,4 +10,4 @@ Also update `skills/skill-creator/reference/skill-card-spec.md` to document DISP
 - SC-DG-4: `routing-only-template.md` has DISPATCH_GATE section with all 7 subsections
 - SC-DG-5: `skill-card-spec.md` documents DISPATCH_GATE structure requirements
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

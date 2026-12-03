@@ -105,4 +105,4 @@ Every SC-1..SC-9 covered exactly once; no orphan items.
 
 No status fields, completion markers, or progress indicators in this plan; implementation state lives in the pipeline, measured cycle history in `.issues/2624/audit/validation.yaml`.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

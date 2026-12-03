@@ -352,4 +352,4 @@ Each SC maps to exactly one item. Each item follows the RED → GREEN → verify
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

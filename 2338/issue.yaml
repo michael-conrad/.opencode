@@ -53,7 +53,7 @@ body: '## Problem
   Discovered while working CrossrefAbstracts#22 and CrossrefApi#6.
 
 
-  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+  🤖 '
 created_at: '2026-08-26T17:55:40Z'
 updated_at: '2026-10-07T16:30:12+00:00'
 remote_issue: 2338

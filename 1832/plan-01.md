@@ -93,7 +93,7 @@ Phase 1: Fix env-loader.ts plugin export and TypeScript errors
 - Create plugins/AGENTS.md documentation
 - Add behavioral enforcement tests for SC-1, SC-17
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 ```
 
 ## Phase Completion
@@ -105,4 +105,4 @@ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

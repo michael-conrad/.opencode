@@ -35,4 +35,4 @@ The companion paper ("Do One Thing Well: Unix Philosophy for AI Agent Skill Deck
 
 - **v1.0** — Initial creation
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

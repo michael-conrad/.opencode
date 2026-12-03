@@ -177,4 +177,4 @@ Non-zero exit = no dispatch. Same bypass surface as Z3 gate (none — it's in th
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

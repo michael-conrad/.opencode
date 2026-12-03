@@ -52,4 +52,4 @@ notes:
   - "The DAG is linear (phase_1 -> phase_2 -> phase_3) for clarity; each phase's RED test depends only on committed output within the same phase."
   - "Dependency contract extracted from interface-compatibility.yaml 'dependency_contract' section per writing-plans research task step 9."
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

@@ -73,4 +73,4 @@ This spec is a **blocking dependency** of #763. #763 Principle 4 (bad/incomplete
 |---------|------|--------|--------|
 | 1.0 | 2026-05-16 | Initial spec | |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

@@ -78,5 +78,5 @@ Optionally register the tool names in the agent's tool allowlist so the agent is
 - OpenCode MCP config (official): https://opencode.ai/docs/mcp-servers/ — `command` is "Command and arguments to run the MCP server" (argv array)
 - uv scripts guide: https://docs.astral.sh/uv/guides/scripts/ — `requires-python` handling and per-invocation `--python` override semantics
 
-🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)
-🤖 Co-authored with AI: OpenCode
+🤖 
+🤖 

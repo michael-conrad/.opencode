@@ -166,4 +166,4 @@ After this spec is approved, invoke `writing-plans` to create `.opencode/.issues
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

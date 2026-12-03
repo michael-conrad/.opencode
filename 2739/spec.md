@@ -35,4 +35,4 @@ The ambiguous-scope-word halt (floor: "an ambiguous scope word … halts for an 
 
 Revise the target-entity-scoping paragraph of `floor.md` (deck content, always-loaded surface: this is a proceed-or-halt decision, the definition must be visible before any card dispatch). Authored through the deck-governance (`skill-creator`) gate and the deck repo's PR process.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

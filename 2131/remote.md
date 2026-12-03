@@ -44,4 +44,4 @@ Reorganize `080-code-standards.md` by moving testing procedure to the `test-driv
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

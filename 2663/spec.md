@@ -370,4 +370,4 @@ refusing, so the correspondence between this spec and the code is checked
 rather than asserted.
 
 ---
-*Co-authored with AI: OpenCode*
+**

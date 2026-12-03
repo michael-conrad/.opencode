@@ -73,4 +73,4 @@ Add an enforcement rule or guideline clarification that the `critical-rules-049`
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

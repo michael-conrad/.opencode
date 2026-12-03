@@ -53,4 +53,4 @@ This is correct for hooks because:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)
+🤖 

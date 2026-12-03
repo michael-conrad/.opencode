@@ -21,4 +21,4 @@ Remove `_ensure_dev_branch()` from `tools/session-init` so the agent no longer r
 | SC-3 | `_setup_main_worktree()` uses `git checkout main` not `git checkout dev` | `string` | grep for `checkout.*dev` in `tools/session-init` returns nothing |
 | SC-4 | Behavioral: `session-init` does NOT create `dev` branch on session start | `behavioral` | `opencode-cli run` with prompt triggering session-init; verify no `dev` ref created |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

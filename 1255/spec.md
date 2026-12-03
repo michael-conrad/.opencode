@@ -245,4 +245,4 @@ here depends on stdout specifically.
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-authored 2026-06-16; AI-revised 2026-10-16 — deck-currency pass (post-rip floor/skills), #2544 conformance, developer directive 2026-10-16 -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

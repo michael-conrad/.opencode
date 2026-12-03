@@ -196,4 +196,4 @@ Root causes identified:
 - No changes to `divide-and-conquer`, `verification-before-completion`, or `adversarial-audit` skills — those are out of scope
 - Post-implementation: run `adversarial-audit --task spec-audit` to verify spec fidelity
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

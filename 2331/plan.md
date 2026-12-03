@@ -80,4 +80,4 @@ Every SC carries exactly one item; no item lacks an SC. The spec's affected-surf
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode
+🤖 

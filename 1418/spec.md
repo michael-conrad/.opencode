@@ -24,4 +24,4 @@ Replace the gap-fill cascade with a state-verification checklist model. The casc
 - Supersedes gap-fill concerns in `.opencode#1007`
 - `.opencode#1007` should be revised to depend on this spec
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

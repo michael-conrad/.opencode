@@ -75,4 +75,4 @@ The directory didn't exist. `2>/dev/null` suppressed the error. The fallback pro
 
 ---
 Spec created: 2026-06-17
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

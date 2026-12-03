@@ -221,4 +221,4 @@ After this spec is approved, invoke `writing-plans` to create `.issues/1602/plan
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

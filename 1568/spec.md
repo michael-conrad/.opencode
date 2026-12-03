@@ -75,4 +75,4 @@ When regression checks (`test-enforcement.sh` or behavioral tests) produce FAIL,
 4. The hard failure discipline (critical-rules-hard-fail) is preserved — filing a bug report does not replace remediation
 5. The test integrity mandate (critical-rules-test-integrity) is preserved — filing a bug report does not authorize lobotomizing tests
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

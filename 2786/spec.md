@@ -129,4 +129,4 @@ The observed failures come from the sibling store evidence read in the same sess
 
 Every success criterion passes before the deliverable is complete; partial implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

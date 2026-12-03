@@ -1,5 +1,5 @@
 # State analysis — issue 2442 (backfill, mode: retroactive)
-# Co-authored with AI: OpenCode
+# 
 state_transitions:
   - sc: SC-1
     from: prohibition text present in AGENTS.md worktree section

@@ -222,7 +222,7 @@ body: "---\nremote_issue: 2132\nremote_url: https://github.com/michael-conrad/.o
   \ numbered checklist format | Spec-audit: prose blockquote format (SC-PIPELINE-GATES)\
   \ | Spec-audit findings |\n| 2026-07-31 | Added Edge Cases section with 4 scenarios\
   \ | Spec-audit: empty edge case analysis (A4) | Spec-audit findings |\n\n---\n\n\
-  \U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
+  \U0001F916 \n"
 created_at: '2026-07-25T04:23:43+00:00'
 updated_at: '2026-10-05T19:39:01+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'

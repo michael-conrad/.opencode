@@ -48,7 +48,7 @@ body: "---\nremote_issue: 2127\nremote_url: https://github.com/michael-conrad/.o
   \ section names | string |\n| SC-12 | No line-count or word-count metrics used as\
   \ success measurement | string |\n\n## Files Affected\n\n- `.opencode/guidelines/020-go-prohibitions.md`\n\
   - `.opencode/guidelines/070-environment.md`\n\n## Dependencies\n\n- Depends on 000-critical-rules.md\
-  \ compaction (#2121).\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
+  \ compaction (#2121).\n\n---\n\n\U0001F916 \n"
 labels:
 - approved-for-pr
 updated_at: '2026-07-27T17:58:31+00:00'

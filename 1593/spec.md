@@ -168,4 +168,4 @@ In `approval-gate/tasks/verify-authorization/spec-to-plan-cascade.md`, add a not
 | Direct source read | `approval-gate/tasks/verify-authorization/spec-to-plan-cascade.md` | Confirm no exception note exists |
 | Live observation | SC-coherence gate on #1585 | Confirmed the gap: coherence gate found SC-2 defect, spec was revised, plan approval revoked, user had to re-approve |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

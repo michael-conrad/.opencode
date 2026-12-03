@@ -61,4 +61,4 @@ Root cause: three missing pieces create a dependency chain:
 | SC-6 | Behavioral test: SAT state at step 6 passes the gate | `behavioral` |
 | SC-7 | Behavioral test: UNSAT state (missing sub-issue before step 14) fails the gate with unsat core | `behavioral` |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+🤖 

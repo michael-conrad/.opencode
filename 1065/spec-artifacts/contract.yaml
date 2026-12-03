@@ -4,7 +4,7 @@
 # Validated: SAT (+ postconditions + invariants)
 # All 21 variables satisfy preconditions, postconditions, and invariants.
 #
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
+# 
 
 domain: local-issues-plan-v5
 variables:

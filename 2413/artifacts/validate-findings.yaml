@@ -88,4 +88,4 @@ categories:
         result: PASS
         detail: "All phases use clean-room dispatch (red→green→verify→commit-inline). commit-inline is orchestrator inline per reference card — consistent."
 
-Co-authored with AI: OpenCode (DeepSeek-V4-Flash)
+

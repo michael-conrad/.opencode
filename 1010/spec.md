@@ -300,4 +300,4 @@ Full 5-part analysis at `spec-artifacts/migration-evaluation.md`:
 
 To resume work on this spec in a future session: load this file, read the card catalogue (cards.md) to understand what's been decided and what's open, and check the research index (Section 4 above) for evidence backing. The implementation plan (Section 5) defines the dependency-ordered work queue.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

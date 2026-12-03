@@ -85,4 +85,4 @@ For monolithic DiMo chain task files:
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*
+**

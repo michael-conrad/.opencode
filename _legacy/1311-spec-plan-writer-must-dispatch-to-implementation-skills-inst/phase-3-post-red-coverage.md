@@ -19,4 +19,4 @@
 - Post-RED/green gates: completeness-gate, adversarial-audit, completion-core
 - Phase-complete event written to lifecycle manifest
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

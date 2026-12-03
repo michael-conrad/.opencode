@@ -127,4 +127,4 @@ In every SKILL.md DISPATCH_GATE Sub-Agent Entry Criteria section, add:
 - `065-verification-honesty.md` §Hard Failure Discipline
 - Session `ses_0ffeba217ffeyz4dmcrgle5cLK` — evidence of the rationalization pattern
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

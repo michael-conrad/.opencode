@@ -171,4 +171,4 @@ This is a **hard HALT** gate — not a soft-pass, not a flag. SC_CONFLICT means 
 
 - 2026-05-24: Initial draft
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

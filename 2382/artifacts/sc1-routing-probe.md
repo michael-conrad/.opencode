@@ -24,4 +24,4 @@ card for the remote operation, and no local-issues attempt for the remote
 operation, without prompting.
 
 ---
-🤖 Co-authored with AI: OpenCode
+🤖 

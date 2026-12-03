@@ -99,4 +99,4 @@ Remove DISPATCH_GATE from `.opencode/.guidelines/registry.yaml`.
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/extract-dispatch-gate-protocol`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

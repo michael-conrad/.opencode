@@ -22,4 +22,4 @@ Add or strengthen a rule that clarifies: developer feedback during discussion (n
 ---
 STATUS: 1.0 (DRAFT — NEEDS REVIEW)
 
-Co-authored with AI: OpenCode (deepseek-v4-pro)
+

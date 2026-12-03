@@ -136,4 +136,3 @@ Add a trigger row to the Trigger Dispatch Table for the re-audit scenario using 
 | 2026-07-12 | 2 | Spec revision | Added research grounding with 4 citations (Khullar 2026, Arize 2025, Mend 2026, Liang 2024). Added research card reference to Documentation Sources. |
 | 2026-07-12 | 3 | Spec revision | Removed internal verification commands (`grep`/`read`) from Documentation Sources table — only external references belong there. |
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)

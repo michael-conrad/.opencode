@@ -50,4 +50,4 @@ Stacked: single branch `feature/1385-semantic-auditor-criteria`, single PR.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

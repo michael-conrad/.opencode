@@ -352,4 +352,4 @@ The clean-room sub-agent MUST check each of the following items against the rewr
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

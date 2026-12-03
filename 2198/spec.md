@@ -42,4 +42,4 @@ These were missed during the #2176 implementation because the Phase 1 PR only up
 
 All 4 files have already been modified and verified by the re-audit (8/8 PASS). This PR commits those changes.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

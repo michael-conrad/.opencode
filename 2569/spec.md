@@ -88,4 +88,4 @@ optimization.
 - Relocating or deduplicating any MCP server definition between global and
   project config.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

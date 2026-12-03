@@ -38,4 +38,4 @@ notes:
   - "dependency-contract.yaml generated from interface-compatibility.yaml dependency_contract section (step 9) — interface-compatibility.yaml present with a dependency_contract section."
   - "sc-summary.yaml lives at the issue root (.opencode/.issues/2376/sc-summary.yaml), not under artifacts/; read from there for SC/item mapping."
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)
+

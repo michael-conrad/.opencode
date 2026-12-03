@@ -280,4 +280,4 @@ Every plan MUST enumerate all 15 implementation pipeline stages from the `implem
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

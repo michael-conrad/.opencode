@@ -116,4 +116,4 @@ This is deferred — Phase 1-3 are the core work.
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/yaml-symbolic-z3-contracts`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

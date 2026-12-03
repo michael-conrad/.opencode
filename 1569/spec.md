@@ -56,4 +56,4 @@ When new test scenarios are added to the `SCENARIOS` array, the corresponding en
 Option A: Add all 26 missing entries to `EXPECTED_SKILLS` with empty string values (no expected skill).
 Option B: Add a guard at line 875: `EXPECTED="${EXPECTED_SKILLS[$scenario_name]:-}"` to default to empty string when key is missing.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

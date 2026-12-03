@@ -48,4 +48,4 @@ The spec for issue #1540 had four defects that should have been caught by the sp
 | SC-4 | Plan-fidelity auditor detects undefined delegation targets | behavioral |
 | SC-5 | Concern-separation auditor detects missing routing table changes | behavioral |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

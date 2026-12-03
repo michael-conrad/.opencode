@@ -81,4 +81,4 @@ All SCs MUST pass before the implementation is considered complete. A single FAI
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

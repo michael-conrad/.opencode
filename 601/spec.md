@@ -164,4 +164,4 @@ otherwise — both branches hold without error noise. Instrument: live GitHub
 fixture; GitBucket obtainable/not-obtainable cases as the `gb` capability
 permits, asserting silence on the not-obtainable branch.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

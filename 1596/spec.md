@@ -8,4 +8,4 @@
 
 **Parent:** https://github.com/michael-conrad/.opencode/issues/1593
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

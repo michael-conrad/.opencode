@@ -105,4 +105,4 @@ Behavioral tests use `opencode-cli run` with prompts that test agent intent-base
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

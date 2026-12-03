@@ -52,4 +52,4 @@ Add a no-remote guard that skips push/pull operations when no remote exists. The
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

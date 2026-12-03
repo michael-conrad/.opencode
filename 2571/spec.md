@@ -77,4 +77,4 @@ skill-creator admission gate covers the deck's card surfaces); the admission
 gate applies at implementation time as a process obligation of the change,
 not as a success criterion.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

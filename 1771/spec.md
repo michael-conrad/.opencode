@@ -28,4 +28,4 @@ The spec-creation SKILL.md marks 4 steps as `[inline]` (pre-spec inspection, sol
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

@@ -28,7 +28,7 @@ The agent should have dispatched `issue-operations-core` which would have routed
 
 > Dispatch `issue-operations-core --task list` or the equivalent canonical dispatch string from the skill's Invocation section.
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 
 
 ## Triage Verdict (2026-10-17)
 
@@ -60,4 +60,4 @@ Adjacent finding, filed separately (not ridden here): `tests-v2/behaviors/
 issue-ops-core-routing.sh` still references the retired `issue-operations-core`
 skill as its scenario target.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

@@ -57,4 +57,4 @@ Remove the `pipeline-readiness-gate` and `completion` rows from the canonical ta
 
 - 2026-06-30: Initial fix spec
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

@@ -204,4 +204,4 @@ partial implementation is not permitted. The sibling parent spec
 `opencode-config#378` executes after this spec's PR merges and is not
 part of this gate.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3)
+🤖 

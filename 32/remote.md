@@ -49,4 +49,4 @@ Instead of mutating the existing profile in-place, the script will:
 - [ ] SC5: Color 8 (bright black) is distinguishable from background on typical displays
 - [ ] SC6: Running the script multiple times is idempotent (no duplicate profiles)
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+

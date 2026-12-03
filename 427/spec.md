@@ -45,4 +45,4 @@ For each of the 4 files, replace the "deprecated" language with a lifecycle desc
 
 **STATUS:** DRAFT
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

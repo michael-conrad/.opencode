@@ -117,4 +117,4 @@ The analytical artifacts gate was added to the audit SKILL.md to ensure spec-aud
 | 2026-07-26 | Full spec revision: added Executive Summary, Documentation Sources, Cost Frame, Enforcement Gate, root-cause traceability on SC-3/5/7, determinism fixes on SC-4/7/8, behavioral test harness dependency, scope-creep note on approach 4 | Spec audit FAIL — 6 narrow criteria failed — apply ALL 10 bidirectional remediation findings | Pipeline revision gate (spec-creation --task revise) |
 | 2026-07-26 | Moved cost-frame prose from standalone section into each SC's criterion text; removed standalone Cost Frame section | Final re-audit FAIL on SC-13: cost-frame prose centralized in separate section instead of embedded per SC | Pipeline revision gate (spec-creation --task revise) |
 | 2026-07-26 | Added Edge Cases subsection documenting backfill.md dispatch failure, behavioral test harness unavailability, and partial SC failure edge cases | Audit analytical finding edge_case_discovery: FAIL — spec lacked edge case documentation | Pipeline revision gate (spec-creation --task revise) |
-Co-authored with AI: OpenCode (opencode/deepseek-v4-free)
+

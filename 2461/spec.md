@@ -40,4 +40,4 @@ All structural (card text is a file fact). RED states verified against the live 
 - The fallback's validity is not an SC — it is established fact already verified live (2026-10-14, disposable PR in `michael-conrad/test-submodule-1`: `gh pr edit` exit 1 with the deprecation error; `gh api -X PATCH … -F body=@` exit 0, amendment confirmed in the response; `gh issue edit` exit 0). The SCs verify the card states it.
 - The change touches one file in the `.opencode` submodule; implementation rides the deck repository's own PR process (deck governance), not this repo's.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

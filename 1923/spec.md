@@ -39,4 +39,4 @@ Add a mandate to the system prompt (`.opencode/prompts/default.txt`) and project
 - **BLOCKS**: #1924 (holistic rewrites depend on this mandate)
 - **INDEPENDENT OF**: #1925 (linting), #1926 (behavioral tests)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

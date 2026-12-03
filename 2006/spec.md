@@ -47,4 +47,4 @@ The artifact-only generator paradigm (tests always exit 0) makes this worse — 
 - Not changing how behavioral tests are written
 - Not retroactively fixing other unrun tests in the repo
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+

@@ -59,7 +59,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2350/`](https://github.c
   for hierarchy + glob semantics) — must be reconciled on the relocation target before
   implementation. - **Call to action:** Approve the spec for plan creation.
 
-  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+  🤖 '
 created_at: '2026-08-27T03:14:09Z'
 updated_at: '2026-12-03T17:54:49+00:00'
 remote_issue: 2350

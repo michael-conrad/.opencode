@@ -15,7 +15,7 @@
 # Depends on Phase 19 (the spec-creation workflow inventory artifact
 # enumerating the Workflows steps and their Context passed).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 dispatch_contract_name: spec-creation
 task_contracts:

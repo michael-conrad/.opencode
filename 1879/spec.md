@@ -190,4 +190,4 @@ After this spec is approved, invoke `writing-plans` to create `.opencode/.issues
 - [opencode-config#1873](https://github.com/michael-conrad/opencode-config/issues/1873) — Previous defective implementation where behavioral tests were artifact-only generators without evaluation
 - [opencode-config#1878](https://github.com/michael-conrad/opencode-config/issues/1878) — PR rejected by developer with "skipped SC => trash => rejected"
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

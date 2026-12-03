@@ -8,7 +8,7 @@ archived_content: |
     # Regenerated 2026-09-03: scope G added — Path 3 note (semantic monitoring protocol wraps behavioral runs; committed 4989ffb5).
     # Regenerated 2026-09-03 (scope H): Path 6 added — spec-creation create-task numbering flow (remote-number-first per SC-11).
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode
+    # 
     status: complete
     source: "formalized from brainstorming preliminary + live verification; Path 6 derived from spec.md §3 SC-11/§5 Item 11 + live read of skills/spec-creation/tasks/create.md (2026-09-03)"
     produced_at: "2026-09-03T22:27:00Z"

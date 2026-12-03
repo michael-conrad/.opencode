@@ -30,4 +30,4 @@ The current adversarial-audit system has grown into a high-maintenance, cloud-de
 
 **Closed as already-implemented.** The DiMo role chain (Generator → Knowledge Supporter → Evaluator → Path Provider) is live in `audit/SKILL.md` and all audit task files. `resolve-models` has been converted to a Path Provider reference doc. Verified by code inspection on 2026-07-07.
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

@@ -40,4 +40,4 @@ Session 2026-10-05 regression: implementing `.opencode#2505` stacked under `.ope
 
 > **Full spec and artifacts**: `.opencode/.issues/2509/` — this file is the authoritative spec.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

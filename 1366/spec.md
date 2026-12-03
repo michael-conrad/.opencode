@@ -45,4 +45,4 @@ Insert a new Step 1.5 (Repo Ownership Gate) between Step 1 (Determine Title Form
 | SC-3 | Gate allows creation when all affected files match the target repo | string |
 | SC-4 | Agent routes issue to correct repo when affected files are in `.opencode/` | behavioral |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -49,4 +49,4 @@ After this spec is approved, invoke `writing-plans` to create `.issues/{N}/plan.
 - SC-3 ✅: Both files have exact match for "intelligent agents, not dumb terminals"
 - SC-4 ✅: Behavioral test script at `tests/behaviors/1777-sc4-micro-management-admonishment.sh`
 
-🤖 Co-authored with AI: OpenCode (ollama/ornith:35b-256k)
+🤖 

@@ -168,4 +168,4 @@ The initial registry has 7 entries. Expansion is append-only — new rules are a
 - Repo: `michael-conrad/.opencode`
 - Branch: `feature/rule-compliance-gate`
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

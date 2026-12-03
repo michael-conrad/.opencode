@@ -60,4 +60,4 @@ The `diagram` task was never implemented and its responsibility is already cover
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

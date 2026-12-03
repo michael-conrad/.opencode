@@ -180,4 +180,4 @@ SC-11 must be verified at plan level: the spec addresses exactly one concern —
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

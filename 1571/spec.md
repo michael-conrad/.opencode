@@ -55,4 +55,4 @@ Audit each MISSING check against the current file content:
 3. If the pattern is obsolete (section was intentionally removed): remove the check from `test-enforcement.sh`
 4. If the pattern moved to a different file: update the check's target file path
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

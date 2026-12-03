@@ -64,4 +64,4 @@ Cross-validate MUST reject artifacts whose `generated_at` timestamp is older tha
 | SC-4 | Cross-validate returns narrative text instead of frugal contract → orchestrator treats as FAIL and re-dispatches | behavioral | Cross-validate sub-agent returns narrative → orchestrator logs FAIL |
 | SC-5 | cross-validate.md has context pollution checklist items X.1-X.7 | structural | grep for "CONTEXT_POLLUTION" in cross-validate.md returns >= 1 |
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

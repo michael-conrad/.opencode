@@ -26,4 +26,4 @@ Add to the Submodule Discipline section (after the tag layers table):
 
 STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)
+🤖 

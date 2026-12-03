@@ -29,7 +29,7 @@ body: "## Problem\n\n`writing-plans/tasks/create.md` Step 9 writes `spec-cleared
   \ restore) on 35/issue.yaml.\n\n## Related\n\n- #2241 / #2259 (closed) — canonical-local-label\
   \ design; this bug is a consequence of the design not being respected by create.md\
   \ Step 9.\n- #2331 — remote GitBucket label wipe (different route, same label-loss\
-  \ symptom class).\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+  \ symptom class).\n\n\U0001F916 "
 created_at: '2026-08-26T22:12:22Z'
 updated_at: '2026-10-05T19:39:01+00:00'
 remote_issue: 2342

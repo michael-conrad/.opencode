@@ -37,4 +37,4 @@ Edit the two card bodies on a submodule feature branch; admission-gate analysis 
 6. **Root-agnostic**: store-agnostic wording; per-root facts via session-init.
 7. **What it replaces**: the silent/counter-first flow wording — net-zero.
 
-🤖 Co-authored with AI: OpenCode
+🤖 

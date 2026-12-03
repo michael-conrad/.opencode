@@ -55,7 +55,7 @@ body: "## Problem\n\nPR #372 shipped three guideline items that were destroyed b
   \ P3)\n- Prevention tests (sub-issue P4)\n\n## Related Issues\n\n| Issue | Relationship\
   \ |\n|-------|-------------|\n| #614 | Parent recovery spec |\n| #365 | Original\
   \ spec (dual-auditor invariant) |\n| #366 | Original spec (Unix philosophy mandate)\
-  \ |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+  \ |\n\n\U0001F916 "
 created_at: '2026-05-16T03:26:29Z'
 updated_at: '2026-12-03T17:47:59+00:00'
 remote_issue: 616

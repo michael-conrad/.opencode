@@ -11,4 +11,4 @@ Create per-scope checklist files and rewrite gap-fill-cascade.md as routing disp
 - Rewrite gap-fill-cascade.md as routing dispatcher
 - Map non-checklist scopes to immediate all_states_verified
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

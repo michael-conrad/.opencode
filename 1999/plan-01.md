@@ -172,7 +172,7 @@
 - Add merge commit verification row to cleanup.md Live Verification Table (SC-6)
 - Add behavioral tests for git log, branch --merged, and PR-to-spec crossref (SC-7, SC-8, SC-9)
 
-Co-authored with AI: OpenCode (deepseek-v4-flash)"`
+"`
 - [ ] 1.11.5 **Verify:** `git log --oneline -1` shows the commit
 
 ### Step 1.12: Phase completion verification

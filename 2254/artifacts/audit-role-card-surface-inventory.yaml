@@ -10,7 +10,7 @@
 # point to non-existent monolithic task files (tasks/<domain>.md) which were
 # split into role cards (arbiter/evaluator/investigator/validator).
 #
-# Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)
+# 
 
 role_split_cards: 48
 role_split_card_suffixes:

@@ -39,4 +39,4 @@ Add a mandatory push-to-remote step to the implementation pipeline, positioned i
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

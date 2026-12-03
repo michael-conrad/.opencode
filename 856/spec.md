@@ -12,7 +12,7 @@ Change the default `BEHAVIOR_MODEL` in `.opencode/tests/behaviors/helpers.sh` li
 ### Scope
 - **IN SCOPE**: `.opencode/tests/behaviors/helpers.sh` line 16 — single-line default model change
 - **NOT IN SCOPE** (MUST NOT be changed):
-  - Historical byline references in test files (e.g., `Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)`) — these are historical attribution
+  - Historical byline references in test files (e.g., ``) — these are historical attribution
   - `auditor-glm-5.1.md` and `auditor-glm-5.md` agent configs — auditor dispatch, not behavioral test default
   - `cross-validate.md` references to `auditor-glm-5.1` as auditor type — auditor family dispatching
   - Any other file in the repository
@@ -36,4 +36,4 @@ BEHAVIOR_MODEL="${BEHAVIOR_MODEL:-ollama/deepseek-v4-flash:cloud}"
 
 Note: Verification-enforcement gate is skipped — this is a trivial single-line default value change with no prose claims requiring live-source verification.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

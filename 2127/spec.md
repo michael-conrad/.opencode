@@ -173,4 +173,4 @@ Dispatch: verification sub-agent
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

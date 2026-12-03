@@ -1,6 +1,155 @@
 number: 158
 title: '[SPEC] session-init: emit all repo entries including .issues worktrees'
 labels:
-- '[SPEC]'
+- SPEC
 status: closed
-updated_at: '2026-12-03T18:18:49+00:00'
+updated_at: '2026-12-03T18:38:15+00:00'
+body: "# Spec-Fix: Skill Deck Architectural Regression — Optional Invocation Disease\
+  \ + Knowledge Extraction Without Enforcement\n\nSTATUS: 3.0 (REVISED — RESTRUCTURED\
+  \ per paper analysis)\nCREATED: 2026-04-27\nREVISED: 2026-05-01 — Replaced monolithic\
+  \ 12-phase plan with per-phase independent issues; added paper cross-reference\n\
+  PAPER: docs/paper/paper.pdf (michael-conrad/opencode-config)\n\n---\n\n## Objective\n\
+  \nFix the systemic architectural regression introduced during the \"sub-agent-first\
+  \ dispatch paradigm\" and \"context window pollution reduction\" refactors. The\
+  \ skill deck suffers from four interconnected diseases:\n\n1. **Optional Invocation\
+  \ Disease**: Critical discipline skills marked as \"optional\", \"contextual\",\
+  \ or \"NOT mandatory\" — agents skip them\n2. **Knowledge Extraction Without Restoration**:\
+  \ Workflow knowledge extracted from SKILL.md files into task files, but task files\
+  \ are thin stubs vs. original detailed workflows\n3. **No Mandatory Invocation Gates**:\
+  \ Dispatch chain lacks enforcement that critical skills MUST be invoked at specific\
+  \ pipeline stages\n4. **Missing Mermaid Diagrams**: Skill cards lack visual workflow\
+  \ flowcharts; spec-creation and writing-plans don't consistently generate mermaid\
+  \ diagrams in deliverables\n\n---\n\n## Methodology: Per-Skill AI-Agent Baseline\
+  \ Comparison\n\n**Every skill card is audited individually against commit `61ca465`\
+  \ (pre-regression baseline) using AI-agent intelligence review — not line counts,\
+  \ not word counts, not extraction ratios.**\n\n### Audit Protocol (Per Skill)\n\n\
+  1. **Extract baseline content** from commit `61ca465`\n2. **Read current content**\
+  \ for the same skill\n3. **Perform intent comparison** on each dimension:\n\n| Check\
+  \ | What to Verify | Failure Classification |\n|---|---|---|\n| **Workflow completeness**\
+  \ | Each workflow step from baseline exists in current version | MISSING |\n| **Gating\
+  \ correctness** | Mandatory invocation present where baseline had it | WRONG |\n\
+  | **Verification commands** | Specific verification commands from baseline are present\
+  \ | PARTIAL |\n| **Principles section** | Key principles from baseline are preserved\
+  \ | MISSING |\n| **Cross-references** | References to other skills/tasks from baseline\
+  \ are intact | PARTIAL |\n| **Duplication** | SKILL.md routing content is not repeated\
+  \ verbatim in task files | DUPLICATED |\n| **Mermaid diagrams** | SKILL.md has at\
+  \ least one mermaid flowchart | MISSING |\n| **Project-agnostic** | No hardcoded\
+  \ tool references in generic skills | WRONG |\n\n### Failure Classification\n\n\
+  - **CORRECT**: Baseline content faithfully restored with correct intent\n- **PARTIAL**:\
+  \ Content exists but incomplete or has wrong emphasis\n- **WRONG**: Content exists\
+  \ but conveys different intent than baseline (e.g., \"optional\" where baseline\
+  \ said \"MANDATORY\")\n- **MISSING**: Baseline content absent from current version\n\
+  - **DUPLICATED**: Content appears in both SKILL.md and task file verbatim\n\n---\n\
+  \n## Implementation Structure — Per-Phase Independent Issues\n\n**This spec has\
+  \ been restructured per the Unix-philosophy analysis (docs/paper/paper.pdf §9, michael-conrad/opencode-config).**\
+  \ Each phase is now an independent issue — one concern, independently dispatchable,\
+  \ independently verifiable. The dependency chain is maintained via body-text references\
+  \ between issues, not via GitHub sub-issue linkage.\n\n| Phase | Issue | Concern\
+  \ | Depends On |\n|-------|-------|---------|------------|\n| 0 | TBD | AI-Agent\
+  \ Baseline Audit — per-skill comparison against commit `61ca465` | — |\n| 1 | TBD\
+  \ | Mandatory Invocation Language — restore baseline-faithful gating language to\
+  \ 6 discipline skills | Phase 0 |\n| 2A | TBD | Restore Core Workflow Skills (6\
+  \ highest-priority: fragment-manager, multimodal-dispatch, programming-principles,\
+  \ git-workflow, divide-and-conquer, approval-gate) | Phase 1 |\n| 2B | TBD | Restore\
+  \ Remaining Workflow Skills (5 priority: verification, executing-plans, research,\
+  \ sync-guidelines, tdd) | Phase 2A |\n| 2.5A | TBD | Mermaid Flowcharts in Core\
+  \ Skills (10 workflow-enforcing skills) | Phase 2B |\n| 2.5B | TBD | Mermaid Flowcharts\
+  \ in Remaining Skills (33 remaining) | Phase 2.5A |\n| 2.6 | TBD | Mermaid Diagrams\
+  \ in Deliverables (spec-creation, writing-plans) | Phase 2.5B |\n| 3A | TBD | TDD\
+  \ Gate + Spec Audit Gate — mandatory invocation gates in dispatch chain | Phase\
+  \ 2.6 |\n| 3B | TBD | Build/Test Gate + Diagram Gate — two more mandatory invocation\
+  \ gates | Phase 3A |\n| 4 | TBD | Verification Commands — verification-before-completion\
+  \ mandates build/test commands | Phase 3B |\n| 5 | TBD | Critical Violations — 5\
+  \ new entries in 000-critical-rules.md | Phase 4 |\n| 6 | TBD | Enforcement Tests\
+  \ — behavioral + content-verification tests for all prior phases | Phase 5 |\n\n\
+  **Previous plan #159 (monolithic 12-phase plan with 9 sub-issues) has been closed\
+  \ as superseded.** The old plan violated the Single Concern Principle and the paper's\
+  \ recommendation against monolithic implementation plans. The 9 sub-issues (#160–#168)\
+  \ have been disassociated from #159 and either closed (word-count-methodology implementations\
+  \ rolled back in #242) or retained as independent issues where still valid.\n\n\
+  **Paper reference:** docs/paper/paper.pdf §5 (gap analysis) and §9 (recommended\
+  \ remediation approach). See also docs/paper/tracking/issue-restructure-plan.md\
+  \ for the full restructuring rationale and docs/paper/experiments/experiment-log.md\
+  \ for per-change experimental tracking.\n\n---\n\n## Dependency Chain\n\n```mermaid\n\
+  flowchart TD\n    P0[\"Phase 0: AI-Agent Baseline Audit\"]\n    P1[\"Phase 1: Mandatory\
+  \ Invocation\"]\n    P2A[\"Phase 2A: Core Workflows (6 skills)\"]\n    P2B[\"Phase\
+  \ 2B: Remaining Workflows (5 skills)\"]\n    P25A[\"Phase 2.5A: Core Mermaid (10\
+  \ skills)\"]\n    P25B[\"Phase 2.5B: Remaining Mermaid (33 skills)\"]\n    P26[\"\
+  Phase 2.6: Deliverable Diagrams\"]\n    P3A[\"Phase 3A: TDD + Spec Audit Gates\"\
+  ]\n    P3B[\"Phase 3B: Build/Test + Diagram Gates\"]\n    P4[\"Phase 4: Verification\
+  \ Commands\"]\n    P5[\"Phase 5: Critical Violations\"]\n    P6[\"Phase 6: Enforcement\
+  \ Tests\"]\n\n    P0 --> P1 --> P2A --> P2B --> P25A --> P25B --> P26\n    P26 -->\
+  \ P3A --> P3B --> P4 --> P5 --> P6\n```\n\n---\n\n## Success Criteria (Revised)\n\
+  \n- [ ] **Phase 0**: Per-skill AI-agent audit report with CORRECT/PARTIAL/WRONG/MISSING/DUPLICATED\
+  \ classification — issued as an independent spec, independently dispatched and verified\n\
+  - [ ] **Phase 1**: All 6 discipline-enforcing skills have baseline-faithful mandatory\
+  \ invocation language — independent issue\n- [ ] **Phases 2A–2B**: All 11 priority\
+  \ skills pass AI-agent intent comparison on all 8 check dimensions — each phase\
+  \ is an independent issue\n- [ ] **Phases 2.5A–2.6**: All skill cards have mermaid\
+  \ flowcharts; deliverables generate diagrams — independent issues\n- [ ] **Phases\
+  \ 3A–3B**: Four mandatory invocation gates enforced in dispatch chain — independent\
+  \ issues\n- [ ] **Phase 4**: `verification-before-completion` mandates build/test\
+  \ commands — independent issue\n- [ ] **Phase 5**: Five critical violation entries\
+  \ in `000-critical-rules.md` — independent issue\n- [ ] **Phase 6**: Behavioral\
+  \ enforcement tests pass for all prior phases — independent issue\n- [ ] **Structural\
+  \ invariant**: Each phase is a single concern; no phase bundles unrelated work;\
+  \ every phase is independently verifiable\n\n---\n\n## Root Cause Trace\n\n| Root\
+  \ Cause | Type | Since When | Fix Phase | Audit Method |\n|---|---|---|---|---|\n\
+  | Optional invocation language | Content regression | `64a6dc7` | Phase 1 | AI-agent\
+  \ intent comparison vs baseline |\n| Knowledge extraction without restoration |\
+  \ Architectural regression | `64a6dc7` + `ab2350f` | Phase 2A/2B | AI-agent intent\
+  \ comparison vs baseline |\n| No mermaid flowcharts | Missing feature | Never added\
+  \ | Phase 2.5A/2.5B | Workflow accuracy vs baseline |\n| Spec/plan diagram gap |\
+  \ Enforcement gap | `5f97eba` | Phase 2.6 | Workflow accuracy vs baseline |\n| No\
+  \ mandatory invocation gates | Creation defect | Never existed | Phase 3A/3B | Gate\
+  \ enforcement test |\n| Verification skills don't mandate commands | Creation defect\
+  \ | Never existed | Phase 4 | AI-agent intent comparison |\n| No critical violations\
+  \ for skill bypass | Missing enforcement | Never existed | Phase 5 | Content verification\
+  \ |\n| No behavioral tests | Missing enforcement | Never existed | Phase 6 | Behavioral\
+  \ test pass |\n\n---\n\n## Revision Notes\n\n### v3.0 Changes (2026-05-01)\n\n1.\
+  \ **Replaced monolithic Implementation Plan with per-phase independent-issue table.**\
+  \ The previous v2.0 \"Implementation Plan\" proposed a 12-phase execution flow dispatched\
+  \ as a single pipeline cycle. Per the Unix-philosophy analysis (docs/paper/paper.pdf),\
+  \ the Single Concern Principle, and 000-critical-rules.md §Monolithic Implementation,\
+  \ each phase must be an independent issue — one concern, independently dispatchable,\
+  \ independently verifiable. Dependency is maintained via body-text references between\
+  \ issues, not via sub-issue linkage.\n2. **Closed plan #159 as superseded.** The\
+  \ previous plan's 9 sub-issues crammed 12 phases into one artifact. Sub-issues #160–#168\
+  \ were disassociated from #159; word-count-methodology implementations (rolled back\
+  \ in #242) were closed; valid independent concerns were retained.\n3. **Added paper\
+  \ cross-reference.** The body now references docs/paper/paper.pdf §5 (gap analysis),\
+  \ §9 (remediation), and the tracking files at docs/paper/tracking/ and docs/paper/experiments/.\n\
+  4. **Removed monolithic Sub-Issue Structure table.** Replaced with per-phase independent-issue\
+  \ table showing each phase as a separately-tracked concern.\n5. **Updated Success\
+  \ Criteria** to reflect the structural invariant: each phase is an independent issue,\
+  \ independently verifiable.\n6. **Preserved** the audit protocol, failure classification\
+  \ system, root cause trace, and all content from v2.0.\n\n### v2.0 Changes (2026-04-28)\n\
+  \n1. **Replaced word-count/extraction-ratio metrics with AI-agent baseline comparison**\
+  \ throughout the spec. The original approach used \"500-600 words per task\" and\
+  \ \"extraction ratio < 2.0x\" as success criteria — these are screening heuristics,\
+  \ not completion gates.\n2. **Decomposed Phase 2 into Phase 2A (6 core skills) and\
+  \ Phase 2B (5 remaining skills)** — the original single phase was too fat for per-skill\
+  \ baseline comparison.\n3. **Decomposed Phase 2.5 into Phase 2.5A (10 core skills)\
+  \ and Phase 2.5B (33 remaining skills)** — 43 skills in one phase is too large for\
+  \ per-skill intent comparison.\n4. **Decomposed Phase 3 into Phase 3A (TDD + spec\
+  \ audit gates) and Phase 3B (build/test + diagram gates)** — each gate pair is a\
+  \ distinct concern.\n5. **Added DUPLICATED classification** to the audit protocol.\n\
+  6. **Added \"Why Word Count Is Insufficient\" table.**\n7. **Changed success criteria**\
+  \ from quantitative to qualitative (AI-agent intent comparison on 8 check dimensions).\n\
+  8. **Removed extraction ratio as a success criterion.**\n\n---\n\n## Files Affected\
+  \ (All Phases)\n\n**Phase 0**: All `skills/*/SKILL.md` + `skills/*/tasks/*.md` (audit,\
+  \ no modifications)\n**Phase 1**: 6 discipline-enforcing skills\n**Phase 2A**: 6\
+  \ core workflow skills\n**Phase 2B**: 5 remaining workflow skills\n**Phase 2.5A**:\
+  \ 10 critical skill cards\n**Phase 2.5B**: 33 remaining skill cards\n**Phase 2.6**:\
+  \ `spec-creation`, `writing-plans`\n**Phase 3A**: `approval-gate`, `executing-plans`\n\
+  **Phase 3B**: `verification-before-completion`, `spec-creation`, `writing-plans`\n\
+  **Phase 4**: `verification-before-completion`\n**Phase 5**: `000-critical-rules.md`\n\
+  **Phase 6**: Test files in `.opencode/tests/`\n\n---\n\n## Cross-References\n\n\
+  - docs/paper/paper.pdf (michael-conrad/opencode-config) — gap analysis and remediation\
+  \ recommendations\n- docs/paper/tracking/issue-restructure-plan.md — full restructuring\
+  \ rationale\n- docs/paper/experiments/experiment-log.md — per-change experimental\
+  \ tracking\n- #248 — Gate Dependency Tree (prescriptive runtime enforcement pipeline)\n\
+  - #242 — Config bloat rollback (production evidence for text-bloat gap)\n\n---\n\
+  \nSTATUS: 3.0 — REVISED — per-phase independent issues replace monolithic plan\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-pro)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/158

@@ -71,7 +71,7 @@ Phase 3: Remove dead ollama-model-resolve references
 - Remove ollama-model-resolve assertion from test-enforcement.sh
 - Remove ollama-model-resolve from verify-authorization.md Step 0.2
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 ```
 
 ## Phase Completion
@@ -82,4 +82,4 @@ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

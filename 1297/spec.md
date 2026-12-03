@@ -301,4 +301,4 @@ When validating a plan:
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

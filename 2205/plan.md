@@ -462,4 +462,4 @@ phase_count: 7
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

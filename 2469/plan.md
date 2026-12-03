@@ -546,4 +546,4 @@ All 8 SCs executed. Post-implementation steps apply.
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

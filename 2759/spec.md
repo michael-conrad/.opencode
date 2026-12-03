@@ -245,4 +245,4 @@ tag from its feature branch's slug the same way.
 Every success criterion passes before this deliverable is complete;
 partial implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3)
+🤖 

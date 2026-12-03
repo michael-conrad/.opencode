@@ -15,4 +15,4 @@ This is a structural gate, not a behavioral one — it catches violations at com
 - SC-ROUTING-5: Pre-commit hook detects prohibited procedure patterns in SKILL.md files
 - SC-ROUTING-6: Pre-commit hook does NOT block commits that only modify tasks/*.md files
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

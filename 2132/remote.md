@@ -44,4 +44,4 @@ Revise the file in place: preserve all existing battle-tested rules (no syntheti
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -28,4 +28,4 @@ When the agent's CWD is inside a git submodule (e.g., `.opencode/`, `vendor/`, `
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 

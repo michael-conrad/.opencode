@@ -157,4 +157,4 @@ progressive-disclosure mechanism:
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

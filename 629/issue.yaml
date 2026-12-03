@@ -212,7 +212,7 @@ body: '# [BUG] session-enforcement.ts has no abort/retry recovery — sibling fl
   - SQLite DB at `~/.local/share/opencode/opencode.db`
 
 
-  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+  🤖 '
 created_at: '2026-05-16T14:39:34Z'
 updated_at: '2026-12-03T17:48:05+00:00'
 remote_issue: 629

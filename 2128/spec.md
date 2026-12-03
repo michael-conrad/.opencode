@@ -150,4 +150,4 @@ The following claims were verified against the codebase via tool calls (July 28,
 
 ---
 
-🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+🤖 

@@ -39,4 +39,4 @@ documentation-adjacent nature of LLM-to-LLM contracts.
 | `guidelines/080-code-standards.md` | Add YAML-only rule for LLM-to-LLM data transfers |
 | `.opencode/.issues/1418/spec.md` | Ensure no JSON-like structures remain in the spec |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

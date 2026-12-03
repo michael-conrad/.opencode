@@ -33,4 +33,4 @@ Add `"tools": { "glob": false }` to `.opencode/opencode.jsonc` to disable the gl
 
 `[SPEC]`, `config`
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

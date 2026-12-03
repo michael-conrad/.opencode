@@ -33,4 +33,4 @@ The warning string at line 1959-1963 only states the problem (legacy format dete
 - The detection logic (lines 1941-1956) must remain unchanged
 - The correct format is already documented in `AGENTS.md` and `060-tool-usage.md` — the warning should reference this
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)
+🤖 

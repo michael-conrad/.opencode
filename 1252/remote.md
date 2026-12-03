@@ -64,4 +64,4 @@ The scope should match the action requested: plan creation → `for_plan`, imple
 - `.opencode/skills/approval-gate/SKILL.md` — authorization detection logic
 - `.opencode/guidelines/010-approval-gate.md` — authorization scope documentation
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

@@ -145,4 +145,4 @@ Ensure the SKILL.md for each affected skill documents the DiMo chain dispatch pa
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*
+**

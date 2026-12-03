@@ -45,4 +45,4 @@ Post-implementation: `audit`, `z3-check` (orchestrator direct), `structural-chec
 
 ---
 
-🤖 Co-authored with AI: OpenCode
+🤖 

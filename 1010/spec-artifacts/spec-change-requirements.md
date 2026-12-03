@@ -173,4 +173,4 @@ Phase 4: Behavioral regression suite
 | z3/ | `1010/spec-artifacts/z3/` | Z3 contract + state artifacts |
 | research/ | `1010/spec-artifacts/research/` | 3 research cards with verified citations |
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+🤖 

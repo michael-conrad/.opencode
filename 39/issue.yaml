@@ -95,7 +95,7 @@ body: "## Summary\n\nExtend the existing `sym-conflicts`, `sym-flow`, `sym-state
   \ --gate` scope findings correctly\n- [ ] `skildeck analyze` produces valid `symbolic-analysis.json`\
   \ with all new findings\n- [ ] All existing `sym-*` tests continue to pass (backward\
   \ compatibility)\n- [ ] Behavioral RED test validates analysis gap\n- [ ] Behavioral\
-  \ GREEN test validates conflict detection\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ GREEN test validates conflict detection\n\n\U0001F916 \
   \ (ollama-cloud/glm-5.1)"
 remote_url: https://github.com/michael-conrad/.opencode/issues/39
 updated_at: '2026-12-03T18:37:20+00:00'

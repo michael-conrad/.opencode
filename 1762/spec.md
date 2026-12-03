@@ -27,4 +27,4 @@ Update the DISPATCH_GATE protocol block in all eligible skill SKILL.md files to 
 
 ---
 
-🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)
+🤖 
