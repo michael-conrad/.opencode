@@ -1,8 +1,89 @@
 title: '[SPEC-FIX] Submodule dev-tip sync regression — agent fails to ensure .opencode
   tracks dev tip'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug Report
+
+
+  **Discovered during:** #178 feature branch creation — agent committed submodule
+  pointer at `d38a16f` (behind `dev` tip `1860c0d`) and called it "synced."
+
+
+  ## Problem
+
+
+  The agent failed to follow the mandatory rule: **always develop against dev tip
+  for submodules**. Specifically:
+
+
+  1. Agent created `feature/178-behavioral-tests-mandate` branch from `origin/dev`
+
+  2. `.opencode` submodule was at detached HEAD `d38a16f` — **not** on `dev` branch,
+  and **behind** `dev` tip `1860c0d`
+
+  3. Agent committed this stale pointer and called it "synced to latest dev"
+
+  4. Agent did not verify the submodule HEAD matched `origin/dev` tip before proceeding
+
+  5. Agent failed to run `git submodule update` or checkout the submodule to `dev`
+  branch at tip
+
+
+  ## Root Cause
+
+
+  No enforcement gate in the pre-work workflow verifies that submodules are at `dev`
+  tip. The agent treated a stale detached HEAD as "synced" without checking against
+  `origin/dev`.
+
+
+  AGENTS.md §Submodule discipline explicitly states:
+
+  - Dev parking: `git checkout dev && git pull` for submodules
+
+  - Mid-feature: Sync submodules to upstream `dev` periodically
+
+
+  The pre-work flow in `git-workflow` skill does not include a submodule dev-tip verification
+  step.
+
+
+  ## Fix Approach
+
+
+  Add a mandatory submodule dev-tip sync verification to `git-workflow --task pre-work`:
+
+
+  1. **After branch creation**, check each submodule''s current HEAD against `origin/dev`
+
+  2. **If behind**: fetch, checkout `origin/dev`, and commit the submodule pointer
+  update
+
+  3. **If detached**: warn and force checkout to `origin/dev`
+
+  4. **Verification gate**: `git submodule foreach ''git rev-parse HEAD''` must match
+  `git ls-remote origin dev` for each submodule
+
+
+  This is a workflow enforcement gap, not a knowledge gap — the rule exists but the
+  agent doesn''t verify it at the mandatory checkpoint.
+
+
+  ## Success Criteria
+
+
+  - [ ] `git-workflow --task pre-work` includes a submodule dev-tip verification step
+
+  - [ ] Agent cannot proceed past pre-work without confirming submodule HEAD matches
+  `origin/dev` tip
+
+  - [ ] Behavioral test: agent prompted on a branch with stale submodule automatically
+  syncs to tip before implementation
+
+  - [ ] Detached HEAD in submodule is detected and corrected during pre-work
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:15:57+00:00'
-updated_at: '2026-12-03T19:15:57+00:00'
+updated_at: '2026-12-03T19:16:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/180
