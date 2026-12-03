@@ -1,8 +1,75 @@
 title: 'writing-plans plan template: pre-clean steps should archive pipeline artifacts,
   not rm them'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2438/
+
+
+  During xBaseJ#101''s for_pr pipeline, plan step 44 (rm -f tmp/issue-101/artifacts/pipeline-*)
+  — the standard pre-clean instruction in plan phase files generated from the writing-plans
+  template — deleted the Phase-1/2 evidence artifacts (pipeline-04..43) before the
+  post-implementation audit ran. The audit''s investigator flagged this as nonconformity
+  F-1; the validator confirmed root cause is the plan template''s own rm instruction
+  executed as written; the evaluator ruled the attestation path (tests-run.yaml +
+  verified commit diffs + fresh runs) SUFFICIENT but recommended a template fix.
+
+
+  ## Problem
+
+
+  Pipeline evidence artifacts are destroyed before the post-implementation audit can
+  inspect them. The plan template''s pre-clean step (`rm -f tmp/{issue}/artifacts/pipeline-*`)
+  executes as written and deletes the audit''s input, forcing audits to run on secondary
+  attestation paths instead of primary evidence.
+
+
+  ## Scope
+
+
+  - Update the writing-plans plan-template pre-clean step pattern to archive instead
+  of delete (e.g. `mv` to `tmp/{issue}/artifacts/archive/<run-id>/`)
+
+  - Prohibit evidence carriers (e.g. tests-run.yaml) from citing artifact paths that
+  later plan steps delete
+
+
+  **Out of scope:** Changes to the xBaseJ#101 audit outcome (evaluator already ruled
+  it SUFFICIENT); changes to audit skill logic; changes to other skills'' artifact
+  handling.
+
+
+  ## Approach
+
+
+  Locate the pre-clean step pattern in the writing-plans plan template and replace
+  the deletion instruction with an archival move into a run-scoped archive directory.
+  Add a template-level constraint that any step which produces or cites evidence artifacts
+  must not reference paths removed by later steps. Regenerate/validate affected plan-phase
+  guidance.
+
+
+  ## Impact
+
+
+  - Risk: future audits silently lose primary evidence — mitigated by the archive
+  pattern making artifacts durable per run-id
+
+  - Risk: template change alters existing plan output expectations — mitigated by
+  keeping the archive path deterministic (`tmp/{issue}/artifacts/archive/<run-id>/`)
+
+  - Dependency: writing-plans skill maintainers on michael-conrad/.opencode
+
+  - Call to action: apply the template fix in the writing-plans skill
+
+
+  Source artifacts: xBaseJ/tmp/issue-101/artifacts/pipeline-69-audit-investigator.md
+  (F-1), pipeline-69-audit-validator.md, pipeline-69-audit-evaluator.md (process improvement
+  ruling).
+
+
+  🤖 Co-authored with AI: OpenCode (big-pickle)
+
+  '
 created_at: '2026-12-03T20:33:53+00:00'
-updated_at: '2026-12-03T20:33:53+00:00'
+updated_at: '2026-12-03T20:33:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2438
