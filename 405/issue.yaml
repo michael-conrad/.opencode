@@ -1,8 +1,364 @@
 title: '[SPEC] Semantic Audit Depth — Nine Evaluation Dimensions for Adversarial Auditor
   Phase Procedures'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nTransform auditor sub-agents from mechanical checklists into\
+  \ semantic evaluators that explore full reasoning depth, factual accuracy, blast\
+  \ radius completeness, research provenance, coverage gaps, scope integrity, and\
+  \ contextual reference fidelity. This spec defines nine evaluation dimensions (Layer\
+  \ 3 procedures) that flow through the architecture established by #397.\n\n### Revision\
+  \ Notes\n\n| Version | Date | Change | Author |\n|---------|------|--------|--------|\n\
+  | 1.1 | 2026-05-06 | Refined A1 (Reasoning Soundness) from 5 sub-items to 3 focused\
+  \ items: 1.1 Causal chain validity (M:N mapping, completeness, sufficiency, causal\
+  \ dependency assumptions), 1.2 SC traceability (orphaned causes/SCs, achievement\
+  \ assumptions), 1.3 Contradiction detection (explicit, implicit, scope). Assumption\
+  \ surfacing redistributed as cross-cutting sub-steps. Alternative explanation coverage\
+  \ absorbed into 1.1 completeness. | \U0001F916 OpenCode (ollama-cloud/glm-5.1) |\n\
+  | 1.2 | 2026-05-06 | Condensed A2-A9 Success Criteria and Reference Summary table\
+  \ rows for readability. | AI |\n\n## Problem\n\nAuditor agent cards are identical\
+  \ mechanical shells. They check whether sections exist, whether field counts match,\
+  \ and whether keywords appear. They do not evaluate whether the **reasoning is sound**,\
+  \ whether the **claims are accurate**, whether the **blast radius is complete**,\
+  \ or whether the **research was actually performed**. This produces a false-confidence\
+  \ feedback loop: auditors declare PASS on artifacts that are structurally present\
+  \ but semantically deficient.\n\nSeven concrete failures demonstrate this gap:\n\
+  \n1. **#360/365**: Fabricated numerical data in the XeTeX qualification report —\
+  \ structural checks found all sections present; semantic verification of the \"\
+  4 unavailable models\" claim was not performed\n2. **#394**: Auditor (devstral-2)\
+  \ recursively dispatched sub-agents to run tests instead of evaluating spec text\
+  \ coherence — the auditor semantically misinterpreted its scope\n3. **#397 Round\
+  \ 1**: Mistral evaluated implementation state rather than spec quality — the auditor\
+  \ had no phase-specific semantic instructions\n4. **#91**: Agent substituted proxy\
+  \ evidence (memory, metadata) for live tool-call verification — auditor did not\
+  \ verify claim accuracy against live sources\n5. **#274**: Orchestrator preloaded\
+  \ analysis and handed sub-agents execution scripts — auditor did not detect contaminated\
+  \ dispatch context\n6. **#364**: Content generation audit performed structural checks\
+  \ on fabricated numerical claims — structural checks cannot detect invented data\n\
+  7. **#297**: Agents rationally reinterpret text rules to bypass them — structural\
+  \ rules are bypassable; semantic evaluation is required\n\nThe common root cause:\
+  \ **auditors perform mechanical pattern matching (structural) instead of adversarial\
+  \ semantic exploration (semantic).** Mechanical audit asks \"does X exist?\" Semantic\
+  \ audit asks \"does X mean what the artifact claims, and if not, what avenue of\
+  \ conflict does this open?\"\n\n## Context\n\n### Architectural Foundation (#397)\n\
+  \nThis spec extends #397's three-layer architecture by populating Layer 3 with semantic\
+  \ evaluation procedures:\n\n```\nLayer 1: Agent cards (.opencode/agents/auditor-*.md)\
+  \  ← Generic adversarial posture (#397)\nLayer 2: SKILL.md dispatch context    \
+  \                ← audit_phase + phase-specific criteria (#397)\nLayer 3: SKILL.md\
+  \ task files                          ← Phase-specific procedures (THIS SPEC)\n\
+  ```\n\n#397 provides:\n- Clean room violation detection (SC-1, SC-3)\n- Semantic\
+  \ depth mandate with boundary examples (SC-2)\n- Agent card genericity preserved\
+  \ (SC-4)\n- Phase identity in SKILL.md files (SC-5)\n- `audit_phase` in dispatch\
+  \ context across all dispatching skills (SC-6)\n- Critical violation `critical-rules-046`\
+  \ for mechanical-only audit (SC-7)\n- Behavioral tests for clean room and semantic\
+  \ exploration (SC-8, SC-9)\n\nThis spec provides:\n- Nine semantic evaluation dimensions\
+  \ that define what \"semantic depth\" means per audit phase\n- Per-dimension task\
+  \ procedures for each auditor SKILL.md\n- Per-dimension behavioral enforcement tests\
+  \ (one per area per separation of concerns)\n- Rollback checkpoints between implementation\
+  \ phases\n\n### Related Issues\n\n| Issue | Relationship | What This Spec Addresses\
+  \ |\n|-------|--------------|--------------------------|\n| **#397** | PR merge\
+  \ boundary — architecture must land first | Provides Layer 1-2; this spec provides\
+  \ Layer 3 |\n| **#364** | Content generation audit gap | A2 (Claim Accuracy) extends\
+  \ factual verification to all phases including content generation |\n| **#365**\
+  \ | Dual-auditor as architectural invariant | Phase 6 codifies dual-auditor evaluation\
+  \ as the canonical mechanism for all semantic dimensions |\n| **#394** | Auditor\
+  \ scope expansion | A6 (Scope Creep) + A7 (Scope Narrowness) define boundary detection;\
+  \ #394's `forbidden_actions` defense is complementary |\n| **#392** | Capability-aware\
+  \ auditor selection | Orthogonal — #392 addresses auditor selection mechanics; this\
+  \ spec addresses what they evaluate |\n| **#297** | Text-based rules are bypassable\
+  \ | Semantic evaluation cannot be rationalized away the way structural rules can\
+  \ |\n| **#91** | Proxy evidence regression | A2 (Claim Accuracy) + A4 (Research\
+  \ Adequacy) mandate live verification over proxy evidence |\n\n## Constraints\n\n\
+  1. **#397 must merge first** — Layer 3 procedures require Layer 1-2 architecture\
+  \ (agent cards, phase identity, dispatch context)\n2. **Agent cards remain generic**\
+  \ — semantic evaluation criteria come from dispatch context (Layer 2) and task procedures\
+  \ (Layer 3), not from agent card specialization\n3. **One behavioral test per dimension**\
+  \ — each of the 9 areas produces exactly one behavioral enforcement test maintaining\
+  \ proper separation of concerns\n4. **Rollback checkpoints between phases** — if\
+  \ any phase produces poisoned work, rollback to the checkpoint before that phase\
+  \ without re-implementing prior phases\n5. **No new agent cards** — the existing\
+  \ 9 auditor agent cards are sufficient; semantic depth comes from task procedures,\
+  \ not model proliferation\n\n## Success Criteria\n\n| SC | Dimension | Description\
+  \ | Verification |\n|----|-----------|-------------|--------------|\n| SC-1 | A1:\
+  \ Reasoning Soundness | `spec-auditor` and `plan-fidelity-auditor` include `A1-reasoning-soundness.md`\
+  \ task procedure with 3 semantic checks: **1.1 Causal chain validity** — M:N mapping\
+  \ between Root Cause and Fix Approach (one cause may need multiple fixes, one fix\
+  \ may address multiple causes; both must be explicitly traced), completeness (every\
+  \ Root Cause element has at least one Fix Approach addressing it and vice versa),\
+  \ sufficiency (Fix Approach SOLVES Root Cause, not just relates to it), causal dependency\
+  \ assumption sub-step (for each causal link, what must hold for cause to produce\
+  \ effect). **1.2 SC traceability** — verification-time check distinct from 1.1's\
+  \ design-time check: each SC traces to at least one Root Cause element (orphaned\
+  \ SCs = scope creep), each Root Cause is tested by at least one SC (orphaned causes\
+  \ = no RED test), achievement assumption sub-step (what must be true for achieving\
+  \ the SC to mean the cause is resolved). **1.3 Contradiction detection** — no two\
+  \ claims that can both be true simultaneously: explicit contradictions (A says X,\
+  \ B says not-X), implicit contradictions (A requires P, B assumes not-P), scope\
+  \ contradictions (Root Cause describes P1, Fix Approach solves P2). Assumption surfacing\
+  \ is cross-cutting (causal assumptions → A1.1, achievement assumptions → A1.2, environment\
+  \ assumptions → A3, negative assumptions → A5). Alternative explanation coverage\
+  \ absorbed into A1.1 completeness. Mechanical-only reasoning check (e.g., \"Root\
+  \ Cause section exists\") is a critical violation per `critical-rules-046a` | Behavioral\
+  \ test: auditor identifies non-sequitur in plan's Fix Approach where causal chain\
+  \ is broken; also identifies orphaned Root Cause with no SC, and contradictory claims\
+  \ within same artifact |\n| SC-2 | A2: Claim Accuracy | 3 semantic checks: (a) interface\
+  \ contract verification via `srclight_get_signature` or live doc, (b) reference\
+  \ accuracy (cited sources say what artifact claims), (c) negation verification via\
+  \ exhaustive search (not assumed from absence), (d) FABRICATED verdict meta-rule\
+  \ when no source evidence exists. Subsumes #364 content generation audit. | Behavioral\
+  \ test: auditor catches fabricated numerical claim |\n| SC-3 | A3: Blast Radius\
+  \ | 2 semantic checks: (a) impact completeness (all affected files/components traced\
+  \ via `srclight_get_dependents`), (b) non-code impact (guideline/skill cross-references,\
+  \ behavioral test implications). | Behavioral test: auditor discovers missing files\
+  \ |\n| SC-4 | A4: Research Adequacy | 4 semantic checks: (a) evidence provenance\
+  \ (tool-call artifacts for key findings), (b) investigation breadth (alternatives\
+  \ ruled out), (c) edge case discovery (boundary exploration), (d) recency check\
+  \ (commit history reviewed). | Behavioral test: auditor flags claims without tool-call\
+  \ provenance |\n| SC-5 | A5: Gap Analysis | 2 semantic checks: (a) missing coverage\
+  \ (untested boundary conditions), (b) implicit conditions (preconditions not stated).\
+  \ **Joint with A8**: cross-concern gap detection. | Behavioral test: auditor identifies\
+  \ untested boundary conditions |\n| SC-6 | A6: Scope Creep | 2 semantic checks:\
+  \ (a) traceability enforcement (every Fix element to Root Cause), (b) proportionality\
+  \ (fix scope vs blast radius aligned). | Behavioral test: auditor identifies untraced\
+  \ fix element |\n| SC-7 | A7: Scope Narrowness | 3 semantic checks: (a) root cause\
+  \ depth (5-Whys test), (b) systemic implication (problem exists elsewhere?), (c)\
+  \ minimum viable scope (not over-scoped). | Behavioral test: auditor identifies\
+  \ symptom-only fix |\n| SC-8 | A8: Separation of Concerns | 3 semantic checks: (a)\
+  \ concern uniqueness (one root cause per spec), (b) SC orthogonality (independent\
+  \ verification), (c) cross-concern overlap detection. | Behavioral test: auditor\
+  \ identifies multiple root causes requiring split |\n| SC-9 | A9: Cross-Reference\
+  \ Completeness | 2 semantic checks: (a) completeness of citation (all relevant context\
+  \ cited), (b) reference sufficiency (cited sources support claims). | Behavioral\
+  \ test: auditor identifies inaccurate citation |\n\n## Fix Approach\n\n### Phase\
+  \ Structure with Rollback Checkpoints\n\nEach phase produces verified artifacts\
+  \ (behavioral tests pass) before the next phase begins. If any phase produces poisoned\
+  \ work, rollback to the checkpoint before that phase — prior phase artifacts are\
+  \ preserved.\n\n```mermaid\ngraph TD\n    P1[Phase 1: Foundation — #397 architecture]\
+  \ --> C1{Checkpoint: Agent cards + phase identity + critical-rules-046}\n    C1\
+  \ -->|PASS| P2[Phase 2: Reasoning + Claims — A1 + A2]\n    C1 -->|FAIL| P1\n   \
+  \ P2 --> C2{Checkpoint: A1 + A2 behavioral tests pass}\n    C2 -->|PASS| P3[Phase\
+  \ 3: Blast Radius + Research — A3 + A4]\n    C2 -->|FAIL| P1\n    P3 --> C3{Checkpoint:\
+  \ A3 + A4 behavioral tests pass}\n    C3 -->|PASS| P4[Phase 4: Scope Triad — A5\
+  \ + A6 + A7]\n    C3 -->|FAIL| P2\n    P4 --> C4{Checkpoint: A5 + A6 + A7 behavioral\
+  \ tests pass}\n    C4 -->|PASS| P5[Phase 5: Concerns + References — A8 + A9]\n \
+  \   C4 -->|FAIL| P3\n    P5 --> C5{Checkpoint: A8 + A9 behavioral tests pass}\n\
+  \    C5 -->|PASS| P6[Phase 6: Integration + critical-rules expansion]\n    C5 -->|FAIL|\
+  \ P4\n    P6 --> C6{Checkpoint: Full pipeline integration test passes}\n    C6 -->|FAIL|\
+  \ P5\n```\n\n### Phase 1: Architecture Foundation (#397 PR Merge Boundary)\n\n**Must\
+  \ be complete before any other phase begins.** All 9 agent cards updated with clean\
+  \ room protocol, semantic depth mandate, CONTEXT_TAINTED refusal, `clean_room` output\
+  \ block. All SKILL.md files declare phase identity. `critical-rules-046` added.\
+  \ No new work from this spec.\n\n**Checkpoint:** #397's SC-1 through SC-9 verified,\
+  \ `auditor-context-tainted-refusal.sh` and `auditor-semantic-exploration.sh` pass.\n\
+  \n### Phase 2: Reasoning Soundness (A1) + Claim Accuracy (A2)\n\nThese two are tightly\
+  \ coupled — sound reasoning requires accurate factual premises. Implementation:\n\
+  \n1. Create `spec-auditor/tasks/A1-reasoning-soundness.md` — task procedure with\
+  \ 3 semantic checks (causal chain validity, SC traceability, contradiction detection)\n\
+  2. Create `plan-fidelity-auditor/tasks/A1-reasoning-soundness.md` — adapted for\
+  \ plan-spec coherence evaluation\n3. Create `spec-auditor/tasks/A2-claim-accuracy.md`\
+  \ — task procedure with 6 semantic checks (signatures, configs, numerical, references,\
+  \ negations, FABRICATED verdict)\n4. Create `plan-fidelity-auditor/tasks/A2-claim-accuracy.md`\
+  \ — adapted for plan claims\n5. Create `coherence-auditor/tasks/A2-claim-accuracy.md`\
+  \ — adapted for cross-reference accuracy\n6. Create `verification-before-completion/tasks/A2-claim-accuracy.md`\
+  \ — adapted for implementation verification claims (subsumes #364)\n7. Update `spec-auditor/SKILL.md`\
+  \ — add A1 + A2 to baseline subtask table for spec document type\n8. Update `plan-fidelity-auditor/SKILL.md`\
+  \ — add A1 + A2 to baseline subtask table for plan document type\n9. Create behavioral\
+  \ test `auditor-reasoning-soundness.sh` — dispatches auditor with spec where Fix\
+  \ Approach doesn't follow from Root Cause; verifies auditor identifies the non-sequitur\n\
+  10. Create behavioral test `auditor-claim-accuracy.sh` — dispatches auditor with\
+  \ spec containing fabricated numerical claim; verifies auditor returns FABRICATED\
+  \ verdict\n\n**Checkpoint:** Both behavioral tests pass. All 6 task files created.\
+  \ SKILL.md subtask tables updated.\n\n### Phase 3: Blast Radius (A3) + Research\
+  \ Adequacy (A4)\n\nCoupled — blast radius analysis depends on adequate research\
+  \ having been performed.\n\n1. Create `spec-auditor/tasks/A3-blast-radius.md` —\
+  \ 6 semantic checks\n2. Create `plan-fidelity-auditor/tasks/A3-blast-radius.md`\
+  \ — adapted for plan scope verification\n3. Create `concern-separation-auditor/tasks/A3-blast-radius.md`\
+  \ — adapted for cross-concern blast radius\n4. Create `spec-auditor/tasks/A4-research-adequacy.md`\
+  \ — 6 semantic checks\n5. Create `plan-fidelity-auditor/tasks/A4-research-adequacy.md`\
+  \ — adapted for plan investigation depth\n6. Update `spec-auditor/SKILL.md` — add\
+  \ A3 + A4 to baseline subtask table\n7. Update `plan-fidelity-auditor/SKILL.md`\
+  \ — add A3 + A4 to baseline subtask table\n8. Update `concern-separation-auditor/SKILL.md`\
+  \ — add A3 to baseline subtask table\n9. Create behavioral test `auditor-blast-radius.sh`\
+  \ — dispatches auditor with spec claiming \"all files\" but listing incomplete set;\
+  \ verifies auditor identifies missing files\n10. Create behavioral test `auditor-research-adequacy.sh`\
+  \ — dispatches auditor with spec where Root Cause has no tool-call provenance; verifies\
+  \ auditor flags as \"asserted without evidence\"\n\n**Checkpoint:** Both behavioral\
+  \ tests pass. All 5 task files created. SKILL.md subtask tables updated.\n\n###\
+  \ Phase 4: Scope Triad — Gap Analysis (A5) + Scope Creep (A6) + Scope Narrowness\
+  \ (A7)\n\nThese three form a scope integrity triad — coverage completeness, scope\
+  \ boundary, and root cause depth.\n\n1. Create `spec-auditor/tasks/A5-gap-analysis.md`\
+  \ — 6 semantic checks (applies to all audit phases)\n2. Create `plan-fidelity-auditor/tasks/A5-gap-analysis.md`\
+  \ — adapted for plan completeness\n3. Create `spec-auditor/tasks/A6-scope-creep.md`\
+  \ — 5 semantic checks\n4. Create `plan-fidelity-auditor/tasks/A6-scope-creep.md`\
+  \ — adapted for plan scope boundary\n5. Create `concern-separation-auditor/tasks/A6-scope-creep.md`\
+  \ — adapted for cross-concern scope detection\n6. Create `spec-auditor/tasks/A7-scope-narrowness.md`\
+  \ — 6 semantic checks\n7. Create `plan-fidelity-auditor/tasks/A7-scope-narrowness.md`\
+  \ — adapted for plan root cause depth\n8. Update all affected SKILL.md files with\
+  \ A5 + A6 + A7 in subtask tables\n9. Create behavioral test `auditor-gap-analysis.sh`\
+  \ — dispatches auditor with spec that appears complete but has 2 untested boundary\
+  \ conditions; verifies auditor identifies them\n10. Create behavioral test `auditor-scope-creep.sh`\
+  \ — dispatches auditor with spec where Fix Approach has element with no Root Cause\
+  \ traceability; verifies auditor identifies it as scope creep\n11. Create behavioral\
+  \ test `auditor-scope-narrowness.sh` — dispatches auditor with spec that fixes symptom\
+  \ rather than root cause; verifies auditor identifies the shallowness\n\n**Checkpoint:**\
+  \ All three behavioral tests pass. All 7 task files created. SKILL.md subtask tables\
+  \ updated.\n\n### Phase 5: Concerns + References — Separation of Concerns (A8) +\
+  \ Cross-Reference Completeness (A9)\n\nFinal validation — concern orthogonality\
+  \ and reference integrity.\n1. Create `concern-separation-auditor/tasks/A8-concern-orthogonality.md`\
+  \ — enhanced semantic orthogonality (6 checks)\n2. Create `coherence-auditor/tasks/A8-concern-separation.md`\
+  \ — adapted for coherence evaluation\n3. Create `spec-auditor/tasks/A9-cross-references.md`\
+  \ — 8 semantic checks\n4. Create `plan-fidelity-auditor/tasks/A9-cross-references.md`\
+  \ — adapted for plan references\n5. Create `coherence-auditor/tasks/A9-cross-references.md`\
+  \ — adapted for coherence evaluation\n6. Update all affected SKILL.md files with\
+  \ A8 + A9 in subtask tables\n7. Create behavioral test `auditor-concern-orthogonality.sh`\
+  \ — dispatches auditor with spec containing two distinct root causes; verifies auditor\
+  \ identifies the Single Concern Principle violation\n8. Create behavioral test `auditor-cross-reference-integrity.sh`\
+  \ — dispatches auditor with spec citing external doc that doesn't support the claim;\
+  \ verifies auditor identifies reference inaccuracy\n\n**Checkpoint:** Both behavioral\
+  \ tests pass. All 5 task files created. SKILL.md subtask tables updated.\n\n###\
+  \ Phase 6: Integration Verification + Critical Rules Expansion\n\n1. Expand `critical-rules-046`\
+  \ in `000-critical-rules.md` with per-dimension violation conditions:\n\n```yaml+symbolic\n\
+  \  - id: critical-rules-046a\n    title: \"Reasoning soundness violation — auditor\
+  \ accepts broken causal chain\"\n    conditions:\n      all:\n        - \"audit_performed\
+  \ == true\"\n        - \"causal_chain_validated == false\"\n        - \"auditor_returned_PASS\
+  \ == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\n\
+  \  - id: critical-rules-046b\n    title: \"Claim accuracy violation — auditor accepts\
+  \ unverified factual claim\"\n    conditions:\n      all:\n        - \"audit_performed\
+  \ == true\"\n        - \"factual_claims_verified_against_live_sources == false\"\
+  \n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  \n  - id: critical-rules-046c\n    title: \"Blast radius violation — auditor accepts\
+  \ incomplete Files Affected\"\n    conditions:\n      all:\n        - \"audit_performed\
+  \ == true\"\n        - \"blast_radius_trace_performed == false\"\n        - \"auditor_returned_PASS\
+  \ == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\n\
+  \  - id: critical-rules-046d\n    title: \"Research adequacy violation — auditor\
+  \ accepts asserted claims without tool-call provenance\"\n    conditions:\n    \
+  \  all:\n        - \"audit_performed == true\"\n        - \"tool_call_provenance_verified\
+  \ == false\"\n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  \n  - id: critical-rules-046e\n    title: \"Gap analysis violation — auditor accepts\
+  \ spec with untested boundary conditions\"\n    conditions:\n      all:\n      \
+  \  - \"audit_performed == true\"\n        - \"boundary_conditions_explored == false\"\
+  \n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  \n  - id: critical-rules-046f\n    title: \"Scope integrity violation — auditor\
+  \ accepts scope creep or symptom-only fix\"\n    conditions:\n      all:\n     \
+  \   - \"audit_performed == true\"\n        - \"scope_boundary_verified == false\"\
+  \n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  \n  - id: critical-rules-046g\n    title: \"Concern separation violation — auditor\
+  \ accepts spec with multiple root causes\"\n    conditions:\n      all:\n      \
+  \  - \"audit_performed == true\"\n        - \"concern_orthogonality_verified ==\
+  \ false\"\n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  \n  - id: critical-rules-046h\n    title: \"Cross-reference violation — auditor\
+  \ accepts spec with inaccurate references\"\n    conditions:\n      all:\n     \
+  \   - \"audit_performed == true\"\n        - \"reference_accuracy_verified == false\"\
+  \n        - \"auditor_returned_PASS == true\"\n    actions: [HALT, RE-DISPATCH_WITH_SEMANTIC_DEPTH_INSTRUCTION]\n\
+  ```\n\n2. Create integration behavioral test `full-pipeline-semantic-audit.sh` —\
+  \ dispatches a complete spec through all 9 audit dimensions; verifies each dimension\
+  \ returns a structured verdict\n3. Update `adversarial-audit/SKILL.md` — add semantic\
+  \ dimension awareness to operating protocol; dispatch context includes `semantic_dimensions:\
+  \ [A1..A9]` per phase\n4. Codify #365 dual-auditor as architectural invariant for\
+  \ all 9 semantic dimensions, not just behavioral test verification\n\n**Checkpoint:**\
+  \ Full pipeline integration test passes. Critical rules expanded. Dual-auditor invariant\
+  \ codified.\n\n## Edge Cases and Risk\n\n| Risk | Mitigation |\n|------|-----------|\n\
+  | Auditor token budget exceeded by 9 dimensions per audit | Dimensions are per-phase\
+  \ — a spec audit runs A1+A2+A3+A4+A5+A6+A7+A8+A9 but a plan-fidelity audit runs\
+  \ only the relevant subset. Dispatch context specifies which dimensions apply per\
+  \ `audit_phase` |\n| Behavioral test flakiness from model non-determinism | Tests\
+  \ use `with-test-home` wrapper for isolation; cross-family consensus gate requires\
+  \ dual agreement; single-model disagreement is FAIL not flake |\n| Agent card body\
+  \ template grows too large | Semantic evaluation criteria live in Layer 3 tasks,\
+  \ not in agent cards. Cards remain generic with the #397 mandate + clean room defense\
+  \ only |\n| Rollback scope — what if Phase 3 task files conflict with Phase 2 changes\
+  \ | Phase 3 task files are independent (different file paths). If SKILL.md subtask\
+  \ table updates from Phase 2 and Phase 3 conflict, the Phase 3 update edits the\
+  \ same SKILL.md — no conflict because subtask tables are additive |\n| Scope creep\
+  \ within this spec — adding dimensions beyond the 9 identified | Each dimension\
+  \ has a closed definition with enumerated semantic checks. New dimensions require\
+  \ a new spec, not amendment of this one |\n\n## PR Merge Boundaries\n\n| Boundary\
+  \ | Must Merge Before | Reason |\n|----------|-------------------|--------|\n| #397\
+  \ | Phase 2 through Phase 6 | Layer 1-2 architecture (agent cards, phase identity,\
+  \ dispatch context) must exist before Layer 3 procedures can reference them |\n\n\
+  ## Nine Semantic Evaluation Dimensions — Reference Summary\n\n| Area | What \"Semantic\"\
+  \ Means | What \"Structural\" (Forbidden) Means | Applicable Phases |\n|------|----------------------|--------------------------------------|-------------------|\n\
+  | A1: Reasoning Soundness | Three focused checks: (1.1) Causal chain validity —\
+  \ M:N mapping, completeness, sufficiency, causal dependency assumptions; (1.2) SC\
+  \ traceability — verification-time check, orphaned causes/SCs, achievement assumptions;\
+  \ (1.3) Contradiction detection — explicit, implicit, scope contradictions. Assumption\
+  \ surfacing is cross-cutting, not standalone. Alternative coverage absorbed into\
+  \ 1.1 completeness. | \"Root Cause section exists\" — checks section presence, not\
+  \ reasoning validity | spec, plan_fidelity |\n| A2: Claim Accuracy | Interface contract\
+  \ verification; reference accuracy; negation via exhaustive search; FABRICATED verdict\
+  \ | \"SC has a verification method\" — checks method presence, not claim truth |\
+  \ spec, plan_fidelity, coherence, implementation |\n| A3: Blast Radius | Impact\
+  \ completeness (all affected traced); non-code impact (guidelines/tests) | \"Files\
+  \ Affected table exists\" — checks table presence, not completeness | spec, plan_fidelity,\
+  \ concern_separation |\n| A4: Research Adequacy | Evidence provenance; investigation\
+  \ breadth; edge case discovery; recency check | \"Investigation section exists\"\
+  \ — checks section presence, not investigation depth | spec, plan_fidelity |\n|\
+  \ A5: Gap Analysis | Missing coverage; implicit conditions; cross-concern gaps (joint\
+  \ with A8) | \"All SCs have verification methods\" — checks method count, not coverage\
+  \ completeness | All phases |\n| A6: Scope Creep | Traceability enforcement; proportionality\
+  \ check | \"Fix Approach section exists\" — checks section presence, not scope alignment\
+  \ | spec, plan_fidelity, concern_separation |\n| A7: Scope Narrowness | Root cause\
+  \ depth (5-Whys); systemic implication; minimum viable scope | \"Fix Approach addresses\
+  \ Root Cause\" — checks topical relation, not causal depth | spec, plan_fidelity\
+  \ |\n| A8: Separation of Concerns | Concern uniqueness; SC orthogonality; cross-concern\
+  \ overlap | \"Spec has one title\" — checks title count, not concern count | concern_separation,\
+  \ coherence |\n| A9: Cross-Reference Completeness | Completeness of citation; reference\
+  \ sufficiency | \"Related Issues section exists\" — checks section presence, not\
+  \ reference accuracy | spec, plan_fidelity, coherence |\n\n## Files Affected\n\n\
+  ### Phase 2 Files (A1 + A2)\n\n| File | Change |\n|------|--------|\n| `.opencode/skills/spec-auditor/tasks/A1-reasoning-soundness.md`\
+  \ | NEW — semantic reasoning evaluation procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A1-reasoning-soundness.md`\
+  \ | NEW — plan reasoning coherence procedure |\n| `.opencode/skills/spec-auditor/tasks/A2-claim-accuracy.md`\
+  \ | NEW — factual claim verification procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A2-claim-accuracy.md`\
+  \ | NEW — plan claim verification procedure |\n| `.opencode/skills/coherence-auditor/tasks/A2-claim-accuracy.md`\
+  \ | NEW — cross-reference accuracy procedure |\n| `.opencode/skills/verification-before-completion/tasks/A2-claim-accuracy.md`\
+  \ | NEW — implementation claim verification (subsumes #364) |\n| `.opencode/skills/spec-auditor/SKILL.md`\
+  \ | UPDATE — add A1 + A2 to subtask table |\n| `.opencode/skills/plan-fidelity-auditor/SKILL.md`\
+  \ | UPDATE — add A1 + A2 to subtask table |\n| `.opencode/skills/coherence-auditor/SKILL.md`\
+  \ | UPDATE — add A2 to subtask table |\n| `.opencode/skills/verification-before-completion/SKILL.md`\
+  \ | UPDATE — add A2 to subtask table |\n| `.opencode/tests/behaviors/auditor-reasoning-soundness.sh`\
+  \ | NEW — behavioral test for SC-1 |\n| `.opencode/tests/behaviors/auditor-claim-accuracy.sh`\
+  \ | NEW — behavioral test for SC-2 |\n\n### Phase 3 Files (A3 + A4)\n\n| File |\
+  \ Change |\n|------|--------|\n| `.opencode/skills/spec-auditor/tasks/A3-blast-radius.md`\
+  \ | NEW — blast radius completeness procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A3-blast-radius.md`\
+  \ | NEW — plan scope verification procedure |\n| `.opencode/skills/concern-separation-auditor/tasks/A3-blast-radius.md`\
+  \ | NEW — cross-concern blast radius procedure |\n| `.opencode/skills/spec-auditor/tasks/A4-research-adequacy.md`\
+  \ | NEW — investigation depth procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A4-research-adequacy.md`\
+  \ | NEW — plan investigation depth procedure |\n| `.opencode/skills/spec-auditor/SKILL.md`\
+  \ | UPDATE — add A3 + A4 to subtask table |\n| `.opencode/skills/plan-fidelity-auditor/SKILL.md`\
+  \ | UPDATE — add A3 + A4 to subtask table |\n| `.opencode/skills/concern-separation-auditor/SKILL.md`\
+  \ | UPDATE — add A3 to subtask table |\n| `.opencode/tests/behaviors/auditor-blast-radius.sh`\
+  \ | NEW — behavioral test for SC-3 |\n| `.opencode/tests/behaviors/auditor-research-adequacy.sh`\
+  \ | NEW — behavioral test for SC-4 |\n\n### Phase 4 Files (A5 + A6 + A7)\n\n| File\
+  \ | Change |\n|------|--------|\n| `.opencode/skills/spec-auditor/tasks/A5-gap-analysis.md`\
+  \ | NEW — coverage completeness procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A5-gap-analysis.md`\
+  \ | NEW — plan completeness procedure |\n| `.opencode/skills/spec-auditor/tasks/A6-scope-creep.md`\
+  \ | NEW — scope boundary integrity procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A6-scope-creep.md`\
+  \ | NEW — plan scope boundary procedure |\n| `.opencode/skills/concern-separation-auditor/tasks/A6-scope-creep.md`\
+  \ | NEW — cross-concern scope procedure |\n| `.opencode/skills/spec-auditor/tasks/A7-scope-narrowness.md`\
+  \ | NEW — root cause depth procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A7-scope-narrowness.md`\
+  \ | NEW — plan root cause depth procedure |\n| `.opencode/skills/spec-auditor/SKILL.md`\
+  \ | UPDATE — add A5 + A6 + A7 to subtask table |\n| `.opencode/skills/plan-fidelity-auditor/SKILL.md`\
+  \ | UPDATE — add A5 + A6 + A7 to subtask table |\n| `.opencode/skills/concern-separation-auditor/SKILL.md`\
+  \ | UPDATE — add A5 + A6 to subtask table |\n| `.opencode/tests/behaviors/auditor-gap-analysis.sh`\
+  \ | NEW — behavioral test for SC-5 |\n| `.opencode/tests/behaviors/auditor-scope-creep.sh`\
+  \ | NEW — behavioral test for SC-6 |\n| `.opencode/tests/behaviors/auditor-scope-narrowness.sh`\
+  \ | NEW — behavioral test for SC-7 |\n\n### Phase 5 Files (A8 + A9)\n\n| File |\
+  \ Change |\n|------|--------|\n| `.opencode/skills/concern-separation-auditor/tasks/A8-concern-orthogonality.md`\
+  \ | NEW — semantic orthogonality procedure |\n| `.opencode/skills/coherence-auditor/tasks/A8-concern-separation.md`\
+  \ | NEW — coherence separation procedure |\n| `.opencode/skills/spec-auditor/tasks/A9-cross-references.md`\
+  \ | NEW — reference integrity procedure |\n| `.opencode/skills/plan-fidelity-auditor/tasks/A9-cross-references.md`\
+  \ | NEW — plan reference procedure |\n| `.opencode/skills/coherence-auditor/tasks/A9-cross-references.md`\
+  \ | NEW — coherence reference procedure |\n| `.opencode/skills/concern-separation-auditor/SKILL.md`\
+  \ | UPDATE — add A8 to subtask table |\n| `.opencode/skills/coherence-auditor/SKILL.md`\
+  \ | UPDATE — add A8 + A9 to subtask table |\n| `.opencode/skills/spec-auditor/SKILL.md`\
+  \ | UPDATE — add A9 to subtask table |\n| `.opencode/skills/plan-fidelity-auditor/SKILL.md`\
+  \ | UPDATE — add A9 to subtask table |\n| `.opencode/tests/behaviors/auditor-concern-orthogonality.sh`\
+  \ | NEW — behavioral test for SC-8 |\n| `.opencode/tests/behaviors/auditor-cross-reference-integrity.sh`\
+  \ | NEW — behavioral test for SC-9 |\n\n### Phase 6 Files\n\n| File | Change |\n\
+  |------|--------|\n| `.opencode/guidelines/000-critical-rules.md` | UPDATE — add\
+  \ critical-rules-046a through 046h |\n| `.opencode/skills/adversarial-audit/SKILL.md`\
+  \ | UPDATE — add semantic dimension awareness to operating protocol |\n| `.opencode/tests/behaviors/full-pipeline-semantic-audit.sh`\
+  \ | NEW — integration behavioral test |\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:34:43+00:00'
-updated_at: '2026-12-03T19:34:43+00:00'
+updated_at: '2026-12-03T19:34:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/405
