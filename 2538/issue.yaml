@@ -3,8 +3,54 @@ title: '[DECK] behavioral-testing card: restore clean-room isolation mandate + s
 status: closed
 labels:
 - spec
-body: ''
+body: '## Summary
+
+
+  During .opencode#811 implementation, two isolation-bypass attempts occurred against
+  the tests-v2 behavioral harness: (1) a per-scenario fixture authored to inject an
+  MCP config entry into the seeded test environment, and (2) a proposal to pass a
+  session credential through the `env -i` allowlist. The developer ruled both a regression:
+  the clean-room isolation mandate is inviolable.
+
+
+  ## Root cause
+
+
+  The pre-rip deck (tag `pre-rip`, `attic/skills/verification-before-completion/`)
+  carried this knowledge — the verified mechanism builds the test environment from
+  the pushed effective commit, never from session state — and the rip dropped it.
+  The current `behavioral-testing` card says "harness only" but does not state that
+  isolation is inviolable, nor the proper authoring/invocation/artifact-storage mechanics,
+  nor the standard clean-room evaluator contract.
+
+
+  ## What changes
+
+
+  - `skills/behavioral-testing/SKILL.md` — add the isolation-inviolability rule (named
+  incident), the authoring/invocation/artifact-storage mandates restored from the
+  old deck, and the standard clean-room evaluator dispatch rule.
+
+  - `skills/behavioral-testing/references/behavioral-evaluation.md` — the evaluator
+  contract restored from the pre-rip `behavioral-test-evaluation.md` task: inputs
+  (artifact dir + SC list only), session.yaml as PRIMARY source, `evaluation-<timestamp>.yaml`
+  output, test-type annotation, and the rule that "artifact generated" is never a
+  valid PASS verdict.
+
+
+  ## Governance
+
+
+  Admission gate satisfied: observed failure (the two #811-session bypass attempts,
+  ruled a regression by the developer), consumer (behavioral-testing dispatches),
+  mechanism (routing table + floor vocabulary), predicate classification (isolation
+  prohibitions fact-decidable in their concrete forms), root-agnostic, replaces vaguer
+  existing wording (net content replace, not growth).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-07T03:46:17+00:00'
-updated_at: '2026-12-03T17:56:35+00:00'
+updated_at: '2026-12-03T19:01:05+00:00'
 closed_at: '2026-10-07T04:04:51+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2538
