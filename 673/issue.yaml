@@ -4,4 +4,10 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/673
 status: closed
-updated_at: '2026-12-03T18:19:12+00:00'
+updated_at: '2026-12-03T18:39:26+00:00'
+body: 'Closed by merged PR #792 (batch: #762, #673, #626, #603, #698, #769, #764,
+  #763, #759). SC Enforcement Gate fragment master created, all behavioral tests PASS.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed'
+remote_url: https://github.com/michael-conrad/.opencode/issues/673
