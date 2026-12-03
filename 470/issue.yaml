@@ -1,7 +1,122 @@
 title: 'Phase 1: Expand adversarial-audit Infrastructure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Phase 1: Expand adversarial-audit Infrastructure
+
+
+  Parent: #469 ([PLAN] Consolidate Auditor Skills)
+
+
+  ## STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  ## Why this phase exists
+
+
+  Foundational expansion. Before removing deprecated skills or adding pipeline invocations,
+  the unified infrastructure must exist with all 10 task files implementing cleanroom
+  dispatch pattern.
+
+
+  ## What it must accomplish
+
+
+  - Create 10 new task files with unified structure
+
+  - Each task implements Scan → Evidence → Dual Verifier → Consensus
+
+  - SKILL.md expanded with task registry and cleanroom protocol section
+
+  - All evaluation criteria tables defined per audit type
+
+  - Behavioral tests pass for unified invocation: `--task audit --type spec-audit`
+
+
+  ## How to verify completion
+
+
+  - **SC-1-1:** File count: `ls .opencode/skills/adversarial-audit/tasks/*.md | wc
+  -l` returns ≥12
+
+  - **SC-1-2:** Behavioral test: `opencode-cli run` with audit invocation dispatches
+  scan + verifier pair
+
+  - **SC-1-3:** Content check: each task file includes `evaluation_criteria` table
+
+  - **SC-1-4:** SKILL.md contains "Cleanroom Dispatch Protocol" section
+
+
+  ## What could go wrong
+
+
+  - **Risk-1-1:** Context overflow in unified orchestrator → task decomposition: unified
+  orchestrator dispatches single-type tasks sequentially
+
+  - **Risk-1-2:** Auditor model availability → fallback chain per `multimodal-dispatch`
+  skill
+
+  - **Risk-1-3:** Breaking existing invocations → deprecation error with redirect
+  added in Phase 2
+
+
+  ## Dependencies
+
+
+  None — foundational infrastructure creation.
+
+
+  ## Concern Boundary
+
+
+  **Leaving:** Phase gate validation (spec-auditor''s entry check)
+
+  **Entering:** Infrastructure creation (no audit logic migration yet)
+
+  **Handoff:** Cleanroom protocol must be fully defined before Phase 2 can reference
+  it for deprecation messages
+
+
+  ## Files Affected
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/skills/adversarial-audit/tasks/audit.md` | Create (≈120 lines) |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | Create (≈180 lines)
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md` | Create (≈150 lines)
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/concern-separation.md` | Create (≈150
+  lines) |
+
+  | `.opencode/skills/adversarial-audit/tasks/coherence-extraction.md` | Create (≈140
+  lines) |
+
+  | `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md` | Create (≈140
+  lines) |
+
+  | `.opencode/skills/adversarial-audit/tasks/guideline-audit.md` | Create (≈130 lines)
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/drift-detection.md` | Create (≈120 lines)
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-summary.md` | Create (≈100 lines)
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/closure-verification.md` | Create (≈110
+  lines) |
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | Modify (expand task registry)
+  |
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:38:50+00:00'
-updated_at: '2026-12-03T19:38:50+00:00'
+updated_at: '2026-12-03T19:38:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/470
