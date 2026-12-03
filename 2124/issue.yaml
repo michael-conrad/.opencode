@@ -1,8 +1,125 @@
 title: '[SPEC] Compact 060-tool-usage.md — remove duplication with 000, move tool-specific
   section'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `060-tool-usage.md` is ~227 lines / ~15KB. It contains sections duplicated in `000-critical-rules.md`
+  (Progressive Disclosure, Skill Call Principle) and a tool-specific section (Guidelines
+  Lookup) that belongs in the `mcp-tool-usage` skill card.
+
+
+  ## Proposed Solution
+
+
+  ### Remove (duplicated in 000-critical-rules.md):
+
+
+  | Section | Lines | Duplicated In |
+
+  |---|---|---|
+
+  | §0 Progressive Disclosure | 9-20 | 000 (Orchestrator Context Lean) |
+
+  | §8 Skill Call Principle | 198-208 | 000 (DISPATCH_GATE, Canonical Dispatch String)
+  |
+
+
+  ### Move to skill/task cards:
+
+
+  | Section | Destination |
+
+  |---|---|
+
+  | §1 Guidelines Lookup | `mcp-tool-usage` skill card |
+
+
+  ### Keep (universal, not duplicated elsewhere):
+
+
+  - §1 Tool Priority Hierarchy tier summary (lines 25-35)
+
+  - §1 Prohibited patterns + API Client Mandatory (lines 37-49)
+
+  - §2 Path Rules (lines 68-127)
+
+  - §3 Temp Files & Cleanliness (lines 129-142)
+
+  - §4 Command Restrictions (lines 144-163)
+
+  - §5 Verification & Audit (lines 165-175)
+
+  - §6 File Renaming (lines 177-179)
+
+  - §7 Todowrite Lifecycle Management (lines 181-196)
+
+  - §9 Identity Source Semantics (lines 210-227)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Remove §0 Progressive Disclosure | string | grep for absence of ''Progressive
+  Disclosure'' |
+
+  | SC-2 | Remove §8 Skill Call Principle | string | grep for absence of ''Skill Call
+  Principle'' |
+
+  | SC-3 | Move §1 Guidelines Lookup to mcp-tool-usage skill card | string | grep
+  for guidelines lookup rules in mcp-tool-usage/SKILL.md |
+
+  | SC-4 | All 9 keep sections remain | string | grep for each section header |
+
+  | SC-5 | Final file size < 200 lines | structural | wc -l |
+
+
+  ## Implementation Plan
+
+
+  ### Phase 1: Remove §0 Progressive Disclosure
+
+  ### Phase 2: Remove §8 Skill Call Principle
+
+  ### Phase 3: Move §1 Guidelines Lookup to mcp-tool-usage skill card
+
+  ### Phase 4: Verify all 9 keep sections remain and file is < 200 lines
+
+
+  ## Files Affected
+
+
+  - `.opencode/guidelines/060-tool-usage.md` — compacted
+
+  - `.opencode/skills/mcp-tool-usage/SKILL.md` — receives Guidelines Lookup section
+
+
+  ## Risks
+
+
+  - **Content loss**: Removed sections must be verified to exist in 000. Mitigation:
+  SC-1, SC-2 verify removal is safe.
+
+  - **Cross-reference breakage**: Other files referencing removed sections. Mitigation:
+  grep before removing.
+
+
+  ## Dependencies
+
+
+  - Depends on 000-critical-rules.md compaction (spec #2121) — the duplicated rules
+  must remain in 000.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:28:17+00:00'
-updated_at: '2026-12-03T20:28:17+00:00'
+updated_at: '2026-12-03T20:28:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2124
