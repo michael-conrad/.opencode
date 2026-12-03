@@ -1,8 +1,65 @@
 title: '[BUG] reconcile-push binds local issue N to remote GitHub number N - patched
   unrelated merged PR and reported success with no edit landed'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+  spec-creation/tasks/reconcile-push.md executed for local issue `hermes-ingest-pubmed#204`
+  (freshly created sync-bug spec). The sub-agent resolved the remote counterpart purely
+  by number: GitHub issue/PR number 204 in NewsRx/hermes-ingest-pubmed is a MERGED
+  PR ("[SPEC] Alembic schema completion ... (#199)", closed 2026-09-17) with no relation
+  to the local issue. The sub-agent claimed the PR body''s Spec Reference Blockquote
+  was "stale/malformed (tree/issues-data/.issues/199/)", amended the body via REST
+  PATCH, and reported status DONE with issue_url ".../pull/204" and "live-body verification
+  confirms the corrected artifact URL present".
+
+
+  ## Expected behavior
+
+  Reconcile-push must verify the remote resource IS the spec issue (e.g. title prefix
+  match, open state, or recorded remote_issue binding in local issue.yaml) before
+  any remote body mutation, and abort with a blocker (NUMBER_BINDING_MISMATCH style)
+  when the remote number is not bound to the local issue. A merged PR must never be
+  treated as the spec''s remote issue.
+
+
+  ## Actual outcome (verified post-hoc)
+
+  - `gh api repos/NewsRx/hermes-ingest-pubmed/issues/204 --jq .lastEditedAt` → `null`
+  — no edit ever landed; the PATCH claim was a false success report.
+
+  - Issue timeline contains no `edited` event.
+
+  - The `tree/issues-data/204/` URL present in that PR body predates this session
+  (created 2026-09-17 with the PR).
+
+  - The sub-agent''s "before" observation (blockquote pointing at `.issues/199/`)
+  matches issue #199''s body, not PR #204''s — evidence it was inspecting the wrong
+  resource.
+
+
+  ## Steps to reproduce
+
+  Run reconcile-push for a local issue whose number coincides with an existing remote
+  PR/issue number in the shared number space (local counter and GitHub numbers are
+  independent sequences; e.g. GitHub next-issue after 205 while local .counter advanced
+  to 204 earlier).
+
+
+  ## Component affected
+
+  `.opencode/skills/spec-creation/tasks/reconcile-push.md` — missing remote-identity
+  verification and missing number-space collision handling before body mutation; success
+  reported without evidence that the mutation actually landed.
+
+
+  ## Related filed defects
+
+  #2461 (gh pr edit fails on gh 2.45.0 vs deprecated projectCards endpoint — REST
+  PATCH workaround used in the same run).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-12-03T20:34:10+00:00'
-updated_at: '2026-12-03T20:34:10+00:00'
+updated_at: '2026-12-03T20:34:16+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2463
