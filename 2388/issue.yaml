@@ -3,8 +3,36 @@ title: '[BUG] pre-commit Gate 2 stale-pointer check blocks local-issues orphan b
 status: closed
 labels:
 - BUG
-body: ''
+body: "> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2388/\n\
+  \n## Problem\n\nThe pre-commit hook's Gate 2 stale-submodule-pointer check (`.opencode/hooks/pre-commit`\
+  \ lines 33-75) blocks the `local-issues init` orphan branch creation commit. When\
+  \ `local-issues init` runs `git commit --allow-empty -m \"Init issues branch\"`\
+  \ inside the temp worktree, the pre-commit hook fires and checks submodule pointers.\
+  \ Because the submodules were just synced to remote trunk tip (dirty `+` pointers),\
+  \ the hook reports \"BLOCKED: Submodule 'CharsetUtils' has a stale pointer\" and\
+  \ exits 1, causing `_commit_orphan_init()` to fail and the orphan branch creation\
+  \ to abort.\n\n## Scope\n\n- In scope: Make the pre-commit hook's Gate 2 stale-pointer\
+  \ check skip the orphan branch init commit (or the temp worktree), OR make `local-issues`\
+  \ bypass the hook for the orphan init commit.\n- Out of scope: Other pre-commit\
+  \ gates, other `local-issues` functionality.\n\n## Approach\n\nThe orphan branch\
+  \ init commit is an empty commit on a brand-new orphan branch — it has no submodule\
+  \ pointer changes to validate. The Gate 2 check should either: (a) skip when the\
+  \ commit is empty and on an orphan branch, or (b) `local-issues` should pass `--no-verify`\
+  \ for the orphan init commit (which is safe since it's an empty commit on a new\
+  \ branch). The cleanest fix is to make `_commit_orphan_init()` use `git commit --no-verify\
+  \ --allow-empty` since the orphan init commit cannot contain submodule pointer changes.\n\
+  \n## Impact\n\n- Risk: `--no-verify` on the orphan init commit could mask real issues\
+  \ — mitigate by noting the commit is always empty and on a fresh orphan branch.\n\
+  - Dependency: `.opencode/hooks/pre-commit` Gate 2, `.opencode/tools/local-issues`\
+  \ `_commit_orphan_init()`.\n- Call to action: Skip Gate 2 for the orphan init commit.\n\
+  \n## Evidence\n\nReproduction: Running `local-issues init` in a repo with synced\
+  \ (dirty-pointer) submodules produces:\n```\nwarn: empty commit failed: BLOCKED:\
+  \ Submodule 'CharsetUtils' has a stale pointer.\n  Staged SHA: 5bf69040c16ad1675b09a80f11a7f6decb902d94\n\
+  \  Remote trunk tip SHA: 8fab9714b061918ad8ce5dac90483243571486b3\nerror: failed\
+  \ to create orphan issues-data branch\n```\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-flash)\n"
 created_at: '2026-10-07T12:53:53+00:00'
-updated_at: '2026-12-03T17:55:38+00:00'
+updated_at: '2026-12-03T18:59:30+00:00'
 closed_at: '2026-10-07T12:53:56+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2388
