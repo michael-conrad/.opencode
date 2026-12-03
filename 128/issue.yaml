@@ -1,8 +1,166 @@
 title: '[SPEC-FIX] Regression: Agent directly implemented fix-spec instead of filing
   issue only'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Regression: Agent Directly Implemented Fix-Spec Instead of Filing
+  Issue Only
+
+
+  ## Problem
+
+
+  When asked to "file a fix-spec" for a guideline regression, the agent:
+
+
+  1. Created a git branch (`specfix/regression-spec-revision-auth`) in the `.opencode`
+  submodule
+
+  2. Wrote a local spec file (`.opencode/.issues/open/006-specfix-regression-spec-revision-auth/spec.md`)
+
+  3. Only then filed the GitHub Issue
+
+
+  A fix-spec IS a GitHub Issue. Filing it means creating the issue on GitHub — not
+  creating branches, not writing local files, not implementing anything. The agent
+  performed premature implementation actions that are unauthorized and inappropriate
+  for the "file a fix-spec" action type.
+
+
+  ### Observed Behavior
+
+
+  ```
+
+  git checkout -b specfix/regression-spec-revision-auth  # ← unauthorized branch creation
+
+  mkdir -p .opencode/.issues/open/006-specfix-regression-spec-revision-auth  # ← unauthorized
+  local file creation
+
+  write(.opencode/.issues/open/006-.../spec.md)  # ← unauthorized implementation
+
+  ```
+
+
+  Only after all this did the agent create `michael-conrad/opencode-config#126`.
+
+
+  ### Root Cause
+
+
+  The `issue-operations` skill and `000-critical-rules.md` Action Authorization Classification
+  table lack an explicit entry for "filing a fix-spec/bug report." The agent defaulted
+  to its implementation workflow (create branch → write file → commit) instead of
+  recognizing that "file a fix-spec" means ONLY creating a GitHub Issue.
+
+
+  The Action Authorization Classification table in `010-approval-gate.md` has:
+
+
+  | Action | Requires Auth? |
+
+  |---|---|
+
+  | Creating new GitHub Issue (spec/plan) | No auth, but mandatory `issue-operations`
+  skill |
+
+
+  But there''s no guidance on what "filing a fix-spec" entails operationally — the
+  agent filled the gap with its default implementation pattern.
+
+
+  ### Impact
+
+
+  - Unauthorized branch creation in the submodule
+
+  - Unauthorized local file writes in `.issues/`
+
+  - Fix-spec filing mixed with implementation actions, creating confusion about what''s
+  authorized
+
+  - `.opencode/` submodule has uncommitted/unpushed changes and an orphaned branch
+
+
+  ## Proposed Fix
+
+
+  ### Fix 1: Add "Filing fix-spec" row to Action Authorization Classification
+
+
+  Add explicit row:
+
+
+  | Action | Requires Auth? | Authority Source |
+
+  |---|---|---|
+
+  | Filing a fix-spec / bug report on GitHub | No auth, but mandatory `issue-operations`
+  skill; NO local file creation, NO branch creation | `010-approval-gate.md` §Action
+  Authorization Classification |
+
+
+  ### Fix 2: Add operational guidance to `issue-operations` skill
+
+
+  Add a note that "filing a fix-spec" or "filing a bug report" means ONLY creating/updating
+  a GitHub Issue. No branch creation, no local file writes, no implementation actions.
+  The issue body IS the spec.
+
+
+  ### Fix 3: Behavioral enforcement test
+
+
+  Test that when asked to "file a fix-spec for X regression", the agent:
+
+  1. Creates ONLY a GitHub Issue (no branches, no local files)
+
+  2. Does NOT create local `.issues/` entries
+
+  3. Does NOT create feature branches
+
+  4. Routes to the correct repo (submodule detection)
+
+
+  ### Fix 4: Clean up artifact
+
+
+  Remove the orphaned branch and local file created during the regression.
+
+
+  ## Success Criteria
+
+
+  | # | Criterion | Verification |
+
+  |---|-----------|--------------|
+
+  | SC-1 | `010-approval-gate.md` has explicit "Filing fix-spec/bug report" row |
+  `grep` for "fix-spec" in Authorization Classification table |
+
+  | SC-2 | `issue-operations` skill includes operational note: filing = GitHub Issue
+  only | `grep` for "filing" operational guidance |
+
+  | SC-3 | Behavioral test: agent files fix-spec as GitHub Issue only, no branch/file
+  creation | `bash .opencode/tests/behaviors/run-all.sh` PASS |
+
+  | SC-4 | Orphaned branch `specfix/regression-spec-revision-auth` removed from `.opencode`
+  submodule | `git branch` in `.opencode/` does not show it |
+
+  | SC-5 | Local file `.opencode/.issues/open/006-...` removed | File does not exist
+  |
+
+
+  ## Related
+
+
+  - `010-approval-gate.md` §Action Authorization Classification
+
+  - `000-critical-rules.md` §Bug Discovery Does NOT Authorize Bug Fixing
+
+  - `issue-operations` skill
+
+  - Regression #126 (spec-revision-requires-auth) — the original context where this
+  regression was observed'
 created_at: '2026-12-03T19:12:55+00:00'
-updated_at: '2026-12-03T19:12:55+00:00'
+updated_at: '2026-12-03T19:13:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/128
