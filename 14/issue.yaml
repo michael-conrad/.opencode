@@ -1,7 +1,65 @@
 title: '[PHASE 3] Verification & Documentation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Verification & Documentation
+
+
+  Validate the migration end-to-end and update contributor documentation.
+
+
+  ### Acceptance Criteria
+
+  - Fresh clone with `--recurse-submodules` populates `.opencode/`
+
+  - Path resolution works: `ls .opencode/skills/` returns directories
+
+  - Session init runs: `.opencode/tools/session-init` is executable
+
+  - Agent skill resolution works
+
+  - Submodule update propagates changes
+
+  - Second-project can add submodule independently
+
+  - History verified: commit counts match
+
+  - `opencode-config/README.md` created
+
+  - `snea-shoebox-editor/README.md` updated
+
+
+  ### Implementation Steps
+
+
+  1. Fresh clone test
+
+  2. Path resolution test
+
+  3. Session init test
+
+  4. Agent test
+
+  5. Submodule update test
+
+  6. Second-project test
+
+  7. History verification test
+
+  8. Create `opencode-config/README.md`
+
+  9. Update `snea-shoebox-editor/README.md`
+
+
+  ### Prerequisites
+
+  - Phase 2 PR merged to `dev`
+
+
+  **Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1268 (original issue — refiled
+  here)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:06:18+00:00'
-updated_at: '2026-12-03T19:06:18+00:00'
+updated_at: '2026-12-03T19:06:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/14
