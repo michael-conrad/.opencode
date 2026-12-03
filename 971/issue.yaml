@@ -1,8 +1,133 @@
 title: '[SPEC] Add ordered checklists to adversarial-audit task files for step ordering
   and tracking'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Add numbered checklists to multi-step adversarial-audit task files to prevent step
+  skipping and enforce execution order — same pattern applied to auditor cards (14-item
+  checklist) and cross-validate.md (9-item checklist) in #968.
+
+
+  ## Motivation
+
+
+  Spec-audit, plan-fidelity, concern-separation, drift-detection, coherence-maintenance,
+  and guideline-audit all have multi-step procedures. Currently they have prose-level
+  step numbering but no check-off mechanism. The auditor cards and cross-validate.md
+  already proved the pattern works — auditors were skipping steps before the checklist
+  was expanded, and the checklist gives them a visible ordering to verify against.
+
+
+  ## Scope
+
+
+  | Task File | Current Step Count | Checklist? |
+
+  |-----------|-------------------|------------|
+
+  | `spec-audit.md` | ~8 steps | No |
+
+  | `plan-fidelity.md` | ~6 steps | No |
+
+  | `concern-separation.md` | ~4 steps | No |
+
+  | `drift-detection.md` | ~5 steps | No |
+
+  | `coherence-maintenance.md` | ~4 steps | No |
+
+  | `guideline-audit.md` | ~6 steps | No |
+
+
+  ## Approach
+
+
+  1. For each file, extract the ordered top-level procedure steps from the existing
+  markdown structure
+
+  2. Insert a numbered checklist immediately after the Entry Criteria section and
+  before any procedure steps
+
+  3. Each checklist item maps to one top-level procedure step
+
+  4. Checklist format matches cross-validate.md:
+
+
+  ```markdown
+
+  ## [Task Name] Checklist
+
+
+  - [ ] 1. <Step 1 description>
+
+  - [ ] 2. <Step 2 description>
+
+  ...
+
+  ```
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Each task file has a numbered checklist at the top of its procedure section
+  | `structural` | File existence + grep for checklist pattern |
+
+  | SC-2 | Checklist items correspond 1:1 to top-level procedure steps in the file
+  | `semantic` | Sub-agent read: compare checklist items against section headings
+  |
+
+  | SC-3 | No procedure step is missing from the checklist | `semantic` | Sub-agent
+  read: verify coverage |
+
+  | SC-4 | All 4 auditor cards remain structurally identical (diff only model/description/temperature)
+  | `structural` | `diff` body sections across cards |
+
+
+  ## Exclusions
+
+
+  - `closure-verification.md`: not a multi-step audit procedure, excluded
+
+  - `spec-summary.md`: not a multi-step audit procedure, excluded
+
+  - `completion.md`: not a multi-step audit procedure, excluded
+
+  - `resolve-models.md`: single-purpose task, excluded
+
+  - `cross-validate.md`: already has checklist from #968
+
+  - Auditor cards: already have checklists from #968
+
+
+  ## File Locations
+
+
+  - `.opencode/skills/adversarial-audit/tasks/spec-audit.md`
+
+  - `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md`
+
+  - `.opencode/skills/adversarial-audit/tasks/concern-separation.md`
+
+  - `.opencode/skills/adversarial-audit/tasks/drift-detection.md`
+
+  - `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md`
+
+  - `.opencode/skills/adversarial-audit/tasks/guideline-audit.md`
+
+
+  ## Stacking
+
+
+  Plans to stack into existing `feature/auditor-prompt-integrity-968` branch as a
+  follow-up PR.
+
+  '
 created_at: '2026-12-03T20:12:32+00:00'
-updated_at: '2026-12-03T20:12:32+00:00'
+updated_at: '2026-12-03T20:12:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/971
