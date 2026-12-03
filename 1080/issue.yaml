@@ -1,7 +1,35 @@
 title: '[PLAN-PHASE] Phase 4: Auto-init orphan + push + existing worktree no-op'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4: Auto-Init Orphan + Push + Existing Worktree No-Op
+
+
+  **Parent plan:** [#1078](https://github.com/michael-conrad/.opencode/issues/1078)
+
+  **Spec:** [#1059](https://github.com/michael-conrad/.opencode/issues/1059)
+
+
+  **SC coverage:** SC-7, SC-8
+
+
+  **Goal:** Handle lifecycle operations — orphan branch creation with push, and existing
+  worktree protection.
+
+
+  ### Items
+
+
+  - Item 4.1: Orphan branch creation + `git push origin issues-data`
+
+  - Item 4.2: Existing worktree no-op guard
+
+
+  ### Exit Criteria
+
+
+  - SC-7 behavioral test PASS (issues-data pushed to remote)
+
+  - SC-8 behavioral test PASS (existing worktree unchanged)'
 created_at: '2026-12-03T20:16:17+00:00'
-updated_at: '2026-12-03T20:16:17+00:00'
+updated_at: '2026-12-03T20:16:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1080
