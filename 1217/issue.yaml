@@ -32,3 +32,5 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: targets retired tasks/ artifacts of git-workflow
 closed_at: '2026-10-05T00:00:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1217
+updated_at: '2026-12-03T18:41:57+00:00'
