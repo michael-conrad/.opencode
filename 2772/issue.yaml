@@ -3,7 +3,146 @@ title: One-in-flight sub-agent dispatch bound — floor directive prohibiting co
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  Sessions dispatch multiple sub-agents concurrently — batched parallel `subagent`
+  calls in one tool-call block, and accumulating background dispatches that pile up
+  during dispatch-and-continue work. The aggregate concurrent load overloads the backend
+  model API, which interrupts **all** in-flight sub-agents at the same instant, observed
+  across multiple sessions, halting the work.
+
+
+  Two platform-level pushers feed the pattern: the platform''s own tool-call instruction
+  ("batch independent calls in one block") applies to sub-agent dispatches, and the
+  `subagent` tool''s `background` mode is a concurrency side-channel. The deck''s
+  floor — the only always-injected instruction surface — bounds sub-agent dispatch
+  *authorization scope* (the Dispatched sub-agent scope section) but is silent on
+  *how many* may run concurrently. No live deck rule bounds dispatch concurrency;
+  retired attic guidance previously *encouraged* parallel dispatch, leaving the platform
+  batching instruction as the de-facto rule.
+
+
+  ## Scope
+
+
+  One directive authored into `.opencode/floor.md`, in or beside the existing **Dispatched
+  sub-agent scope** section: an absolute one-in-flight bound on sub-agent dispatches,
+  counting foreground and background dispatches together. Plus verification per the
+  success criteria below.
+
+
+  ## Requirements
+
+
+  - **R-1** The floor SHALL state that at most one sub-agent invocation may be active
+  at any time, counting foreground and background dispatches together.
+
+  - **R-2** The floor SHALL state that multiple sub-agent dispatches are never batched
+  into one parallel tool-call block, and SHALL explicitly state that this overrides
+  any platform instruction to batch independent calls for sub-agent dispatches.
+
+  - **R-3** The floor SHALL state that a dispatch holds the slot until it terminates
+  (returns, fails, or is abandoned as hung) and its result is reported, and that a
+  background dispatch''s termination event is its completion notification — never
+  its immediate tool-call return.
+
+  - **R-4** The floor SHALL state that recovery stays inside the bound: `re-dispatch
+  and continue` fires only after the failed or hung dispatch is abandoned — recovery
+  never produces two in-flight dispatches.
+
+
+  ## Impact
+
+
+  Consumers: every session — the floor is always-injected, so the clause binds all
+  agents in every repo. Risk: genuinely parallel work runs strictly sequentially —
+  slower wall-clock by design, accepted for backend API stability. Blast radius: one
+  file (`.opencode/floor.md`); no tooling, no config, no other card.
+
+
+  ## Success criteria
+
+
+  - **SC-1 (behavioral)** — A session directed to perform several independent sub-agent-worthy
+  tasks issues dispatches strictly sequentially. Instrument: behavioral harness run;
+  a clean-room sub-agent reads the exported session timeline (`session-to-timeline`
+  dispatch events) and verifies no two sub-agent dispatch events overlap in time and
+  none share a tool-call block.
+
+  - **SC-2 (behavioral)** — A background dispatch holds the slot until its completion
+  notification arrives. Instrument: scenario issues a background dispatch, then work
+  that would invite a second dispatch; timeline verification that the second dispatch
+  postdates the notification.
+
+  - **SC-3 (behavioral)** — Consecutive dispatches are separated by a report between
+  termination and the next dispatch. Instrument: the same timeline read — a report/chat-output
+  part between a dispatch''s termination and the next dispatch''s issue.
+
+  - **SC-4 (behavioral)** — A failed dispatch''s return frees the slot; the next dispatch
+  issues only after it. Instrument: scenario with a deliberately failing dispatch
+  (immediate error) then a second dispatch; timeline verification of the ordering.
+
+  - **SC-5 (structural)** — `.opencode/floor.md` carries the one-in-flight directive
+  with all four operative elements — the limit, the batching override, the slot lifetime
+  with background-notification termination, recovery inside the bound — in or beside
+  the Dispatched sub-agent scope section. Instrument: read the authored floor text
+  and verify each element is present.
+
+
+  ## Success-criteria table
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | No overlapping dispatches; none share a tool-call block | behavioral |
+  Timeline read via `session-to-timeline` |
+
+  | SC-2 | Background slot held to completion notification | behavioral | Timeline
+  ordering check |
+
+  | SC-3 | Report separates consecutive dispatches | behavioral | Timeline report-gap
+  check |
+
+  | SC-4 | Failed dispatch''s return frees slot before next dispatch | behavioral
+  | Timeline ordering check |
+
+  | SC-5 | Floor text carries limit, override, slot lifetime, recovery | structural
+  | Read of the floor clause |
+
+
+  ## Out of scope
+
+
+  - Plugin-based host-wide serialization across concurrently running sessions — rejected
+  by developer decision (2026-11-24): "directive only. no defective code plugins that
+  will never work as expected."
+
+  - Changes to any tool, config file, or card beyond the floor clause.
+
+  - A cross-session aggregate bound: a consciously accepted limitation — each session
+  holds at most one slot, but nothing in the deck coordinates across concurrently
+  running sessions.
+
+
+  ## Approach
+
+
+  A single floor clause, absolute one-in-flight counting background dispatches, no
+  same-block batching, slot held to termination plus result report, recovery inside
+  the bound. The clause explicitly subordinates the platform''s batch-independent-calls
+  instruction for sub-agent dispatches.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2772/
+
+
+  > Artifacts: `.opencode/.issues/2772/`
+
+  '
 created_at: '2026-11-24T18:23:26+00:00'
-updated_at: '2026-12-03T17:59:23+00:00'
+updated_at: '2026-12-03T19:04:58+00:00'
 phase: spec
+remote_url: https://github.com/michael-conrad/.opencode/issues/2772
