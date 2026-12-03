@@ -1,7 +1,9 @@
 title: '[PHASE] Phase 2: INCONCLUSIVE Reporting in run-all.sh'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Phase 2 of plan #299. Update run-all.sh to detect exit code 2 (INCONCLUSIVE)
+  from behavioral test runs. Distinguish INCONCLUSIVE from FAIL (exit code 1) and
+  PASS (exit code 0) in reporting output. TDD: RED behavioral test → GREEN implementation.'
 created_at: '2026-12-03T19:28:59+00:00'
-updated_at: '2026-12-03T19:28:59+00:00'
+updated_at: '2026-12-03T19:29:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/343
