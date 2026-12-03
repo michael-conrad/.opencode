@@ -1,8 +1,13 @@
 title: '[SPEC-FIX] local-issues setup + creation flow: worktree migration and local/remote
   number sync'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closed by merged PR #792 (batch: #762, #673, #626, #603, #698, #769, #764,
+  #763, #759). `local-issues setup` migration, `creation.md` remote-first flow, and
+  `pre-work.md` integration complete.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed'
 created_at: '2026-12-03T19:57:21+00:00'
-updated_at: '2026-12-03T19:57:21+00:00'
+updated_at: '2026-12-03T19:57:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/698
