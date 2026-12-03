@@ -1,4 +1,73 @@
 labels:
 - approved-for-pr
 - spec-cleared
-updated_at: '2026-08-21T05:19:48+00:00'
+updated_at: '2026-12-03T18:59:06+00:00'
+body: '> **Full spec and artifacts: [`.opencode/.issues/2308/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2308)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2308/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  `skills/git-workflow-cleanup/tasks/cleanup.md` contains 5 residual hardcoded `dev`
+  branch references (lines 109, 141, 146, 180, 327) that reference a trunk that no
+  longer exists. The SEC-Filings-Scraper repo removed its fully-merged `dev` branch
+  in favor of trunk-based development on `master` (issue #50). Commit 7c6f98d4 (#2304)
+  already remediated the executable `dev` references; only prose/label `dev` references
+  remain.
+
+
+  ## Scope
+
+
+  - Replace the 5 residual `dev` references in `cleanup.md` with dynamic `$DEFAULT_BRANCH`
+  resolution or neutral terminology
+
+  - Confined to `skills/git-workflow-cleanup/tasks/cleanup.md` in the `.opencode`
+  repo
+
+  - Terminology-only change; no functional code change
+
+
+  **Out of scope:**
+
+  - `verify-merge.md` residual `dev` references (lines 66, 146) — outside issue scope
+
+  - Any functional/behavioral change to branch deletion, sync, or verification logic
+
+  - Changes to `SKILL.md` or `branch-cleanup.md` (no `dev` references / already use
+  `$DEFAULT_BRANCH`)
+
+
+  ## Approach
+
+
+  Replace the 5 residual `dev` references with `$DEFAULT_BRANCH` or neutral terminology,
+  matching the existing pattern in `branch-cleanup.md` and `verify-merge.md`. The
+  `$DEFAULT_BRANCH` resolution block (lines 9-12) and all executable commands are
+  left untouched. The change is a single-file, single-SC documentation fix verified
+  by grep-based structural verification.
+
+
+  ## Impact
+
+
+  - **Risk 1:** Missed residual `dev` reference — Mitigation: grep verification asserts
+  zero matches
+
+  - **Risk 2:** Accidental alteration of an executable command — Mitigation: only
+  prose/label references are modified; commands verified unchanged
+
+  - **Dependencies:** Commit 7c6f98d4 (#2304) already remediated executable references
+
+  - **Call to action:** Approve this spec to proceed with the terminology fix
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2308
