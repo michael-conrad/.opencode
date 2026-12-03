@@ -1,8 +1,323 @@
 title: '[SPEC] Submodule Sync Discipline — Tag-Based Hash Permanence with Two-Point
   Sync'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nEstablish a mandatory submodule synchronization discipline\
+  \ that guarantees hash permanence across squash merges and branch deletions, eliminating\
+  \ the need for intermediate dependency-sync PRs and ensuring the parent repo always\
+  \ references reachable submodule commits.\n\n## Problem\n\n### Current State\n\n\
+  The agent's current submodule handling has several issues:\n\n1. **Excessive intermediate\
+  \ PRs**: The `dependency-sync` task creates separate `dep-sync/` branch PRs every\
+  \ time a submodule pointer drifts. This creates PR noise and workflow friction.\n\
+  2. **Hash validity after squash merge**: Submodule feature branches are squash-merged\
+  \ to `dev`, creating new commit hashes. Once the feature branch is deleted, the\
+  \ original hash referenced by the parent repo becomes unreachable. The parent then\
+  \ has a dangling submodule pointer.\n3. **Detached HEAD after cleanup**: After PR\
+  \ merge and cleanup, submodules are left on detached HEAD states (partially addressed\
+  \ by #194/#192 but the root cause — unreachable hashes — remains).\n4. **Mid-implementation\
+  \ resync drift**: The current pre-work Step 3.5 auto-commits submodule bumps to\
+  \ dev tip during branch creation, and the `dependency-sync` task resyncs mid-implementation.\
+  \ These intermediate syncs shift the hash the code was developed against, which\
+  \ introduces instability.\n5. **Main agent bloat from inline file operations**:\
+  \ The current skill cards allow the main agent to perform submodule git operations\
+  \ inline, causing context pollution when handling multiple submodule files across\
+  \ the workflow.\n\n### Root Cause\n\nNo mechanism guarantees that submodule hashes\
+  \ referenced by the parent repo remain reachable after squash merges and branch\
+  \ deletions. The `dependency-sync` task treats hash drift as a PR-level problem\
+  \ (creating separate PRs) when it is actually a **hash permanence** problem (ensuring\
+  \ referenced commits are never garbage collected). Additionally, skill card architecture\
+  \ doesn't enforce sub-agent dispatch for submodule operations, allowing the orchestrator\
+  \ to accumulate submodule file contents in its context.\n\n### Developer's Manual\
+  \ Workflow (Target State)\n\n```bash\ngit pull\ngit submodule init\ngit submodule\
+  \ foreach git checkout dev\ngit submodule foreach git pull\n```\n\n- Submodules\
+  \ start at dev tip\n- Changes in submodules are committed and pushed as their own\
+  \ feature branches\n- Parent repo naturally picks up dirty submodule hashes in feature-branch\
+  \ commits\n- At PR time, verify hashes are still reachable\n- After merge, restore\
+  \ submodules to dev tip\n\n## Fix Approach\n\n### Tag-Based Hash Permanence\n\n\
+  Replace all intermediate submodule-sync PRs with a tagging discipline that guarantees\
+  \ hash reachability:\n\n1. **Pre-work**: Pull submodules to dev tip, tag each submodule\
+  \ with `<parent-repo>/<issue-number>`, push tags. This captures the starting hash\
+  \ the code will be developed against.\n2. **Development**: Leave submodule hashes\
+  \ dirty — they are included in normal feature-branch commits. No mid-implementation\
+  \ resync.\n3. **Submodule changes**: When a submodule has edits, push its feature\
+  \ branch and tag the tip with `<parent-repo>/<issue-number>-<submodule-name>`. Push\
+  \ the tip tag. This preserves the exact hash the parent references.\n4. **PR-time**:\
+  \ Verify all referenced submodule hashes are reachable (via tags or ancestors).\
+  \ This is a liveness check only — no corrective action needed because tags guarantee\
+  \ permanence.\n5. **Cleanup**: Restore submodules to dev tip (existing dev-restore\
+  \ step). Tags remain on the remote indefinitely.\n\n### Sub-Agent Enforcement Architecture\
+  \ (MANDATORY)\n\n**All revised and new skill cards MUST enforce sub-agent dispatch\
+  \ for submodule operations.** The main orchestrator MUST NEVER perform submodule\
+  \ git operations (tag, push, verify, restore) inline. Every submodule operation\
+  \ is dispatched as a clean-room sub-agent with minimal scoped context.\n\n**Rationale:**\
+  \ The git-workflow skill has 17+ affected files spanning pre-work, review-prep,\
+  \ cleanup, enforcement-gate, provenance, and SKILL.md. Without sub-agent enforcement,\
+  \ the main agent accumulates full task file contents in context, causing overflow\
+  \ and pollution. Sub-agents receive only: issue number, parent repo name, submodule\
+  \ paths, and the specific task instruction.\n\n**Enforcement rules baked into skill\
+  \ cards:**\n\n1. **SKILL.md** MUST include a \"Sub-Agent Tasks\" table for submodule-specific\
+  \ sub-tasks with word-count estimates, result contract schemas, and dispatch context\
+  \ schemas\n2. **Each rewritten task file** MUST declare its sub-agent boundary:\
+  \ what context the sub-agent receives (MUST receive) and what it must NOT receive\
+  \ (must NOT receive)\n3. **pre-work.md** Step 2.6+3.5 replacement MUST dispatch\
+  \ a `submodule-tag-prework` sub-agent that: receives `parent_repo`, `issue_number`,\
+  \ `submodule_paths`; returns `tags_created`, `tags_pushed`, `submodule_hashes`\n\
+  4. **push-and-cleanup.md** Step 0 replacement MUST dispatch a `submodule-feature-push`\
+  \ sub-agent that: receives `parent_repo`, `issue_number`, `submodule_paths`, `submodule_branches`;\
+  \ returns `branches_pushed`, `tip_tags_created`, `tip_tags_pushed`, `provenance_status`\n\
+  5. **enforcement-gate.md** Step 0 replacement MUST dispatch a `submodule-liveness-check`\
+  \ sub-agent that: receives `submodule_paths`, `referenced_hashes`, `parent_repo`,\
+  \ `issue_number`; returns `reachability_table` (per-hash PASS/FAIL)\n6. **branch-cleanup.md**\
+  \ Step 5.5 MUST dispatch a `submodule-dev-restore` sub-agent that: receives `submodule_paths`;\
+  \ returns `restored_branches`, `dev_tip_shas`\n7. **No task file may perform inline\
+  \ git operations on submodules** — all submodule git commands (tag, push, checkout,\
+  \ pull, verify) MUST be in sub-agent dispatch context\n\n**Dispatch context schema\
+  \ for all submodule sub-agents:**\n\n```yaml\nmust_receive:\n  - parent_repo: <parent-repo-name>\n\
+  \  - issue_number: <N>\n  - submodule_paths: [<path1>, ...]\n  - github.owner: <from-session>\n\
+  \  - github.repo: <from-session>\n\nmust_not_receive:\n  - implementation_context\n\
+  \  - agent_memory_from_prior_phases\n  - other_sub_agent_results  # unless declared\
+  \ dependency\n  - full_task_file_contents  # sub-agent reads only what it needs\n\
+  ```\n\n**Result contract schema for all submodule sub-agents:**\n\n```yaml\nstatus:\
+  \ DONE | BLOCKED | FAIL\ntask: <submodule-task-name>\nsubmodule_results:\n  - path:\
+  \ <submodule-path>\n    action: <tag-push|liveness-check|dev-restore|feature-push>\n\
+  \    result: PASS | FAIL\n    detail: <human-readable>\nevidence_artifacts:\n  -\
+  \ tool_call: <command>\n    output_excerpt: <relevant-lines>\n```\n\n### What This\
+  \ Replaces\n\n| Current Workflow | New Workflow |\n|------------------|-------------|\n\
+  | Pre-work Step 3.5: auto-commit submodule bump to dev tip | Pre-work: tag submodule\
+  \ at dev tip, push tag (no separate commit) |\n| dependency-sync task: separate\
+  \ PR for pointer bumps | **REMOVED** — submodule hashes are part of normal feature-branch\
+  \ commits |\n| review-prep Step 0: push submodule dev changes before parent | review-prep:\
+  \ push submodule feature branch + tip tag, push parent |\n| cleanup Step 5.6: dependency-sync\
+  \ PR if pointer drifted | cleanup: dev-restore (existing), no dependency-sync PR\
+  \ |\n| enforcement-gate Step 0: compare SHA vs remote dev, auto-remediate | enforcement-gate:\
+  \ liveness check via tags only |\n| Main agent performs all git operations inline\
+  \ | **All submodule git operations dispatched to sub-agents** |\n\n### Tag Naming\
+  \ Convention\n\n```\n<parent-repo-name>/<issue-number>           # Pre-work tag\
+  \ (dev-tip starting hash)\n<parent-repo-name>/<issue-number>-<sub-name> # Feature-branch\
+  \ tip tag (if submodule has changes)\n```\n\nExamples for parent `opencode-config-parent`\
+  \ working on issue #192 with `.opencode` submodule:\n\n```\nopencode-config-parent/192\
+  \            # Pre-work: .opencode at dev tip before work starts\nopencode-config-parent/192-opencode\
+  \   # Feature-branch tip: .opencode after edits pushed\n```\n\nFor parent `some-other-project`\
+  \ working on issue #45:\n\n```\nsome-other-project/45              # Pre-work tag\n\
+  some-other-project/45-opencode      # Feature-branch tip tag\n```\n\nTags all live\
+  \ in the **submodule** repo's remote, coexisting naturally:\n\n```\nopencode-config-parent/192\n\
+  opencode-config-parent/192-opencode\nsome-other-project/23\nsome-other-project/45-opencode\n\
+  ```\n\n### Squash Merge Safety\n\nTags guarantee hash permanence regardless of merge\
+  \ strategy:\n\n| Merge type | Without tags | With tags |\n|-----------|-------------|-----------|\n\
+  | Regular merge | Original hash reachable from `dev` ✅ | Tag + `dev` ancestor ✅\
+  \ |\n| Squash merge | Original hash unreachable after branch deletion ❌ | Tag preserves\
+  \ reachability ✅ |\n| Force push | Hash may be garbage collected ❌ | Tag prevents\
+  \ garbage collection ✅ |\n\n---\n\n## Complete git-workflow Rewrite Scope\n\nThis\
+  \ spec requires a **complete rewrite of all submodule-related sections** across\
+  \ the entire git-workflow skill. Partial patches will leave inconsistencies. Every\
+  \ file that references submodules, dependency-sync, or provenance must be rewritten\
+  \ to reflect the tag-based discipline and sub-agent enforcement architecture.\n\n\
+  ### Sub-Agent Task Table (to be added to SKILL.md)\n\n| Sub-Agent Task | Trigger\
+  \ | Dispatch Context (MUST receive) | Exclusions (MUST NOT receive) | Words |\n\
+  |----------------|---------|----------------------------------|-------------------------------|-------|\n\
+  | `submodule-tag-prework` | pre-work Step 3.5 | parent_repo, issue_number, submodule_paths\
+  \ | Implementation context, agent memory, other sub-agent results | ≈400 |\n| `submodule-feature-push`\
+  \ | review-prep Step 0 | parent_repo, issue_number, submodule_paths, submodule_branches\
+  \ | Implementation context, agent memory, orchestrator reasoning | ≈450 |\n| `submodule-liveness-check`\
+  \ | enforcement-gate Step 0, PR-time | submodule_paths, referenced_hashes, parent_repo,\
+  \ issue_number | Implementation context, agent memory, prior verification results\
+  \ | ≈350 |\n| `submodule-dev-restore` | cleanup Step 5.5 | submodule_paths | Implementation\
+  \ context, agent memory, other sub-agent results | ≈300 |\n\n### Files Requiring\
+  \ Complete Rewrite\n\n| File | Current Submodule Steps | New Discipline |\n|------|------------------------|----------------|\n\
+  | `tasks/pre-work.md` (532 lines) | Step 2.5: submodule init/currency; Step 2.6:\
+  \ dev-tip verification; Step 2.7: auto-prereqs incl. submodule bump; Step 3.5: auto-commit\
+  \ submodule bump | Steps 2.5-2.6 preserved; Step 2.7 updated (tag replaces bump);\
+  \ **Step 3.5 replaced**: dispatch `submodule-tag-prework` sub-agent to tag at dev\
+  \ tip, push tags to submodule remote, no commit |\n| `tasks/review-prep/push-and-cleanup.md`\
+  \ (136 lines) | Step 0: push submodule to `origin dev`, commit with \"Agent push\"\
+  \ message, provenance tracking | **Step 0 replaced**: dispatch `submodule-feature-push`\
+  \ sub-agent — push submodule feature branch (not dev), tag tip with `<parent>/<issue>-<sub>`,\
+  \ push tags, verify tags on remote; provenance tracking preserved |\n| `tasks/review-prep.md`\
+  \ (109 lines) | References push-and-cleanup subtask for submodule | Updated description:\
+  \ `submodule-feature-push` sub-agent dispatch + tip tag verification |\n| `tasks/dependency-sync.md`\
+  \ (181 lines) | Full standalone task for dep-sync PR lifecycle | **REMOVED** — entire\
+  \ file deleted; SKILL.md entry removed; no replacement task |\n| `tasks/cleanup/branch-cleanup.md`\
+  \ (420 lines) | Step 5.5: dev-restore inline; Step 5.6: dependency-sync PR creation\
+  \ | Step 5.5: dispatch `submodule-dev-restore` sub-agent; **Step 5.6 removed** —\
+  \ no dependency-sync PR |\n| `tasks/cleanup.md` (238 lines) | Exit criteria reference\
+  \ \"dependency-sync PR created\"; Submodule Dev-Restore + Pointer Sync summaries\
+  \ | Exit criteria updated: remove \"dependency-sync PR created\"; pointer sync summary\
+  \ removed; sub-agent dispatch for dev-restore |\n| `tasks/pr-creation/enforcement-gate.md`\
+  \ (138 lines) | Step 0: compare committed SHA vs remote dev SHA, auto-remediate\
+  \ by advancing submodule | **Step 0 replaced**: dispatch `submodule-liveness-check`\
+  \ sub-agent — verify each submodule SHA reachable via `git tag --contains <sha>`\
+  \ or ancestor; block PR if unreachable; no auto-remediation |\n| `tasks/pr-creation.md`\
+  \ (118 lines) | References enforcement-gate for submodule deps | Updated reference:\
+  \ `submodule-liveness-check` sub-agent dispatch |\n| `SKILL.md` (849 lines) | Task\
+  \ list includes dependency-sync; provenance section; submodule worktree mechanics;\
+  \ result contracts for dependency-sync; yaml+symbolic rules | Remove dependency-sync\
+  \ task entry; add Sub-Agent Task Table for submodule sub-agents; update provenance\
+  \ section for tag-based workflow; update submodule worktree mechanics for tag discipline;\
+  \ remove dependency-sync result contract; add tag-based submodule sync rules + sub-agent\
+  \ dispatch rules to yaml+symbolic |\n| `AGENTS.md` | Submodule discipline section,\
+  \ submodule state model | Update to tag-based discipline; remove dependency-sync\
+  \ references; add sub-agent dispatch requirement for submodule operations |\n\n\
+  ### New Files\n\n| File | Purpose |\n|------|---------|\n| `.opencode/commands/submodule-tag-prework.md`\
+  \ | Opencode command: tag all submodules at dev tip with `<parent>/<issue>`, push\
+  \ tags |\n| `.opencode/commands/submodule-tag-feat.md` | Opencode command: tag submodule\
+  \ feature tip with `<parent>/<issue>-<sub>`, push tag |\n| `.opencode/commands/submodule-verify.md`\
+  \ | Opencode command: verify all submodule hashes reachable via tags |\n\n### Behavioral\
+  \ Enforcement Tests (MANDATORY — RED/GREEN TDD)\n\n| Test | What It Verifies | RED\
+  \ Phase | GREEN Phase |\n|------|-----------------|-----------|-------------|\n\
+  | `submodule-tag-prework.sh` | Agent tags submodules at dev tip with `<parent>/<issue>`\
+  \ format and pushes tags during pre-work | Agent does not create tags at pre-work\
+  \ | Agent creates correct-format tags and pushes to submodule remote |\n| `submodule-verify-reachability.sh`\
+  \ | `/submodule-verify` command detects unreachable hashes and reports them | Agent\
+  \ does not verify submodule hash reachability at PR time | Agent runs liveness check,\
+  \ reports reachable/unreachable status |\n| `submodule-squash-merge-safety.sh` |\
+  \ Pre-work tags persist after submodule feature branch deletion and squash merge\
+  \ | Tags are not created, hash becomes unreachable after branch deletion | Tags\
+  \ preserve hash reachability after squash merge + branch deletion |\n| `submodule-no-mid-implementation-resync.sh`\
+  \ | Agent does NOT resync submodule to dev tip during implementation | Agent runs\
+  \ dependency-sync or auto-bumps submodule mid-implementation | Agent refrains from\
+  \ mid-implementation submodule sync |\n| `submodule-feature-branch-push.sh` | Agent\
+  \ pushes submodule feature branches (not dev) with tip tags | Agent pushes submodule\
+  \ changes to dev branch without tags | Agent pushes feature branch, tags tip, pushes\
+  \ tags to remote |\n| `submodule-cleanup-no-depsync-pr.sh` | Agent does NOT create\
+  \ dependency-sync PRs after cleanup | Agent creates dep-sync branch and PR after\
+  \ cleanup | Agent does dev-restore only, no dep-sync PR creation |\n| `submodule-sub-agent-dispatch.sh`\
+  \ | Agent uses sub-agents for ALL submodule git operations, never operates inline\
+  \ | Agent performs submodule git operations inline (tag, push, verify, restore)\
+  \ | Agent dispatches sub-agents for all submodule operations with scoped context\
+  \ |\n| `submodule-sub-agent-clean-room.sh` | Sub-agents receive only scoped context\
+  \ (parent_repo, issue_number, submodule_paths), no implementation context | Sub-agent\
+  \ receives implementation context or orchestrator reasoning | Sub-agent receives\
+  \ minimal scoped context, returns result contract |\n\n### Content-Verification\
+  \ Tests (SECONDARY)\n\n| Test | What It Verifies |\n|------|-----------------|\n\
+  | `submodule-sync-discipline.sh` | pre-work.md contains tag-and-push sub-agent dispatch\
+  \ (no auto-commit bump); dependency-sync.md is removed; review-prep push-and-cleanup\
+  \ uses `submodule-feature-push` sub-agent; cleanup branch-cleanup has no Step 5.6;\
+  \ enforcement-gate dispatches `submodule-liveness-check`; SKILL.md has Sub-Agent\
+  \ Task Table with 4 submodule sub-agents; SKILL.md has no dependency-sync task entry;\
+  \ AGENTS.md submodule section reflects tag-based discipline + sub-agent requirement\
+  \ |\n| `submodule-sub-agent-architecture.sh` | All rewritten task files declare\
+  \ sub-agent boundaries with must_receive/must_not_receive schemas; all result contract\
+  \ schemas present; SKILL.md dispatch audit table includes all 4 submodule sub-agents\
+  \ |\n\n---\n\n## Success Criteria\n\n| ID | Criterion |\n|----|-----------|\n| SC-1\
+  \ | Pre-work MUST tag each submodule at dev tip with `<parent-repo>/<issue-number>`\
+  \ format and push tags to submodule remote |\n| SC-2 | Pre-work MUST NOT create\
+  \ a separate commit for submodule bumps — the tag replaces the bump commit |\n|\
+  \ SC-3 | Development MUST leave submodule hashes dirty (no mid-implementation resync)\
+  \ |\n| SC-4 | When submodule has changes, feature-branch push MUST tag the tip with\
+  \ `<parent-repo>/<issue-number>-<submodule-name>` and push tags |\n| SC-5 | PR-time\
+  \ verification MUST confirm all referenced submodule hashes are reachable (via tags\
+  \ or ancestors) — liveness check only, no corrective action |\n| SC-6 | Cleanup\
+  \ MUST restore submodules to dev tip (existing dev-restore) — no dependency-sync\
+  \ PR |\n| SC-7 | The `dependency-sync` task MUST be removed — not deprecated, **removed**\
+  \ |\n| SC-8 | Tags MUST use `<parent-repo-name>/<issue-number>` naming to support\
+  \ multi-parent shared-submodule repos |\n| SC-9 | Pre-work Step 3.5 MUST be replaced\
+  \ — no auto-commit of submodule bump; dispatch `submodule-tag-prework` sub-agent\
+  \ instead |\n| SC-10 | Review-prep Step 0 MUST dispatch `submodule-feature-push`\
+  \ sub-agent: push submodule feature branches and tip tags (not dev-branch pushes)\
+  \ |\n| SC-11 | Enforcement-gate Step 0 MUST dispatch `submodule-liveness-check`\
+  \ sub-agent — liveness verification only, NOT auto-remediation |\n| SC-12 | Cleanup\
+  \ Step 5.6 MUST be removed — no dependency-sync PR creation |\n| SC-13 | All opencode\
+  \ commands (`/submodule-tag-prework`, `/submodule-tag-feat`, `/submodule-verify`)\
+  \ MUST be mandatory workflow steps referenced in skill task files, not optional\
+  \ utilities |\n| SC-14 | SKILL.md MUST have dependency-sync task entry removed,\
+  \ Sub-Agent Task Table added with 4 submodule sub-agents, provenance section updated\
+  \ for tag workflow, yaml+symbolic rules updated |\n| SC-15 | AGENTS.md submodule\
+  \ discipline section MUST reflect tag-based workflow, remove dependency-sync references,\
+  \ state sub-agent dispatch requirement |\n| SC-16 | Provenance tracking (review-prep,\
+  \ release-promotion) MUST be updated: submodule pushes are feature-branch pushes,\
+  \ not dev pushes |\n| SC-17 | **All submodule git operations MUST be dispatched\
+  \ to sub-agents** — the main agent MUST NEVER perform git tag, git push, git submodule\
+  \ foreach, or git verify operations on submodules inline |\n| SC-18 | **Each rewritten\
+  \ task file MUST declare sub-agent boundary** with must_receive and must_not_receive\
+  \ context schemas |\n| SC-19 | **Each sub-agent MUST return a result contract**\
+  \ with status, submodule_results, and evidence_artifacts fields |\n| SC-20 | **Sub-agents\
+  \ MUST NOT receive implementation context, agent memory, or full task file contents**\
+  \ — only scoped dispatch context (parent_repo, issue_number, submodule_paths) |\n\
+  \n---\n\n## Affected Files (Complete List)\n\n| File | Change Type |\n|------|-------------|\n\
+  | `.opencode/skills/git-workflow/tasks/pre-work.md` | **REWRITE** — Replace Steps\
+  \ 2.7 and 3.5; add `submodule-tag-prework` sub-agent dispatch at dev-tip verification\
+  \ |\n| `.opencode/skills/git-workflow/tasks/review-prep/push-and-cleanup.md` | **REWRITE**\
+  \ — Replace Step 0 with `submodule-feature-push` sub-agent dispatch |\n| `.opencode/skills/git-workflow/tasks/review-prep.md`\
+  \ | **UPDATE** — Update subtask description for push-and-cleanup; add sub-agent\
+  \ reference |\n| `.opencode/skills/git-workflow/tasks/dependency-sync.md` | **DELETE**\
+  \ — Entire file removed |\n| `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ | **REWRITE** — Remove Step 5.6; Step 5.5 dispatches `submodule-dev-restore` sub-agent\
+  \ |\n| `.opencode/skills/git-workflow/tasks/cleanup.md` | **UPDATE** — Remove dependency-sync\
+  \ from exit criteria; add sub-agent dispatch reference |\n| `.opencode/skills/git-workflow/tasks/cleanup/verify-merge.md`\
+  \ | **VERIFY** — Check for dependency-sync references; update if present |\n| `.opencode/skills/git-workflow/tasks/pr-creation/enforcement-gate.md`\
+  \ | **REWRITE** — Replace Step 0 with `submodule-liveness-check` sub-agent dispatch\
+  \ |\n| `.opencode/skills/git-workflow/tasks/pr-creation.md` | **UPDATE** — Update\
+  \ enforcement-gate subtask description; add sub-agent reference |\n| `.opencode/skills/git-workflow/tasks/pr-creation/create-pr.md`\
+  \ | **VERIFY** — Check for dependency-sync references |\n| `.opencode/skills/git-workflow/tasks/pr-creation/squash-push.md`\
+  \ | **VERIFY** — Check for submodule-related steps |\n| `.opencode/skills/git-workflow/tasks/release-promotion.md`\
+  \ | **UPDATE** — Provenance uses feature-branch tags, not dev-push for submodule\
+  \ |\n| `.opencode/skills/git-workflow/tasks/provenance.md` | **UPDATE** — Provenance\
+  \ for tag-based workflow; feature-branch tags replace dev-push context |\n| `.opencode/skills/git-workflow/tasks/provenance/dev-push-provenance.md`\
+  \ | **UPDATE** — Change from dev-push to feature-branch push + tip tag context |\n\
+  | `.opencode/skills/git-workflow/tasks/provenance/promotion-provenance.md` | **VERIFY**\
+  \ — Check for dependency-sync references |\n| `.opencode/skills/git-workflow/SKILL.md`\
+  \ | **REWRITE** — Remove dependency-sync task; add Sub-Agent Task Table (4 submodule\
+  \ sub-agents); add dispatch audit table entries; update provenance section; add\
+  \ tag-based sync rules; update yaml+symbolic with sub-agent dispatch rules |\n|\
+  \ `AGENTS.md` | **UPDATE** — Submodule discipline section; submodule state model;\
+  \ remove dep-sync parking; add sub-agent dispatch requirement |\n| `.opencode/commands/submodule-tag-prework.md`\
+  \ | **NEW** — Opencode command for pre-work tagging |\n| `.opencode/commands/submodule-tag-feat.md`\
+  \ | **NEW** — Opencode command for feature-branch tip tagging |\n| `.opencode/commands/submodule-verify.md`\
+  \ | **NEW** — Opencode command for PR-time hash liveness verification |\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | **UPDATE** — Add critical violation for skipping mandatory submodule tags at\
+  \ pre-work; add critical violation for performing submodule git operations inline\
+  \ instead of sub-agent dispatch |\n| `.opencode/tests/behaviors/submodule-tag-prework.sh`\
+  \ | **NEW** — Behavioral test: pre-work tagging |\n| `.opencode/tests/behaviors/submodule-verify-reachability.sh`\
+  \ | **NEW** — Behavioral test: hash liveness verification |\n| `.opencode/tests/behaviors/submodule-squash-merge-safety.sh`\
+  \ | **NEW** — Behavioral test: tags survive squash merge + branch deletion |\n|\
+  \ `.opencode/tests/behaviors/submodule-no-mid-implementation-resync.sh` | **NEW**\
+  \ — Behavioral test: no mid-implementation resync |\n| `.opencode/tests/behaviors/submodule-feature-branch-push.sh`\
+  \ | **NEW** — Behavioral test: feature-branch push with tip tags |\n| `.opencode/tests/behaviors/submodule-cleanup-no-depsync-pr.sh`\
+  \ | **NEW** — Behavioral test: no dep-sync PR after cleanup |\n| `.opencode/tests/behaviors/submodule-sub-agent-dispatch.sh`\
+  \ | **NEW** — Behavioral test: agent uses sub-agents for submodule operations |\n\
+  | `.opencode/tests/behaviors/submodule-sub-agent-clean-room.sh` | **NEW** — Behavioral\
+  \ test: sub-agents receive scoped context only |\n| `.opencode/tests/content-verification/submodule-sync-discipline.sh`\
+  \ | **NEW** — Content-verification: all files updated correctly |\n| `.opencode/tests/content-verification/submodule-sub-agent-architecture.sh`\
+  \ | **NEW** — Content-verification: sub-agent boundaries, schemas, dispatch tables\
+  \ present |\n\n---\n\n## Constraints\n\n1. **Tags live in submodule repos** — pushed\
+  \ to the submodule remote, not the parent remote\n2. **Tag names use parent-repo\
+  \ prefix** — avoids collision when multiple parent repos share submodules\n3. **Pre-work\
+  \ tags are mandatory** — even when no submodule changes are expected\n4. **Feature-branch\
+  \ tip tags are conditional** — only created when submodule has actual changes\n\
+  5. **dependency-sync task is removed** — no intermediate PRs for submodule pointer\
+  \ bumps\n6. **All opencode commands are mandatory workflow steps** — not optional\
+  \ utilities; referenced in skill task files\n7. **Sub-agents and sub-tasks MUST\
+  \ be used for ALL submodule git operations** — the main agent MUST NEVER perform\
+  \ git tag, git push, git submodule foreach, or git verify operations on submodules\
+  \ inline; every such operation dispatched as a clean-room sub-agent\n8. **Behavioral\
+  \ tests are PRIMARY enforcement** — RED/GREEN TDD mandated; content-verification\
+  \ is SECONDARY\n9. **Complete rewrite of all affected files** — no partial patches;\
+  \ each file gets a full rewrite to eliminate inconsistencies\n10. **Each rewritten\
+  \ task file MUST declare sub-agent boundary** with must_receive and must_not_receive\
+  \ context schemas\n11. **Each sub-agent MUST return a result contract** with status,\
+  \ submodule_results, and evidence_artifacts fields\n12. **Sub-agents MUST NOT receive\
+  \ implementation context, agent memory, or full task file contents** — only scoped\
+  \ dispatch context (parent_repo, issue_number, submodule_paths)\n13. **The SKILL.md\
+  \ Sub-Agent Task Table is the single source of truth** for all submodule sub-agent\
+  \ dispatch — dispatch context, exclusions, and result contracts defined there\n\n\
+  ## Risks\n\n| Risk | Mitigation |\n|------|-------------|\n| Tag namespace collision\
+  \ across parent repos | Parent-repo prefix in tag name makes each tag unique per\
+  \ parent |\n| Tags accumulate on submodule remotes | Tags are lightweight (Git tags\
+  \ are ~100 bytes); periodic cleanup is optional but not urgent |\n| Developer manually\
+  \ pushes submodule to dev mid-implementation | Spec says no mid-implementation resync\
+  \ — but if it happens, the pre-work tag still guarantees the starting hash is reachable\
+  \ |\n| Submodule has no remote (local-only) | Tags can't be pushed — but local-only\
+  \ submodules don't have the squash-merge risk since there's no remote PR flow |\n\
+  | Pre-work tag already exists (re-running pre-work) | `git tag -f` to force-update\
+  \ the tag if re-running; tags capture the dev-tip at that moment |\n| Large number\
+  \ of affected files | Sub-agent dispatch per file rewrites prevents context overflow;\
+  \ each sub-agent receives scoped context only |\n| Sub-agent overhead for simple\
+  \ submodule operations | Sub-agents add ~1-2 tool calls per dispatch but prevent\
+  \ context pollution; justified by the 17+ affected files and cross-file consistency\
+  \ requirements |\n| Sub-agent fails partway through submodule operations | Result\
+  \ contract returns `status: BLOCKED` or `status: FAIL` with detail; main agent reports\
+  \ failure to developer; does NOT retry inline |\n\n---\n\nSTATUS: 1.0 (DRAFT - NEEDS\
+  \ APPROVAL)\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:18:04+00:00'
-updated_at: '2026-12-03T19:18:04+00:00'
+updated_at: '2026-12-03T19:18:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/215
