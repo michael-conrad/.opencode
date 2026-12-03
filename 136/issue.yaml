@@ -1,5 +1,32 @@
 number: 136
 title: '[SPEC] Distribution-Shifting Reference Card (255-distribution-shifting-reference.md)
   — Sibling to Dark Prose'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- sub-issue
 status: closed
+body: 'Phase 2 of Plan #101 — Clean-Room Sub-Agent Mandate
+
+
+  Sub-issue for Phase 2: Extend clean-room dispatch protocol from verification-before-completion
+  to all pipeline skill dispatch points. Add dispatch context isolation requirements
+  to each skill''s yaml+symbolic decomposition.
+
+
+  **Success Criteria:** SC-1, SC-2, SC-3, SC-19
+
+
+  **Tasks:**
+
+  - Task 2.1: verification-before-completion — Extend Clean-Room Dispatch Protocol
+  (SC-1)
+
+  - Task 2.2: divide-and-conquer — Dispatch Context Isolation (SC-2)
+
+  - Task 2.3: git-workflow — Clean-Room Input Specifications (SC-3)
+
+  - Task 2.4: Remaining Skills — Dispatch Context Isolation (SC-19)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/136
+updated_at: '2026-12-03T18:38:01+00:00'
