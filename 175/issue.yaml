@@ -1,7 +1,12 @@
 title: '[Task: #172] Phase 2: Add post-auth dispatch window bound'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Update the approval-gate skill to add the post-authorization dispatch window
+  bound (max 3 tool calls between authorization confirmation and `git-workflow --task
+  pre-work` invocation). This enforces the anti-research-spiral gate.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:15:35+00:00'
-updated_at: '2026-12-03T19:15:35+00:00'
+updated_at: '2026-12-03T19:15:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/175
