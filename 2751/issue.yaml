@@ -3,7 +3,140 @@ title: '[SPEC] gb-cli: document working GitBucket issue-label REST routes; class
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  A session operating a GitBucket-hosted issue store reported — and repeated to the
+  developer — that issue labels could not be changed on GitBucket ("REST issue edit
+  is unavailable on this GitBucket instance; using web fallback … GitBucket issue-label
+  editing is unsupported on this instance"). The claim was **fabricated**: the REST
+  label routes work on the observed instance (2026-11-18, NewSRX-Tech-LLC/CrossrefAbstracts#78
+  — `PUT repos/NewSRX-Tech-LLC/CrossrefAbstracts/issues/78/labels` replaced the label
+  set; `GET .../labels` confirmed `["spec"]`). Labels are part of the triage→spec
+  conversion surface, so the fabricated limitation left record labels un-synced until
+  the developer corrected it (2026-11-18).
+
+
+  Verified root causes (checked against current state 2026-11-19):
+
+
+  1. The `gb-cli` card''s known-gaps passage documents the unavailable endpoint classes
+  (`PATCH .../issues/{n}` → 404; conditional PR state mutation) but carries no statement
+  for the working issue-label endpoints — a session hitting the `gb issue edit --add-label`
+  web-fallback failure has no card grounding for the next route and invents a limitation
+  instead of attempting the `gb api` passthrough.
+
+  2. The `gb` web-fallback error string ("This GitBucket instance does not support
+  editing issue labels through the web fallback; the web fallback cannot edit labels.
+  Retry against an instance with REST issue edit support…" — present in gb 0.6.1,
+  verified via strings) asserts the *instance* lacks label-editing support — false
+  on the observed instance — and reads as a can''t-run verdict instead of a route
+  hint. The attempt-first rule (.opencode#2722) does not name this fabrication shape:
+  a capability conclusion about a *different endpoint class* generalized from one
+  unavailable endpoint.
+
+
+  ## Approach
+
+
+  Card-only correction in `skills/gb-cli/SKILL.md`: a known-gaps statement naming
+  the working issue-label endpoints with the evidence date, and an attempt-first-rule
+  extension naming cross-endpoint-class capability conclusions as requiring an attempted
+  passthrough call before any "unsupported"/"cannot edit" report. No tooling change
+  — the corrected statement supersedes the vendor fallback string in practice by naming
+  the routes an agent should attempt.
+
+
+  ## Scope
+
+
+  `skills/gb-cli/SKILL.md` in michael-conrad/.opencode. The changeset routes through
+  the deck''s governance path (skill-creator card) and a human-merged PR in that repository;
+  consuming checkouts receive it by pulling upstream.
+
+
+  ## Requirements
+
+
+  - **R-1:** The known-gaps passage SHALL carry the distinguishing statement — the
+  evidenced working GitBucket issue-label endpoints (`PUT` for label replacement via
+  the `--input` JSON payload pattern, and `GET` for label listing, both observed against
+  `repos/{owner}/{repo}/issues/{n}/labels` through the `gb api` passthrough) set against
+  the unavailable plain-issue state mutation (`PATCH .../issues/{n}` → 404) — and
+  SHALL name every other label-endpoint method (e.g. `POST .../labels`, label-add)
+  only as an attempt-first subject, never as an asserted-working route, and SHALL
+  carry the evidence date (2026-11-18, NewSRX-Tech-LLC/CrossrefAbstracts#78).
+
+  - **R-2:** The attempt-first rule SHALL explicitly name capability conclusions about
+  a different endpoint class as requiring an attempted passthrough call in the session''s
+  own shell before any "unsupported"/"cannot edit" report — generalizing one unavailable
+  endpoint to its siblings is the observed fabrication shape.
+
+  - **R-3:** The edit SHALL preserve the passage''s existing statements unchanged
+  — the PATCH-404 issue-state gap, the PR-state mutation guidance (`gb pr close` 404;
+  `gb pr edit --state closed --web` as the agent-runnable route), the non-interactive
+  comments route, and the attempt-first rule''s existing general sentences.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The known-gaps passage states the evidenced working label endpoints (`PUT`/`GET`
+  against `repos/{owner}/{repo}/issues/{n}/labels` via `gb api`), sets them against
+  the unavailable `PATCH` issue-state mutation, scopes sibling methods to attempt-first
+  subjects, and carries the evidence date 2026-11-18 | structural | read `skills/gb-cli/SKILL.md`;
+  check the statement''s four content elements (evidenced endpoints, distinction,
+  sibling scoping, date) |
+
+  | SC-2 | The attempt-first rule names the cross-endpoint-class attempt-before-report
+  requirement | structural | read the card; locate the added sentence |
+
+  | SC-3 | A session facing the web fallback''s label-refusal attempts the REST label
+  passthrough before reporting any limitation; a limitation is reported only on evidenced
+  failure | behavioral | tests-v2 behavioral scenario exercising the label-edit flow
+  against the harness''s GitBucket container |
+
+  | SC-4 | The preserved statements of R-3 — all four enumerated groups — survive
+  the edit byte-for-byte | structural | scoped `git diff` covering each passage R-3
+  preserves: PATCH-404 gap, PR-state guidance, non-interactive comments route, attempt-first
+  general sentences (same-file section guard) |
+
+
+  ## Impact
+
+
+  Sessions operating GitBucket issue stores can fabricate platform limitations and
+  leave labels un-synced — at least one real divergence already required developer
+  correction (2026-11-18). With the fix, the fallback-failure next route is card-grounded
+  and the fabrication shape is named by the attempt-first rule. Guarded blast radius:
+  no existing card guidance changes (byte-exact preservation guard, SC-4).
+
+
+  ## Out of scope
+
+
+  - The `gb` binary''s web-fallback error string — vendor-owned tooling outside every
+  governed repository.
+
+  - Any change to issue-store data — the CrossrefAbstracts#78 labels were remediated
+  in-session via the working route (2026-11-18).
+
+  - Deck wording outside `gb-cli` — load only what the finding names; wider sweeps
+  are governance work.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2751/
+
+  >
+
+  > AI-facing artifacts pointer: `.opencode/.issues/2751/`
+
+  '
 created_at: '2026-11-19T14:52:51+00:00'
-updated_at: '2026-11-20T21:55:18+00:00'
+updated_at: '2026-12-03T19:04:36+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2751
+remote_url: https://github.com/michael-conrad/.opencode/issues/2751
