@@ -1,8 +1,322 @@
 title: '[SPEC] Fix SKILL.md invocation patterns — CLI `/skill` patterns mislead MCP-context
   AI agents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `Invocation` section of every SKILL.md file uses CLI slash-command syntax (`/skill
+  <name> --task <task>`) as the primary invocation pattern. For MCP-context AI agents,
+  this is the wrong pattern. The correct MCP invocation is `skill({name: "..."})`
+  to load the skill, then `task()` to dispatch a specific task.
+
+
+  **Example defect** — from the user''s report:
+
+
+  > `/skill git-workflow --task cleanup` is the CLI invocation pattern. For MCP, I
+  should just call `skill({name: "git-workflow"})` which I already did, and then dispatch
+  the cleanup task via `task()`.
+
+
+  When an MCP-context AI agent reads `/skill git-workflow --task cleanup`, it has
+  to reason through the mapping and figure out the correct MCP equivalent. The SKILL.md
+  Invocation sections should tell the agent what it should actually do.
+
+
+  ## Root Cause
+
+
+  Issue #516 ([SPEC-FIX] Skill Dispatch Mandate — prohibit pre-reading skill cards
+  and inline execution) was closed on 2026-05-11. It explicitly stated: **"The `/skill
+  <name> --task <task>` form in SKILL.md Invocation sections is slash-command syntax
+  for the TUI — separate from the tool call form and fine as-is."**
+
+
+  This statement was incorrect. The SKILL.md Invocation sections are **instructional
+  text read by AI agents**. They don''t exist in isolation for human TUI users — they
+  are the primary documentation the agent consults after calling `skill({name: "..."})`
+  to understand what tasks are available and how to invoke them. The Invocation section
+  should document the MCP pattern the agent will actually use, not the CLI pattern
+  the agent cannot execute.
+
+
+  ## Scope
+
+
+  | **In scope** | **Out of scope** |
+
+  |---|---|
+
+  | All 34 SKILL.md files with `Invocation` sections using `/skill` CLI patterns |
+  Shared `completion-core` SKILL.md (no Invocation section) |
+
+  | Task file "Invoked by" headers using CLI patterns | Cross-reference lines that
+  are purely narrative (e.g., "See also: `/skill X --task Y`" in prose) |
+
+  | All task file cross-references that instruct agents to **invoke** via CLI pattern
+  | `default.txt`, `AGENTS.md`, guidelines (those are separate documents) |
+
+  | Only invocation patterns — the **how** of calling a skill, not the skill name
+  or task name | Content of tasks, workflows, or procedures inside task files |
+
+
+  ## Audit Findings
+
+
+  Audit conducted on 2026-05-13 via `michael-conrad/opencode-config` submodule checkout
+  (branch: `dev`, SHA-0: `origin/dev`):
+
+
+  | Category | Count |
+
+  |---|---|
+
+  | SKILL.md files analyzed | 35 |
+
+  | SKILL.md files with `/skill` CLI Invocation section | 34 (97%) |
+
+  | SKILL.md files with correct MCP `skill({name: ...})` Invocation | 0 (0%) |
+
+  | SKILL.md files without Invocation section (completion-core) | 1 |
+
+  | `/skill` CLI pattern occurrences in task files | ~81 matches across ~36 files
+  |
+
+  | Task files partially corrected to show MCP `skill()` pattern | 2 (assemble-work.md,
+  checklist.md — cleanup-dispatch context only) |
+
+
+  Every single SKILL.md with an Invocation section uses the CLI pattern. The two partial
+  fixes in `assemble-work.md` and `checklist.md` only cover the cleanup-dispatch `critical-rules-048`
+  context — the Invocation sections themselves and all other task file headers remain
+  wrong.
+
+
+  ### SKILL.md files affected (all 34)
+
+
+  All skills listed in `<available_skills>` except `completion-core`:
+
+
+  - adversarial-audit, approval-gate, brainstorming, changelog-generator, conflict-resolution,
+  correspondence, divide-and-conquer, engineering-approach, executing-plans, finishing-a-development-branch,
+  git-workflow, issue-operations, issue-review, mcp-tool-usage, multimodal-dispatch,
+  pr-creation-workflow, pre-analysis, programming-principles, receiving-code-review,
+  requesting-code-review, research, skill-creator, spec-creation, sre-runbook, sync-guidelines,
+  systematic-debugging, test-driven-development, ui-design, ui-engineer, using-git-worktrees,
+  verification-before-completion, verification-enforcement, verification, writing-plans
+
+
+  ## Changes
+
+
+  ### Change Type
+
+
+  Systematic find-and-replace across 34 SKILL.md files + ~36 task files. Each file
+  gets the same transformation: replace CLI `/skill` patterns with MCP `skill()` patterns
+  in invocation documentation.
+
+
+  ### Transformation Rules
+
+
+  | Current Pattern (WRONG for MCP) | Replacement Pattern (CORRECT for MCP) |
+
+  |---|---|
+
+  | `/skill <name> --task <task>` | `skill({name: "<name>"})` then `task(..., prompt:
+  "execute <task> task")` |
+
+  | `/skill <name>` (full workflow, no task flag) | `skill({name: "<name>"})` (loads
+  the full skill with all tasks) |
+
+  | "Invoked by: `/skill <name> --task <task>`" | "Invoked by: `skill({name: "<name>"})`
+  → `task(...)` for `<task>` task" |
+
+  | "Invoke `/skill <name> --task <task>`" | "Invoke `skill({name: "<name>"})` and
+  dispatch `<task>` via `task()`" |
+
+
+  ### Specific Invocation Section Standards
+
+
+  Each SKILL.md Invocation section should document **both** forms clearly:
+
+
+  **Example for git-workflow:**
+
+
+  ```markdown
+
+  ## Invocation
+
+
+  `skill({name: "git-workflow"})` — load the skill, then dispatch a task:
+
+
+  | Task | Dispatch |
+
+  |------|----------|
+
+  | pre-work | `task(..., prompt: "execute pre-work task from git-workflow")` |
+
+  | commit | `task(..., prompt: "execute commit task from git-workflow")` |
+
+  | cleanup | `task(..., prompt: "execute cleanup task from git-workflow")` |
+
+  | review-prep | `task(..., prompt: "execute review-prep task from git-workflow")`
+  |
+
+
+  **CLI equivalent (for human TUI use):** `/skill git-workflow --task <task>`
+
+  ```
+
+
+  The key principle: **the MCP pattern is primary** (first in the Invocation section),
+  because that''s what AI agents reading the file will execute. The CLI equivalent
+  is secondary, noted as an alternate syntax for human use.
+
+
+  ### Task File "Invoked by" Headers
+
+
+  Current (WRONG):
+
+  ```
+
+  1. Invoked by: `/skill systematic-debugging --task diagnose`
+
+  ```
+
+
+  Correct:
+
+  ```
+
+  1. Invoked by: `skill({name: "systematic-debugging"})` → `task()` for `diagnose`
+
+  ```
+
+
+  ## Success Criteria
+
+
+  **SC-1:** Every SKILL.md Invocation section lists `skill({name: "..."})` as the
+  primary invocation form before any CLI syntax. Zero SKILL.md files use `/skill`
+  as the sole or primary invocation documentation.
+
+
+  **SC-2:** Every task file with an "Invoked by" header uses `skill({name: "..."})`
+  pattern instead of `/skill CLI` pattern.
+
+
+  **SC-3:** CLI syntax (`/skill <name> --task <task>`) is preserved as a **secondary
+  notation** in each SKILL.md Invocation section (documented as "CLI equivalent for
+  human TUI use"), not removed — this ensures human operators still know the CLI form.
+
+
+  **SC-4:** `assemble-work.md` and `checklist.md` are verified as already partially
+  correct — no regression from their current state. Only any remaining CLI patterns
+  in these two files are converted.
+
+
+  **SC-5:** Verification method: for each changed SKILL.md and task file, confirm
+  by reading the file that `skill({name: "..."})` appears in the Invocation section
+  or "Invoked by" header, and that `/skill` no longer appears as the sole/primary
+  invocation documentation in those sections.
+
+
+  **SC-6:** Behavioral enforcement test: Send agent a prompt that requires dispatching
+  a specific task from a skill (e.g., "run cleanup after a merged PR"). Assert the
+  agent uses `skill({name: "..."})` followed by `task()` — not `/skill` CLI pattern.
+  RED state (before fix): agent may attempt CLI `/skill` pattern. GREEN state (after
+  fix): agent uses MCP pattern.
+
+
+  **SC-7:** Content-verification test: Verify the 34 SKILL.md files have `skill({name:`
+  in their Invocation section (grep across all SKILL.md files). Verify task files
+  with "Invoked by" headers use `skill({name:` instead of `/skill`.
+
+
+  ## Phases
+
+
+  ### Phase 1: SKILL.md Invocation Sections (primary)
+
+  Update all 34 SKILL.md files to use `skill({name: "..."})` as the primary invocation
+  form, with CLI syntax as secondary notation.
+
+
+  ### Phase 2: Task File "Invoked by" Headers
+
+  Update all ~36 task files that have "Invoked by" headers to use `skill({name: "..."})`
+  pattern.
+
+
+  ### Phase 3: Task File Cross-References
+
+  Update task file cross-references that instruct agents to **invoke** via CLI pattern
+  (not narrative "see also" references).
+
+
+  ### Phase 4: Behavioral + Content-Verification Tests
+
+  Write RED-phase behavioral test (SC-6) and content-verification test (SC-7). Confirm
+  RED state before implementation.
+
+
+  ## Documentation Sources
+
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |---|---|---|
+
+  | Direct source search | `.opencode/skills/` — read all 35 SKILL.md Invocation sections
+  | Audit invocation patterns |
+
+  | Direct source search | `.opencode/skills/*/tasks/` — ~212 task files | Audit "Invoked
+  by" headers and cross-references |
+
+  | GitHub Issue | `michael-conrad/.opencode#516` (closed) | Previous discussion of
+  `/skill` vs `skill()` patterns |
+
+  | GitHub Issue | `michael-conrad/.opencode#526` (open) | Related terminology standardization
+  |
+
+  | GitHub Issue | `michael-conrad/opencode-config#76` (closed, not this repo) | No
+  open/closed issue covers this specific defect |
+
+
+  ## Supersedes
+
+
+  Supersedes the conclusion of Issue #516 regarding SKILL.md invocation patterns.
+  Issue #516 stated `/skill` patterns are "fine as-is" — this spec establishes that
+  they are NOT fine for MCP-context AI agents and must be updated.
+
+
+  ## Cross-References
+
+
+  - #516 — Skill Dispatch Mandate (closed, established `skill({name: "..."})` as canonical
+  for `default.txt`)
+
+  - #526 — Standardize skill/sub-agent terminology (open, related verb standardization)
+
+  - `000-critical-rules.md` §critical-rules-048 — Skill Pre-Read + Inline Execution
+  prohibition
+
+
+  ---
+
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash) created
+
+  '
 created_at: '2026-12-03T19:45:12+00:00'
-updated_at: '2026-12-03T19:45:12+00:00'
+updated_at: '2026-12-03T19:45:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/547
