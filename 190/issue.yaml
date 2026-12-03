@@ -1,0 +1,9 @@
+title: '[SPEC-FIX] No automatic action of any kind without explicit developer instruction
+  — detect and report only (exceptions: guideline-embedded and skill-embedded actions
+  only)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:16:19+00:00'
+updated_at: '2026-12-03T19:16:19+00:00'
