@@ -1,0 +1,8 @@
+title: '[BUG] auditor-mistral-large rejects its own system prompt as CONTEXT_TAINTED
+  — contamination guard cannot distinguish orchestrator dispatch from built-in instructions'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:14:19+00:00'
+updated_at: '2026-12-03T20:14:19+00:00'
