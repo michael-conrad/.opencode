@@ -1,7 +1,51 @@
 title: '[Task: #251] Phase 4: GREEN — Python Scripts (6 files)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #251\n\n## Phase 4: GREEN — Python Scripts (6 files)\n\n**Why\
+  \ this phase exists:** Six Python scripts use three distinct root detection anti-patterns:\
+  \ `git rev-parse --show-toplevel` (2 files), `.parent` chains (2 files), `.git`\
+  \ directory walking (1 file), and `sys.path.insert` (1 file). All six need the same\
+  \ Python walk-up loop.\n\n**What it must accomplish:** Replace every Python root\
+  \ detection pattern with `Path(__file__).resolve().parent` walk-up while loop. Ensure\
+  \ `session_context_identity.py` and `session_context_triggers.py` produce identical\
+  \ output before and after change (SC-6). Ensure `test_pr_idempotency.py` passes\
+  \ `uv run pytest` without sys.path manipulation (SC-9).\n\n**How to verify completion:**\
+  \ SC-6 through SC-10 all pass.\n\n**What could go wrong:** The session context scripts\
+  \ are runtime-critical — any change to PROJECT_DIR resolution could break credential\
+  \ detection. Must verify output identity before and after the change.\n\n**What\
+  \ must be done first:** Phase 1 (RED definition). This phase is independent of Phases\
+  \ 2-3.\n\n### Task 6: Fix session_context_identity.py and session_context_triggers.py\n\
+  \n**Deliverable:** Both scripts rewritten to use Python walk-up, verified to produce\
+  \ identical output.\n\n**TDD Steps:**\n\n- **Step 1:** Capture baseline output.\
+  \ Run both scripts, save output.\n- **Step 2:** Identify current root detection.\
+  \ `rg -n 'show-toplevel' scripts/session_context_*.py`\n- **Step 3:** Replace `git\
+  \ rev-parse --show-toplevel` with Python walk-up in both files.\n- **Step 4:** Run\
+  \ enforcement test, verify RED held. ← RED CHECKPOINT.\n- **Step 5:** Verify SC-6\
+  \ — identical output. ← GREEN CHECKPOINT: `diff` before/after returns empty.\n-\
+  \ **Step 6:** Commit with message: `replace git rev-parse --show-toplevel in session\
+  \ context scripts with walk-up-to-.opencode Python loop`\n\n### Task 7: Fix remaining\
+  \ 4 Python scripts\n\n**Deliverable:** 4 files rewritten — each with canonical Python\
+  \ walk-up, zero prohibited patterns.\n\n**TDD Steps:**\n\n- **Step 1:** Read each\
+  \ file to understand current root detection.\n- **Step 2:** Run enforcement test,\
+  \ verify RED. ← RED CHECKPOINT.\n- **Step 3:** Apply Python walk-up to each file.\n\
+  - **Step 4:** Verify each SC:\n  - SC-7: `grep -c '\\.parent\\.parent' tests/regressions/regression-91-verify-structure.py`\
+  \ --> 0\n  - SC-8: `grep -c '\\.git.*exists' tools/impl/gitbucket_api.py` --> 0\n\
+  \  - SC-9: `uv run pytest skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ --> exit 0\n  - SC-10: `grep -c '\\.parent\\.parent' skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ --> 0\n- **Step 5:** Commit with message: `replace legacy Python root detection\
+  \ patterns with walk-up-to-.opencode loop`\n\n### Files Modified (6 files)\n\n`scripts/session_context_identity.py`,\
+  \ `scripts/session_context_triggers.py`, `tests/regressions/regression-91-verify-structure.py`,\
+  \ `tools/impl/gitbucket_api.py`, `skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`,\
+  \ `skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\n\n### Canonical\
+  \ Python Pattern\n\n```python\nfrom pathlib import Path\n_path = Path(__file__).resolve().parent\n\
+  while _path.name != \".opencode\":\n    _path = _path.parent\nPROJECT_DIR = _path.parent\n\
+  ```\n\n### Success Criteria\n\n| SC | Verification |\n|----|-------------|\n| SC-6\
+  \ | `diff` identity/triggers before vs after --> empty |\n| SC-7 | `grep -c '\\\
+  .parent\\.parent' tests/regressions/regression-91-verify-structure.py` --> 0 |\n\
+  | SC-8 | `grep -c '\\.git.*exists' tools/impl/gitbucket_api.py` --> 0 |\n| SC-9\
+  \ | `uv run pytest skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ --> exit 0 |\n| SC-10 | `grep -c '\\.parent\\.parent' skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ --> 0 |\n\n---\n\nCo-authored with AI: OpenCode (unknown)"
 created_at: '2026-12-03T19:20:42+00:00'
-updated_at: '2026-12-03T19:20:42+00:00'
+updated_at: '2026-12-03T19:20:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/255
