@@ -1,4 +1,87 @@
 status: closed
 closed_at: '2026-10-17T03:37:06+00:00'
 close_reason: not_planned
-updated_at: '2026-10-17T03:37:06+00:00'
+updated_at: '2026-12-03T18:42:39+00:00'
+body: "## Problem\n\nThe behavioral test harness has structural flaws that allow bypass.\
+  \ When a test author (an AI agent) calls `with-test-home opencode-cli run` directly\
+  \ instead of using `behavior_run`, the test project is never created — there is\
+  \ no `.opencode/` in the CWD, no `session-init`, no `AGENTS.md`, causing the agent\
+  \ to immediately CRITICAL VIOLATION and burn the timeout without producing useful\
+  \ output.\n\nThis happened in practice: two test scripts (prompt-1.sh, prompt-2.sh)\
+  \ were written without `behavior_run`, ran from the XDG temp home (no `.opencode/`),\
+  \ and failed silently for the full 600s timeout.\n\n**Root cause triad:**\n1. No\
+  \ structural enforcement prevents raw `with-test-home opencode-cli run`\n2. Test\
+  \ project and test home are siblings, not nested (test home in `tmp/test-home-*/`,\
+  \ test project in `tmp/behavior-isolated-*/`)\n3. No per-test fixture hooks — tests\
+  \ that need custom fixtures have no supported path\n\n## Target Architecture\n\n\
+  ```\ntmp/test-home-/           XDG home (all XDG_* vars point here)\n  test-project/\
+  \               Project root (opencode-cli CWD)\n    .opencode/                Cloned\
+  \ submodule at specified branch/commit\n    .issues/                  Fixture issue\
+  \ data\n    fixtures/                 Per-test fixture files\n    tmp/         \
+  \             Behavioral evidence artifacts\n    .git/                     Git repo\n\
+  \    opencode.jsonc             (optional, project-level config)\n```\n\n`behavior_run`\
+  \ is the **single entry point** for all behavioral tests. `with-test-home` is an\
+  \ internal component. No test script ever calls `with-test-home directly`.\n\n##\
+  \ Architectural Changes\n\n### 1. Nest test project inside test home\n\n**Current:**\n\
+  ```\ntmp/test-home-/           (behavior_run calls with-test-home --setup)\ntmp/behavior-isolated-XXXX/\
+  \   (behavior_run creates separately — sibling)\n```\n\n**Target:**\n```\ntmp/test-home-/\
+  \ \n  test-project/               (behavior_run creates inside test home)\n    .opencode/\n\
+  ```\n\n`behavior_run` calls `with-test-home --setup` FIRST to get `TEST_HOME`, then\
+  \ creates the test project at `$TEST_HOME/test-project/`.\n\n### 2. Single entry\
+  \ point enforcement\n\n`behavior_run` is the ONLY way to run a behavioral test.\
+  \ No test script calls `with-test-home` or `opencode-cli run` directly.\n\nEnforcement\
+  \ layers:\n- `with-test-home` refuses to run if `$(pwd)/.opencode` does not exist\
+  \ (requires CWD to be an initialized test project)\n- `test-enforcement.sh` gains\
+  \ a grep lint for `with-test-home opencode-cli run` in `tests/behaviors/*.sh` —\
+  \ flags as FAIL\n- `template.sh` includes a prominent WARNING block\n\n### 3. Per-test\
+  \ setup hooks\n\n`behavior_run` accepts a `BEHAVIOR_SETUP_SCRIPT` env var. If set,\
+  \ sources this script after cloning `.opencode` and seeding global fixtures, but\
+  \ before running the model.\n\nThe script receives `$WORKDIR` (path to test project\
+  \ root). It can:\n- Create additional `.issues/` entries\n- Modify the git state\n\
+  - Add fixture files\n- Check out a specific branch\n- Any other repo alteration\n\
+  \nIf `BEHAVIOR_SETUP_SCRIPT` is not set, `behavior_run` looks for a script at `fixtures/${SCENARIO_NAME}.setup.sh`\
+  \ as fallback.\n\n### 4. Submodule branch/commit control\n\n| Variable | Purpose\
+  \ | Default |\n|----------|---------|---------|\n| `BEHAVIOR_SUBMODULE_BRANCH` |\
+  \ Check out specific `.opencode` branch | (none — use HEAD) |\n| `BEHAVIOR_SUBMODULE_COMMIT`\
+  \ | Check out specific `.opencode` commit | (none — use HEAD) |\n\nIf both are set,\
+  \ `BEHAVIOR_SUBMODULE_COMMIT` wins.\n\n### 5. Documentation updates\n\n| File |\
+  \ What changes |\n|------|-------------|\n| `.opencode/tests/AGENTS.md` | Spec paradigm:\
+  \ single-entry-point, artifact-only generators. Document architecture, directory\
+  \ structure, hook mechanism. |\n| `.opencode/tests/behaviors/template.sh` | Add\
+  \ WARNING: \"DO NOT call with-test-home directly. DO NOT call opencode-cli run directly.\
+  \ Use behavior_run.\" |\n| `helpers.sh` (function-level doc) | Document `behavior_run`\
+  \ as sole entry point |\n| `.opencode/tests/AGENTS.md` §Infrastructure Details |\
+  \ Document `with-test-home` as internal component, not for direct test use |\n\n\
+  ## Implementation Items\n\n### Phase 1: Core architecture\n\n- [ ] Modify `behavior_run`\
+  \ to create test project inside test home (call `--setup` first, then create project\
+  \ at `$TEST_HOME/test-project/`)\n- [ ] Update `with-test-home` to validate CWD\
+  \ has `.opencode/`\n- [ ] Update artifact paths to resolve relative to test project\n\
+  - [ ] Verify all existing 330 behavioral tests still work with new nesting\n\n###\
+  \ Phase 2: Hooks and enforcement\n\n- [ ] Add `BEHAVIOR_SETUP_SCRIPT` support to\
+  \ `behavior_run`\n- [ ] Add `BEHAVIOR_SUBMODULE_BRANCH` support to `behavior_run`\n\
+  - [ ] Add lint to `test-enforcement.sh` for raw `with-test-home opencode-cli run`\n\
+  - [ ] Update `template.sh` with WARNING block\n\n### Phase 3: Documentation\n\n\
+  - [ ] Update `.opencode/tests/AGENTS.md`\n- [ ] Update `helpers.sh` function-level\
+  \ docs\n- [ ] Verify all doc layers are consistent (AGENTS.md → template.sh → helpers.sh\
+  \ → with-test-home)\n\n## Open Questions\n\n- Test scenario naming convention for\
+  \ per-test hooks (e.g., `scenario.setup.sh` alongside `scenario.sh`)?\n- Migration:\
+  \ all 330 existing tests update automatically (behavior_run changed) or manual?\n\
+  - Should `with-test-home --setup` accept a `--project-dir` flag for non-default\
+  \ project directory names?\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `behavior_run` creates test project inside test home, not as sibling |\
+  \ Behavioral | Test execution: run scenario; ls $TEST_HOME shows test-project/ with\
+  \ .opencode/ inside |\n| SC-2 | Calling `with-test-home opencode-cli run` from non-.opencode\
+  \ directory FAILS | Behavioral | Test execution: direct call from tmp dir exits\
+  \ with error 2 |\n| SC-3 | `behavior_run` sources per-test setup script when `BEHAVIOR_SETUP_SCRIPT`\
+  \ is set | Behavioral | Test execution: setup script creates marker file; verify\
+  \ it exists |\n| SC-4 | `behavior_run` checks out specified submodule branch | Behavioral\
+  \ | Test execution: set BEHAVIOR_SUBMODULE_BRANCH, verify git status in .opencode/\
+  \ |\n| SC-5 | `test-enforcement.sh` flags raw `with-test-home opencode-cli run`\
+  \ | String | Content-verification: grep for pattern in test-enforcement.sh |\n|\
+  \ SC-6 | `template.sh` contains DO NOT call warning | String | Content-verification:\
+  \ grep for warning text |\n| SC-7 | All 330 existing tests produce identical artifacts\
+  \ (same dir structure, same files) | Structural | Pre/post change diff artifact\
+  \ manifest |"
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/1307
