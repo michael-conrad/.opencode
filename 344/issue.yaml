@@ -1,7 +1,10 @@
 title: '[PHASE] Phase 3: Integration Test for Dispatch-Failure Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Phase 3 of plan #299. Integration test that dispatches opencode-cli run with
+  an intentionally missing model. Verifies end-to-end INCONCLUSIVE reporting when
+  dispatch fails. Depends on Phase 1 and Phase 2 artifacts. TDD: RED behavioral test
+  → GREEN implementation.'
 created_at: '2026-12-03T19:29:06+00:00'
-updated_at: '2026-12-03T19:29:06+00:00'
+updated_at: '2026-12-03T19:29:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/344
