@@ -1,7 +1,18 @@
 title: 'Phase 1: Overview Fusion Prose — verification-before-completion & finishing-a-development-branch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #783
+
+  **Spec:** #626
+
+  **SCs:** SC-1, SC-2
+
+
+  Replace Overview sections with "Verification IS completion" fusion prose in both
+  skill overviews.
+
+
+  TDD: RED (assert old prose absent) → GREEN (replace prose) → REFACTOR → COMMIT'
 created_at: '2026-12-03T20:04:02+00:00'
-updated_at: '2026-12-03T20:04:02+00:00'
+updated_at: '2026-12-03T20:04:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/784
