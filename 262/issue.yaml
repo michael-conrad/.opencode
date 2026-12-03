@@ -1,8 +1,361 @@
 title: '[SPEC-FIX] Model-Aware Behavioral Test Execution — Clean-Room Cross-Model
   Validation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Plan: #265
+
+
+  ## Problem
+
+
+  The behavioral enforcement test pipeline lacks a model-aware clean-room dispatch
+  layer. During #249 implementation, the orchestrator bypassed behavioral tests entirely
+  — falling back to metadata grep instead of running clean-room `opencode-cli run`
+  sessions against actual AI agents. When a sub-agent returned an empty result, the
+  orchestrator performed inline file edits instead of re-dispatching a clean-room
+  sub-agent.
+
+
+  Two structural failures occurred simultaneously:
+
+
+  1. **Behavioral test bypass:** Metadata-only verification (grep, pattern scanning)
+  was accepted as behavioral evidence — zero AI agents were tested against the actual
+  rules
+
+  2. **Inline fallback on sub-agent failure:** The orchestrator read/edited files
+  directly instead of clean-room re-dispatch, violating the orchestrator purity mandate
+  from #106
+
+
+  **Impact:** Behavioral enforcement tests become inert without a structural requirement
+  mandating model-aware clean-room execution. Rule changes ship with content-verification-only
+  evidence — no proof that an AI agent actually follows the new rules.
+
+
+  This spec-fix extends #106''s universal clean-room dispatch mandate to behavioral
+  testing with cross-model validation, model probing infrastructure, and quantization-aware
+  model selection. It is a sibling to #106 (orchestrator purity) and #91 (metadata-as-evidence
+  prohibition).
+
+
+  **Supersedes:** None. This is new infrastructure. It complements #106 (universal
+  clean-room) and #91 (evidence prohibition).
+
+
+  ## Root Cause
+
+
+  The behavioral test pipeline has no structural requirement to run tests against
+  actual AI models. Individual tests call `behavior_run` which invokes `opencode-cli
+  run`, but nothing enforces that this actually occurs — the orchestrator can read
+  test output files, grep for patterns, and claim verification without ever dispatching
+  a model. When sub-agents fail, the orchestrator falls back to inline work, producing
+  evidence that bypasses all isolation guarantees.
+
+
+  ## Fix Approach
+
+
+  Four-layer enforcement stack:
+
+
+  1. **Tooling — Ollama Probing Infrastructure:** New tools probe `ollama list`, `ollama
+  ps`, hardware specs, and the online Ollama models DB. A model resolution engine
+  selects the smallest/fastest available model that can follow enforcement semantics,
+  accounting for GGUF quantization levels.
+
+
+  2. **Guidelines — Behavioral Test Discipline:** `000-critical-rules.md` gains model-aware
+  clean-room mandate and no-inline-fallback-on-sub-agent-failure. `020-go-prohibitions.md`
+  gains scope-limited-by-default testing. `060-tool-usage.md` registers new ollama
+  probing tools.
+
+
+  3. **Skills — Dispatch Chain Amendments:** `approval-gate`, `divide-and-conquer`,
+  `verification-before-completion`, and `pr-creation-workflow` each gain model-aware
+  gates — model selection at dispatch time, cross-model test context in dispatch contracts,
+  re-dispatch-on-failure enforcement, and pre-PR cross-model coverage checks.
+
+
+  4. **Behavioral Enforcement Tests:** New tests validate model-aware dispatch behavior,
+  no-inline-fallback enforcement, cross-model brittleness detection, and scope-limited
+  test defaults.
+
+
+  ## Model Selection Heuristic
+
+
+  **At spec time (before implementation):**
+
+  1. Run `ollama-probe list` — parse `ollama list` for installed models with names,
+  sizes, and inferred quantization
+
+  2. Run `ollama-probe hw` — read `/proc/meminfo`, `nvidia-smi` for RAM/VRAM
+
+  3. Run `ollama-probe remote --capability enforcement` — query online Ollama models
+  DB for cloud-available models
+
+  4. Run `ollama-model-resolve --target enforcement` — select smallest local model
+  that fits VRAM and can follow enforcement semantics; select cloud fallback
+
+  5. Use `ollama pull` during implementation if the selected model is not yet installed
+
+  6. Run `ollama ps` at test time to verify model is not sharded into system RAM
+
+
+  **Selection priorities:**
+
+  - GGUF quantization awareness: Q4_K_M 8B ≈ 5GB, F16 8B ≈ 16GB — same model, very
+  different VRAM footprints
+
+  - Smallest/fastest model that parses enforcement semantics correctly — weaker models
+  differentiate better instructions from poorer ones
+
+  - Local model preferred; cloud model used as cross-model validation baseline
+
+  - Models ≥7B with Q4_K_M+ preferred for local; 3B only if VRAM < 4GB
+
+
+  ## Cross-Model Brittleness Detection
+
+
+  Every behavioral rule change is tested against BOTH local and cloud models:
+
+  - If both pass: instructions are model-agnostic (correct)
+
+  - If only one passes: instructions are brittle — remediation required
+
+  - If both fail: instructions are broken — fix required
+
+
+  This prevents instructions that are unintentionally worded so only one model family
+  can parse them correctly.
+
+
+  ## Canonical Patterns
+
+
+  **Model resolution (shell):**
+
+  ```bash
+
+  MODEL_INFO=$(.opencode/tools/ollama-model-resolve --target enforcement 2>/dev/null)
+
+  LOCAL_MODEL=$(echo "$MODEL_INFO" | jq -r ''.selected'')
+
+  CLOUD_MODEL=$(echo "$MODEL_INFO" | jq -r ''.fallback'')
+
+  ```
+
+
+  **Behavioral test with cross-model dispatch (shell):**
+
+  ```bash
+
+  # Run against local model
+
+  OLLAMA_MODEL="$LOCAL_MODEL" behavior_run "scenario-name" "prompt text"
+
+  # Run against cloud model
+
+  OLLAMA_CLOUD_MODEL="$CLOUD_MODEL" behavior_run "scenario-name" "prompt text"
+
+  # Compare results — detect brittleness
+
+  ```
+
+
+  ## Prohibited Patterns
+
+
+  After this fix, these are forbidden:
+
+  - Running `grep`/`rg` on test output as a substitute for behavioral agent testing
+
+  - Accepting metadata-only pass/fail claims for behavioral rules
+
+  - Dispatching behavioral test sub-agents without model selection
+
+  - Orchestrator performing inline file operations when sub-agents fail
+
+  - Running full behavioral suite by default (scope-limited only, unless model speed
+  permits)
+
+
+  ## RED/GREEN TDD Discipline
+
+
+  | Phase | Tasks | Description |
+
+  |-------|-------|-------------|
+
+  | RED P1 | 5 tooling tasks | Ollama probing tools don''t exist yet — all tests fail
+  |
+
+  | GREEN P1 | 5 tooling tasks | ollama-probe + ollama-model-resolve implemented and
+  working |
+
+  | RED P2 | 4 guideline tasks | Guidelines lack model-aware rules — behavioral tests
+  fail |
+
+  | GREEN P2 | 4 guideline tasks | Guidelines mandate model-aware clean-room testing
+  |
+
+  | RED P3 | 4 skill tasks | Dispatch chain lacks model-aware gates — verification
+  fails |
+
+  | GREEN P3 | 4 skill tasks | Skills enforce model selection + re-dispatch + pre-PR
+  checks |
+
+  | RED P4 | 5 behavioral tasks | Model-aware behavioral tests don''t exist — test
+  suite incomplete |
+
+  | GREEN P4 | 5 behavioral tasks | Behavioral tests validate model-aware dispatch
+  behavior |
+
+  | VERIFY P5 | 2 content-verification tasks | Content-verification updated after
+  behavioral tests confirm rules work |
+
+
+  Phases 2 and 3 can run in parallel after Phase 1 merges. Phase 4 depends on both
+  P2+P3. Phase 5 depends on P2+P3+P4.
+
+
+  ## Files Affected
+
+
+  ### New files
+
+  - `tools/ollama-probe` — Ollama probing tool (list, ps, hw, remote subcommands)
+
+  - `tools/ollama-model-resolve` — Model recommendation engine
+
+  - `tests/behaviors/model-aware-clean-room-dispatch.sh`
+
+  - `tests/behaviors/no-inline-fallback-on-sub-agent-failure.sh`
+
+  - `tests/behaviors/cross-model-brittleness-detection.sh`
+
+  - `tests/behaviors/scope-limited-behavioral-test-default.sh`
+
+
+  ### Amended files
+
+  - `guidelines/000-critical-rules.md` — Model-aware clean-room mandate + no-inline-fallback
+
+  - `guidelines/020-go-prohibitions.md` — Scope-limited behavioral test default
+
+  - `guidelines/060-tool-usage.md` — Ollama tool registration
+
+  - `skills/approval-gate/SKILL.md` + `tasks/verify-authorization.md` — Model selection
+  gate
+
+  - `skills/divide-and-conquer/SKILL.md` + `tasks/assemble-work.md` — Model-aware
+  dispatch context
+
+  - `skills/verification-before-completion/SKILL.md` + `tasks/verify.md` — Cross-model
+  re-dispatch gate
+
+  - `skills/pr-creation-workflow/tasks/enforcement-gate.md` — Pre-PR cross-model check
+
+  - `tests/behaviors/helpers.sh` — `behavior_resolve_model()` helper
+
+  - `tests/test-enforcement.sh` — Content-verification scenarios
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|--------------|
+
+  | SC-1 | `ollama-probe list` parses installed models with name, size, quantization
+  | Run tool, verify JSON output |
+
+  | SC-2 | `ollama-probe ps` detects running models with RAM/VRAM allocation | Run
+  tool, verify JSON output |
+
+  | SC-3 | `ollama-probe hw` reads CPU cores, RAM, GPU specs | Run tool, verify JSON
+  output |
+
+  | SC-4 | `ollama-probe remote` queries online Ollama models DB | Run tool with network,
+  verify results |
+
+  | SC-5 | `ollama-model-resolve` selects smallest model fitting VRAM with enforcement
+  capability | Run tool, verify recommendation |
+
+  | SC-6 | `000-critical-rules.md` contains model-aware clean-room critical violation
+  | Read guideline |
+
+  | SC-7 | `000-critical-rules.md` contains no-inline-fallback-on-sub-agent-failure
+  | Read guideline |
+
+  | SC-8 | `020-go-prohibitions.md` mandates scope-limited-by-default behavioral testing
+  | Read guideline |
+
+  | SC-9 | `060-tool-usage.md` registers ollama probing tools in Tier 3 | Read guideline
+  |
+
+  | SC-10 | `approval-gate` verify-authorization includes model selection step | Read
+  SKILL.md + task file |
+
+  | SC-11 | `divide-and-conquer` assemble-work dispatch context includes test_models
+  | Read SKILL.md + task file |
+
+  | SC-12 | `verification-before-completion` verify detects missing cross-model evidence
+  | Read SKILL.md + task file |
+
+  | SC-13 | `pr-creation-workflow` enforcement-gate blocks uncross-validated PRs |
+  Read task file |
+
+  | SC-14 | Behavioral test `model-aware-clean-room-dispatch.sh` passes | Run `opencode-cli
+  run` |
+
+  | SC-15 | Behavioral test `no-inline-fallback-on-sub-agent-failure.sh` passes |
+  Run `opencode-cli run` |
+
+  | SC-16 | Behavioral test `cross-model-brittleness-detection.sh` passes | Run `opencode-cli
+  run` |
+
+  | SC-17 | Behavioral test `scope-limited-behavioral-test-default.sh` passes | Run
+  `opencode-cli run` |
+
+  | SC-18 | `helpers.sh` contains `behavior_resolve_model()` helper | Read file |
+
+  | SC-19 | Content-verification test confirms model-aware rules in guidelines | Run
+  `test-enforcement.sh` |
+
+  | SC-20 | Content-verification test confirms tool registration | Run `test-enforcement.sh`
+  |
+
+
+  ## SC-to-Phase Mapping
+
+
+  | Phase | SCs |
+
+  |-------|-----|
+
+  | GREEN P1 (Tooling) | SC-1, SC-2, SC-3, SC-4, SC-5 |
+
+  | GREEN P2 (Guidelines) | SC-6, SC-7, SC-8, SC-9 |
+
+  | GREEN P3 (Skills) | SC-10, SC-11, SC-12, SC-13 |
+
+  | GREEN P4 (Behavioral) | SC-14, SC-15, SC-16, SC-17, SC-18 |
+
+  | VERIFY P5 (Content-Verif) | SC-19, SC-20 |
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:21:26+00:00'
-updated_at: '2026-12-03T19:21:26+00:00'
+updated_at: '2026-12-03T19:21:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/262
