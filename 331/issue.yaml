@@ -1,7 +1,56 @@
 title: '[PHASE] Update 000-critical-rules.md Enforcement Test Updates'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent Plan: #301
+
+
+  ## Purpose
+
+
+  Update the Enforcement Test Updates section in `.opencode/guidelines/000-critical-rules.md`
+  to acknowledge the INCONCLUSIVE (exit code 2) state in the behavioral TDD mandate.
+
+
+  ## Deliverables
+
+
+  - RED test: verify FAIL (exit code 1), not INCONCLUSIVE (exit code 2)
+
+  - GREEN test: verify PASS against live model; INCONCLUSIVE → escalate
+
+
+  ## Verification
+
+
+  - Grep for "INCONCLUSIVE" in 000-critical-rules.md confirms text exists
+
+  - Behavioral test: dispatch agent with updated guideline loaded, verify escalation
+  on INCONCLUSIVE
+
+
+  ## Dependencies
+
+
+  - Phases 1-2
+
+  - #294 (model config seeding)
+
+
+  ## Steps
+
+
+  1. Write behavioral test (RED)
+
+  2. Run test, verify RED (FAIL exit code 1, not INCONCLUSIVE)
+
+  3. Edit 000-critical-rules.md Enforcement Test Updates section
+
+  4. Run test, verify GREEN (PASS; INCONCLUSIVE → escalate)
+
+  5. Commit
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:27:32+00:00'
-updated_at: '2026-12-03T19:27:32+00:00'
+updated_at: '2026-12-03T19:27:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/331
