@@ -3,9 +3,79 @@ title: '[SPEC] Fix submodule pointer guidance: pointer rides alongside real root
 status: closed
 labels:
 - approved-for-pr
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2320/
+
+
+  ## Problem
+
+
+  Agent-facing guidance is ambiguous about whether a merged submodule PR resolves
+  the parent repo''s submodule pointer. The enforcement-gate message "Submodule SHA
+  already updated by submodule PR merge. No parent PR needed." can be misread as permission
+  to drop the root pointer, contradicting the mandate that the pointer must be committed
+  alongside real root-repo changes.
+
+
+  ## Scope
+
+
+  - Revise root AGENTS.md §Submodule Pointer Updates to state the pointer rides ALONGSIDE
+  the next real root-repo change and is NOT dropped when a submodule PR merges.
+
+  - Reconcile enforcement-gate.md Step 0.5 closure message so it cannot be misread
+  as pointer-drop authorization.
+
+  - Align pointer-rides-alongside language across pre-commit-pointer-check.md, pr-creation.md
+  §Pre-Push, and branch-cleanup.md Step 1.7.
+
+
+  **Out of scope:**
+
+  - Changing the submodule-bump-only PR prohibition (preserved).
+
+  - Creating new git tooling or hooks (no code change).
+
+  - Modifying the submodule repo''s own PR workflow.
+
+
+  ## Approach
+
+
+  Revise the agent-facing guidance text so every location states the same unambiguous
+  rule: the pointer rides ALONGSIDE the next real root-repo change on a feature branch
+  and is never dropped and never pushed in a standalone pointer-only commit. The submodule-bump-only
+  PR prohibition and the dirty-pointer-cleanup-exemption are preserved. All changes
+  are documentation text; verification is behavioral (an agent follows the updated
+  guidance) via `opencode run` under the with-test-home harness.
+
+
+  ## Impact
+
+
+  - **Risk 1:** Agents drop the root pointer believing the submodule merge resolved
+  it. *Mitigation:* reconcile the enforcement-gate wording to state the pointer still
+  rides alongside the next real root change.
+
+  - **Risk 2:** Contradictory guidance across task files causes divergent agent behavior.
+  *Mitigation:* align all three task files to identical pointer lifecycle language.
+
+  - **Risk 3:** Behavioral tests are skipped in favor of structural checks. *Mitigation:*
+  every SC is behavioral; structural/string evidence is EVIDENCE_TYPE_MISMATCH.
+
+
+  **Dependencies:** Existing guidance in root AGENTS.md and the git-workflow skill
+  task files. **Call to action:** Approve this spec to authorize the guidance-text
+  revision and behavioral enforcement tests.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-08-25T03:03:54+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:59:20+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -18,3 +88,4 @@ sweep_evidence: 'Four of five spec targets (enforcement-gate.md Step 0.5, pre-co
   git-workflow-commit SKILL.md rule 5.'
 number: 2320
 github_url: https://github.com/michael-conrad/.opencode/issues/2320
+remote_url: https://github.com/michael-conrad/.opencode/issues/2320
