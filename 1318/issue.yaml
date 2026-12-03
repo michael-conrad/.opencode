@@ -1,7 +1,22 @@
 title: '[Task: #1314] Gitignore .tools/'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #1314
+
+
+  **Phase 4: Gitignore**
+
+
+  **Concern:** Add `.tools/` entry to `.gitignore` to prevent tracking project-local
+  tool installations.
+
+
+  **SCs:** SC-4
+
+
+  **Affected Files:**
+
+  - `.gitignore`'
 created_at: '2026-12-03T20:25:37+00:00'
-updated_at: '2026-12-03T20:25:37+00:00'
+updated_at: '2026-12-03T20:25:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1318
