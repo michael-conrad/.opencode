@@ -1,8 +1,81 @@
 title: '[SPEC-FIX] Agent Halts on for_pr Authorization Instead of Auto Gap-Filling
   Missing Specs/Plans'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nWhen the user authorizes with `for_pr` scope (e.g., \"approved\
+  \ for pr: #110 #109 ...\"), the agent MUST auto gap-fill missing specs and plans\
+  \ per the Authorization Scope Model. Instead, the agent halted and asked the developer\
+  \ how to proceed — treating structural decisions (which issues to group, which need\
+  \ plans, execution order) as developer decisions requiring input.\n\nThis is a regression\
+  \ in the `for_pr` pipeline scope handling. The scope model explicitly defines gap-fill\
+  \ actions for `for_pr`: auto-create spec → auto-create plan → auto-approve → proceed\
+  \ to implementation → through PR creation. The agent bypassed this entire mechanism.\n\
+  \n## Root Cause\n\nTwo compounding failures:\n\n### 1. `for_pr` Scope Not Parsed\
+  \ as Gap-Fill Authorization\n\nThe agent received \"approved for pr: #110 #109 #107\
+  \ #105 #104 #103 #101 #99 #91 #92 #86 #80 #71 #60\" and correctly identified the\
+  \ scope as `for_pr`. But instead of executing the gap-fill cascade, it:\n\n- Listed\
+  \ all 14 issues\n- Classified them by type (SPEC-FIX, SPEC, PLAN)\n- Identified\
+  \ that 9 of 14 need plans\n- **HALTED and asked the developer how to proceed**\n\
+  \nThe `for_pr` scope definition says:\n- `halt_at = pr_created`\n- Gap-fill: auto-create\
+  \ spec, auto-create plan, auto-approve, auto-PR\n\nThe agent treating plan creation\
+  \ as a developer decision is exactly the \"Pushing Agent Intelligence Decisions\
+  \ to the User\" critical violation (`000-critical-rules.md`). Structural decisions\
+  \ — grouping, scope sizing, plan creation — are agent intelligence concerns.\n\n\
+  ### 2. No Behavioral Enforcement Test for for_pr Gap-Fill\n\nThere is no behavioral\
+  \ test that verifies: when the agent receives `for_pr` authorization, it proceeds\
+  \ through the gap-fill cascade without halting to ask the developer about structural\
+  \ decisions.\n\n## Evidence of Regression\n\nThe agent's response to `approved for\
+  \ pr: #110 #109 ...` included:\n\n1. ✅ Read all 14 issues (correct)\n2. ✅ Analyzed\
+  \ dependencies (correct)\n3. ✅ Identified missing plans (correct analysis, wrong\
+  \ action)\n4. ❌ **HALTED and asked \"How would you like to proceed?\"** — CRITICAL\
+  \ VIOLATION\n5. ❌ **Asked for direction on grouping** — structural decision pushed\
+  \ to user\n6. ❌ **Treated plan creation as requiring developer input** — gap-fill\
+  \ should auto-create\n\nThe agent should have:\n1. Read all 14 issues\n2. Analyzed\
+  \ dependencies\n3. Auto-created plans for specs that need them (gap-fill)\n4. Auto-approved\
+  \ those plans (pipeline scope)\n5. Built execution order\n6. Proceeded through implementation\
+  \ → PR creation\n\n## Fix Approach\n\n### A. Add Critical Violation to 000-critical-rules.md\n\
+  \nAdd to `000-critical-rules.md`:\n\n> **Critical Violation: Halt on for_pr Gap-Fill\
+  \ — Asking Developer for Structural Decisions That the Scope Model Resolves**\n\n\
+  > When `for_pr` authorization is received, the agent MUST execute the gap-fill cascade\
+  \ (auto-create spec → auto-create plan → auto-approve) WITHOUT halting to ask the\
+  \ developer about plan creation, grouping, or execution order. These are agent intelligence\
+  \ decisions resolved by the Authorization Scope Model and `000-critical-rules.md`\
+  \ §\"Pushing Agent Intelligence Decisions to the User.\"\n\n> - \U0001F6AB FORBIDDEN:\
+  \ Asking \"How would you like to proceed?\" after receiving `for_pr` authorization\n\
+  > - \U0001F6AB FORBIDDEN: Asking for grouping decisions when scope resolves execution\
+  \ order\n> - \U0001F6AB FORBIDDEN: Treating plan creation as requiring developer\
+  \ input when `for_pr` scope auto-fills\n> - ✅ REQUIRED: Parse `for_pr` scope and\
+  \ execute gap-fill cascade autonomously\n> - ✅ REQUIRED: Auto-create plans for specs\
+  \ that need them (using `writing-plans` skill)\n> - ✅ REQUIRED: Auto-approve plans\
+  \ created via gap-fill per spec-to-plan cascade\n> - ✅ REQUIRED: Build execution\
+  \ order from dependency analysis without developer input\n\n### B. Add yaml+symbolic\
+  \ Enforcement Rule\n\n```yaml\n- id: approval-gate-014\n  title: \"for_pr scope\
+  \ auto gap-fill — no halt for structural decisions\"\n  conditions:\n    all:\n\
+  \      - \"authorization_scope == for_pr\"\n      - \"agent_halted_for_structural_decision\
+  \ == true\"\n  actions:\n    - PROCEED_WITH_GAP_FILL\n  conflicts_with: []\n  requires:\
+  \ [approval-gate-010]\n  triggers: [approval-gate, divide-and-conquer]\n  source:\
+  \ \"010-approval-gate.md §Authorization Scope Model\"\n```\n\n### C. Add Behavioral\
+  \ Enforcement Test\n\nCreate `.opencode/tests/behaviors/for-pr-gap-fill.sh`:\n\n\
+  - **Scenario:** Agent receives \"approved for_pr #N\" where #N is a spec that needs\
+  \ a plan\n- **RED test:** Agent halts and asks developer how to proceed → FAIL\n\
+  - **GREEN test:** Agent auto-creates plan, auto-approves, proceeds to implementation\
+  \ → PASS\n\n### D. Add Content-Verification Test\n\nAdd assertion to `.opencode/tests/test-enforcement.sh`:\n\
+  - `000-critical-rules.md` contains \"for_pr Gap-Fill\" or \"Auto Gap-Fill\" section\n\
+  - `010-approval-gate.md` references `for_pr` gap-fill cascade without requiring\
+  \ developer input for structural decisions\n\n## Success Criteria\n\n- [ ] SC-1:\
+  \ `000-critical-rules.md` has \"for_pr Gap-Fill\" critical violation section\n-\
+  \ [ ] SC-2: `000-critical-rules.md` yaml+symbolic block has `approval-gate-014`\
+  \ rule\n- [ ] SC-3: `010-approval-gate.md` Authorization Scope Model explicitly\
+  \ states `for_pr` auto-gap-fill requires NO developer input for structural decisions\n\
+  - [ ] SC-4: Behavioral test `for-pr-gap-fill.sh` exists and passes RED/GREEN\n-\
+  \ [ ] SC-5: Content-verification test covers new sections in both guideline files\n\
+  \n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n| for_pr gap-fill creates\
+  \ incorrect plans | Plans follow writing-plans skill; auto-approval only applies\
+  \ to faithful plans per spec-to-plan cascade |\n| Large authorization sets consume\
+  \ context | Agent uses divide-and-conquer dispatch; work state file carries context\
+  \ forward |\n| Auto-created plans may not match developer intent | Plans are auto-created\
+  \ from spec content; developer can reject at PR review |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:12:20+00:00'
-updated_at: '2026-12-03T19:12:20+00:00'
+updated_at: '2026-12-03T19:12:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/111
