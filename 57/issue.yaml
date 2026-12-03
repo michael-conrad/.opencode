@@ -1,7 +1,181 @@
 title: '[SPEC] Submodule-Aware Session Identity + Local Issue Tracking'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nEnable the opencode-config agent system to function in two\
+  \ scenarios where it currently hard-fails:\n\n1. **Submodule context**: When `.opencode`\
+  \ is a submodule inside a parent repo that has no git remote, `session-init`, `session_context_identity.py`,\
+  \ and `session_context_triggers.py` all `exit 1`, producing FATAL diagnostics that\
+  \ block all agent operations.\n\n2. **No remote at all**: When a repo (parent or\
+  \ standalone) has no git remote, there is no way to create, track, or manage issues\
+  \ — the entire issue-operations pipeline requires GitHub or GitBucket API access.\n\
+  \nThe fix introduces degraded-mode session identity and a local `.issues/` system\
+  \ so that repos without remotes can still function as first-class agent workspaces.\n\
+  \n## Problem\n\n### Root Cause: Hard-Fail on Missing Remote\n\nThree scripts unconditionally\
+  \ call `git remote get-url origin` and `exit 1` when it returns nothing:\n\n- `session-init`\
+  \ line 651-654: `if not remote_url: return 1`\n- `session_context_identity.py` line\
+  \ 255-258: same pattern\n- `session_context_triggers.py` line 410-413: same pattern\n\
+  \nThe `session-enforcement.ts` plugin treats these exit codes as FATAL errors, injecting\
+  \ `<PLUGIN_DIAGNOSTICS>` blocks that halt all operations.\n\n### Current Impact\n\
+  \n- Parent repo `/home/muksihs/git/opencode-config` has no `origin` remote\n- `.opencode`\
+  \ submodule has remote `git@github.com:michael-conrad/opencode-config.git`\n- Every\
+  \ agent session starts with FATAL diagnostics — no identity, no triggers, no platform\
+  \ routing\n- Issue operations are impossible without `github.owner` and `github.repo`\
+  \ from session init\n\n## Constraints and Scope\n\n**In Scope:**\n- Submodule-aware\
+  \ remote detection with degraded mode in `session-init`, `session_context_identity.py`,\
+  \ `session_context_triggers.py`\n- `session-enforcement.ts` handling of degraded\
+  \ identity (no FATAL on missing remote)\n- Local `.issues/` directory structure,\
+  \ YAML frontmatter schema, and number-slug naming\n- Python CRUD tool (`.opencode/tools/local-issues`)\
+  \ for local issue operations\n- `local` platform route in `issue-operations` skill\n\
+  - Automatic promotion from local `.issues/` to GitHub Issues on authorization events\n\
+  - Two-way linking: local issues reference GitHub issue number; GitHub issue comments\
+  \ reference local path\n- Worktree exemption for `.issues/` files (non-behavioral\
+  \ metadata, tracked in git)\n- Branching requirement preserved (no direct commits\
+  \ to `dev`/`main`)\n\n**Out of Scope:**\n- Offline-first sync engine (promotion\
+  \ is one-way: local → GitHub)\n- Conflict resolution for parallel edits to same\
+  \ local issue\n- Web UI for local issues\n- Migration of existing GitHub Issues\
+  \ to local format\n- Authentication/authorization for local issues (filesystem permissions\
+  \ suffice)\n- Node.js dependencies (Python-only implementation, stdlib only)\n\n\
+  **Key Constraints:**\n- `.issues/` MUST be tracked in git (devs resume work on other\
+  \ machines)\n- `.issues/` at repo root, NOT inside `.opencode/` submodule (project\
+  \ issues not buried in submodule)\n- No new Python dependencies beyond stdlib\n\
+  - Must not break existing GitHub/GitBucket workflows for repos with remotes\n- Primary\
+  \ identity comes from root repo remote only — no promotion from submodule remotes\n\
+  - Degraded mode = reduced capability (no root-level GitHub ops), not fatal HALT\n\
+  \n## Affected Files\n\n| File | Change Type | Anchor |\n|------|-------------|--------|\n\
+  | `.opencode/tools/session-init` | Modify | `get_remote_url()`, `main()` |\n| `.opencode/scripts/session_context_identity.py`\
+  \ | Modify | `get_remote_url()`, `main()` |\n| `.opencode/scripts/session_context_triggers.py`\
+  \ | Modify | `get_remote_url()`, `main()` |\n| `.opencode/plugins/session-enforcement.ts`\
+  \ | Modify | `runSessionInit()`, `runSessionContextIdentity()`, `runSessionContextTriggers()`\
+  \ |\n| `.opencode/tools/local-issues` | New | CRUD tool for `.issues/` |\n| `.opencode/skills/issue-operations/SKILL.md`\
+  \ | Modify | Platform routing table |\n| `.opencode/skills/issue-operations/platforms/local/SKILL.md`\
+  \ | New | Local platform sub-skill |\n| `.opencode/skills/issue-operations/platforms/local/tools/`\
+  \ | New | Thin wrappers around `local-issues` CLI |\n| `.issues/` | New | Directory\
+  \ structure (tracked in git) |\n| `.opencode/guidelines/060-tool-usage.md` | Modify\
+  \ | Worktree exemption for `.issues/` |\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | Modify | Worktree exemption reference |\n\n## Fix Approach\n\n### Phase 1: Submodule-Aware\
+  \ Session Identity\n\nThe three scripts currently treat \"no remote\" as a fatal\
+  \ error. The fix adds a degraded mode where:\n\n1. `session-init` detects if CWD\
+  \ is inside a git repo that has submodules. For each submodule, it checks if the\
+  \ submodule has a remote. If the root has no remote but a submodule does, it emits\
+  \ degraded-mode output: `github.owner`, `github.repo` from the submodule, plus a\
+  \ `github.identity_source: submodule` field. If NO remote exists anywhere, it emits\
+  \ `github.owner: (none)`, `github.repo: (none)`, `github.platform: local`, `github.identity_source:\
+  \ none` and exits 0.\n\n2. `session_context_identity.py` follows the same degraded-mode\
+  \ logic. When no remote exists, it emits identity with `platform=local` and `credential_status=unavailable`.\n\
+  \n3. `session_context_triggers.py` does NOT need identity to function — it only\
+  \ needs the current branch and working tree state. Remove the `get_remote_url()`\
+  \ guard from `main()`. Branch/stash/conflict checks work without a remote.\n\n4.\
+  \ `session-enforcement.ts` handles `github.platform: local` gracefully — no FATAL\
+  \ diagnostic. When identity source is `none`, it emits a WARNING (not ERROR) indicating\
+  \ local-only mode.\n\n**Key design decision**: Primary identity = root repo remote\
+  \ only. Submodule remote is used for degraded-mode capability (GitHub ops are possible\
+  \ but scoped to the submodule repo). When identity source is `none`, GitHub ops\
+  \ are impossible but all other agent functions (file editing, local issues, worktrees,\
+  \ triggers) work normally.\n\n### Phase 2: Local Issue Infrastructure\n\nCreate\
+  \ a `.issues/` directory at the repo root with this structure:\n\n```\n.issues/\n\
+  \  .counter                  # Next issue number (auto-incremented)\n  open/\n \
+  \   001-fix-session-identity/\n      spec.md               # Issue body (markdown\
+  \ + YAML frontmatter)\n      comments.md           # Comments/updates (append-only)\n\
+  \    002-local-issue-tracking/\n      spec.md\n      comments.md\n  closed/\n  \
+  \  003-typos-in-changelog/\n      spec.md\n      comments.md\n```\n\n**YAML frontmatter\
+  \ schema** for `spec.md`:\n\n```yaml\n---\nnumber: 1\ntitle: \"Fix session identity\
+  \ for submodule context\"\nstatus: open          # open | closed\nlabels: [SPEC,\
+  \ needs-approval]\ncreated: \"2026-04-25T12:00:00Z\"\nupdated: \"2026-04-25T12:00:00Z\"\
+  \ngithub_issue: null    # Set on promotion: github issue number\nauthor: dev.name\n\
+  ---\n```\n\n**Number-slug naming**: `{NNN}-{slug}/` where NNN is zero-padded from\
+  \ `.counter`, slug is 3-5 word kebab-case summary.\n\n**Python CLI tool** (`.opencode/tools/local-issues`):\
+  \ Uses stdlib only. Commands:\n- `create --title \"TITLE\" --labels LABEL1,LABEL2`\
+  \ — Create numbered issue directory + spec.md\n- `read NNN` — Print spec.md to stdout\n\
+  - `update NNN [--title TITLE] [--status STATUS] [--labels L1,L2] [FIELD=VALUE...]`\
+  \ — Update frontmatter\n- `comment NNN --body \"TEXT\"` — Append to comments.md\n\
+  - `close NNN` — Move from `open/` to `closed/`, update status\n- `link NNN --github\
+  \ ISSUE_NUMBER` — Set `github_issue` frontmatter field\n- `search [--status STATUS]\
+  \ [--labels L1,L2] [--query TEXT]` — Search issues\n- `list [--status STATUS]` —\
+  \ List issues\n\n### Phase 3: Issue-Operations Local Platform\n\nExtend the `issue-operations`\
+  \ skill routing to include `local` as a third platform:\n\n| `github.platform` |\
+  \ Platform Sub-Skill |\n|---|---|\n| `github` | `platforms/github-mcp/` |\n| `gitbucket`\
+  \ | `platforms/gitbucket-api/` |\n| `local` | `platforms/local/` |\n| (unset) |\
+  \ `platforms/local/` (changed from github-mcp default) |\n\nThe local platform sub-skill\
+  \ provides capability manifests and thin wrappers around the `local-issues` CLI\
+  \ tool, following the same pattern as `github-mcp` and `gitbucket-api`.\n\n### Phase\
+  \ 4: Promotion and Two-Way Linking\n\nWhen a local issue receives authorization\
+  \ (e.g., developer says \"approved #1\"):\n\n1. If the repo has GitHub access (degraded\
+  \ mode with submodule remote, or full mode), the agent promotes the local issue\
+  \ content to a GitHub Issue via the standard `issue-operations --task creation`\
+  \ workflow.\n2. The local issue's `github_issue` frontmatter field is updated with\
+  \ the GitHub issue number.\n3. A comment is added to the GitHub issue referencing\
+  \ the local issue path (`Local issue: .issues/open/001-slug/spec.md`).\n4. Subsequent\
+  \ operations (comments, status updates) sync to BOTH layers — local and GitHub.\n\
+  \nPromotion is automatic on authorization events, not manual. The local issue remains\
+  \ the working draft; the GitHub issue is the stakeholder-visible summary.\n\n##\
+  \ Success Criteria\n\n| ID | Criterion | Semantic Intent | Verification |\n|----|-----------|-----------------|--------------|\n\
+  | SC-1 | `session-init` exits 0 when root repo has no remote but a submodule has\
+  \ one | Degraded mode is functional, not fatal — agents can operate with reduced\
+  \ capability | `git -C /test/repo remote remove origin 2>/dev/null; ./.opencode/tools/session-init;\
+  \ echo \"exit=$?\"` — exit code MUST be 0, stdout MUST contain `github.identity_source:\
+  \ submodule` |\n| SC-2 | `session-init` exits 0 when no remote exists anywhere (root\
+  \ or submodule) | Full degraded mode — no GitHub ops possible but all other agent\
+  \ functions work | `./.opencode/tools/session-init` in a repo with no remotes at\
+  \ all; exit code 0, stdout contains `github.platform: local` and `github.identity_source:\
+  \ none` |\n| SC-3 | `session_context_identity.py` exits 0 in both degraded scenarios\
+  \ | Identity section is available (reduced) rather than absent (broken) | Same test\
+  \ as SC-1/SC-2 but running the identity script; verify output contains `github.platform=local`\
+  \ when no remote |\n| SC-4 | `session_context_triggers.py` exits 0 regardless of\
+  \ remote availability | Triggers (branch protection, stash, conflicts) are independent\
+  \ of hosting identity | Run in repo without remote; exit code 0, trigger sections\
+  \ still emit |\n| SC-5 | `session-enforcement.ts` does NOT inject FATAL diagnostic\
+  \ when `github.platform: local` | Local mode is a valid operational state, not an\
+  \ error condition | Start session in repo without remote; verify no `[ERROR]` diagnostic\
+  \ from session-init in plugin-diagnostics.jsonl |\n| SC-6 | `local-issues create\
+  \ --title \"Test\" --labels SPEC` creates `.issues/open/001-test/spec.md` with correct\
+  \ frontmatter | Local issue creation works end-to-end with correct numbering and\
+  \ structure | Run command; verify file exists, frontmatter has `number: 1`, `status:\
+  \ open`, `labels: [SPEC]`; verify `.counter` incremented to 2 |\n| SC-7 | `local-issues\
+  \ read 1` outputs spec.md content to stdout | Read operation works for issue lookup\
+  \ | Create issue then read it; stdout contains the frontmatter and body |\n| SC-8\
+  \ | `local-issues update 1 --status closed` moves directory from `open/` to `closed/`\
+  \ and updates frontmatter | Close operation correctly restructures the directory\
+  \ tree | Verify `.issues/open/001-*` moved to `.issues/closed/001-*` and frontmatter\
+  \ status changed |\n| SC-9 | `local-issues comment 1 --body \"Update\"` appends\
+  \ to `comments.md` with timestamp | Comments are append-only with timestamps | Verify\
+  \ comments.md grows with new entry |\n| SC-10 | `local-issues link 1 --github 42`\
+  \ sets `github_issue: 42` in frontmatter | Two-way linking works from local side\
+  \ | Read frontmatter; verify `github_issue: 42` |\n| SC-11 | `local-issues search\
+  \ --labels SPEC` returns matching issues | Search by label works | Create issue\
+  \ with SPEC label; search returns it |\n| SC-12 | `issue-operations` routes to `platforms/local/`\
+  \ when `github.platform` is `local` or unset | Platform routing includes local path\
+  \ | Verify routing table in SKILL.md and actual dispatch behavior |\n| SC-13 | `.issues/`\
+  \ is tracked in git (not in `.gitignore`) | Devs can clone and resume work on another\
+  \ machine | `git check-ignore .issues/` returns non-zero (not ignored) |\n| SC-14\
+  \ | `.issues/` files are exempt from worktree requirement | Non-behavioral metadata\
+  \ does not need worktree isolation | Agent can create/edit `.issues/` files without\
+  \ worktree; guideline 060-tool-usage.md updated |\n| SC-15 | Promotion on authorization:\
+  \ when dev approves local issue, GitHub issue is auto-created and two-way link established\
+  \ | Authorization events trigger promotion, not manual steps | Approve local issue;\
+  \ verify GitHub issue exists and local frontmatter has `github_issue` field |\n\
+  | SC-16 | Before any implementation, write behavioral enforcement tests in `.opencode/tests/behaviors/`\
+  \ that verify the new identity degradation rule; confirm RED state | Behavioral\
+  \ tests must exist before code changes | `.opencode/tests/behaviors/` contains test\
+  \ for degraded-mode identity behavior; test fails before change |\n\n## Risk and\
+  \ Edge Cases\n\n| Risk | Impact | Mitigation |\n|------|--------|------------|\n\
+  | Counter file race condition (two agents create issues simultaneously) | Duplicate\
+  \ numbering | File locking via `fcntl.flock()` on `.counter` |\n| Promotion fails\
+  \ (GitHub API down or no credentials) | Local-to-GitHub link missing | Promotion\
+  \ failure is non-fatal; local issue remains functional; retry on next authorization\
+  \ event |\n| `.issues/` directory inside a submodule is owned by the parent repo\
+  \ | Confusion about which repo tracks the issue | `.issues/` is ALWAYS at the CWD\
+  \ repo root, resolved via `git rev-parse --show-toplevel` — never relative to the\
+  \ submodule |\n| Large number of closed issues | Directory bloat | `.issues/closed/`\
+  \ is git-tracked; `git gc` handles it. Alternatively, archive to `.issues/archive/`\
+  \ after threshold |\n| Frontmatter schema evolution | Breaking existing issues |\
+  \ Schema version field (`schema_version: \"1.0\"`) in frontmatter; tool handles\
+  \ backward compatibility |\n\n## Dependencies\n\n- Phase 1 (Identity) MUST be completed\
+  \ before Phase 3 (Local Platform) — because the platform routing depends on `github.platform:\
+  \ local` being emitted by session-init\n- Phase 2 (Infrastructure) MUST be completed\
+  \ before Phase 3 — local platform wraps the `local-issues` tool\n- Phase 4 (Promotion)\
+  \ depends on Phase 1 (identity to know if GitHub is available) and Phase 3 (routing\
+  \ to create GitHub issues)\n- Phases 1 and 2 are independent and MAY be developed\
+  \ in parallel\n\n\U0001F916 Co-authored with AI: <AgentName> (<ModelId>)"
 created_at: '2026-12-03T19:09:47+00:00'
-updated_at: '2026-12-03T19:09:47+00:00'
+updated_at: '2026-12-03T19:09:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/57
