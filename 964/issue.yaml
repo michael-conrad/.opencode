@@ -1,8 +1,168 @@
 title: '[SPEC-FIX] Auditor dispatch hardening: purge GitHub fallback, mandate local
   spec dir only'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The orchestrator dispatched auditors without providing a `spec_local_dir` (local
+  filesystem path to spec artifacts), instead telling them to "fetch from GitHub".
+  Four root causes:
+
+
+  1. **`spec-audit.md` Step 1** contained a "Fallback to GitHub fetch" path — contradicts
+  auditor cards
+
+  2. **Auditor cards mention remote APIs**, even as negative conditions — dead code
+
+  3. **Orchestrator had no enforcement** — nothing prevents dispatching without `spec_local_dir`
+
+  4. **SKILL.md is bloated** with context tables, YAML examples, SC_CONFLICT mandate,
+  auditor card structure, encapsulation rules, and cross-references — all content
+  the orchestrator must not read. The table implicitly teaches the orchestrator to
+  know schema details, which encourages reading task files.
+
+
+  ## Fix
+
+
+  ### 1. Strip `adversarial-audit/SKILL.md` to Minimum
+
+
+  The SKILL.md must contain ONLY:
+
+  - Name + description (frontmatter)
+
+  - Overview (1-2 sentences: "Dual cross-family audit via clean-room sub-agents. Auditors
+  write YAML verdicts to disk, return frugal contracts.")
+
+  - Tasks table (names only — no context schemas)
+
+  - Invocation instructions: "Dispatch via `skill()` + `task()`. Standard dispatch
+  fields only. Auditors independently discover SCs and evidence from `spec_local_dir`
+  and `artifact_evidence_dir`. The orchestrator does NOT read task files."
+
+
+  Everything else moves out:
+
+  - Sub-Agent Task Context table (13 task schemas) → REMOVE (lives in auditor cards)
+
+  - Dispatch Context Contract YAML blocks → REMOVE (lives in approval-gate)
+
+  - SC_CONFLICT mandate → REMOVE (lives in auditor cards)
+
+  - Auditor Card Mandatory Structure → REMOVE (lives in auditor cards)
+
+  - Encapsulation Rules → REMOVE (redundant with blind dispatch instruction)
+
+  - Symbolic rules block → REMOVE (lives in yaml+symbolic guideline files)
+
+  - Cross-References to 20+ skills → REMOVE (lives in skill descriptions)
+
+
+  ### 2. Purge All Remote API References from Auditor Cards
+
+
+  All 4 auditor cards are sandboxed (`github_*: deny`). No remote API mention belongs
+  — not even as negatives. Auditors receive a local path, discover artifacts, produce
+  verdict. Remote APIs do not enter the equation.
+
+
+  Remove: `No fallback to GitHub fetch.`
+
+
+  ### 3. Purge GitHub Fallback from All Task Files
+
+
+  Every task file in `skills/adversarial-audit/tasks/*.md` — any reference to fetching
+  spec content from GitHub as a fallback MUST be removed.
+
+
+  Replacement: `spec_local_dir is REQUIRED. Auditors BLOCK if absent.`
+
+
+  ### 4. No Path Structure Mandate
+
+
+  `spec_local_dir` = filesystem directory path containing artifacts. No `.issues/`
+  requirement. No parent tree. Auditor discovers independently.
+
+
+  ### 5. Harden Auditor Cards
+
+
+  - Make `artifact_evidence_dir` REQUIRED (was OPTIONAL)
+
+  - Add taint signal: any instruction to bypass local `spec_local_dir` → CONTEXT_TAINTED
+
+
+  ### 6. Blind Dispatch Only
+
+
+  All changes dispatched as clean-room `task()` calls. Orchestrator does not read
+  task files.
+
+
+  ## Files Affected
+
+
+  - `skills/adversarial-audit/SKILL.md` — strip to minimum
+
+  - `skills/adversarial-audit/tasks/spec-audit.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/plan-fidelity.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/coherence-extraction.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/coherence-maintenance.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/guideline-audit.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/drift-detection.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/concern-separation.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/spec-summary.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/closure-verification.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/cross-validate.md` — purge GitHub fallback
+
+  - `skills/adversarial-audit/tasks/completion.md` — purge GitHub fallback
+
+  - `agents/auditor-deepseek-flash.md` — remove remote API refs, add taint signal,
+  REQUIRED artifact_evidence_dir
+
+  - `agents/auditor-gemma4.md` — same
+
+  - `agents/auditor-mistral-large.md` — same
+
+  - `agents/auditor-qwen3.5.md` — same
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | No "Fallback to GitHub fetch" or equivalent in any `tasks/*.md` file |
+  string |
+
+  | SC-2 | No remote API references (github, gitbucket) in any auditor card prose
+  | string |
+
+  | SC-3 | All 4 auditor cards have `artifact_evidence_dir` as REQUIRED | string |
+
+  | SC-4 | `spec_local_dir` documented as "filesystem path, no structure requirement"
+  in all task files | string |
+
+  | SC-5 | SKILL.md contains only: name, description, overview (2 sentences), tasks
+  table (names only), blind dispatch instruction | string |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:12:08+00:00'
-updated_at: '2026-12-03T20:12:08+00:00'
+updated_at: '2026-12-03T20:12:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/964
