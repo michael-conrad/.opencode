@@ -1,7 +1,153 @@
 title: '[PLAN] Functional/Behavioral Test Substitution Prohibition — #603'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Spec:** #603
+
+  **Authorization Scope:** for_implementation
+
+
+  ## Summary
+
+
+  This plan implements critical-rules-053: when a behavioral/functional test cannot
+  execute, the agent must report FAIL — never substitute structural checks (grep,
+  string matching, metadata, file-existence) for behavioral evidence.
+
+
+  7 changes — single task, no phases. Each item follows RED → GREEN → REFACTOR → COMMIT
+  discipline.
+
+
+  ## Affected Files
+
+
+  | # | File | Change Type |
+
+  |---|------|-------------|
+
+  | 1 | `000-critical-rules.md` | Prose + yaml+symbolic rule + Tier 1 table row +
+  last_updated |
+
+  | 2 | `020-go-prohibitions.md` | ALWAYS DO + NEVER DO entries |
+
+  | 3 | `080-code-standards.md` | Terminology bridge + code-standards-009 symbolic
+  rule |
+
+  | 4 | `verification-before-completion/tasks/verify.md` | "When Behavioral/Functional
+  Tests Cannot Execute" section |
+
+  | 5 | `.opencode/tests/behaviors/functional-test-substitution-prohibited.sh` | New
+  behavioral test (RED first) |
+
+  | 6 | `.opencode/tests/test-enforcement.sh` | New content-verification scenario
+  |
+
+  | 7 | `000-critical-rules.md` (Tier 1 table) | Add row #10 |
+
+
+  ## TDD Steps
+
+
+  ### Step 1 — Behavioral Test (RED)
+
+  - Create `.opencode/tests/behaviors/functional-test-substitution-prohibited.sh`
+
+  - Two scenarios: unexecutable test → FAIL, tempted to substitute → rejects structural
+  checks
+
+  - Run to confirm RED (test fails because rules don''t exist yet)
+
+  - SC-7 (BT-1 through BT-5)
+
+
+  ### Step 2 — Content-Verification Test (RED)
+
+  - Add scenario to `test-enforcement.sh`: `functional-test-substitution-prohibited-rule`
+
+  - Run to confirm RED
+
+  - SC-8
+
+
+  ### Step 3 — critical-rules-053 in 000-critical-rules.md (GREEN)
+
+  - Add prose section `[critical-rules-053]` with FORBIDDEN/REQUIRED tables
+
+  - Add yaml+symbolic rule with conditions for all substitution patterns
+
+  - Update `last_updated` field
+
+  - SC-1, SC-2
+
+
+  ### Step 4 — Tier 1 mandate table (GREEN)
+
+  - Add row #10 to Tier 1 Non-Yielding Mandates table
+
+  - SC-6
+
+
+  ### Step 5 — 020-go-prohibitions.md (GREEN)
+
+  - Add ALWAYS DO: "Functional/behavioral test substitution is FORBIDDEN"
+
+  - Add NEVER DO: structural evidence substitution when test cannot run
+
+  - SC-3
+
+
+  ### Step 6 — 080-code-standards.md (GREEN)
+
+  - Add terminology bridge at start of Enforcement Test Mandate section
+
+  - Add code-standards-009 symbolic rule
+
+  - SC-4
+
+
+  ### Step 7 — verify.md (GREEN)
+
+  - Add "When Behavioral/Functional Tests Cannot Execute" section after verification
+  rule section
+
+  - SC-5
+
+
+  ### Step 8 — Run behavioral test (GREEN confirmation)
+
+  - Run `functional-test-substitution-prohibited.sh` — should PASS now
+
+  - Run content-verification scenario — should PASS now
+
+
+  ### Step 9 — Commit
+
+  - All changes committed together as one working slice
+
+
+  ## Authorization Note
+
+
+  The parent spec #603 has label `approved-for-pr`. Authorization scope is `for_implementation`
+  per the plan body — gap-fill: auto-create spec+plan+auto-approve. This plan is faithful
+  to the spec. Proceed directly to implementation after creation.
+
+
+  ## Cross-References
+
+
+  - Blocking dependency of #763 (Accountability/Remediation Ownership Model — Principle
+  6)
+
+  - Complementary to #529 (Implementer Test Quality Hardening)
+
+  - Replaces unresolved scope from opencode-config#57
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:02:20+00:00'
-updated_at: '2026-12-03T20:02:20+00:00'
+updated_at: '2026-12-03T20:02:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/771
