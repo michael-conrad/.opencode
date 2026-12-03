@@ -1,7 +1,15 @@
 title: 'Item B: Remove AgentName/ModelId from session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Delete lines 740–741 from `session-init` (the `print("AgentName: ")` and `print("ModelId:
+  ")` lines). Remove `AgentName, ModelId` from the canonical variable list at line
+  26.
+
+
+  Parent plan: #660
+
+
+  **SC-2:** `session-init` does NOT emit `AgentName` or `ModelId` lines'
 created_at: '2026-12-03T19:55:16+00:00'
-updated_at: '2026-12-03T19:55:16+00:00'
+updated_at: '2026-12-03T19:55:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/667
