@@ -1,7 +1,101 @@
 title: '[SPEC] Update viewport-editor to v0.3.2 and incorporate AGENTS.md guidance'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Objective
+
+
+  Update the viewport-editor MCP tool from v0.2.0 → v0.3.2 in `opencode.jsonc` and
+  incorporate the relevant agent guidance from its v0.3.2 AGENTS.md into `AGENTS.md`.
+
+
+  ## Background
+
+
+  viewport-editor v0.3.2 was released 2026-06-12. Changes relevant to this repo:
+
+
+  - Agent-facing composite tools: `read_file`, `write_file`, `edit_text`, `find_text`
+
+  - v0.3.2 AGENTS.md adds a **Timeout Mandate (Tier 1)** with model-specific timeout
+  table and a **Model Set** priority listing
+
+
+  Current state: pined at `@v0.2.0` in `opencode.jsonc`, zero references to viewport-editor
+  in `AGENTS.md`.
+
+
+  ## Scope
+
+
+  Single-task: version bump + AGENTS.md sync are one update workflow.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `opencode.jsonc` | Update `@v0.2.0` → `@v0.3.2` in viewport-editor MCP command
+  |
+
+  | `AGENTS.md` | Incorporate Timeout Mandate + Model Set sections |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | opencode.jsonc viewport-editor MCP command references `@v0.3.2` | `string`
+  | grep for `@v0.3.2` in opencode.jsonc |
+
+  | SC-2 | AGENTS.md contains Timeout Mandate with model-specific timeout table (≥3
+  model entries) | `string` | grep for "Timeout Mandate" in AGENTS.md |
+
+  | SC-3 | AGENTS.md contains Model Set section listing 6 models with priorities |
+  `string` | grep for "Model Set" in AGENTS.md |
+
+
+  ## Implementation Notes
+
+
+  - viewport-editor''s Timeout Mandate is Tier 1 — preserve this in AGENTS.md
+
+  - Timout table should match AGENTS.md formatting conventions (same table style)
+
+  - LaTeX Papers section from viewport-editor''s AGENTS.md is repo-specific — do NOT
+  incorporate
+
+  - viewport-editor recommends `chunkTimeout` ≥ 300000ms for slow local models; current
+  value in opencode.jsonc is 120000ms. Not in scope for this change, but worth noting
+
+
+  ## Source Material
+
+
+  - viewport-editor v0.3.2 AGENTS.md: https://github.com/michael-conrad/viewport-editor/blob/v0.3.2/AGENTS.md
+
+  - viewport-editor v0.3.2 release: https://github.com/michael-conrad/viewport-editor/releases/tag/v0.3.2
+
+
+  ## Out of Scope
+
+
+  - Bumping `chunkTimeout` in opencode.jsonc (separate concern)
+
+  - LaTeX Papers section from viewport-editor AGENTS.md (repo-specific)
+
+  - Adding viewport-editor as a submodule (it''s an MCP tool via uvx)
+
+
+  ---
+
+
+  *Co-authored with AI: OpenCode (deepseek-v4-flash)*'
 created_at: '2026-12-03T20:19:35+00:00'
-updated_at: '2026-12-03T20:19:35+00:00'
+updated_at: '2026-12-03T20:19:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1146
