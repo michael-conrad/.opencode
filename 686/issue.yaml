@@ -1,7 +1,66 @@
 title: 'Phase 1: Content classification gate (comment.md Step 1.5)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1: Content classification gate
+
+
+  **Parent:** #683
+
+  **File:** `skills/issue-operations/tasks/comment.md`
+
+
+  ### Action
+
+
+  Insert a classification gate as Step 1.5 in `comment.md`, between the substantive
+  gate (Step 1) and type determination (Step 2).
+
+
+  ### Classification Rules
+
+
+  | Classification | Definition | Route |
+
+  |----------------|-----------|-------|
+
+  | **stakeholder** | Information a reviewer/stakeholder needs to act on | Write to
+  `remote.md` → `local-issues sync push N` |
+
+  | **internal** | Agent reasoning, design analysis, corrections, process metadata
+  | `.issues/N/comments.md` only |
+
+
+  Concrete rules:
+
+  - Content describing what was DONE → evaluate for stakeholder
+
+  - Content describing HOW it was figured out → internal
+
+  - Content revising/correcting spec → trigger Phase 3 body update
+
+  - Audit findings, verdicts → internal
+
+  - Discussion responses → internal
+
+  - Decision log entries → internal
+
+
+  ### Error Handling
+
+
+  Default to `internal` (conservative) when classification uncertain.
+
+
+  ### Exit Criteria
+
+
+  - `comment.md` has Step 1.5 with classification gate
+
+  - Stakeholder route: write to remote.md + sync push
+
+  - Internal route: local-issues comment to .issues/comments.md
+
+  - Default is internal when uncertain'
 created_at: '2026-12-03T19:56:26+00:00'
-updated_at: '2026-12-03T19:56:26+00:00'
+updated_at: '2026-12-03T19:56:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/686
