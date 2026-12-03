@@ -1,8 +1,73 @@
 title: '[SPEC-FIX] Redact secrets in tool results before LLM context — fix bash env
   var exposure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Root Cause\n\nThe `redactSecrets()` function in `session-enforcement.ts`\
+  \ (lines 791-828) redacts secrets from **assistant message output** only (lines\
+  \ 1131-1144). It does NOT redact secrets from **tool results** before they enter\
+  \ LLM context.\n\n**Demonstrated incident:** Running `env | grep AD_` via the bash\
+  \ tool returned `AD_AUDIT_PASSWORD=<plaintext>` into the LLM context, which the\
+  \ model then echoed verbatim in chat. The redaction filter never touched this —\
+  \ it only filters `role: \"assistant\"` messages.\n\n**Gap:** The `experimental.chat.messages.transform`\
+  \ hook processes all messages but only applies `redactSecrets()` to `role === \"\
+  assistant\"`. Tool results (`role: \"tool_result\"` or equivalent) pass through\
+  \ unfiltered with their full content, including environment variable values, credential\
+  \ strings, and tokens.\n\n### Current Architecture\n\n```\nTool (bash) → raw stdout\
+  \ → tool result message → [NO FILTER] → LLM context → [model generates response]\
+  \ → [redactSecrets() on assistant output] → chat\n```\n\nThe model **sees** the\
+  \ secret in tool result context. Even if the assistant output is redacted, the secret\
+  \ has already been processed by the model. The damage is done before redaction runs.\n\
+  \n### Required Architecture\n\n```\nTool (bash) → raw stdout → tool result message\
+  \ → [redactSecrets() FILTER] → LLM context → model generates response → [redactSecrets()\
+  \ on assistant output] → chat\n```\n\nBoth entry points (tool results entering context)\
+  \ and exit points (assistant messages leaving context) must filter secrets.\n\n\
+  ## Fix Approach\n\n### Change: Extend redactSecrets to all message roles in chat.messages.transform\n\
+  \n**File:** `plugins/session-enforcement.ts`\n\n**Current code** (lines 1131-1144):\n\
+  ```typescript\n// --- Per-turn: Secret redaction on ALL assistant messages ---\n\
+  const assistantMessages = output.messages.filter(m => m.info?.role === \"assistant\"\
+  );\nfor (const msg of assistantMessages) {\n  if (!msg.parts?.length) continue;\n\
+  \  for (let i = 0; i < msg.parts.length; i++) {\n    const part = msg.parts[i];\n\
+  \    if (part.type === \"text\" && part.text) {\n      const redacted = redactSecrets(part.text);\n\
+  \      if (redacted !== part.text) {\n        msg.parts[i] = { ...part, type: \"\
+  text\", text: redacted };\n      }\n    }\n  }\n}\n```\n\n**New code:**\n```typescript\n\
+  // --- Per-turn: Secret redaction on ALL messages (assistant + tool results) ---\n\
+  // Tool results (bash output, file reads, etc.) can contain env var values,\n//\
+  \ credentials, and tokens that must never reach LLM context.\nconst messagesToRedact\
+  \ = output.messages.filter(\n  m => m.info?.role === \"assistant\" || m.info?.role\
+  \ === \"tool_result\"\n    || m.info?.role === \"tool\"  // variant naming\n);\n\
+  for (const msg of messagesToRedact) {\n  if (!msg.parts?.length) continue;\n  for\
+  \ (let i = 0; i < msg.parts.length; i++) {\n    const part = msg.parts[i];\n   \
+  \ if (part.type === \"text\" && part.text) {\n      const redacted = redactSecrets(part.text);\n\
+  \      if (redacted !== part.text) {\n        msg.parts[i] = { ...part, type: \"\
+  text\", text: redacted };\n      }\n    }\n  }\n}\n```\n\n**Key changes:**\n1. Filter\
+  \ expanded from `role === \"assistant\"` only to include `role === \"tool_result\"\
+  ` and `role === \"tool\"` (covering variant naming conventions)\n2. Comment updated\
+  \ to reflect the expanded scope\n3. Same `redactSecrets()` function and same `SECRET_PATTERNS`\
+  \ — no new patterns needed, just broader application\n\n### Enhanced SECRET_PATTERNS\
+  \ (optional defense-in-depth)\n\nThe existing `SECRET_PATTERNS` regex already catches\
+  \ most assignment patterns (`KEY=value`). An additional pattern for multiline env\
+  \ output:\n\n```typescript\n// Env-style output: lines like \"AD_AUDIT_PASSWORD=Pig4Both&soil-Let\"\
+  \n// Handles edge cases where values contain spaces or special characters\n{ pattern:\
+  \ /^([A-Z_][A-Z0-9_]*(?:PASSWORD|SECRET|TOKEN|KEY|CREDENTIAL)[A-Z0-9_]*)=(.+)$/gm,\
+  \ type: \"env_var\" },\n```\n\nThis is **optional** — the existing assignment pattern\
+  \ already catches `KEY=value` format. The additional pattern provides defense-in-depth\
+  \ for multiline env output.\n\n## Verification\n\n| Check | Command | Expected Result\
+  \ |\n|-------|---------|-----------------|\n| Tool result redaction | Run `env \\\
+  | grep PASSWORD` via bash tool in opencode session | Tool output shows `[REDACTED:PASSWORD]`\
+  \ instead of plaintext |\n| Assistant output redaction | Verify assistant messages\
+  \ still redact secrets | Existing behavior unchanged |\n| No false positives | Run\
+  \ `env \\| grep PATH` via bash tool | `PATH=/usr/bin:...` NOT redacted (no secret\
+  \ keyword) |\n| Credential status preserved | Check session-init output | `GITHUB_CREDENTIALS=verified`\
+  \ not redacted (status, not secret) |\n\n## Success Criteria\n\n1. `redactSecrets()`\
+  \ is applied to `tool_result` and `tool` message roles in addition to `assistant`\n\
+  2. Running `env | grep PASSWORD` via bash tool produces `[REDACTED:PASSWORD]` in\
+  \ LLM context, not plaintext\n3. Existing assistant-message redaction behavior unchanged\n\
+  4. No false positives on non-secret env vars (PATH, HOME, etc.)\n\n## Related Issues\n\
+  \n- Extends `michael-conrad/.opencode#404` Change 11 (credential redaction extension)\
+  \ — this fix covers the tool-result gap that Change 11 does not address\n- References:\
+  \ `000-critical-rules.md` §Secret Exfiltration in Agent Output, `session-enforcement.ts`\
+  \ lines 775-828 and 1131-1144\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:35:28+00:00'
-updated_at: '2026-12-03T19:35:28+00:00'
+updated_at: '2026-12-03T19:35:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/419
