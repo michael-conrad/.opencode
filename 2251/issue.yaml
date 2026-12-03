@@ -379,7 +379,7 @@ body: '# SPEC — Remediate spec-creation Documentation-Sources column drift and
 
   '
 created_at: '2026-08-06T03:31:15+00:00'
-updated_at: '2026-12-03T17:54:22+00:00'
+updated_at: '2026-12-03T18:58:39+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2251
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -388,3 +388,4 @@ sweep_evidence: 'Primary target skills/spec-creation/tasks/{validate,create}.md 
   only at .opencode/attic/skills/spec-creation/; the remaining SCs strip line numbers
   from #2250''s analytical artifacts, which document the same retired plan/audit ceremony.'
 number: 2251
+remote_url: https://github.com/michael-conrad/.opencode/issues/2251
