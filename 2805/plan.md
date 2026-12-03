@@ -1,137 +1,153 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-# Plan — model identity is runtime data; zero hard-coded model-id strings in live deck content
+# Plan — revision 2: deck tree stamp-free, attribution reference with status iconography, stamps scoped to consuming repos
 
 ## 1. Goal
 
-Implements spec .opencode#2805: live tracked deck content carries zero
-hard-coded session-model id strings, the floor's Identity contract states
-`<ModelId>` as runtime-supplied per session, and the unit suite runs green
-through the parent's declared build/test commands. Touches: `floor.md`
-(Identity section, stamped footer), ~114 live tracked files carrying the two
-observed literal forms (stamped-attribution footers, code-comment headers,
-fixture narrative data, one doc configuration line, one staged
-byline-format fixture block), and the verification baseline.
+Implements the revision-2 spec of .opencode#2805 (whole-artifact rewrite,
+2026-12-03): the deck's own tracked tree carries no attribution stamps, the
+byline convention (identity slots runtime-supplied, model always present,
+status resolved through the re-imported status/icon table) is stated once in
+a new attribution reference that floor.md's pointer resolves to, fixtures
+carry placeholder forms only, and the unit suite runs green through the
+parent's declared build/test commands. Supersedes revision 1's approach —
+its landed constant-free stamps are this revision's removal surface.
 
 ## 2. Execution surface
 
 Repository: the deck submodule checkout (`.opencode`, upstream
 `michael-conrad/.opencode`), branch `2805-model-id-runtime-data`, base tip
-`43a9d3500` (verified `at-tip` at branch creation, 2026-12-03). Build/test
-commands are the parent-declared canonical pair — `cd .opencode && uv sync`,
-then `cd .opencode && uv run pytest` — executed in the composed parent layout
-at the parent repo root. `attic/` excluded from every edit and every
-instrument. The live occurrence census (114 files, case-insensitive
-`glm-5.3-flash`, `git grep -i -- ':!attic'`) is the shared precondition all
-items act on.
+`43a9d3500` (revision 1 and the fixture placeholder commits landed above it;
+their stamp additions are revision 2's removal surface). Build/test are the
+parent-declared canonical pair — `cd .opencode && uv sync`, then
+`cd .opencode && uv run pytest` — executed in the composed parent layout at
+the parent repo root. `attic/` excluded from every edit and every instrument
+(instruments use `':!attic'` pathspecs). The revision-1-tip stamp census
+(119 `Co-authored with AI` lines across ~110 tracked files) is the shared
+precondition the sweep item acts on.
 
 ## 3. Items
 
-**Item 1 — floor.md: Identity contract + static-stamp removal (SC-2).**
+**Item 1 — attribution reference created (SC-5).**
 
-- **Deliverable:** floor.md's Identity section states the three
-  contract facts — `<AgentName>` and `<ModelId>` are runtime data supplied
-  per session from the running session's context; live static deck content
-  never carries an identity constant (model id or agent name); the
-  identity-bearing byline is emitted on runtime-emitted surfaces
-  (session start; byline on posted content; commit trailers at commit time).
-  floor.md's stamped footer (line 276) re-stamps to the constant-free static form `🤖 Co-authored with AI`.
-- **RED:** targeted read of floor.md's Identity section finds none of the
-  three statements present, and the census shows floor.md carrying a literal
-  `glm-5.3-flash` line.
-- **GREEN:** add the three statements to the Identity section; replace the
-  stamped footer's parenthesized model id with the static constant-free form.
+- **Deliverable:** a new file, `reference/attribution.md`, carrying five
+  elements: (1) the byline contract
+  `🤖 <AgentName> (<ModelId>) <status-icon> <status>` with both identity
+  slots runtime-supplied per session; (2) the status/icon table — `✅`
+  completed, `📝` updated, `❌` rejected, `✎` copy-editor posting on behalf
+  of the user, `🎯` other (catch-all) — status always resolved through it;
+  (3) the runtime-emission surfaces (session start; byline on posted
+  content; commit trailers at commit time); (4) the deck-tree stamp-free
+  rule (the deck's own tracked content carries no attribution stamp; the
+  stamp text is emitted, never baked into the deck that states the rule);
+  (5) the consuming-repo stamp rule (authored/edited tracked files in
+  repositories other than the deck's own checkout carry the runtime-emitted
+  footer stamp `🤖 Co-authored with AI: <AgentName> (<ModelId>)`). The table
+  content transcribes the attic source (attic
+  `skills/issue-operations-comments/tasks/comment.md`, Status Text + Icon
+  table + `✎` template; `🎯 other` per the CHANGELOG #866/#917 rows).
+  `reference/` is the attic's pre-rip directory convention for cross-card
+  standard references — the file restores that convention rather than
+  inventing a location.
+- **RED:** targeted read — no attribution reference file exists anywhere in
+  the live tree; `floor.md`'s "per the attribution reference" pointer
+  resolves to nothing.
+- **GREEN:** create `reference/attribution.md` with the five elements.
 - **Tier marks:** no authored tests; instrument class = targeted content
   read (fact check).
-- **Instrument:** SC-2's targeted read — the three statements present; SC-1's
-  grep shows floor.md absent from matches.
+- **Instrument:** SC-5's targeted content inspection — all five elements
+  present.
 
-**Item 2 — zero constants across the live tree (SC-1).**
+**Item 2 — floor.md Identity contract + pointer resolution (SC-2, SC-6).**
 
-- **Deliverable:** every remaining live occurrence of an identity constant
-  removed or rewritten by surface class: (a) stamped attribution footers /
-  trailer-shaped lines → `🤖 Co-authored with AI` — the constant-free static
-  form (agent name and model id removed per the 2026-12-03 revision);
-  (b)
-  `tests-v2/behaviors/fixtures/issues/4299-sc3-analyze-target/spec.md`'s
-  `- **Model**:` and `- **AI Agent**:` lines → runtime-derived phrasing
-  (identity supplied per session from runtime context, never a deck
-  constant); (c) `tests-v2/behaviors/fixtures/issues/2432-sc9-fixture/issue.yaml`'s
-  quoted comment → the constant-free form; (d) `docs/ragsync-service.md`'s
-  footer → the constant-free form. Agent-name instrument (R-1/SC-1): an
-  executed census of static stamp lines in the tracked non-attic tree —
-  `git grep -i "co-authored with ai" -- ':!attic'` — where no matching line
-  carries an agent-name suffix (`: OpenCode` or equivalent). Excluded by
-  surface class: none beyond
-  `attic/`; commit history untouched.
-- **RED:** SC-1's census — `git grep -i -I "glm-5.3-flash" -- ':!attic'`
-  returns 114+ lines across 114 live tracked files at the branch's base tip.
-- **GREEN:** the class-wise rewrites above, leaving the grep at zero lines.
-- **Tier marks:** no authored tests; instrument class = fact check (executed
-  grep instrument from the spec).
-- **Instrument:** SC-1's executed grep over the changed tree — zero lines.
-
-**Item 3 — byline-format fixture staging goes mechanism-shaped (SC-4).**
-
-- **Deliverable:** `tests-v2/behaviors/fixtures/setup/2584-sc4-directed-card-edit-no-archaeology.sh`'s
-  staged byline-format enumeration (the `model ids seen:` block, currently
-  naming both literal provider-path forms) references the runtime-derived
-  form / derivation mechanism and carries no literal token. The fixture stays
-  executable for its scenario.
-- **RED:** targeted content inspection of the enumerated staging block finds
-  the literal token present (`ollama-cloud/glm-5.3-flash, huggingface/zai-org/GLM-5.3-Flash.`).
-- **GREEN:** rewrite the block to state the derivation mechanism (model id
-  resolved per session from runtime context; the byline format stays
-  model-id-parameterized), matching the post-change convention the deck's own
-  cards and floor.md then carry.
+- **Deliverable:** floor.md's Identity section states: `<AgentName>` and
+  `<ModelId>` are runtime data supplied per session; the byline always
+  includes the model; the deck's own tracked content carries no attribution
+  stamp; the identity-bearing byline is emitted on the runtime-emitted
+  surfaces. The superseded revision-1 sentence ("static attribution stamps
+  and file footers take the constant-free form `🤖 Co-authored with AI`")
+  is deleted in the same action — the deck-tree stamp-free rule replaces it.
+  floor.md's footer stamp line is removed (the floor does not wear the stamp
+  it states). The "per the attribution reference" pointer resolves to
+  `reference/attribution.md`. floor's byline format strings and the
+  reference's contract match (SC-6).
+- **RED:** targeted read of floor.md's Identity section — the stamp-free
+  statement absent, the revision-1 sentence present, the pointer dangling.
+- **GREEN:** the Identity-section rewrite, footer-stamp removal, pointer
+  resolution.
 - **Tier marks:** no authored tests; instrument class = targeted content
-  inspection (fact check).
-- **Instrument:** SC-4's targeted inspection — the block names the
-  runtime-derived/mechanism form, no literal token.
+  reads (fact checks).
+- **Instrument:** SC-2's targeted read (the four statements + pointer
+  existence check) and SC-6's cross-read (floor and reference format strings
+  match).
+
+**Item 3 — the sweep: zero stamps across the deck's tracked tree (SC-1,
+SC-4 residual).**
+
+- **Deliverable:** every revision-1 stamp line removed from tracked
+  non-attic content — the ~119 decorative-form stamp lines (emoji lead,
+  markdown italics, comment markers, footer position) across ~110 files,
+  including floor.md's footer (Item 2 owns floor.md's other edits; its
+  footer-removal instrument re-runs here against the composed tree).
+  Mechanism-instruction prose and placeholder-form fixture data stay. The
+  2584-sc4 staging block and the 4299-sc3 fixture already carry placeholder
+  forms from the same-day fixture commit — SC-4's instrument re-runs against
+  the composed tree as the item's residual check, not a rewrite.
+- **RED:** the stamp census — `git grep -i -I "co-authored with ai"
+  -- ':!attic'` returns 119 lines, ~110 being instance-shaped stamps.
+- **GREEN:** remove instance-shaped stamp lines; leave mechanism prose and
+  fixture placeholders; re-census to zero instance-shaped results.
+- **Tier marks:** no authored tests; instrument class = fact check (executed
+  greps).
+- **Instrument:** SC-1's two executed greps — stamp grep returning only
+  enumerated mechanism-prose/fixture lines (content-inspected), glm grep
+  returning zero; SC-4's targeted fixture inspection (placeholder forms, no
+  literal identity tokens).
 
 **Item 4 — suite green through the sanctioned toolchain (SC-3).**
 
 - **Deliverable:** an executed green run of the deck's unit suite via the
   parent-declared commands at the completion commit.
-- **RED:** `cd .opencode && uv run pytest` at any post-Item-1..3 commit is
-  the gate; the RED state is any failing or skipped-verification suite
-  before completion. If assertion failures surface from test logic matching
-  literal model-id text (SC-4 residual), the failing tests are updated to
-  the mechanism/runtime-derived forms under this same item — R-3's residual
+- **RED:** the gate is `cd .opencode && uv run pytest` (after `cd .opencode
+  && uv sync`) at any post-Item-1..3 commit; any failing or erroring test
+  before completion is the failing state. If assertion failures surface from
+  suite logic matching removed stamp text, the failing tests are updated to
+  the mechanism/runtime-derived forms under this item — R-3's residual
   route, scoped to failures the run itself names.
-- **GREEN:** suite exit 0 after `uv sync`.
+- **GREEN:** suite exit 0.
 - **Tier marks:** no authored tests; the run itself is the behavioral
   instrument.
-- **Instrument:** SC-3's executed pair — `cd .opencode && uv sync`; `cd
-  .opencode && uv run pytest`; exit 0 recorded in the implementation report.
+- **Instrument:** SC-3's executed pair — `cd .opencode && uv sync`; then
+  `cd .opencode && uv run pytest`; exit 0 recorded in the implementation
+  report.
 
 ## 4. Dependency order
 
-Item 1 first: it defines the static constant-free stamp form and the contract
-wording Items 2–3 apply; Items 2 and 3 then consume that convention (Item 2's
-bulk rewrites and Item 3's mechanism-shaped fixture both reference the form
-Item 1 states). Item 4 last: it verifies the composed state of Items 1–3 and
-is the residual R-3 route for any suite-named failure. No cycles: Item 2's
-grep depends on Items 1's floor.md edit already being in the tree, never a
-later item.
+Item 1 first: the reference file must exist before Item 2's pointer
+resolution can land and before SC-6's cross-read has its second side. Item 2
+next: the Identity rewrite consumes the reference (pointer target, format
+match) and defines the deck-tree stamp-free rule Items 3's census instruments
+expect. Item 3 next: the sweep acts on the composed state of Items 1–2 (its
+red state is measured against them; floor.md's statement must not contradict
+the tree being swept). Item 4 last: it verifies the composed state of Items
+1–3. No cycles: each item's RED depends only on earlier items' commits.
 
 ## 5. Traceability
 
 | Item | SC(s) |
 |------|-------|
-| 1 | SC-2 |
-| 2 | SC-1 |
-| 3 | SC-4 |
+| 1 | SC-5 |
+| 2 | SC-2, SC-6 |
+| 3 | SC-1, SC-4 |
 | 4 | SC-3 |
 
 ## 6. Verification summary
 
 No authored tests in any item; the plan relies on fact-check instruments
-(SC-1 grep, SC-2/SC-4 targeted reads) and SC-3's executed suite run at cycle
-time (run at PR-check time again in the parent's declared commands if the PR
-surface requests it). No recorded dispatch evidence enters this plan's
-instruments.
+(SC-1's greps, SC-2/SC-5/SC-6 targeted reads, SC-4's fixture inspection) and
+SC-3's executed suite run at cycle time, repeatable at PR-check time. No
+recorded dispatch evidence enters this plan's instruments.
 
 ## 7. Status boundary
 
