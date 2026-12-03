@@ -1,8 +1,130 @@
 title: '[SPEC] Release Promotion: Tag-Based Submodule Hash Permanence (Replace Submodule
   Release PRs)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nReplace the submodule release PR workflow in `release-promotion.md`\
+  \ with idempotent tag-based hash permanence, eliminating the need for separate submodule\
+  \ dev→main PRs during parent release promotion. Extend the liveness check from \"\
+  report PASS/FAIL\" to \"report and tag if unreachable\" at all transition points.\n\
+  \n## Problem\n\n### Current State\n\nThe `release-promotion` task (Step 2) creates\
+  \ separate dev→main PRs for each submodule, requiring:\n\n- Coordinated merges across\
+  \ repos (submodule PRs must merge before parent PR)\n- Human review gates on submodule\
+  \ repos that block the parent release\n- Submodule release tags and GitHub releases\
+  \ as separate artifacts\n- Complex sequencing: submodule PR → human merge → submodule\
+  \ tag → parent PR → human merge → parent tag\n\n### Root Cause\n\nThe release-promotion\
+  \ task was written before #215 introduced tag-based hash permanence. #215 established\
+  \ that submodule SHAs are preserved via `<parent>/<issue>` and `<parent>/<issue>-<sub>`\
+  \ tags during feature development, but release promotion still follows the old PR-based\
+  \ workflow.\n\nWith tag-based hash permanence, a submodule SHA referenced by the\
+  \ parent is **already reachable** via its issue/feature tags. A separate dev→main\
+  \ PR in the submodule repo adds no reachability guarantee — it's a coordination\
+  \ bottleneck without a hash-permanence benefit.\n\n### What Needs to Change\n\n\
+  1. **Release promotion** should tag submodule SHAs with `<parent>/v<version>` and\
+  \ push those tags, not create submodule PRs\n2. **Liveness check** should be idempotent:\
+  \ if a SHA is already tagged, skip it; if untagged, add the appropriate tag and\
+  \ push\n3. **All transition points** (pre-work, feature-branch push, PR-time, release-time)\
+  \ should verify submodule SHA reachability via tags and tag-if-untagged\n4. **Submodule\
+  \ dev→main PRs are eliminated** from the release promotion workflow — they are unnecessary\
+  \ when tags guarantee reachability\n\n## Invariant\n\n**At every transition point,\
+  \ all submodule SHAs referenced by the parent must be reachable via at least one\
+  \ tag. Tags are idempotent — skip if already tagged. Semantic tags on already-tagged\
+  \ SHAs are acceptable for documentation purposes.**\n\n### Tag Layers\n\n| Tag |\
+  \ When Created | Meaning | Already Exists? |\n|-----|-------------|---------|-----------------|\n\
+  | `<parent>/<issue>` | Pre-work (feature dev start) | \"Starting SHA for issue #N\"\
+  \ | Only if same issue |\n| `<parent>/<issue>-<sub>` | Feature-branch push | \"\
+  Submodule tip for issue #N\" | Only if submodule changed |\n| `<parent>/v<version>`\
+  \ | Release promotion | \"SHA included in release vN.N.N\" | Only if version coincides\
+  \ |\n\nAll three layers guarantee reachability. Release tags add semantic documentation\
+  \ (\"this SHA shipped in v0.1.1\") on top of the reachability guarantee. If a SHA\
+  \ already has an issue tag, the release tag is a convenience addition — not a necessity\
+  \ for hash permanence.\n\n### Idempotent Tag-If-Untagged Rule\n\nAt any transition\
+  \ point, for each submodule SHA:\n\n```bash\nTAGS_ON_SHA=$(cd <submodule-path> &&\
+  \ git tag --contains <sha>)\nif [ -z \"$TAGS_ON_SHA\" ]; then\n    # SHA is unreachable\
+  \ — tag it and push\n    git tag -a \"<tag>\" -m \"<message>\"\n    git push origin\
+  \ \"<tag>\"\nelse\n    # SHA is already reachable — skip (or add semantic tag for\
+  \ documentation)\nfi\n```\n\nNo redundant tags are created for already-reachable\
+  \ hashes (unless semantic documentation is desired).\n\n## Fix Approach\n\n### 1.\
+  \ Rewrite `release-promotion.md` — Remove Submodule PR Workflow\n\n**Replace** Steps\
+  \ 2a–2e (submodule dev→main PR creation) with a single tag-and-verify step:\n\n\
+  ```\nStep 2: Tag Submodule SHAs for Release\n  For each submodule:\n    a. Collect\
+  \ the committed SHA from .gitmodules / git ls-tree\n    b. Check if SHA has existing\
+  \ tags (git tag --contains <sha>)\n    c. If untagged: tag with <parent>/v<version>\
+  \ and push\n    d. If already tagged: add <parent>/v<version> semantic tag (acceptable\
+  \ but optional)\n    e. Verify all SHAs are reachable via tags (liveness check)\n\
+  ```\n\n**Remove** Steps 2f–2i (human merge gate, post-merge tagging, provenance\
+  \ for submodule PR, parent ref update — no longer needed as separate workflow).\n\
+  \n**Simplify** Step 4 (parent promotion) — no dependency on submodule PRs, parent\
+  \ release PR targets main directly.\n\n### 2. Update `submodule-liveness-check`\
+  \ — Idempotent Tag-If-Untagged\n\n**Current behavior**: Reports PASS/FAIL per SHA.\
+  \ FAIL blocks the PR.\n\n**New behavior**:\n- If SHA is reachable via tags → PASS\
+  \ (no action needed)\n- If SHA is unreachable → TAG the SHA with the appropriate\
+  \ tag for the current context, push the tag, then re-verify → PASS\n- Liveness check\
+  \ never blocks for an unreachable SHA — it fixes it first, then verifies\n\nContext-specific\
+  \ tagging:\n\n| Context | Tag Format | When |\n|---------|-----------|------|\n\
+  | Pre-work | `<parent>/<issue>` | Feature dev start |\n| Feature-branch push | `<parent>/<issue>-<sub>`\
+  \ | Submodule changes pushed |\n| PR-time / review-prep | Inherit from pre-work\
+  \ or feature push | Liveness verification |\n| Release promotion | `<parent>/v<version>`\
+  \ | Dev→main release |\n\n### 3. Update `pre-work.md` — Clarify Submodule Tagging\
+  \ (Already Correctly Implemented)\n\nNo substantive changes needed. #215 already\
+  \ implemented pre-work tagging correctly. Add a note clarifying that the parent\
+  \ repo's own dev tip does NOT need tagging — only submodule SHAs need tags (parent\
+  \ commits are reachable via branch history).\n\n### 4. Update `push-and-cleanup.md`\
+  \ — Verify Tags Before Push\n\nAdd a verification step: before pushing a submodule\
+  \ feature branch, verify the tip SHA is tagged. If untagged (e.g., mid-implementation\
+  \ bump without tagging), tag it and push the tag alongside the branch.\n\n### 5.\
+  \ Update `SKILL.md` — Remove Submodule Release PR References\n\n- Remove \"dev→main\
+  \ PR\" from release-promotion task description\n- Add \"idempotent tag-if-untagged\"\
+  \ principle to submodule sync rules\n- Update result contract for `submodule-liveness-check`\
+  \ to include `tags_added` field\n- Update `release-promotion` task description to\
+  \ reflect tag-based submodule handling\n\n### 6. Update `AGENTS.md` (parent repo)\
+  \ — Simplify Release Section\n\n- Remove \"submodule dev→main PR\" from release\
+  \ workflow description\n- Add tag-if-untagged principle to submodule discipline\
+  \ section\n\n## Success Criteria\n\n| ID | Criterion |\n|----|-----------|\n| SC-1\
+  \ | `release-promotion.md` Step 2 creates tags on submodule SHAs, NOT separate submodule\
+  \ PRs |\n| SC-2 | `release-promotion.md` has NO steps creating dev→main PRs for\
+  \ submodules |\n| SC-3 | `release-promotion.md` has NO step requiring human merge\
+  \ of submodule PRs as a gate before parent PR |\n| SC-4 | Liveness check (`submodule-liveness-check`)\
+  \ is idempotent: tags unreachable SHAs instead of just reporting FAIL |\n| SC-5\
+  \ | Liveness check result contract includes `tags_added` field listing any new tags\
+  \ created |\n| SC-6 | Pre-work correctly tags submodule dev tips (already implemented\
+  \ — no regression) |\n| SC-7 | Feature-branch push verifies submodule SHAs are tagged\
+  \ before push (tag-if-untagged) |\n| SC-8 | Parent repo dev tip does NOT require\
+  \ tagging — only submodule SHAs do |\n| SC-9 | Semantic release tags (`<parent>/v<version>`)\
+  \ are added to submodule SHAs during release promotion |\n| SC-10 | Semantic release\
+  \ tags on already-tagged SHAs are acceptable (no error, no skip requirement) |\n\
+  | SC-11 | Tagging is idempotent — no duplicate tags, no errors on already-tagged\
+  \ SHAs |\n| SC-12 | Parent release PR has NO dependency on submodule repo merges\
+  \ — parent PR can be created and merged independently |\n\n## Affected Files (Complete\
+  \ List)\n\n| File | Change Type |\n|------|-------------|\n| `.opencode/skills/git-workflow/tasks/release-promotion.md`\
+  \ | **REWRITE** — Remove submodule PR workflow, replace with tag-if-untagged; add\
+  \ semantic release tags |\n| `.opencode/skills/git-workflow/tasks/pr-creation/enforcement-gate.md`\
+  \ | **UPDATE** — Liveness check changed from report-only to idempotent tag-if-untagged\
+  \ |\n| `.opencode/skills/git-workflow/tasks/review-prep/push-and-cleanup.md` | **UPDATE**\
+  \ — Add tag verification before push (tag-if-untagged for untagged SHAs) |\n| `.opencode/skills/git-workflow/SKILL.md`\
+  \ | **UPDATE** — Remove submodule release PR references; add idempotent tagging\
+  \ principle; update result contracts |\n| `.opencode/skills/git-workflow/tasks/submodule-liveness-check.md`\
+  \ | **UPDATE** — Change from report-only to idempotent tag-if-untagged; add `tags_added`\
+  \ to result contract |\n| `AGENTS.md` (parent repo) | **UPDATE** — Simplify release\
+  \ workflow description; add tag-if-untagged principle |\n\n## Constraints\n\n1.\
+  \ **Idempotent by design** — running the tag step multiple times produces the same\
+  \ result (no duplicate tags, no errors on existing tags)\n2. **Tags are the sole\
+  \ hash-permanence mechanism** — no dependency-sync PRs, no submodule release PRs\n\
+  3. **Semantic tags are documentation, not necessity** — an already-tagged SHA doesn't\
+  \ require a release tag, but adding one is acceptable\n4. **Parent release is never\
+  \ gated by submodule merges** — the parent can proceed independently once submodule\
+  \ SHAs are verified reachable\n5. **Liveness check is self-healing** — unreachable\
+  \ SHAs are tagged, not just reported\n6. **Complete rewrite of affected files**\
+  \ — no partial patches; eliminate all references to submodule release PRs and dependency-sync\n\
+  \n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n| Tag namespace collision\
+  \ across parent repos | Parent-repo prefix (`<parent>/`) in tag name makes each\
+  \ tag unique per parent |\n| Semantic tags create \"tag noise\" in submodule repos\
+  \ | Acceptable — tags are lightweight (~100 bytes); semantic value outweighs noise\
+  \ |\n| Submodule SHA not on dev branch (only on feature branch) | Issue tags from\
+  \ pre-work guarantee reachability even if feature branch is deleted |\n| Hotfix\
+  \ on main changes submodule state | Hotfix workflow must also tag-if-untagged (separate\
+  \ spec) |\n| Existing release-promotion.md has extensive submodule PR steps | Complete\
+  \ rewrite ensures no remnant references |\n\nSTATUS: 1.0 (DRAFT - NEEDS APPROVAL)\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:18:26+00:00'
-updated_at: '2026-12-03T19:18:26+00:00'
+updated_at: '2026-12-03T19:18:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/221
