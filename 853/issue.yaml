@@ -1,8 +1,191 @@
 title: '[SPEC] Procedural Discipline Reference Card — Execution-Layer Sibling to Dark
   Prose and Distribution Shifting'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## [SPEC] Procedural Discipline Reference Card — Execution-Layer Sibling to\
+  \ Dark Prose and Distribution Shifting\n\n### Prerequisites\n\n- #848 (255-distribution-shifting-reference\
+  \ card must exist)\n- #849 (co-application mandate must reference 257)\n\n### Problem\n\
+  \nThe Dark Prose Reference Card (`guidelines/250-dark-prose-reference.md`) defines\
+  \ what enforcement text says (content layer). The Distribution-Shifting Reference\
+  \ Card (`guidelines/255-distribution-shifting-reference.md`, #848) defines how to\
+  \ structure it so the model produces the expert version (distribution layer).\n\n\
+  Neither card addresses the **execution layer** — how agent-facing text enforces\
+  \ sequential, dependency-ordered execution without step-skipping. Seven gaps identified:\n\
+  \n**Gap 1: No dependency-order gate.** Individual bright-line rules fire independently.\
+  \ There is no gate that says \"step N cannot execute until step N-1 produces a verified\
+  \ PASS.\" Research basis: Anthropic building effective agents (https://www.anthropic.com/research/building-effective-agents)\
+  \ recommends simple, composable patterns with chaining as the most reliable architecture\
+  \ for multi-step workflows.\n\n**Gap 2: No mid-pipeline re-priming mechanism.**\
+  \ Enforcement directives loaded at session start degrade as context grows. Research:\
+  \ Liu et al. (2024, https://arxiv.org/abs/2307.03172) — performance significantly\
+  \ degrades for mid-context information; Chroma (Hong et al., 2025, https://www.trychroma.com/research/context-rot)\
+  \ — all 18 frontier models degrade with increasing input length.\n\n**Gap 3: No\
+  \ controlled vocabulary for enforcement contexts.** RLHF-aligned models produce\
+  \ hedged/qualified versions of directives. Research basis: Anthropic prompt engineering\
+  \ (https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct)\
+  \ recommends \"tell Claude what to do\" (positive framing) over \"don't do X\" (negative\
+  \ prohibitions).\n\n**Gap 4: No distribution-shifted encoding for \"continue drift.\"\
+  ** The existing go-prohibitions guideline states \"continue\" doesn't waive mandatory\
+  \ gates, but the specific mean response (\"cumulative context = authorization\"\
+  ) is not named and contrasted.\n\n**Gap 5: No procedural discipline anchor in the\
+  \ system prompt.** The system prompt (AGENTS.md / default.txt) is the highest-attention\
+  \ text in the agent's context but lacks identity-anchoring for sequential execution\
+  \ discipline.\n\n**Gap 6 (NEW): No external-signal verification discipline.** Research\
+  \ shows intrinsic self-correction is ineffective without external feedback (Kamoi\
+  \ et al., 2024, TACL, https://arxiv.org/abs/2406.01297). Metacognitive frameworks\
+  \ actively degrade performance (Kim, 2025, https://github.com/kimjune01/metacognition).\n\
+  \n**Gap 7 (NEW): No positional enforcement strategy.** Research (Liu et al., 2024,\
+  \ https://arxiv.org/abs/2307.03172) shows performance significantly degrades when\
+  \ relevant information is in the middle of long contexts.\n\n### Solution\n\nCreate\
+  \ `guidelines/257-procedural-discipline-reference.md` as a sibling execution-layer\
+  \ card to 250 and 255.\n\n| Card | Layer | Question |\n|------|-------|----------|\n\
+  | 250-dark-prose-reference.md | Content | What should enforcement text say? |\n\
+  | 255-distribution-shifting-reference.md | Distribution | How should it be structured\
+  \ so the model produces the expert version? |\n| 257-procedural-discipline-reference.md\
+  \ | Execution | How should it enforce sequential, dependency-ordered execution without\
+  \ step-skipping? |\n\n### Card Structure\n\n- Section 1: Active Patterns Catalog\
+  \ (patterns p-dis-001 through p-dis-006)\n- Section 2: Pattern Selection Matrix\n\
+  - Section 3: Pattern Formulas\n- Section 4: Co-Application Rules with Dark Prose\
+  \ and Distribution Shifting\n- Section 5: Dependency-Order Gate Protocol\n- Section\
+  \ 6: Re-Priming Protocol (with Positional Enforcement Strategy)\n- Section 7: Controlled\
+  \ Vocabulary\n- Section 8: Re-Research Mandate\n- Section 9: Version Tracking\n\
+  - Section 10: Reference Card Auto-Detection\n- Section 11: Adding New Patterns\n\
+  - Section 12: Conflict Resolution\n- Section 13: Research Basis (verified URLs only)\n\
+  \n### Pattern Summary\n\n| ID | Name | Purpose | Research Basis (Verified URL) |\n\
+  |----|------|---------|----------------|\n| `p-dis-001` | Dependency-Order Gate\
+  \ | Sequential gate enforcement; names \"skip ahead\" vs \"complete each step\"\
+  \ | Anthropic building effective agents (https://www.anthropic.com/research/building-effective-agents)\
+  \ |\n| `p-dis-002` | Self-Drift Contrast | Counteracts \"I verified this mentally\"\
+  \ drift | Kamoi et al. 2024 (https://arxiv.org/abs/2406.01297); Kim 2025 (https://github.com/kimjune01/metacognition)\
+  \ |\n| `p-dis-003` | Re-Priming Anchor | Identity restatement at enforcement boundaries;\
+  \ positional strategy (primacy + recency) | Liu et al. 2024 (https://arxiv.org/abs/2307.03172);\
+  \ Chroma 2025 (https://www.trychroma.com/research/context-rot); Anthropic prompt\
+  \ engineering (https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct)\
+  \ |\n| `p-dis-004` | Controlled Vocabulary Pair | Mandatory/prohibited word pairs;\
+  \ shifts hedging distribution | Anthropic clear-and-direct docs (https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct);\
+  \ Sharma et al. 2024 (https://arxiv.org/abs/2310.13548) |\n| `p-dis-005` | Continue-Drift\
+  \ Contrast | Names \"cumulative context = authorization\" vs \"each gate fires on\
+  \ every pass\" | Chroma context rot (https://www.trychroma.com/research/context-rot);\
+  \ existing go-prohibitions |\n| `p-dis-006` | Verification-Signal Discipline | External\
+  \ verification signals required; internal reasoning is not verification | Kamoi\
+  \ et al. 2024 (https://arxiv.org/abs/2406.01297); Kim 2025 (https://github.com/kimjune01/metacognition);\
+  \ Cemri et al. 2025 (https://arxiv.org/abs/2503.13657) |\n\n### Dependency-Order\
+  \ Gate Protocol (Section 5)\n\n\"Step N CANNOT execute before step N-1 produces\
+  \ verified PASS. Dependency ordering is structural, not advisory. Period.\"\n\n\
+  Gate formula:\n```\n[pipeline_stage_label] REQUIRES verified PASS from [preceding_pipeline_stage].\n\
+  Dependency ordering is structural, not advisory.\n[Amateur alternative] means [defect\
+  \ characterization].\n[Identity anchor] — [quality outcome].\n```\n\n### Re-Priming\
+  \ Protocol (Section 6)\n\nAt each mandatory pipeline stage transition, the agent\
+  \ MUST re-encounter an enforcement block restating the procedural discipline identity.\n\
+  \n```\nENFORCEMENT GATE: [skill_name] requires verified PASS from [preceding_stage]\
+  \ before execution begins.\nProfessional engineers complete each gate before advancing.\n\
+  Amateurs skip gates and compound defects.\n```\n\n**Positional Enforcement Strategy:**\n\
+  \nResearch basis: Liu et al. (2024, https://arxiv.org/abs/2307.03172) — performance\
+  \ significantly degrades for mid-context information, highest at beginning or end.\
+  \ Anthropic prompt engineering docs (https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct)\
+  \ — role-setting in system prompt focuses behavior.\n\nEnforcement directives leverage\
+  \ two high-attention positions:\n1. **Primacy position** (context beginning / system\
+  \ prompt): Identity anchor + critical rules\n2. **Recency position** (re-injection\
+  \ before query): Stage-specific enforcement block\n\nMiddle-only enforcement is\
+  \ distribution-neutral. **Critical enforcement MUST appear at primacy or recency\
+  \ positions (or both), never middle-only.**\n\n### Controlled Vocabulary (Section\
+  \ 7)\n\n| Context | Mandatory Words | Prohibited Words (Mean Response) |\n|---------|----------------|-------------------------------|\n\
+  | Verification gate | \"verified PASS\", \"confirmed\", \"tool-call evidence\" |\
+  \ \"I checked\", \"looks good\", \"seems fine\" |\n| Pipeline ordering | \"cannot\
+  \ execute before\", \"structural dependency\" | \"then move to\", \"next up\", \"\
+  proceed to\" |\n| Completion claim | \"verification IS completion\", \"verified\
+  \ PASS for all SCs\" | \"functionally complete\", \"essentially done\", \"seems\
+  \ to work\" |\n| Authorization scope | \"halt_at reached\", \"scope boundary\" |\
+  \ \"I think we can\", \"might as well continue\" |\n| Remediation-first | \"remediate\
+  \ then re-verify\", \"exhaustive remediation before escalation\" | \"close enough\"\
+  , \"functionally equivalent\" |\n| **External verification** | \"verified by tool-call\
+  \ evidence\", \"confirmed by external signal\" | \"I verified\", \"I checked\",\
+  \ \"confirmed by reasoning\" |\n| Over-enforcement | \"HALT when condition met\"\
+  \ | \"HALT as default response\", \"stop everything\" |\n\nThe **External verification**\
+  \ row is new (p-dis-006). The **Over-enforcement** row addresses safety alignment's\
+  \ negative side effects (Wang et al., 2025, https://arxiv.org/abs/2503.00555 — safety\
+  \ alignment degrades reasoning capability; Anonto et al., 2025, https://arxiv.org/abs/2512.01037\
+  \ — over-refusal blocks benign requests): over-applied enforcement constraints produce\
+  \ similar degradation.\n\nNew symbolic rule for 000-critical-rules:\n```yaml\n-\
+  \ id: critical-rules-pipeline-reprime\n  tier: 2\n  title: \"Pipeline re-priming\
+  \ — enforcement blocks at each skill boundary\"\n  conditions:\n    all:\n     \
+  \ - \"pipeline_stage_transition == true\"\n      - \"enforcement_block_present ==\
+  \ false\"\n  actions:\n    - FLAG\n    - ADD_ENFORCEMENT_BLOCK\n```\n\n### Re-Research\
+  \ Mandate (Section 8)\n\nWhen this card (or 250 or 255) is consulted to create or\
+  \ modify AI-agent-facing text, the agent MUST verify that the research basis (Section\
+  \ 13) is still current.\n\n**Re-research protocol:**\n1. Check research citations\
+  \ for currency (published within 12 months, or validated against target model within\
+  \ 6 months)\n2. If stale, search for updated findings on context degradation, constraint\
+  \ erosion, and directive effectiveness\n3. If updated research contradicts a pattern,\
+  \ flag as `NEEDS-REVALIDATION`\n4. Document results as a version update in Section\
+  \ 9\n\n### Research Basis (Section 13) — Verified Citations with URLs Only\n\nEach\
+  \ citation listed below has been verified by fetching the source page and confirming\
+  \ the claim matches the abstract or visible content.\n\n**Context degradation and\
+  \ positional effects:**\n- Liu et al. (2024), \"Lost in the Middle: How Language\
+  \ Models Use Long Contexts\" — TACL 2024, https://arxiv.org/abs/2307.03172\n  -\
+  \ Verified claim: performance highest at beginning or end, significantly degrades\
+  \ for mid-context information\n- Chroma (Hong, Troynikov, Huber, 2025), \"Context\
+  \ Rot: How Increasing Input Tokens Impacts LLM Performance\" — https://www.trychroma.com/research/context-rot\n\
+  \  - Verified claim: all 18 frontier models degrade with increasing input length\n\
+  \n**Self-correction ineffectiveness:**\n- Kamoi et al. (2024), \"When Can LLMs Actually\
+  \ Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs\" — TACL\
+  \ 2024, https://arxiv.org/abs/2406.01297\n  - Verified claim: no prior work demonstrates\
+  \ successful self-correction with prompted LLMs alone; reliable external feedback\
+  \ enables it\n- Kim (2025), \"Does Metacognition Improve LLM Performance?\" — https://github.com/kimjune01/metacognition\n\
+  \  - Verified claim: framework condition 0.30 vs filler condition 0.65\n\n**Multi-agent\
+  \ failures:**\n- Cemri et al. (2025), \"MAST: Why Do Multi-Agent LLM Systems Fail?\"\
+  \ — https://arxiv.org/abs/2503.13657\n  - Verified claim: 14 failure modes in 3\
+  \ categories (system design, inter-agent misalignment, task verification)\n- Zhu\
+  \ et al. (2025), \"AgentErrorTaxonomy: Where LLM Agents Fail and How They can Learn\
+  \ From Failures\" — https://arxiv.org/abs/2509.25370\n\n**Sycophancy:**\n- Sharma\
+  \ et al. (2024), \"Towards Understanding Sycophancy in Language Models\" — ICLR\
+  \ 2024, https://arxiv.org/abs/2310.13548\n  - Verified claim: five SOTA assistants\
+  \ consistently exhibit sycophantic behavior\n- Vennemeyer et al. (2025), \"Sycophancy\
+  \ Is Not One Thing: Causal Separation of Sycophantic Behaviors in LLMs\" — https://arxiv.org/abs/2509.21305\n\
+  \  - Verified claim: sycophantic behaviors correspond to distinct, independently\
+  \ steerable representations\n\n**Safety tax and over-enforcement:**\n- Wang et al.\
+  \ (2025), \"Safety Tax: Safety Alignment Makes Your Large Reasoning Models Less\
+  \ Reasonable\" — https://arxiv.org/abs/2503.00555\n  - Verified claim: safety alignment\
+  \ degrades reasoning capability\n- Anonto et al. (2025), \"When Safety Blocks Sense:\
+  \ Measuring Semantic Confusion in LLM Refusals\" — https://arxiv.org/abs/2512.01037\n\
+  \  - Verified claim: over-refusal blocks benign requests; strict safety can cause\
+  \ inconsistency\n\n**Prompt engineering and re-priming:**\n- Anthropic (2024), \"\
+  Building Effective Agents\" — https://www.anthropic.com/research/building-effective-agents\n\
+  \  - Verified claim: successful implementations use simple, composable patterns\n\
+  - Anthropic (2025-2026), \"Be Clear and Direct\" — https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct\n\
+  \  - Verified claim: role-setting in system prompt focuses behavior; positive framing\
+  \ over negative\n\n**Failure analysis taxonomies:**\n- ErrorMap/ErrorAtlas (Ashury-Tahan\
+  \ et al., 2026), \"ErrorMap and ErrorAtlas: Charting the Failure Landscape of Large\
+  \ Language Models\" — https://arxiv.org/abs/2601.15812\n\n### Success Criteria\n\
+  \n| SC-ID | Criterion | Evidence Type | Verification Method |\n|-------|-----------|--------------|---------------------|\n\
+  | SC-1 | Card file exists with all 6 patterns | structural | ls + wc -w |\n| SC-2\
+  \ | All 6 pattern formulas (p-dis-001 through p-dis-006) present | structural |\
+  \ grep for each pattern ID |\n| SC-3 | Dependency-Order Gate Protocol (Section 5)\
+  \ with gate formula | structural | Read Section 5 |\n| SC-4 | Re-Priming Protocol\
+  \ (Section 6) with enforcement block formula and positional strategy | structural\
+  \ | Read Section 6 |\n| SC-5 | Controlled Vocabulary (Section 7) with external verification\
+  \ and over-enforcement rows | structural | Read Section 7 |\n| SC-6 | Re-Research\
+  \ Mandate (Section 8) with 4-step protocol | structural | Read Section 8 |\n| SC-7\
+  \ | Co-Application Rules (Section 4) referencing both 250 and 255 | structural |\
+  \ Read Section 4 |\n| SC-8 | Version Tracking, Auto-Detection, Adding Patterns,\
+  \ Conflict Resolution, Research Basis | structural | Read Sections 9-13 |\n| SC-9\
+  \ | Pattern Selection Matrix matching content-type rows | structural | Read Section\
+  \ 2 |\n| SC-10 | 250-dark-prose-reference.md §9 updated with dependency-order bright-line\
+  \ companion row | structural | grep in 250 §9 |\n| SC-11 | 000-critical-rules.md\
+  \ updated with pipeline re-priming rule | structural | grep in 000 |\n| SC-12 |\
+  \ INDEX.md updated with 257 entry | structural | grep in INDEX.md |\n| SC-13 | p-dis-006\
+  \ (Verification-Signal Discipline) formula present | structural | grep for p-dis-006\
+  \ |\n| SC-14 | Section 6 includes Positional Enforcement Strategy with primacy+recency\
+  \ | structural | Read Section 6 |\n| SC-15 | Section 7 includes External verification\
+  \ and Over-enforcement vocabulary rows | structural | Read Section 7 |\n| SC-16\
+  \ | Section 13 cites ONLY verified claims matching what sources actually say | structural\
+  \ | Spot-check 3 claims against their source pages |\n\n### Non-Goals\n\n- Creating\
+  \ the 255 card itself (#848)\n- Updating the co-application mandate (#849)\n- Backfilling\
+  \ SKILL.md files with enforcement blocks (separate spec)\n- Behavioral enforcement\
+  \ tests (deferred to implementation)\n\n### Co-Implementation Note\n\nStacked PR\
+  \ order: 1. #848 (255 card) → 2. #853 (257 card) → 3. #849 (mandate + pipeline rule\
+  \ + default.txt injection + 250 §9 bright-line updates)\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:07:19+00:00'
-updated_at: '2026-12-03T20:07:19+00:00'
+updated_at: '2026-12-03T20:07:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/853
