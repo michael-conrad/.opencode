@@ -5,4 +5,69 @@ number: 1862
 title: '[SPEC-FIX] session-init: Add CLI Auth Status Reporting (gh, gb)'
 github_url: https://github.com/michael-conrad/.opencode/issues/1862
 status: closed
-updated_at: '2026-12-03T17:53:43+00:00'
+updated_at: '2026-12-03T18:52:31+00:00'
+body: "## Problem\n\nThe `session-init` script (`.opencode/tools/session-init`) currently\
+  \ injects developer identity, repo info, and agent tools listing into the system\
+  \ prompt. It does NOT report whether the `gh` (GitHub CLI) or `gb` (GitBucket CLI)\
+  \ tools are installed and authenticated. Agents working in multi-platform environments\
+  \ (GitHub + GitBucket) have no visibility into CLI auth status at session start.\n\
+  \n## Scope\n\n**In scope:**\n- Add `check_cli_auth_status()` function to session-init\
+  \ that checks `gh` and `gb` installation + auth status\n- Inject `## CLI Auth Status`\
+  \ section into session-init output after `## Repo Information` and before `project_root`\n\
+  - Both CLIs checked in a single function call (atomic section)\n- Short timeouts\
+  \ (5s) to avoid hanging on credential prompts\n- Parse and redact sensitive values\
+  \ — only emit minimal status line\n- **Only emit status for CLIs that ARE installed**\
+  \ — skip silently if not installed\n- **If no CLIs installed, the entire `## CLI\
+  \ Auth Status` section is absent**\n\n**Out of scope:**\n- Adding new CLI tools\
+  \ beyond `gh` and `gb`\n- Modifying `session-enforcement.ts` (it passes stdout verbatim)\n\
+  - Adding auth prompts, credential management, or token refresh logic\n- Adding `gh`/`gb`\
+  \ to agent tools listing\n- Supporting other Git platforms (Bitbucket, Gitea, etc.)\n\
+  - **AGENTS.md documentation** — the section is self-evident in session-init output\n\
+  \n## Approach\n\n1. Add `check_cli_auth_status()` function to `.opencode/tools/session-init`\
+  \ following the existing `check_srclight()` pattern\n2. For each CLI (`gh`, `gb`):\n\
+  \   - Check if binary exists via `shutil.which()`\n   - If installed, run `auth\
+  \ status` with short timeout (5s) and non-interactive flags\n   - Parse output for\
+  \ logged-in status — extract minimal one-liner (e.g., `gh: ✓ Logged in to github.com\
+  \ account michael-conrad`)\n   - Redact any sensitive values (tokens, emails)\n\
+  \   - If not installed, skip silently — no output for that CLI\n3. Call from `main()`\
+  \ and print `## CLI Auth Status` section after `## Repo Information` section, but\
+  \ ONLY if at least one CLI is installed\n4. Add behavioral enforcement tests\n\n\
+  ## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method |\n\
+  |----|-----------|---------------|---------------------|\n| SC-1 | `check_cli_auth_status()`\
+  \ function exists in session-init | `structural` | grep for function definition\
+  \ |\n| SC-2 | `gh` auth status is checked with short timeout | `string` | grep for\
+  \ `gh auth status` in function |\n| SC-3 | `gb` auth status is checked with short\
+  \ timeout | `string` | grep for `gb auth status` in function |\n| SC-4 | Output\
+  \ section `## CLI Auth Status` is emitted after `## Repo Information` | `string`\
+  \ | grep for section in output |\n| SC-5 | Sensitive values (tokens, emails) are\
+  \ redacted — only minimal status emitted | `behavioral` | `opencode-cli run` with\
+  \ mock CLI that emits token |\n| SC-6 | **Uninstalled CLI produces NO output** —\
+  \ section absent if no CLIs installed | `behavioral` | `opencode-cli run` with `gh`/`gb`\
+  \ absent from PATH, verify no `## CLI Auth Status` section |\n| SC-7 | Not-logged-in\
+  \ CLI reported as `not_logged_in` — no error | `behavioral` | `opencode-cli run`\
+  \ with mock CLI that exits non-zero |\n| SC-8 | Logged-in CLI reported as minimal\
+  \ one-liner (e.g., `gh: ✓ Logged in to github.com account michael-conrad`) | `behavioral`\
+  \ | `opencode-cli run` with mock CLI that exits 0 |\n| SC-9 | Behavioral test added\
+  \ to `.opencode/tests/` | `structural` | ls for test file |\n\n## Implementation\
+  \ Approach\n\n1. Read `.opencode/tools/session-init` — locate `check_srclight()`\
+  \ as pattern reference\n2. Add `check_cli_auth_status()` function after `check_srclight()`\n\
+  3. Add function call in `main()` after `check_srclight()` call\n4. Add `## CLI Auth\
+  \ Status` section print after `## Repo Information` section, only if at least one\
+  \ CLI is installed\n5. Add behavioral test in `.opencode/tests/behaviors/`\n6. Run\
+  \ `uv run pytest test/` to verify no regressions\n\n## Risks and Mitigations\n\n\
+  | Risk | Impact | Mitigation |\n|------|--------|------------|\n| `gh auth status`\
+  \ hangs on credential prompt | Session start hangs | 5s timeout, `--no-interactive`\
+  \ flag |\n| `gb auth status` hangs on credential prompt | Session start hangs |\
+  \ 5s timeout, `--no-interactive` flag |\n| Token leaked in session-init output |\
+  \ Secret exfiltration | Parse output, redact tokens/emails, only emit minimal status\
+  \ |\n| session-init runs on every session start | Performance impact | Both CLIs\
+  \ checked in <1s with timeouts; negligible overhead |\n| `gh`/`gb` not installed\
+  \ | Unnecessary noise | Detect via `shutil.which()`, skip silently if absent |\n\
+  \n## Test Plan\n\n**Behavioral tests (`.opencode/tests/behaviors/`):**\n1. `cli-auth-status-check.sh`:\
+  \ Mock `gh` and `gb` with controlled outputs, verify session-init emits correct\
+  \ status strings\n2. `cli-auth-status-redaction.sh`: Mock CLI that emits token in\
+  \ output, verify redaction\n3. `cli-auth-status-not-installed.sh`: Remove `gh`/`gb`\
+  \ from PATH, verify no `## CLI Auth Status` section emitted\n\n**Manual verification:**\n\
+  - Run `./.opencode/tools/session-init` and confirm `## CLI Auth Status` section\
+  \ appears after `## Repo Information`\n- Verify no sensitive data leaked in output"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1862
