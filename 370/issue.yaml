@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Behavioral mandates without runtime enforcement gates are suggestions
+  — audit and harden the enforcement architecture'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:31:28+00:00'
+updated_at: '2026-12-03T19:31:28+00:00'
