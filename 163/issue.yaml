@@ -1,7 +1,35 @@
 title: '[Task: #159] Phase 2.5: Mermaid in Skill Cards (all 43 skills)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #159\n**Phase:** 2.5\n\n## Objective\n\nAdd mermaid flowcharts\
+  \ to ALL 43 skill cards showing workflow structure.\n\n## Tasks\n\n### RED Phase\
+  \ (Test First)\n1. **Write behavioral test** — Create `.opencode/tests/behaviors/skill-card-diagrams.sh`\
+  \ that:\n   - Runs opencode-cli with isolated home\n   - Prompts: \"Show me the\
+  \ approval-gate workflow as a diagram\"\n   - **Expected behavior (BEFORE fix):**\
+  \ Agent says \"no diagram available\" or describes workflow in text only\n   - **Expected\
+  \ behavior (AFTER fix):** Agent renders mermaid flowchart from skill card\n   -\
+  \ FAILS if agent cannot produce diagram or says diagrams don't exist\n2. **Verify\
+  \ RED state** — Run test, confirm FAIL (current skill cards lack diagrams)\n3. **Commit\
+  \ test** — `git add .opencode/tests/behaviors/skill-card-diagrams.sh`, commit: `test(#163):\
+  \ RED phase - skill card diagram behavior`\n\n### GREEN Phase (Implementation)\n\
+  4. **Add diagrams to all 43 skills:**\n   - Use `flowchart TD` for workflow diagrams\n\
+  \   - Use `stateDiagram-v2` for state machines\n   - Decision points: diamond shapes\
+  \ with labeled branches\n   - NO workflow state markers (✅, \U0001F504, ❌)\n5. **Verify\
+  \ GREEN state** — Run test from Step 1, confirm PASS (agent renders diagrams)\n\
+  6. **Commit implementation** — `git add .opencode/skills/*/SKILL.md`, commit: `feat(#163):\
+  \ GREEN phase - add mermaid diagrams to 43 skills`\n\n### REFACTOR Phase (Cleanup)\n\
+  7. **Review diagram consistency** — Ensure all diagrams render, follow standards\n\
+  8. **Run behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n9. **Commit refactor** — If any cleanup needed: `refactor(#163):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] All 43 SKILL.md files have mermaid diagrams\n- [ ] GREEN\
+  \ behavioral test PASSING (agent renders diagrams when asked)\n- [ ] Diagrams follow\
+  \ standards (no workflow state markers)\n\n## RED/GREEN Test Mapping\n\n- **RED:**\
+  \ `.opencode/tests/behaviors/skill-card-diagrams.sh` — tests agent can render skill\
+  \ card diagrams\n- **GREEN:** Agent behavior changed — produces mermaid diagrams\
+  \ from skill cards\n- **REFACTOR:** Behavioral test suite passes, no regressions\n\
+  \n---\n\nSTATUS: 1.4 (REVISED - NEEDS APPROVAL)\n\nCo-authored with AI: OpenCode\
+  \ (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:14:52+00:00'
-updated_at: '2026-12-03T19:14:52+00:00'
+updated_at: '2026-12-03T19:14:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/163
