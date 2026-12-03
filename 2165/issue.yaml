@@ -202,7 +202,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2163/`](https://github.c
 
   '
 created_at: '2026-07-27T14:26:47+00:00'
-updated_at: '2026-12-03T17:54:11+00:00'
+updated_at: '2026-12-03T18:57:20+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -213,3 +213,4 @@ sweep_evidence: 'The specified work is already implemented in the live harness: 
   problem is addressed.'
 number: 2165
 github_url: https://github.com/michael-conrad/.opencode/issues/2165
+remote_url: https://github.com/michael-conrad/.opencode/issues/2165
