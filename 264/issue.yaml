@@ -1,7 +1,301 @@
 title: '[PLAN] Pipeline-stage approval labels to replace single needs-approval label'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Replace the single `needs-approval` label with eight pipeline-stage-specific `approved-for-*`
+  labels so the agent always knows at a glance what was authorized, eliminating context-budget
+  waste from re-verifying the override rule. The labels serve as persistent authority
+  records through all downstream stages.
+
+
+  ## Scope-to-Label Mapping (Single Source of Truth)
+
+
+  | Scope | Label | halt_at |
+
+  |-------|-------|---------|
+
+  | `for_spec` | `approved-for-spec` | spec_created |
+
+  | `for_plan` | `approved-for-plan` | plan_created |
+
+  | `for_implementation` | `approved-for-implementation` | implementation_complete
+  |
+
+  | `for_code_review` | `approved-for-code-review` | code_review_ready |
+
+  | `for_pr` | `approved-for-pr` | pr_created |
+
+  | `pr_only` | `approved-for-pr-only` | pr_created |
+
+  | `review_only` | `approved-for-review` | code_review_ready |
+
+  | `standard` (default) | `approved-for-review-prep` | review_prep |
+
+
+  ## Label Lifecycle
+
+
+  1. **On authorization**: Apply matching `approved-for-*` label. Remove any prior
+  `approved-for-*` and `needs-approval`.
+
+  2. **On re-authorization**: Replace — old label removed, new one applied.
+
+  3. **On stage completion**: Label stays — it is a persistent authority record.
+
+  4. **Absence**: No `approved-for-*` label = awaiting approval (equivalent to old
+  `needs-approval`).
+
+
+  ---
+
+
+  ### Phase 1: Scope-to-Label Mapping Table (Single Source of Truth)
+
+
+  **Task**: Add the mapping table and label lifecycle rules to `approval-gate/SKILL.md`
+  as the authoritative reference. Update `010-approval-gate.md` guideline to reference
+  the skill-level table rather than containing its own copy.
+
+
+  **Files changed**:
+
+  - `.opencode/skills/approval-gate/SKILL.md` — add mapping table in a new "Approval
+  Labels" section
+
+  - `.opencode/guidelines/010-approval-gate.md` — update "Label Handling" section
+  to reference the skill table, replace `needs-approval` references with "no `approved-for-*`
+  label"
+
+
+  **Success criteria**:
+
+  - SC-P1-001: `approval-gate/SKILL.md` contains the complete scope-to-label mapping
+  table with all eight rows
+
+  - SC-P1-002: `010-approval-gate.md` "Label Handling" section references the skill-level
+  mapping and no longer describes `needs-approval` as the sole label
+
+
+  ---
+
+
+  ### Phase 2: approval-gate Label Application/Replacement Logic
+
+
+  **Task**: Update `verify-authorization` task to apply/replace `approved-for-*` labels
+  after scope resolution. On authorization, determine the correct label from the mapping
+  table, apply it, and remove any prior `approved-for-*` or `needs-approval` label.
+  On re-authorization, replace with the new scope''s label.
+
+
+  **Files changed**:
+
+  - `.opencode/skills/approval-gate/tasks/verify-authorization.md` — add label application
+  step after scope resolution
+
+
+  **Success criteria**:
+
+  - SC-P2-001: `verify-authorization` applies the correct `approved-for-*` label based
+  on resolved `authorization_scope`
+
+  - SC-P2-002: Prior `approved-for-*` labels are removed before the new one is applied
+
+  - SC-P2-003: `needs-approval` label is removed during label application
+
+  - SC-P2-004: Re-authorization replaces (never appends) the label
+
+
+  ---
+
+
+  ### Phase 3: issue-operations Platform Adapter Updates
+
+
+  **Task**: Update all three platform adapters (GitHub MCP, GitBucket API, Local)
+  to recognize and handle the eight new `approved-for-*` labels. Deprecate `needs-approval`
+  handling.
+
+
+  **Files changed**:
+
+  - `.opencode/skills/issue-operations/SKILL.md` — update label references
+
+  - `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md` — update label
+  manifest
+
+  - `.opencode/skills/issue-operations/platforms/gitbucket-api/SKILL.md` — update
+  label manifest
+
+  - `.opencode/skills/issue-operations/platforms/local/SKILL.md` — update label manifest
+
+
+  **Success criteria**:
+
+  - SC-P3-001: `issue-operations` recognizes all eight `approved-for-*` labels
+
+  - SC-P3-002: GitHub MCP adapter supports label application/removal for all eight
+
+  - SC-P3-003: GitBucket API adapter supports label application/removal for all eight
+
+  - SC-P3-004: Local platform adapter supports all eight labels in frontmatter
+
+  - SC-P3-005: `needs-approval` label is deprecated in all adapters
+
+
+  ---
+
+
+  ### Phase 4: Guideline Updates — Strip needs-approval References
+
+
+  **Task**: Remove all `needs-approval` label references from guidelines and replace
+  with "no `approved-for-*` label = awaiting approval" semantics. Update critical
+  rules to reflect the label-based authority model.
+
+
+  **Files changed**:
+
+  - `.opencode/guidelines/000-critical-rules.md` — update authorization label references
+
+  - `.opencode/guidelines/010-approval-gate.md` — (already updated in Phase 1, verify
+  completeness)
+
+  - `.opencode/guidelines/020-go-prohibitions.md` — update label references
+
+
+  **Success criteria**:
+
+  - SC-P4-001: The string `needs-approval` no longer appears in any guideline file
+
+  - SC-P4-002: The string `needs-approval` no longer appears in any skill file
+
+  - SC-P4-003: `000-critical-rules.md` references "no `approved-for-*` label" instead
+  of `needs-approval`
+
+
+  ---
+
+
+  ### Phase 5: Enforcement Test Updates (Behavioral TDD)
+
+
+  **Task**: Add behavioral enforcement tests that verify the agent applies correct
+  labels on authorization, replaces labels on re-authorization, and does not reference
+  `needs-approval`. Update content-verification tests to confirm `needs-approval`
+  string absence and new label presence.
+
+
+  **Files changed**:
+
+  - `.opencode/tests/behaviors/` — new behavioral test scenarios
+
+  - `.opencode/tests/test-enforcement.sh` scenarios — update label expectations
+
+
+  **Success criteria**:
+
+  - SC-P5-001: Behavioral test verifies agent applies `approved-for-plan` on `for_plan`
+  authorization
+
+  - SC-P5-002: Behavioral test verifies agent replaces label on re-authorization (e.g.,
+  `for_plan` → `for_pr`)
+
+  - SC-P5-003: Behavioral test verifies agent does NOT reference `needs-approval`
+  as active label
+
+  - SC-P5-004: Content-verification test confirms `needs-approval` absent from all
+  guideline/skill files
+
+  - SC-P5-005: Content-verification test confirms `approved-for-*` strings present
+  in approval-gate skill
+
+
+  ---
+
+
+  ## Affected Files Summary
+
+
+  | File | Phase | Change |
+
+  |------|-------|--------|
+
+  | `approval-gate/SKILL.md` | P1 | Add mapping table + lifecycle rules |
+
+  | `010-approval-gate.md` | P1 | Update Label Handling section |
+
+  | `verify-authorization.md` | P2 | Add label application step |
+
+  | `issue-operations/SKILL.md` | P3 | Recognize new label set |
+
+  | `platforms/github-mcp/SKILL.md` | P3 | Update label manifest |
+
+  | `platforms/gitbucket-api/SKILL.md` | P3 | Update label manifest |
+
+  | `platforms/local/SKILL.md` | P3 | Update label manifest |
+
+  | `000-critical-rules.md` | P4 | Replace needs-approval references |
+
+  | `020-go-prohibitions.md` | P4 | Replace needs-approval references |
+
+  | `test/behaviors/` | P5 | New behavioral tests |
+
+  | `test-enforcement.sh` | P5 | Update content-verification scenarios |
+
+
+  ## Dependencies
+
+
+  - Phase 2 depends on Phase 1 (mapping table must exist before logic references it)
+
+  - Phase 3 is independent of Phase 2 (adapter changes are mechanical)
+
+  - Phase 4 depends on Phase 1 (guidelines reference the new mapping)
+
+  - Phase 5 depends on Phase 2 and Phase 4 (tests verify behavior + text absence)
+
+
+  ## Constraints
+
+
+  - Changes confined to `.opencode/` submodule
+
+  - Authorization scope parsing logic NOT changed
+
+  - `halt_at` determination NOT changed
+
+  - No new pipeline stages added
+
+  - No label-color or GitHub UI changes
+
+  - `needs-approval` label must be manually deleted from GitHub after deploy
+
+  - All eight `approved-for-*` labels must be manually created in GitHub before deploy
+
+
+  ## Non-Requirements
+
+
+  - Scope parsing logic is unchanged
+
+  - halt_at determination is unchanged
+
+  - No new pipeline stages
+
+  - No GitHub UI/color changes
+
+
+  ---
+
+
+  🤖 [PLAN] Auto-created via `for_pr` gap-fill cascade. Pipeline scope: `for_pr` (`halt_at=pr_created`).
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:21:41+00:00'
-updated_at: '2026-12-03T19:21:41+00:00'
+updated_at: '2026-12-03T19:21:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/264
