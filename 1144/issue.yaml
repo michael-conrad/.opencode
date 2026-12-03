@@ -1,8 +1,60 @@
 title: '[FIX] solve tool — reject dict-format preconditions/postconditions/invariants
   with clear error'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nIssue #1141 reported `solve prove` crashing on dict-format preconditions.\
+  \ Investigation reveals the defect is broader: **all three solver actions (`check`,\
+  \ `model`, `prove`) fail when preconditions, postconditions, or invariants use dict\
+  \ format** (`{name, expr}` keys) instead of bare string expressions.\n\nThe contract\
+  \ YAML schema supports both formats:\n\n```yaml\n# Flat format (works, documented\
+  \ in #872)\npreconditions:\n  - a == True\n\n# Dict format (crashes — not a valid\
+  \ format)\npreconditions:\n  - name: a\n    expr: a == True\n```\n\n`solve model`\
+  \ and `solve check` also have the same bug.\n\n## Investigation\n\nThe `{name, expr}`\
+  \ dict format is **not a valid schema variant**. Exhaustive research found:\n\n\
+  - No external convention uses this format (DDG search, arXiv VeriODD paper, published\
+  \ Z3+YAML projects)\n- No spec defines it (spec #872 documents flat strings only)\n\
+  - No real contract file uses it (zero matches across all 4 `./tmp/` contracts)\n\
+  - It was introduced as unreviewed test fixture detritus during #1107 pre-red-baseline\
+  \ work\n\nThe dict format would also create **schema divergence** between `solve`\
+  \ and `plan` — both tools read YAML files with `preconditions`/`effects` fields\
+  \ but would accept different sub-types for the same field name, making the combined\
+  \ workflow fragile.\n\n## Root Cause\n\nThree functions in `.opencode/tools/solve`\
+  \ iterate over preconditions/postconditions/invariants and pass each item directly\
+  \ to `_eval_expr()`, which calls `eval()` expecting a string. When the item is a\
+  \ dict, `eval()` receives `{\"name\": ..., \"expr\": ...}` and crashes.\n\nAffected\
+  \ code locations (`_action_check`, `_action_model`, `_action_prove`):\n\n| Function\
+  \ | Lines | Expression type | Dict handling? |\n|----------|-------|-----------------|----------------|\n\
+  | `_action_check` | 157–158 | preconditions | No |\n| `_action_check` | 175–176\
+  \ | postconditions | No |\n| `_action_check` | 179–180 | invariants | No |\n| `_action_model`\
+  \ | 209–210 | preconditions | No |\n| `_action_model` | 213–214 | invariants | No\
+  \ |\n| `_action_prove` | 242–243 | preconditions | No |\n| `_action_prove` | 246–247\
+  \ | invariants | No |\n\n## Solution\n\nAdd a shared validation function `_normalize_exprs(items)\
+  \ -> list[str]` at all 7 iteration sites that:\n\n1. Accepts a list (or single item)\
+  \ that may contain strings or dicts with `{name, expr}`\n2. Dict format → **reject\
+  \ with `_die()`**: `\"precondition items must be string expressions, got dict —\
+  \ use flat format: '- <z3-expr>'. Offending item: {item}\"` — fail-fast on schema\
+  \ violation\n3. String format → pass through as-is\n4. Empty/none → return empty\
+  \ list\n\nThis replaces all 7 inline `for expr in X if isinstance(X, list) else\
+  \ [X]:` patterns with `for expr in _normalize_exprs(X):`.\n\nThe function also handles\
+  \ the `isinstance(list)` guard currently duplicated at every site, so the fix removes\
+  \ both the duplication and the missing inner-type check.\n\n## Files\n\n- `.opencode/tools/solve`\
+  \ — 3 functions affected, 7 iteration sites, 1 new helper\n\n## Success Criteria\n\
+  \n| ID | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `solve prove --theorem` with flat-format preconditions returns VALID/INVALID\
+  \ (no regression) | `behavioral` | `opencode-cli run` with existing test contract\
+  \ | \n| SC-2 | `solve check` with flat-format preconditions returns SAT/UNSAT (no\
+  \ regression) | `behavioral` | `opencode-cli run` with existing test contract |\n\
+  | SC-3 | `solve model --query` with flat-format preconditions returns SAT/UNSAT\
+  \ (no regression) | `behavioral` | `opencode-cli run` with existing test contract\
+  \ |\n| SC-4 | All 3 actions with dict-format precondition → clear `_die()` error\
+  \ message mentioning \"must be string expressions\" | `behavioral` | `opencode-cli\
+  \ run` with dict-format contract → exit 2 + stderr contains expected error |\n|\
+  \ SC-5 | All 3 actions with dict-format invariant/postcondition → same clear error\
+  \ | `behavioral` | Test contract with dict-format invariants + postconditions |\n\
+  | SC-6 | Single precondition (not in list) still handled correctly | `behavioral`\
+  \ | Contract with single string precondition (the `isinstance(X, list) else [X]`\
+  \ edge case) |\n\n## Dependencies\n\nNone — single-file change to existing tool.\n\
+  \n---\n\nCo-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:19:27+00:00'
-updated_at: '2026-12-03T20:19:27+00:00'
+updated_at: '2026-12-03T20:19:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1144
