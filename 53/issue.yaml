@@ -1,7 +1,66 @@
 title: '[SPEC-FIX] Formalize Guidelines (P5 — Batch Operation)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nAdd `yaml+symbolic` v2.0 blocks to all 32 guideline files, starting\
+  \ with the highest-normative-density guidelines and working down.\n\nPart of [SPEC]\
+  \ Skill Deck Formal Analysis Engine and Rewrite #36. P5 guidelines.\n\nDepends on:\
+  \ #37, #39, all P0-P4 skill rewrites (guidelines reference skill enforcement checkpoints,\
+  \ so skills must be formalized first).\n\n## Approach\n\nGuidelines are prose-only\
+  \ documents — they don't have tasks or decomposition mandates. They get:\n\n1. **`rules`**\
+  \ sections formalizing their normative declarations (MUST/SHALL/NEVER/FORBIDDEN/REQUIRED)\n\
+  2. **Cross-references** to skill enforcement checkpoints that implement each rule\n\
+  3. **No `tasks` or `decomposition`** — guidelines don't dispatch, skills do\n\n\
+  This is a batch operation, not per-guideline issues. The batch is ordered by normative\
+  \ density (highest first).\n\n## Priority Order by Normative Density\n\n| Priority\
+  \ | Guideline | Normative Terms | Density | Key Rules |\n|----------|-----------|----------------|---------|-----------|\n\
+  | 1 | `000-critical-rules.md` | 280 | 24.71% | The canonical enforcement document\
+  \ — all critical violations |\n| 2 | `060-tool-usage.md` | 21 | 12.96% | Tool priority\
+  \ hierarchy, path rules, temp file rules |\n| 3 | `020-go-prohibitions.md` | 29\
+  \ | 10.82% | GO command restrictions (already has v1.0 symbolic block) |\n| 4 |\
+  \ `091-incremental-build.md` | 21 | 10.61% | Item decomposition, per-item TDD |\n\
+  | 5 | `070-environment.md` | 21 | 7.84% | Environment variable rules |\n| 6 | `080-code-standards.md`\
+  \ | 27 | 6.05% | Code standards, enforcement test mandate |\n| 7 | `050-scope-autonomy.md`\
+  \ | 5 | 6.76% | Scope and autonomy rules |\n| 8 | `117-session-trigger-behavior.md`\
+  \ | 5 | 6.58% | Trigger suppression, diff analysis |\n| 9 | `100-persistence.md`\
+  \ | 13 | 12.26% | Work state persistence |\n| 10 | `090-data-integrity.md` | 11\
+  \ | 11.83% | Data integrity rules |\n| 11-32 | Remaining 22 guidelines | varies\
+  \ | <6% | Lower density, formalized in batches |\n\n## Key Enforcement Cross-References\n\
+  \nEvery critical rule in `000-critical-rules.md` must map to at least one skill\
+  \ enforcement checkpoint. Examples:\n\n| Critical Rule | Skill Enforcement Checkpoint\
+  \ |\n|--------------|------------------------------|\n| Worktree bypass | `git-workflow/pre-work`\
+  \ post condition `worktree_path_is_set == true` |\n| No commits to main | `git-workflow/pre-work`\
+  \ gate `not_on_main == true` |\n| Skipping verification | `verification-before-completion/verify`\
+  \ gate `all_sc_pass == true` |\n| Uncommitted changes after implementation | `finishing-a-development-branch/checklist`\
+  \ post condition `branch_pushed == true` |\n| Fabricating URLs | `git-workflow/review-prep`\
+  \ gate `url_source != 'template'` |\n| Issue body erasure | `spec-auditor/*` gate\
+  \ `new_body_length >= 0.8 * original_body_length` |\n| Missing AI co-authored attribution\
+  \ | `issue-operations/creation` post condition `byline_present == true` |\n\n##\
+  \ Schema for Guidelines\n\n```yaml\nschema_version: \"2.0\"\nlast_updated: \"<ISO\
+  \ timestamp>\"\nrules:\n  - id: critical-rules-001\n    title: \"Worktree required\
+  \ before file edits\"\n    conditions:\n      all:\n        - \"file_edit_requested\
+  \ == true\"\n        - \"worktree_path_is_set == false\"\n    actions:\n      -\
+  \ HALT\n    conflicts_with: []\n    requires: []\n    triggers: [git-workflow]\n\
+  \    source: \"000-critical-rules.md §Worktree Bypass\"\n    enforcement_checkpoint:\n\
+  \      skill: git-workflow\n      task: pre-work\n      post_condition: worktree_path_is_set\n\
+  ```\n\nThe new `enforcement_checkpoint` field links each rule to the skill task\
+  \ that enforces it. This is what `skildeck lint --type enforcement-gap` checks.\n\
+  \n## Testing (TDD)\n\n### Symbolic Tests\n\n1. All 32 guidelines have `yaml+symbolic`\
+  \ v2.0 blocks\n2. `000-critical-rules.md` has `enforcement_checkpoint` on every\
+  \ critical rule\n3. `skildeck lint --type enforcement-gap` reports zero missing\
+  \ enforcement checkpoints\n4. All `source` fields in rules trace back to the correct\
+  \ guideline section\n5. `020-go-prohibitions.md` v1.0 block migrated to v2.0 without\
+  \ data loss\n6. `010-approval-gate.md` v1.0 block migrated to v2.0 without data\
+  \ loss\n7. `015-pre-spec-inspection.md` v1.0 block migrated to v2.0 without data\
+  \ loss\n\n### Behavioral Tests\n\nGuidelines don't need separate behavioral tests\
+  \ — they're enforced through skills. The enforcement-gap analysis is the test: every\
+  \ critical rule must map to a skill enforcement checkpoint that has its own behavioral\
+  \ test.\n\n## Acceptance Criteria\n\n- [ ] All 32 guidelines have `yaml+symbolic`\
+  \ v2.0 blocks\n- [ ] `000-critical-rules.md` has `enforcement_checkpoint` on every\
+  \ critical rule\n- [ ] `skildeck lint --type enforcement-gap` reports zero missing\
+  \ checkpoints\n- [ ] Existing v1.0 blocks migrated to v2.0 without data loss\n-\
+  \ [ ] All `source` fields trace to correct guideline sections\n- [ ] Normative density\
+  \ matches existing counts (no rules lost in formalization)\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:09:19+00:00'
-updated_at: '2026-12-03T19:09:19+00:00'
+updated_at: '2026-12-03T19:09:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/53
