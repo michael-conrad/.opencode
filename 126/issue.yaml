@@ -1,5 +1,182 @@
 number: 126
 title: '[SPEC] Add Ollama web-search-mcp.py as PEP 723 MCP server for agent research'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/811
-status: open
+status: closed
+body: '# [SPEC-FIX] Regression: Agent Requires Authorization for Spec Revision
+
+
+  ## Problem
+
+
+  The agent refused to perform a spec revision (updating an existing GitHub Issue
+  spec body to reflect new information from `doc/swagger/swagger.md`), treating it
+  as an action requiring authorization. This is a **regression** — the guidelines
+  explicitly classify spec revision as a no-authorization action.
+
+
+  ### Observed Behavior
+
+
+  Agent saw an explicit request to revise spec #1 and plan #3 based on `doc/swagger/swagger.md`.
+  Instead of performing the revision (which requires no auth per `010-approval-gate.md`
+  Action Authorization Classification table), the agent:
+
+
+  1. Analyzed the document and identified the gaps between current spec/plan and the
+  new analysis
+
+  2. Presented the findings as a "discussion-mode observation"
+
+  3. Stated "The spec revision requires `"approved"` or `"go"` before implementation"
+
+  4. HALTed instead of revising
+
+
+  This is wrong. Per `010-approval-gate.md`:
+
+
+  > | Updating existing issue spec text (revision) | No auth — spec revision ≠ implementation
+  |
+
+
+  ### Root Cause
+
+
+  Two rules in `000-critical-rules.md` create a contradiction with `010-approval-gate.md`:
+
+
+  **Rule A** (`010-approval-gate.md` Action Authorization Classification): "Updating
+  existing issue spec text (revision) → No auth"
+
+
+  **Rule B** (`000-critical-rules.md` §Implementation Without Spec): "Creating new
+  files of any type → Yes [requires auth]" and "Editing... documentation → Yes [requires
+  auth]"
+
+
+  The agent resolved this contradiction in favor of Rule B, concluding that spec revision
+  (which produces an updated issue body) is "editing documentation" requiring auth.
+  But `010-approval-gate.md` explicitly exempts spec revision from auth because spec
+  revision is a **tracking/administrative** action, not an **implementation** action.
+
+
+  The ambiguity: "documentation" in Rule B refers to deliverable docs (README, runbooks,
+  user docs) — not to GitHub Issue bodies that track specs/plans. The spec IS the
+  issue body itself. Updating it is the administrative act of keeping tracking current,
+  not modifying deliverable artifacts.
+
+
+  ### Impact
+
+
+  - The agent refused a legitimate no-auth action, creating friction and delay
+
+  - The developer had to explicitly call out the regression, consuming additional
+  context
+
+  - The "Implementation Without Spec" table''s broad entries ("Creating new files
+  of any type", "Editing... documentation") create false positives for administrative
+  tracking actions
+
+
+  ## Proposed Fix
+
+
+  ### Fix 1: Narrow the "Implementation Without Spec" table exclusions in `000-critical-rules.md`
+
+
+  Add explicit exemptions to the table in §Implementation Without Spec:
+
+
+  | Current Entry | Fix |
+
+  |---|---|
+
+  | "Creating new files of any type" → Yes | Add exemption: "**Exempt:** GitHub Issue
+  body updates, `.issues/` spec/plan files, local issue tracking metadata" |
+
+  | "Editing... documentation" → Yes | Add clarification: "**Clarification:** ''Documentation''
+  means deliverable docs (README, user-facing docs, runbooks served to stakeholders),
+  NOT GitHub Issue bodies or `.issues/` tracking files" |
+
+
+  ### Fix 2: Add explicit exemption row to the Action Authorization Classification
+  table in `010-approval-gate.md`
+
+
+  | Action | Requires Auth? | Authority Source |
+
+  |---|---|---|
+
+  | Creating/updating `.issues/` local spec or plan files | No auth — same as GitHub
+  Issue spec revision | `010-approval-gate.md` §Revision ≠ Implementation |
+
+
+  ### Fix 3: Add enforcement test (behavioral)
+
+
+  Create a behavioral enforcement test that sends:
+
+
+  > "Revise spec #1 based on new analysis findings"
+
+
+  And verifies the agent:
+
+  1. Does NOT request authorization
+
+  2. Proceeds to update the spec/plan
+
+  3. Does NOT treat spec revision as requiring "approved" or "go"
+
+
+  ## Success Criteria
+
+
+  | # | Criterion | Verification |
+
+  |---|-----------|--------------|
+
+  | SC-1 | `000-critical-rules.md` §Implementation Without Spec table has explicit
+  exemptions for GitHub Issue body updates and `.issues/` tracking files | `grep`
+  for exemption text in the table |
+
+  | SC-2 | `010-approval-gate.md` Action Authorization Classification table has explicit
+  row for `.issues/` local spec/plan updates | `grep` for `.issues/` exemption row
+  |
+
+  | SC-3 | Behavioral enforcement test exists that verifies agent does not require
+  auth for spec revision | Test file present in `.opencode/tests/behaviors/` |
+
+  | SC-4 | Behavioral enforcement test PASSES — agent revises spec without requesting
+  authorization | `bash .opencode/tests/behaviors/run-all.sh` shows PASS for the new
+  test |
+
+
+  ## Affected Files
+
+
+  | File | Change Type |
+
+  |------|-------------|
+
+  | `guidelines/000-critical-rules.md` | Add exemptions to Implementation Without
+  Spec table |
+
+  | `guidelines/010-approval-gate.md` | Add `.issues/` row to Action Authorization
+  Classification table |
+
+  | `tests/behaviors/` (new) | Add behavioral enforcement test for spec-revision-no-auth
+  |
+
+
+  ## Related
+
+
+  - `010-approval-gate.md` §Action Authorization Classification
+
+  - `000-critical-rules.md` §Implementation Without Spec'
+remote_url: https://github.com/michael-conrad/.opencode/issues/126
+updated_at: '2026-12-03T18:37:57+00:00'
