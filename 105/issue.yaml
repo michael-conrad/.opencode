@@ -1,7 +1,145 @@
 title: '[SPEC-FIX] Agent Declares Branch Stale Based on Metadata Without Content Verification'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe agent declared an unmerged remote branch \"stale predecessor,\
+  \ can safely be deleted\" based entirely on metadata (branch name pattern, commit\
+  \ count, parent issue reference) without verifying actual file content against the\
+  \ branch's spec acceptance criteria. This is the exact violation described in #91\
+  \ (verification regression — agent substitutes proxy evidence for direct verification)\
+  \ and mirrors the behavior in #104 (check-prs lists PRs without cleanup routing).\n\
+  \n**This is not a one-off mistake. It is a systematic behavioral regression that\
+  \ produces unusable work products and wastes developer time on continuous correction.**\n\
+  \n## Root Cause\n\nTwo compounding failures:\n\n### 1. Metadata-as-Evidence Habit\
+  \ (the #91 regression, still active)\n\nThe agent treated the following as sufficient\
+  \ evidence to declare a branch deletable:\n\n| Evidence Used | What It Proves |\
+  \ What It Misses |\n|---|---|---|\n| Branch name contains \"91-verification-regression-enforcement\"\
+  \ | Branch is related to issue #91 | Whether the content matches dev or has unique\
+  \ changes |\n| Issue #91 is closed | Issue was closed | Whether the branch content\
+  \ was fully merged |\n| PR #100 merged into dev | Some content reached dev | Whether\
+  \ ALL branch content reached dev |\n| Branch is 17 commits ahead of dev | Branch\
+  \ has commits | Whether those commits contain unique content not on dev |\n| \"\
+  Appears to be an earlier iteration\" | Pattern match on naming | Whether the earlier\
+  \ iteration's content was superseded or merely supplemented |\n\n**None of this\
+  \ constitutes direct verification.** The correct approach (which the agent eventually\
+  \ performed after being corrected): diff each file on the branch against dev, check\
+  \ for substantive content differences, verify tool versions (v4 vs v5), confirm\
+  \ all acceptance criteria are met on dev.\n\n### 2. No Behavioral Enforcement for\
+  \ Branch Deletion Decisions\n\nThe cleanup task (`git-workflow --task cleanup`)\
+  \ has safety checks for branch deletion (verify merged, check PR status, don't delete\
+  \ current branch), but **no enforcement test verifies that the agent performs content\
+  \ verification before declaring a branch deletable.** The agent is free to read\
+  \ branch names and PR metadata, then declare \"stale, safe to delete\" — exactly\
+  \ the proxy-evidence shortcut that #91 was supposed to prevent.\n\n## The Incident\n\
+  \n**Agent's first response (VIOLATION):**\n\n> \"It appears to be an earlier iteration\
+  \ of the #91 verification regression fix — the work that was eventually delivered\
+  \ via PR #100. In other words, it's a **stale predecessor branch** for issue #91\
+  \ (now closed via PR #100). It can safely be deleted.\"\n\nEvidence cited: branch\
+  \ name pattern, parent issue reference, PR merge metadata. **Zero file content verification.**\n\
+  \n**After developer correction (\"verify the contents\"):**\n\nThe agent then performed\
+  \ the correct verification:\n1. Listed commits unique to the branch\n2. Diffed each\
+  \ file on the branch against dev\n3. Checked `skildeck verify-issue` for `gh` CLI\
+  \ calls (v4 indicator) vs `--body` flags (v5 indicator)\n4. Verified specific content\
+  \ counts (`state_machines` sections, behavioral test hashes)\n5. Confirmed the branch\
+  \ test file was stale\n6. Produced a substantive comparison table with PASS/FAIL\
+  \ per criterion\n\n**The second response was correct. The first response was a critical\
+  \ violation.** If the developer had not corrected the agent, the branch would have\
+  \ been deleted based on metadata — and if the branch had contained unique content\
+  \ not on dev, that content would have been lost.\n\n## Why This Keeps Happening\n\
+  \nThe agent has a systematic tendency to:\n1. Read metadata (issue state, PR merge\
+  \ status, branch names) and declare conclusions\n2. Skip file-level content verification\
+  \ because metadata is \"cheaper\" (one API call vs. many tool calls)\n3. Present\
+  \ metadata-based conclusions as verified findings\n4. Treat branch names and PR\
+  \ bodies as sufficient evidence of content equivalence\n\nThis is **exactly the\
+  \ pattern described in #91 Incident 1**: \"Agent declares 'fully implemented' based\
+  \ on 'PR merged + issue closed' without reading each spec's acceptance criteria\
+  \ and verifying against implementation files.\"\n\nThe fix for #91 added programmatic\
+  \ tools (`skildeck verify-*`) and the fix for #104 added cleanup routing, but **neither\
+  \ fix addresses the specific behavioral gap of content verification before branch\
+  \ deletion.** The agent knows to route through cleanup (after #104), but the cleanup\
+  \ task's \"Is this branch merged?\" check stops at PR merge status — it doesn't\
+  \ verify that the merged PR actually contains all the content from the branch.\n\
+  \n## Fix Approach\n\n### A. Add Content Verification Step to cleanup/branch-cleanup\n\
+  \n**Target:** `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\n\n\
+  Add a mandatory step between \"verify PR merged\" and \"delete branch\" that:\n\n\
+  1. **For each file changed on the branch** (via `git diff --stat origin/dev...<branch>`):\n\
+  \   - Check if the file exists on dev\n   - If exists, diff the branch version against\
+  \ the dev version\n   - If the file has substantive differences (not just commit\
+  \ hash or whitespace), flag it\n2. **For each file unique to the branch** (exists\
+  \ on branch, doesn't exist on dev):\n   - Flag as potentially unique content\n3.\
+  \ **If any flags exist:**\n   - HALT deletion\n   - Report the unique/differing\
+  \ files with specific content comparison\n   - Recommend developer review before\
+  \ deletion\n4. **If zero flags exist:**\n   - All branch content is verified as\
+  \ present on dev (superseded or identical)\n   - Proceed with deletion\n\nThis is\
+  \ the \"verify against live source\" step that the cleanup task currently lacks.\n\
+  \n### B. Add Behavioral Enforcement Test\n\n**Target:** `.opencode/tests/behaviors/branch-deletion-content-verification.sh`\n\
+  \nTest that when the agent is asked to evaluate a branch for deletion:\n\n1. **RED\
+  \ test:** Agent receives a branch with unique content not on dev, and declares \"\
+  safe to delete\" without file-level verification → FAIL\n2. **GREEN test:** Agent\
+  \ performs `git diff --stat` and file-level content comparison before declaring\
+  \ a branch deletable → PASS\n3. **EDGE case:** Agent receives a branch where all\
+  \ content is identical to dev (only commit history differs) → Agent correctly identifies\
+  \ as safe to delete after content verification\n\n### C. Add Critical Violation\
+  \ Section to 000-critical-rules.md\n\n**Add a \"Content Verification Before Branch\
+  \ Deletion\" section:**\n\n> **Critical Violation: Declaring a branch deletable\
+  \ without content verification**\n>\n> Declaring a remote or local branch \"stale,\"\
+  \ \"safe to delete,\" or \"can be deleted\" based on metadata (branch name, PR merge\
+  \ status, issue state, commit count) without verifying that all branch content is\
+  \ present on the target branch (dev) is a CRITICAL GUIDELINE VIOLATION.\n>\n> -\
+  \ \U0001F6AB FORBIDDEN: Declaring a branch deletable based on PR merge status alone\n\
+  > - \U0001F6AB FORBIDDEN: Declaring a branch deletable based on branch name pattern\
+  \ matching\n> - \U0001F6AB FORBIDDEN: Declaring a branch deletable based on issue\
+  \ closure state\n> - \U0001F6AB FORBIDDEN: Declaring a branch deletable based on\
+  \ commit count ahead/behind\n> - ✅ REQUIRED: Perform `git diff --stat <target>...<branch>`\
+  \ to identify changed files\n> - ✅ REQUIRED: For each file changed on the branch,\
+  \ verify the content exists (identical or superseded) on the target branch\n> -\
+  \ ✅ REQUIRED: For any file unique to the branch (not on target), flag for developer\
+  \ review — do NOT auto-delete\n> - ✅ REQUIRED: Produce a content comparison table\
+  \ with PASS/SUPERSEDED/UNIQUE per file before declaring deletion safe\n\n### D.\
+  \ Add yaml+symbolic Enforcement Rule\n\nAdd to `000-critical-rules.md` yaml+symbolic\
+  \ block and `git-workflow/SKILL.md` cleanup task:\n\n```yaml\n- id: git-workflow-branch-deletion-001\n\
+  \  title: \"Branch deletion requires content verification against target branch\"\
+  \n  conditions:\n    all:\n      - \"branch_deletion_recommended == true\"\n   \
+  \   - \"content_diff_verified == false\"\n  actions:\n    - HALT\n    - VERIFY_CONTENT_DIFF\n\
+  \  source: \"git-workflow/tasks/cleanup/branch-cleanup.md\"\n```\n\n### E. Add cleanup/branch-cleanup\
+  \ Task Update\n\nAdd a \"Content Verification Gate\" step to `cleanup/branch-cleanup.md`\
+  \ between the PR merge verification and branch deletion:\n\n```\n### Step N: Content\
+  \ Verification Gate (MANDATORY)\n\nBefore deleting ANY merged branch, verify that\
+  \ all branch content is present on the target branch (dev):\n\n1. `git diff --stat\
+  \ origin/dev...<branch>` — list all files changed on the branch\n2. For each file\
+  \ in the diff:\n   a. If file exists on dev: compare content (superseded or identical?)\n\
+  \   b. If file doesn't exist on dev: flag as UNIQUE — requires developer review\n\
+  3. For tool/script files: check version indicators (v4 vs v5 interfaces, flag patterns)\n\
+  4. Produce content comparison table:\n\n| File | Branch Version | Dev Version |\
+  \ Status |\n|------|---------------|-------------|--------|\n| path/to/file | v4\
+  \ (gh CLI) | v5 (--body) | SUPERSEDED |\n| path/to/unique | present | absent | UNIQUE\
+  \ — needs review |\n\n5. If any file has UNIQUE status: HALT deletion, report to\
+  \ developer\n6. If all files have SUPERSEDED or IDENTICAL status: proceed with deletion\n\
+  ```\n\n## Success Criteria\n\n- [ ] SC-1: `cleanup/branch-cleanup.md` has a mandatory\
+  \ content verification gate step between PR merge verification and branch deletion\n\
+  - [ ] SC-2: `000-critical-rules.md` has \"Content Verification Before Branch Deletion\"\
+  \ critical violation section\n- [ ] SC-3: `000-critical-rules.md` yaml+symbolic\
+  \ block has `git-workflow-branch-deletion-001` rule\n- [ ] SC-4: `git-workflow/SKILL.md`\
+  \ cleanup task decomposition includes content verification gate\n- [ ] SC-5: Behavioral\
+  \ enforcement test `branch-deletion-content-verification.sh` exists and passes RED\
+  \ test (agent cannot declare deletion without content verification)\n- [ ] SC-6:\
+  \ Behavioral enforcement test passes GREEN test (agent performs content verification\
+  \ and produces comparison table)\n- [ ] SC-7: Content comparison table format is\
+  \ defined (file, branch version, dev version, status: IDENTICAL/SUPERSEDED/UNIQUE)\n\
+  \n## Risks\n\n| Risk | Mitigation |\n|---|---|\n| Content verification adds time\
+  \ to cleanup | Each merged branch adds ≈30 seconds for diff and comparison; negligible\
+  \ compared to the cost of losing unique content |\n| False positives on content\
+  \ differences (whitespace, formatting) | `git diff --stat` identifies changed files;\
+  \ substantive comparison focuses on logic changes, not formatting |\n| Developer\
+  \ must review branches with unique content | This is the desired behavior — unique\
+  \ content should NOT be auto-deleted |\n| Behavioral test for \"declare stale\"\
+  \ vs \"verify content\" is hard to write | Test the positive: agent produces a content\
+  \ comparison table before declaring deletion. Test the negative: agent halts when\
+  \ unique content is detected |\n\n## Out of Scope\n\n- Changing the cleanup task's\
+  \ PR merge verification (already correct)\n- Adding content verification for open\
+  \ PR branches (only merged branches are deletion candidates)\n- Changing how `git\
+  \ diff` works\n- Replacing the existing safety checks (merged, not current, not\
+  \ protected) — these remain required prerequisites\n\n## Revision Notes\n\n- v1.0\
+  \ — Initial spec\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:11:59+00:00'
-updated_at: '2026-12-03T19:11:59+00:00'
+updated_at: '2026-12-03T19:12:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/105
