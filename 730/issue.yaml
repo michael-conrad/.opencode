@@ -1,8 +1,41 @@
 title: '[SPEC-FIX] Bash guard breaks PEP 236 — `from __future__` after inline statement
   in PEP 723 scripts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe bash guard polyglot pattern (`\"\"\"\":\" ... \"\"\"`) is\
+  \ a Python expression statement. When it appears before `from __future__ import\
+  \ annotations`, Python raises `SyntaxError: from __future__ imports must occur at\
+  \ the beginning of the file` because PEP 236 requires future imports to precede\
+  \ all non-blank, non-comment lines.\n\n### Affected Files\n\nALL PEP 723 scripts\
+  \ with `from __future__ import annotations` after the bash guard are broken. The\
+  \ bash guard was inserted between the shebang and `# /// script` block, but `from\
+  \ __future__ import annotations` typically lives between the metadata block and\
+  \ the module docstring.\n\n**Confirmed broken:** `tools/session-init` — reproduced\
+  \ at runtime:\n\n```\n$ ./.opencode/tools/session-init\n  File \".../tools/session-init\"\
+  , line 63\n    from __future__ import annotations\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\
+  SyntaxError: from __future__ imports must occur at the beginning of the file\n```\n\
+  \n### Root Cause\n\nThe bash guard pattern (`\"\"\"\":\" ... \"\"\"`) is a real\
+  \ Python expression that evaluates to the string `\":\"`. This statement executes\
+  \ before `from __future__ import annotations` on line 12 (after metadata block),\
+  \ violating PEP 236.\n\n### Fix Approach\n\nReplace the broken guard with the canonical\
+  \ PEP 723 polyglot bash guard:\n\n```bash\n#!/usr/bin/env -S uv run --script\n\"\
+  exec\" \"uv\" \"run\" \"--script\" \"$0\" \"$@\" # Polyglot bash guard.\n# /// script\n\
+  # requires-python = \"~=3.12\"\n# dependencies = []\n# ///\n\nfrom __future__ import\
+  \ annotations # __future__ imports must be immediately after the PEP 723 header\n\
+  ```\n\nThis works because:\n- **Under Python**: The `\"exec\" \"uv\"...` string\
+  \ is a bare expression (discarded), `from __future__` is the first import — PEP\
+  \ 236 compliant.\n- **Under bash**: The `exec` replaces the shell with `uv run --script\
+  \ \"$0\" \"$@\"`, forwarding all args.\n\n### Success Criteria\n\n| SC | Description\
+  \ | Verification |\n|----|-------------|--------------|\n| SC-1 | All PEP 723 scripts\
+  \ use canonical header | `grep '\"exec\" \"uv\" \"run\" \"--script\"'` covers all\
+  \ PEP 723 scripts |\n| SC-2 | No script has the old broken guard | `grep -r '\"\"\
+  \"\":\"'` returns 0 |\n| SC-3 | All scripts run without SyntaxError | `uv run --script`\
+  \ batch passes |\n| SC-4 | Bash invocation works with args | `bash <script> \"spaced\
+  \ arg\"` passes args correctly |\n| SC-5 | Canonical header documented in guideline\
+  \ | `070-environment.md` updated |\n\n### Affected Files\n\nAll PEP 723 scripts\
+  \ (~68 across `tools/`, `tools/impl/`, `skills/*/scripts/`, `tests/`)\n\n### Non-Goals\n\
+  \n- No changes to native bash scripts\n- No changes to Python logic\n- No changes\
+  \ to dependency metadata"
 created_at: '2026-12-03T19:59:37+00:00'
-updated_at: '2026-12-03T19:59:37+00:00'
+updated_at: '2026-12-03T19:59:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/730
