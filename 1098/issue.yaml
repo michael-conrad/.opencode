@@ -1,5 +1,67 @@
 number: 1098
 title: '[SPEC] local-issues: print available repo qualifiers on repo-not-found errors'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
+- approved-for-pr
 github_url: https://github.com/michael-conrad/.opencode/issues/1098
 status: closed
+body: "> **Full spec and artifacts: [`.opencode/.issues/1098/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1098)**\
+  \ — this issue is a condensed exec summary; the authoritative spec lives in the\
+  \ `issues-data` branch.\n>\n> **Local artifacts:** `.opencode/.issues/1098/` — implementation\
+  \ plan, card catalogue, dependency contracts, research, designs, audit findings\n\
+  \n<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-Identifier:\
+  \ MIT -->\n<!-- Provenance: AI-generated -->\n\n## Problem\n\nWhen `local-issues`\
+  \ encounters a bare number on a mutation command (`update`, `close`, `delete`, `promote`)\
+  \ or a non-existent repo qualifier, it prints a terse error message with no indication\
+  \ of what valid qualifiers exist:\n\n```\nError: Use qualified form {repo}#{N} for\
+  \ mutations.\nError: repo 'foo' not found.\n```\n\nThe user (human or AI agent)\
+  \ is left guessing what repo names are available. The tool already has `_discover_repos()`\
+  \ which enumerates all child repos — the error sites just don't use it.\n\n## Design\n\
+  \nAdd a `_print_available_repos()` helper that prints the current repo + all discovered\
+  \ child repos with their qualifier name (what goes before `#N`) and filesystem path.\
+  \ Call it at each error site before `sys.exit(1)`.\n\n### Helper function\n\n```python\n\
+  def _print_available_repos() -> None:\n    \"\"\"Print current repo and all discovered\
+  \ child repos with qualifiers and paths.\"\"\"\n    current = Path(os.getcwd()).resolve()\n\
+  \    current_name = _resolve_repo_name()\n    repos = _discover_repos()\n    max_name_len\
+  \ = max(len(current_name), *[len(r.name) for r in repos])\n    print(\"Available\
+  \ qualifiers (use name#N format):\", file=sys.stderr)\n    print(f\"  {current_name:<{max_name_len}}\
+  \     {current}\", file=sys.stderr)\n    for child in repos:\n        print(f\"\
+  \  {child.name:<{max_name_len}}     {child}\", file=sys.stderr)\n```\n\n### Error\
+  \ sites to wire into\n\n| Site | Function | Current Error | Add `_print_available_repos()`\
+  \ |\n|------|----------|---------------|--------------------------------|\n| Bare\
+  \ number mutation | `_require_qualified()` | `Error: Use qualified form {repo}#{N}\
+  \ for mutations.` | After error, before `sys.exit(1)` |\n| Repo not found (via ensure)\
+  \ | `_ensure_repo()` | `Error: repo '{repo_name}' not found.` | After error, before\
+  \ `sys.exit(1)` |\n| Repo not found (via resolve) | `_resolve_qualified()` | `error:\
+  \ repo '{repo_name_val}' not found` | After error, before `sys.exit(1)` |\n\nThe\
+  \ `cmd_create()` collision site already names the valid qualifier inline — it does\
+  \ not need the full listing for that path specifically, but adding it for consistency\
+  \ would be acceptable.\n\n### Example output\n\n```\nError: Use qualified form {repo}#{N}\
+  \ for mutations.\nAvailable qualifiers (use name#N format):\n  opencode-config \
+  \    /home/user/git/opencode-config\n  .opencode           /home/user/git/opencode-config/.opencode\n\
+  ```\n\n### No change to exit codes\n\nAll three sites already exit with code 1.\
+  \ No exit code changes.\n\n## Affected Files\n\n| File | Change |\n|------|--------|\n\
+  | `tools/local-issues` | Add `_print_available_repos()` helper; wire into `_require_qualified()`,\
+  \ `_ensure_repo()`, `_resolve_qualified()` |\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `local-issues update` with bare number prints error + repo listing to stderr\
+  \ | `string` | `local-issues update --number 1 --status closed 2>&1` → output contains\
+  \ both error message and \"Available qualifiers\" section |\n| SC-2 | `local-issues\
+  \ update` with non-existent repo qualifier prints error + repo listing to stderr\
+  \ | `string` | `local-issues update --number nonexistent#1 --status closed 2>&1`\
+  \ → output contains repo not found + \"Available qualifiers\" section |\n| SC-3\
+  \ | `local-issues close` (same for delete, promote) with bare number prints repo\
+  \ listing | `string` | Same pattern as SC-1 for each mutation command |\n| SC-4\
+  \ | `local-issues close` with non-existent qualifier prints repo listing | `string`\
+  \ | Same pattern as SC-2 for each mutation command |\n| SC-5 | `local-issues read`\
+  \ with non-existent qualifier prints repo listing | `string` | `local-issues read\
+  \ --number nonexistent#1 2>&1` → \"Available qualifiers\" section and exit code\
+  \ 1 |\n| SC-6 | Exit code is 1 in all error cases (unchanged) | `behavioral` | Execute\
+  \ each error case and inspect exit code via `echo $?` |\n\n## Implementation Notes\n\
+  \n- `_discover_repos()` is already called in other code paths — no new dependency\n\
+  - Column alignment uses `max(len(r.name) for r in repos)` for tidy formatting\n\
+  - Output goes to stderr (`file=sys.stderr`) — consistent with existing error messages\n\
+  - The `_print_available_repos()` helper can be called from any error site that needs\
+  \ to show available repos\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1098
+updated_at: '2026-12-03T18:41:00+00:00'
