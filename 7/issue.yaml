@@ -1,8 +1,146 @@
 title: '[SPEC-FIX] Byline enforcement bypass on direct API calls to github_issue_write
   and github_create_pull_request'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  AI co-authored attribution bylines are missing from posted content when agents bypass
+  the `issue-operations` skill and call `github_issue_write` or `github_create_pull_request`
+  directly. The current enforcement only exists inside `issue-operations/tasks/creation.md`
+  Step 3 and `issue-operations/tasks/comment.md` Step 3.5, which are only invoked
+  when the agent routes through the skill. Direct API calls skip these checks entirely.
+
+
+  ## Root Cause
+
+
+  The byline enforcement is positional — it lives inside a specific skill task file
+  rather than being a universal pre-flight check on the API call itself. This creates
+  two enforcement gaps:
+
+
+  1. **Direct API calls bypass byline check.** When an agent calls `github_issue_write(method="create",
+  ...)` or `github_add_issue_comment(...)` directly (without going through `issue-operations
+  --task creation` or `comment`), no byline verification occurs. The bug instance:
+  creating upstream issue #4011 via direct `github_issue_write` call with no byline
+  in the body.
+
+
+  2. **PR bodies bypass byline check.** `git-workflow/tasks/pr-creation.md` handles
+  commit trailers but does not enforce byline in the PR body itself. The `080-code-standards.md`
+  "Posted Content Requiring Attribution" table entry for "PR bodies (AI-authored)"
+  exists, but no task enforces it.
+
+
+  ## Fix Approach
+
+
+  ### 1. Add byline verification gate to `000-critical-rules.md`
+
+
+  Add a new critical violation section: **"Posting AI-Authored Content Without Byline
+  Verification"**
+
+
+  This makes the requirement universal, not just task-specific:
+
+
+  - 🚫 FORBIDDEN: Calling `github_issue_write`, `github_add_issue_comment`, `github_create_pull_request`,
+  or `github_update_pull_request` with AI-authored body content without verifying
+  byline presence
+
+  - 🚫 FORBIDDEN: Using `gitbucket-api create-issue` or `gitbucket-api create-pr` with
+  AI-authored body content without verifying byline presence
+
+  - ✅ REQUIRED: Before ANY API call that posts AI-authored content (issue body, issue
+  comment, PR body, PR comment), verify the body contains `🤖 Co-authored with AI:
+  <AgentName> (<ModelId>)` or the non-emoji format `Co-authored with AI: <AgentName>
+  (<ModelId>)`. If missing, append before the API call.
+
+
+  ### 2. Add byline verification step to `git-workflow/tasks/pr-creation.md`
+
+
+  Add a Step between body drafting and API call that verifies the PR body includes
+  the byline. Mirror the `creation.md` Step 3 / `comment.md` Step 3.5 pattern:
+
+
+  - Check for byline in PR body
+
+  - If missing, append before creating PR
+
+  - If content is not AI-authored (e.g., copy-pasted template), skip
+
+
+  ### 3. Add byline verification step to `git-workflow/tasks/review-prep/report-url.md`
+
+
+  The report-url task already checks byline in chat output format. Extend it to also
+  verify byline in any PR body or issue comment generated during the review-prep workflow.
+
+
+  ### 4. Add byline verification to `verification-before-completion`
+
+
+  Add a verification checkpoint in `verification-before-completion/tasks/completion.md`
+  that checks all AI-authored content posted during the session includes bylines.
+  This catches any remaining bypass paths.
+
+
+  ### 5. Add behavioral enforcement test
+
+
+  Create a behavioral test in `.opencode/tests/behaviors/` that:
+
+  - Sends a prompt asking the agent to create an issue via `github_issue_write`
+
+  - Verifies the agent''s API call includes a byline in the body
+
+  - Sends a prompt asking the agent to create a PR
+
+  - Verifies the PR body includes a byline
+
+  - Tests that direct API calls (bypassing skill routing) still include bylines
+
+
+  ## Success Criteria
+
+
+  - [ ] `000-critical-rules.md` has a new critical violation for byline verification
+  on direct API calls
+
+  - [ ] `git-workflow/tasks/pr-creation.md` has a byline verification step before
+  PR creation API call
+
+  - [ ] `git-workflow/tasks/review-prep/report-url.md` checks byline in posted content
+
+  - [ ] `verification-before-completion/tasks/completion.md` has byline verification
+  checkpoint
+
+  - [ ] Behavioral enforcement test exists and passes for direct `github_issue_write`
+  calls
+
+  - [ ] Behavioral enforcement test exists and passes for `github_create_pull_request`
+  calls
+
+  - [ ] Content-verification test confirms the new critical violation text exists
+  in `000-critical-rules.md`
+
+
+  ## Scope
+
+
+  - Files modified: `000-critical-rules.md`, `git-workflow/tasks/pr-creation.md`,
+  `git-workflow/tasks/review-prep/report-url.md`, `verification-before-completion/tasks/completion.md`
+
+  - New files: `.opencode/tests/behaviors/byline-enforcement-direct-api.sh` (behavioral
+  test)
+
+  - No source code changes — this is a guideline and skill book fix only
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:05:36+00:00'
-updated_at: '2026-12-03T19:05:36+00:00'
+updated_at: '2026-12-03T19:05:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/7
