@@ -6,3 +6,38 @@ title: '[SPEC-FIX] Add repo-ownership pre-creation gate to prevent wrong-repo is
   routing'
 github_url: https://github.com/michael-conrad/.opencode/issues/1366
 status: closed
+body: "## Bug\n\nWhen the agent needs to create an issue about files in `.opencode/`\
+  \ (guidelines, skills), it routes the issue to the parent project repo instead of\
+  \ the `.opencode` sub-repo. The agent has session-init data mapping paths to repos\
+  \ but does not check file ownership before routing.\n\n## Root Cause\n\n`issue-operations`\
+  \ dispatches based on `github.platform` but does not resolve the target repo from\
+  \ the affected file paths. The agent defaults to the parent repo's owner/repo from\
+  \ session-init without verifying that the issue's content matches that repo's scope.\
+  \ There is no pre-flight check that says \"the files this issue touches belong to\
+  \ repo X — verify the target repo is X.\"\n\n## Fix\n\nAdd a repo-ownership verification\
+  \ step to the `issue-operations` `creation` task (Step 1, before platform routing)\
+  \ that:\n\n1. Extracts affected file paths from the issue body or context\n2. Resolves\
+  \ each path's repo ownership using session-init path→repo mappings\n3. Verifies\
+  \ the target owner/repo matches the resolved repo\n4. BLOCKs with `WRONG_REPO` on\
+  \ mismatch\n\n### Change: creation.md\n\nInsert a new Step 1.5 (Repo Ownership Gate)\
+  \ between Step 1 (Determine Title Format) and Step 2 (Create Issue):\n\n```\n###\
+  \ Step 1.5: Repo Ownership Gate\n\n**MANDATORY before proceeding to platform routing.**\
+  \ Prevents routing issues to the wrong repository.\n\n- [ ] 1. Extract affected\
+  \ file paths from the issue body or context (look for file paths in the Problem,\
+  \ Scope, or Approach sections)\n- [ ] 2. For each file path, resolve repo ownership\
+  \ using session-init path→repo mappings:\n   - Paths starting with `.opencode/`\
+  \ → `.opencode` sub-repo (`michael-conrad/.opencode`)\n   - Paths starting with\
+  \ `.issues/` → root repo\n   - All other paths → root repo\n- [ ] 3. If any affected\
+  \ file path resolves to a different repo than the current target:\n   - BLOCK with\
+  \ `WRONG_REPO`\n   - Report: \"Affected files belong to {resolved_repo}, not {current_target}.\
+  \ Route to {resolved_repo} instead.\"\n   - HALT — do not proceed with creation\n\
+  - [ ] 4. If all affected file paths match the current target repo: proceed to Step\
+  \ 2\n```\n\n## SCs\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | `creation.md` contains Step 1.5 Repo Ownership Gate with file path extraction\
+  \ and repo resolution | string |\n| SC-2 | Gate blocks with `WRONG_REPO` when affected\
+  \ files belong to a different repo | string |\n| SC-3 | Gate allows creation when\
+  \ all affected files match the target repo | string |\n| SC-4 | Agent routes issue\
+  \ to correct repo when affected files are in `.opencode/` | behavioral |\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1366
+updated_at: '2026-12-03T18:43:31+00:00'
