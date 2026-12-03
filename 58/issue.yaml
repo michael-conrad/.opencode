@@ -1,7 +1,403 @@
 title: '[SPEC] Local-Plugin SSE Timeout Auto-Retry'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Spec: Local-Plugin SSE Timeout Auto-Retry\n\nSTATUS: detailed (v1.1)\nCREATED:\
+  \ 2026-04-25\n\n## Problem Statement\n\nWhen the OpenCode client encounters SSE\
+  \ connection errors — `SSE read timed out`, `ECONNRESET`, or connection drops from\
+  \ `wrapSSE` in `provider.ts` — the stream aborts, the session enters `idle`, and\
+  \ the user must manually re-send their prompt. For cloud-hosted providers (e.g.,\
+  \ `ollama-cloud`) with high/variable latency, this happens frequently enough to\
+  \ be workflow-breaking.\n\nThere is no built-in retry mechanism. The `timeout` and\
+  \ `chunkTimeout` provider options are hard aborts with zero retry logic.\n\n## Source\
+  \ Investigation (Verified Against Live OpenCode Docs & Source)\n\n### Plugin Load\
+  \ Model\n\nOpenCode loads `.opencode/plugins/*.ts` (or `.js`) files automatically\
+  \ at startup — zero npm, zero package publishing, zero global Node.js installation\
+  \ required. The opencode binary itself handles everything.\n\nReference: https://opencode.ai/docs/plugins/\n\
+  \n### Plugin Context API\n\n| Field | Description |\n|-------|-------------|\n|\
+  \ `client` | Full OpenCode SDK client (`@opencode-ai/sdk`) — `session`, `tui`, `project`,\
+  \ etc. |\n| `project` | Current project information |\n| `directory` | Current working\
+  \ directory |\n| `worktree` | Git worktree path |\n| `$` | Bun shell API for executing\
+  \ commands |\n\nReference: https://opencode.ai/docs/plugins/#basic-structure\n\n\
+  ### Session Events Available\n\n| Event | Fires When | Properties |\n|-------|-----------|------------|\n\
+  | `session.error` | Hard error (SSE timeout, connection reset, provider failure)\
+  \ | `properties.sessionID` (optional string), `properties.error` (structured error\
+  \ object — see EventSessionError Structure below) |\n| `session.idle` | Session\
+  \ enters idle state (after ANY completion — normal OR errored) | `properties.sessionID`\
+  \ |\n| `message.updated` | Any message part is updated during streaming | `properties.info`\
+  \ (UserMessage or AssistantMessage — see Message Structure and Model Access below)\
+  \ |\n\nReference: https://opencode.ai/docs/plugins/#events\n\n### EventSessionError\
+  \ Structure (from `@opencode-ai/sdk` types)\n\nThe `session.error` event's `properties.error`\
+  \ is a discriminated union:\n\n```typescript\ntype EventSessionError = {\n  type:\
+  \ \"session.error\";\n  properties: {\n    sessionID?: string;\n    error?: ProviderAuthError\
+  \ | UnknownError | MessageOutputLengthError | MessageAbortedError | ApiError;\n\
+  \  };\n};\n\ntype ProviderAuthError = {\n  name: \"ProviderAuthError\";\n  data:\
+  \ { providerID: string; message: string };\n};\n\ntype UnknownError = {\n  name:\
+  \ \"UnknownError\";\n  data: { message: string };\n};\n\ntype MessageOutputLengthError\
+  \ = {\n  name: \"MessageOutputLengthError\";\n  data: { [key: string]: unknown };\n\
+  };\n\ntype MessageAbortedError = {\n  name: \"MessageAbortedError\";\n  data: {\
+  \ message: string };\n};\n\ntype ApiError = {\n  name: \"APIError\";\n  data: {\n\
+  \    message: string;\n    statusCode?: number;\n    isRetryable: boolean;\n   \
+  \ responseHeaders?: Record<string, string>;\n    responseBody?: string;\n  };\n\
+  };\n```\n\n**Pattern matching (REQ-3, REQ-6):** Extract text from `error.data?.message`\
+  \ (primary) or `error.data?.responseBody` (fallback) or `error.name` (fallback).\
+  \ Case-insensitive substring match.\n\n**Skip pattern matching (REQ-6):** Same extraction\
+  \ — `error.data?.message ?? error.data?.responseBody ?? error.name`.\n\nReference:\
+  \ OpenCode SDK types (`@opencode-ai/sdk/dist/gen/types.gen.d.ts`)\n\n### Message\
+  \ Structure and Model Access (from `@opencode-ai/sdk` types)\n\nThe `message.updated`\
+  \ event's `properties.info` is a discriminated union by role:\n\n```typescript\n\
+  type UserMessage = {\n  id: string;\n  sessionID: string;\n  role: \"user\";\n \
+  \ time: { created: number };\n  agent: string;\n  model: { providerID: string; modelID:\
+  \ string };  // <-- nested inside `model`\n  system?: string;\n  tools?: { [key:\
+  \ string]: boolean };\n};\n\ntype AssistantMessage = {\n  id: string;\n  sessionID:\
+  \ string;\n  role: \"assistant\";\n  time: { created: number; completed?: number\
+  \ };  // completed is absent until response finishes\n  providerID: string;  //\
+  \ <-- top-level property\n  modelID: string;     // <-- top-level property\n  error?:\
+  \ ProviderAuthError | UnknownError | ...;\n  parentID: string;\n  mode: string;\n\
+  \  path: { cwd: string; root: string };\n  summary?: boolean;\n  cost: number;\n\
+  \  tokens: { input: number; output: number; reasoning: number; cache: { read: number;\
+  \ write: number } };\n  finish?: string;\n};\n```\n\n**Model tracking (REQ-7, D-1.4):**\n\
+  - If `info.role === \"user\"` → extract `info.model.providerID` and `info.model.modelID`\n\
+  - If `info.role === \"assistant\"` → extract `info.providerID` and `info.modelID`\n\
+  \nReference: OpenCode SDK types (`@opencode-ai/sdk/dist/gen/types.gen.d.ts`)\n\n\
+  ### SDK Methods Relevant to Retry\n\n| Method | Behavior | Source |\n|--------|----------|--------|\n\
+  | `client.session.prompt({ path: { id }, body: { noReply: true, ... } })` | Inject\
+  \ context-only message (no AI response triggered) | SDK docs |\n| `client.session.prompt({\
+  \ path: { id }, body: { model, parts } })` | Send prompt and await full AI response.\
+  \ Returns a Promise that resolves on success or throws/rejects on failure. | SDK\
+  \ docs |\n| `client.session.messages({ path: { id } })` | Returns `Array<{ info:\
+  \ Message; parts: Array<Part> }>`. May throw on API/network error. | SDK docs |\n\
+  | `client.session.revert({ path: { id }, body: { messageID } })` | Discards a specific\
+  \ message from the session. May throw on API/network error. | SDK docs |\n| `client.tui.showToast({\
+  \ body: { message, variant } })` | Show toast notification in TUI. `variant` is\
+  \ `\"info\" \\| \"success\" \\| \"warning\" \\| \"error\"`. | SDK docs |\n| `client.event.subscribe()`\
+  \ | SSE stream of all session events | SDK docs |\n\nReference: https://opencode.ai/docs/sdk/\n\
+  \n### Key Insight: Retry Flow Triggers Immediately on Error\n\nRetry flow triggers\
+  \ **immediately** on `session.error` — there is no wait for `session.idle`. The\
+  \ `session.idle` event is only used to distinguish:\n- Normal session completion\
+  \ (no prior `session.error` → do nothing)\n- Post-error completion (had prior `session.error`\
+  \ → the retry was already triggered, now reset success counter if awaiting reset)\n\
+  \n### Key Insight: Discarding Partial Responses Before Retry\n\nThe SDK `session.revert()`\
+  \ method removes a specific message from the session. Before retrying, the plugin:\n\
+  \n1. Calls `session.messages()` to find the last (partial) assistant message (detect\
+  \ via `role: \"assistant\"` with `time.completed` absent/undefined)\n2. If no partial\
+  \ assistant found → skip revert, proceed to re-send\n3. Calls `session.revert()`\
+  \ to discard it — if this throws, abort retry\n4. Re-sends the original user prompt\
+  \ (not the truncated output)\n\nThis ensures the model gets a clean prompt rather\
+  \ than trying to continue from corrupted partial output.\n\n### Toast Variants (REQ-9)\n\
+  \n| Toast Type | Config Key | `variant` Value |\n|------------|-----------|-----------------|\n\
+  | Retry attempt | `toastRetry` | `\"info\"` |\n| Success | `toastSuccess` | `\"\
+  success\"` |\n| Failure | `toastFailure` | `\"error\"` |\n\n### Error Text Extraction\
+  \ (REQ-3, REQ-6)\n\n```\nerrorText = error.data?.message ?? error.data?.responseBody\
+  \ ?? error.name ?? \"unknown\"\n```\n\nAll pattern matching on `errorText` is case-insensitive.\n\
+  \n### Part Output-to-Input Shape Mapping (v8.0 Fix)\n\n`session.messages()` returns\
+  \ `Array<{ info: Message; parts: Array<Part> }>`. To re-send a user message via\
+  \ `session.prompt()`, transform `Part` → `*PartInput`:\n\n| Output Part Type | Input\
+  \ Part Type | Transformation |\n|-----------------|-----------------|----------------|\n\
+  | `TextPart` | `TextPartInput` | Preserve `type: \"text\"`, `text`, `synthetic?`,\
+  \ `ignored?`, `time?`, `metadata?`. Strip server-side fields: `id`, `sessionID`,\
+  \ `messageID`. |\n| `FilePart` | `FilePartInput` | Preserve `type: \"file\"`, `mime`,\
+  \ `filename?`, `url`, `source?`. Strip `id`, `sessionID`, `messageID`. |\n| `AgentPart`\
+  \ | `AgentPartInput` | Preserve `type: \"agent\"`, `name`, `source?`. Strip `id`,\
+  \ `sessionID`, `messageID`. |\n| `SubtaskPart` | `SubtaskPartInput` | Preserve `type:\
+  \ \"subtask\"`, `prompt`, `description`, `agent`. Strip `id`, `sessionID`, `messageID`.\
+  \ |\n| `ReasoningPart`, `ToolPart`, `StepStartPart`, `StepFinishPart`, `SnapshotPart`,\
+  \ `PatchPart`, `RetryPart`, `CompactionPart` | **SKIP** | Do not re-send. These\
+  \ are assistant-side metadata. |\n\n**Re-send algorithm (D-1.7):**\n1. Find last\
+  \ `UserMessage` in `session.messages()` result (scan backwards, find first with\
+  \ `info.role === \"user\"`)\n2. Get its `parts: Array<Part>` from the messages response\n\
+  3. Filter: keep only `TextPart`, `FilePart`, `AgentPart`, `SubtaskPart`\n4. Transform\
+  \ each: strip `id`, `sessionID`, `messageID`; preserve all other fields\n5. Pass\
+  \ transformed array to `session.prompt({ path: { id: sessionID }, body: { model:\
+  \ { providerID, modelID }, parts } })`\n\nReference: OpenCode SDK types (`@opencode-ai/sdk/dist/gen/types.gen.d.ts`)\
+  \ — `SessionMessagesResponse`, `SessionPromptData`, `Part`, `*PartInput` types\n\
+  \n### Architecture Source: `@bdliyq/opencode-rate-limit-retry`\n\nThe bdliyq plugin\
+  \ (MIT licensed) provides a proven architecture that this spec sources from:\n\n\
+  | Pattern | bdliyq Implementation | This Spec's Adaptation |\n|---------|----------------------|----------------------|\n\
+  | Event subscription | Type-guarded `isSessionErrorEvent()` | Same pattern, simplified\
+  \ to single event type |\n| Error matching | Case-insensitive substring on `error.data?.message\
+  \ ?? error.data?.responseBody ?? error.name` | Same pattern, documented field extraction\
+  \ |\n| Model tracking | `message.updated` → `sessionModels` Map | Same pattern,\
+  \ with role-dependent property access |\n| Deduplication | `retryingSessions` Set\
+  \ with atomic check-and-add | Same pattern — **v8.0: single atomic step, not split**\
+  \ |\n| Exponential backoff + jitter | `calculateDelay()` function | Same pattern\
+  \ |\n| Fire-and-forget retry | `client.session.promptAsync()` with continuation\
+  \ text | **Changed**: `session.revert()` + re-send original prompt |\n| Toast notifications\
+  \ | `client.tui.showToast()` with variant | Same pattern, explicit variant mapping\
+  \ |\n| Config | JSON file with path search | Same pattern, extended with project-local\
+  \ path priority |\n| Debug logging | File-based append with timestamps | Same pattern\
+  \ |\n\n**Why no `opencode.json` config key or npm publishing:** These are unnecessary\
+  \ for a local plugin. The plugin is a single `.ts` file in `.opencode/plugins/`\
+  \ — config comes from a companion JSON file, not from `opencode.json`.\n\n## Requirements\n\
+  \n### Explicit Requirements\n\n| ID | Requirement | Priority |\n|----|-------------|----------|\n\
+  | REQ-1 | Create `opencode-retry-timeout.ts` in `.opencode/plugins/` — a single-file\
+  \ TypeScript plugin with zero npm dependencies | MUST |\n| REQ-2 | Subscribe to\
+  \ `session.error` events and match against SSE/connection timeout patterns | MUST\
+  \ |\n| REQ-3 | Default error patterns: `\"sse read timed out\"`, `\"timed out\"\
+  `, `\"econnreset\"`, `\"connection reset\"`, `\"read timeout\"`, `\"connection refused\"\
+  `, `\"aborted\"`. Pattern matching is case-insensitive on `error.data?.message ??\
+  \ error.data?.responseBody ?? error.name`. | MUST |\n| REQ-4 | Before retrying,\
+  \ call `session.revert()` to discard the partial assistant message. If `session.revert()`\
+  \ fails (network error, API error, session deleted), log the error, show an error\
+  \ toast, and abort the retry for this attempt. If `session.messages()` fails (network\
+  \ error, API error), log the error, show an error toast, and abort the retry for\
+  \ this attempt. | MUST |\n| REQ-5 | Re-send the original user prompt (not a continuation\
+  \ of truncated output) | MUST |\n| REQ-6 | Negative skip patterns (auth/rate-limit):\
+  \ `\"401\"`, `\"403\"`, `\"429\"`, `\"authentication\"`, `\"unauthorized\"`, `\"\
+  invalid api key\"`, `\"invalid x-api-key\"`, `\"ProviderAuthError\"`. Pattern matching\
+  \ is case-insensitive on `error.data?.message ?? error.data?.responseBody ?? error.name`.\
+  \ | MUST |\n| REQ-7 | Track current model via `message.updated` events. Property\
+  \ access is role-dependent: if `info.role === \"user\"` → `info.model.providerID`,\
+  \ `info.model.modelID`; if `info.role === \"assistant\"` → `info.providerID`, `info.modelID`.\
+  \ The retry prompt MUST use these values. | MUST |\n| REQ-8 | Implement exponential\
+  \ backoff with jitter (source pattern from bdliyq) | MUST |\n| REQ-9 | Show toast\
+  \ notifications for retry attempts, successes, and max-retry failures with specific\
+  \ variants: retry → `\"info\"`, success → `\"success\"`, failure → `\"error\"`.\
+  \ Template variable substitution (`{attempt}`, `{max}`) MUST work correctly. | MUST\
+  \ |\n| REQ-10 | Deduplication — only one retry flow per session at a time. Use **single\
+  \ atomic check-and-add**: `if (retryingSessions.has(sessionID)) return; retryingSessions.add(sessionID);`\
+  \ — both operations happen before any other step. | MUST |\n| REQ-11 | Success reset\
+  \ — retry counter resets to 0 on successful assistant response after retry | MUST\
+  \ |\n| REQ-12 | Max retry limit (default: 3) stops retries with error toast | MUST\
+  \ |\n| REQ-13 | Config via priority-ordered file search: `.opencode/opencode-retry-timeout.json`\
+  \ (project-local, highest priority), then `~/.config/opencode/opencode-retry-timeout.json`,\
+  \ then hardcoded defaults. Malformed JSON → log error, show error toast, fall back\
+  \ to defaults. | MUST |\n| REQ-14 | Debug logging to `~/.config/opencode/opencode-retry-debug.log`\
+  \ | SHOULD |\n| REQ-15 | Retry flow triggers **immediately** on `session.error`\
+  \ (no wait for `session.idle`). The `session.idle` event is used only to detect\
+  \ normal completion for success counter reset. | MUST |\n| REQ-16 | When `session.error`\
+  \ fires with no `sessionID` in properties, show an error toast instead of silent\
+  \ skip | MUST |\n| REQ-17 | `session.prompt()` non-timeout failures are detected\
+  \ when the call throws/rejects with an error that does NOT match error patterns.\
+  \ On non-timeout failure: log the error, show error toast, abort retry cycle for\
+  \ this session. | MUST |\n| REQ-18 | Empty messages array edge case: if `session.messages()`\
+  \ returns `[]`, skip revert, show error toast `\"Retry failed: no messages to re-send\"\
+  `, abort retry | MUST |\n| REQ-19 | Completed AssistantMessage with error field:\
+  \ if last assistant has `time.completed` present AND `error` field present, treat\
+  \ as terminal error — do NOT retry, show error toast with extracted error message\
+  \ | MUST |\n\n### Non-Requirements\n\n| ID | Non-Requirement | Reason |\n|----|-----------------|--------|\n\
+  | NON-1 | npm publishing | Local `.opencode/plugins/` loading eliminates the need\
+  \ |\n| NON-2 | `opencode.json` `opencodeRetry` config key | Unnecessary; config\
+  \ lives in dedicated JSON file |\n| NON-3 | Rate-limit retry | Out of scope — timeout/connection\
+  \ errors only |\n| NON-4 | Provider failover | Single-provider retry only |\n| NON-5\
+  \ | Custom UI beyond toasts | Toast notifications suffice |\n| NON-6 | Retrying\
+  \ tool execution errors | SSE/connection-layer retry only |\n| NON-7 | Disk-persisted\
+  \ retry state | In-memory is sufficient; sessions are ephemeral |\n| NON-8 | `client.session.promptAsync()`\
+  \ fire-and-forget | Using `session.revert()` + blocking `session.prompt()` for deterministic\
+  \ recovery |\n| NON-9 | Global Node.js installation | Not needed — opencode binary\
+  \ loads `.ts` plugins directly |\n| NON-10 | Stale threshold configurability | Covered\
+  \ by stale reset check (last activity > 5min → reset attempts) with 300000ms hardcoded\
+  \ threshold |\n\n## Decomposition\n\n### Phase 1: Single File — The Plugin\n\n|\
+  \ Status | ID | Item | Description |\n|--------|----|------|-------------|\n| ☐\
+  \ | D-1.1 | Plugin boilerplate | `import type { Plugin } from \"@opencode-ai/plugin\"\
+  ; export const OpenCodeRetryTimeout: Plugin = async ({ project, client, $, directory,\
+  \ worktree }) => { /** register hooks **/ return { event: async ({ event }) => {\
+  \ /** session.error handler **/ } }; }`. Named async export returning hooks object.\
+  \ Hooks registered via return value, not `context.client.on()` at import time.|\n\
+  | ☐ | D-1.2 | Event subscription | In the plugin's `event` hook, filter for `session.error`\
+  \ (retry trigger) and `message.updated` (model tracking) event types |\n| ☐ | D-1.3\
+  \ | Error matching | Extract error text: `error.data?.message ?? error.data?.responseBody\
+  \ ?? error.name ?? \"unknown\"`. Pattern match case-insensitively. Missing `sessionID`\
+  \ → error toast, return. |\n| ☐ | D-1.4 | Model tracking | Role-dependent extraction:\
+  \ if `info.role === \"user\"` → `info.model.providerID/modelID`; if `info.role ===\
+  \ \"assistant\"` → `info.providerID/modelID`. Store in `sessionModels` Map. |\n\
+  | ☐ | D-1.5 | Deduplication (Atomic) | **Single atomic check-and-add**: `if (retryingSessions.has(sessionID))\
+  \ return; retryingSessions.add(sessionID);` — before any other step (REQ-10). |\n\
+  | ☐ | D-1.6 | Partial discard | Call `session.messages()`. On throw → log error,\
+  \ show error toast, abort. Empty array? → error toast `\"no messages to re-send\"\
+  `, abort. Completed assistant with `error` field? → error toast with extracted message,\
+  \ abort. Find last assistant with `role: \"assistant\"` and no `time.completed`.\
+  \ If no partial found → skip revert, proceed to re-send. If partial found → call\
+  \ `session.revert()`. On throw → log error, show error toast, abort. |\n| ☐ | D-1.7\
+  \ | Retry prompt | Find last user message via `session.messages()`. Transform parts:\
+  \ `Part` → `*PartInput` (strip `id`, `sessionID`, `messageID`; preserve `type`,\
+  \ `text`, `mime`, `url`, etc.). Re-send via `session.prompt({ path: { id: sessionID\
+  \ }, body: { model: { providerID, modelID }, parts } })`. On throw: if matches error\
+  \ patterns → return to step 1; if non-timeout → log error, show error toast, abort\
+  \ cycle. |\n| ☐ | D-1.8 | Exponential backoff | `calculateDelay(attempt)` with jitter:\
+  \ `delay = Math.min(base * 2^(attempt-1), maxDelay); delay += Math.random() * delay\
+  \ * 0.25` (jitter proportional to current delay: delay *= 1 + Math.random() * 0.25)\
+  \ |\n| ☐ | D-1.9 | Toast notifications | Retry → `toastRetry` with `variant: \"\
+  info\"`. Success → `toastSuccess` with `variant: \"success\"`. Failure → `toastFailure`\
+  \ with `variant: \"error\"`. |\n| ☐ | D-1.10 | Config file | Priority: `.opencode/opencode-retry-timeout.json`\
+  \ → `~/.config/opencode/opencode-retry-timeout.json` → defaults. Malformed JSON\
+  \ → error toast, use defaults. |\n| ☐ | D-1.11 | Debug logging | File append with\
+  \ `{timestamp, sessionID, attempt, errorMessage}`. |\n| ☐ | D-1.12 | Success counter\
+  \ reset | On `session.idle` with no preceding `session.error` for that session →\
+  \ reset `attempts` to 0. |\n\n**Success Criteria:**\n\n| Status | SC | Criterion\
+  \ | Verification Method |\n|--------|----|-----------|---------------------|\n|\
+  \ ☐ | SC-1.1 | Plugin loads without errors at opencode startup | Start opencode\
+  \ with plugin present; no TypeScript/runtime errors in console |\n| ☐ | SC-1.2 |\
+  \ SSE timeout triggers automatic retry with toast, using correct model | Inject\
+  \ mock error event with `error.data.message = \"SSE read timed out\"`; verify retry\
+  \ toast (`variant: \"info\"`) appears; verify `session.prompt()` uses tracked `{\
+  \ providerID, modelID }` |\n| ☐ | SC-1.3 | `ECONNRESET` triggers automatic retry\
+  \ | Inject mock error with `error.data.message = \"econnreset\"`; verify retry toast\
+  \ |\n| ☐ | SC-1.4 | HTTP 401/403/429 errors do NOT trigger retry | Inject mock error\
+  \ with `error.data.responseBody = \"401 Unauthorized\"`; verify no retry, no toast\
+  \ |\n| ☐ | SC-1.5 | Retry counter resets to 0 on successful completion after retry\
+  \ | After successful retry, trigger another error on same session; verify new retry\
+  \ starts at attempt 1 |\n| ☐ | SC-1.6 | Exponential backoff applies | Verify delay\
+  \ at attempt 1 is 3000-3750ms (exponential + 0-25% proportional jitter); attempt\
+  \ 2 is 6000-7500ms; attempt 3 is 12000-15000ms |\n| ☐ | SC-1.7 | Max retry limit\
+  \ stops retries | Trigger 3 consecutive timeouts; verify failure toast with `variant:\
+  \ \"error\"` appears after 3rd attempt |\n| ☐ | SC-1.8 | Partial assistant is discarded\
+  \ before retry | After `session.revert()`, call `session.messages()`; verify no\
+  \ message with `role: \"assistant\"` and no `time.completed` |\n| ☐ | SC-1.9 | Original\
+  \ user prompt preserved | Compare re-sent prompt parts to original user message\
+  \ parts; they match |\n| ☐ | SC-1.10 | Concurrent retries prevented (atomic check-and-add)\
+  \ | Fire two `session.error` events for same sessionID in rapid succession; verify\
+  \ only ONE retry executes (no race) |\n| ☐ | SC-1.11 | Config priority chain | Test:\
+  \ (a) project-only, (b) XDG-only, (c) both (project wins), (d) neither (defaults)\
+  \ |\n| ☐ | SC-1.12 | Normal completion does NOT trigger retry | `session.idle` without\
+  \ preceding `session.error` → no retry |\n| ☐ | SC-1.13 | Debug log entries include\
+  \ required fields | Trigger retry; verify log entries have `{timestamp, sessionID,\
+  \ attempt, errorMessage}` |\n| ☐ | SC-1.14 | Missing sessionID shows error toast\
+  \ | Fire `session.error` without `sessionID`; verify toast with `variant: \"error\"\
+  ` |\n| ☐ | SC-1.15 | `session.revert()` failure handled | Mock API error on `session.revert()`;\
+  \ verify error toast, retry aborted |\n| ☐ | SC-1.16 | No partial assistant → skip\
+  \ revert | Timeout before any assistant response; verify retry proceeds without\
+  \ revert |\n| ☐ | SC-1.17 | `session.messages()` failure handled | Mock API error\
+  \ on `session.messages()`; verify error toast, retry aborted |\n| ☐ | SC-1.18 |\
+  \ `session.prompt()` non-timeout failure aborts cycle | Mock non-timeout error (auth,\
+  \ transport) on retry `session.prompt()`; verify error toast `\"error\"`, cycle\
+  \ aborted |\n| ☐ | SC-1.19 | Toast variants correct | Verify: retry toast uses `variant:\
+  \ \"info\"`, success → `\"success\"`, failure → `\"error\"` |\n| ☐ | SC-1.20 | Role-dependent\
+  \ model extraction | For `UserMessage`, extract from `info.model.*`; for `AssistantMessage`,\
+  \ extract from `info.*` directly |\n| ☐ | SC-1.21 | Error field extraction works\
+  \ | Inject error with `error.data.message = \"timed out\"` → matches. Inject error\
+  \ with only `error.data.responseBody = \"401 Unauthorized\"` → skip pattern matches.\
+  \ Inject error with only `error.name = \"ProviderAuthError\"` → no match. |\n| ☐\
+  \ | SC-1.22 | Empty messages array edge case | Mock `session.messages()` returning\
+  \ `[]`; verify error toast `\"no messages to re-send\"`, retry aborted |\n| ☐ |\
+  \ SC-1.23 | Completed assistant with error field edge case | Mock assistant with\
+  \ `time.completed` present AND `error` field; verify no retry, error toast with\
+  \ extracted message |\n| ☐ | SC-1.24 | Malformed config JSON edge case | Create\
+  \ config with invalid JSON; verify error toast, plugin falls back to defaults |\n\
+  | ☐ | SC-1.25 | Part transformation correct | Verify `TextPart` → `TextPartInput`\
+  \ (strip `id`, `sessionID`, `messageID`); verify `ReasoningPart`, `ToolPart` filtered\
+  \ out |\n\n## Plugin File Location\n\n```\n.opencode/plugins/opencode-retry-timeout.ts\n\
+  ```\n\n## Retry State Structure\n\n```typescript\ninterface RetryState {\n  attempts:\
+  \ number;\n  lastActivity: number;  // timestamp of last session.error for this\
+  \ session\n  currentModel?: { providerID: string; modelID: string };\n}\n\nconst\
+  \ retryState = new Map<string, RetryState>();   // sessionID → state\nconst retryingSessions\
+  \ = new Set<string>();         // atomic check-and-add\n```\n\n## Config Loading\
+  \ Algorithm\n\n```\n1. Start with hardcoded defaults\n2. Try to load ~/.config/opencode/opencode-retry-timeout.json:\n\
+  \   - File absent? → skip to step 3\n   - File present but invalid JSON? → log error,\
+  \ show error toast, skip to step 3\n   - File present and valid? → merge (user values\
+  \ override defaults)\n3. Try to load .opencode/opencode-retry-timeout.json:\n  \
+  \ - File absent? → skip to step 4\n   - File present but invalid JSON? → log error,\
+  \ show error toast, skip to step 4\n   - File present and valid? → merge (project-local\
+  \ values override everything)\n4. If no config files loaded → use hardcoded defaults\n\
+  ```\n\nMerging is shallow (top-level keys). Arrays from config files fully replace\
+  \ defaults (not appended).\n\n## Default Configuration\n\n```json\n{\n  \"enabled\"\
+  : true,\n  \"maxRetries\": 3,\n  \"baseDelayMs\": 3000,\n  \"maxDelayMs\": 30000,\n\
+  \  \"errorPatterns\": [\n    \"sse read timed out\",\n    \"timed out\",\n    \"\
+  econnreset\",\n    \"connection reset\",\n    \"read timeout\",\n    \"connection\
+  \ refused\",\n    \"aborted\"\n  ],\n  \"skipPatterns\": [\n    \"401\",\n    \"\
+  403\",\n    \"429\",\n    \"authentication\",\n    \"unauthorized\",\n    \"invalid\
+  \ api key\",\n    \"invalid x-api-key\",\n    \"ProviderAuthError\"\n  ],\n  \"\
+  debugLogging\": false,\n  \"toastRetry\": \"Retrying (attempt {attempt}/{max})…\"\
+  ,\n  \"toastSuccess\": \"Retry successful\",\n  \"toastFailure\": \"Retry failed\
+  \ after {max} attempts\"\n}\n```\n\n## Retry Flow — v8.5 (summary)\n\nThe retry\
+  \ flow follows this sequence:\n\n1. **Trigger**: `session.error` event fires → extract\
+  \ `sessionID`, `errorText`\n2. **Guard**: Atomic check-and-add on `retryingSessions`\
+  \ set → discard duplicates\n3. **Filter**: Match `errorText` against `errorPatterns`\
+  \ (timeout/connection) → skip if no match; match against `skipPatterns` (auth/rate-limit)\
+  \ → skip if match\n4. **Staleness**: Reset `attempts` if last activity > 5min ago\n\
+  5. **Retry**: Calculate delay via exponential backoff with proportional jitter;\
+  \ show info toast; call `session.messages()` to find partial assistant response;\
+  \ call `session.revert()` to discard it; call `session.messages()` to find original\
+  \ user prompt; transform `Part` → `*PartInput`; call `session.prompt()` with tracked\
+  \ `{ providerID, modelID }`\n6. **Success**: Reset `attempts = 0`, show success\
+  \ toast\n7. **Failure**: On timeout → increment `attempts`, re-enter flow. On max\
+  \ attempts → show failure toast, remove from `retryingSessions`. On non-timeout\
+  \ error → log, show error toast, remove from `retryingSessions`\n\n**Edge cases**:\
+  \ empty messages array, completed-with-error assistant, config disabled, non-matching\
+  \ errors all produce error toasts and abort without retry.\n\nSee D-1.1–D-1.12 for\
+  \ design details, REQ-1–REQ-19 for requirements, and SC-1.1–SC-1.25 for success\
+  \ criteria.\n\n⚠ UNVERIFIED SDK ASSUMPTIONS (all MUST be verified against opencode\
+  \ SDK runtime before implementation):\n- Toast variant values (`\"info\"`, `\"warning\"\
+  `, `\"error\"`) — only `\"success\"` is confirmed by live SDK examples; remaining\
+  \ variants assumed from SDK type definitions\n- Whether all SDK methods (`session.messages()`,\
+  \ `session.revert()`, `session.prompt()`) throw on API/network errors in the plugin\
+  \ context client\n- Whether the SDK's built-in `SessionStatus.type: \"retry\"` mechanism\
+  \ interacts with or conflicts with this plugin's retry logic\n## Traceability\n\n\
+  | REQ | Deliverable | SC |\n|-----|-------------|-----|\n| REQ-1 | D-1.1 | SC-1.1\
+  \ |\n| REQ-2 | D-1.2, D-1.3 | SC-1.2, SC-1.3 |\n| REQ-3 | D-1.3 | SC-1.2, SC-1.3,\
+  \ SC-1.4, SC-1.21 |\n| REQ-4 | D-1.6 | SC-1.8, SC-1.15, SC-1.16, SC-1.17 |\n| REQ-5\
+  \ | D-1.7 | SC-1.9, SC-1.25 |\n| REQ-6 | D-1.3 | SC-1.4, SC-1.21 |\n| REQ-7 | D-1.4\
+  \ | SC-1.2, SC-1.20 |\n| REQ-8 | D-1.8 | SC-1.6 |\n| REQ-9 | D-1.9 | SC-1.2, SC-1.7,\
+  \ SC-1.19 |\n| REQ-10 | D-1.5 | SC-1.10 |\n| REQ-11 | D-1.12, D-1.7 (success path)\
+  \ | SC-1.5 |\n| REQ-12 | D-1.5 (max check) | SC-1.7 |\n| REQ-13 | D-1.10 | SC-1.11,\
+  \ SC-1.24 |\n| REQ-14 | D-1.11 | SC-1.13 |\n| REQ-15 | D-1.2 (immediate trigger)\
+  \ | SC-1.12 |\n| REQ-16 | D-1.3 | SC-1.14 |\n| REQ-17 | D-1.7 (non-timeout path)\
+  \ | SC-1.18 |\n| REQ-18 | D-1.6 (empty array) | SC-1.22 |\n| REQ-19 | D-1.6 (completed\
+  \ with error) | SC-1.23 |\n\n## Risk Analysis\n\n| ID | Risk | Likelihood | Impact\
+  \ | Mitigation |\n|----|------|-----------|--------|------------|\n| R-1 | `session.revert()`\
+  \ not available or behaves differently than documented | Low | High — core assumption\
+  \ | Verify via SDK docs and test before implementing |\n| R-2 | OpenCode SDK client\
+  \ in plugin context lacks `session.revert()` or `session.messages()` | Low | High\
+  \ | The SDK docs list both methods; verify at plugin init |\n| R-3 | Retry creates\
+  \ duplicate user messages in session history | Medium | Low — confusing UX, token\
+  \ cost on metered APIs | `revert()` removes the partial response; the original user\
+  \ message remains; each retry adds a new user message |\n| R-4 | Skip patterns match\
+  \ legitimate timeout error text | Low | Medium | Default list is conservative; user\
+  \ can override via config |\n| R-5 | OpenCode updates change plugin API between\
+  \ versions | Medium | Medium | Document minimum OpenCode version; test with current\
+  \ version |\n| R-6 | Config file tracked in git | Low | Low | Document that `.opencode/opencode-retry-timeout.json`\
+  \ should be in `.gitignore` |\n| R-7 | `session.messages()` throws or returns empty\
+  \ | Low | Low | Covered by SC-1.17, SC-1.22, and step 15a/15b |\n| R-8 | `session.revert()`\
+  \ fails during retry | Low | Medium | Covered by SC-1.15 and step 17 |\n| R-9 |\
+  \ Retry `session.prompt()` throws with non-timeout error | Low | Medium | Covered\
+  \ by SC-1.18 and step 21 |\n| R-10 | Concurrent session.error race before step 4\
+  \ | Low | Medium | Covered by REQ-10 atomic check-and-add (step 4 is single unit)\
+  \ |\n| R-11 | Malformed config JSON crashes plugin | Low | High | Covered by REQ-13,\
+  \ SC-1.24, step 2/3 error handling |\n| R-12 | Part transformation loses required\
+  \ fields | Low | Medium | Covered by SC-1.25 — explicit field mapping table |\n\n\
+  ## Change Control\n\n| Version | Date | Author | Change | Rationale |\n|---------|------|--------|--------|-----------|\n\
+  | 1.0 | 2026-04-25 | muksihs | Initial spec | Original design |\n| 2.0 | 2026-04-25\
+  \ | muksihs | Fork-and-adapt | Source investigation revealed bdliyq implementation\
+  \ |\n| 3.0 | 2026-05-03 | muksihs | Local plugin approach | Zero npm, session.revert()\
+  \ enables clean discard |\n| 4.0 | 2026-05-10 | muksihs | Config priority, missing\
+  \ sessionID | Project-local > XDG > defaults |\n| 5.0 | 2026-05-10 | muksihs | Error\
+  \ handling, traceability | revert failure, empty messages, non-timeout abort, template\
+  \ substitution |\n| 6.0 | 2026-05-10 | muksihs | API contract clarity | EventSessionError\
+  \ structure, role-dependent model access, toast variants |\n| 7.0 | 2026-05-10 |\
+  \ muksihs | Error field extraction fix, atomic dedup, session.idle handler | SDK\
+  \ types show `error.data.message` not `error.message`; atomic check-and-add before\
+  \ maxRetries; explicit session.idle success reset handler |\n| 8.0 | 2026-05-10\
+  \ | muksihs | **Atomic dedup fix, edge cases, part mapping** | Kimi K2 audit: (1)\
+  \ merge steps 4/11 into single atomic unit, (2) add REQ-18/19 for empty messages\
+  \ + completed-with-error edge cases, (3) specify Part→PartInput transformation table\
+  \ + SC-1.25 |\n| 8.1 | 2026-05-10 | muksihs | **Flow deadlock fix, step 15d target\
+  \ fix** | GLM-5.1: step 15d said \"skip to step 19\" (skips prompt re-send) → fixed\
+  \ to \"skip to step 18\". DeepSeek-V3.2: step 20 returned to step 1 without removing\
+  \ sessionID from retryingSessions (deadlock on consecutive timeouts) → fixed to\
+  \ \"remove sessionID from retryingSessions, return to step 1\". |\n| 8.2 | 2026-05-15\
+  \ | muksihs | **Stale references removed, plugin signature, renumbering** | Adversarial\
+  \ audit (Kimi K2 + Mistral Large 3): removed stale \"original REQ-15\" reference,\
+  \ added D-1.1 export signature, ProviderAuthError skip, config enabled check (step\
+  \ 4), stale-session reset (step 8), model toast, SDK unverified assumption warning,\
+  \ jitter formula. Second audit (GLM 5.1 + Qwen 3.5): 17d reference `skip to step\
+  \ 18` → `skip to step 20` (renumbering drift). |\n| 8.3 | 2026-05-15 | muksihs |\
+  \ **Plugin signature, jitter formula, header/table cleanup** | Adversarial audit\
+  \ round 2 (GLM 5.1 + Qwen 3.5): D-1.1 changed to named async export returning hooks\
+  \ (matches live opencode docs), D-1.8 jitter changed to proportional (Math.random()\
+  \ * delay * 0.25), flow header \"v8.1 Fixed\" → \"v8.2\", Plugin Context API table\
+  \ added $ (Bun shell API), D-1.6 table conditional reformatted, STATUS clarified\
+  \ to \"detailed (v1.1)\". |\n| 8.4 | 2026-05-15 | muksihs | **Jitter prose, SDK\
+  \ warnings broadened, Retry Flow pared to summary** | Adversarial audit round 3\
+  \ (DeepSeek-Flash + GLM-5): D-1.8 jitter prose \"of base\" → proportional description,\
+  \ SDK unverified warning broadened to all SDK method error behaviors + built-in\
+  \ retry mechanism note, Retry Flow section converted from 24-step detailed implementation\
+  \ to high-level summary per spec/plan separation principle. |\n| 8.5 | 2026-05-15\
+  \ | muksihs | **path param added, stale refs removed, ordering fix, D-1.2 clarified,\
+  \ toast variants tracked** | Adversarial audit round 4 (Kimi K2 + Mistral Large):\
+  \ `session.prompt()` signatures add required `path` parameter (Kimi K2), Retry Flow\
+  \ heading v8.4→v8.5, stale step references removed from UNVERIFIED ASSUMPTIONS and\
+  \ NON-10, method ordering corrected in step 5, D-1.2 clarified to `event` hook pattern,\
+  \ toast variants added to unverified assumptions (Mistral Large). |\n\nCo-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:09:54+00:00'
-updated_at: '2026-12-03T19:09:54+00:00'
+updated_at: '2026-12-03T19:09:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/58
