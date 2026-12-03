@@ -3,8 +3,73 @@ title: '[SPEC] behavioral-testing skill card missing local GitBucket test capabi
 status: closed
 labels:
 - SPEC
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2527/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2527)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2527/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## behavioral-testing skill card missing local GitBucket test capability (tests-v2
+  §12)
+
+
+  ### Problem
+
+
+  The behavioral-testing skill card routes agents to `tests-v2/AGENTS.md` but carries
+  no mention of the harness''s self-contained GitBucket container capability for remote-API
+  behavioral tests — documented in §12 and implemented by `__ensure_gitbucket()` in
+  `behaviors/helpers.sh` (JDK provisioning, cached JAR, auto-assigned port, token
+  generation; `GB_TOKEN`/`GB_HOST`/`GITBUCKET_PORT` env). An agent loading the card
+  has no signal that remote-API behavioral SCs can run against a locally provisioned
+  GitBucket — affecting scenario design (mock vs provision) and capability discoverability
+  at the card''s dispatch surface.
+
+
+  Confirmed missing 2026-10-06 by inspection (zero GitBucket mentions in the card;
+  25 in the harness docs).
+
+
+  ### Scope
+
+
+  **In:** add the capability to the card''s dispatch surface (description and/or rules)
+  in the card''s lean style, referencing tests-v2 §12 as the detail source; skill-creator
+  governance admission. **Out:** any change to the harness itself (docs already carry
+  it); other cards.
+
+
+  ### Success Criteria (summary — full spec in `issues-data` branch)
+
+
+  - **SC-1 (structural):** Card description and/or rules reference the self-contained
+  GitBucket container (tests-v2 §12) such that an agent loading the card learns the
+  capability exists and where its mechanics live
+
+  - **SC-2 (structural):** Edit admitted via skill-creator governance; no reference
+  breakage (reference-integrity check)
+
+
+  ### References
+
+
+  - `tests-v2/AGENTS.md` §12 · `.opencode/tests-v2/behaviors/helpers.sh` (`__ensure_gitbucket()`)
+
+  - Related: `.opencode#169` (its SC-4 behavioral run consumes this capability)
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-10-06T15:22:35+00:00'
-updated_at: '2026-12-03T17:56:24+00:00'
+updated_at: '2026-12-03T19:00:58+00:00'
 closed_at: '2026-10-06T16:13:34+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2527
