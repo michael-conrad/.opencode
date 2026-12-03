@@ -1,8 +1,50 @@
 labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/2496
-updated_at: '2026-10-05T15:00:07+00:00'
+updated_at: '2026-12-03T19:00:33+00:00'
 status: closed
 closed_at: '2026-10-05T15:00:07+00:00'
 close_reason: completed
 number: 2496
+body: '> **Full spec and artifacts: [`.issues/2496/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2496)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/2496/` — full spec (`spec.md`)
+
+
+  ## Why
+
+
+  Observed 2026-10-05 in a downstream project (snea-phonetics): an agent designed
+  CI that crosses repo boundaries into submodules, and treated submodule checkout
+  itself as a cross-repo CI issue. Developer correction: *submodules are mandatory
+  for checkout — that is not a cross-repo CI issue; they must be checked out for root
+  repo CI, but submodule CI is each submodule''s responsibility.* The failure class
+  is generalizable — every downstream repo with submodules will hit it the day it
+  grows CI — and the deck has no dispatch surface for CI intent today (routing gap).
+
+
+  ## The final what
+
+
+  A new deck standard card (`ci-boundary`) + routing-index row. The standard: **checkout
+  is consumption; CI execution is responsibility.** Parent CI checks out submodules
+  (mandatory, pinned) and validates only the parent''s own surface; submodule CI is
+  the submodule repo''s own runner, triggers, and gates; the parent may read that
+  outcome, never run it; a red submodule pipeline never blocks a parent run except
+  through the pointer not advancing; the one-pipeline-one-checkmark anti-pattern is
+  named. Root-agnostic wording; documentation enforcement per the developer''s standing
+  choice; net-add justified — CI intent currently routes nowhere, with an observed
+  failure behind it.
+
+
+  Full spec in the issues-data branch folder above.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
+remote_url: https://github.com/michael-conrad/.opencode/issues/2496
