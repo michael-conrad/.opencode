@@ -1,7 +1,29 @@
 title: 'Phase 6: Content-Verification Tests (SC-10)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 6: Content-Verification Tests
+
+
+  **Parent plan:** #451
+
+  **Spec:** #276
+
+  **Dependencies:** Phase 1, Phase 2, Phase 3
+
+
+  ### Tasks
+
+
+  1. Add `progressive-disclosure` content-verification scenarios to test-enforcement.sh
+
+
+  ### Acceptance
+
+
+  Content-verification scenarios PASS
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:37:42+00:00'
-updated_at: '2026-12-03T19:37:42+00:00'
+updated_at: '2026-12-03T19:37:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/455
