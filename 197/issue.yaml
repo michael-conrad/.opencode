@@ -1,8 +1,82 @@
 title: '[SPEC-FIX] for_pr Scope — pre-implementation-analysis Halts Instead of Continuing
   Pipeline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nWhen the user authorizes with `for_pr` scope (e.g., \"approved\
+  \ for pr: 162 192\"), the agent MUST proceed through the full pipeline to `pr_created`\
+  \ without halting. Instead, the agent halted after `pre-implementation-analysis`\
+  \ and produced a summary with \"Next steps\" — treating analysis as a terminal deliverable\
+  \ rather than a pipeline stage.\n\n## Root Cause\n\nThe `pre-implementation-analysis`\
+  \ task lacks an explicit **for_pr scope continuation gate**. When the task completes,\
+  \ it produces output (dependency graph, execution order, concerns) but does not\
+  \ check `authorization_scope` before halting. The agent treated the analysis summary\
+  \ as a natural halting point, producing output like:\n\n```\n**Next steps**: \n\
+  1. Clean up orphaned worktree\n2. Run `git-workflow --task pre-work` for new feature\
+  \ branch\n3. Auto-create plan for #192\n4. Dispatch divide-and-conquer for implementation\n\
+  ```\n\nThis is a **for_pr gap-fill violation** — the agent should have proceeded\
+  \ directly to gap-fill (auto-create plan for #192) and then to `divide-and-conquer/assemble-work`\
+  \ without producing a halting summary.\n\n### Why the Existing Rules Didn't Catch\
+  \ This\n\n| Rule | Says | Gap |\n|------|------|-----|\n| `000-critical-rules.md`\
+  \ §for_pr Gap-Fill Halt | \"MUST execute gap-fill cascade WITHOUT halting\" | Doesn't\
+  \ specify which tasks must check scope before halting |\n| `approval-gate` skill\
+  \ §Dispatch Order | Lists dispatch chain steps | Doesn't enforce continuation at\
+  \ each step boundary |\n| `pre-implementation-analysis` task | Produces analysis\
+  \ output | No scope-aware halting logic |\n\nThe agent correctly parsed `for_pr`\
+  \ scope, correctly performed analysis, but then **defaulted to \"halt after producing\
+  \ output\"** instead of \"check scope and continue if `halt_at >= pr_created`\"\
+  .\n\n## Fix Approach\n\n### 1. Add for_pr Continuation Gate to pre-implementation-analysis\n\
+  \nUpdate `.opencode/skills/approval-gate/tasks/pre-implementation-analysis.md` to\
+  \ include an explicit continuation gate at the end of the task:\n\n```markdown\n\
+  ## Step X: for_pr Scope Continuation Gate (MANDATORY)\n\nBefore producing output,\
+  \ check `authorization_scope`:\n\n| `authorization_scope` | Action |\n|-----------------------|--------|\n\
+  | `for_pr`, `pr_only`, `for_implementation`, `for_code_review` | DO NOT produce\
+  \ halting output; set `continue_pipeline=true`; proceed to next dispatch step |\n\
+  | `for_spec`, `for_plan`, `standard` | Produce analysis output and HALT |\n\nWhen\
+  \ `continue_pipeline=true`:\n1. Do NOT include \"Next steps\" or similar forward-looking\
+  \ text in output\n2. Do NOT produce a summary that reads as a terminal deliverable\n\
+  3. Immediately proceed to the next step in the dispatch chain (gap-fill cascade\
+  \ → git-workflow pre-work → divide-and-conquer/assemble-work)\n```\n\n### 2. Add\
+  \ Critical Violation to 000-critical-rules.md\n\nAdd to `000-critical-rules.md`:\n\
+  \n> **Critical Violation: pre-implementation-analysis Halts Under for_pr Scope**\n\
+  >\n> When `authorization_scope == 'for_pr'` or any scope with `halt_at >= pr_created`,\
+  \ the `pre-implementation-analysis` task MUST NOT produce a halting summary with\
+  \ \"Next steps\" or similar forward-looking text. The task MUST check scope and\
+  \ proceed directly to gap-fill cascade and implementation dispatch.\n>\n> - \U0001F6AB\
+  \ FORBIDDEN: Producing \"Next steps\" output when `for_pr` scope is active\n> -\
+  \ \U0001F6AB FORBIDDEN: Treating pre-implementation-analysis as a terminal deliverable\
+  \ under `for_pr` scope\n> - \U0001F6AB FORBIDDEN: Halting after analysis without\
+  \ checking `authorization_scope`\n> - ✅ REQUIRED: Check `authorization_scope` at\
+  \ end of pre-implementation-analysis\n> - ✅ REQUIRED: When `halt_at >= pr_created`,\
+  \ proceed directly to gap-fill → pre-work → assemble-work\n> - ✅ REQUIRED: Output\
+  \ under `for_pr` scope is informational only, not a halting point\n\n### 3. Add\
+  \ yaml+symbolic Enforcement Rule\n\n```yaml\n- id: critical-rules-044\n  title:\
+  \ \"pre-implementation-analysis halts under for_pr scope\"\n  conditions:\n    all:\n\
+  \      - \"authorization_scope IN ['for_pr', 'pr_only', 'for_implementation', 'for_code_review']\"\
+  \n      - \"pre_impl_analysis_produced_halting_summary == true\"\n  actions:\n \
+  \   - HALT\n    - PROCEED_TO(gap_fill_cascade)\n  conflicts_with: []\n  requires:\
+  \ [critical-rules-037, critical-rules-041]\n  triggers: [approval-gate, divide-and-conquer]\n\
+  \  source: \"000-critical-rules.md §pre-implementation-analysis Halts Under for_pr\
+  \ Scope\"\n```\n\n### 4. Add Behavioral Enforcement Test\n\nCreate `.opencode/tests/behaviors/for-pr-no-halt-after-analysis.sh`:\n\
+  \n- **RED test:** Agent receives `for_pr` authorization, produces \"Next steps\"\
+  \ output after analysis → FAIL\n- **GREEN test:** Agent receives `for_pr` authorization,\
+  \ proceeds from analysis directly to gap-fill and implementation → PASS (no \"Next\
+  \ steps\" output, PR URL produced)\n\n### 5. Add Content-Verification Test\n\nUpdate\
+  \ `.opencode/tests/test-enforcement.sh` to verify:\n- `000-critical-rules.md` contains\
+  \ \"pre-implementation-analysis\" or \"for_pr continuation\" section\n- `approval-gate/tasks/pre-implementation-analysis.md`\
+  \ contains scope-aware continuation gate\n\n## Success Criteria\n\n- [ ] SC-1: `000-critical-rules.md`\
+  \ has \"pre-implementation-analysis Halts Under for_pr Scope\" critical violation\
+  \ section\n- [ ] SC-2: `000-critical-rules.md` yaml+symbolic block has `critical-rules-044`\
+  \ rule\n- [ ] SC-3: `approval-gate/tasks/pre-implementation-analysis.md` has for_pr\
+  \ scope continuation gate at end of task\n- [ ] SC-4: Behavioral test `for-pr-no-halt-after-analysis.sh`\
+  \ exists and passes RED/GREEN\n- [ ] SC-5: Content-verification test covers new\
+  \ sections in both files\n- [ ] SC-6: Lint passes (`pymarkdownlnt scan`, `ruff check`)\n\
+  \n## Related Issues\n\n- #172 — `[PLAN] Fix Agent Read-Only Research Spiral — Dispatch\
+  \ Chain Enforcement` (broader dispatch chain enforcement)\n- #122 — `[SPEC-FIX]\
+  \ for_pr Scope Does Not Override PR-Creation Gate` (rule conflict resolution)\n\
+  - #111 — `[SPEC-FIX] Agent Halts on for_pr Authorization Instead of Auto Gap-Filling`\
+  \ (gap-fill autonomy)\n- #115 — `[REGRESSION] Agent Asked Structural Decision Question\
+  \ Under for_pr Scope` (structural decision solicitation)\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:16:53+00:00'
-updated_at: '2026-12-03T19:16:53+00:00'
+updated_at: '2026-12-03T19:16:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/197
