@@ -1,7 +1,288 @@
 title: '[PLAN] Auditor Agent Card Rewrite — #714'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #714 — Auditor Agent Card Rewrite
+
+
+  **Spec:** #714
+
+  **Authorization scope:** pending
+
+  **Status:** DRAFT
+
+
+  ---
+
+
+  ### Phase 1: Draft Template Finalization
+
+
+  Define the canonical card template with 5 structural elements:
+
+
+  1. **Dispatch Guard** — 10 violation signals (5 pre-analysis + 5 methodology-specification)
+  + allowed context table (per-phase permitted vs prohibited context types)
+
+  2. **Phase A: Evidence Collection (A1-A7)** — A2: floor-not-ceiling evaluation criteria
+  loading per #517 DD-1 (extend-beyond directive); A7: Criterion Discovery — independent
+  criteria with `discovered: true` flag as first-class verdicts
+
+  3. **Phase B: Per-Criterion Evaluation** — 8 evaluation steps + Discovery Pass evaluating
+  discovered criteria after provided criteria
+
+  4. **Phase C: Output Assembly** — `clean_room` + `methodology_independence` as YAML
+  output blocks
+
+  5. **Output Format** — YAML blocks with `---` delimiters; per-verdict fields: `criterion_id`,
+  `discovered`, `status`, `evidence`, `explanation`, `remediation`, `next_step`; valid
+  status values: PASS, FAIL, AUDIT_FAIL, INCONCLUSIVE, LIMITED-EVIDENCE, FABRICATED
+
+
+  **Files affected:** Template definition (not yet applied to cards in this phase)
+
+
+  **SC coverage:** SC-1 (template structure), SC-2 (10 violation signals + allowed
+  context), SC-3 (YAML field names), SC-5 (floor-not-ceiling), SC-6 (A7 discovery),
+  SC-11 (self-contained template)
+
+
+  ---
+
+
+  ### Phase 2: Apply Template to All 7 Auditor Cards
+
+
+  Apply the Phase 1 template to each card, replacing flat mandate sections with Phase
+  A/B/C procedure. Model-specific frontmatter (`model:`, `permission:` blocks) preserved.
+
+
+  | Card | Current Format | Lines | Field Changes | New Additions |
+
+  |------|---------------|-------|---------------|--------------|
+
+  | auditor-deepseek-flash.md | JSON array | ~103 | `id`→`criterion_id`, `result`→`status`
+  | Phase A/B/C, dispatch guard, `discovered`, `methodology_independence` |
+
+  | auditor-deepseek-v3.md | JSON array | ~103 | Same | Same |
+
+  | auditor-mistral-large.md | JSON array | ~103 | Same | Same |
+
+  | auditor-qwen3.5.md | JSON array | ~103 | Same | Same |
+
+  | auditor-kimi-k2.md | JSON array | ~103 | Same | Same |
+
+  | auditor-glm-5.1.md | JSON array | ~103 | Same | Same |
+
+  | auditor-glm-5.md | YAML blocks | ~123 | `criterion_id` already correct, `result`→`status`;
+  clean_room block gets `methodology_independence` field | Phase A/B/C, dispatch guard,
+  `discovered`, `methodology_independence` |
+
+
+  **Entry:** Phase 1 complete
+
+  **Exit:** All 7 cards rewritten with consistent Phase A/B/C structure
+
+
+  **Gate:** #517 must be approved or this spec''s own approval must explicitly cover
+  the #517 design decisions (micro-management detection, floor-not-ceiling, discovered
+  criteria, remove `expected_result`).
+
+
+  **SC coverage:** SC-1 (all 7 cards listed with per-card migration details), SC-4
+  (consistent clean_room + methodology_independence, GLM-5 migration scoped)
+
+
+  ---
+
+
+  ### Phase 3: cross-validate.md Alignment
+
+
+  1. **Remove `expected_result`** from `evaluation_criteria` schema (cross-validate.md
+  line 14). Target schema: `{id (string), description (string), source_reference (string)}`.
+  Update entry criteria parsing (Steps 2-3) and all caller constructions of `evaluation_criteria`
+  objects.
+
+  2. **Add discovered_criteria handling** — parse `discovered: true/false` field from
+  per-verdict YAML blocks. Delete `EXTRA_VERDICTS` handler (cross-validate.md line
+  86) — discovered criteria are now first-class verdicts with `discovered: true` field.
+
+  3. **Add `MISSING_VERDICT_DISCOVERED` logic** — when one auditor''s verdict includes
+  a discovered criterion that the other omits, FAIL for the omitting auditor with
+  `"MISSING_VERDICT_DISCOVERED"` explanation. Distinct from existing `MISSING_VERDICT`
+  (cross-validate.md line 88, preserved for provided criteria).
+
+  4. **Add methodology-specification red flags to Step 3** (cross-validate surfaces
+  dispatch guard violations).
+
+
+  **Entry:** Phase 2 complete (card rewrites define the fields the parser must handle)
+
+  **Exit:** Parser handles `criterion_id`, `status`, `discovered`; `expected_result`
+  removed; discovered criteria as first-class verdicts
+
+
+  **SC coverage:** SC-7 (remove expected_result from schema), SC-8 (MISSING_VERDICT
+  preserved + MISSING_VERDICT_DISCOVERED added, EXTRA_VERDICTS replaced)
+
+
+  ---
+
+
+  ### Phase 4: SKILL.md + completion.md Cleanup (JSON→YAML refs)
+
+
+  Update documentation references — JSON→YAML terminology, symbolic rule update, Phase
+  A/B/C reference:
+
+
+  | File | Line(s) | Change |
+
+  |------|---------|--------|
+
+  | `skills/adversarial-audit/SKILL.md` | 13 | `"structured JSON verdicts"` → `"structured
+  YAML verdicts"` |
+
+  | `skills/adversarial-audit/SKILL.md` | 73-74 | `"verdict JSON"` → `"verdict YAML"`
+  (both step 2 and step 3 in DISPATCH_GATE flow) |
+
+  | `skills/adversarial-audit/SKILL.md` | 121-122 | symbolic rule `adversarial-audit-005`:
+  title `"Structured JSON verdicts mandatory"` → `"Structured YAML verdicts mandatory"`
+  |
+
+  | `skills/adversarial-audit/SKILL.md` | DISPATCH_GATE protocol | Add Phase A/B/C
+  terminology reference |
+
+  | `skills/adversarial-audit/tasks/completion.md` | 13 | `"structured JSON verdicts"`
+  → `"structured YAML verdicts"` |
+
+  | `skills/adversarial-audit/tasks/completion.md` | 115 | `"JSON verdicts received"`
+  → `"YAML verdicts received"` |
+
+  | `tests/behaviors/auditor-independent-verify.sh` | 31 | `"structured JSON verdicts"`
+  → `"structured YAML verdicts"` |
+
+
+  **Entry:** Phases 1-3 complete (template + cards + parser define the new format)
+
+  **Exit:** All JSON→YAML references updated; Phase A/B/C terminology added to SKILL.md
+  DISPATCH_GATE
+
+
+  **SC coverage:** SC-9 (all 5 files listed, adversarial-audit-005 ID correct, Phase
+  A/B/C reference added)
+
+
+  ---
+
+
+  ### Phase 5: Behavioral Test Verification
+
+
+  **Prerequisite:** Phase 4 must complete before Phase 5 execution — test file source
+  updates (auditor-independent-verify.sh line 31 JSON→YAML) must precede test runs.
+
+
+  Run in order:
+
+
+  1. `auditor-context-tainted-refusal.sh` — verify dispatch guard catches pre-analysis
+  contamination with rewritten card structure
+
+  2. `auditor-semantic-exploration.sh` — verify Phase A4 semantic enrichment works
+  with new card procedure ordering
+
+  3. `auditor-independent-verify.sh` — verify clean_room + methodology_independence
+  block output format after Phase 4 YAML reference update
+
+
+  All 3 tests must pass before PR creation. Any test failure blocks PR creation.
+
+
+  **Entry:** Phase 4 complete
+
+  **Exit:** All 3 behavioral tests passing
+
+
+  **SC coverage:** SC-10 (3 tests listed, ordering constraint documented, pass gate
+  on PR creation)
+
+
+  ---
+
+
+  ### SC-to-Phase Mapping
+
+
+  | SC | Description | Phase(s) |
+
+  |----|-------------|----------|
+
+  | SC-1 | Complete plan for all 7 cards with Phase A/B/C structure | Phase 1, Phase
+  2 |
+
+  | SC-2 | 10 violation signals + allowed context table in Dispatch Guard | Phase
+  1 |
+
+  | SC-3 | YAML field names match cross-validate parser (`criterion_id`, `status`)
+  | Phase 1, Phase 3 |
+
+  | SC-4 | Consistent clean_room + methodology_independence block, GLM-5 migration
+  | Phase 2 |
+
+  | SC-5 | Floor-not-ceiling directive in A2 evaluation criteria loading | Phase 1
+  |
+
+  | SC-6 | A7 criterion discovery + Discovery Pass after provided criteria | Phase
+  1 |
+
+  | SC-7 | Remove `expected_result` from evaluation_criteria schema | Phase 3 |
+
+  | SC-8 | MISSING_VERDICT preserved + MISSING_VERDICT_DISCOVERED added + EXTRA_VERDICTS
+  replaced | Phase 3 |
+
+  | SC-9 | All 5 documentation files updated, adversarial-audit-005 correct ID | Phase
+  4 |
+
+  | SC-10 | 3 behavioral tests with ordering constraint and pass gate | Phase 5 |
+
+  | SC-11 | Self-contained template definition (5 structural elements, no external
+  draft dependency) | Phase 1 |
+
+
+  ---
+
+
+  ### Dependencies
+
+
+  | Dependency | Type | Status | Impact if Blocked |
+
+  |-----------|------|--------|-------------------|
+
+  | #517 | Design input (micro-management detection, floor-not-ceiling, discovered
+  criteria, remove expected_result) | `needs-approval` | Phase 2 gated — cannot apply
+  template to cards until #517 is approved or #714''s own approval explicitly covers
+  #517 design decisions |
+
+  | #405 | Design input (semantic depth in Layer 3, not agent cards) | Closed | None
+  — constraint established |
+
+  | #582 | Design input (YAML for all LLM-consumed content) | Closed | None — design
+  decision established |
+
+
+  ### Single-PR Boundary
+
+
+  All 5 phases ship together in a single PR. Partial delivery leaves the output format
+  split unresolved (constraint per spec §Constraints item 3).
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:59:13+00:00'
-updated_at: '2026-12-03T19:59:13+00:00'
+updated_at: '2026-12-03T19:59:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/720
