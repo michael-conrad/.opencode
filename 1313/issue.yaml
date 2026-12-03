@@ -1,7 +1,74 @@
 title: 'Spec: Playwright CLI as First-Class Browser Automation Entry Point'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Spec: Playwright CLI as First-Class Browser Automation Entry Point\n\n##\
+  \ Problem Statement\n\nThis repo currently has `playwright >= 1.58.0` as a Python\
+  \ project dependency, with two custom scripts at `.opencode/skills/ui-design/scripts/`\
+  \ (`render_html_screenshot.py`, `animate_flow.py`) that use the Python Playwright\
+  \ API directly for browser automation (screenshots, DOM rendering).\n\nThe upstream\
+  \ `@anthropics/playwright-cli` library provides token-efficient CLI commands specifically\
+  \ designed for AI coding agents (snapshot-based refs like `click e15`). The goal\
+  \ is to replace our custom scripts with a standardized browser automation layer\
+  \ that:\n\n1. Uses Playwright CLI as its primary interface\n2. Integrates with the\
+  \ existing `.opencode/skills/ui-design/` skill infrastructure\n3. Follows `.opencode/`\
+  \ conventions for lazy-install and isolation\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | Skill card exists for browser automation using playwright-cli commands\
+  \ (NOT python Playwright API) | `behavioral` | `opencode-cli run --prompt \"Use\
+  \ browser skills to navigate demo site\" → stderr contains 'playwright-cli'|` |\n\
+  | SC-2 | Lazy install pattern implemented — agent detects need, installs to `.tools/`,\
+  \ then invokes | `behavioral` | Clean-room inspector judges: prompt triggers detect→install→use\
+  \ workflow in order |\n| SC-3 | No eager installation on session start or skill\
+  \ load | `structural` | Session-init output does NOT contain playwright-cli download/install\
+  \ commands |\n| SC-4 | Browser cache isolated under `.tools/*/.cache` | `structural`\
+  \ | After use, `.tools/` contains browser cache subdirectory; cleanup with `rm -rf\
+  \ .tools/` removes all traces |\n| SC-5 | Skill cards are imported/adapted from\
+  \ microsoft/playwright-cli upstream (with proper attribution) | `string + semantic`\
+  \ | grep for playwright-cli refs in skill files + sub-agent confirms content adapted\
+  \ not copy-pasted |\n\n## Implementation Details\n\n### Architecture\n\n```\n.tools/node/bin/playwright-cli\
+  \  ← installed via npx on demand\n      ↓ called by agent commands:\n          playwright-cli\
+  \ open url\n          playwright-cli snapshot\n          playwright-cli click e15\n\
+  \          ...etc.\n      \n.plugins/browser/                  ← new skill entry\
+  \ point\n      ├── SKILL.md                 ← browser automation overview\n    \
+  \  └── scripts/                    ← adapted from ui-design/scripts/\n         \
+  \   render_html_screenshot.py  → DEPRECATED (replaced by CLI)\n            animate_flow.py\
+  \            → DEPRECATED (replaced by CLI)\n```\n\n### Migration Path for Existing\
+  \ Scripts\n\nReplace `.opencode/skills/ui-design/scripts/`:\n\n| Current Script\
+  \ | Replacement Command | Notes |\n|----------------|-------------------|-------|\n\
+  | `render_html_screenshot.py` (35 lines) | `playwright-cli open file:///path/to/mockup.html\
+  \ && playwright-cli screenshot --filename=result.png` | Converts 1 script invocation\
+  \ to 2 CLI commands |\n| `animate_flow.py` (80+ lines) | Sequence of: `snapshot\
+  \ → click <ref> → snapshot → ...` with per-step capture | More verbose but token-efficient;\
+  \ eliminates custom Python code |\n\n### .gitignore Changes\n\nAdd to `.gitignore`:\n\
+  ```\n.tools/\n```\n\nEnsure `.tools/` has a `.gitkeep` placeholder so it can be\
+  \ tracked as a directory.\n\n### Cache Location\n\nBrowser binaries and cached data\
+  \ SHOULD go into:\n```\n.tools/node/.playwright-browser-cache/\n```\n\nThis keeps\
+  \ everything self-contained in `.tools/`. The `rm -rf .tools/` rule from §4 of `085-project-local-tools.md`\
+  \ covers this automatically.\n\n### Skill Card Adaptation\n\n- Import skill cards\
+  \ from `microsoft/playwright-cli` GitHub repo (`@playwright/cli`)\n- Adapt them\
+  \ to `.opencode/` format: YAML frontmatter, standardized section structure\n- Add\
+  \ `.opencode/` provenance attribution in the card header\n- Ensure commands are\
+  \ discoverable by `.opencode/tools/skildeck index -r .`\n\n### No Eager Install\n\
+  \nInstall happens lazily only when a skill or command detects browser automation\
+  \ need. The agent:\n\n1. Sees `playwright-cli` not found in PATH\n2. Runs: `mkdir\
+  \ -p .tools/node/bin && npx -y @anthropics/playwright-cli@latest --install-path\
+  \ .tools/node/bin/`\n3. Uses CLI via `PATH=.tools/node/bin:$PATH playwright-cli\
+  \ snapshot`\n\n## Dependencies\n\n- `@anthropics/playwright-cli` npm package (managed\
+  \ via local `.tools/node/`)\n- Existing Python `playwright >= 1.58.0` dependency\
+  \ in `pyproject.toml` — SHOULD be removed once migration is complete (future task)\n\
+  - Node.js runtime installed locally via standard `.opencode/tools/ensure-node` or\
+  \ similar\n\n## Risks & Mitigations\n\n| Risk | Mitigation |\n|------|-----------|\n\
+  | CLI commands are more verbose than Python API for complex flows | Accept verbosity\
+  \ as the cost of token efficiency; future skill cards can include multi-command\
+  \ templates |\n| Browser binary downloads on every fresh install | Cache browser\
+  \ under `.tools/*/` once cached, reuse between sessions |\n| npm package version\
+  \ drift | Pin to `@latest` (or specific version) in install script comment |\n\n\
+  ## Open Questions\n\n- Should we keep Python `playwright-python` as a fallback for\
+  \ complex workflows (e.g., frame-by-frame animation that requires CSS timing), or\
+  \ fully eliminate it? Recommendation: **fully eliminate** — CLI suffices for all\
+  \ agent-facing scenarios.\n- Does `@anthropics/playwright-cli` support headless\
+  \ mode by default? Yes (confirmed from docs).\n\n## Repo Information\n\n```yaml+symbolic\n\
+  schema_version: \"2.0\"\nlast_updated: \"2026-06-19T00:00:00Z\"\nrules: []\n```"
 created_at: '2026-12-03T20:25:04+00:00'
-updated_at: '2026-12-03T20:25:04+00:00'
+updated_at: '2026-12-03T20:25:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1313
