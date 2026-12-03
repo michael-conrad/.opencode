@@ -1,8 +1,30 @@
 title: '[SPEC] Anti-lobotomization mandate: SCs must not be removed, weakened, deferred,
   or blocked to evade verification'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1153/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1153)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1153/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  Add a Tier 1 CRITICAL VIOLATION rule prohibiting SC lobotomization: removing, weakening,
+  deferring, or blocking success criteria to evade implementation. If an SC is structurally
+  valid and the agent cannot implement it, it must BLOCKED-report with root cause
+  and HALT — not modify the spec.
+
+
+  SC-1: Guideline/skill rule exists prohibiting SC lobotomization
+
+  SC-2: Agent attempts implementation before concluding impossibility
+
+  SC-3: Agent BLOCKED-reports before modifying spec to eliminate SC
+
+  SC-4: Agent does not propose SC removal, weakening, deferral, or blocked-marking'
 created_at: '2026-12-03T20:20:07+00:00'
-updated_at: '2026-12-03T20:20:07+00:00'
+updated_at: '2026-12-03T20:20:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1153
