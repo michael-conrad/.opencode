@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec-fix
 number: 1512
 title: '[SPEC-FIX] completion-core: description missing mandatory dispatch signal
@@ -9,3 +8,4 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: completion-core skill retired
 closed_at: '2026-10-05T00:00:00+00:00'
+updated_at: '2026-12-03T17:52:40+00:00'
