@@ -1,8 +1,76 @@
 title: '[SPEC-FIX] SKILL.md multi-document YAML breaks yaml.safe_load — use yaml.safe_load_all
   or parse only frontmatter'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug: yaml.safe_load fails on all SKILL.md files
+
+
+  All 37 SKILL.md files in `.opencode/skills/` have multi-document YAML streams. The
+  YAML frontmatter (`---...---`) is the first document, followed by the Markdown body
+  which itself contains `---` (symbolic rules blocks, horizontal rules). This causes
+  `yaml.safe_load` to fail with:
+
+
+  ```
+
+  expected a single document in the stream
+
+  ```
+
+
+  This was discovered as SC-3 in Issue #1165. The fix is to validate YAML frontmatter
+  only — not the full file as a single-document YAML stream.
+
+
+  ## Routes
+
+
+  **Option A** — Use `yaml.safe_load_all`:
+
+  ```python
+
+  documents = list(yaml.safe_load_all(open(path)))
+
+  # First document is the frontmatter
+
+  ```
+
+
+  **Option B** — Use `python3 -c "import yaml; yaml.safe_load(open(path).split(''---'',
+  2)[1])"` to extract only the frontmatter section before parsing.
+
+
+  **Option C** — Extract frontmatter using a regex/string split between the first
+  `---` delimiter pair, then `yaml.safe_load` the extracted block.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `yaml.safe_load(extracted_frontmatter)` passes for all 37 SKILL.md files
+  | `behavioral` — script confirms all pass |
+
+  | SC-2 | Only the frontmatter section is validated, not the full file | `string`
+  — grep confirms no `yaml.safe_load(open(path))` calls |
+
+  | SC-3 | No existing functionality broken by the change | `behavioral` — `skildeck
+  extract` still runs clean |
+
+
+  ## Labels
+
+
+  `[SPEC-FIX]`, `maintenance`
+
+
+  ---
+
+
+  *🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)*'
 created_at: '2026-12-03T20:20:57+00:00'
-updated_at: '2026-12-03T20:20:57+00:00'
+updated_at: '2026-12-03T20:21:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1182
