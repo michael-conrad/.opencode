@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec
 - fix
 number: 1525
@@ -10,3 +9,4 @@ sweep_verdict: SUPERSEDED
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: skill-creator description already satisfies; no change
   needed'
+updated_at: '2026-12-03T17:53:04+00:00'
