@@ -1,0 +1,8 @@
+title: '[BUG] implementation-pipeline step 10 (adversarial-audit) dispatches to single
+  `general` sub-agent instead of resolve-models → dual auditors'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:13:38+00:00'
+updated_at: '2026-12-03T20:13:38+00:00'
