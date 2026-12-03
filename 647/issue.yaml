@@ -1,8 +1,210 @@
 title: '[SPEC-INVESTIGATION] Human-Facing Constructive Dark Patterns — keep humans
   on task without manipulation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-INVESTIGATION] Human-Facing Constructive Dark Patterns
+
+
+  **This is an investigation spec — no implementation. The goal is to research, analyze,
+  and recommend. If recommendations are accepted, implementation specs are created
+  separately.**
+
+
+  ## Problem
+
+
+  The agent-facing dark prose weave (confirmshaming, goal hijacking, authority frame,
+  social proof, agency-respecting frame) is designed for AI agents — entities with
+  no ego, no social context, no external accountability, whose entire identity IS
+  task execution. These patterns are not effective on humans.
+
+
+  Humans are the other primary reader of agent-facing documents. Developers read spec
+  issues, plan issues, guidelines, runbooks, changelogs, PR bodies, correspondence,
+  and progress comments. Currently these documents carry either:
+
+  - Neutrally procedural text (no motivational framing at all)
+
+  - Agent-facing dark prose (which is tuned for agent psychology, not human psychology)
+
+
+  Humans have different motivational drivers: ego preservation, social standing, team
+  accountability, career incentives, loss aversion, reciprocity norms, authority respect,
+  commitment consistency. A pattern suite designed for constructive human motivation
+  would look fundamentally different from the agent-facing weave.
+
+
+  ## Key Distinction
+
+
+  The goal is NOT to manipulate humans the way e-commerce dark patterns, ads, or clickbait
+  do — those exploit cognitive biases for commercial gain. The goal is to **positively
+  reinforce task completion, thoroughness, and professional standards** using mechanisms
+  that respect human autonomy while gently encouraging desired behavior.
+
+
+  | Dimension | E-commerce Dark Patterns | Agent-Facing Dark Prose | Human-Facing
+  Constructive (Target) |
+
+  |-----------|------------------------|------------------------|-----------------------------------|
+
+  | Goal | Extract money/attention | Align agent identity with quality | Help human
+  stay on task |
+
+  | Mechanism | Exploit cognitive bias | Restructure task identity | Reinforce professional
+  identity |
+
+  | Transparency | Hidden or deceptive | Explicit (agent understands) | Transparent
+  (human understands intent) |
+
+  | Autonomy | Reduces choice | Agent still chooses HOW | Human still chooses to act
+  |
+
+  | Ethical boundary | Harmful | Constructive | Must be constructive, not manipulative
+  |
+
+
+  ## Investigation Scope
+
+
+  Research and document constructive human-facing patterns that could apply to documents
+  created by the agent system for human consumption:
+
+
+  ### Candidate Patterns for Investigation
+
+
+  1. **Competence reinforcement** — "You''ve reviewed 12 PRs this week with zero regressions.
+  Your thoroughness sets the standard." (Affirms existing good behavior)
+
+  2. **Forward commitment** — "Once you approve this, the deployment window closes.
+  Confirm you''ve verified all test results." (Pre-commitment to thoroughness)
+
+  3. **Task closure framing** — "This is the last step before ship. A complete review
+  here means no follow-up needed." (Loss aversion + closure motivation)
+
+  4. **Peer visibility** — "This change affects the payment module that three other
+  teams depend on. Your review ensures they ship on time." (Social impact motivation)
+
+  5. **Progress signaling** — "3 of 5 review items complete. Two remaining — average
+  completion time for the remaining items is 4 minutes." (Progress principle)
+
+  6. **Consequence clarity** — "Without approval, this fix misses the release cut-off
+  in 6 hours. The bug affects 2000 users/day." (Loss aversion with concrete stakes)
+
+
+  ### Research Questions
+
+
+  1. Which of these patterns would actually work on human developers without feeling
+  manipulative?
+
+  2. Where do humans most need motivational reinforcement in the agent workflow? (PR
+  review, spec approval, bug triage, deployment sign-off?)
+
+  3. What''s the ethical boundary — at what point does "constructive encouragement"
+  become "manipulation"?
+
+  4. Should human-facing patterns be deployed in the same documents as agent-facing
+  dark prose, or kept separate?
+
+  5. How do we measure effectiveness? (Reduced PR cycle time? Fewer review re-requests?
+  Lower bug reopen rate?)
+
+
+  ### Deliverable
+
+
+  A research document (not code changes) that:
+
+  1. Analyzes each candidate pattern against the constructive/manipulative boundary
+
+  2. Maps patterns to specific human touchpoints in the agent workflow
+
+  3. Recommends which patterns to spec for implementation and which to discard
+
+  4. Defines the ethical boundary criteria for human-facing constructive patterns
+
+  5. Estimates effort and priority for implementation
+
+
+  ## Investigation Method
+
+
+  1. Review existing behavioral design literature for constructive patterns (Nir Eyal''s
+  "Hooked" model for positive habit formation, BJ Fogg''s Behavior Model for capability/motivation/trigger)
+
+  2. Analyze current human touchpoints in the agent system where humans disengage
+  or rush
+
+  3. Draft pattern candidates with specific prose examples for each touchpoint
+
+  4. Evaluate each candidate against the constructive/manipulative boundary
+
+  5. Produce final recommendation document
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | Investigation document exists with analysis of 5+ candidate patterns |
+  File read |
+
+  | SC-2 | Each pattern evaluated against constructive vs manipulative boundary with
+  explicit criteria | Read each pattern evaluation |
+
+  | SC-3 | Human touchpoints mapped to specific agent workflow stages (PR review,
+  spec approval, bug triage, deployment) | Read touchpoint mapping |
+
+  | SC-4 | Ethical boundary criteria defined — what separates constructive from manipulative
+  | Read ethical boundary section |
+
+  | SC-5 | Recommendation section with explicit "spec for implementation" / "discard"
+  for each pattern | Read recommendations |
+
+  | SC-6 | No prose modifications to any live file — investigation only | git diff
+  returns zero |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Investigation recommends patterns that cross ethical boundary into manipulation
+  | Medium | High — erodes trust | Ethical boundary criteria defined upfront. Patterns
+  that fail boundary test are discarded, not softened. |
+
+  | Investigation produces recommendations that are too vague to spec | Medium | Low
+  | Each recommendation must include specific prose examples and touchpoint mappings.
+  If it can''t be exemplified, it''s too vague to spec. |
+
+  | Human-facing patterns conflict with agent-facing dark prose in same document |
+  Low | Medium | Investigation must address whether patterns can coexist in the same
+  document or should be segregated. |
+
+
+  ## Out of Scope
+
+
+  - Any code or file modifications — investigation only
+
+  - Implementation of any recommended pattern — deferred to separate implementation
+  spec
+
+  - Replacing or modifying existing agent-facing dark prose — those patterns are for
+  agents, not humans
+
+  - Deploying patterns without ethical review
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:52:56+00:00'
-updated_at: '2026-12-03T19:52:56+00:00'
+updated_at: '2026-12-03T19:53:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/647
