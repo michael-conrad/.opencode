@@ -1,4 +1,256 @@
 status: closed
 closed_at: '2026-10-17T03:57:37+00:00'
 close_reason: not_planned
-updated_at: '2026-10-17T03:57:37+00:00'
+updated_at: '2026-12-03T18:43:45+00:00'
+body: '## Problem
+
+
+  Skill card descriptions (the `description` field in SKILL.md YAML frontmatter) serve
+  as the primary dispatch signal for AI agents deciding when to invoke a skill. Descriptions
+  must function as reliable, machine-parseable routing instructions: they indicate
+  when a skill should be invoked, that usage is mandatory not optional, and that no
+  steps may be skipped.
+
+
+  The audit must determine whether each description meets these criteria — without
+  assuming outcomes in advance. Fresh inspection of all SKILL.md files against live
+  state is required.
+
+
+  ## Scope
+
+
+  All SKILL.md files in `skills/*/SKILL.md`. The exact count will be determined by
+  the audit via directory glob.
+
+
+  ## Audit Dimensions
+
+
+  ### D1 — Format
+
+  Description MUST start with `"Use when"`. Any description not starting with this
+  prefix is a format violation.
+
+
+  ### D2 — Correctness
+
+  Description MUST accurately reflect the Trigger Dispatch Table''s conditions. Every
+  dispatch condition listed in the table must be represented in the description. The
+  description must not describe use cases the table does not cover.
+
+
+  If no Trigger Dispatch Table exists for a skill, note this as an audit finding rather
+  than assuming correctness or incorrectness.
+
+
+  ### D3 — Completeness
+
+  Description MUST cover all dispatch conditions from the Trigger Dispatch Table.
+  If the table lists multiple phases or operations (e.g., `pre-work`, `implementation`,
+  `review-prep`), the description must reflect them — not a misleading subset.
+
+
+  If no Trigger Dispatch Table exists, completeness cannot be evaluated against it;
+  report this as an audit finding.
+
+
+  ### D4 — Mandatory Language
+
+  Description MUST include language signaling that dispatch is mandatory and steps
+  may not be skipped. Acceptable patterns:
+
+  - `MUST dispatch here after plan approval, before any file modification`
+
+  - `Audits are not optional`
+
+  - `Always invoke before git-workflow pre-work`
+
+  - `REQUIRED before any file modification`
+
+  - `Mandatory: invoke before proceeding`
+
+
+  ### D5 — Narrative-Only Content
+
+  Description MUST NOT contain sentences that add zero dispatch information. Patterns
+  to flag as narrative-only:
+
+  - Slogans (e.g., "A finished branch is a clean branch.")
+
+  - Value judgments (e.g., "Professional engineers spec first.", "TDD produces testable,
+  correct code.")
+
+  - Metaphors (e.g., "Plans are the map — agents who skip them get lost.")
+
+  - Benefit statements (e.g., "Verification turns guesses into facts.", "Systematic
+  debugging finds root causes.")
+
+
+  Exception: Consequence statements that reinforce mandatory behavior are acceptable
+  if they directly support the dispatch condition (e.g., "Implementing without authorization
+  produces unreviewed, unapproved code — the fastest path to rework.").
+
+
+  ## Audit Deliverables
+
+
+  For each SKILL.md file audited, the audit must produce:
+
+
+  | Field | Description |
+
+  |-------|-------------|
+
+  | Skill name | Name from SKILL.md |
+
+  | Current description | Verbatim text |
+
+  | D1 (Format) | PASS/FAIL — based on live inspection |
+
+  | D2 (Correctness) | PASS/FAIL with evidence from comparing against the Trigger
+  Dispatch Table in that file |
+
+  | D3 (Completeness) | PASS/FAIL with evidence from comparing against the Trigger
+  Dispatch Table in that file |
+
+  | D4 (Mandatory language) | PASS/FAIL — list missing elements if FAIL |
+
+  | D5 (Narrative-only) | PASS/FAIL — list each narrative sentence found if FAIL |
+
+  | Proposed description | Corrected "use when" text (only if any dimension fails)
+  |
+
+  | Linting rule changes | What structural rules need updating or creation |
+
+  | Semantic auditor criteria | What semantic checks need updating or creation |
+
+
+  ## Linting Rules (Structural)
+
+
+  The following structural checks must be added or updated in the skill card linter:
+
+
+  | Rule ID | Check | Applies To |
+
+  |---------|-------|------------|
+
+  | SC-LINT-001 | Description starts with `"Use when"` | All skills |
+
+  | SC-LINT-002 | Description contains at least one mandatory keyword (MUST, REQUIRED,
+  always, not optional, mandatory) | All skills |
+
+  | SC-LINT-003 | Description does not contain standalone narrative-only sentences
+  that add zero dispatch information | All skills |
+
+  | SC-LINT-004 | Description length does not exceed 300 characters (prevents prose
+  bloat) | All skills |
+
+
+  The audit must determine which of these rules already exist and which require new
+  creation — do not assume.
+
+
+  ## Semantic Auditor Criteria
+
+
+  The following semantic checks must be added to the skill card auditor:
+
+
+  | Criteria ID | Question | Method |
+
+  |-------------|----------|--------|
+
+  | SC-SEM-001 | Does the description unambiguously tell an agent when to invoke this
+  skill? | Sub-agent read + judgment |
+
+  | SC-SEM-002 | Does the description signal that invocation is mandatory (not optional)?
+  | Sub-agent read + judgment |
+
+  | SC-SEM-003 | Does the description match the Trigger Dispatch Table''s intent?
+  | Compare description against table triggers |
+
+  | SC-SEM-004 | Would an agent reading only the description know to invoke this skill
+  in all conditions listed in the dispatch table? | Sub-agent read + judgment |
+
+  | SC-SEM-005 | Does the description contain any language that could be interpreted
+  as making dispatch optional or discretionary? | Sub-agent read + judgment |
+
+
+  The audit must determine which of these criteria already exist and which require
+  new creation — do not assume.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | All SKILL.md descriptions audited against D1-D5 via fresh inspection |
+  `behavioral` |
+
+  | SC-2 | Every FAIL in any dimension identified with specific evidence (missing
+  language, narrative sentences, etc.) | `string` |
+
+  | SC-3 | Linting rules SC-LINT-001 through SC-LINT-004 defined and documented (existing
+  ones noted, new ones created) | `structural` |
+
+  | SC-4 | Semantic auditor criteria SC-SEM-001 through SC-SEM-005 defined and documented
+  (existing ones noted, new ones created) | `structural` |
+
+  | SC-5 | Audit report lists proposed corrected descriptions for all skills with
+  any FAIL dimension | `structural` |
+
+
+  ## Derived Fix Specs
+
+
+  The audit findings feed into fix-specs, decomposed by concern type. The specific
+  fixes will be determined by the fresh audit results:
+
+
+  | Fix-Spec | Concern | Skills Affected | Pattern |
+
+  |----------|---------|----------------|---------|
+
+  | Determined post-audit | Based on actual failures found | Varies | Per-concern
+  fix pattern |
+
+
+  Each fix-spec becomes a separate issue linked as a sub-issue of this audit spec.
+  Split into C1/C2 if needed to keep each reviewable.
+
+
+  ## Out of Scope
+
+
+  - Actual edits to SKILL.md descriptions (this is an audit spec, not a fix spec)
+
+  - Changes to skill body content, task files, or dispatch tables
+
+  - Changes to the skill card linter or auditor implementation (only criteria definitions)
+
+
+  ## References
+
+
+  - `skill-creator` skill — skill card validation
+
+  - `adversarial-audit --task spec-audit` — spec audit workflow
+
+  - `adversarial-audit --task guideline-audit` — guideline audit workflow
+
+  - `080-code-standards.md` §Enforcement Test Mandate — behavioral test requirements
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+labels:
+- spec
+- audit
+remote_url: https://github.com/michael-conrad/.opencode/issues/1384
