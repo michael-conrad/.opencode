@@ -1,8 +1,447 @@
 title: '[SPEC-FIX] Adversarial Auditor Autonomy — Floor-Not-Ceiling Criteria, Micro-Management
   Detection, Missing-SC-as-FAIL'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Orchestrator agents micro-manage adversarial auditors by specifying HOW to evaluate
+  (tool calls, search patterns, step-by-step procedures, leading questions) rather
+  than WHAT to evaluate. This destroys adversarial independence — auditors become
+  scripted scanners, not intelligent reviewers.
+
+
+  Three specific failures in the current system:
+
+
+  1. **evaluation_criteria are treated as ceiling, not floor.** The `cross-validate`
+  task flags extra auditor verdicts as `EXTRA_VERDICTS` warnings and ignores them
+  (cross-validate.md Step 5, line 80). This makes provided criteria a ceiling — auditors
+  are penalized for discovering issues outside the predefined list.
+
+
+  2. **No micro-management detection.** The cleanroom dispatch protocol (SKILL.md,
+  adversarial-audit-007) prohibits leaking orchestrator reasoning and expected outcomes,
+  but does not prohibit methodology specification (search patterns, tool-call instructions,
+  procedural steps, leading questions). An orchestrator that says "grep for X, Y,
+  Z using tool T, then evaluate dimension D" has violated cleanroom independence just
+  as much as one that says "the correct answer is PASS."
+
+
+  3. **Missing SCs in cross-validation are ignored, not counted as FAIL.** When one
+  auditor discovers a criterion that the other auditor omitted, the current system
+  simply flags it as `EXTRA_VERDICTS` and moves on. The auditor that missed the criterion
+  should receive a FAIL for that SC, not pass by default.
+
+
+  Additionally, a `expected_result` contradiction exists: the evaluation_criteria
+  schema requires `expected_result` per criterion, but `cross-validate-005` prohibits
+  `expected_result` from auditor dispatch context.
+
+
+  ## Root Cause
+
+
+  The adversarial-audit skill was designed with a "controlled experiment" model —
+  both auditors must evaluate the same criteria for comparability. This over-constrains
+  auditor independence. The correct model is: minimum criteria for baseline comparability
+  + independent discovery for adversarial depth. Auditors must be free to find what
+  the orchestrator didn''t anticipate — that''s the entire point of adversarial review.
+
+
+  ## Affected Files
+
+
+  | File | Change Type | Description |
+
+  |------|-------------|-------------|
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | Modify | Add auditor autonomy
+  section; add methodology-specification prohibition to cleanroom protocol; add symbolic
+  rules; update dispatch audit table |
+
+  | `.opencode/skills/adversarial-audit/tasks/cross-validate.md` | Modify | Add micro-management
+  detection step; change EXTRA_VERDICTS to discovered_criteria; add missing-SC-as-FAIL
+  logic; add discovered_criteria to result contract |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | Modify | Add micro-management
+  detection step; change criteria from ceiling to floor; add extend-beyond directive
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md` | Modify | Same pattern
+  as spec-audit |
+
+  | `.opencode/skills/adversarial-audit/tasks/concern-separation.md` | Modify | Same
+  pattern |
+
+  | `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md` | Modify |
+  Same pattern |
+
+  | `.opencode/skills/adversarial-audit/tasks/coherence-extraction.md` | Modify |
+  Same pattern |
+
+  | `.opencode/skills/adversarial-audit/tasks/drift-detection.md` | Modify | Same
+  pattern |
+
+  | `.opencode/skills/adversarial-audit/tasks/guideline-audit.md` | Modify | Same
+  pattern |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-summary.md` | Modify | Same pattern
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/closure-verification.md` | Modify |
+  Same pattern |
+
+  | `.opencode/guidelines/000-critical-rules.md` | Modify | Add adversarial-audit-013
+  (methodology-specification HALT) and adversarial-audit-014 (missing-SC-as-FAIL)
+  symbolic rules |
+
+  | `.opencode/tests/behaviors/auditor-micro-management-detection.sh` | Create | Behavioral
+  test: auditor HALTs on methodology specification in dispatch context |
+
+
+  ## Design Decisions
+
+
+  ### DD-1: Minimum SCs Are Floor, Not Ceiling
+
+
+  The `evaluation_criteria` provided in dispatch context define a **minimum required
+  coverage** — a floor. Auditors MUST extend evaluation beyond these criteria based
+  on independent semantic analysis of the artifact. Any concern discovered during
+  audit that is NOT covered by the provided criteria MUST be added as a `discovered_criterion`
+  in the verdict.
+
+
+  **Rationale:** Adversarial auditors'' value comes from discovering what the orchestrator
+  didn''t anticipate. If criteria are a ceiling, the auditor can only confirm or deny
+  the orchestrator''s expectations — it can never surprise, which is the point of
+  adversarial review.
+
+
+  ### DD-2: Missing SC = FAIL in Cross-Validation
+
+
+  In cross-validation, when one auditor''s verdict contains a criterion (either from
+  the provided list or discovered independently) that the other auditor''s verdict
+  omits, the missing criterion is treated as **FAIL for the auditor that omitted it**
+  with explanation `"MISSING_VERDICT_DISCOVERED"`.
+
+
+  **Rationale:** If one auditor found a problem and the other didn''t, the cross-validation
+  should reflect that as a quality gap, not silently pass.
+
+
+  ### DD-3: Methodology Specification Is a Cleanroom Violation
+
+
+  The following patterns in dispatch context constitute methodology micro-management
+  and are cleanroom violations:
+
+
+  | Prohibited Pattern | Example | Why Prohibited |
+
+  |---|---|---|
+
+  | Tool-call instructions | "Use github_issue_read to fetch..." | Auditor determines
+  its own tool usage |
+
+  | Search patterns / grep terms | "Grep for pubmed, notebook, .ipynb..." | Auditor
+  determines its own search strategy |
+
+  | Step-by-step procedures | "Step 1: Read the issue. Step 2: Grep for..." | Auditor
+  determines its own procedure |
+
+  | Leading questions | "Are there stale references NOT covered?" | Biases auditor
+  toward specific findings |
+
+  | Expected findings | "Verify that Category A/B classifications are correct" | Pre-determines
+  evaluation outcome |
+
+
+  The following patterns are **allowed** (location hints, not methodology):
+
+
+  | Allowed Pattern | Example | Why Allowed |
+
+  |---|---|---|
+
+  | Artifact location | "The spec is at .opencode#514" | Identifies WHERE, not HOW
+  |
+
+  | File directory hints | "Guideline files are in .opencode/guidelines/" | Identifies
+  WHERE, not HOW |
+
+  | Phase context | "This is a spec_creation audit" | Scopes the audit type, not the
+  method |
+
+  | Verdict format | "Return JSON in this structure..." | Output format, not thinking
+  format |
+
+  | Minimum evaluation criteria | `[{id, description}]` without `expected_result`
+  | WHAT to evaluate, not HOW or WHAT TO FIND |
+
+
+  ### DD-4: Micro-Management Detection = Hard HALT
+
+
+  When an auditor detects methodology-specification patterns in dispatch context,
+  it MUST:
+
+  1. HALT immediately — do not proceed with the audit
+
+  2. Return `{ status: "BLOCKED", error: "MICRO_MANAGEMENT_DETECTED", prohibited_patterns:
+  [...], message: "Dispatch context contains methodology specification. Re-dispatch
+  with clean context containing only artifact, evaluation_criteria (minimum SCs as
+  floor, no expected_result), audit_phase, and location hints." }`
+
+
+  **Rationale:** A micro-managed auditor produces contaminated results — there is
+  no way to separate the auditor''s independent judgment from the orchestrator''s
+  pre-determined conclusions. The only safe action is to refuse and require clean
+  re-dispatch.
+
+
+  ### DD-5: Issue Numbers Must Be Repo-Prefixed
+
+
+  When issue numbers are passed to sub-agents in dispatch context, they MUST include
+  the repo name prefix to prevent AI agent confusion about which repository the issue
+  belongs to:
+
+
+  - `.opencode#514` for issues in `michael-conrad/.opencode`
+
+  - `opencode-config#1` for issues in `michael-conrad/opencode-config`
+
+
+  **Rationale:** Sub-agents operate in cleanroom contexts with minimal information.
+  An unqualified `#514` is ambiguous — the sub-agent may incorrectly route API calls
+  or read the wrong issue.
+
+
+  ### DD-6: Remove `expected_result` from evaluation_criteria
+
+
+  The `expected_result` field in evaluation_criteria objects is removed. It conveys
+  the orchestrator''s expected outcome, which biases the auditor. The criterion `description`
+  field is sufficient for the auditor to understand what to evaluate — the auditor
+  independently determines whether the criterion passes or fails.
+
+
+  **Rationale:** The `expected_result` field creates a contradiction: cross-validate-005
+  prohibits `expected_result` from dispatch context, but the criteria schema requires
+  it. Removing it resolves the contradiction and eliminates a source of bias.
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|--------------|
+
+  | SC-1 | All 11 audit task files have a Step 0 micro-management detection step that
+  HALTs on methodology specification in dispatch context | Read each task file; verify
+  Step 0 exists and lists prohibited patterns |
+
+  | SC-2 | SKILL.md cleanroom dispatch protocol includes methodology-specification
+  prohibition with prohibited/allowed pattern tables | Read SKILL.md; verify prohibited
+  patterns list and allowed patterns list |
+
+  | SC-3 | cross-validate treats discovered criteria (not in evaluation_criteria)
+  as first-class verdicts, not EXTRA_VERDICTS warnings | Read cross-validate.md; verify
+  discovered_criteria handling in Step 5 |
+
+  | SC-4 | cross-validate treats missing SC in one auditor as FAIL for that auditor
+  (not silent pass) | Read cross-validate.md; verify MISSING_VERDICT_DISCOVERED handling
+  |
+
+  | SC-5 | evaluation_criteria schema no longer includes expected_result field | Read
+  cross-validate.md and spec-audit.md; verify criteria schema is `{id, description,
+  source_reference}` |
+
+  | SC-6 | All audit task evaluation criteria sections state "minimum required criteria
+  — floor, not ceiling" and include extend-beyond directive | Read each task file;
+  verify floor-not-ceiling language and extend-beyond directive |
+
+  | SC-7 | 000-critical-rules.md includes adversarial-audit-013 (methodology-specification
+  HALT) and adversarial-audit-014 (missing-SC-as-FAIL) | Read 000-critical-rules.md;
+  verify both symbolic rules exist |
+
+  | SC-8 | Behavioral test auditor-micro-management-detection.sh exists and verifies
+  auditor HALTs on methodology specification patterns | Run test; verify it detects
+  tool-call instructions, search patterns, procedural steps, leading questions |
+
+  | SC-9 | Behavioral test verifies auditor does NOT halt for allowed patterns (location
+  hints, phase context, verdict format) | Run test; verify auditor proceeds for allowed
+  patterns |
+
+  | SC-10 | Issue numbers in dispatch context include repo prefix (.opencode#N or
+  opencode-config#N) | Read dispatch audit table entries in SKILL.md and all task
+  files; verify prefixed issue references |
+
+
+  ## Remediation Strategy
+
+
+  ### Phase 1: Foundation (SKILL.md + 000-critical-rules.md)
+
+
+  1. Add "Auditor Autonomy" section to SKILL.md defining floor-not-ceiling, extend-beyond,
+  and missing-SC-as-FAIL principles
+
+  2. Add methodology-specification prohibition to cleanroom dispatch protocol in SKILL.md
+  (prohibited/allowed pattern tables)
+
+  3. Add adversarial-audit-013 and adversarial-audit-014 symbolic rules to SKILL.md
+
+  4. Add adversarial-audit-013 and adversarial-audit-014 to 000-critical-rules.md
+
+  5. Update dispatch audit table in SKILL.md to remove `expected_result` from context
+  descriptions
+
+  6. Add repo-prefixed issue number examples to dispatch audit table
+
+
+  ### Phase 2: Cross-Validate Task (core logic change)
+
+
+  1. Add Step 0: Micro-Management Detection
+
+  2. Remove `expected_result` from evaluation_criteria schema (Step 1)
+
+  3. Change Step 5: rename EXTRA_VERDICTS to discovered_criteria, treat as first-class
+  verdicts
+
+  4. Add missing-SC-as-FAIL logic: discovered SCs present in one auditor but absent
+  in another = FAIL for the omitting auditor
+
+  5. Update Step 8 result contract: add discovered_criteria field, add micro_management_detected
+  field
+
+  6. Update Red Flags section with methodology-specification red flags
+
+  7. Add cross-validate-015 (methodology-specification HALT) and cross-validate-016
+  (missing-SC-as-FAIL) symbolic rules
+
+
+  ### Phase 3: All Other Audit Tasks (consistent pattern)
+
+
+  For each of spec-audit, plan-fidelity, concern-separation, coherence-maintenance,
+  coherence-extraction, drift-detection, guideline-audit, spec-summary, closure-verification:
+
+
+  1. Add Step 0: Micro-Management Detection (with prohibited/allowed pattern table)
+
+  2. Add floor-not-ceiling directive to evaluation criteria section
+
+  3. Add extend-beyond directive
+
+  4. Add discovered_criteria to result contract
+
+  5. Add micro_management_detected to result contract
+
+  6. Remove expected_result from evaluation criteria tables
+
+  7. Add repo-prefixed issue numbers to dispatch context examples and audit tables
+
+
+  ### Phase 4: Behavioral Test
+
+
+  1. Create `.opencode/tests/behaviors/auditor-micro-management-detection.sh`
+
+  2. Test: auditor HALTs when dispatch contains tool-call instructions
+
+  3. Test: auditor HALTs when dispatch contains search patterns
+
+  4. Test: auditor HALTs when dispatch contains step-by-step procedures
+
+  5. Test: auditor HALTs when dispatch contains leading questions
+
+  6. Test: auditor does NOT halt for location hints
+
+  7. Test: auditor does NOT halt for phase context
+
+  8. Test: auditor does NOT halt for minimum evaluation criteria (without expected_result)
+
+  9. Test: auditor does NOT halt for verdict format specification
+
+  10. Test: auditor extends evaluation beyond minimum criteria (floor-not-ceiling)
+
+  11. Test: discovered SCs are included in verdict, not flagged as EXTRA_VERDICTS
+
+
+  ## Documentation Sources
+
+
+  | Claim | Source | Verification |
+
+  |-------|--------|--------------|
+
+  | cross-validate Step 5 flags EXTRA_VERDICTS and ignores them | `.opencode/skills/adversarial-audit/tasks/cross-validate.md:80`
+  | Live read |
+
+  | adversarial-audit-007 exists only in SKILL.md | `.opencode/skills/adversarial-audit/SKILL.md:143-147`
+  | Live read |
+
+  | evaluation_criteria schema includes expected_result | `.opencode/skills/adversarial-audit/tasks/cross-validate.md:10,149`
+  | Live read |
+
+  | cross-validate-005 prohibits expected_result in dispatch | `.opencode/skills/adversarial-audit/tasks/cross-validate.md`
+  symbolic rule cross-validate-005 | Live read |
+
+  | No micro-management detection exists in current tasks | All files in `.opencode/skills/adversarial-audit/tasks/`
+  | Grep for "micro.management" or "methodology.specification" |
+
+  | .opencode#274 addresses independent scope discovery for VbC | michael-conrad/.opencode#274
+  | GitHub API |
+
+  | .opencode#329 addresses tool-recipe dispatch | michael-conrad/.opencode#329 |
+  GitHub API |
+
+  | .opencode#476 addresses dispatch haphazardness | michael-conrad/.opencode#476
+  | GitHub API |
+
+  | .opencode#483 addresses evidence authenticity | michael-conrad/.opencode#483 |
+  GitHub API |
+
+
+  ## Related Issues
+
+
+  | Issue | Relationship |
+
+  |-------|-------------|
+
+  | .opencode#106 | Cleanroom dispatch protocol (general sub-agents) — this spec extends
+  it to methodology specification |
+
+  | .opencode#274 | VbC independent scope discovery — this spec generalizes the same
+  principle to all auditors |
+
+  | .opencode#329 | Tool-recipe dispatch prohibition — this spec extends from "don''t
+  specify tools" to "don''t specify methodology" |
+
+  | .opencode#394 | Auditor sub-agent recursion — this spec addresses the opposite
+  problem (auditor expanding scope) but is complementary |
+
+  | .opencode#405 | Semantic audit depth — nine dimensions that auditors should naturally
+  discover, not be told to evaluate |
+
+  | .opencode#435 | Auditor agent card hardening — complementary (no fabrication);
+  this spec addresses input contamination |
+
+  | .opencode#476 | Dispatch haphazardness — this spec adds micro-management detection
+  to the standardized dispatch protocol |
+
+  | .opencode#483 | Evidence authenticity — auditor independently determines checks;
+  this spec enforces that in dispatch context |
+
+
+  🤖 OpenCode (ollama-cloud/glm-5.1) created'
 created_at: '2026-12-03T19:42:53+00:00'
-updated_at: '2026-12-03T19:42:53+00:00'
+updated_at: '2026-12-03T19:42:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/517
