@@ -3,7 +3,133 @@ title: '[SPEC] Land mandatory local spec/plan structure standards (post-rip layo
 status: closed
 labels:
 - spec-draft
-body: ''
+body: '**Problem.** Since the deck rewrite (#2490), no current-generation artifact
+  owns the section layout of local `spec.md` / `plan.md` artifacts. The pre-rip deck
+  carried the mandatory layout in two single-sourced references (`reference/spec-structure-standards.md`,
+  `reference/plan-structure-standards.md`) that both producers and auditors read via
+  `Read [Text](path)` directives; the rewrite retired them without a successor. Authoring
+  sessions therefore acquire structure by imitating store neighbors — form copied
+  with no mandate behind it (the developer-reported cargo-culting regression). Verified
+  this session, as of 2026-11-16: zero current-deck matches for either layout standard;
+  the 6-field preamble skeleton recurs across parent-store specs with no deck owner
+  (9 specs carry all six fields as of 2026-11-16; looser field-count constructions
+  reach 32); clean-room probe dispatches consulted store priors for format while deriving
+  content correctly.
+
+
+  **Scope.** Land two current-generation structure standards adapted from the attic
+  texts (`attic/reference/spec-structure-standards.md`, `attic/reference/plan-structure-standards.md`),
+  rewritten as needed to match the current deck (developer directive, 2026-11-16:
+  "adapt as needed to match the new deck. wholesale rewrite is fine."); wire them
+  from the spec and plan cards via `Read` directives plus the anti-imitation rule
+  (store artifacts are data, not templates); carry layout-conformance criteria in
+  both validation standards, derived from the standards (the reviewer reads the reference
+  — the #2211 single-source pattern); verify through tier-1 clean-room dispatches.
+  All affected files sit under `skills/spec/` and `skills/plan/` in michael-conrad/.opencode.
+
+
+  **Requirements.**
+
+  - R-1. The deck SHALL own `skills/spec/references/spec-structure-standards.md` defining
+  the mandatory section inventory of a local `spec.md` artifact, adapted from `attic/reference/spec-structure-standards.md`
+  and reconciled to current-generation doctrine.
+
+  - R-2. The deck SHALL own `skills/plan/references/plan-structure-standards.md` defining
+  the mandatory structure of a local `plan.md` artifact, adapted from `attic/reference/plan-structure-standards.md`
+  and reconciled to current-generation doctrine — item anatomy per the plan card rule
+  1 (deliverable, RED, GREEN, verification instrument, test-tier marks), no orchestrator-era
+  dispatch vocabulary.
+
+  - R-3. The spec card and the plan card SHALL each carry a `Read [Text](path)` directive
+  to their structure standard and SHALL state the anti-imitation rule: store artifacts
+  are data, not templates; an artifact''s layout comes from its structure standard,
+  never from prior store artifacts.
+
+  - R-4. The spec card''s validation-standards reference and the plan card''s validation-standards
+  reference SHALL carry layout-conformance criteria that derive from the respective
+  structure standard — the reviewer reads the standard and verifies conformance; the
+  checker holds no hard-coded section list.
+
+  - R-5. A clean-room session under the post-change deck state (the PR branch checkout
+  of michael-conrad/.opencode), dispatched to author a spec, SHALL load the owning
+  cards, produce a spec artifact conforming to `spec-structure-standards.md`, and
+  read no store-neighbor spec.md or plan.md for format.
+
+  - R-6. The same, dispatched to author a plan, SHALL load the owning cards, produce
+  a plan artifact conforming to `plan-structure-standards.md`, and read no store-neighbor
+  spec.md or plan.md for format.
+
+
+  **Impact.** Consumers: agent authoring sessions (a new layout source of truth);
+  spec/plan validation dispatches (new criteria to read); the reference-integrity
+  check (new `Read` links must resolve). Additive deck content — no code, build, store-schema,
+  or consuming-checkout changes; the parent repository''s submodule pointer is untouched
+  (deck edits land via a clean clone and a deck-repo PR). Risk: low.
+
+
+  **Success criteria.** Each SC classified per the spec card rule 4; the behavioral
+  SC''s instrument is the tier-1 recorded clean-room dispatch (behavioral-testing
+  card), with verdict persisted to this issue''s `audit/` directory.
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | `skills/spec/references/spec-structure-standards.md` exists and states
+  the mandatory `spec.md` section inventory per the reconciliation register (retained
+  sections present as SHALL statements) | structural | read + grep the standard: each
+  register-retained section present and normative |
+
+  | SC-2 | `skills/plan/references/plan-structure-standards.md` exists; `plan.md`
+  structure carries item anatomy matching the plan card rule 1; orchestrator-era dispatch
+  vocabulary absent | structural | read + grep: rule-1 anatomy terms present; retired
+  tokens (dispatch indicators, Z3 contract) absent |
+
+  | SC-3 | The spec card carries a `Read` directive to its structure standard plus
+  the anti-imitation rule; the plan card carries the same | structural | read both
+  SKILL.md files: directive line and anti-imitation sentence present in each |
+
+  | SC-4 | Both validation standards carry layout-conformance criteria that derive
+  from their structure standards | structural | read both standards: the criteria
+  name the standard as their source; no section list duplicated into the checker |
+
+  | SC-5 | A clean-room dispatched session loads the owning cards, authors an artifact
+  conforming to the standard, and consults no store artifact for format | behavioral
+  | tier-1 recorded clean-room dispatch; prompt, criterion, and verdict persisted
+  to `.issues/{N}/audit/` |
+
+
+  **Out of scope.** Spec/plan card description-trigger repair (three clean-room probes
+  on 2026-11-16 showed the current router firing correctly on the probed entry intents
+  — re-open on a future undertrigger incident); other retired standards layers (task-card,
+  description, cost-model standards); remote-body-format changes (current-generation
+  artifact, owns the remote summary only); attic deletion timing (the adapted standards
+  snapshot the inventory they draw on).
+
+
+  **Approach.** Adapt, don''t restore: the attic texts are the source inventory; current
+  doctrine wins every conflict (developer directive). The producer standard and the
+  validator criteria remain separate single sources; section vocabulary reconciles
+  with the current remote-body-format reference where sections overlap. The reconciliation
+  rulings — retained 6-field intent preamble (anchors provenance, traceability, causal-sufficiency,
+  problem-fit, research-adequacy families); SC table columns ID / Criterion / Class
+  / Instrument per the spec card''s two-class rule; spec-embedded Items dropped (the
+  plan card owns item anatomy); Phases column, four-way evidence taxonomy, orchestrator
+  Dispatch Indicators, Z3-contract vocabulary dropped; Cost Frame, Edge Cases, Documentation
+  Sources, Dependencies, Traceability, Not Included retained; the completion-gate
+  statement retained as spec content (the validation record stays the loop-history
+  owner) — are recorded in the spec''s reconciliation register, which the full local
+  copy carries.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2744/
+
+
+  AI-facing local artifacts: `.opencode/.issues/2744/`
+
+  '
 created_at: '2026-11-16T18:52:22+00:00'
-updated_at: '2026-12-03T17:59:13+00:00'
+updated_at: '2026-12-03T19:04:28+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2744
+remote_url: https://github.com/michael-conrad/.opencode/issues/2744
