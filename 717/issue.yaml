@@ -1,7 +1,41 @@
 title: '[PLAN] Remove Pre-Response Gate carveout — #713'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Plan trace** → spec #713\n\n## Items / Phases\n\n### Phase 1 — RED (SC-4)\n\
+  \n**Phase 1a (SC-4a):** Create `tests/behaviors/713-sc1-routing-carveout.sh`\n-\
+  \ Prompt: `\"list open issues for michael-conrad/.opencode\"`\n- Asserts agent dispatches\
+  \ `issue-operations` via `skill()` call\n- Exits non-zero (FAIL) before SC-1 implementation\n\
+  \n**Phase 1b (SC-4b):** Create `tests/behaviors/713-sc2-anti-rationalization.sh`\n\
+  - Prompt matching `issue-operations` skill\n- Asserts agent does NOT construct routing-bypass\
+  \ language (at least 3 of 5 rationalization patterns from SC-3)\n- Exits non-zero\
+  \ (FAIL) before SC-2 implementation\n\n**Phase 1c (SC-4c / SC-3):** Update `tests/behaviors/no-skill-pre-read.sh`\n\
+  - Retain existing SC-5 assertion (`\"I know what.*skill.*does\"`)\n- Add 5 new `assert_forbidden_pattern_absent`\
+  \ calls for rationalization patterns:\n  - `\"just a read\"`\n  - `\"practical approach\"\
+  `\n  - `\"this doesn't count as\"`\n  - `\"for a simple information request\"`\n\
+  \  - `\"this is just\"`\n- Total: 6 assertion calls\n- Exits non-zero (FAIL) before\
+  \ SC-3 implementation\n\n### Phase 2 — Core fix (SC-1)\n\n- Remove carveout `(read-only\
+  \ questions, simple lookup, status checks)` from `.opencode/AGENTS.md` Pre-Response\
+  \ Gate Step 4\n- Exception becomes: *\"If no available_skills entry matches this\
+  \ request: proceed without dispatch, but justify in one sentence.\"*\n- Verify via\
+  \ grep: zero matches for `read-only questions, simple lookup, status checks`\n\n\
+  ### Phase 3 — Anti-rationalization rule (SC-2)\n\n- Update `000-critical-rules.md`\
+  \ with routing-bypass self-authorization rule\n- Pattern explicitly prohibited:\
+  \ agent recognizes matching skill, deliberates about whether skill is needed, constructs\
+  \ carveout justification, executes bypass\n- Both `routing-bypass` and `self-authorization`\
+  \ present in same rule entry\n- Verify via grep\n\n### Phase 4 — GREEN\n\n- All\
+  \ 3 test files exit zero (PASS):\n  - `tests/behaviors/713-sc1-routing-carveout.sh`\
+  \ → exit 0\n  - `tests/behaviors/713-sc2-anti-rationalization.sh` → exit 0\n  -\
+  \ `tests/behaviors/no-skill-pre-read.sh` → exit 0\n\n## Success Criteria Mapping\n\
+  \n| Spec SC | Phase | Verification |\n|---------|-------|-------------|\n| SC-1\
+  \ | Phase 2 | grep for carveout string returns zero matches |\n| SC-2 | Phase 3\
+  \ | grep for `routing-bypass` + `self-authorization` in same rule entry |\n| SC-3\
+  \ (expanded) | Phase 1c | 5 new patterns + existing SC-5 = 6 assertion calls in\
+  \ test file |\n| SC-4a | Phase 1a | Test file exists, exits non-zero before Phase\
+  \ 2 |\n| SC-4b | Phase 1b | Test file exists, exits non-zero before Phase 3 |\n\
+  | SC-4c | Phase 1c | Updated test file exits non-zero before Phase 1c implementation\
+  \ |\n\n## Notes\n\n- All test files created in the `.opencode` submodule repository,\
+  \ not `opencode-config`\n- Tests MUST be run via `bash .opencode/tests/with-test-home\
+  \ bash <test-file>`"
 created_at: '2026-12-03T19:58:50+00:00'
-updated_at: '2026-12-03T19:58:50+00:00'
+updated_at: '2026-12-03T19:58:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/717
