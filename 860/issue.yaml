@@ -3,7 +3,6 @@ title: '[SPEC] Behavioral Test Infrastructure: Remove Inline assert_semantic, Ad
   auditor dispatch + capture_and_cleanup'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '## Objective
 
@@ -79,7 +78,7 @@ body: '## Objective
 
   '
 created_at: '2026-05-24T06:19:44Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:54+00:00'
 remote_issue: 860
 remote_url: https://github.com/michael-conrad/.opencode/issues/860
 promoted_at: '2026-08-27T03:25:12.218621+00:00'
