@@ -1,7 +1,538 @@
 title: '[PLAN] local-issues multi-repo: implementation plan'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan
+
+
+  Plan for [michael-conrad/.opencode#1059](https://github.com/michael-conrad/.opencode/issues/1059)
+  — [SPEC-FIX] local-issues tool: auto-discoverable multi-repo support for .issues/
+  worktree.
+
+
+  **Goal:** Update `.opencode/tools/local-issues` with multi-repo auto-discovery,
+  recursive worktree assurance, universal `issues-data` branch, dual-branch detection,
+  and auto-init orphan+push. All changes self-contained in the tool file.
+
+
+  **Architecture:** Single-file tool (`.opencode/tools/local-issues`) with internal
+  module organization: constants → discovery functions → worktree functions → dual-branch
+  detection → command dispatch. No new files required.
+
+
+  **Tech Stack:** Python 3.12+, `sh` for git commands, `pathlib` for path operations,
+  `configparser` for `.gitmodules` parsing.
+
+
+  ### Phase 1: Behavioral Test RED Phase (SC-0)
+
+
+  **Why this phase exists:** SC-0 mandates that behavioral enforcement tests exist
+  and FAIL before any source changes. This phase produces the RED state — the behavioral
+  tests that prove the current agent does NOT follow the new rules. Without this phase,
+  the implementation would violate the spec''s all-or-nothing gate.
+
+
+  **What it must accomplish:**
+
+  - Write behavioral enforcement tests in `.opencode/tests/behaviors/` for each SC
+  (SC-1 through SC-8)
+
+  - Each test sends a prompt and verifies the agent''s response actions
+
+  - Run each test to confirm RED state (FAIL expected)
+
+
+  **What could go wrong:**
+
+  - Test environment unavailable (model not loaded, no-verify hooks blocking)
+
+  - Test scenarios too complex for clean-room evaluation
+
+  - SC-0 itself not recognized as a behavioral test requirement by the orchestrator
+
+
+  **What must be done first:** Spec must be approved (confirmed).
+
+
+  **Verification guidance:** Each SC''s behavioral test must be invoked via `bash
+  .opencode/tests/behaviors/<scenario>.sh` and return FAIL. This is not optional —
+  behavioral PASS before the change would invalidate the RED gate. A RED test that
+  passes (GREEN before changes) is a defective test, not a successful RED phase. The
+  cost of finding this defect changes at Phase 5 — a RED test that was never RED means
+  the compliance check is meaningless because Phase 1''s deliverable was accepted
+  as valid when it was not.
+
+
+  #### Items
+
+
+  **Item 1.1: Behavioral test for SC-1 (multi-repo worktree creation)**
+
+
+  RED condition: The agent when asked to set up local issues creates `.issues/` worktree
+  only in the current repo, not in sibling repos.
+
+  GREEN condition: Behavioral test must exist as `.opencode/tests/behaviors/local-issues-multi-repo.sh`
+  and produce FAIL when run before implementation.
+
+
+  | Gate | Name | Exit Criterion |
+
+  |------|------|---------------|
+
+  | 1 | sc-coherence-gate | Behavioral test exists and FAILs |
+
+  | 2 | pre-red-baseline | Test file at expected path exists |
+
+  | 3 | red-phase | `bash .opencode/tests/behaviors/local-issues-multi-repo.sh` returns
+  non-zero |
+
+  | 4 | red-doublecheck | Re-run confirms consistent FAIL |
+
+  | 5 | green-phase | N/A (RED phase only) |
+
+  | 6 | checkpoint-commit | Test file committed as RED checkpoint |
+
+  | 7 | structural-checks | `wc -w` < 3000 per task |
+
+  | 8 | green-doublecheck | N/A |
+
+  | 9 | green-vbc | N/A |
+
+  | 10 | adversarial-audit | Auditor confirms test validly covers SC-1 |
+
+  | 11 | cross-validate | Both auditors agree test is valid |
+
+  | 12 | regression-check | Single-repo behavioral tests still pass |
+
+  | 13 | review-prep | PR body covers SC-1 test |
+
+  | 14 | exec-summary | Phase summary reported |
+
+
+  ```
+
+  (declare-const P1_p1 Bool) ... (declare-const P1_p14 Bool)
+
+  (declare-const D_P1 Bool)
+
+  (assert (=> P1_p2 P1_p1))
+
+  ...
+
+  (assert (=> P1_p14 P1_p13))
+
+  (assert (=> D_P1 (and P1_p1 ... P1_p14)))
+
+  (assert (=> (not (and P1_p1 ... P1_p14)) (not D_P1)))
+
+  ```
+
+
+  **Item 1.2: Behavioral test for SC-2 (WORKTREE_BRANCH = issues-data)**
+
+
+  RED condition: The agent when asked about worktree branch name does not reference
+  `issues-data`.
+
+  GREEN condition: Behavioral test exists as part of the same test file (new scenario)
+  and produces FAIL before the change.
+
+
+  | Gate | Name | Exit Criterion |
+
+  |------|------|---------------|
+
+  | 1 | sc-coherence-gate | Test scenario exists and FAILs |
+
+  | 2 | pre-red-baseline | Scenario present in test file |
+
+  | 3 | red-phase | Scenario in test returns FAIL |
+
+  | 4 | red-doublecheck | Re-run confirms consistent FAIL |
+
+  | 5 | green-phase | N/A |
+
+  | 6 | checkpoint-commit | Scenario committed as RED checkpoint |
+
+  | 10 | adversarial-audit | Auditor confirms SC-2 coverage |
+
+  | 14 | exec-summary | Phase summary reported |
+
+
+  ```
+
+  (declare-const P1_2_p1 Bool) ... (declare-const P1_2_p14 Bool)
+
+  (declare-const D_P1_2 Bool)
+
+  (assert (=> P1_2_p2 P1_2_p1))
+
+  ...
+
+  (assert (=> P1_2_p14 P1_2_p13))
+
+  (assert (=> D_P1_2 (and P1_2_p1 ... P1_2_p14)))
+
+  (assert (=> (not (and P1_2_p1 ... P1_2_p14)) (not D_P1_2)))
+
+  ```
+
+
+  **Item 1.3: Behavioral test for SC-4 (dual-branch detection)**
+
+
+  RED condition: The agent when asked about branch migration auto-merges instead of
+  presenting comparison data.
+
+  GREEN condition: Behavioral test scenario covers dual-branch detection output format
+  and produces FAIL.
+
+
+  (Per-unit pipeline gate table applies per Item 1.1 template — all 14 gates with
+  unit-specific exit criteria.)
+
+
+  ### Phase 2: WORKTREE_BRANCH Fix + Repo Discovery + Recursive _ensure_worktree (SC-1,
+  SC-2)
+
+
+  **Concern boundary** (entering: implementation concern): Phase 1 was pure RED-phase
+  test creation — no source changes. Phase 2 begins source modifications to `local-issues`.
+
+  **Handoff:** Phase 1 delivers RED-checkpoint behavioral tests. Phase 2 uses these
+  to confirm GREEN after implementation.
+
+
+  **Why this phase exists:** The two foundational changes — fixing the hardcoded branch
+  name and making worktree creation recursive over all immediate child repos — must
+  be implemented together because the recursive discovery function depends on the
+  corrected constant.
+
+
+  **What it must accomplish:**
+
+  - Change `WORKTREE_BRANCH` from `"issues"` to `"issues-data"`
+
+  - Add `_discover_repos()`: scan `.gitmodules` for submodules, scan immediate child
+  directories for `.git` entries
+
+  - Make `_ensure_worktree()` recursive over all discovered repos
+
+  - Verify SC-1 and SC-2 behavioral tests now PASS (GREEN)
+
+
+  **What could go wrong:**
+
+  - `.gitmodules` file uses non-standard format — fail with diagnostic
+
+  - Child repo with `.git` is a bare repo — must skip per spec
+
+  - Submodule not initialized — must init before worktree creation
+
+
+  **What must be done first:** Phase 1 (RED tests exist and confirmed FAIL).
+
+
+  **Verification guidance:** Behavioral test SC-1 (`local-issues-multi-repo.sh`) must
+  return PASS. Behavioral test SC-2 (branch name) must return PASS. `grep "WORKTREE_BRANCH"
+  .opencode/tools/local-issues` must confirm `"issues-data"`. A grep PASS that is
+  accompanied by a behavioral FAIL means the source grep lied — the behavioral test
+  is the authoritative gate. Structural-only PASS without behavioral PASS is a death
+  spiral start.
+
+
+  #### Items
+
+
+  **Item 2.1: Change WORKTREE_BRANCH constant**
+
+
+  RED condition: `WORKTREE_BRANCH = "issues"` exists in the source.
+
+  GREEN condition: `WORKTREE_BRANCH = "issues-data"` is the only branch constant in
+  the file.
+
+
+  | Gate | Name | Exit Criterion |
+
+  |------|------|---------------|
+
+  | 1 | sc-coherence-gate | Branch name change matches spec SC-2 |
+
+  | 5 | green-phase | `grep "WORKTREE_BRANCH"` returns `issues-data` |
+
+  | 6 | checkpoint-commit | Change committed with RED test |
+
+  | 9 | green-vbc | SC-2 behavioral test passes |
+
+  | 10 | adversarial-audit | Auditor confirms SC-2 met |
+
+
+  ```
+
+  (declare-const P2_1_p1 Bool) ... (declare-const P2_1_p14 Bool)
+
+  (declare-const D_P2_1 Bool)
+
+  (assert (=> P2_1_p2 P2_1_p1))
+
+  ...
+
+  (assert (=> D_P2_1 (and P2_1_p1 ... P2_1_p14)))
+
+  (assert (=> (not (and P2_1_p1 ... P2_1_p14)) (not D_P2_1)))
+
+  ```
+
+
+  **Item 2.2: Add `_discover_repos()` function**
+
+
+  RED condition: `_discover_repos()` does not exist; tool covers only current repo.
+
+  GREEN condition: `_discover_repos()` scans `.gitmodules` (submodules) and immediate
+  child `.git` directories (sub-repos), returns list of repo paths. Bare repos excluded.
+
+
+  (Per-unit pipeline gate table applies per template.)
+
+
+  **Item 2.3: Make `_ensure_worktree()` recursive**
+
+
+  RED condition: `_ensure_worktree()` runs from `os.getcwd()` only.
+
+  GREEN condition: `_ensure_worktree()` iterates over `_discover_repos()` results
+  + current repo, creating `.issues/` worktree on `issues-data` in each.
+
+
+  (Per-unit pipeline gate table applies per template.)
+
+
+  ### Phase 3: Dual-Branch Detection + Sub-Repo Awareness + Depth Guard (SC-4, SC-5,
+  SC-6)
+
+
+  **Concern boundary** (entering: detection concern): Phase 2 established the recursive
+  worktree foundation. Phase 3 adds detection capabilities on top of it — dual-branch
+  awareness, non-submodule repo discovery, and recursion depth protection.
+
+  **Handoff:** Phase 2 delivers the `_discover_repos()` and recursive `_ensure_worktree()`
+  functions. Phase 3 builds detection logic that uses these functions.
+
+
+  **Why this phase exists:** Dual-branch detection and depth guarding are detection-only
+  features that do not modify the recursive worktree logic. They sit alongside it
+  as complementary capabilities.
+
+
+  **What it must accomplish:**
+
+  - Add `_detect_dual_branch()`: check for both `issues` and `issues-data` branches
+  via `git branch --list`
+
+  - Add comparison output: branch timestamps, divergent commit count, content summary
+
+  - Add `_check_sub_repo()`: detect non-submodule child repos via `.git` directory
+  presence
+
+  - Add recursion depth guard: stop at immediate children, flag nested repos as excluded
+
+  - Verify SC-4, SC-5, SC-6 behavioral tests PASS
+
+
+  **What could go wrong:**
+
+  - Dual-branch state produces no divergence (branches at same commit) — still surface
+  for agent judgement
+
+  - Sub-repo `.git` is a file (not directory, e.g., worktree reference) — still valid;
+  skip only bare repos
+
+  - Nested submodule depth detection depends on `.gitmodules` parsing — nested submodules
+  have their own `.gitmodules`
+
+
+  **What must be done first:** Phase 2 complete (recursive worktree foundation exists).
+
+
+  **Verification guidance:** Behavioral tests for SC-4 (dual-branch output format),
+  SC-5 (sub-repo inclusion), SC-6 (nested exclusion) must all return PASS. A PASS
+  reported without tool-call evidence for each SC is EVIDENCE_TYPE_MISMATCH — behavioral
+  SCs require behavioral evidence, not structural grep checks.
+
+
+  #### Items
+
+
+  **Item 3.1: Add `_detect_dual_branch()`**
+
+
+  RED condition: Tool does not detect dual-branch state.
+
+  GREEN condition: When both `issues` and `issues-data` exist, tool prints timestamps,
+  divergence count, and content summary. No auto-merge.
+
+
+  (Per-unit gate table applies.)
+
+
+  **Item 3.2: Sub-repo detection (non-submodule)**
+
+
+  RED condition: Non-submodule child repos with `.git` are not discovered.
+
+  GREEN condition: `_discover_repos()` includes child directories containing `.git`
+  (file or directory), excludes bare repos.
+
+
+  (Per-unit gate table applies.)
+
+
+  **Item 3.3: Recursion depth guard**
+
+
+  RED condition: Discovery recurses into nested submodules.
+
+  GREEN condition: Discovery scans only parent repo + immediate children. Nested submodules
+  are excluded.
+
+
+  (Per-unit gate table applies.)
+
+
+  ### Phase 4: Auto-Init Orphan + Push + Existing Worktree No-Op (SC-7, SC-8)
+
+
+  **Concern boundary** (entering: lifecycle concern): Phase 3 handled detection of
+  existing state (dual-branch, sub-repos, depth). Phase 4 handles the lifecycle operations
+  — creation of orphan branches and push to remote — plus the guard against destroying
+  existing worktrees.
+
+  **Handoff:** Phase 3 delivers detection functions. Phase 4 adds mutation operations
+  that use those detection functions to decide what to do.
+
+
+  **Why this phase exists:** Orphan branch creation and push are the most destructive
+  operations — they create remote branches and could overwrite data. They must be
+  handled carefully with guards, and the existing worktree no-op guard ensures the
+  tool is safe to run multiple times.
+
+
+  **What it must accomplish:**
+
+  - Add orphan branch creation: `git checkout --orphan issues-data` + initial commit
+
+  - Add `git push origin issues-data` on creation
+
+  - Add worktree existence guard: check `git worktree list` before creating
+
+  - Handle no-remote case: create orphan locally, skip push
+
+  - Verify SC-7 and SC-8 behavioral tests PASS
+
+
+  **What could go wrong:**
+
+  - Push fails (credentials, network) — must FAIL hard per spec
+
+  - Orphan branch name conflicts with existing branch — handle via dual-branch detection
+  in Phase 3
+
+  - Pre-existing `.issues/` with unsaved data — no-op guard prevents data loss
+
+
+  **What must be done first:** Phase 3 complete (dual-branch detection exists).
+
+
+  **Verification guidance:** Behavioral test SC-7 must verify `issues-data` branch
+  pushed to remote (`git ls-remote origin issues-data`). Behavioral test SC-8 must
+  verify `git worktree list` is unchanged after tool run with pre-existing worktree.
+  Both must PASS. A PASS on SC-7 that only checks local branch existence (not remote)
+  is a false PASS — the spec requires remote verification.
+
+
+  #### Items
+
+
+  **Item 4.1: Orphan branch creation + push**
+
+
+  RED condition: Tool does not create orphan `issues-data` or push to remote.
+
+  GREEN condition: Tool creates orphan branch, adds initial commit, pushes to remote.
+  No-remote repos create locally and skip push.
+
+
+  (Per-unit gate table applies.)
+
+
+  **Item 4.2: Existing worktree no-op guard**
+
+
+  RED condition: Tool re-creates or modifies existing `.issues/` worktree.
+
+  GREEN condition: Pre-existing worktree detected via `git worktree list`, tool skips
+  worktree creation, no changes to existing setup.
+
+
+  (Per-unit gate table applies.)
+
+
+  ### Phase 5: Regression Verification + Full Compliance (SC-3 + All SCs)
+
+
+  **Concern boundary** (entering: verification concern): All four prior phases handled
+  creation and mutation. Phase 5 is pure verification — no source changes, only compliance
+  checking.
+
+  **Handoff:** Phases 1-4 deliver implementation with GREEN behavioral tests. Phase
+  5 runs the full compliance suite to confirm no regression.
+
+
+  **Why this phase exists:** SC-3 guards against regression in single-repo workflow.
+  Full compliance verification confirms ALL SCs pass before the implementation is
+  complete. Without this phase, multi-repo changes could silently break the single-repo
+  use case.
+
+
+  **What it must accomplish:**
+
+  - Run full existing command suite in single-repo setup: `create`, `read`, `update`,
+  `close`, `delete`, `comment`, `list`
+
+  - Verify output format and exit codes match baseline
+
+  - Run ALL behavioral tests (SC-1 through SC-8) to confirm PASS
+
+  - Generate compliance report
+
+
+  **What could go wrong:**
+
+  - Single-repo regression found — isolate multi-repo code path, re-run
+
+  - Behavioral tests that passed individually fail in full-suite run — environment
+  contamination
+
+  - Baseline output format not captured — create baseline artifacts first
+
+
+  **What must be done first:** Phases 1-4 complete with GREEN behavioral tests.
+
+
+  **Verification guidance:** SC-3 requires behavioral verification — running the actual
+  command suite and checking output. This is NOT a structural check. The regression
+  comparison must show exact output format match against a known-good baseline. A
+  "looks about right" judgment from memory is EVIDENCE_TYPE_MISMATCH. Every SC that
+  returns FAIL must trigger autonomous remediation per the spec''s all-or-nothing
+  gate — no soft-passing, no reclassification, no INCONCLUSIVE.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:16:00+00:00'
-updated_at: '2026-12-03T20:16:00+00:00'
+updated_at: '2026-12-03T20:16:07+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1078
