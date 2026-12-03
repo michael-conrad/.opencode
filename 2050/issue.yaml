@@ -61,10 +61,11 @@ labels:
 - spec
 status: closed
 title: '[SPEC] Fix writing-plans family — remove 2 sub-skill stubs, per-step dispatch'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:17+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: writing-plans sub-skill stubs retired
 number: 2050
 github_url: https://github.com/michael-conrad/.opencode/issues/2050
+remote_url: https://github.com/michael-conrad/.opencode/issues/2050
