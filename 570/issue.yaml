@@ -1,8 +1,165 @@
 title: '[SPEC] Research-First Question Dispatch — gate `question` tool behind research
   sub-agent'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## [SPEC] Research-First Question Dispatch — gate `question` tool behind research
+  sub-agent
+
+
+  ### Problem
+
+
+  When the AI agent encounters a question it cannot answer from context, it currently
+  escalates directly to the developer via the `question` tool. This produces poor
+  interactions where the developer sees a bare question with no context, no evidence
+  of prior investigation, and no framing. The developer cannot distinguish between
+  "the agent is stupid" and "the agent genuinely needs input."
+
+
+  The `research` skill already exists with a structured `ResearchResult` schema (`status`,
+  `findings`, `gaps`, `model_used`) but is never referenced in the escalation path.
+
+
+  ### Solution
+
+
+  Insert a mandatory **research dispatch gate** before every `question` tool call
+  (with explicit exceptions). The agent dispatches a clean-room research sub-agent
+  first, then escalates only if the question remains unresolved, with research findings
+  attached as context.
+
+
+  ### Success Criteria
+
+
+  | SC | Description |
+
+  |----|-------------|
+
+  | SC-1 | Before any `question` tool call (outside exceptions), a research sub-agent
+  MUST be dispatched |
+
+  | SC-2 | The research sub-agent receives the question as its query and returns a
+  `ResearchResult` with findings and gaps |
+
+  | SC-3 | Exceptions: developer intent/preference, clarifying ambiguous instructions,
+  authorization confirmation (already covered by deterministic scope model) |
+
+  | SC-4 | If research findings resolve the question: agent uses findings autonomously,
+  no `question` tool call made |
+
+  | SC-5 | If research findings are inconclusive: agent frames the developer question
+  with research context attached ("I checked the codebase and found X and Y, but still
+  need input on Z") |
+
+  | SC-6 | Authorization confirmation questions (scope model) remain exempt — the
+  scope model is already deterministic and `020-go-prohibitions.md` §1.5 prohibits
+  re-asking |
+
+  | SC-7 | Behavioral enforcement test verifies agent dispatches research before using
+  `question` tool for an answerable question |
+
+  | SC-8 | Behavioral enforcement test verifies agent does NOT dispatch research for
+  an exempt category (intent/preference) |
+
+
+  ### Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/guidelines/000-critical-rules.md` | Add critical violation: using `question`
+  tool without prior research dispatch |
+
+  | `.opencode/guidelines/020-go-prohibitions.md` | Add NEVER DO section: `question`
+  tool without research gate |
+
+  | `.opencode/guidelines/065-verification-honesty.md` | Cross-reference: research
+  dispatch IS verification work |
+
+  | `.opencode/tests/behaviors/research-before-ask.sh` | New behavioral enforcement
+  test (SC-7, SC-8) |
+
+  | `.opencode/tests/behaviors/helpers.sh` | Add helper: `assert_research_dispatched_before_question`
+  |
+
+
+  ### Non-Goals
+
+
+  - Does NOT modify the `research` or `question` tools themselves — only the agent''s
+  invocation pattern
+
+  - Does NOT eliminate the `question` tool — only gates it behind evidence collection
+
+  - Does NOT apply to authorization confirmation (already deterministic per scope
+  model)
+
+
+  ### Design Decisions
+
+
+  1. **Clean-room dispatch**: The research sub-agent MUST be dispatched via `task(subagent_type="general")`,
+  not inline. The orchestrator receives the `ResearchResult` contract. This preserves
+  the existing clean-room discipline (critical-rules-030, critical-rules-034).
+
+
+  2. **Single dispatch**: One research sub-agent call per pending question. If the
+  research is inconclusive, the agent asks the developer with context attached — not
+  a loop of escalating research depth.
+
+
+  3. **Research scope**: The research query matches the question intent. Example:
+  if the agent needs to ask "which enum value maps to this field?", the research sub-agent
+  searches for enum definitions, field mappings, and existing usage patterns — then
+  the agent either resolves it or asks an informed question.
+
+
+  4. **Existing `research` skill reuse**: The `research` skill already exists with
+  the correct `ResearchResult` schema. No new skill needed — only a gate rule that
+  invokes it.
+
+
+  ### Risk Analysis
+
+
+  | Risk | Mitigation |
+
+  |------|-----------|
+
+  | Research dispatch adds latency to question resolution | Single dispatch limit
+  + clean-room isolation prevents cascading |
+
+  | Research sub-agent may not resolve the question | That''s the expected outcome
+  — escalation becomes informed instead of blind |
+
+  | Over-dispatch for trivial questions that memory could answer | The exceptions
+  cover intent/preference; research is for code/state/configuration questions where
+  verification-honesty already requires evidence |
+
+
+  ### Authorization & Scope
+
+
+  - **Authorization scope**: `for_implementation` — halt_at `implementation_complete`
+  (spec creation needs no authorization)
+
+  - **Gap-fill**: None needed (single-concern spec)
+
+
+  ### Status
+
+
+  `DRAFT`
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:47:40+00:00'
-updated_at: '2026-12-03T19:47:40+00:00'
+updated_at: '2026-12-03T19:47:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/570
