@@ -1,0 +1,8 @@
+title: '[BUG] local-issues create --number .opencode#N creates issue under opencode-config
+  instead of .opencode'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:18:29+00:00'
+updated_at: '2026-12-03T20:18:29+00:00'
