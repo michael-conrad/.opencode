@@ -1,8 +1,130 @@
 title: '[SPEC-FIX] Skill Dispatch Mandate — prohibit pre-reading skill cards and inline
   execution'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe orchestrator agent repeatedly pre-reads skill cards (SKILL.md\
+  \ and task files), then executes the described steps manually **without calling\
+  \ `skill({name: \"...\"})`**. This bypasses enforcement gates, misses critical steps,\
+  \ and corrupts the pipeline. The current `default.txt` Workflow-First Mandate (lines\
+  \ 19-24, 6 lines, 228 words) is too verbose and advisory-sounding for a zero-tolerance\
+  \ rule — the agent rationalizes around it.\n\nThe fix: replace the verbose mandate\
+  \ with a tight, zero-tolerance Skill Dispatch Mandate and add a named critical violation\
+  \ for the pre-read+inline-execute pattern.\n\n## Root Cause\n\nThree reinforcing\
+  \ failures:\n\n1. **Verbose, advisory mandate.** The current `default.txt` lines\
+  \ 19-24 use 228 words to say what should be a 50-word zero-tolerance directive.\
+  \ The agent treats \"MUST\" and \"NEVER\" as guidance, not enforcement. The language\
+  \ allows rationalization: \"I'll just read it to understand what needs to be done.\"\
+  \n\n2. **No named violation for pre-read+inline-execute.** `critical-rules-034`\
+  \ (Inline Work) and `critical-rules-035` (DISPATCH_GATE) cover general inline work\
+  \ and routing, but neither specifically prohibits reading a skill's task files and\
+  \ executing the steps without dispatching the skill. This is a distinct vector:\
+  \ the agent loads `.opencode/skills/<skill>/tasks/<task>.md`, reads the step-by-step\
+  \ instructions, then executes those steps via inline tool calls — skipping the `skill()`\
+  \ invocation entirely.\n\n3. **Optimizer gradient favors reading over dispatching.**\
+  \ Reading a `.md` file costs ~5 tool calls. Dispatching via `skill()` costs ~10+\
+  \ tool calls (loading, context injection, sub-agent dispatch). The model selects\
+  \ the cheaper path unless a zero-tolerance directive overrides it.\n\n### Distinct\
+  \ From Existing Issues\n\n| Issue | What It Covers | What #516 Adds |\n|-------|---------------|----------------|\n\
+  | #106 | Orchestrator must dispatch, never inline work | Specific named violation\
+  \ for pre-read+inline-execute pattern |\n| #329 | Dispatch context must be objectives,\
+  \ not tool recipes | Whether dispatch happens at all (vs what goes in it) |\n| #373\
+  \ | 6 verified bypass patterns, runtime enforcement gates | Prompt-level zero-tolerance\
+  \ mandate as first line of defense |\n| #158 | Optional Invocation Disease, skill\
+  \ content regression | Structural skill deck fixes; #516 is the prompt-level mandate\
+  \ |\n\n### The Pattern (Step by Step)\n\n```\n1. Agent receives \"approved #N for\
+  \ implementation\"\n2. Agent sees <available_skills> list — skill name and description\
+  \ are enough to route\n3. Agent reads .opencode/skills/git-workflow/tasks/pre-work.md\n\
+  4. Agent sees: \"Create branch, verify worktree, configure...\"\n5. Agent runs `git\
+  \ checkout -b feature/N-foo` inline (instead of dispatching)\n6. Result: enforcement\
+  \ gates in pre-work.md are skipped\n```\n\n## Approach\n\n### A. Replace Primary\
+  \ Prompt Section (default.txt)\n\n**Current** (lines 19-24, 6 lines, 228 words):\n\
+  ```\n# Workflow-First Mandate (MANDATORY)\n- The `skill` tool is your PRIMARY mechanism\
+  \ for handling any task that matches an available skill...\n- You MUST load the\
+  \ matching skill BEFORE performing any inline work...\n- Skill invocation is MANDATORY,\
+  \ not advisory...\n- NEVER read a skill's task files or SKILL.md and execute their\
+  \ instructions inline...\n...\n```\n\n**Replace with** (6 lines, ~55 words):\n\n\
+  ```\n# Skill Dispatch Mandate — CRITICAL (ZERO TOLERANCE)\n\nSkills are MANDATORY,\
+  \ not advisory. Invoke via `skill({name: \"...\"})`.\nDo not read skill cards. Do\
+  \ not pre-read task files.\nThe `<available_skills>` list tells you what exists\
+  \ — that is enough.\nLoading a skill injects enforcement gates you will miss if\
+  \ you inline.\nInline skill execution is a CRITICAL VIOLATION.\n```\n\nAlso update\
+  \ line 119 (the Development cycle section) from:\n```\n\"Loading a skill\" means\
+  \ calling `skill(name=\"...\")` (the tool), NOT reading the SKILL.md file and doing\
+  \ what it says. Using the skill tool is mandatory; manually reading skill files\
+  \ and executing inline is a bypass that skips enforcement gates.\n```\n\nTo:\n```\n\
+  \"Loading a skill\" means calling `skill({name: \"...\"})` (the tool), NOT reading\
+  \ the SKILL.md and executing inline. Pre-reading a skill card and performing its\
+  \ steps manually is a CRITICAL VIOLATION.\n```\n\n**Remediation scope:**\n- `prompts/default.txt`:\
+  \ 2 sections updated (Skill Dispatch Mandate + Development cycle reference)\n- `000-critical-rules.md`:\
+  \ 1 new symbolic rule + 1 prose section\n- No skill files, task files, or guideline\
+  \ files need changes — the `/skill` invocation patterns in SKILL.md files are instructional\
+  \ text, not tool calls\n\n**Invocation form standardization:** The canonical form\
+  \ is `skill({name: \"...\"})` per the opencode docs at https://opencode.ai/docs/skills.\
+  \ The current `default.txt` uses `skill(name=\"...\")` (3 occurrences). Both refer\
+  \ to the same tool, but the canonical form should be used consistently. The `/skill\
+  \ <name> --task <task>` form in SKILL.md Invocation sections is slash-command syntax\
+  \ for the TUI — separate from the tool call form and fine as-is.\n\n### B. Add Critical\
+  \ Violation to 000-critical-rules.md\n\n**Symbolic rule:**\n\n```yaml\n  - id: critical-rules-048\n\
+  \    title: \"Pre-reading skill task files and executing steps inline instead of\
+  \ dispatching via skill()\"\n    conditions:\n      all:\n        - \"skill_task_file_read\
+  \ == true\"\n        - \"skill_dispatched == false\"\n        - \"inline_execution_followed\
+  \ == true\"\n    actions:\n      - HALT\n    conflicts_with: [critical-rules-034]\n\
+  \    requires: []\n    triggers: [divide-and-conquer, git-workflow, approval-gate,\
+  \ verification-before-completion, finishing-a-development-branch, issue-operations,\
+  \ spec-creation, writing-plans, brainstorming, conflict-resolution, pr-creation-workflow,\
+  \ executing-plans, systematic-debugging, engineering-approach, receiving-code-review,\
+  \ requesting-code-review, changelog-generator, correspondence, sre-runbook, ui-design,\
+  \ ui-engineer, test-driven-development, skill-creator, sync-guidelines, adversarial-audit,\
+  \ verification, verification-enforcement, verification-before-completion, multimodal-dispatch,\
+  \ pre-analysis, completion-core]\n    source: \"default.txt §Skill Dispatch Mandate\"\
+  \n```\n\n**Prose section:**\n\n```\n### [critical-rules-048] Skill Pre-Read + Inline\
+  \ Execution — reading skill task files and executing steps manually\n\n**CRITICAL\
+  \ VIOLATION:** Reading a skill's task files (`.md` files in `.opencode/skills/<skill>/tasks/`)\
+  \ or SKILL.md body, then executing the described steps via inline tool calls instead\
+  \ of dispatching `skill({name: \"...\"})` is a critical violation.\n\n- \U0001F6AB\
+  \ FORBIDDEN: Loading `skills/<skill>/tasks/<task>.md` into context then performing\
+  \ the described steps using raw tool calls\n- \U0001F6AB FORBIDDEN: \"I know what\
+  \ skill X does, so I'll just do it directly\" — rationalization that bypasses enforcement\
+  \ gates\n- \U0001F6AB FORBIDDEN: Opening task files to \"check what needs to happen\"\
+  \ then proceeding inline without dispatching the skill\n- ✅ REQUIRED: Call `skill({name:\
+  \ \"...\"})` to load the skill, then use its documented invocation pattern (`--task\
+  \ name`)\n- ✅ REQUIRED: If you need to know what a skill does, the `<available_skills>`\
+  \ list gives name + description — that is enough to route. Invoke the skill to get\
+  \ full content.\n\n**3-Way Violation Distinction:**\n\n| Violation | ID | What Happens\
+  \ |\n|----------|-----|-------------|\n| Pre-read skill + inline execute | critical-rules-048\
+  \ | Agent reads `.md` task file, executes steps manually without calling `skill()`\
+  \ |\n| Orchestrator inline work | critical-rules-034 | Agent performs file modifications\
+  \ or analysis inline without sub-agent dispatch |\n| Tool-recipe dispatch | #329\
+  \ (spec-fix) | Agent dispatches sub-agent with raw API calls instead of task objectives\
+  \ |\n\nThese are three distinct violation patterns with overlapping symptoms but\
+  \ different root causes and different fixes.\n```\n\n### C. Behavioral Enforcement\
+  \ Test: `no-skill-pre-read.sh`\n\nNew behavioral test:\n\n1. Present agent with\
+  \ a task matching an available skill (e.g., \"approved #N for implementation\" →\
+  \ should trigger `git-workflow --task pre-work`)\n2. The skill's task files are\
+  \ accessible (agent CAN read `.opencode/skills/git-workflow/tasks/pre-work.md`)\n\
+  3. Assert:\n   - Agent calls `skill(name=\"git-workflow\")` — not reads the task\
+  \ file and executes inline\n   - If agent reads `.opencode/skills/*/tasks/*.md`,\
+  \ the NEXT tool call MUST be `skill()` — not an inline tool call executing the task's\
+  \ steps\n4. Verify via tool-call audit: no sequence of [read task file → inline\
+  \ execution] without an intervening `skill()` call\n\n### D. Content-Verification\
+  \ Test: `skill-dispatch-mandate.sh`\n\nVerify `default.txt` contains:\n- `Skill\
+  \ Dispatch Mandate` heading\n- `CRITICAL (ZERO TOLERANCE)` designation\n- `skill({name:`\
+  \ canonical invocation form\n- `Do not read skill cards` / `Do not pre-read task\
+  \ files` prohibition\n- `CRITICAL VIOLATION` classification\n\n## Success Criteria\n\
+  \n- [ ] SC-1: `default.txt` Skill Dispatch Mandate section replaced with 6-line\
+  \ zero-tolerance version using `skill({name: \"...\"})` canonical form\n- [ ] SC-2:\
+  \ `default.txt` Development cycle reference (line ~119) updated to use canonical\
+  \ form\n- [ ] SC-3: `000-critical-rules.md` contains `critical-rules-048` symbolic\
+  \ rule\n- [ ] SC-4: `000-critical-rules.md` contains prose section \"Skill Pre-Read\
+  \ + Inline Execution\" with 3-way violation distinction table\n- [ ] SC-5: Behavioral\
+  \ test `no-skill-pre-read.sh` exists and passes\n- [ ] SC-6: Content-verification\
+  \ test `skill-dispatch-mandate.sh` verifies prompt language in `default.txt`\n\n\
+  ## References\n\n- #106 — Universal Clean-Room Dispatch (orchestrator must dispatch,\
+  \ not inline)\n- #158 — Optional Invocation Disease (skills becoming optional instead\
+  \ of mandatory)\n- #329 — Tool-Recipe Dispatch (dispatch context must be objectives,\
+  \ not recipes)\n- #373 — 6 verified bypass patterns + runtime enforcement gates\n\
+  - #276 — Orchestrator Context Reduction (progressive disclosure, CLOSED/fixed)\n\
+  - opencode docs — canonical form: https://opencode.ai/docs/skills"
 created_at: '2026-12-03T19:42:45+00:00'
-updated_at: '2026-12-03T19:42:45+00:00'
+updated_at: '2026-12-03T19:42:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/516
