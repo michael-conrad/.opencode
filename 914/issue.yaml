@@ -1,7 +1,56 @@
 title: '[SPEC] Merge Group D: Z3 integration point for SC coherence gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'STATUS: 0.1 (DRAFT — awaiting design finalization)
+
+
+  ## Parent
+
+
+  #909 (implementation-pipeline tracking spec)
+
+
+  ## Dependencies
+
+
+  - #872 must merge first (constraints.yaml format + solve tool must exist)
+
+  - Merge Group C (#912) should merge first (SC coherence gate must be wired into
+  pipeline)
+
+
+  ## Phase
+
+
+  ### Phase 8: Z3 integration point
+
+
+  SC coherence gate dispatches `solve --file` against the spec''s `constraints.yaml`
+  to validate SC consistency as part of the coherence check.
+
+
+  **Requirements:**
+
+  1. `sc-coherence-gate` step reads spec''s `constraints.yaml` from issue directory
+
+  2. Dispatches `.opencode/tools/solve --file <constraints.yaml>` via bash
+
+  3. Reads `solve` output (SAT/UNSAT from `./tmp/solve-<issue>.out`)
+
+  4. If UNSAT: dispatches researcher with solve output + spec artifact to determine
+  constraint conflict remediation
+
+  5. If SAT: proceeds to evidence type mismatch check (existing Phase 4 logic)
+
+  6. No change to the solve tool itself — only the pipeline consumes it
+
+
+  **Integration point is minimal:** the coherence gate already exists (Phase 4). This
+  phase adds a `solve` call before the semantic prose-vs-type check. The researcher
+  already handles remediation routing (Phase 5). No new infrastructure needed.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:10:08+00:00'
-updated_at: '2026-12-03T20:10:08+00:00'
+updated_at: '2026-12-03T20:10:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/914
