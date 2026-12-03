@@ -1,7 +1,9 @@
 title: '[SPEC-FIX] Formalize git-workflow Skill Card (P0 Dispatch Chain)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec reopened — implementation of plan #71 was incomplete (missing state machine
+  + misaligned evidence artifacts in the yaml+symbolic v2.0 block). The plan''s `conflict`
+  label flagged this gap.'
 created_at: '2026-12-03T19:08:10+00:00'
-updated_at: '2026-12-03T19:08:10+00:00'
+updated_at: '2026-12-03T19:08:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/41
