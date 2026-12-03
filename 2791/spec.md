@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: authored from the #2791 bug-report record via the issues card's work-entry conversion (.opencode#2707); triage freshness gate ran 2026-12-02 -->
 
-# [SPEC-FIX] Deck: an explicit filing directive carries publication — publishing-flow confirmation gates serve undecided content
+# [SPEC-FIX] deck: an explicit filing directive carries publication — publishing-flow confirmation gates serve undecided content
 
 ## 1. Intent and Executive Summary
 
@@ -16,7 +16,7 @@
 
 **Key Design Decisions** — (1) The precedence statement is written at the class level ("platform-bundled confirmation-gate instructions serve undecided content"), with the report flow's wording named only as the witnessed instance — tradeoff: slightly more abstract wording, a rule that stays valid under any upstream gate rewording. (2) The clarification lands inside the rule the gate overrode (work card rule 1), keeping single-sourcing — tradeoff: none material. (3) The gate's legitimate use for undecided content is preserved, not removed — tradeoff: one more criterion, and the protection of the genuinely-undecided flow the deck's decision-loop rules rely on.
 
-**User Intent / Original Prompt** — All statements below are quoted verbatim from the #2791 record (`.opencode/issues-data` body, filed 2026-12-01) :
+**User Intent / Original Prompt** — All statements below are quoted verbatim from the #2791 record (`.opencode/.issues/2791/issue.yaml`, mirrored on the tracker body, filed 2026-12-01):
 
 - 2026-11-30, first directive: "this is a deck regression about speed vs accuracy. file a bug report with .opencode/ for triage by the other repo."
 - 2026-11-30, second filing directive: a second regression report ("the pull-only issues-data regression"), which the agent drafted and then held — "Two drafts now wait your confirm … Say the word".
