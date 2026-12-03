@@ -1,8 +1,59 @@
 title: '[BUG] git-workflow-conflict dispatch context contract mismatch — sub-agent
   lacks required context'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Defect
+
+
+  **Severity: MEDIUM-HIGH**
+
+
+  The `git-workflow-conflict` dispatch context contract does not match what the `rebase-pending.md`
+  task card requires. The sub-agent lacks context needed to execute the task.
+
+
+  ## Affected files
+
+
+  | File | Location |
+
+  |---|---|
+
+  | `.opencode/skills/git-workflow-conflict/SKILL.md` | lines 36-37 |
+
+  | `.opencode/skills/git-workflow-conflict/tasks/rebase-pending.md` | lines 53-55,
+  161-164 |
+
+
+  ## Details
+
+
+  The dispatch passes only `{branch_name, worktree.path}` but the task card requires
+  `github.owner`, `github.repo`, `merged_pr_number`, `conflicting_pr_number`. The
+  sub-agent lacks the context needed to execute Steps 1 and 4 of the task card.
+
+
+  ## Observed impact
+
+
+  - Sub-agent cannot resolve the owner/repo or PR numbers required by the task.
+
+  - Steps 1 and 4 fail or produce incorrect results, stalling the rebase-pending workflow.
+
+
+  ## Suggested remediation
+
+
+  - Align the dispatch context contract with the task card requirements (pass `github.owner`,
+  `github.repo`, `merged_pr_number`, `conflicting_pr_number`), or revise the task
+  card to only require what the dispatch provides.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:30:47+00:00'
-updated_at: '2026-12-03T20:30:47+00:00'
+updated_at: '2026-12-03T20:30:54+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2381
