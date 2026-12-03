@@ -1,5 +1,21 @@
-labels: '[[]"'
+labels: []
 number: 1484
 title: '''[SPEC] Fix: sre-runbook Skill Description Compliance'''
 github_url: https://github.com/michael-conrad/.opencode/issues/1484
 status: closed
+body: '**Defects:** D2 FAIL, D3 INCOMPLETE — TDT has 3 tasks (generate/track/completion)
+  but desc only mentions "generating operational runbooks".
+
+
+  **Current:** "Use when generating operational runbooks for infrastructure incidents
+  or procedures. SRE discipline is REQUIRED."
+
+  **Proposed:** "Use when generating, tracking progress of, or completing operational
+  runbooks for infrastructure incidents and procedures — always follow SRE discipline
+  for incident documentation."
+
+
+  **Required action:** Update `skills/sre-runbook/SKILL.md` description field to match
+  proposed text.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1484
+updated_at: '2026-12-03T18:45:25+00:00'
