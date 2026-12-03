@@ -1,7 +1,6 @@
 title: '[SPEC-FIX] writing-plans research.md step 12 uses invalid plan tool flags'
 status: closed
 labels:
-- needs-approval
 - spec-passed-review
 body: '> **Full spec and plan artifacts:** https://github.com/michael-conrad/.opencode/tree/issues-data/2322/
 
@@ -89,7 +88,7 @@ body: '> **Full spec and plan artifacts:** https://github.com/michael-conrad/.op
 
   '
 created_at: '2026-08-25T14:01:27+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:54:30+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2322
 remote_url: https://github.com/michael-conrad/.opencode/issues/2322
 closed_at: '2026-10-05T19:39:01+00:00'
