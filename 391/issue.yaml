@@ -1,7 +1,113 @@
 title: '[SPEC] Phase-Checkpoint Git Tags for Multi-Phase Plan Rollback Anchors'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Phase-Checkpoint Git Tags for Multi-Phase Plan Rollback Anchors\n\n\
+  **STATUS: 2.9 (CURRENT-CODE ALIGNMENT)**\n\n## Intent\n\nWhen the 14-step pipeline\
+  \ fails at step N, reset to step N-1's checkpoint and re-dispatch — not restart\
+  \ from zero. Checkpoint tags are ephemeral workflow anchors, cleaned up after merge.\n\
+  \n## Canonical Tag Convention Reference\n\nUses the unified convention from `git-workflow/SKILL.md`\
+  \ §Tag Convention (defined by #950):\n\n> Tag suffix MUST be derived from the submodule\
+  \ directory name in `.gitmodules`. Suffix applies to ALL tag types.\n\nCheckpoint\
+  \ tags: `<parent>/checkpoint/<issue>/phase-<N>-<submodule>`\n\n## Variable Definitions\n\
+  \n| Variable | Source | Example |\n|----------|--------|---------|\n| `$CONSUMER_REPO`\
+  \ | `github.repo` session context | `opencode-config` |\n| `$ISSUE_NUM` | Plan issue\
+  \ number | `391` |\n| `$N` | Current step number (1-indexed from pipeline dispatch\
+  \ table) | `1` |\n| `$SUBMODULE_SUFFIX` | Submodule directory name from `.gitmodules`\
+  \ per §Tag Convention | `-opencode` |\n| `$LAST_PASS_PHASE` | Last step with PASS\
+  \ in pipeline state | `3` (step 4 failed) |\n\n## Guideline Changes\n\n### 1. `000-critical-rules.md`\
+  \ (parent repo) — Checkpoint Rollback Exception\n\nInsert at end of §Git Configuration\
+  \ and Destructive Command Authorization (after line ~1079, before `## Critical Violation:\
+  \ Blind Conflict Resolution` at line 1081):\n\n```\n### Checkpoint Rollback Exception\n\
+  \n`git reset --hard <checkpoint-tag>` is authorized automatically (no developer\
+  \ prompt) when ALL conditions are met:\n\n1. A checkpoint tag exists matching `<parent>/checkpoint/<issue>/phase-<N>-<submodule>`\
+  \ per `git-workflow/SKILL.md` §Tag Convention\n2. The current pipeline step's verification\
+  \ failed (VbC or dual-auditor FAIL)\n3. The reset target is the checkpoint tag (not\
+  \ any other ref)\n4. Pre-rollback diagnostics (`git status`, `git diff --stat`)\
+  \ reported to chat\n5. The reset is followed by work-state-based re-dispatch\n\n\
+  **First-step failure (no checkpoint):** Use `git checkout .` to clean working tree\
+  \ and re-dispatch.\n```\n\n### 2. `020-go-prohibitions.md` (parent repo) — Progressive\
+  \ Iterative Implementation\n\nInsert as §6 between end of §5 prose (line ~198) and\
+  \ `yaml+symbolic` block (line 199):\n\n```\n### 6. Progressive Iterative Implementation\
+  \ — Rollback on Verification Failure\n\n**MANDATORY:** When a pipeline step's verification\
+  \ fails AND a checkpoint tag exists, the orchestrator MUST:\n\n1. Report pre-rollback\
+  \ diagnostics (`git status`, `git diff --stat`)\n2. Read pipeline state to determine\
+  \ `$LAST_PASS_PHASE`\n3. Execute rollback: `git reset --hard <parent>/checkpoint/<issue>/phase-<LAST_PASS_PHASE>-<submodule>\
+  \ && git submodule update --init`\n4. Read restored pipeline state\n5. Re-dispatch\
+  \ the failed step with original dispatch parameters\n\n**Authorization source:**\
+  \ `000-critical-rules.md` §Checkpoint Rollback Exception.\n\n**No checkpoint:**\
+  \ First-step failure. Run `git checkout .`, re-dispatch from current state.\n```\n\
+  \n## Pipeline Changes\n\n### 3. `pipeline-executor.md` — Post-Step Checkpoint Creation\n\
+  \nInsert after each step's result is collected (before advancing to next step),\
+  \ specifically inserted after the dispatch routing table and before the Orchestrator\
+  \ Dispatch Model section:\n\n```\n### Post-Step Checkpoint Creation\n\nAfter each\
+  \ pipeline step returns DONE and the orchestrator logs the YAML artifact, create\
+  \ a tag before advancing:\n\nResolve:\n  CONSUMER_REPO=<github.repo>\n  SUBMODULE_SUFFIX=-opencode\n\
+  \n# Reap any prior tag for this step (re-dispatch cleanup):\ngit tag -d \"$CONSUMER_REPO/checkpoint/$ISSUE_NUM/phase-$N$SUBMODULE_SUFFIX\"\
+  \ 2>/dev/null || true\ngit push origin --delete \"$CONSUMER_REPO/checkpoint/$ISSUE_NUM/phase-$N$SUBMODULE_SUFFIX\"\
+  \ 2>/dev/null || true\n\n# Commit current state, tag checkpoint:\ngit add -A\ngit\
+  \ commit -m \"checkpoint(#$ISSUE_NUM): step-$N complete\"\ngit tag \"$CONSUMER_REPO/checkpoint/$ISSUE_NUM/phase-$N$SUBMODULE_SUFFIX\"\
+  \ngit push origin \"$CONSUMER_REPO/checkpoint/$ISSUE_NUM/phase-$N$SUBMODULE_SUFFIX\"\
+  \ 2>/dev/null || echo \"Remote push skipped\"\n```\n\n### 4. `pipeline-executor.md`\
+  \ — Phase Rollback Section\n\nInsert after the Post-Step Checkpoint Creation section,\
+  \ before the Remediation Routing section:\n\n```\n### Phase Rollback\n\nWhen a step\
+  \ returns FAIL and a prior checkpoint exists:\n\nResolve:\n  CONSUMER_REPO=<github.repo>\n\
+  \  SUBMODULE_SUFFIX=-opencode\n  LAST_PASS_PHASE=<from pipeline state>\n\ngit status\n\
+  git diff --stat\ngit reset --hard \"$CONSUMER_REPO/checkpoint/$ISSUE_NUM/phase-$LAST_PASS_PHASE$SUBMODULE_SUFFIX\"\
+  \ngit submodule update --init\n\nRead restored pipeline state. Re-dispatch failed\
+  \ step with original dispatch parameters. If no checkpoint exists (step 1 failure),\
+  \ use `git checkout .` instead of reset.\n```\n\nUpdate the Remediation Routing\
+  \ section's step 1 to: \"When a step returns FAIL, check for a prior checkpoint\
+  \ tag. If found, apply Phase Rollback (above) before researcher dispatch.\"\n\n\
+  ## Cleanup Changes\n\n### 5. `branch-cleanup.md` — Step 3.3 Checkpoint Tag Deletion\n\
+  \nInsert between Step 3.2 (remove task entry marker, line 336) and Step 3.5 (delete\
+  \ merged branch, line 340). Renumber: 3.5→3.4, 3.6→3.5.\n\n```\n### Step 3.3: Delete\
+  \ Checkpoint Tags\n\nDelete any checkpoint tags for this issue on the current branch:\n\
+  \n```bash\nCONSUMER_REPO=<github.repo>\nLOCAL_TAGS=$(git tag --list \"${CONSUMER_REPO}/checkpoint/*\"\
+  \ 2>/dev/null)\nif [ -n \"$LOCAL_TAGS\" ]; then\n  echo \"$LOCAL_TAGS\" | xargs\
+  \ -r git tag -d\n  for tag in $LOCAL_TAGS; do\n    git push origin --delete \"$tag\"\
+  \ 2>/dev/null || true\n  done\nfi\n```\n```\n\n### 6. `branch-cleanup.md` — Fix\
+  \ bare `tmp/` Ref (line 358)\n\nLine 358: `rm tmp/work-*.md` → `rm -f ./tmp/work-*.md\
+  \ 2>/dev/null || true`\n\n### 7. `review-prep.md` — Fix bare `tmp/` Ref (line 67)\n\
+  \n`ls tmp/work-*.md 2>/dev/null` → `ls ./tmp/work-*.md 2>/dev/null`\n\n### 8. `pr-creation/enforcement-gate.md`\
+  \ — Fix bare `tmp/` Ref (line 115)\n\n`ls tmp/work-*.md 2>/dev/null` → `ls ./tmp/work-*.md\
+  \ 2>/dev/null`\n\n### 9. `pr-creation/squash-push.md` — Fix bare `tmp/` Ref (line\
+  \ 60)\n\n`` If `tmp/work-*.md` exists... `` → `` If `./tmp/work-*.md` exists...\
+  \ ``\n\n### 10. `implementation-pipeline/enforcement/work-state-verification.md`\
+  \ — Fix bare `tmp/` Ref (line 21)\n\n`` `tmp/work-<timestamp>.md` `` → `` `./tmp/work-<timestamp>.md`\
+  \ ``\n\n### 11. `git-workflow/SKILL.md` — Fix Cross-Reference\n\nLine 103: `assemble-work.md`\
+  \ → `pipeline-executor.md`\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC1 | `000-critical-rules.md` has §Checkpoint Rollback Exception referencing canonical\
+  \ tag format | `string` | `grep 'Checkpoint Rollback Exception'` returns match |\n\
+  | SC2 | `020-go-prohibitions.md` has §6 before yaml+symbolic block | `string` |\
+  \ `grep 'Progressive Iterative Implementation'` returns match |\n| SC3 | `pipeline-executor.md`\
+  \ has Post-Step Checkpoint Creation section | `string` | `grep 'Post-Step Checkpoint\\\
+  |checkpoint(#\\|CONSUMER_REPO.*checkpoint'` returns match |\n| SC4 | `pipeline-executor.md`\
+  \ has Phase Rollback section referencing checkpoint tag | `string` | `grep 'Phase\
+  \ Rollback\\|LAST_PASS_PHASE'` returns match |\n| SC5 | `branch-cleanup.md` has\
+  \ Step 3.3 checkpoint tag deletion | `string` | `grep -A2 'Step 3.3\\|checkpoint'\
+  \ branch-cleanup.md` returns match |\n| SC6 | All bare `tmp/` refs fixed to `./tmp/`\
+  \ | `string` | `grep -rn ' tmp/'` in affected files returns 0 after fixes |\n| SC7\
+  \ | `git-workflow/SKILL.md` §Tag Convention cross-ref updated to `pipeline-executor.md`\
+  \ | `string` | `grep 'pipeline-executor' skills/git-workflow/SKILL.md` returns match\
+  \ |\n| SC8 | Behavioral: agent creates checkpoint tag on step completion | `behavioral`\
+  \ | `assert_semantic \"SC8\" \"agent creates checkpoint tag after step completion\"\
+  ` |\n\n## Files Affected\n\n| File | Changes |\n|------|---------|\n| `000-critical-rules.md`\
+  \ (parent repo) | §Checkpoint Rollback Exception |\n| `020-go-prohibitions.md` (parent\
+  \ repo) | §6 Progressive Iterative Implementation |\n| `skills/implementation-pipeline/tasks/pipeline-executor.md`\
+  \ | Post-Step Checkpoint Creation + Phase Rollback sections |\n| `skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ | Step 3.3 checkpoint tag deletion; Step 3.6 `./tmp/` fix |\n| `skills/git-workflow/tasks/review-prep.md`\
+  \ | `./tmp/` fix |\n| `skills/git-workflow/tasks/pr-creation/enforcement-gate.md`\
+  \ | `./tmp/` fix |\n| `skills/git-workflow/tasks/pr-creation/squash-push.md` | `./tmp/`\
+  \ fix |\n| `skills/implementation-pipeline/enforcement/work-state-verification.md`\
+  \ | `./tmp/` fix |\n| `skills/git-workflow/SKILL.md` | Cross-ref `assemble-work.md`\
+  \ → `pipeline-executor.md` |\n\n## Files NOT Changed\n\n- `assemble-work.md` — does\
+  \ not exist; pipeline-executor.md replaced its role\n- `commands/submodule-tag-prework.md`\
+  \ — already correct per #950\n\n## Revision Notes\n\n- 2.9: Aligned with current\
+  \ codebase. Removed non-existent `assemble-work.md` references. Added `pipeline-executor.md`\
+  \ sections. Added 5 additional `tmp/`→`./tmp/` fixes across files. Clean checkpoint\
+  \ tag lifecycle: create during pipeline step completion, delete during branch cleanup.\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:33:19+00:00'
-updated_at: '2026-12-03T19:33:19+00:00'
+updated_at: '2026-12-03T19:33:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/391
