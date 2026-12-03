@@ -1,1 +1,6 @@
-comments: []
+comments:
+- type: stakeholder
+  body: 'Scoping-guidance response posted on tracker (issuecomment-7381254775): scan
+    live surface tools/skills/plugins/hooks, skip attic+tests+vendored; closed not-planned
+    per developer instruction 2026-12-03'
+  timestamp: '2026-12-03T14:19:40+00:00'
