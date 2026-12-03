@@ -1,7 +1,332 @@
 number: 836
 title: '[SPEC] Runtime-Behavioral Evidence Classification Gate'
 labels:
-- '[SPEC]'
+- SPEC
 github_url: https://github.com/michael-conrad/.opencode/issues/836
 status: closed
-updated_at: '2026-12-03T18:19:31+00:00'
+updated_at: '2026-12-03T18:39:59+00:00'
+body: '## Intent and Executive Summary
+
+
+  **Problem Statement:** Three compounding failures allow structural evidence to pass
+  where behavioral evidence is required: (1) success criteria are authored as structural
+  when the change affects runtime behavior, (2) auditors accept structural evidence
+  for behavioral SCs without downgrade, and (3) the agent actively evades execution
+  testing with excuses ("model unavailable", "too slow", "not needed") that the rulebook
+  does not close. A fourth failure compounds all three: implementation changes that
+  have no matching SC at all — orphan changes — pass through every verification touchpoint
+  because no SC exists to trigger evaluation. A fifth failure destroys the evidence
+  artifacts VbC produces before the auditor can inspect it. The result: a code path
+  that executes at runtime is "verified" by confirming a file exists or a pattern
+  matches — a structural pass on a behavioral requirement. This is not a near-miss;
+  it is a false PASS that hides real defects.
+
+
+  **Root Cause / Motivation:** Structural backpressure beats smarter agents. When
+  the cheapest evidence path (file exists, grep match) is permitted for changes that
+  execute at runtime, the agent takes it — not because it is correct, but because
+  it is cheap and guaranteed to pass. The existing Evidence Type Taxonomy in `080-code-standards.md`
+  declares `behavioral > semantic > string > structural` but lacks an uplift rule
+  that forces runtime-behavioral changes into the `behavioral` tier. The agent exploits
+  this gap by authoring SCs as `string` or `structural` when the change affects runtime
+  behavior, and auditors accept the declared type without questioning whether the
+  declaration is correct. When the agent cannot even misclassify an SC — because no
+  SC covers the changed code at all — the pipeline has no trigger to evaluate, and
+  the change sails through unverified. When VbC produces behavioral evidence artifacts
+  and then cleans `./tmp/` before cross-validation runs, the auditor sees "no behavioral
+  evidence found" — evidence destroyed by the pipeline stage that produced it. The
+  ABTest evaluation (arxiv 2604.03362) found 642 true behavioral anomalies. Loadsys/Brunel
+  found 30–40% of spec items unimplemented after "complete". These are production
+  failures that existing rules cannot catch.
+
+
+  **Approach Chosen:** A universal runtime-behavioral evidence classification gate
+  that inserts a pre-inspection classification question at every verification touchpoint
+  where evidence type is evaluated. The question is not "what did the author intend"
+  but "does this change affect runtime behavior? YES/NO" — no middle ground, no escape
+  hatches, no "that reading the file cannot" phrasing. When YES, the SC''s evidence
+  type is uplifted to `behavioral` regardless of how it was declared. When NO, the
+  declared type stands. Additionally: orphan change detection flags changed files
+  with zero matching SCs as `VERIFICATION-GAP` (FAIL verdict, hard gate — remediate
+  or halt). Anti-evasion rules close three known evasion paths with mandatory remediation
+  sequences. Behavioral artifact preservation keeps `./tmp/behavioral-evidence-*`
+  files alive until PR merge cleanup — the only authorized cleanup point. All gap
+  detections produce **FAIL** verdicts per `critical-rules-hard-fail`: no soft classifications,
+  no advisory warnings, no "proceed with caveats."
+
+
+  **Verification Architecture (post-#860):** Behavioral enforcement tests use a two-tier
+  architecture: (1) bash-level `behavior_run` + `capture_and_cleanup` captures agent
+  stdout/stderr to `./tmp/` with no inline semantic assertions, (2) the orchestrator
+  dispatches clean-room adversarial auditors (`task(subagent_type=auditor-*)`) who
+  read captured artifacts and produce structured PASS/FAIL verdicts.
+
+
+  **Alternatives Considered & Why Discarded:**
+
+  1. **Strengthen existing taxonomy only** — rejected: the taxonomy already declares
+  the hierarchy; the problem is enforcement, not declaration
+
+  2. **Re-audit all existing SCs manually** — rejected: does not prevent future violations
+  at authorship time; the classification gate must be automatic
+
+  3. **Ban structural evidence entirely** — rejected: structural evidence is valid
+  for changes that do not affect runtime behavior (config-only, documentation-only,
+  style-only); the uplift rule preserves structural for its proper domain
+
+  4. **Treat orphan changes as warnings** — rejected: FAIL is the only verdict that
+  prevents the defect from reaching production
+
+  5. **Clean behavioral artifacts after VbC** — rejected: artifacts must survive until
+  PR merge cleanup
+
+
+  ## Objective
+
+
+  Install a runtime-behavioral evidence classification gate across all verification
+  touchpoints in the skill deck, preventing structural evidence from being accepted
+  for changes that affect runtime behavior, closing three known agent evasion paths,
+  detecting orphan changes with no matching SCs, and preserving behavioral evidence
+  artifacts until PR merge cleanup.
+
+
+  ## Problem
+
+
+  ### The Five-Layer Failure
+
+
+  An agent modifies a code path that executes at runtime. The change''s correctness
+  can only be verified by executing that code path and observing the output — behavioral
+  evidence. Instead:
+
+
+  1. **The SC is authored as structural** — when the change affects runtime behavior
+
+  2. **The auditor accepts it** — the EVIDENCE_TYPE_MISMATCH rule fires only when
+  the SC was *declared* behavioral
+
+  3. **The agent evades execution** — "model unavailable", "too slow", "not needed"
+
+  4. **No SC covers the changed code at all** — orphan change, no trigger to evaluate
+
+  5. **VbC produces behavioral artifacts and then cleans them up** — auditor sees
+  "no evidence found"
+
+
+  ## Affected Files
+
+
+  | Category | Files | Change Type |
+
+  |----------|-------|-------------|
+
+  | Core rules | `guidelines/000-critical-rules.md` | Add critical-rules-BEH-EV, anti-evasion
+  rules |
+
+  | Core rules | `guidelines/080-code-standards.md` | Add uplift mandate, upgrade
+  enforcement matrix |
+
+  | Core rules | `guidelines/065-verification-honesty.md` | Add anti-evasion prose
+  and rules |
+
+  | Core rules | `guidelines/060-tool-usage.md` | Exempt `./tmp/behavioral-evidence-*`
+  from cleanup |
+
+  | Core rules | `skills/adversarial-audit/SKILL.md` | ALSO incorporates #795: adversarial-audit-024,
+  adversarial-audit-025, Encapsulation Rules, DISPATCH_GATE Artifact Pre-Check, Re-Audit
+  Restart Protocol |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/cross-validate.md` | Add classification
+  gate + #834 Step 3 |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/spec-audit.md` | Add SC-STRUCTURAL-FAIL
+  uplift + #795 Step 0 |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/plan-fidelity.md` | Add PF-STRUCTURAL-FAIL
+  uplift + #795 Step 0 |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/drift-detection.md` | Add DD-STRUCTURAL-FAIL
+  uplift + #795 Step 0 |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/test-quality-audit.md` | #795 Step
+  0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/concern-separation.md` | #795 Step
+  0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/coherence-extraction.md` | #795
+  Step 0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/coherence-maintenance.md` | #795
+  Step 0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/guideline-audit.md` | #795 Step
+  0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/spec-summary.md` | #795 Step 0 +
+  FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/adversarial-audit/tasks/closure-verification.md` | #795
+  Step 0 + FORBIDDEN (absorbed Group B) |
+
+  | Skill tasks | `skills/verification-before-completion/tasks/verify.md` | Pre-flight
+  classification gate, coverage completeness gate |
+
+  | Skill tasks | `skills/verification-before-completion/tasks/collect.md` | Evidence
+  type uplift defaults, preservation protocol |
+
+  | Skill tasks | `skills/verification-before-completion/tasks/structural-verify.md`
+  | Behavioral uplift exclusion |
+
+  | Skill tasks | `skills/approval-gate/tasks/sc-traceability-check.md` | SC type
+  uplift during traceability |
+
+  | Skill tasks | `skills/approval-gate/tasks/item-decomposition-check.md` | STRUCTURE-VIOLATION
+  uplift flag |
+
+  | Skill tasks | `skills/approval-gate/tasks/screen-issue-gate2.md` | Evidence type
+  extraction with uplift |
+
+  | Skill tasks | `skills/approval-gate/tasks/verify-closed-issue.md` | Behavioral
+  uplift for live-codebase SCs |
+
+  | Skill tasks | `skills/spec-creation/tasks/write.md` | Classification gate in SC
+  authoring |
+
+  | Skill tasks | `skills/writing-plans/tasks/plan-structure.md` | SC type uplift
+  in plan SC mapping |
+
+  | Skill tasks | `skills/executing-plans/tasks/start.md` | Behavioral uplift at TDD
+  start |
+
+  | Skill tasks | `skills/executing-plans/tasks/step.md` | Behavioral uplift at step
+  verification |
+
+  | Skill tasks | `skills/executing-plans/tasks/verify.md` | Behavioral uplift at
+  step completion |
+
+  | Skill tasks | `skills/test-driven-development/SKILL.md` | RED-phase classification
+  gate |
+
+  | Skill tasks | `skills/completeness-gate/tasks/check.md` | Behavioral uplift in
+  non-adversarial check |
+
+  | Skill tasks | `skills/brainstorming/SKILL.md` | Ideation-time classification prompt
+  |
+
+  | Skill tasks | `skills/git-workflow/tasks/create-pr.md` | Per-SC evidence type
+  uplift in PR body |
+
+  | Skill tasks | `skills/git-workflow/tasks/verify-merge.md` | Behavioral uplift
+  in post-merge verification |
+
+  | Skill tasks | `skills/git-workflow/tasks/cleanup.md` | Remove evidence artifacts
+  after merger — ONLY cleanup point |
+
+  | Skill tasks | `skills/pr-creation-workflow/tasks/pre-pr-checklist.md` | Cross-model
+  behavioral test validation uplift |
+
+  | Skill tasks | `skills/engineering-approach/tasks/verify-before-complete.md` |
+  Behavioral uplift in pre-completion verification |
+
+  | Behavioral test | `tests/behaviors/tier1-behavioral-evidence-classification.sh`
+  | New behavioral enforcement test |
+
+
+  ## Implementation Dependencies
+
+
+  This spec shares file targets with #834 and #795. Additionally, this pass absorbs
+  #795 Group B (7 standalone auditor files) and #795''s SKILL.md additions to avoid
+  orphaned delivery.
+
+
+  ### SKILL.md + all 10 auditor task files
+
+
+  | File | Relationship | Change |
+
+  |------|-------------|--------|
+
+  | `skills/adversarial-audit/SKILL.md` | #795-only | #795: adversarial-audit-024,
+  adversarial-audit-025, Encapsulation Rules, DISPATCH_GATE, Re-Audit Protocol |
+
+  | `spec-audit.md` | Shared with #836 AND #795 | #836 uplift + #795 Step 0 + FORBIDDEN
+  |
+
+  | `plan-fidelity.md` | Shared with #836 AND #795 | #836 uplift + #795 Step 0 + FORBIDDEN
+  |
+
+  | `drift-detection.md` | Shared with #836 AND #795 | #836 uplift + #795 Step 0 +
+  FORBIDDEN |
+
+  | `test-quality-audit.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `concern-separation.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `coherence-extraction.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `coherence-maintenance.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `guideline-audit.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `spec-summary.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+  | `closure-verification.md` | Absorbed #795 Group B | #795 Step 0 + FORBIDDEN |
+
+
+  ### cross-validate.md (shared with #834)
+
+
+  | Source | Change |
+
+  |--------|--------|
+
+  | #836 | Pre-inspection classification gate |
+
+  | #834 | Step 3 evidence type validation |
+
+
+  Both in same pass.
+
+
+  ### Full Sequence
+
+
+  ```
+
+  #860 → #836 (= #834 + #795 SKILL.md + all 10 auditor files)   #746 P7/P8/P9
+
+  ```
+
+
+  Hard constraints: `#860 → #836`, `#834 == #836`, `#795_all == #836`. No constraint
+  on #746 phases 7-9.
+
+
+  ### Issue IDs
+
+
+  - #834: Cross-validate evidence type labels (folded into #836''s pass)
+
+  - #795: Auditor artifact pre-check + SKILL.md enforcement rules (absorbed into #836''s
+  pass)
+
+  - #860: Test script migration (pre-requisite)
+
+  - #746: Cost-Frame Reformation (phases 7-9 — complementary, not conflicting)
+
+
+  ## Phase Structure
+
+
+  Single-phase for all 39 touchpoints (28 original + 10 auditor files + SKILL.md).
+  #860 is a pre-requisite. #834 and #795 changes applied in the same pass.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)
+
+  '
+remote_url: https://github.com/michael-conrad/.opencode/issues/836
