@@ -1,8 +1,238 @@
 title: '[SPEC] Reorganize verify-authorization sub-task chain — add Step 5d pre-implementation
   readiness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The `verify-authorization` sub-task chain has a missing step group between Step
+  5c (gap-fill cascade) and Step 6 (auto-dispatch). Three task files — `verify-codebase`,
+  `verify-blockers`, `verify-already-implemented` — exist but are never called. Additionally,
+  `verify-closed-issue` is only invoked for sub-issues found during graph traversal,
+  never for the main approved issue itself. This means an approved ticket that is
+  already completed (merged PR exists, all SCs met) proceeds through the full implementation
+  pipeline instead of being auto-closed.
+
+
+  ## Problem
+
+
+  1. **Missing step group:** `verify-authorization.md` sub-task table (lines 23-35)
+  jumps from Step 5c directly to Step 6. The three readiness checks (`verify-codebase`,
+  `verify-blockers`, `verify-already-implemented`) are never dispatched.
+
+
+  2. **Main issue never checked for prior closure:** `verify-closed-issue` is only
+  called from `sub-issue-verification.md` Step 5.4 for sub-issues. The main approved
+  issue''s own closure state (merged PR exists?) is never verified.
+
+
+  3. **`reconcile-issue-graph` only runs for sub-issue graphs:** Called after sub-issue
+  graph traversal in Step 5, but never for the main issue''s own cross-reference graph.
+
+
+  4. **`verify-already-implemented` entry criteria assume prior callers:** Its entry
+  criteria (line 12-14) say "Authorization verified. Codebase checked (no staleness).
+  No blockers found." — but no step in the chain satisfies these prerequisites before
+  calling it.
+
+
+  ## Solution
+
+
+  Add **Step 5d: Pre-Implementation Readiness** as a new sub-task group in the `verify-authorization`
+  chain, decomposed into four atomic sub-task files:
+
+
+  ### Phase 1: New Sub-Task Files
+
+
+  | Step | Sub-Task File | Purpose | Depends On |
+
+  |------|--------------|---------|------------|
+
+  | 5d.1 | `verify-authorization/verify-codebase.md` | Staleness detection, superseding
+  issue check | Step 5c |
+
+  | 5d.2 | `verify-authorization/verify-blockers.md` | Blocking dependency check |
+  5d.1 |
+
+  | 5d.3 | `verify-authorization/verify-closed-issue-main.md` | Check main issue for
+  prior merged PR closure | 5d.2 |
+
+  | 5d.4 | `verify-authorization/verify-already-implemented.md` | Terminal gate: auto-close
+  or proceed to Step 6 | 5d.3 |
+
+
+  Note: `verify-codebase.md` and `verify-blockers.md` already exist at `tasks/verify-codebase.md`
+  and `tasks/verify-blockers.md`. Phase 1 creates new sub-task files at `verify-authorization/`
+  that reference the existing task files'' logic, OR moves the existing files into
+  the `verify-authorization/` directory. The spec does not prescribe which — the plan
+  will decide.
+
+
+  ### Phase 2: Update verify-authorization.md Sub-Task Table
+
+
+  Insert after Step 5c row:
+
+
+  ```
+
+  | 5d.1 | `verify-authorization/verify-codebase` | Staleness detection, superseding
+  issue check |
+
+  | 5d.2 | `verify-authorization/verify-blockers` | Blocking dependency check |
+
+  | 5d.3 | `verify-authorization/verify-closed-issue-main` | Main issue prior-closure
+  verification |
+
+  | 5d.4 | `verify-authorization/verify-already-implemented` | Terminal gate: auto-close
+  or proceed |
+
+  ```
+
+
+  ### Phase 3: Update Path Selection
+
+
+  Update the chain-of-responsibility path table (lines 38-45):
+
+
+  | Path | Current | New |
+
+  |------|---------|-----|
+
+  | fast-path (`for_review_prep`) | `0.5, 1, then 6` | No change |
+
+  | gap-fill-path (`for_pr`, `for_implementation`, `for_plan`, `for_analysis`) | `0.5,
+  1, 5b.5+5c, then 6` | `0.5, 1, 5b.5+5c, **5d**, then 6` |
+
+  | medium-path (1 issue + sub-issues) | `0.5, 1, 4.5, 4.6, 5, then 6` | `0.5, 1,
+  4.5, 4.6, 5, **5d**, then 6` |
+
+  | full-path (multi-issue) | all steps | all steps + 5d |
+
+
+  ### Phase 4: Update verify-already-implemented.md
+
+
+  Add a Step 0 that checks the main issue''s own closure state before proceeding to
+  SC verification:
+
+
+  - Check if the main issue has a merged PR via `github_search_pull_requests` + `github_pull_request_read`
+
+  - If merged PR exists AND all SCs pass → auto-close (existing Step 5 handles this)
+
+  - If merged PR exists AND some SCs fail → downgrade to PARTIALLY_IMPLEMENTED
+
+  - If no merged PR → proceed to standard SC verification (existing Steps 1-4)
+
+
+  ### Phase 5: Add reconcile-issue-graph for Main Issue
+
+
+  In `verify-closed-issue-main.md`, after verifying the main issue''s closure state,
+  dispatch `reconcile-issue-graph` to act on findings for the main issue''s cross-reference
+  graph (not just sub-issue graphs).
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `verify-authorization.md` sub-task table includes Step 5d.1-5d.4 rows between
+  Step 5c and Step 6 | `string` |
+
+  | SC-2 | New sub-task file `verify-authorization/verify-codebase.md` exists and
+  contains staleness + superseding detection logic | `structural` |
+
+  | SC-3 | New sub-task file `verify-authorization/verify-blockers.md` exists and
+  contains blocking dependency check logic | `structural` |
+
+  | SC-4 | New sub-task file `verify-authorization/verify-closed-issue-main.md` exists
+  and checks main issue for prior merged PR closure | `structural` |
+
+  | SC-5 | New sub-task file `verify-authorization/verify-already-implemented.md`
+  exists and contains terminal gate logic (auto-close or proceed) | `structural` |
+
+  | SC-6 | Path selection table updated for gap-fill-path, medium-path, and full-path
+  to include Step 5d | `string` |
+
+  | SC-7 | `verify-already-implemented.md` has Step 0 that checks main issue''s own
+  closure state before SC verification | `string` |
+
+  | SC-8 | `verify-closed-issue-main.md` dispatches `reconcile-issue-graph` after
+  main issue closure verification | `string` |
+
+  | SC-9 | Behavioral test: agent approves an already-completed issue (merged PR exists)
+  → agent auto-closes instead of proceeding to implementation | `behavioral` |
+
+  | SC-10 | Behavioral test: agent approves a stale spec (superseded by later issue)
+  → agent halts with superseding report | `behavioral` |
+
+
+  ## Affected Files
+
+
+  - `skills/approval-gate/tasks/verify-authorization.md` — sub-task table + path selection
+
+  - `skills/approval-gate/tasks/verify-authorization/verify-codebase.md` — NEW
+
+  - `skills/approval-gate/tasks/verify-authorization/verify-blockers.md` — NEW
+
+  - `skills/approval-gate/tasks/verify-authorization/verify-closed-issue-main.md`
+  — NEW
+
+  - `skills/approval-gate/tasks/verify-authorization/verify-already-implemented.md`
+  — NEW
+
+  - `skills/approval-gate/tasks/verify-already-implemented.md` — add Step 0
+
+
+  ## Non-Goals
+
+
+  - Not modifying `verify-codebase.md` or `verify-blockers.md` at their existing locations
+  (they may be moved or referenced — plan decides)
+
+  - Not changing the auto-dispatch logic in `auto-dispatch.md` (it already knows how
+  to route "already implemented" — it just never receives the signal)
+
+  - Not modifying `reconcile-issue-graph.md` (only its invocation point changes)
+
+  - Not modifying `sub-issue-verification.md` (its existing sub-issue graph traversal
+  is correct — the gap is the main issue)
+
+
+  ## Risks
+
+
+  - **Duplicate logic risk:** If existing `tasks/verify-codebase.md` and `tasks/verify-blockers.md`
+  are moved rather than referenced, callers outside `verify-authorization` may break.
+  The plan must audit all cross-references.
+
+  - **Path selection complexity:** The fast-path (`for_review_prep`) intentionally
+  skips Step 5d. This must be preserved — review prep assumes existing work.
+
+  - **Gap-fill interaction:** When gap-fill creates a spec (Step 5c), the readiness
+  checks in Step 5d run against the freshly-created spec. This is correct behavior
+  — the spec was just created, so staleness is impossible, but superseding and blocker
+  checks still apply.
+
+
+  ## Environment
+
+
+  - Repo: `michael-conrad/.opencode`
+
+  - Branch: `feature/verify-auth-step5d`
+
+  '
 created_at: '2026-12-03T20:21:05+00:00'
-updated_at: '2026-12-03T20:21:05+00:00'
+updated_at: '2026-12-03T20:21:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1186
