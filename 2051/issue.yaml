@@ -50,10 +50,11 @@ labels:
 - spec
 status: closed
 title: '[SPEC] Fix implementation-pipeline — update TDT for per-step dispatch'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:19+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: implementation-pipeline TDT retired
 number: 2051
 github_url: https://github.com/michael-conrad/.opencode/issues/2051
+remote_url: https://github.com/michael-conrad/.opencode/issues/2051
