@@ -1,8 +1,331 @@
 title: '[SPEC] Skill Routing Dissonance: all skills default to task(general) for audit
   work — fix subagent_type routing across 18 skill cards + assemble-work'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Every SKILL.md routing section says `All tasks run via task(subagent_type="general")`
+  as the unconditional default, with a tacked-on clause like `When routing auditor
+  sub-agents, include audit_phase in task context per SC-6`.
+
+
+  The orchestrator reads this literally. It uses `general` for *every* dispatch and
+  never switches to `auditor-*` types for adversarial audits. The "when routing auditor
+  sub-agents" clause only adds `audit_phase` to the context — it never changes `subagent_type`.
+
+
+  This defeats the dual cross-family invariant defined in `adversarial-audit/SKILL.md`
+  §DISPATCH_GATE: every audit dispatch in the pipeline uses a `general` sub-agent
+  instead of `auditor-deepseek-flash`, `auditor-glm-5.1`, etc.
+
+
+  ## Root Cause
+
+
+  Two patterns create the dissonance:
+
+
+  **Pattern 1: Unconditional `general` default in SKILL.md routing sections.** Every
+  skill''s routing says `All tasks run via task(subagent_type="general")` — a blanket
+  statement. The auditor clause that follows only adds context (`audit_phase`), never
+  overrides `subagent_type`.
+
+
+  **Pattern 2: `assemble-work.md` hardcodes `general`.** Line 131: `task(subagent_type="general",
+  prompt=...)` — no context-dependent dispatch logic.
+
+
+  ## Phase 0: Prerequisite — #605
+
+
+  `resolve-models` currently returns YAML with `auditor_1: "deepseek-v4-flash"` (model
+  name strings). These are NOT valid `subagent_type` values. The available `auditor-*`
+  subagent types use different naming: `auditor-deepseek-flash`, `auditor-glm-5.1`,
+  etc.
+
+
+  Until #605 lands (making `resolve-models` return valid `subagent_type` strings as
+  `auditor_1`/`auditor_2`), none of the routing section changes can take effect —
+  the orchestrator has no legal `subagent_type` value to pass.
+
+
+  **Phase 0 MUST complete before any other phase.**
+
+
+  ## Concern Enumeration
+
+
+  **IN SCOPE:**
+
+  - Fixing the DISPATCH_GATE to reference `subagent_type` from resolve-models result
+  (Phase 1)
+
+  - Fixing Group A routing clauses (13 files with auditor awareness) — change from
+  "add audit_phase" to "use resolve-models result, NOT general" (Phase 2)
+
+  - Adding auditor routing clause to Group B-4 (spec-creation, git-workflow, issue-operations,
+  pr-creation-workflow) — these reference adversarial-audit elsewhere but routing
+  section has zero auditor awareness (Phase 3)
+
+  - Fixing `assemble-work.md` line 131 unconditional `general` (Phase 4)
+
+  - Enforcement tests (Phase 5)
+
+
+  **OUT OF SCOPE:**
+
+  - Group B-11 (remaining skills with no auditor references) — adding dead text to
+  files that never dispatch auditors is noise
+
+  - Dark prose weave — reference card Selection Matrix and Auto-Detection rules do
+  not cover SKILL.md routing sections. #641 (compliance gate) is deferred. Semantically
+  correct instructions are sufficient.
+
+  - Changes to `skill()` call format (covered by #593)
+
+  - Changes to when audits are invoked (covered by #694)
+
+
+  ## Affected Files
+
+
+  ### Group A (13 files) — Fix existing auditor clause to override subagent_type
+
+
+  These have `All tasks run via task(subagent_type="general")` + `When routing auditor
+  sub-agents, include audit_phase`. The clause is semantically wrong — fix it to say
+  "use resolve-models result, NOT general":
+
+
+  | # | File |
+
+  |---|------|
+
+  | 1 | `skills/approval-gate/SKILL.md` |
+
+  | 2 | `skills/brainstorming/SKILL.md` |
+
+  | 3 | `skills/changelog-generator/SKILL.md` |
+
+  | 4 | `skills/engineering-approach/SKILL.md` |
+
+  | 5 | `skills/executing-plans/SKILL.md` |
+
+  | 6 | `skills/finishing-a-development-branch/SKILL.md` |
+
+  | 7 | `skills/issue-review/SKILL.md` |
+
+  | 8 | `skills/sre-runbook/SKILL.md` |
+
+  | 9 | `skills/sync-guidelines/SKILL.md` |
+
+  | 10 | `skills/systematic-debugging/SKILL.md` |
+
+  | 11 | `skills/verification-before-completion/SKILL.md` |
+
+  | 12 | `skills/divide-and-conquer/SKILL.md` |
+
+  | 13 | `skills/writing-plans/SKILL.md` |
+
+
+  ### Group B-4 (4 files) — Has routing default but NO auditor clause, AND references
+  adversarial-audit elsewhere
+
+
+  Add the full conditional-default pattern:
+
+
+  | # | File |
+
+  |---|------|
+
+  | 14 | `skills/spec-creation/SKILL.md` |
+
+  | 15 | `skills/git-workflow/SKILL.md` |
+
+  | 16 | `skills/issue-operations/SKILL.md` |
+
+  | 17 | `skills/pr-creation-workflow/SKILL.md` |
+
+
+  ### Special case — adversarial-audit DISPATCH_GATE (1 file)
+
+
+  Update DISPATCH_GATE to explicitly reference `subagent_type` from resolve-models
+  result contract instead of "one per auditor family":
+
+
+  | # | File |
+
+  |---|------|
+
+  | 18 | `skills/adversarial-audit/SKILL.md` §DISPATCH_GATE |
+
+
+  ### Special case — assemble-work.md (1 file)
+
+
+  Replace unconditional `task(subagent_type="general", prompt=...)` with context-dependent
+  dispatch logic:
+
+
+  | # | File |
+
+  |---|------|
+
+  | S | `skills/divide-and-conquer/tasks/assemble-work.md` line 131 |
+
+
+  ## Phased Implementation
+
+
+  ### Phase 0: #605 — resolve-models returns subagent_type strings
+
+  **Dependency** for all other phases. Until resolve-models returns valid `auditor-*`
+  strings, no routing change can take effect.
+
+
+  ### Phase 1: adversarial-audit DISPATCH_GATE — canonical source fix
+
+  **Entry**: Phase 0 complete.
+
+  **Exit**: DISPATCH_GATE table rows explicitly reference `subagent_type` from resolve-models
+  result contract.
+
+
+  - `resolve-models` row: unchanged (`task(subagent_type="general")` with task file
+  context is correct — resolve-models is not an auditor)
+
+  - Auditor dispatch row: Change from "one per auditor family" to `task(subagent_type=result.auditor_1,
+  clean-room)` and `task(subagent_type=result.auditor_2, clean-room)`
+
+  - Cross-validate row: unchanged (receives verdicts, does not dispatch)
+
+  - Update the Correct Orchestration Flow (lines 71-77) to reference `result.auditor_1`
+  / `result.auditor_2`
+
+
+  ### Phase 2: Group A routing clauses — fix 13 files
+
+  **Entry**: Phase 1 complete.
+
+
+  Replace:
+
+  ```
+
+  All tasks run via task(subagent_type="general") with { ... }. When routing auditor
+  sub-agents, include audit_phase in task context per SC-6.
+
+  ```
+
+  With:
+
+  ```
+
+  Non-auditor tasks run via task(subagent_type="general"). Auditor tasks use subagent_type
+  from resolve-models result contract (auditor_1/auditor_2) — NOT "general". Include
+  audit_phase in task context when routing auditors. See adversarial-audit SKILL.md
+  §DISPATCH_GATE.
+
+  ```
+
+
+  ### Phase 3: Group B-4 routing clauses — add auditor routing to 4 files
+
+  **Entry**: Phase 1 complete.
+
+
+  Replace the current unconditional default with the conditional-default pattern.
+  These files currently have no auditor clause, so the addition is new text.
+
+
+  ### Phase 4: assemble-work.md — context-dependent subagent_type
+
+  **Entry**: Phase 1 complete.
+
+
+  Replace hardcoded `task(subagent_type="general", prompt=...)` with conditional dispatch
+  that uses resolve-models `subagent_type` when the task is an audit.
+
+
+  ### Phase 5: Enforcement tests
+
+  **Entry**: Phases 1-4 complete.
+
+
+  One behavioral test: orchestrator uses `auditor-*` for audit dispatch. One content-verification
+  test: no unconditional `All tasks run via task(subagent_type="general")` remains
+  in any of the 17 Group A+B-4 files.
+
+
+  ## Dark Prose Assessment
+
+
+  The routing sections targeted by this spec are operational instructions (`subagent_type`
+  parameter values) — not narrative body text (Overview/Persona/Purpose). The `250-dark-prose-reference.md`
+  Selection Matrix and Auto-Detection rules do not cover SKILL.md routing sections.
+  #641 (compliance gate) is deferred. No dark prose mandate applies.
+
+
+  ## Success Criteria
+
+
+  ### SC-1: DISPATCH_GATE references resolve-models result contract
+
+  adversarial-audit SKILL.md DISPATCH_GATE auditor dispatch rows say `task(subagent_type=result.auditor_1/2)`
+  instead of "one per auditor family"
+
+
+  ### SC-2: Group A clause corrected in all 13 files
+
+  Each file''s auditor clause changes from "include audit_phase" to "use resolve-models
+  result, NOT general"
+
+
+  ### SC-3: Group B-4 gains auditor clause in all 4 files
+
+  Each file has the conditional-default pattern with auditor routing reference
+
+
+  ### SC-4: assemble-work.md uses context-dependent subagent_type
+
+  Line 131 no longer hardcodes `task(subagent_type="general")` — dispatches audit
+  tasks with resolve-models subagent_type
+
+
+  ### SC-5: Behavioral test — audit dispatch uses auditor-*
+
+  Orchestrator dispatches `auditor-*` subagent type for audit work, not `general`
+
+
+  ### SC-6: Content-verification — no unconditional general remains
+
+  No Group A or B-4 file retains `All tasks run via task(subagent_type="general")`
+
+
+  ## Documentation Sources
+
+
+  - Source audit performed 2026-05-19: all 18 affected files confirmed against live
+  source
+
+  - `adversarial-audit/SKILL.md` §DISPATCH_GATE lines 56-81 — correct flow definition,
+  wrong subagent_type reference
+
+  - `adversarial-audit/tasks/resolve-models.md` — 25 lines, returns YAML with auditor_1/auditor_2
+
+  - `250-dark-prose-reference.md` — Selection Matrix (12 rows), Auto-Detection (5
+  rules), neither covers SKILL.md routing sections
+
+  - `divide-and-conquer/tasks/assemble-work.md` line 131 — unconditional `task(subagent_type="general")`
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:58:01+00:00'
-updated_at: '2026-12-03T19:58:01+00:00'
+updated_at: '2026-12-03T19:58:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/708
