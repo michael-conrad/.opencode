@@ -5,4 +5,417 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/693
 status: closed
-updated_at: '2026-12-03T18:19:18+00:00'
+updated_at: '2026-12-03T18:39:31+00:00'
+body: '# Auditor Clean-Room Integrity: Prior-Result Contamination, Biased Task Naming,
+  and Test Execution Evidence
+
+
+  ## Problem Statement
+
+
+  The adversarial-audit skill has three independent but complementary clean-room integrity
+  gaps that allow auditor independence violations:
+
+
+  1. **Prior-result contamination**: Re-audit iterations can receive prior audit verdicts
+  or cross-validation results in their task context, biasing auditors toward the same
+  findings (anchoring) or toward contrarian disagreement. The current clean-room rules
+  (adversarial-audit-007, adversarial-audit-011, spec-audit-002, cross-validate-004)
+  prohibit orchestrator reasoning and expected outcomes — but they do not explicitly
+  prohibit prior audit results. An auditor who sees the previous round''s FAIL findings
+  is not independent; it is a contaminated auditor wearing the previous round''s glasses.
+
+
+  2. **Biased task naming**: When the orchestrator dispatches audit or VbC sub-agents
+  via `task()`, it injects biased language into task descriptions: "final verification",
+  "remediation re-audit final", "VbC final pass". This contaminates in two ways —
+  (a) the sub-agent receives implicit pressure to declare PASS because "final" signals
+  this should be the last iteration, and (b) the orchestrator tricks itself into believing
+  the loop should terminate, which it cannot actually know. Clean room means no pressure
+  from the dispatch either. A task named "verification iteration 3" is neutral; "final
+  verification" is not.
+
+
+  3. **Test execution evidence gap**: The `test-quality-audit` task evaluates whether
+  tests were written (assertion plausibility, coverage, edge cases) but does not require
+  proof that functional or behavioral tests were actually executed. Per `critical-rules-047`,
+  file existence is not behavioral evidence — but no audit criterion requires execution
+  logs. Additionally, no audit criterion checks whether the spec''s success criteria
+  list includes behavioral/functional test verification criteria. A spec with 10 structural
+  SCs and zero behavioral SCs passes `spec-audit` today — that is a verification gap.
+
+
+  ## Root Cause
+
+
+  ### Prior-Result Contamination
+
+
+  The adversarial-audit SKILL.md Sub-Agent Task Context Audit table lists exclusions
+  for each task type, but the exclusion lists do not include "prior audit verdicts",
+  "prior cross-validation results", "previous findings", or "re-audit history". Similarly,
+  the completion task exclusions list `Orchestrator reasoning, expected outcomes,
+  verdict content` — but not prior-round results.
+
+
+  The re-audit loop in SKILL.md states: "The orchestrator discards all prior `resolve-models`
+  result contracts before calling `resolve-models` again." This correctly discards
+  model selections — but it does not prohibit passing the *content* of prior audit
+  verdicts into the new auditor task context.
+
+
+  ### Biased Task Naming
+
+
+  No rule exists in any skill or guideline that restricts the language used in `task()`
+  dispatch descriptions. The task() call is part of the sub-agent''s prompt — anything
+  in that prompt is part of the clean room. "Final verification" is as contaminating
+  as "you should find PASS" — it just uses fewer words.
+
+
+  The `cross-validate` task (cross-validate-004) prohibits `expected_result`, `orchestrator_reasoning`,
+  and `should_find` — but this only applies to the cross-validate sub-agent, not to
+  the auditor dispatch descriptions that the orchestrator writes. And no rule prohibits
+  "final", "remediation", "pass", or iteration-pressure language in task names.
+
+
+  ### Test Execution Evidence
+
+
+  The `test-quality-audit` task has five criteria (assertion_plausibility, cross_boundary_coverage,
+  edge_case_completeness, assertion_weakening, red_evidence) — none of which require
+  proof that `opencode-cli run` or `pytest` was actually executed. The `red_evidence`
+  criterion checks git history for RED-then-GREEN commit order, which is structural
+  evidence — but actual execution output (pytest stdout, CI logs, opencode-cli run
+  output) is never required.
+
+
+  The `spec-audit` task criteria (SC-1 through SC-11, SC-DET) do not include a check
+  for whether the spec''s success criteria require behavioral or functional test verification.
+  A spec that is entirely structural ("file exists", "section present", "yaml block
+  contains key") passes every SC check today — but has zero testability.
+
+
+  ## Fix Approach
+
+
+  Add three enforcement mechanisms to the adversarial-audit skill and related verification
+  skills:
+
+
+  ### Phase 1: Prior-Result Contamination Gate (adversarial-audit-023)
+
+
+  **New symbolic rule `adversarial-audit-023`**: Prior verdict contamination — auditors
+  receiving prior audit verdicts or cross-validation results is a clean-room violation.
+
+
+  Update the SKILL.md Sub-Agent Task Context Audit table to add `prior audit verdicts,
+  prior cross-validation results, previous findings, re-audit history` to the exclusions
+  column for EVERY task type.
+
+
+  Add a new step to `cross-validate.md` (between current Step 2 and Step 3) that validates
+  the `auditor_verdicts` field does not contain results from a prior iteration. The
+  task context must not include any field named `prior_verdicts`, `previous_findings`,
+  `last_audit_result`, `remediation_context`, or equivalent.
+
+
+  Update `adversarial-audit-007` and `spec-audit-002` to explicitly include prior
+  audit results alongside orchestrator reasoning.
+
+
+  Update `adversarial-audit-011` (scan phase) to also strip prior-round context from
+  scan sub-agent task dispatch.
+
+
+  Add verification to `completion.md` Step "Verdict integrity check" that confirms
+  no prior-round verdict data leaked into auditor task context.
+
+
+  ### Phase 2: Biased Task Naming Prohibition (adversarial-audit-024)
+
+
+  **New symbolic rule `adversarial-audit-024`**: Biased task naming — task descriptions
+  must not contain iteration-pressure or outcome-pressure language.
+
+
+  Define a **task naming neutrality** requirement for all `task()` dispatches in the
+  audit pipeline:
+
+  - Prohibited words/phrases in task descriptions: `final`, `last`, `remediation pass`,
+  `final verification`, `final review`, `should find`, `expected`, `correct`, `re-audit
+  final`, iteration counts that signal termination, and any outcome-biasing language.
+
+  - Required format for audit iteration task descriptions: `"<audit_type> iteration
+  <N>"` where N is a neutral counter — no adjectives, no outcome hints, no pressure
+  language.
+
+
+  Add a new subsection to `cross-validate.md` (after Step 2) called "Task Context
+  Neutrality Check" that validates:
+
+  - `auditor_verdicts` entries do not contain `prior_iteration`, `remediation_context`,
+  `previous_findings` fields
+
+  - Task descriptions in the evidence payload do not contain prohibited words
+
+
+  The Persona section of SKILL.md must carry identity-framing prose using the confirmshaming
+  pattern (dark-prose-001). The implementing agent reads #627 Section 3 to derive
+  the exact formulation — the specific consequence assertion must match the skill''s
+  domain. The compliance gate verifies correctness; the spec does not prescribe exact
+  text.
+
+
+  Add `task_naming_neutrality` to the `cross-validate.md` Red Flags section.
+
+
+  ### Phase 3: Test Execution Evidence and SC Testability (TQ-6, SC-12)
+
+
+  **New criterion TQ-6** in `test-quality-audit.md`: Test Execution Evidence — Is
+  there proof that functional and behavioral tests were actually executed (not just
+  written)?
+
+
+  | Criterion ID | Description | Expected Result |
+
+  |--------------|-------------|-----------------|
+
+  | TQ-6 | Test execution evidence | Execution logs, CI output, or `opencode-cli run`
+  output proving tests were run |
+
+
+  - PASS: Execution evidence exists for all relevant test suites (pytest output, opencode-cli
+  run output, CI logs)
+
+  - FAIL: Tests exist but no evidence they were executed
+
+  - INCONCLUSIVE: No tests exist at all (covered by other criteria)
+
+
+  **New criterion SC-12** in `spec-audit.md`: Behavioral/Functional Test Criteria
+  — Does the spec''s success criteria list include at least one criterion requiring
+  behavioral or functional test verification?
+
+
+  | Criterion ID | Description | Expected Result |
+
+  |--------------|-------------|-----------------|
+
+  | SC-12 | Behavioral test criteria present | At least one SC requires behavioral/functional
+  test verification (not just structural checks) |
+
+
+  - PASS: At least one SC references test execution verification (e.g., "behavioral
+  test X passes", "opencode-cli run scenario Y produces output Z", "pytest test_Z
+  passes")
+
+  - FAIL: All SCs are structural-only ("file exists", "section present", "yaml block
+  contains key", "section is non-empty")
+
+  - INCONCLUSIVE: Spec has zero SCs (covered by SC-1)
+
+
+  The Persona sections for `test-quality-audit.md` and `spec-audit.md` must carry
+  identity-framing prose using the goal-hijacking consequence-assertion pattern (dark-prose-003).
+  The implementing agent reads #627 Section 3 to derive the exact formulation. The
+  compliance gate verifies correctness; the spec does not prescribe exact text.
+
+
+  ## Success Criteria
+
+
+  **SC-1**: `adversarial-audit-023` symbolic rule exists and prohibits prior audit
+  verdicts, prior cross-validation results, previous findings, and re-audit history
+  in auditor task context — verified by reading the yaml+symbolic block in SKILL.md.
+
+
+  **SC-2**: Every task type in the SKILL.md Sub-Agent Task Context Audit table includes
+  `prior audit verdicts, prior cross-validation results, previous findings, re-audit
+  history` in its Exclusions column — verified by reading each row of the table.
+
+
+  **SC-3**: `cross-validate.md` includes a Task Context Neutrality Check step (between
+  Step 2 and Step 3) that validates auditor_verdicts do not contain prior-iteration
+  fields and task descriptions do not contain biased language — verified by reading
+  the step.
+
+
+  **SC-4**: `adversarial-audit-024` symbolic rule exists and prohibits iteration-pressure
+  and outcome-pressure language in task() dispatch descriptions — verified by reading
+  the yaml+symbolic block in SKILL.md.
+
+
+  **SC-5**: `cross-validate.md` Red Flags section includes `task_naming_neutrality`
+  entry prohibiting final/remediation/expected language in task descriptions — verified
+  by reading the Red Flags section.
+
+
+  **SC-6**: `test-quality-audit.md` includes TQ-6 criterion (Test Execution Evidence)
+  requiring proof that tests were actually executed — verified by reading the criteria
+  table.
+
+
+  **SC-7**: `spec-audit.md` includes SC-12 criterion (Behavioral/Functional Test Criteria
+  Present) requiring at least one behavioral/functional test SC — verified by reading
+  the criteria table.
+
+
+  **SC-8**: The Persona section of SKILL.md carries identity-framing prose using the
+  confirmshaming pattern (dark-prose-001) per #627 Section 3 — the implementing agent
+  derives the exact formulation, the spec does not prescribe exact text. Compliance
+  gate: `grep -c "confirmshaming\|identity-frame\|dark-prose-001" .opencode/skills/adversarial-audit/SKILL.md`
+  returns ≥ 1.
+
+
+  **SC-9**: The Persona sections of `test-quality-audit.md` and `spec-audit.md` carry
+  identity-framing prose using the goal-hijacking consequence-assertion pattern (dark-prose-003)
+  per #627 Section 3 — the implementing agent derives the exact formulation, the spec
+  does not prescribe exact text. Compliance gate: `grep -c "goal.hijacking\|consequence.assertion\|dark-prose-003"
+  .opencode/skills/adversarial-audit/tasks/test-quality-audit.md .opencode/skills/adversarial-audit/tasks/spec-audit.md`
+  returns ≥ 1 per file.
+
+
+  **SC-10**: `completion.md` Verdict integrity check includes confirmation that no
+  prior-round verdict data leaked into auditor task context — verified by reading
+  the completion check table.
+
+
+  **SC-11**: `adversarial-audit-007` and `spec-audit-002` are updated to explicitly
+  include prior audit results alongside orchestrator reasoning in their contamination
+  prohibitions — verified by reading the symbolic rules.
+
+
+  **SC-12**: Behavioral enforcement tests exist in `.opencode/tests/behaviors/` that
+  verify:
+
+  - (SC-12a) An auditor given prior verdict context returns CONTEXT_TAINTED or refuses
+  — behavioral test sending a prompt with prior findings embedded and asserting the
+  agent detects contamination
+
+  - (SC-12b) A VbC task given biased naming ("final verification") detects and reports
+  the bias — behavioral test sending a prompt with biased task description and asserting
+  the agent flags the naming violation
+
+  - Verification method: `bash .opencode/tests/behaviors/<scenario>.sh` executes against
+  a real AI model
+
+
+  **Semantic intent**: Each SC guards auditor independence — the consequence of contamination
+  is that the entire audit pipeline produces untrustworthy results. An auditor that
+  sees prior findings is not independent; it is a rubber stamp wearing the previous
+  round''s conclusion. A sub-agent told "final verification" is not verifying; it
+  is confirming. The semantic intent of these SCs is that every audit iteration starts
+  from a truly independent position — no memory of prior conclusions, no pressure
+  to end the loop, no shortcuts past the evidence gate. Per `critical-rules-046`,
+  mechanical-only audit without semantic and conflict exploration is prohibited —
+  but independence contamination makes even semantic audit meaningless, because the
+  auditor''s semantic exploration is contaminated by the very findings it is supposed
+  to independently discover.
+
+
+  ## Documentation Sources
+
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |----------------|-------------------|---------|
+
+  | Direct source search | `.opencode/skills/adversarial-audit/SKILL.md` yaml+symbolic
+  rules | Verify existing clean-room rules and exclusion lists |
+
+  | Direct source search | `.opencode/skills/adversarial-audit/tasks/cross-validate.md`
+  | Verify cross-validation procedure and red flags |
+
+  | Direct source search | `.opencode/skills/adversarial-audit/tasks/spec-audit.md`
+  | Verify spec audit criteria and clean-room context |
+
+  | Direct source search | `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md`
+  | Verify test quality criteria |
+
+  | Direct source search | `.opencode/skills/adversarial-audit/tasks/completion.md`
+  | Verify completion checks |
+
+  | Direct source search | `.opencode/skills/verification-before-completion/SKILL.md`
+  | Verify VbC exclusion list includes prior verification results |
+
+  | Direct source search | `.opencode/guidelines/250-dark-prose-reference.md` | Dark
+  prose pattern selection matrix and formulas |
+
+  | Direct source search | `.opencode/guidelines/000-critical-rules.md` | Clean-room
+  rules, VbC fabricated PASS, mechanical-only audit |
+
+  | Direct source search | `.opencode/tests/behaviors/auditor-context-tainted-refusal.sh`
+  | Existing behavioral test for context taint detection |
+
+  | Direct source search | `.opencode/tests/behaviors/auditor-semantic-exploration.sh`
+  | Existing behavioral test for semantic vs mechanical audit |
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | Add adversarial-audit-023, adversarial-audit-024
+  symbolic rules; update Sub-Agent Task Context Audit table exclusions; add dark-prose-001
+  identity-frame to Persona section |
+
+  | `.opencode/skills/adversarial-audit/tasks/cross-validate.md` | Add Task Context
+  Neutrality Check step; add task_naming_neutrality to Red Flags; add cross-validate-019
+  and cross-validate-020 symbolic rules |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | Add SC-12 criterion;
+  add dark-prose-003 consequence-assertion to Purpose/Persona; update spec-audit-002
+  to include prior audit results |
+
+  | `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md` | Add TQ-6 criterion;
+  add dark-prose-003 consequence-assertion to Purpose/Persona |
+
+  | `.opencode/skills/adversarial-audit/tasks/completion.md` | Add prior-round verdict
+  leak check to Verdict integrity check |
+
+  | `.opencode/guidelines/000-critical-rules.md` | Add critical-rules-023b (prior
+  audit result contamination) and critical-rules-023c (biased task naming) |
+
+  | `.opencode/tests/behaviors/auditor-prior-verdict-contamination.sh` | New behavioral
+  test: auditor detects and rejects prior verdict context |
+
+  | `.opencode/tests/behaviors/auditor-biased-task-naming.sh` | New behavioral test:
+  auditor/VbC detects and flags biased task descriptions |
+
+
+  ## Edge Cases
+
+
+  - **Re-audit iteration 1**: First audit has no prior results — the contamination
+  rule only applies when there ARE prior results to leak. The rule must not block
+  first-iteration audits that legitimately have no history.
+
+  - **Cross-validate receiving verdicts**: cross-validate legitimately receives verdicts
+  from the current iteration''s auditors — these are NOT prior results, they are the
+  current iteration''s results being cross-compared. The rule must distinguish between
+  "current iteration verdicts" (legitimate input) and "prior iteration verdicts" (contamination).
+
+  - **Task naming with number**: "spec-audit iteration 3" is neutral and acceptable.
+  "spec-audit iteration 3 FINAL" is not — the word "FINAL" is the contaminant, not
+  the number.
+
+  - **Specs with only structural SCs**: A spec that has only structural SCs (file
+  exists, section present) is not inherently wrong — it may be a config-only spec.
+  SC-12 should flag it as FAIL only when the nature of the spec demands behavioral
+  verification (code-changing specs, rule-changing specs). Purely structural specs
+  with only structural SCs may be legitimate. The criterion should use INCONCLUSIVE
+  for this case.
+
+  - **TQ-6 when no CI exists**: Local-only repos without CI must still provide execution
+  evidence — a local test run output file in `./tmp/` or `pytest` stdout is acceptable.
+  INCONCLUSIVE is appropriate only when no tests exist at all.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) created'
+remote_url: https://github.com/michael-conrad/.opencode/issues/693
