@@ -1,6 +1,360 @@
 number: 798
 title: '[SPEC-FIX] local-issues autosetup for worktrees and main repo migration'
-labels: []
+labels:
+- spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/798
 status: closed
-updated_at: '2026-12-03T18:19:26+00:00'
+updated_at: '2026-12-03T18:39:51+00:00'
+body: '## Problem Statement
+
+
+  Two related problems prevent `.issues/` worktree setup from working correctly:
+
+
+  **Problem 1: Parent repo `.issues/` is a tracked directory on `dev`, not a worktree.**
+
+  The `opencode-config` parent repo&#39;s `.issues/` directory is a regular tracked
+  directory on the `dev` branch (verified: no `.git` file, `git ls-files` shows 16+
+  tracked files, `.gitignore` has no `.issues/` entry). The `local-issues setup` command
+  was designed to handle this migration (renames to `.issues.bak`, creates worktree,
+  migrates content), but it was never run in the parent repo. The `_setup_parent_worktree()`
+  function (line 900) exists with a `--parent` flag, but no automated workflow invokes
+  it for the parent repo context.
+
+
+  Consequence: `.issues/` content gets committed to `dev`, polluting the main branch
+  with issue-tracking data that belongs on `issues-data`.
+
+
+  **Problem 2: New worktrees don&#39;t get `.issues/` autosetup.**
+
+  When `using-git-worktrees create-worktree` creates a new worktree, it does NOT call
+  `local-issues setup`. The call exists only in `git-workflow/tasks/pre-work.md` Step
+  3.7 — which runs AFTER branch creation, and only when a full pre-work flow is executed.
+  The `create-worktree` task (`using-git-worktrees/tasks/create-worktree.md`) has
+  no step calling `local-issues setup`. It only runs `uv sync` and `pytest`. If a
+  worktree is created without going through pre-work, `.issues/` is never initialized
+  in that worktree.
+
+
+  **Problem 3: No session-level auto-fix detects and resolves missing `.issues/` worktree.**
+
+  Neither `session-init` nor `session_context_triggers.py` detect whether `.issues/`
+  is properly set up as a worktree. There&#39;s no automated safety net — the trigger
+  should auto-run `local-issues setup` when it detects a missing `.issues/` worktree,
+  similar to how `git submodule update --init` is auto-run during pre-work.
+
+
+  ## Root Cause
+
+
+  1. **Parent repo migration gap:** `local-issues setup` was added to the submodule
+  repo (`.opencode`) but never run in the parent repo (`opencode-config`). The `_setup_parent_worktree()`
+  function is only invoked via `--parent` flag, which no automated workflow calls.
+
+
+  2. **Worktree creation gap:** The `create-worktree` task has NO step calling `local-issues
+  setup`. The `pre-work.md` Step 3.7 does call it, but `create-worktree` is a separate
+  workflow that doesn&#39;t go through pre-work.
+
+
+  3. **Session-init gap:** No auto-fix trigger detects and resolves when `.issues/`
+  is not a worktree at session start. The fix should be automatic (auto-run `local-issues
+  setup`), not just a warning.
+
+
+  4. **Submodule name hardcoding:** The current design and spec reference `.opencode`
+  as the submodule name, but submodules are dynamic and optional. A repo may have
+  zero submodules, one submodule named `.opencode`, or multiple submodules with different
+  names. The autosetup logic must discover submodules dynamically via `.gitmodules`
+  (like `session-init` already does) rather than hardcoding any submodule name.
+
+
+  ### Submodule Scope
+
+
+  Both the parent repo and any submodules have their own `.issues/` directories that
+  need worktree migration and autosetup. Submodules are discovered dynamically via
+  `.gitmodules` — they may or may not be present, and may have any name. Additionally,
+  when a worktree is created, the submodule(s) inside that worktree also need `.issues/`
+  setup.
+
+
+  The `local-issues setup` tool already handles submodule detection via `_is_submodule()`
+  and `_setup_parent_worktree()`. The session-init tool already discovers submodules
+  dynamically via `get_submodule_dirs()` which reads `.gitmodules`. The current design
+  handles two layers:
+
+
+  1. **Submodule `.issues/`** — `local-issues setup` called within any detected submodule
+
+  2. **Parent repo `.issues/`** — `local-issues setup --parent` called within the
+  submodule to also set up the parent
+
+
+  What&#39;s missing is:
+
+  3. **Worktree submodule `.issues/`** — when a worktree is created, each submodule
+  inside that worktree needs `local-issues setup` run within it
+
+  4. **Worktree parent `.issues/`** — the parent repo&#39;s worktree copy also needs
+  `local-issues setup`
+
+
+  The create-worktree task must discover submodules dynamically (via `.gitmodules`)
+  and run `local-issues setup` in each submodule path. No submodule name is hardcoded.
+
+
+  ## Proposed Solution
+
+
+  ### Phase 1a: Migrate submodule `.issues/` to worktree (one-time, already done during
+  investigation)
+
+  - `local-issues setup` was run in `.opencode/` — `.issues/` is now a worktree on
+  `issues-data`
+
+  - Still need to untrack files from the feature branch: `local-issues setup --migrate`
+  to remove tracked `.issues/` files
+
+
+  ### Phase 1b: Migrate parent repo `.issues/` to worktree (manual one-time)
+
+  - Run `local-issues setup --migrate` in the `opencode-config` root to convert tracked
+  `.issues/` to worktree
+
+  - This adds `/.issues/` to the parent repo&#39;s `.gitignore` automatically
+
+  - Run `local-issues setup --parent` in the submodule to also set up the parent repo&#39;s
+  worktree
+
+  - Commit `.gitignore` change and removal of tracked `.issues/` files from `dev`
+
+
+  ### Phase 2: Add `local-issues setup` to `create-worktree` task (code change to
+  skill)
+
+  - Add Step 6.5 to `using-git-worktrees/tasks/create-worktree.md` that runs `local-issues
+  setup` in the worktree
+
+  - For repos with submodules (discovered dynamically via `.gitmodules`): run `local-issues
+  setup` inside each submodule worktree path
+
+  - The step must handle all cases: no submodules (run in worktree root only), one
+  submodule (run in both), multiple submodules (run in each)
+
+  - For submodule + parent repos: run `local-issues setup` in each submodule first,
+  then `local-issues setup --parent` from each submodule to set up parent repo worktree
+
+  - No submodule name is hardcoded — submodule paths are discovered from `.gitmodules`
+
+
+  ### Phase 3: Add session trigger that auto-runs `local-issues setup` when `.issues/`
+  is not a worktree
+
+  - Modify `session_context_triggers.py` to detect when `.issues/` is not a worktree
+  in the current repo
+
+  - For repos with submodules (discovered dynamically): also check `.issues/` in each
+  submodule and parent repo
+
+  - Auto-fix: run `local-issues setup` (and `local-issues setup --parent` if in submodule
+  context)
+
+  - No submodule name is hardcoded — discovery follows the same `get_submodule_dirs()`
+  pattern used in `session-init`
+
+  - Verify SC-5
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-1 | Running `local-issues setup --migrate` in the parent repo converts `.issues/`
+  from tracked directory on `dev` to worktree on `issues-data`, migrating all content
+  | Behavioral: exits 0; `cat .issues/.git` shows worktree pointer; `git ls-files
+  .issues/` empty; `git -C .issues rev-parse --abbrev-ref HEAD` returns `issues-data`
+  |
+
+  | SC-2 | `.gitignore` in parent repo contains `/.issues/` after migration | `grep
+  -c &#39;\\.issues&#39; .gitignore` ≥ 1 |
+
+  | SC-3 | `create-worktree` task calls `local-issues setup` as mandatory step after
+  project setup | Behavioral: new worktree created via create-worktree has `.issues/`
+  as worktree after task completes |
+
+  | SC-4 | `local-issues setup` is idempotent in worktree context — re-running exits
+  0 with &#34;Idempotent&#34; message | Behavioral: run twice in worktree; second
+  run exits 0 with idempotent message |
+
+  | SC-5 | Session context trigger auto-runs `local-issues setup` when `.issues/`
+  is not a worktree at session start | Behavioral: when `.issues/` is not a worktree,
+  `local-issues setup` runs automatically and `.issues/` becomes a worktree; when
+  already a worktree, setup is not triggered |
+
+  | SC-6 | Phase 1 migration preserves all existing `.issues/` content | Behavioral:
+  diff between pre-migration `.issues.bak/` and post-migration `.issues/` shows no
+  data loss |
+
+  | SC-7 | New worktrees get `.issues/` set up in worktree root and all detected submodule
+  paths | Behavioral: create worktree via create-worktree task; verify `.issues/`
+  is a worktree in `<worktree-root>/.issues/` and in each `<worktree-root>/<submodule-path>/.issues/`
+  for all submodules discovered via `.gitmodules` |
+
+
+  ## Affected Files
+
+
+  | File | Change Type | Description |
+
+  |------|-------------|------------|
+
+  | `.opencode/skills/using-git-worktrees/tasks/create-worktree.md` | Modify | Add
+  Step 6.5: `local-issues setup` call after project setup |
+
+  | `.opencode/scripts/session_context_triggers.py` | Modify | Add `.issues/` worktree
+  auto-fix — detect and auto-run `local-issues setup` |
+
+  | `.opencode/tools/local-issues` | Modify (potentially) | Fix parent repo migration
+  from worktree context; ensure dynamic submodule discovery, not hardcoded paths |
+
+  | `.gitignore` (parent repo `opencode-config`) | Modify | `local-issues` adds `/.issues/`
+  entry automatically |
+
+  | `.issues/` (parent repo `opencode-config`) | Restructure | Migrate from tracked
+  directory to worktree |
+
+  | `.opencode/tools/session-init` | Modify (potentially) | If session-init needs
+  changes for `.issues/` worktree detection (may stay in triggers only) |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|-------|------------|
+
+  | Migration corrupts `.issues/` data | Low | High | `local-issues setup` backs up
+  to `.issues.bak`; verify with SC-6 diff |
+
+  | Worktree creation adds latency | Low | Low | `local-issues setup` is idempotent
+  and fast (~1s if already set up) |
+
+  | `issues-data` branch doesn&#39;t exist in new worktree context | Medium | Medium
+  | `local-issues setup` creates orphan branch if missing |
+
+  | Session trigger false positives | Low | Low | Trigger only fires when `.issues/`
+  is not a worktree — idempotent re-runs are safe |
+
+  | Parent repo submodule relationship complicates worktree | Medium | High | `local-issues
+  setup --parent` handles submodule context; needs testing |
+
+  | Auto-fix mutates git state at session start | Medium | Medium | `local-issues
+  setup` is idempotent infrastructure setup (orphan branch + worktree), closer to
+  `git submodule update --init` than to code changes; creates `issues-data` branch
+  and modifies `.gitignore` but both are recoverable |
+
+  | Multiple submodules with different `.issues/` states | Low | Medium | `local-issues
+  setup` is idempotent per-repo; each submodule gets its own `issues-data` branch
+  |
+
+
+  ## Design Decision
+
+
+  **Auto-fix over warning-only (Option B chosen)**
+
+
+  The session context trigger will auto-run `local-issues setup` when `.issues/` is
+  not detected as a worktree. This mirrors how `git submodule update --init` is auto-run
+  during pre-work — both are idempotent infrastructure setup operations that create
+  necessary git state for the agent to function correctly.
+
+
+  Rationale:
+
+  - `local-issues setup` is idempotent — repeated runs exit cleanly
+
+  - Missing `.issues/` worktree causes downstream failures in issue-operations (wrong
+  directory, data loss)
+
+  - Detection-only triggers for infrastructure problems just delay the fix until manual
+  intervention
+
+  - The git state mutation (orphan branch + worktree + `.gitignore`) is recoverable
+  and low-risk
+
+
+  ## Phases
+
+
+  ### Phase 1a: Migrate submodule `.issues/` to worktree (one-time, already done during
+  investigation)
+
+  - `local-issues setup` was run in `.opencode/` — `.issues/` is already a worktree
+  on `issues-data`
+
+  - Run `local-issues setup --migrate` to untrack `.issues/` files from the feature
+  branch
+
+  - Verify SC-6
+
+
+  ### Phase 1b: Migrate parent repo `.issues/` to worktree (manual one-time)
+
+  - Run `local-issues setup --migrate` in `opencode-config` root
+
+  - Run `local-issues setup --parent` in the submodule to set up parent repo worktree
+
+  - Verify SC-1, SC-2, SC-6
+
+  - Commit `.gitignore` change
+
+
+  ### Phase 2: Add `local-issues setup` to `create-worktree` task
+
+  - Modify `using-git-worktrees/tasks/create-worktree.md` to add Step 6.5
+
+  - Handle submodule context: run in submodule path when detected
+
+  - Verify SC-3, SC-4, SC-7
+
+
+  ### Phase 3: Add auto-fix session trigger for `.issues/` worktree
+
+  - Modify `session_context_triggers.py` to detect missing `.issues/` worktree and
+  auto-run `local-issues setup`
+
+  - Handle submodule context: also check and fix parent repo `.issues/`
+
+  - Verify SC-5
+
+
+  ## Cross-References
+
+
+  - Closed spec-fix: https://github.com/michael-conrad/.opencode/issues/698
+
+  - Closed Phase 1 plan: https://github.com/michael-conrad/.opencode/issues/774
+
+  - Closed Phase 2 plan: https://github.com/michael-conrad/.opencode/issues/776
+
+  - `local-issues` tool: `cmd_setup()` (line 609) and `_setup_parent_worktree()` (line
+  900)
+
+  - Pre-work task: `git-workflow/tasks/pre-work.md` Step 3.7
+
+  - Create-worktree task: `using-git-worktrees/tasks/create-worktree.md`
+
+  - Session context triggers: `session_context_triggers.py`
+
+  - Incorrectly-placed spec (to be closed): https://github.com/michael-conrad/opencode-config/issues/120
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ updated'
+remote_url: https://github.com/michael-conrad/.opencode/issues/798
