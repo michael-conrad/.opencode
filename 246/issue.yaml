@@ -1,7 +1,190 @@
 title: '[SPEC] Pipeline-stage approval labels to replace single needs-approval label'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Replace the single `needs-approval` label with eight pipeline-stage-specific labels
+  (`approved-for-spec`, `approved-for-plan`, etc.) so the agent always knows at a
+  glance what was authorized and never re-verifies the override rule.
+
+
+  ## Problem
+
+
+  The AI agent expends significant context budget re-verifying the &#34;explicit authorization
+  overrides label&#34; rule each time it encounters the stale `needs-approval` label
+  on an approved issue. The label provides no information about what was approved
+  — the agent must parse comments, check issue state, and re-derive scope on every
+  encounter. This causes a &#34;tizzy&#34; — a long-running authorization spiral.
+
+
+  Additionally, the agent is sometimes confused about which pipeline stage was authorized
+  and where it should halt, because the label carries no scope information.
+
+
+  ## Requirements
+
+
+  | ID | Requirement |
+
+  |----|-------------|
+
+  | REQ-LABEL-SET-001 | Define eight pipeline-stage approval labels: `approved-for-spec`,
+  `approved-for-plan`, `approved-for-implementation`, `approved-for-code-review`,
+  `approved-for-pr`, `approved-for-pr-only`, `approved-for-review`, `approved-for-review-prep`
+  |
+
+  | REQ-AG-LABEL-001 | approval-gate skill sets the correct `approved-for-*` label
+  on authorization and removes deprecated `needs-approval` |
+
+  | REQ-AG-REPLACE-001 | Re-authorization at a higher stage replaces the prior label
+  — labels never coexist |
+
+  | REQ-AG-PERSIST-001 | Approval labels persist through all downstream stages — never
+  removed |
+
+  | REQ-DEPRECATE-001 | The `needs-approval` label is removed from all skill/guideline
+  references |
+
+  | REQ-IO-001 | issue-operations skill supports all eight new labels across all platform
+  adapters |
+
+  | REQ-MAPPING-001 | A single documented mapping table maps authorization_scope to
+  label name |
+
+
+  ## Authorization Scope → Label Mapping
+
+
+  | Scope | Label |
+
+  |-------|-------|
+
+  | `for_spec` | `approved-for-spec` |
+
+  | `for_plan` | `approved-for-plan` |
+
+  | `for_implementation` | `approved-for-implementation` |
+
+  | `for_code_review` | `approved-for-code-review` |
+
+  | `for_pr` | `approved-for-pr` |
+
+  | `pr_only` | `approved-for-pr-only` |
+
+  | `review_only` | `approved-for-review` |
+
+  | `standard` (default) | `approved-for-review-prep` |
+
+
+  ## Label Lifecycle Rules
+
+
+  1. **On authorization:** Apply the label matching the resolved scope. Remove any
+  prior `approved-for-*` label and the `needs-approval` label.
+
+  2. **On re-authorization:** Replace — old `approved-for-*` removed, new one applied.
+
+  3. **On stage completion:** Label stays. It is a persistent authority record, not
+  a progress tracker.
+
+  4. **Absence of any `approved-for-*` label:** Equivalent to the old `needs-approval`
+  state — meaning &#34;awaiting approval.&#34;
+
+
+  ## Acceptance Criteria
+
+
+  | # | Criterion |
+
+  |---|-----------|
+
+  | SC-001 | approval-gate `verify-authorization` applies the correct `approved-for-*`
+  label based on resolved scope |
+
+  | SC-002 | Re-authorization replaces (not appends) the label |
+
+  | SC-003 | The label persists through PR creation, merge, and issue closure |
+
+  | SC-004 | The `needs-approval` label string no longer appears in any skill or guideline
+  file |
+
+  | SC-005 | `issue-operations` recognizes all eight labels across all platform adapters
+  |
+
+  | SC-006 | The scope-to-label mapping is referenced from a single documented location
+  |
+
+
+  ## Non-Requirements
+
+
+  - Authorization scope parsing logic is NOT changed
+
+  - halt_at determination is NOT changed
+
+  - No new pipeline stages are added
+
+  - No label-color or GitHub UI changes
+
+
+  ## Constraints
+
+
+  - Changes confined to `.opencode/` submodule
+
+  - Authorization model is read-only for this change
+
+  - `needs-approval` label must be manually deleted from GitHub after deploy
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/approval-gate/SKILL.md` | Add label application step to authorization
+  workflow |
+
+  | `.opencode/skills/approval-gate/tasks/verify-authorization.md` | Add label-setting
+  step after scope resolution |
+
+  | `.opencode/skills/issue-operations/SKILL.md` | Recognize new label set |
+
+  | `.opencode/guidelines/010-approval-gate.md` | Update label handling section |
+
+  | `.opencode/guidelines/000-critical-rules.md` | Update authorization label references
+  |
+
+  | `.opencode/guidelines/020-go-prohibitions.md` | Update label references |
+
+
+  ## Fix Approach
+
+
+  1. **Create the scope-to-label mapping table** in approval-gate SKILL.md as the
+  single source of truth
+
+  2. **Update `verify-authorization`** to apply/replace labels after scope resolution
+
+  3. **Update issue-operations platform adapters** to handle the new label set
+
+  4. **Strip all `needs-approval` references** from guidelines and skills — replace
+  with &#34;no `approved-for-*` label = awaiting approval&#34;
+
+  5. **Update enforcement tests** per the behavioral TDD mandate
+
+
+  ## Plan
+
+
+  Plan: #264
+
+
+  🤖 Co-authored with AI: OpenCode (unknown)'
 created_at: '2026-12-03T19:19:44+00:00'
-updated_at: '2026-12-03T19:19:44+00:00'
+updated_at: '2026-12-03T19:19:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/246
