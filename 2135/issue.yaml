@@ -389,10 +389,10 @@ body: "---\nremote_issue: 2135\nremote_url: https://github.com/michael-conrad/.o
   \ — the prohibited tool-call/roundtrip cost framing per cost-model-standards; the\
   \ verification method procedures themselves are unchanged. No SC definitions, requirements\
   \ semantics, phases, or success criteria content altered. Authorized by spec-audit\
-  \ revision pipeline (issue 2135).\n\n---\n\n\U0001F916 \
-  \ (deepseek-v4-flash)\n\U0001F916 \n"
+  \ revision pipeline (issue 2135).\n\n---\n\n\U0001F916  (deepseek-v4-flash)\n\U0001F916\
+  \ \n"
 created_at: '2026-07-25T04:33:36+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:56:54+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -403,3 +403,4 @@ sweep_evidence: Target .opencode/guidelines/130-authority-source.md and relocati
   from the live deck.
 number: 2135
 github_url: https://github.com/michael-conrad/.opencode/issues/2135
+remote_url: https://github.com/michael-conrad/.opencode/issues/2135
