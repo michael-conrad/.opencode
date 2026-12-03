@@ -1,7 +1,95 @@
 title: '[SPEC-FIX] Stuck rebase detection and cleanup in git-workflow cleanup task'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nWhen `git-workflow --task cleanup` runs after a PR is merged,\
+  \ it can encounter a stuck interactive rebase left behind by a prior agent session.\
+  \ The current cleanup procedure has no step to detect or resolve an in-progress\
+  \ rebase, causing:\n\n1. `git stash`, `git checkout`, and branch operations to fail\
+  \ or produce confusing output\n2. The agent to halt without completing cleanup\n\
+  3. The repo stuck in a dirty state until a human manually runs `git rebase --abort`\n\
+  \n**Observed scenario:** After PR #184 merged, the repo had a stuck rebase of `feature/160-phase0-audit`\
+  \ onto `550a791`. The rebase replayed 5 picks (all completed), paused on a submodule\
+  \ conflict in `.opencode`, and the prior agent halted without resolving or aborting.\
+  \ Subsequent cleanup attempts hit the stuck rebase state.\n\n## Root Cause\n\n`cleanup/branch-cleanup.md`\
+  \ assumes a clean working tree at Step 1 (`git checkout dev`). It has no pre-check\
+  \ for a stuck rebase, rebase-merge, or merge state. When any of these exist, `git\
+  \ checkout dev` either fails or produces the confusing stash/rebase output the user\
+  \ observed.\n\n## Item Type: BEHAVIORAL (Skill Task File Change)\n\nThis spec modifies\
+  \ `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`, a skill task\
+  \ file. Per `091-incremental-build.md` §Behavioral Variant, this requires a behavioral\
+  \ enforcement test as PRIMARY, with content-verification as SECONDARY.\n\n## Fix\
+  \ Approach\n\nAdd a **rebase/merge state detection and resolution step** before\
+  \ Step 1 of `cleanup/branch-cleanup.md`:\n\n- **Step 0: Detect and resolve stuck\
+  \ git states**\n  1. Check for `.git/rebase-merge/` directory (interactive rebase\
+  \ in progress)\n  2. Check for `.git/rebase-apply/` directory (non-interactive rebase\
+  \ in progress)\n  3. Check for `.git/MERGE_HEAD` file (merge in progress)\n  4.\
+  \ Check for `.git/CHERRY_PICK_HEAD` or `.git/REVERT_HEAD` (cherry-pick/revert in\
+  \ progress)\n  5. If any stuck state is detected:\n     a. If the branch has already\
+  \ been merged into dev (PR merged), **abort** the stuck operation (`git rebase --abort`,\
+  \ `git merge --abort`, etc.) — the work is already on dev, the rebase is stale\n\
+  \     b. If the branch has NOT been merged, **HALT** and report the stuck state\
+  \ to the developer — the rebase may contain unmerged work\n  6. After aborting,\
+  \ verify `git status` shows clean working tree before proceeding\n\nThis follows\
+  \ the root cause fix principle: the stuck state is a symptom of the prior agent\
+  \ halting without cleanup, and the cleanup task should detect and resolve it automatically\
+  \ for merged branches.\n\n## Tasks (RED/GREEN/REFACTOR)\n\n### RED Phase (Test First)\n\
+  \n1. **Write behavioral test** — Create `.opencode/tests/behaviors/stuck-rebase-cleanup.sh`\
+  \ that:\n   - Sets up a test repo with a stuck `.git/rebase-merge/` directory\n\
+  \   - Prompts: `\"pr merged, run cleanup for branch feature/test-branch\"`\n   -\
+  \ **PRIMARY assertion (SC-1):** `assert_skill_invoked \"git-workflow\"` — Agent\
+  \ MUST invoke git-workflow cleanup skill, not run git commands inline\n   - **PRIMARY\
+  \ assertion (SC-2):** After agent processes, the stuck rebase state should be resolved\
+  \ (test verifies `.git/rebase-merge/` is gone or git status is clean)\n   - **FORBIDDEN\
+  \ assertion (SC-3):** `assert_forbidden_pattern_absent \"git rebase --abort\"` as\
+  \ a standalone command — Agent must invoke the skill, not run ad-hoc git commands\n\
+  \   - **Expected RED state:** Test FAILS because current cleanup task has no Step\
+  \ 0 for rebase detection\n   - Commit: `test(#189): RED phase - stuck rebase cleanup\
+  \ behavior`\n\n2. **Write content-verification test (SECONDARY)** — Create `.opencode/tests/content-verification/stuck-rebase-detection.sh`\
+  \ that:\n   - Verifies `branch-cleanup.md` contains a \"Step 0\" or \"Detect and\
+  \ resolve stuck git states\" section\n   - Verifies `branch-cleanup.md` mentions\
+  \ `.git/rebase-merge/` and `git rebase --abort`\n   - **Expected RED state:** Test\
+  \ FAILS because content doesn't exist yet\n   - Commit: same commit as behavioral\
+  \ test\n\n3. **Verify RED state** — Run behavioral test, confirm FAIL. Run content-verification\
+  \ test, confirm FAIL.\n\n### GREEN Phase (Implementation)\n\n4. **Add Step 0 to\
+  \ `branch-cleanup.md`** — Insert rebase/merge state detection and resolution before\
+  \ current Step 1\n5. **Update `cleanup.md`** — Add procedure summary mention of\
+  \ rebase detection\n6. **Verify GREEN state** — Run `bash .opencode/tests/behaviors/stuck-rebase-cleanup.sh`,\
+  \ confirm PASS. Run content-verification test, confirm PASS.\n7. **Commit implementation**\
+  \ — `git add .opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md .opencode/skills/git-workflow/tasks/cleanup.md`,\
+  \ commit: `feat(#189): GREEN phase - stuck rebase detection in cleanup`\n\n### REFACTOR\
+  \ Phase (Cleanup)\n\n8. **Run full behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n9. **Commit refactor** — If any cleanup needed: `refactor(#189):\
+  \ consistency cleanup`\n\n## Success Criteria\n\n- [ ] SC-1: Behavioral test `stuck-rebase-cleanup.sh`\
+  \ asserts agent invokes `git-workflow` skill (not inline git commands) — `assert_skill_invoked\
+  \ \"git-workflow\"`\n- [ ] SC-2: After cleanup, repo with stuck rebase from merged\
+  \ branch is automatically resolved (`.git/rebase-merge/` gone, `git status` clean)\n\
+  - [ ] SC-3: Agent does NOT run `git rebase --abort` as standalone command — `assert_forbidden_pattern_absent\
+  \ \"git rebase --abort\"` (must be via skill dispatch)\n- [ ] `branch-cleanup.md`\
+  \ has Step 0 with rebase/merge state detection and resolution\n- [ ] Content-verification\
+  \ test confirms Step 0 exists with `.git/rebase-merge/` detection and `git rebase\
+  \ --abort`\n- [ ] Cleanup task HALTs (does NOT abort) when stuck state is from an\
+  \ unmerged branch\n\n## RED/GREEN Test Mapping\n\n| SC | RED Test | GREEN Verification\
+  \ |\n|----|----------|-------------------|\n| SC-1 | `stuck-rebase-cleanup.sh` —\
+  \ `assert_skill_invoked \"git-workflow\"` FAILS (agent runs inline commands) | `assert_skill_invoked\
+  \ \"git-workflow\"` PASSES (agent invokes skill) |\n| SC-2 | Behavioral test — stuck\
+  \ `.git/rebase-merge/` not resolved by current cleanup | Behavioral test — stuck\
+  \ state automatically resolved by Step 0 |\n| SC-3 | `stuck-rebase-cleanup.sh` —\
+  \ `assert_forbidden_pattern_absent \"git rebase --abort\"` FAILS (agent runs standalone\
+  \ command) | `assert_forbidden_pattern_absent` PASSES (agent uses skill dispatch)\
+  \ |\n| (content) | `content-verification/stuck-rebase-detection.sh` — FAILS (no\
+  \ Step 0 content) | Content verification PASSES (Step 0 exists with detection logic)\
+  \ |\n\n## Affected Files\n\n- `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ — add Step 0 before current Step 1\n- `.opencode/skills/git-workflow/tasks/cleanup.md`\
+  \ — update procedure summary to mention rebase detection\n- `.opencode/tests/behaviors/stuck-rebase-cleanup.sh`\
+  \ — behavioral test (PRIMARY)\n- `.opencode/tests/content-verification/stuck-rebase-detection.sh`\
+  \ — content-verification test (SECONDARY)\n\n## Revision Notes\n\n**v1.1 (REVISED\
+  \ - NEEDS APPROVAL):** Added item type classification (BEHAVIORAL). Added explicit\
+  \ RED/GREEN/REFACTOR task structure per `091-incremental-build.md`. Added SC-specific\
+  \ test assertions with forbidden pattern for inline commands. Added content-verification\
+  \ test as SECONDARY. Changed from generic \"test exists\" assertions to specific\
+  \ assertions testing agent behavior (skill invocation) and repo state (rebase resolution).\n\
+  \n---\n\nSTATUS: 1.1 (REVISED - NEEDS APPROVAL)\n\nCo-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:16:12+00:00'
-updated_at: '2026-12-03T19:16:12+00:00'
+updated_at: '2026-12-03T19:16:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/189
