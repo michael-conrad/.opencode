@@ -1,7 +1,86 @@
 title: '[SPEC-FIX] Branch verification pre-flight for filesystem-dependent audit tasks'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nAdd a mandatory branch-verification pre-flight step to `drift-detection.md`\
+  \ and `verify.md` — the two task files that read the filesystem working tree. When\
+  \ dispatched, each will check `git rev-parse --abbrev-ref HEAD` against `expected_branch`\
+  \ from dispatch context. If wrong, hard-fail with BLOCKED.\n\n## Problem\n\nThe\
+  \ orchestrator can switch branches (e.g., to `dev` to read a spec), then dispatch\
+  \ filesystem-dependent audit tasks (VbC's `verify.md` via `drift-detection`) that\
+  \ read the working tree. They see `dev`'s code, not the feature branch's code, producing\
+  \ false SPEC_DRIFT/CODE_DRIFT findings.\n\nThis happened: orchestrator checked out\
+  \ `dev` → dispatched VbC/drift-detection against the feature branch spec → tool\
+  \ read `dev`'s working tree → false \"implementation drift\" findings.\n\n## Root\
+  \ Cause\n\nNo branch-verification gate in the two files that read the working tree\
+  \ for spec-vs-code comparison. `drift-detection.md` reads target implementation\
+  \ files and globs source directories. `verify.md` runs `git diff --diff-filter=A\
+  \ --name-only dev` against the working tree. Both operate on whatever branch is\
+  \ checked out — if it's `dev`, they see dev's code, not the feature branch's.\n\n\
+  ## Fix Approach\n\n### 1. Add `expected_branch` to dispatch contexts\n\n**`verify.md`**\
+  \ dispatch context (from orchestrator or VbC skill):\n```python\n# Add expected_branch\
+  \ to context\nexpected_branch: \"<branch_name>\"  # from session-init {branch}\n\
+  ```\n\n**`drift-detection.md`** dispatch context (from verify.md's invocation):\n\
+  ```python\nexpected_branch: \"<branch_name>\"  # forwarded from verify.md's context\n\
+  ```\n\n### 2. Add pre-flight step to `drift-detection.md`\n\nInsert as **Step 0**\
+  \ before existing Step 1 (Load Spec Requirements):\n\n```\n### Step 0: Branch Verification\
+  \ (MANDATORY Pre-Flight)\n\nVerify the checked-out branch matches the expected branch\
+  \ for this audit:\n\n1. Read `expected_branch` from dispatch context (REQUIRED)\n\
+  2. Run `git rev-parse --abbrev-ref HEAD`\n3. If `current_branch` ≠ `expected_branch`:\n\
+  \   - Return BLOCKED status with message:\n     \"Branch mismatch: expected {expected_branch},\
+  \ checked out {current_branch}.\n      Filesystem reads would return wrong results.\
+  \ Switch to expected branch before dispatch.\"\n   - Do NOT proceed to any filesystem\
+  \ read\n4. Add to entry criteria: `expected_branch` must be in dispatch context\n\
+  ```\n\nUpdate **Entry Criteria**:\n```markdown\n- `expected_branch` from dispatch\
+  \ context (REQUIRED — added)\n- Target file(s) specified OR full codebase scan requested\n\
+  - Spec issue number provided\n- `audit_phase: implementation_verification`\n- `github.owner`,\
+  \ `github.repo` available\n- `worktree.path` available\n```\n\nUpdate **Error Handling**:\n\
+  ```markdown\n| Error | Action |\n|-------|--------|\n| Branch mismatch | Return\
+  \ BLOCKED with expected/actual branch names |\n| Spec issue not found | Return BLOCKED\
+  \ with issue number |\n| No target files identified | Return BLOCKED — need file\
+  \ paths |\n| Code not parseable | Skip function, log warning |\n```\n\n### 3. Add\
+  \ pre-flight step to `verify.md`\n\nInsert as **Step 0** (before existing Step 0\
+  \ — Structural Completeness Gate):\n\n```\n### Step 0: Branch Verification (MANDATORY\
+  \ Pre-Flight)\n\nVerify the checked-out branch matches the expected branch for this\
+  \ audit:\n\n1. Read `expected_branch` from dispatch context (REQUIRED)\n2. Run `git\
+  \ rev-parse --abbrev-ref HEAD`\n3. If `current_branch` ≠ `expected_branch`:\n  \
+  \ - HALT immediately\n   - Return BLOCKED: \"Branch mismatch: expected {expected_branch},\
+  \ checked out {current_branch}.\n     git diff and filesystem reads would return\
+  \ wrong results.\n     Switch to expected branch before re-dispatching verification.\"\
+  \n   - Do NOT proceed to any git diff, file read, or drift-detection dispatch\n\
+  ```\n\nUpdate **Prerequisites**:\n```markdown\n- `expected_branch` from dispatch\
+  \ context (MANDATORY — added)\n- Task or phase claimed complete\n- Plan issue has\
+  \ success criteria defined\n- Evidence collection may still be pending\n```\n\n\
+  ### 4. Update dispatch audit tables\n\n**`verification-before-completion/SKILL.md`\
+  \ Sub-Agent Dispatch Audit:**\n```markdown\nAll tasks dispatch via `task(subagent_type=\"\
+  general\")` with `{ branch, spec_sc_list, file_paths, worktree.path, github.owner,\
+  \ github.repo }`.\n```\n\n**`adversarial-audit/SKILL.md` Sub-Agent Dispatch Audit**\
+  \ (drift-detection line):\n```markdown\n| `drift-detection` | `{ spec_issue, target_files,\
+  \ expected_branch, audit_phase, github.owner, github.repo }` | Implementation context,\
+  \ agent memory |\n```\n\n### 5. Add new rule to drift-detection.yaml+symbolic\n\n\
+  ```yaml\n  - id: drift-detection-004\n    title: \"Branch verification pre-flight\
+  \ — expected_branch must match checked-out branch\"\n    conditions:\n      all:\
+  \ [\"drift_detection_dispatched == true\", \"expected_branch != current_branch\"\
+  ]\n    actions: [BLOCK, REPORT_BRANCH_MISMATCH]\n    source: \"drift-detection.md\
+  \ §Step 0\"\n```\n\n## Dependencies\n\nNone — this is a fix within `.opencode/`\
+  \ alone. No external dependencies.\n\n## Success Criteria\n\n| SC# | Criterion |\
+  \ Verification Method |\n|-----|-----------|---------------------|\n| SC-1 | `drift-detection.md`\
+  \ has Step 0 branch verification that returns BLOCKED on mismatch | `grep \"Branch\
+  \ Verification\" .opencode/skills/adversarial-audit/tasks/drift-detection.md` returns\
+  \ exit 0; `grep \"expected_branch\"` matched |\n| SC-2 | `verify.md` has Step 0\
+  \ branch verification that returns BLOCKED on mismatch | `grep \"Branch Verification\"\
+  \ .opencode/skills/verification-before-completion/tasks/verify.md` returns exit\
+  \ 0 |\n| SC-3 | `expected_branch` in drift-detection dispatch context table in adversarial-audit/SKILL.md\
+  \ | `grep \"expected_branch\" .opencode/skills/adversarial-audit/SKILL.md` returns\
+  \ exit 0 |\n| SC-4 | `expected_branch` in verify.md entry criteria | `grep \"expected_branch\"\
+  \ .opencode/skills/verification-before-completion/tasks/verify.md` returns exit\
+  \ 0 |\n| SC-5 | `verify.md` Step 0 prevents proceeding to git diff and drift-detection\
+  \ dispatch on branch mismatch — the task BLOCKED status prevents VbC from continuing\
+  \ (structural gate is never reached) | Behavioral: dispatch verify.md with expected_branch=feature-x\
+  \ on branch=dev; result contains \"BLOCKED\" and \"Branch mismatch\" |\n| SC-6 |\
+  \ Error handling table in drift-detection.md includes branch mismatch row | `grep\
+  \ -A2 \"Branch mismatch\" .opencode/skills/adversarial-audit/tasks/drift-detection.md`\
+  \ returns exit 0 |\n\n## Single Concern\n\nBranch verification pre-flight for filesystem-dependent\
+  \ audit tasks. No changes to audit logic, evidence collection, or consensus gates."
 created_at: '2026-12-03T19:43:39+00:00'
-updated_at: '2026-12-03T19:43:39+00:00'
+updated_at: '2026-12-03T19:43:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/528
