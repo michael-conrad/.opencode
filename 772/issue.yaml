@@ -1,7 +1,41 @@
 title: '[PLAN] local-issues setup + creation flow — #698'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Spec:** #698\n**Authorization Scope:** for_implementation\n\n## Summary\n\
+  \nImplementation plan for [SPEC-FIX #698](https://github.com/michael-conrad/.opencode/issues/698):\
+  \ fix `local-issues setup` worktree migration for pre-existing `.issues/` directory,\
+  \ ensure `git-workflow pre-work` calls setup first, and reverse `issue-operations\
+  \ creation` ordering to remote-first when a remote platform is available.\n\n##\
+  \ Phases\n\n### Phase 1: local-issues setup Handles Pre-Existing `.issues/` Directory\n\
+  - **Sub-issue:** # — created below\n- **Entry criteria:** None — foundational\n\
+  - **Target file:** `.opencode/tools/local-issues` — `cmd_setup` function\n- **TDD\
+  \ items:**\n  1. RED: Create behavioral test verifying `local-issues setup` on a\
+  \ feature branch with tracked `.issues/` dir fails before change\n  2. GREEN: Add\
+  \ `os.path.isdir()` pre-check + `.issues.bak` rename + `git worktree add` + `_migrate_issues()`\
+  \ + cleanup in `cmd_setup`\n  3. GREEN: Add `.issues.bak` collision check (error+HALT\
+  \ if already exists)\n  4. REFACTOR: Verify SC-3 idempotency still passes (existing\
+  \ worktree check preserved)\n  5. COMMIT: test + code together\n\n### Phase 2: pre-work\
+  \ Calls `local-issues setup` Before Directory Creation\n- **Sub-issue:** # — created\
+  \ below\n- **Entry criteria:** Phase 1 complete\n- **Target file:** `git-workflow/tasks/pre-work.md`\
+  \ Step 3.7\n- **TDD items:**\n  1. RED: Create behavioral test verifying `pre-work`\
+  \ does NOT call `local-issues setup` before mkdir\n  2. GREEN: Insert `local-issues\
+  \ setup` call as step 1 before Step 3.7 existing directory creation\n  3. GREEN:\
+  \ Update step numbering to `local-issues setup` → `mkdir -p .issues//`\n  4. REFACTOR:\
+  \ Verify SC-2 pass (setup precedes mkdir in file)\n  5. COMMIT: test + change together\n\
+  \n### Phase 3: Remote-First Creation Ordering\n- **Sub-issue:** # — created below\n\
+  - **Entry criteria:** Phases 1 and 2 complete\n- **Target file:** `issue-operations/tasks/creation.md`\
+  \ Step 2\n- **TDD items:**\n  1. RED: Create behavioral test verifying creation\
+  \ task creates local BEFORE remote (current behavior)\n  2. GREEN: Add Step 2.0\
+  \ platform check table (github/gitbucket → remote-first, local → local-first)\n\
+  \  3. GREEN: Add Step 2.1 remote-first flow: create remote → extract number → write\
+  \ local directory with remote number → record remote_issue ID → advance counter\n\
+  \  4. GREEN: Preserve Step 2.2 local-first flow for `github.platform == local`\n\
+  \  5. GREEN: Add counter advancement: `max(counter, remote_number) + 1`\n  6. REFACTOR:\
+  \ Verify SC-4 and SC-5 pass\n  7. COMMIT: test + change together\n\n## Affected\
+  \ Files\n\n- `.opencode/tools/local-issues` — `cmd_setup` function (Phase 1)\n-\
+  \ `.opencode/skills/git-workflow/tasks/pre-work.md` — Step 3.7 (Phase 2)\n- `.opencode/skills/issue-operations/tasks/creation.md`\
+  \ — Step 2 (Phase 3)\n- `.opencode/tests/behaviors/` — new behavioral enforcement\
+  \ tests per phase\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-12-03T20:02:28+00:00'
-updated_at: '2026-12-03T20:02:28+00:00'
+updated_at: '2026-12-03T20:02:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/772
