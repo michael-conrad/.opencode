@@ -3,7 +3,6 @@ title: '[SPEC] P1: Restore dual-auditor invariant to 065-verification-honesty.md
   Unix philosophy to 000-critical-rules.md and 091-incremental-build.md'
 status: closed
 labels:
-- needs-approval
 - spec
 body: "## Problem\n\nPR #372 shipped three guideline items that were destroyed by\
   \ PR #484 (#242 compression) and never restored by PR #485:\n1. Dual-auditor architectural\
@@ -58,7 +57,7 @@ body: "## Problem\n\nPR #372 shipped three guideline items that were destroyed b
   \ spec (dual-auditor invariant) |\n| #366 | Original spec (Unix philosophy mandate)\
   \ |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-05-16T03:26:29Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:59+00:00'
 remote_issue: 616
 remote_url: https://github.com/michael-conrad/.opencode/issues/616
 promoted_at: '2026-08-27T03:25:11.859594+00:00'
