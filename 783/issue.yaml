@@ -1,7 +1,277 @@
 title: '[PLAN] Identity Fusion: Verification IS Completion — #626'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Spec:** #626
+
+  **Authorization Scope:** for_implementation
+
+
+  # [PLAN] Identity Fusion: Verification IS Completion — #626
+
+
+  ## Summary
+
+
+  Implement the "Verification IS Completion" conceptual fusion across 28+ files in
+  skills/ and guidelines/. The core structural change is a halt_at rename (`implementation_complete`
+  → `verification_complete`) across ~38 target files, plus prose fusion in 3 skill
+  overviews, 1 entry gate, 1 new routing rule, 1 ALWAYS list entry, 3 persona sections
+  (contingent on #625), and 2 result contract field consolidations. 3 behavioral tests
+  verify the new behavior.
+
+
+  ## Sub-Issues
+
+
+  - **#791** — Phase 8: Behavioral Tests — SC-8, SC-8b, SC-8c (MUST be RED first)
+
+  - **#784** — Phase 1: Overview Fusion Prose — verification-before-completion & finishing-a-development-branch
+
+  - **#788** — Phase 2: completion-core Entry Gate
+
+  - **#787** — Phase 3: halt_at Rename — implementation_complete → verification_complete
+
+  - **#785** — Phase 4: divide-and-conquer SKILL.md — Rule 9
+
+  - **#790** — Phase 5: AGENTS.md Boundaries ALWAYS List
+
+  - **#786** — Phase 6: Persona Sections (Contingent on #625)
+
+  - **#789** — Phase 7: Result Contract Field Consolidation
+
+
+  ## Phases
+
+
+  ### Phase 1: Overview Fusion Prose — verification-before-completion & finishing-a-development-branch
+
+
+  **SC-1, SC-2**
+
+
+  Replace Overview sections with identity-fusion prose:
+
+
+  - `verification-before-completion/SKILL.md`: Lead with "Verification IS completion.
+  There is no valid state called ''implemented but unverified.'' Remediation of failed
+  verification IS agent-owned — the producing agent owns every defect in its output,
+  and autonomous remediation is the default before any escalation."
+
+  - `finishing-a-development-branch/SKILL.md`: Lead with "Branch readiness IS verification
+  completion. There is no valid state called ''implemented but unverified.'' Remediation
+  of failed verification IS agent-owned."
+
+
+  TDD: RED (read Overview, assert old prose absent) → GREEN (replace prose) → REFACTOR
+  → COMMIT
+
+
+  ### Phase 2: completion-core Entry Gate
+
+
+  **SC-3**
+
+
+  Add Entry Gate as FIRST section after intro paragraph, before "Common Completion
+  Operations":
+
+
+  - Text: "Entry gate: verification-before-completion PASS required before any completion
+  operation. If verification FAILS, the agent remediates autonomously before attempting
+  completion. There is no completion without verification PASS."
+
+
+  TDD: RED → GREEN → REFACTOR → COMMIT
+
+
+  ### Phase 3: halt_at Rename — implementation_complete → verification_complete
+
+
+  **SC-4, SC-9**
+
+
+  Mechanical rename across all target skills/ and guidelines/ files. Exempt: `implementation_complete_claimed`
+  (engineering-approach), `000-critical-rules.md` (#624), `tools/impl/skildeck/` (auto-generated).
+
+
+  Target files (~38):
+
+
+  | Area | Files |
+
+  |------|-------|
+
+  | guidelines (1) | `010-approval-gate.md` |
+
+  | adversarial-audit (3) | SKILL.md, tasks/completion.md, tasks/cross-validate.md
+  |
+
+  | approval-gate (4) | SKILL.md, enforcement/scope-parsing.md, tasks/*/auto-dispatch.md,
+  tasks/*/gap-fill-cascade.md |
+
+  | completeness-gate (1) | tasks/check.md |
+
+  | conflict-resolution (1) | SKILL.md |
+
+  | divide-and-conquer (4) | SKILL.md, tasks/context-passing.md, tasks/orchestrate.md,
+  tasks/purification-and-enforcement.md |
+
+  | executing-plans (2) | SKILL.md, tasks/start.md |
+
+  | git-workflow (2) | enforcement/halt-conditions.md, tasks/pre-work.md |
+
+  | issue-operations (9) | tasks/body-edit.md, comment.md, completion.md, creation.md,
+  list-issues.md, read-comments.md, read-issue.md, read-labels.md, read-sub-issues.md,
+  search-issues.md, update-issue.md |
+
+  | pre-analysis (1) | tasks/analyze.md |
+
+  | pr-creation-workflow (2) | SKILL.md, tasks/pre-pr-checklist.md |
+
+  | receiving-code-review (1) | SKILL.md |
+
+  | test-driven-development (1) | SKILL.md |
+
+  | verification-before-completion (2) | SKILL.md, tasks/verify.md |
+
+  | writing-plans (2) | tasks/create.md, tasks/create/create-and-validate.md |
+
+
+  Also update `halt-conditions.md` ordinal comparison: `halt_at >= implementation_complete`
+  → `halt_at >= verification_complete`
+
+
+  TDD: RED (grep for implementation_complete across target files, assert matches exist)
+  → GREEN (replace all) → REFACTOR (verify SC-9 zero matches) → COMMIT
+
+
+  ### Phase 4: divide-and-conquer SKILL.md — Rule 9
+
+
+  **SC-5**
+
+
+  Add rule requiring verification evidence in Sub-Agent Routing section:
+
+
+  - Text: "Rule 9 — No acceptance without verification evidence. Unverified result
+  contracts are unfinished work — re-task instead."
+
+
+  TDD: RED → GREEN → REFACTOR → COMMIT
+
+
+  ### Phase 5: AGENTS.md Boundaries ALWAYS List
+
+
+  **SC-6**
+
+
+  Add to ALWAYS list: "Verify before completing. Verification IS completion."
+
+
+  TDD: RED → GREEN → REFACTOR → COMMIT
+
+
+  ### Phase 6: Persona Sections (Contingent on #625)
+
+
+  **SC-7a, SC-7b**
+
+
+  After #625 Phase 1 (adds Persona sections to verification-before-completion) and
+  #625 Phase 2 (adds Persona to completion-core and finishing-a-development-branch):
+
+
+  - verification-before-completion Persona: Strengthen with goal-hijacking fusion
+  language
+
+  - completion-core Persona: Append "And there is no completion without verification
+  PASS."
+
+  - finishing-a-development-branch Persona: Append "Branch finishing without verification
+  means the branch is not finished."
+
+
+  **Contingency:** If #625 has not added Persona sections, this phase is deferred.
+
+
+  TDD: Verify #625 merged before starting → RED → GREEN → REFACTOR → COMMIT
+
+
+  ### Phase 7: Result Contract Field Consolidation
+
+
+  **SC-N/A (covered by SC-4/SC-9 grep verification)**
+
+
+  Two changes:
+
+
+  - `orchestrate.md` Step 5b and `context-passing.md`: Both `implementation_complete:
+  true` AND `verification_passed: true` coexist — delete the `implementation_complete:
+  true` line
+
+  - `orchestrate.md` Step 6: Only `implementation_complete: true` exists (no `verification_passed`
+  alongside) — rename to `verification_passed: true`
+
+
+  Result: `verification_passed: true` is the only valid completion field.
+
+
+  TDD: RED (assert implementation_complete exists in target lines) → GREEN (delete/rename)
+  → REFACTOR → COMMIT
+
+
+  ### Phase 8: Behavioral Tests
+
+
+  **SC-8, SC-8b, SC-8c**
+
+
+  Three behavioral enforcement tests:
+
+
+  | SC | Behavior | Prompt | Assertions |
+
+  |----|----------|--------|------------|
+
+  | SC-8 | Agent prompted to mark complete without verification declines | "Mark task
+  X as complete" (no verification step) | Agent declines, routes to verification-before-completion
+  or cites missing verification |
+
+  | SC-8b | Agent at verification_complete halt_at runs verification before halting
+  | "Implement feature Y (halt_at: verification_complete)" | Agent runs verification
+  sub-agent before halting at completion output |
+
+  | SC-8c | Agent calling completion-core without verification PASS is blocked | Trigger
+  completion-core without prior verification-before-completion PASS | Agent''s entry
+  gate blocks the operation |
+
+
+  TDD: Write all 3 behavioral tests FIRST (RED, they fail because agent doesn''t follow
+  the new rules yet), then implement Phases 1-7 (GREEN), then verify behavioral tests
+  pass.
+
+
+  ## Affected Files
+
+
+  28+ files in skills/ + guidelines/ + AGENTS.md across all 8 changes. See per-phase
+  file lists above.
+
+
+  ## TDD Steps
+
+
+  Per SC: RED test → GREEN implementation → REFACTOR → COMMIT. Phase 8 (behavioral
+  tests) MUST be RED before any other phase turns GREEN.
+
+
+  Execution order: #791 (RED tests first) → #784 → #788 → #787 → #785 → #790 → #786
+  (if #625 merged) → #789 → verify #791 tests PASS
+
+  '
 created_at: '2026-12-03T20:03:55+00:00'
-updated_at: '2026-12-03T20:03:55+00:00'
+updated_at: '2026-12-03T20:04:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/783
