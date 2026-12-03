@@ -3,7 +3,6 @@ title: '[SPEC] Exploration as default floor mode — agent defaults to discuss/e
   when intent is ambiguous'
 status: closed
 labels:
-- needs-approval
 - spec
 - brainstorming
 - default-behavior
@@ -91,7 +90,7 @@ body: "## Problem\n\nThe agent does not default to a brainstorm/discussion mode 
   \ | Read SKILL.md Modes section |\n| SC-10 | `brainstorming/SKILL.md` triggers include\
   \ ambiguity patterns | Read SKILL.md Triggers on: line |\n"
 created_at: '2026-05-20T05:26:26Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:35+00:00'
 remote_issue: 731
 remote_url: https://github.com/michael-conrad/.opencode/issues/731
 promoted_at: '2026-08-27T03:25:11.984339+00:00'
