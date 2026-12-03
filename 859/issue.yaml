@@ -1,8 +1,125 @@
 title: '[SPEC-FIX] behavioral test harness: orphaned opencode-cli processes survive
   timeout'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  When `BEHAVIOR_TIMEOUT` fires during `behavior_run` (helpers.sh), `opencode-cli
+  run` becomes an orphaned process. Each retry spawns a new orphan. With local models
+  exceeding RAM capacity (23 GB model, ~26 Gi available), every test against those
+  models guarantees timeout → orphan.
+
+
+  ## Root Cause
+
+
+  The `timeout bash with-test-home env -i opencode-cli run` call chain creates 3 intermediate
+  processes:
+
+
+  ```
+
+  helpers.sh → timeout → bash (with-test-home) → env -i → opencode-cli run
+
+  ```
+
+
+  When `timeout` fires:
+
+  1. `timeout(1)` sends SIGTERM to **only its direct child** (`bash`) — does NOT send
+  to process group
+
+  2. `bash` default SIGTERM handler exits without forwarding signal to children
+
+  3. `env -i` and `opencode-cli run` become orphaned (re-parented to PID 1)
+
+  4. `|| true` on line 122 of `helpers.sh` swallows the exit code — retry loop never
+  knows previous process is still alive
+
+
+  ## Affected Files
+
+
+  - `.opencode/tests/behaviors/helpers.sh` — `behavior_run` (line 118)
+
+  - `.opencode/tests/test-enforcement.sh` — run_scenario (line 847)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `behavior_run` timeout on a slow model does not leave orphan `opencode-cli`
+  processes | `behavioral` | Run a test with `BEHAVIOR_TIMEOUT=10` against a deliberately
+  slow model; verify via `ps` that no `opencode-cli` processes remain after timeout
+  fires |
+
+  | SC-2 | `capture_and_cleanup` timeout does not leave orphan `opencode-cli` processes
+  | `behavioral` | Same test via capture path |
+
+  | SC-3 | `test-enforcement.sh` timeout does not leave orphan `opencode-cli` processes
+  | `behavioral` | Same test via test-enforcement run path |
+
+  | SC-4 | Process tree collapses to `timeout → opencode-cli run` (no intermediate
+  bash/env barriers) | `structural` | `pstree -p` during `behavior_run` reveals at
+  most 1 intermediate process |
+
+
+  ## Remediation Approach
+
+
+  Two-phase refactor:
+
+
+  **Phase 1** (fix the signal chain): Modify `with-test-home` to add a `--setup` mode
+  that creates the test home and prints path, then exits. Modify `helpers.sh` to call
+  setup once per test, then run `timeout env -i HOME=... opencode-cli run ...` directly
+  (no bash wrapper). Add `--kill-after=30` to `timeout` for SIGKILL fallback.
+
+
+  Process tree after fix: `helpers.sh → timeout → env -i → opencode-cli run`
+
+
+  When `timeout` fires: SIGTERM reaches `env -i` and its child `opencode-cli run`
+  directly. If still alive after 30s, SIGKILL terminates regardless of syscall state.
+
+
+  **Phase 2** (belt): Add `trap ''pkill -TERM -P $$ 2>/dev/null; exit'' TERM INT EXIT`
+  to `with-test-home` before the `env -i ... "$@"` call as defense-in-depth.
+
+
+  ## Risk Analysis
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | `--setup` mode changes the interface contract of `with-test-home` | Preserve backward
+  compat: `with-test-home` without `--setup` continues to work as before for manual
+  use |
+
+  | Two-phase setup adds complexity to test scripts | The setup is called once per
+  `behavior_run` — the test scripts don''t change, only the implementation of `helpers.sh`
+  changes |
+
+  | SIGKILL (`--kill-after`) loses Ollama response data | No data is meaningful after
+  a timeout — the model didn''t respond in time |
+
+
+  ## Post-#860 Update
+
+
+  Per #860 architecture, `assert_semantic` was removed from `helpers.sh`. SC-2 updated
+  from `assert_semantic timeout` to `capture_and_cleanup timeout`. Affected files
+  section updated to remove the `assert_semantic` line reference.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T20:07:27+00:00'
-updated_at: '2026-12-03T20:07:27+00:00'
+updated_at: '2026-12-03T20:07:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/859
