@@ -5,3 +5,124 @@ title: '[SPEC] Fix implementation-pipeline dispatch table — route to owning sk
   phantom entries'
 github_url: https://github.com/michael-conrad/.opencode/issues/1711
 status: closed
+body: "## Problem\n\nThe implementation-pipeline SKILL.md has two dispatch tables\
+  \ that disagree with each other:\n\n1. **Trigger Dispatch Table** — the standard\
+  \ table every SKILL.md has. Maps user phrases and context to tasks. Written as if\
+  \ implementation-pipeline owns all 24 steps, with canonical dispatch strings like\
+  \ `\"execute red-phase from implementation-pipeline. Read implementation-pipeline/tasks/red-phase.md\
+  \ first\"` — pointing to files that don't exist.\n\n2. **Dispatch Routing Table**\
+  \ — unique to implementation-pipeline. Maps step labels to the actual owning skill/task\
+  \ they dispatch to (e.g., `red-phase` → `test-driven-development --task red`). This\
+  \ table has the correct routing.\n\nThe two tables are inconsistent. The Trigger\
+  \ Dispatch Table routes to phantom `implementation-pipeline/tasks/` files. The Dispatch\
+  \ Routing Table routes to the correct owning skills.\n\nAdditionally, the YAML frontmatter\
+  \ `description` field lists trigger phrases that belong to other skills (\"green\
+  \ phase, red phase\" → `test-driven-development`) and internal gates (\"post-green\
+  \ enforcement, post-red enforcement\"). It's missing unique entry-point triggers\
+  \ like \"pre-flight\" and \"handoff\".\n\n### Root Cause\n\nThe Trigger Dispatch\
+  \ Table was written as an aspirational design document in commit 9854f806 (#1210)\
+  \ and never updated to reflect reality. When assemble-work.md and pipeline-executor.md\
+  \ were deleted in commit f1b415fd (#1674), the dispatch table was declared the \"\
+  single source of truth\" — but it still references 17 phantom task files.\n\n###\
+  \ What Exists\n\n**7 real task files in `implementation-pipeline/tasks/`:**\n- `pre-red-baseline.md`\
+  \ — doc-source-currency + SC-ID cross-ref traceability\n- `post-red-enforcement.md`\
+  \ — structural gate: RED did not modify src/\n- `post-green-enforcement.md` — structural\
+  \ gate: GREEN did not modify test/\n- `checkpoint-tag-create.md` — creates git tag\
+  \ for rollback anchor\n- `pre-flight-handoff.md` — plan-to-pipeline handoff verification\n\
+  - `sc-closeout.md` — SC close-out verification\n- `behavioral-test-remediation.md`\
+  \ — remediation loop for behavioral test failures\n\n**17 steps that route to other\
+  \ skills — all target tasks verified to exist:**\n\n| Step | Correct Routing | Target\
+  \ Exists |\n|---|---|---|\n| `sc-coherence-gate` | `adversarial-audit --task coherence-extraction`\
+  \ | ✅ |\n| `red-phase` | `test-driven-development --task red` | ✅ |\n| `z3-check-red`\
+  \ | `solve --task check` | ✅ |\n| `red-doublecheck` | `verification-before-completion\
+  \ --task verify` | ✅ |\n| `z3-check-red-doublecheck` | `solve --task check` | ✅\
+  \ |\n| `z3-check-post-red` | `solve --task check` | ✅ |\n| `green-phase` | `test-driven-development\
+  \ --task green` | ✅ |\n| `z3-check-green` | `solve --task check` | ✅ |\n| `z3-check-post-green`\
+  \ | `solve --task check` | ✅ |\n| `checkpoint-commit` | `git-workflow --task commit-prep`\
+  \ | ✅ |\n| `structural-checks` | `finishing-a-development-branch --task checklist`\
+  \ | ✅ |\n| `green-doublecheck` | `verification-before-completion --task verify`\
+  \ | ✅ |\n| `green-vbc` | `verification-before-completion --task completion` | ✅\
+  \ |\n| `cross-validate` | `adversarial-audit --task cross-validate` | ✅ |\n| `regression-check`\
+  \ | `test-driven-development --task patterns` | ✅ |\n| `review-prep` | `git-workflow\
+  \ --task review-prep` | ✅ |\n| `exec-summary` | `completion-core --task completion`\
+  \ | ✅ |\n\n### Owning Skills — YAML Descriptions Already Correct\n\nAll owning skills\
+  \ already have the correct trigger phrases in their YAML descriptions. No changes\
+  \ needed to other skills:\n\n| Skill | Trigger Phrases | Status |\n|-------|----------------|--------|\n\
+  | `test-driven-development` | \"write test, TDD, test-first, RED phase, GREEN phase,\
+  \ behavioral test, regression test\" | ✅ |\n| `adversarial-audit` | \"audit spec,\
+  \ audit plan, check fidelity, verify coherence, detect drift, cross-validate, audit\
+  \ guidelines, verify closure, audit tests, verify verification, content audit, resolve\
+  \ auditor models\" | ✅ |\n| `verification-before-completion` | \"verify completion,\
+  \ check SC, produce evidence, live-source verify, validate completion\" | ✅ |\n\
+  | `completion-core` | \"complete task, signal completion, generate URL, append lifecycle\
+  \ event, executive summary\" | ✅ |\n| `finishing-a-development-branch` | \"finish\
+  \ branch, final checks, pre-PR checklist, branch readiness, ready for PR\" | ✅ |\n\
+  | `solve` | \"solve constraints, check contract, verify state, prove theorem, check\
+  \ dependency ordering, validate workflow, run Z3, run solve, fallback check, acyclic\
+  \ check\" | ✅ |\n| `git-workflow` | \"create branch, commit, push, create PR, rebase,\
+  \ merge, check pr, check prs, check merged prs, pr merged, provenance, sync submodules\"\
+  \ | ✅ |\n\n## Scope\n\n1. Merge the two dispatch tables into one. The Trigger Dispatch\
+  \ Table is the standard pattern every SKILL.md uses — it should be the single source\
+  \ of truth. Each entry must route to the owning skill, not to a phantom `implementation-pipeline/tasks/`\
+  \ file. The Dispatch Routing Table is redundant once the Trigger Dispatch Table\
+  \ is correct — remove it.\n\n2. Fix the YAML frontmatter `description` field:\n\
+  \   - **Remove:** `green phase`, `red phase` (belong to `test-driven-development`),\
+  \ `post-green enforcement`, `post-red enforcement` (internal pipeline gates, not\
+  \ user-facing)\n   - **Add:** `pre-flight`, `handoff`, `submodule verification`\
+  \ (unique entry-point triggers for this skill)\n   - **Keep:** `execute pipeline`,\
+  \ `run pipeline`, `dispatch stage`, `pipeline state`, `checkpoint`, `remediation`\n\
+  \n   **Current description:**\n   ```\n   \"Use when executing an approved plan\
+  \ through the implementation pipeline. Also use when dispatching pipeline stages\
+  \ to clean-room sub-agents, managing pipeline state, or handling remediation routing.\
+  \ Invoke for: pipeline execution, stage dispatch, state management, checkpoint creation,\
+  \ remediation routing, post-green enforcement, post-red enforcement. MUST dispatch\
+  \ here after plan approval, before any file modification. Trigger phrases: execute\
+  \ pipeline, run pipeline, dispatch stage, pipeline state, checkpoint, remediation,\
+  \ green phase, red phase.\"\n   ```\n\n   **Revised description:**\n   ```\n   \"\
+  Use when executing an approved plan through the implementation pipeline. Also use\
+  \ when dispatching pipeline stages to clean-room sub-agents, managing pipeline state,\
+  \ or handling remediation routing. Invoke for: pipeline execution, stage dispatch,\
+  \ state management, checkpoint creation, remediation routing, pre-flight handoff,\
+  \ submodule verification. MUST dispatch here after plan approval, before any file\
+  \ modification. Trigger phrases: execute pipeline, run pipeline, dispatch stage,\
+  \ pipeline state, checkpoint, remediation, pre-flight, handoff.\"\n   ```\n\n3.\
+  \ No changes needed to other skills' YAML descriptions — they are already correct.\n\
+  \n## Affected Files\n\n- `.opencode/skills/implementation-pipeline/SKILL.md` — merge\
+  \ Trigger Dispatch Table and Dispatch Routing Table into one correct table; remove\
+  \ Dispatch Routing Table; update Invocation section; update Step Labels; fix YAML\
+  \ frontmatter description\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | Only one dispatch table exists in SKILL.md — the Trigger Dispatch Table\
+  \ | `string` | grep for `## Dispatch Routing Table` returns no match |\n| SC-2 |\
+  \ Trigger Dispatch Table has no entries routing to non-existent `implementation-pipeline/tasks/`\
+  \ files | `string` | grep for `implementation-pipeline/tasks/` in dispatch table\
+  \ — only 7 real task files referenced |\n| SC-3 | Every dispatch table entry routes\
+  \ to the owning skill (e.g., `red-phase` → `test-driven-development --task red`)\
+  \ | `string` | grep each entry against owning skill's task file existence |\n| SC-4\
+  \ | Invocation section lists only the 7 real task files + orchestrator entry | `string`\
+  \ | grep Invocation section for task count |\n| SC-5 | Step Labels section lists\
+  \ only steps that have corresponding entries in the dispatch table | `string` |\
+  \ diff step labels against dispatch table entries |\n| SC-6 | YAML description does\
+  \ not contain \"green phase\", \"red phase\", \"post-green enforcement\", \"post-red\
+  \ enforcement\" | `string` | grep description field — no match for removed phrases\
+  \ |\n| SC-7 | YAML description contains \"pre-flight\", \"handoff\", \"submodule\
+  \ verification\" | `string` | grep description field — match for added phrases |\n\
+  | SC-8 | No changes to other skills' YAML descriptions | `string` | grep trigger\
+  \ phrases in test-driven-development, adversarial-audit, verification-before-completion,\
+  \ completion-core, finishing-a-development-branch, solve, git-workflow — all unchanged\
+  \ |\n| SC-9 | Behavioral test: orchestrator dispatches `red-phase` to `test-driven-development\
+  \ --task red`, not to `implementation-pipeline/tasks/red-phase.md` | `behavioral`\
+  \ | opencode-cli run with pipeline execution prompt; verify stderr shows dispatch\
+  \ to test-driven-development |\n| SC-10 | Behavioral test: orchestrator dispatches\
+  \ `green-phase` to `test-driven-development --task green` | `behavioral` | opencode-cli\
+  \ run with pipeline execution prompt; verify stderr shows dispatch to test-driven-development\
+  \ |\n| SC-11 | Behavioral test: orchestrator dispatches `review-prep` to `git-workflow\
+  \ --task review-prep` | `behavioral` | opencode-cli run with pipeline execution\
+  \ prompt; verify stderr shows dispatch to git-workflow |\n\n## Out of Scope\n\n\
+  - Creating new task files for the phantom entries (they route to existing skills)\n\
+  - Modifying the owning skills' task files or YAML descriptions\n- Changing the pipeline\
+  \ step ordering or sequence\n- Adding new pipeline steps\n\n## Change Control\n\n\
+  - **Spec created:** 2026-07-06\n- **Spec author:** OpenCode (deepseek-v4-pro)\n\
+  - **Status:** DRAFT\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-pro)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1711
+updated_at: '2026-12-03T18:50:00+00:00'
