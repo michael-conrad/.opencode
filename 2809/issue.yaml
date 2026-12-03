@@ -1,9 +1,11 @@
 title: 'Store hygiene: 31 records diverge from platform truth — corrupt schema payloads
   pass validate-yaml silently; local-open/remote-closed divergence'
-status: open
+status: closed
 labels:
 - bug
 body: ''
 created_at: '2026-12-03T18:22:30+00:00'
-updated_at: '2026-12-03T18:28:48+00:00'
+updated_at: '2026-12-03T19:48:12+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2809
+closed_at: '2026-12-03T19:48:12+00:00'
+close_reason: not_planned
