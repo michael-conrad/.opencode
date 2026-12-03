@@ -3,8 +3,81 @@ title: '[BUG] local-issues init fails when remote issues-data branch exists but 
 status: closed
 labels:
 - BUG
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/N/
+
+
+  ## Problem
+
+
+  `local-issues init` fails for repos where the remote `issues-data` branch already
+  exists but the local branch is missing. The tool''s `_issues_branch_exists()` (line
+  185) only checks local refs via `git rev-parse --verify refs/heads/issues-data`.
+  When the local branch is absent but the remote has `issues-data`, the tool creates
+  a conflicting orphan branch and then `git pull --rebase` fails with a conflict,
+  leaving the `.issues/` worktree in a broken interactive-rebase state.
+
+
+  ## Scope
+
+
+  - In scope: Fix `_issues_branch_exists()` to also check remote refs (`origin/issues-data`)
+  before creating an orphan branch; handle the case where remote `issues-data` exists
+  by creating the worktree from the remote branch instead of an orphan.
+
+  - Out of scope: Other `local-issues` functionality, worktree lifecycle beyond init.
+
+
+  ## Approach
+
+
+  When `_issues_branch_exists()` returns False, check whether `origin/issues-data`
+  exists (via `git ls-remote` or `git rev-parse --verify refs/remotes/origin/issues-data`).
+  If the remote branch exists, create the worktree from `origin/issues-data` instead
+  of creating a conflicting orphan branch. This prevents the rebase conflict and broken
+  worktree state.
+
+
+  ## Impact
+
+
+  - Risk: Incorrect remote detection could create worktrees from the wrong branch
+  — mitigate by verifying remote ref before fallback.
+
+  - Dependency: `local-issues` tool in `.opencode/tools/local-issues`.
+
+  - Call to action: Fix the branch-existence check to be remote-aware.
+
+
+  ## Evidence
+
+
+  Reproduction: In a repo where `origin/issues-data` exists but local `issues-data`
+  is missing, running `local-issues init` produces:
+
+  ```
+
+  warn: empty commit failed: BLOCKED: Submodule ''CharsetUtils'' has a stale pointer.
+
+  error: failed to create orphan issues-data branch
+
+  ```
+
+  and for submodules with existing remote `issues-data`:
+
+  ```
+
+  Rebasing (1/2)
+
+  error: could not apply cacc5a0... Init issues branch
+
+  ```
+
+  leaving `.issues/` in an interactive-rebase state.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-10-07T12:53:51+00:00'
-updated_at: '2026-12-03T17:55:36+00:00'
+updated_at: '2026-12-03T18:59:28+00:00'
 closed_at: '2026-10-07T12:53:54+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2387
