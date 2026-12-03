@@ -3,9 +3,126 @@ title: '[SPEC] Deck hygiene: README rewrite, .guidelines removal, .gitignore ded
 status: closed
 labels:
 - spec-draft
-body: ''
+body: '**Problem.** The deck README documents the replaced pre-rip deck: wrong install
+  URL (`opencode-config.git` instead of `.opencode.git`), retired guidelines-series/fragment-manager/pair-mode
+  sections, a dev-branch submodule policy superseded by dev-branch removal, a stale
+  opencode.jsonc example, and a plugin feature-list that predates V2 auto-discovery.
+  The retired `.guidelines/` fragment-registry directory (6 tracked files) remains
+  in the tree with registry destinations pointing at deleted task-card paths. The
+  deck `.gitignore` carries an exact duplicate `/.issues/` line. The plugin loading
+  model is undocumented, so `plugins: []` in opencode.jsonc misreads as "no plugins
+  wired" — re-analysis corrected an earlier wrong finding: both plugins (env-loader,
+  session-enforcement) load via V2 auto-discovery from `.opencode/plugins/*.ts` (opencode.log,
+  2026-11-18T19:14Z); env-loader does not need to be re-added and no plugin removal
+  is in scope.
+
+
+  **Scope.** Rewrite README.md for the post-replacement deck; delete `.guidelines/`;
+  fix the .gitignore duplicate and verify deck-specific dot-path coverage; record
+  the plugin verification finding (documentation only, no code change); add a CHANGELOG
+  Unreleased entry. Parent-repo work (pointer-update release PR after this spec''s
+  PR merges) is the sibling spec opencode-config#378.
+
+
+  **Approach.** Full README rewrite (every section carries pre-rip assumptions — piecemeal
+  patches would leave mixed-era text); complete `.guidelines/` removal (all six files
+  are the retired registry system''s parts; zero live references — verified); dedupe
+  the gitignore line and verify dot-path coverage via `git check-ignore` (`.venv/`/`.ruff_cache/`
+  are self-ignored by uv/ruff internal `.gitignore` files — no root entries needed);
+  generic ignore patterns retained (pruning not directed, risks cross-machine clutter);
+  the one dated RED-phase fixture comment referencing `.guidelines/` stays as history
+  (comment-only, no runtime dependency).
+
+
+  **Requirements.**
+
+  - R-1 README.md SHALL describe the current deck — floor.md as the sole always-injected
+  instruction surface, on-demand card loading (37 skills, 2 guidelines, 4 agent cards),
+  the four MCP servers, the permission-deny/subagent routing pattern, the tools inventory,
+  the tests-v2 behavioral harness and pytest suite, and deck governance — matching
+  verified deck state.
+
+  - R-2 README.md SHALL state the correct install URL (`git@github.com:michael-conrad/.opencode.git`)
+  and main-branch submodule tracking.
+
+  - R-3 README.md SHALL document the plugin loading model: auto-discovery from `.opencode/plugins/*.ts`,
+  the config `plugins` array as extra paths, and both plugins'' purposes.
+
+  - R-4 The `.guidelines/` directory SHALL be removed from the deck repository.
+
+  - R-5 The deck `.gitignore` SHALL contain no duplicate entries, and every deck-specific
+  dot path present in the working tree SHALL resolve via `git check-ignore` to an
+  ignore rule.
+
+  - R-6 CHANGELOG.md Unreleased SHALL document this change set.
+
+
+  **Success criteria.**
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | Install command names the deck upstream `michael-conrad/.opencode.git`,
+  matching `.gitmodules` | structural | grep README install section; compare `.gitmodules`
+  url |
+
+  | SC-2 | README documents floor.md as sole injected instruction + on-demand card
+  loading; matches `opencode.jsonc` instructions and card inventory | structural |
+  read README vs opencode.jsonc + `ls skills/ guidelines/ agents/` |
+
+  | SC-3 | README documents plugin auto-discovery model and both plugins'' purposes;
+  matches `plugins/AGENTS.md` V2 contract | structural | read README plugin section
+  vs plugins/AGENTS.md |
+
+  | SC-4 | README states main-branch submodule tracking, no dev-branch guidance; matches
+  `.gitmodules` branch=main | structural | grep README; compare .gitmodules |
+
+  | SC-5 | `.guidelines/` fully removed | structural | executed `git ls-files .guidelines`
+  empty + `test -d` |
+
+  | SC-6 | No live deck file references `.guidelines` as a functioning surface, apart
+  from the dated RED-phase history comment in `tests-v2/behaviors/fixtures/setup/commit-trailer-placement.sh`
+  | structural | `grep -rn "\.guidelines"` over tracked deck files excluding attic/
+  and stores |
+
+  | SC-7 | `.gitignore` `/.issues/` appears exactly once; no duplicate lines | structural
+  | `grep -c` + `sort \| uniq -d` empty |
+
+  | SC-8 | Deck-specific dot paths resolve to ignore rules (`.tools/`, `.node/`, `.pytest_cache/`,
+  `vector_db/`, `/.issues/` via root `.gitignore`; `.venv/`, `.ruff_cache/` via internal
+  `.gitignore`) | structural | executed `git check-ignore -v` per path |
+
+  | SC-9 | Deck working tree has no untracked noise after the change | structural
+  | executed `git status --porcelain -uall` empty |
+
+  | SC-10 | CHANGELOG.md Unreleased documents the README rewrite, `.guidelines/` removal,
+  `.gitignore` fix, plugin verification | structural | read CHANGELOG Unreleased section
+  |
+
+
+  **Out of scope.** `attic/` deletion (pending soak per deck AGENTS.md); generic gitignore
+  pattern pruning (not directed); parent-repo changes (sibling opencode-config#378);
+  parent working-tree strays and top-level tracked `skills/` content (observed, not
+  named); new behavioral scenarios (all criteria are fact-decidable content checks);
+  plugin code changes (verification is documentation-only).
+
+
+  **Impact.** Every consuming session and human reader of the deck (README is its
+  front door); content-only change — no runtime behavior change; the deletion removes
+  a dead registry system. Plugin verification corrects the record with log evidence.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2748/
+
+
+  .opencode/.issues/2748/
+
+  '
 created_at: '2026-11-18T19:27:45+00:00'
-updated_at: '2026-12-03T17:59:17+00:00'
+updated_at: '2026-12-03T19:04:32+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2748
 closed_at: '2026-11-18T20:09:09+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2748
