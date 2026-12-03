@@ -1,8 +1,64 @@
 title: '[BUG] 091-incremental-build.md cites nonexistent stderr-pattern assertion
   helpers and stale §9 tests-v2 citation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+
+  Two verified defects in `.opencode/guidelines/091-incremental-build.md` (live-verified
+  2026-09-29 during spec-audit of hermes-ingest-pubmed#209):
+
+
+  1. **Line 36 (Behavioral variant paragraph)** mandates stderr-based behavioral assertions
+  using named helpers: `assert_stderr_pattern_present` / `assert_stderr_pattern_absent_all_models`.
+  Live verification found **zero definitions of these helpers in any .sh across .opencode**
+  (`grep -rn "assert_stderr_pattern" .opencode/tests-v2/*.sh .opencode/tests-v2/*.py`
+  and behaviors/helpers.sh → 0 matches). The helpers exist only as FORBIDDEN documentation:
+  `tests-v2/AGENTS.md` L78/L125/L466/L468 classifies stderr-pattern assertion for
+  behavioral SC evaluation as FORBIDDEN / EVIDENCE_TYPE_MISMATCH and mandates session.yaml
+  (SQLite event-table export) via clean-room sub-agent inspection as the PRIMARY and
+  only evaluation source.
+
+  2. **Line 38** cites `[§9 Prompt Construction Mandate](.opencode/tests-v2/AGENTS.md)`
+  — but live `tests-v2/AGENTS.md` places the Prompt Construction Mandate at **§11
+  (L718)**; §9 is Change Control (L523), §10.2 holds Testing Lessons Learned. Stale
+  section number; drift propagated into downstream specs (hermes-ingest-pubmed#209
+  spec initially inherited it 3×).
+
+
+  Also: the stderr-line-36 methodology itself directly contradicts tests-v2 AGENTS.md
+  §9''s Prompt Construction Mandate (LLM-to-LLM data transfers must use session.yaml
+  event-table inspection, not raw stderr pattern greps).
+
+
+  ## Expected behavior
+
+
+  Guideline text matches the live harness: behavioral assertions reference the session.yaml-primary
+  paradigm (session-to-timeline + clean-room evaluation) and cite §11.
+
+
+  ## Steps to reproduce
+
+
+  1. `grep -n "assert_stderr_pattern" .opencode/guidelines/091-incremental-build.md`
+  → hit at L36
+
+  2. `grep -rn "assert_stderr_pattern" .opencode/tests-v2/*.sh` → 0 definitions
+
+  3. `grep -n "Prompt Construction Mandate" .opencode/tests-v2/AGENTS.md` → §11 @
+  L718; §9 heading is Change Control @ L523
+
+
+  ## Component affected
+
+
+  `.opencode/guidelines/091-incremental-build.md` lines 36–38 (behavioral-variant
+  section). Cross-ref: the same stale §9 citation also appears in hermes-ingest-pubmed#209''s
+  Change Control and prompted its round-2 audit FAIL.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-12-03T20:34:51+00:00'
-updated_at: '2026-12-03T20:34:51+00:00'
+updated_at: '2026-12-03T20:34:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2476
