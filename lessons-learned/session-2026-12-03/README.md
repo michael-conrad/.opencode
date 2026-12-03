@@ -96,6 +96,59 @@ re-carried the stale label onto their local records.
   HEALTHY both stores, merge-base delta 0/0; worktrees clean.
 - The injection class recurs at every `create` until #2807's tool fix lands.
 
+## Addendum 3 — same-day follow-up session (hygiene sweep, repairs-not-tickets vector)
+
+The developer rejected the tickets-to-fix-tickets vector: store data classes are
+repaired as hygiene, never minted as numbered work. All sweep classes below were
+repaired in-workflow through `local-issues` (or, where the tool refuses by
+design, the tool-cannot fallback), with no new tickets filed anywhere.
+
+- **Mirror-absent (both stores): 770 records registered at tracker-assigned
+  numbers** (714 `.opencode` + 56 root) via `create --number` + truth update
+  (title/status/labels/remote_url/body mirrored from the tracker). Final census:
+  every live tracker issue has a local record except `.opencode#2811/#2812`
+  (fresh concurrent-session filings, left to their author session).
+- **Metadata reconstruction: ~224 numbered folders lacking `issue.yaml`** had
+  it rebuilt from tracker truth (content-bearing folders preserved byte-exactly;
+  `_check_duplicate_issue` refuses `create` on any dir parsing to the number —
+  sanitized fallback). One incident recorded honestly: the first emitter wrote
+  invalid inline list YAML; caught by the re-verifying census, rebuilt correctly
+  the same session, history carries both the defect and its correction.
+- **State/label divergence: ~1611 record updates** — status parity to tracker
+  truth, corrupt label payloads recovered (JSON-wrapped strings, comma-joined
+  tokens per the #2186 precedent), identity `remote_url` anchors set, empty
+  bodies backfilled from the tracker. 56 stale remote `needs-approval` labels
+  stripped from closed twins (55 root + 1 deck); the 25 records with bracketed
+  platform labels (`[SPEC]`, `[PLAN]`, `blocked-on:294`) verified equal to their
+  twins — not divergence.
+- **Artifact-content defects (validator-named, 3):** `2780/audit/validation.yaml`,
+  `2781/audit/sc6-behavioral-evidence.yaml`, `2792/audit/validation.yaml` — repaired
+  per-file via dispatch (syntax-only: mapping key over bare list / folded block
+  scalars), byte-preserving, sha-verified both directions: `ecf27be7→842c2c09`,
+  `e30f32c6→c84dd23d`, `7dc08ec8→f7571458`.
+- **Counter parity:** `.opencode/.issues/.counter` advanced 2786 → 2809 (drifted
+  behind the store's highest record; root `.counter` not behind — untouched).
+- **Tool-source findings reported, not repaired (code path):** (1) unscoped
+  `validate-yaml` scans only `Path.cwd()/.issues` (`ISSUES_DIR = ".issues"`) —
+  full-store runs from the parent silently never cover `.opencode/.issues`;
+  (2) the 25 anchorless legacy records (numbers consumed by PRs/deleted issues,
+  zero live `is:issue` match verified) keep `missing-remote-identity` — no repair
+  route exists without a classifier/archive decision, `remediate-legacy --dry-run`
+  declines them, and irreversible deletion was not performed without instruction;
+  (3) list-form comma-joined label tokens pass the schema check silently.
+- **Post-sweep state:** both stores `validate-yaml` clean for parse/schema/root;
+  deck `validate-yaml` exit 1 solely on the 25 anchorless identity findings;
+  `doctor` HEALTHY both stores, merge-base delta 0/0; zero unparseable
+  `issue.yaml`; both trunks pulled ff-only current (freshness gate: submodule
+  checkout at trunk tip `2bf3195`, recorded pointer drift left for the next real
+  parent-repo change).
+- **Ticket convergences:** `#2808` closed locally (evidence:
+  `closed_no_record=[])` + remote (observed already closed by concurrent
+  activity — state converged); `#2809` closed concurrently as well.
+  Open tool-source tail: `#2807` (injection), `#2788` (404 artifacts pointer),
+  plus the undelivered validator coverage gap (formerly inside `#2809`'s class,
+  `#2809` closed) — three code fixes awaiting the spec/implementation gate.
+
 ## Addendum 2 — same-day follow-up session (state-parity reconciliation)
 
 A store census ("why are there tickets about issues-data maintenance")
