@@ -1,7 +1,138 @@
 title: '[SPEC] Detect Incomplete AI Responses (No EOS / Truncated Stream Without Error)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem Statement
+
+
+  The `opencode-retry-timeout` plugin (spec #58) handles `session.error` events —
+  hard transport failures like SSE read timeouts and ECONNRESET. But there is a second
+  failure mode: the AI provider sends a partial stream and simply stops, with no error
+  signal. The session transitions to `idle` cleanly, and no event fires that would
+  trigger a retry.
+
+
+  **Verified against the opencode SDK types and server source:**
+
+
+  - `message.finish` → `undefined` when stream truncates without proper completion
+
+  - `message.error` → `undefined` (no error was thrown)
+
+  - `session.error` event → NOT emitted
+
+  - `session.idle` event → emitted, but carries no reason field
+
+  - `session.status` → `{ type: "idle" }` with no distinguishing field
+
+
+  **The only signal that distinguishes "complete" from "truncated with no error":**
+  `AssistantMessage.finish === undefined && AssistantMessage.error === undefined`
+
+
+  ## Current Scope Boundary
+
+
+  The #58 plugin handles ONLY `session.error`-driven retries (SSE timeouts, connection
+  resets). This spec covers the complementary case — provider-side stream truncation
+  with no transport error.
+
+
+  ## Dependencies
+
+
+  - **Requires:** #58 (`opencode-retry-timeout.ts`) to be implemented and verified
+  first
+
+  - **Reason:** The `message.finish` detection logic should be layered onto the existing
+  retry architecture rather than built in parallel
+
+
+  ## Requirements
+
+
+  | ID | Requirement | Priority |
+
+  |----|-------------|----------|
+
+  | REQ-1 | After `session.status` → `{ type: "idle" }`, inspect the last `AssistantMessage`
+  for `finish === undefined && error === undefined` | MUST |
+
+  | REQ-2 | On detection of incomplete response, trigger the same retry flow as `session.error`
+  (discard partial via `session.revert()`, re-send original prompt) | MUST |
+
+  | REQ-3 | Distinguish this case from `session.error`-driven retries in toast messages
+  and debug logs | SHOULD |
+
+  | REQ-4 | Config option to enable/disable incomplete-response detection independently
+  of timeout retry | SHOULD |
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | Provider truncation (stream ends without `finish` or `error`) triggers
+  retry |
+
+  | SC-2 | Normal completion (`finish: "stop"`) does NOT trigger retry |
+
+  | SC-3 | Tool-call completion (`finish: "tool-calls"`) does NOT trigger retry |
+
+  | SC-4 | `finish: "length"` completion does NOT trigger retry |
+
+  | SC-5 | Retry uses same `revert()` + re-send pattern as timeout retry |
+
+
+  ## Risk Analysis
+
+
+  | ID | Risk | Likelihood | Impact | Mitigation |
+
+  |----|------|-----------|--------|------------|
+
+  | R-1 | `finish` field behavior changes in future opencode versions | Low | Medium
+  | Pin minimum opencode version; test on upgrade |
+
+  | R-2 | False positives (retrying genuinely complete responses where finish is somehow
+  undefined) | Low | High — infinite retry loop | Max retry limit catches this; toast
+  warns of unexpected behavior |
+
+  | R-3 | Race condition between `session.idle` and final `message.updated` | Medium
+  | Medium — reading message before finish is set | Add 1s grace period after idle
+  before inspecting message state |
+
+
+  ## Traceability
+
+
+  | REQ | SC |
+
+  |-----|-----|
+
+  | REQ-1 | SC-1, SC-2, SC-3, SC-4 |
+
+  | REQ-2 | SC-5 |
+
+  | REQ-3 | SC-1 |
+
+  | REQ-4 | — |
+
+
+  ## Change Control
+
+
+  | Version | Date | Author | Change |
+
+  |---------|------|--------|--------|
+
+  | 1.0 | 2026-05-03 | muksihs | Initial spec — detection of incomplete responses
+  with no transport error |
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:31:13+00:00'
-updated_at: '2026-12-03T19:31:13+00:00'
+updated_at: '2026-12-03T19:31:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/367
