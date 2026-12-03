@@ -1,0 +1,9 @@
+title: '[SPEC-FIX] Sub-Agent Routing-Bypass: `task()` instructions in sub-agent-readable
+  task files cause pervasive rationalization — remove all dispatch instructions from
+  task files'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:07:43+00:00'
+updated_at: '2026-12-03T20:07:43+00:00'
