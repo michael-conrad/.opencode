@@ -1,8 +1,47 @@
 title: '[SPEC-FIX] git-workflow: restore missing "pr merged" and "cleanup" frontmatter
   triggers + submodule-aware check-pr'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## [SPEC-FIX] Restore Frontmatter Triggers + Submodule-Aware Check-PR
+
+
+  ### Status Update (2026-05-24) — Post-#860 Remediation
+
+
+  **Implementation status:** Effectively implemented via alternative code paths:
+
+
+  - **Frontmatter triggers restored:** `skills/git-workflow/SKILL.md` line 3 frontmatter
+  includes `"check pr"/"check prs"/"check merged prs"/"check merged pr"/"check pull
+  request"/"check pull requests"` and `"pr merged"` in its `Triggers on:` line
+
+  - **check-pr task exists:** `skills/git-workflow/tasks/check-pr.md` — a dedicated
+  task file for PR state verification + cleanup routing
+
+  - **Submodule-aware checks:** `skills/git-workflow/tasks/pr-creation/enforcement-gate.md`
+  tasks a `submodule-liveness-check` sub-agent; `skills/git-workflow/SKILL.md` identifies
+  `submodule-liveness-check` as a PR-time sub-agent task
+
+  - **Triggers in guideline:** `000-critical-rules.md` §critical-rules-041 codifies
+  "check prs = cleanup trigger"
+
+
+  **Prior implementation history:** PR #830 (stacked on `feature/826-810-808-stacked`)
+  and included in parent repo PR #133 — closed/rejected without merge. The `assert_semantic`
+  infrastructure added by #830 was subsequently removed by #860 (2026-05-24).
+
+
+  **Post-#860 architecture impact:** None — this spec-fix concerns frontmatter triggers
+  and submodule checks, which are structural (not test-infrastructure-dependent).
+  The behavioral tests that verify these triggers would use `opencode-cli run` with
+  stderr pattern assertions under post-#860 architecture, compatible with the current
+  test framework.
+
+
+  **Current state:** Enacted. No further implementation needed.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:05:24+00:00'
-updated_at: '2026-12-03T20:05:24+00:00'
+updated_at: '2026-12-03T20:05:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/808
