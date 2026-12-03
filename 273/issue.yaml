@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Complete unified root detection — fix 44 remaining tools/impl/hooks
+  scripts still using git rev-parse'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:22:32+00:00'
+updated_at: '2026-12-03T19:22:32+00:00'
