@@ -4,9 +4,126 @@ status: closed
 labels:
 - bug
 - tests
-body: ''
+body: '## Problem
+
+
+  Four tier-2 behavioral scenario scripts under `tests-v2/behaviors/` still assert
+  routing to the retired `issue-operations` skill family — `issue-ops-core-routing.sh`
+  (issue CRUD), `issue-ops-comments-routing.sh` (comments), `issue-ops-sub-issues-routing.sh`
+  (sub-issues), `issue-ops-sync-routing.sh` (sync) — and the harness spec''s R-6 routing
+  directive (`tests-v2/AGENTS.md` §Scope Anchor) still instructs agents to "route
+  via issue-operations", a card retired to `attic/` in the deck rewrite (tag `pre-rip`).
+  The live deck''s `issues` card owns issue routing: local stores via the `local-issues`
+  tool with qualified `repo#N` names, remote operations via the authenticated `gh`/`gb`
+  CLIs — "authenticated tools, never raw API scripts."
+
+
+  Scenarios whose execution targets no longer exist cannot run meaningfully and mislead
+  clean-room agents reading tests as the source of truth for routing behavior; a live
+  routing directive naming a dead card misdirects the same readers.
+
+
+  Discovered during the `.opencode#1963` triage (2026-10-17), which surfaced `issue-ops-core-routing.sh`;
+  the spec-revision sweep surfaced the three sibling scripts and the R-6 directive
+  as the same migration residue.
+
+
+  ## Scope
+
+
+  Delete the four stale scenario scripts; repair the R-6 directive to name the live
+  routing owner; no replacement scenario in this ticket.
+
+
+  ## Approach (decided at spec time, 2026-10-17)
+
+
+  - **Delete all four scripts.** A test whose execution target is retired cannot catch
+  a live defect — the §6b ceremony-test retirement policy''s survival condition fails
+  trivially for each. No rewrite survives: the scripts'' subject matter (sub-skill
+  routing under the retired dispatch-table architecture) no longer exists to route
+  to.
+
+  - **Repair the R-6 directive** to name the `issues` card.
+
+  - **No replacement routing scenario in this ticket.** A replacement is new tier-2
+  behavioral coverage requiring its own §6b admission-gate justification; the routing-coverage
+  gap is recorded in the spec''s Coverage evaluation. Adjacent live coverage remains:
+  `needs-approval-local-verification.sh` / `needs-approval-remote-verification.sh`
+  (issue creation end-to-end) and `2547-sc1-gb-cli-reload-on-class-change.sh` (gb-cli
+  card compliance).
+
+
+  ## Requirements
+
+
+  - R-1. The four scenario scripts named above SHALL be deleted from `tests-v2/behaviors/`.
+
+  - R-2. No file under `tests-v2/behaviors/` SHALL reference the retired `issue-operations`
+  skill family (`issue-operations`, `issue-operations-core`, `issue-operations-comments`,
+  `issue-operations-sub-issues`, `issue-operations-sync`).
+
+  - R-3. The R-6 routing directive in `tests-v2/AGENTS.md` SHALL name the live routing
+  owner (the `issues` card) instead of the retired `issue-operations` skill, and the
+  edited file SHALL pass the reference-integrity check (§6c).
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The four scripts are absent from `tests-v2/behaviors/`. | structural |
+  File-existence check on the four paths — all absent. |
+
+  | SC-2 | No file under `tests-v2/behaviors/` references the five retired family
+  names. | structural | `grep -rn "issue-operations" .opencode/tests-v2/behaviors/`
+  — zero hits. |
+
+  | SC-3 | The R-6 directive does not reference `issue-operations` and names the `issues`
+  card. | structural | `grep -n "issue-operations" .opencode/tests-v2/AGENTS.md` —
+  zero hits; the R-6 paragraph names the `issues` card; `./.opencode/tools/reference-integrity
+  .opencode/tests-v2/AGENTS.md` — exit 0. |
+
+
+  ## Out of scope
+
+
+  1. `tests-v2/test-enforcement.sh` registry drift — 13 of its 14 `FILE_SCENARIO_MAP`
+  path keys reference retired deck files (the surviving key, `plugins/session-enforcement.ts`,
+  is live), and the v1-era `SCENARIOS` tags name retired skills (`brainstorming`,
+  `issue-review`, `git-workflow`), leaving `--changed` filtering largely inert. Follow-up
+  ticket.
+
+  2. `README.md` skill-index staleness (line 96 names retired skills alongside live
+  ones) — repo-README refresh, own item.
+
+  3. A replacement live-routing behavioral scenario for issue operations — separate
+  ticket under the §6b admission gate if pursued.
+
+
+  ## Impact
+
+
+  Consumers: the tests-v2 behavioral suite; `test-isolation.sh` structural scans (dynamically
+  enumerated — no bookkeeping updates); clean-room agents reading `tests-v2/` as routing
+  truth. Blast radius: four script deletions and one paragraph edit in `tests-v2/AGENTS.md`;
+  no production surface. Risk: low.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2636/
+
+  Local artifacts: `.opencode/.issues/2636/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-10-17T13:47:50+00:00'
-updated_at: '2026-12-03T17:57:44+00:00'
+updated_at: '2026-12-03T19:02:31+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2636
 closed_at: '2026-10-18T02:27:43+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2636
