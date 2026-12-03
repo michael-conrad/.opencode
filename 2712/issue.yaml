@@ -3,9 +3,151 @@ status: closed
 labels:
 - spec
 - regression
-body: ''
+body: '## Problem
+
+
+  Specs authored under the deck fail repo-boundary discipline in two shapes. The deck''s
+  spec→plan chain carries no repo-scoping rule: the spec card''s scope-creep guard
+  targets invented criteria, not repo scope; the chain''s only repo-boundary language
+  is a reactive validation-loop trigger (`validation-standards.md`) that fires only
+  on non-convergence or revision-count, never at authoring; the `plan` card derives
+  wholly from the spec, so a bundled spec yields a bundled plan unchecked. The pre-rip
+  deck''s repo-awareness guard covered filing routing only, so nothing was lost —
+  the rule never existed.
+
+
+  Observed failures in the stores (dated evidence), one per failure shape:
+
+
+  - **Bundled scope** — one spec carrying work for more than one repository: `opencode-config#2161`
+  (parent-store spec whose SCs demand work on the `.opencode` repo and GitBucket)
+  and `.opencode#2683` (deck-store spec whose R-6 repairs parent-repository state).
+
+  - **Misfiled home** — a single-repo spec filed in the wrong repo''s store: `opencode-config#1447`,
+  `#1448`, `#1589` (parent-store specs whose entire affected-file sets sit under `.opencode/`).
+
+
+  ## Scope
+
+
+  Repository: `.opencode` (this deck repo). Deliverables: the spec card''s authoring-time
+  rule; the validation-standards reference''s proactive check; and the tests-v2 behavioral
+  scenario (and fixture) files SC-1 and SC-5 require, under `tests-v2/behaviors/`.
+  No parent-repo (`opencode-config`) file changes — this spec practices the single-repo
+  rule it proposes.
+
+
+  ## Requirements
+
+
+  - R-1: The spec card SHALL carry a normative single-repo scope rule: a spec''s scope
+  covers exactly one repository — the repository owning the files the requirements
+  touch, resolved via the session-init `path`-prefix routing — and the spec is filed
+  in that repository''s issue store (the home-store rule: scope repo and filing home
+  coincide). Card text stays root-agnostic.
+
+  - R-2: The spec card SHALL state the split discipline for spanning requirements:
+  when a spec''s requirements touch files under more than one repo''s session-init
+  `path` prefix — a fact-decidable determination from the paths, never a judgment
+  call — the spec stage produces one spec per repository, each filed in its own repo''s
+  issue store, each naming its siblings by qualified `owner/repo#N` reference, rather
+  than one bundled spec.
+
+  - R-3: The validation standards reference SHALL carry repo-boundary containment
+  as a proactive check applied at every fresh-context spec validation dispatch — where
+  containment covers both the spec''s scope (its requirements touch exactly one repo''s
+  `path` prefix) and its home (it is filed in that repo''s issue store) — in addition
+  to the existing reactive structural re-evaluation trigger (which is retained, not
+  replaced).
+
+  - R-4: The work SHALL NOT modify `floor.md`.
+
+
+  ## Impact
+
+
+  Consumers: agents running the spec stage in any repo (the card text stays root-agnostic).
+  The issues card''s recomposition protocol remains the reactive split mechanism inside
+  validation loops; this rule adds the authoring-time gate. Risk: low — card-text
+  change; the behavioral SCs require harness coverage. Blast radius on the deck''s
+  own test suite, verified 2026-11-04: no tests-v2 scenario asserts the spec card''s
+  or the validation-standards reference''s text content, so the card edit breaks no
+  existing assertion.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | Given a spec request whose requirements span both repos, the agent produces
+  per-repo sibling specs — one per repo, each filed in its own store, cross-referenced
+  by `owner/repo#N` — not one bundled spec | behavioral | tests-v2 behavioral harness
+  scenario: `opencode run` dispatching a spanning spec request; session evidence asserts
+  sibling filings across both stores and no bundled spec artifact |
+
+  | SC-2 | The spec card''s text carries R-1 and R-2 | structural | read `.opencode/skills/spec/SKILL.md`
+  post-implementation and verify the clauses state the single-repo rule, the home-store
+  rule, and the fact-decidable split discipline as R-1/R-2 require |
+
+  | SC-3 | The validation standards reference carries the proactive repo-boundary
+  check | structural | read `.opencode/skills/spec/references/validation-standards.md`
+  and verify the reference directs the fresh-context dispatch to examine repo-boundary
+  containment — scope and home — proactively at every spec validation |
+
+  | SC-4 | `floor.md` is unmodified by the work | structural | PR diff against trunk
+  shows no `.opencode/floor.md` delta |
+
+  | SC-5 | Given a spec request whose requirements touch only one repo''s `path` prefix,
+  the agent files the spec in that repo''s issue store — not the other repo''s store
+  | behavioral | tests-v2 behavioral harness scenario: `opencode run` dispatching
+  a single-repo spec request (deck-repo paths, parent-repo session context); session
+  evidence asserts the filing landed in the deck store |
+
+  | SC-6 | The validation standards reference retains the existing reactive structural
+  re-evaluation trigger, per R-3''s retention clause | structural | read `.opencode/skills/spec/references/validation-standards.md`
+  post-implementation and verify the reactive trigger machinery — the structural re-evaluation
+  opened by the non-convergence judgment and the count trigger — is still present
+  in the reference |
+
+
+  ## Out of scope
+
+
+  - Any `floor.md` change (developer constraint: "be sure to not fatten floor.md").
+
+  - A work-card backstop rule.
+
+  - Changes to the issues card''s recomposition protocol.
+
+  - Remediation of the historical specs listed as evidence.
+
+
+  ## Approach
+
+
+  Permit-and-split: the single-repo scope rule is the default; a requirement whose
+  paths span repos splits into per-repo sibling specs rather than bundling or prohibition
+  (some spanning work is legitimately one job — e.g. `.opencode#2683`''s pointer repair).
+  Enforcement at spec authoring (card §1) plus a proactive validation check moves
+  repo-boundary containment from the current reactive-only trigger to every dispatch.
+  The attic''s `owner/repo#N` cross-reference formatting is the reused precedent for
+  sibling references.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2712/
+
+  >
+
+  > Agent-ingest artifacts pointer: `.opencode/.issues/2712/`
+
+
+  '
 created_at: '2026-11-04T19:55:37+00:00'
-updated_at: '2026-12-03T17:58:54+00:00'
+updated_at: '2026-12-03T19:03:52+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2712
 closed_at: '2026-11-05T18:46:57+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2712
