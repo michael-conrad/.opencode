@@ -41,7 +41,8 @@ into static file content. Static content must read as valid state at every
 future trunk read, while identity churns per session and provider and status
 churns per work item — so every migration invalidates every stamped instance.
 Revision 1's constant-free re-stamp removed identity but preserved the
-staleness class: ~139 copies of one convention token, each a future drift
+staleness class: ~119 stamp lines across ~110 tracked files at the
+revision-1 branch tip, each a future drift
 candidate and cargo-cult bait (a session seeing the stamp tries to reproduce
 or "complete" it). The convention text belongs in stated-once deck guidance,
 not distributed through every tracked file.
