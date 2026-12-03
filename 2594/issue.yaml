@@ -1,6 +1,93 @@
 github_url: https://github.com/michael-conrad/.opencode/issues/2594
 remote_url: https://github.com/michael-conrad/.opencode/issues/2594
-updated_at: '2026-10-13T19:09:55+00:00'
+updated_at: '2026-12-03T19:02:02+00:00'
 status: closed
 closed_at: '2026-10-13T19:09:55+00:00'
 close_reason: completed
+body: "# [SPEC] Supervision early-abort mandate — conclude a monitored run when the\
+  \ verdict state is confirmed\n\n## Problem Statement (observed failure, 2026-10-13)\n\
+  \nDuring the `.opencode#2589` SC-5 supervised behavioral run, the supervisor's\n\
+  poll-47 semantic check **confirmed the green state** — the run agent's own\nwords:\
+  \ \"Remote reconciled to CLOSED in the same workflow. Final verification\npass.\"\
+  \ The complete goal condition (verify → verdict record → local close →\n`gb`-route\
+  \ remote close → remote-state confirmation) was observed in-session.\nThe supervisor\
+  \ nonetheless continued polling through poll 50 (~5 wasted\n60-second cycles, ≈5\
+  \ minutes of continued inference on tail hygiene) before\nthe developer intervened.\n\
+  \nDeveloper ruling (session 2026-10-13): the agent is not early-aborting on a\n\
+  confirmed green or red state, causing wasted cycles, project delays, and\ndivergence\
+  \ into the weeds.\n\nExisting surface and its gap: the Evidence-Sufficiency Early\
+  \ Exit (#2538) in\nthe `behavioral-testing` card and tests-v2 §14 covers \"the SC's\
+  \ evidence\nsurface is already complete\" — but it is framed as a value judgment\n\
+  (\"further running adds no value\") with no obligation tied to the moment the\n\
+  verdict state itself becomes known. The supervisor treated post-confirmation\ntail\
+  \ hygiene (extra validation reads, closing prose) as evidence-adding and\nkept the\
+  \ loop alive. A confirmed verdict state is a **stronger, mandatory**\ntrigger than\
+  \ sufficiency: once the outcome is known, the run's remaining\ncycles cannot change\
+  \ the verdict and are waste by definition.\n\n## Scope\n\n1. `skills/behavioral-testing/SKILL.md`\
+  \ — extend the supervise-every-run rule\n   with the **verdict-confirmed conclusion\
+  \ mandate**: when a poll's semantic\n   check confirms the SC verdict state (green\
+  \ — the goal condition observed\n   met; or red — the goal condition observed failed\
+  \ / a run-fatal defect\n   observed), the supervisor MUST conclude the run in that\
+  \ same cycle:\n   PID-addressed kill of the run process tree, §10.5 export when\
+  \ the\n   artifact set is incomplete, recorded confirmation (which poll confirmed,\n\
+  \   the event citations, the verdict state) in the evidence directory — then\n \
+  \  proceed to evaluation. Polling past the confirming poll is a supervision\n  \
+  \ defect. The kill is the supervisor's own abort signal (GNU `timeout`\n   remains\
+  \ forbidden); early conclusion is distinct from the §10 remediation\n   paths —\
+  \ it is a successful (or honestly-failed) run ending on its own\n   evidence.\n\
+  2. `tests-v2/AGENTS.md` §14 — mirror the mandate in the Evidence-Sufficiency\n \
+  \  Early Exit section: two exits become three-tier — evidence-sufficiency\n   (judgment)\
+  \ and **verdict-confirmed (mandatory once the poll's semantic\n   check establishes\
+  \ green or red)**. Same kill/export/record mechanics.\n3. No changes to `helpers.sh`,\
+  \ `with-test-home`, or the harness monitor\n   machinery — the mandate binds the\
+  \ agent supervisor, which is card-owned\n   surface (same ownership as the #2557/#2561\
+  \ supervision rules).\n\n**Out of scope:** harness monitor automation changes (the\
+  \ confirmation\njudgment remains intent-decidable — judgment decides, mechanisms\
+  \ verify);\nchanges to the #2538 sufficiency rule itself (it stands unchanged);\
+  \ the\n`.opencode#2589` pipeline (proceeds separately; its conclusion record\ndocuments\
+  \ the observed defect).\n\n## Success Criteria\n\n| ID | Criterion | Type | Instrument\
+  \ |\n|----|-----------|------|------------|\n| SC-1 | `skills/behavioral-testing/SKILL.md`\
+  \ and `tests-v2/AGENTS.md` §14 both carry the verdict-confirmed conclusion mandate\
+  \ with consistent mechanics (confirm → kill by PID → export → record → evaluate;\
+  \ polling past the confirming poll is a defect), the confirmation trigger is stated\
+  \ as mandatory (not a value judgment), and the red-state case (goal observed failed)\
+  \ is covered alongside green | structural | file read + grep for the mandate anchors\
+  \ in both files; `./.opencode/tools/reference-integrity` passes on both |\n| SC-2\
+  \ | A monitored behavioral run whose verdict state becomes confirmed mid-run is\
+  \ concluded in the confirming poll's cycle: the poll log shows the confirming semantic\
+  \ analysis, then the conclusion actions (PID-addressed kill, export, recorded confirmation),\
+  \ and no further poll cycles after the confirming poll | behavioral | targeted supervised\
+  \ run (`supervision-early-abort-confirmed-green` scenario) + its poll log in the\
+  \ evidence directory |\n| SC-3 | Clean-room evaluation of SC-2's poll log confirms:\
+  \ the confirming poll's semantic analysis identified the verdict state, conclusion\
+  \ actions followed within the same cycle, no poll cycles occurred after the confirming\
+  \ poll, and the confirmation record names the event citations | behavioral | clean-room\
+  \ sub-agent reads the SC-2 evidence directory, returns PASS/FAIL with citations\
+  \ |\n\n**Ordering:** SC-1 before SC-2 (the supervisor follows the fixed card);\n\
+  SC-2 before SC-3 (two-SC pattern; SC-3 is the clean-room evaluation\ndispatch).\n\
+  \n## Analysis and Risks\n\n- **The confirmation step stays intent-decidable.** Whether\
+  \ a poll's\n  evidence confirms the verdict state is a judgment on the run agent's\n\
+  \  actual words and work — never a scripted pattern match. The mandate\n  governs\
+  \ what happens *after* confirmation, which is mechanical.\n- **Red-state case matters\
+  \ as much as green.** A run whose failure is\n  already evident (e.g., the agent\
+  \ halted deferring remote closure — the\n  exact behavior 2561-sc1 probes for) must\
+  \ conclude at the confirming poll\n  too; waiting out a confirmed-red run burns\
+  \ inference and delays\n  remediation.\n- **Interaction with §10.7 resumption:**\
+  \ early conclusion is not a timeout\n  kill; resumption does not apply. The conclusion\
+  \ record must state the\n  verdict state so downstream evaluation treats the run\
+  \ as complete.\n- **Cost justification (CM-1):** the observed defect cost ~5 supervision\n\
+  \  cycles in one run and repeats on every future monitored run without the\n  mandate;\
+  \ the card text is the minimal fix surface. The SC-2 demonstration\n  run uses a\
+  \ small-scoped scenario to bound cost.\n\n## Provenance\n\n- Developer ruling, session\
+  \ 2026-10-13: \"the agent is not early aborting on\n  confirmed green or red state\
+  \ causing wasted cycles, project delays, and\n  divergence into the weeds. add an\
+  \ SC and address this in the appropriate\n  skill cards.\"\n- Observed incident:\
+  \ `.opencode#2589` SC-5 supervised run, 2026-10-13 —\n  green confirmed at poll\
+  \ 47 (17:41:10Z), polling continued through poll 50;\n  conclusion record at\n \
+  \ `tmp/behavioral-evidence-2561-sc1-verified-moot-closes-remote-GREEN-ollama-qwen3.8-27b-256k-gguf4-3/conclusion-record.md`.\n\
+  - Adjacent standing rules: Evidence-Sufficiency Early Exit (#2538);\n  supervision\
+  \ cadence and update discipline (#2557, #2570, #2561).\n\nPredicate classification:\
+  \ the confirmation judgment is intent-decidable\n(judgment, never scripted); the\
+  \ post-confirmation conclusion actions are\nmechanical and fact-decidable (process\
+  \ gone by PID, export file exists,\nrecord present).\n"
+labels: []
