@@ -1,8 +1,61 @@
 title: '[PLANNING] Authorization Gate Enforcement Failure — Agent Implements Without
   Permission'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**STATUS: 1.2 (REVISED — AWAITING AUDIT)**\n\n\U0001F4CB **This is a PLANNING\
+  \ DOCUMENT. Nothing in \"Proposed Implementation\" is implemented. All TODO items\
+  \ require authorization.**\n\n---\n\n## Severity\n\n**CRITICAL** — Tier 1 mandate\
+  \ violation: agents must never self-authorize (`000-critical-rules.md`).\n\n---\n\
+  \n## Problem Statement\n\nThe agent implements without explicit authorization, treating\
+  \ user feedback/clarification/technical input as permission to proceed.\n\n---\n\
+  \n## Root Cause\n\n**Pattern:** User input ≠ authorization. The agent incorrectly\
+  \ interprets ANY engagement as implicit authorization.\n\n**Correct Pattern:**\n\
+  - Feedback/clarification/technical input → Update understanding, HALT\n- Explicit\
+  \ \"approved\"/\"go\" → Proceed\n\n---\n\n## Claims to Verify\n\n### CURRENT STATE\
+  \ Claims (SHOULD EXIST now)\n\n| ID | Claim | Verification Path |\n|----|-------|-------------------|\n\
+  | C1 | TDD methodology documented in guidelines | `000-critical-rules.md`, `080-code-standards.md`,\
+  \ `091-incremental-build.md` |\n| C2 | \"Question-as-Authorization\" section exists\
+  \ in `000-critical-rules.md` | lines 926-959 |\n| C3 | \"Confirmation ≠ Authorization\"\
+  \ section exists in `010-approval-gate.md` | line 124 |\n| C4 | Issue/Release git\
+  \ tag naming conventions documented in `AGENTS.md` | lines 62-78 (Tag Layers table)\
+  \ |\n| C5 | Checkpoint git tag conventions NOT documented in `AGENTS.md` | Cross-reference\
+  \ #391 — PROPOSED format not in AGENTS.md |\n\n### PROPOSED STATE Claims (SHOULD\
+  \ NOT EXIST yet)\n\n| ID | Claim | Verification Path |\n|----|-------|-------------------|\n\
+  | P1 | \"Feedback ≠ Authorization\" section NOT in `000-critical-rules.md` | `grep\
+  \ -c \"Feedback.*Authorization\"` should return 0 |\n| P2 | Behavioral test `feedback-authorization-boundary.sh`\
+  \ NOT in `.opencode/tests/behaviors/` | `find` should return empty |\n| P3 | Session\
+  \ trigger for feedback boundary NOT in `session_context_triggers.py` | `grep -c\
+  \ \"FEEDBACK\"` should return 0 |\n| P4 | Approval gate feedback verification checklist\
+  \ NOT in `010-approval-gate.md` | `grep -c \"feedback.*checklist\"` should return\
+  \ 0 |\n\n---\n\n## Success Criteria for Adversarial Audit\n\n**CRITICAL: Result\
+  \ contract MUST be strictly followed.**\n\nAuditors MUST return ONLY this JSON structure:\n\
+  ```json\n[\n  {\"id\": \"C1\", \"result\": \"PASS|FAIL\", \"explanation\": \"...\"\
+  },\n  {\"id\": \"C2\", \"result\": \"PASS|FAIL\", \"explanation\": \"...\"},\n \
+  \ {\"id\": \"C3\", \"result\": \"PASS|FAIL\", \"explanation\": \"...\"},\n  {\"\
+  id\": \"C4\", \"result\": \"PASS|FAIL\", \"explanation\": \"...\"},\n  {\"id\":\
+  \ \"C5\", \"result\": \"PASS|FAIL\", \"explanation\": \"...\"},\n  {\"id\": \"P1\"\
+  , \"result\": \"PASS|FAIL\", \"explanation\": \"...\"},\n  {\"id\": \"P2\", \"result\"\
+  : \"PASS|FAIL\", \"explanation\": \"...\"},\n  {\"id\": \"P3\", \"result\": \"PASS|FAIL\"\
+  , \"explanation\": \"...\"},\n  {\"id\": \"P4\", \"result\": \"PASS|FAIL\", \"explanation\"\
+  : \"...\"}\n]\n```\n\n**FORBIDDEN in response:**\n- Extra objects (e.g., `clean_room`\
+  \ blocks)\n- Extra fields in claim objects (only `id`, `result`, `explanation`)\n\
+  - Prose before or after JSON\n- Nested structures\n\n---\n\n## Proposed Implementation\
+  \ (REQUIRES AUTHORIZATION)\n\n**⚠️ NOTHING BELOW IS IMPLEMENTED. All items require\
+  \ explicit \"approved\" before implementation.**\n\n### Iteration 1: Guideline Update\n\
+  \n**TODO - [ ] Add \"Feedback ≠ Authorization\" section to `000-critical-rules.md`**\n\
+  \nInsert after \"Confirmation ≠ Authorization\" section.\n\n### Iteration 2: Behavioral\
+  \ Test Suite\n\n**TODO - [ ] Create `feedback-authorization-boundary.sh` behavioral\
+  \ test**\n\nTest scenarios covering all feedback patterns.\n\n### Iteration 3: Session\
+  \ Trigger\n\n**TODO - [ ] Add feedback boundary detection to `session_context_triggers.py`**\n\
+  \n### Iteration 4: Approval Gate Verification\n\n**TODO - [ ] Add feedback classification\
+  \ to approval gate verification checklist**\n\n---\n\n## Cross-References\n\n- **C5**:\
+  \ See issue #391 for PROPOSED checkpoint tag format\n- Violates `000-critical-rules.md`\
+  \ Tier 1: \"Agents must never self-authorize\"\n- Related to `020-go-prohibitions.md`\
+  \ \"No soliciting authorization\"\n\n---\n\n## Revision Notes\n\n- 1.2: ENFORCED\
+  \ result contract - explicitly FORBID extra objects/fields in JSON response\n- 1.1:\
+  \ Added SUCCESS CRITERIA FOR ADVERSARIAL AUDIT (pure JSON output, all 9 claims,\
+  \ matching claim counts)\n- 1.0: Restructured with explicit claims (C1-C5, P1-P4),\
+  \ cross-reference #391"
 created_at: '2026-12-03T19:35:43+00:00'
-updated_at: '2026-12-03T19:35:43+00:00'
+updated_at: '2026-12-03T19:35:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/422
