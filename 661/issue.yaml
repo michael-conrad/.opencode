@@ -1,7 +1,25 @@
 title: '[PHASE] Item A: Add sub-folder repo mappings to session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Phase Item A — Add Sub-folder Repo Mappings to session-init\n\n**Parent\
+  \ plan:** #660\n**Spec:** #630\n\n### Task\nPort the mapping loop from `session_context_identity.py`\
+  \ (lines 295–316) into `session-init`'s stdout emission block (after line 801).\
+  \ Iterate `get_submodule_dirs()`, for each submodule path run `git remote get-url\
+  \ origin`, parse owner/repo using existing `parse_git_remote_url()`, and emit a\
+  \ YAML block:\n\n```yaml\n## Sub-folder Repo Mappings\nsubmodules:\n  - path: .opencode\n\
+  \    owner: michael-conrad\n    repo: .opencode\n    platform: github\n```\n\n###\
+  \ Success Criteria\n- **SC-1**: session-init stdout contains `## Sub-folder Repo\
+  \ Mappings` with YAML structure\n- **SC-4a**: test-enforcement.sh migrated to test\
+  \ session-init output\n- **SC-4b**: wrong-api-routing-submodule.sh references session-init\n\
+  - **SC-4c**: issue-operations-submodule-routing.sh references session-init\n- **SC-4d**:\
+  \ degraded-mode-session-identity.sh tests session-init output\n\n### Dependencies\n\
+  - None (Item A is the foundational item)\n\n### RED Tests Required\n- `tests/behaviors/630-sc1-session-init-subfolder-mappings.sh`\n\
+  - Updates to existing test files for SC-4a through SC-4d\n\n### Files Affected\n\
+  - Modify `.opencode/tools/session-init`\n- Modify `.opencode/tests/test-enforcement.sh`\n\
+  - Modify `.opencode/tests/behaviors/wrong-api-routing-submodule.sh`\n- Modify `.opencode/tests/behaviors/issue-operations-submodule-routing.sh`\n\
+  - Modify `.opencode/tests/behaviors/degraded-mode-session-identity.sh`\n- Create\
+  \ `tests/behaviors/630-sc1-session-init-subfolder-mappings.sh`\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:54:28+00:00'
-updated_at: '2026-12-03T19:54:28+00:00'
+updated_at: '2026-12-03T19:54:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/661
