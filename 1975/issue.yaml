@@ -2,7 +2,8 @@ title: '[SPEC] Remove git config watchdog and all git calls from session-enforce
   — keep only session-init injection and mode-switch stripping'
 status: closed
 labels:
-- needs-approval,SPEC
+- spec
+- approved-for-pr
 body: '> **Full spec and plan artifacts: [https://github.com/michael-conrad/.opencode/tree/issues-data/1975/]**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
   branch.
@@ -63,7 +64,7 @@ body: '> **Full spec and plan artifacts: [https://github.com/michael-conrad/.ope
 
   🤖 '
 created_at: '2026-07-17T02:53:59+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:54:02+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -75,3 +76,4 @@ sweep_evidence: 'The requested end-state already exists in the live tree: plugin
   actionable.'
 number: 1975
 github_url: https://github.com/michael-conrad/.opencode/issues/1975
+remote_url: https://github.com/michael-conrad/.opencode/issues/1975
