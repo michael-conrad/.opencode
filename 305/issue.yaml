@@ -1,7 +1,10 @@
 title: '[INVESTIGATE] obra/superpowers — skill-enforcement overlap analysis'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: Exploratory investigation, no longer relevant. The overlap analysis
+  concluded "Do not import" — our existing critical violations, dispatch gates, and
+  session-enforcement.ts already provide stricter enforcement than what superpowers
+  offers. No action item remains.'
 created_at: '2026-12-03T19:25:13+00:00'
-updated_at: '2026-12-03T19:25:13+00:00'
+updated_at: '2026-12-03T19:25:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/305
