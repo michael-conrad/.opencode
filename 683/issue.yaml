@@ -1,8 +1,94 @@
 title: '[SPEC] Content classification gate + local-first issue architecture — unify
   #571, #585'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Content classification gate + local-first issue architecture — unify
+  #571, #585
+
+
+  **Canonical spec:** `.issues/<N>-content-classification-gate/spec.md` in the submodule
+  repo
+
+
+  ## Summary
+
+
+  Unify two open specs into one architectural fix: stop agents from posting internal
+  reasoning, decision logs, and non-stakeholder content to the remote GitHub issue
+  tracker. Mandate that `.issues/` is the canonical storage for all internal artifacts;
+  GitHub/GitBucket receives only exec summaries.
+
+
+  ## Prerequisite
+
+
+  **#523** (`.issues/` git worktree + `remote.md`/`spec.md` separation + sync push/pull)
+  — must land first. The `remote.md`/`spec.md` file decoupling is the foundation for
+  this spec''s content routing.
+
+
+  ## What Changes
+
+
+  | Area | Description |
+
+  |------|-------------|
+
+  | **Content classification gate** | Before every comment post: classify as `stakeholder`
+  or `internal`. Internal → `.issues/` only. Stakeholder → write exec summary to `remote.md`
+  then sync push. |
+
+  | **Routing enforcement** | All `github_*` / `gitbucket-api` issue calls route through
+  `issue-operations` dispatcher. Absorbs #571. |
+
+  | **Decision Log fix** | `assemble-work.md` Step 7 writes to `.issues/` local storage,
+  not GitHub comments |
+
+  | **Skill card bypasses** | ~35-40 skill files with direct `github_*` calls → route
+  through dispatcher |
+
+  | **Spec body staleness** | When a comment revises/corrects the spec: update `remote.md`,
+  sync push, update `spec.md` if canonical detail changes |
+
+  | **`.issues/` canonical storage** | Phase tracking, task tracking, detailed plans,
+  reasoning, decision logs all in `.issues/`. GitHub receives exec summaries only.
+  |
+
+
+  ## Supersedes
+
+
+  - **#571** — Platform routing enforcement (absorbed into routing enforcement area)
+
+  - **#585** — Phase tracking sub-issues/comments bypass `.issues/` (absorbed into
+  content classification gate + `.issues/` canonical storage)
+
+  - **#60** — Track branch model (superseded by #523 worktree approach; closed as
+  not_planned)
+
+
+  ## Out of Scope
+
+
+  - #523''s worktree setup, `remote.md`/`spec.md` separation, and sync push/pull tooling
+  — prerequisite infrastructure, not redefined here
+
+  - `.issues/` infrastructure beyond routing and content classification (tooling changes
+  belong to #523)
+
+  - Existing `.issues/` data migration (handled by #523 Item 6)
+
+
+  ## Dependencies
+
+
+  1. #523 (strict prerequisite — `.issues/` worktree + `remote.md` + sync must land
+  first)
+
+  2. Phases within this spec are sequential
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:56:03+00:00'
-updated_at: '2026-12-03T19:56:03+00:00'
+updated_at: '2026-12-03T19:56:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/683
