@@ -1,7 +1,103 @@
 title: 'Phase 2: Hard Delete Deprecated Skills'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Phase 2: Hard Delete Deprecated Skills
+
+
+  Parent: #469 ([PLAN] Consolidate Auditor Skills)
+
+
+  ## STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  ## Why this phase exists
+
+
+  Cleanup. Once Phase 1 provides complete replacement, deprecated skill directories
+  must be removed to prevent dual invocation paths and confusion.
+
+
+  ## What it must accomplish
+
+
+  - Delete 5 skill directories: `spec-auditor`, `plan-fidelity-auditor`, `concern-separation-auditor`,
+  `coherence-auditor`, `guideline-auditor`
+
+  - Update SKILL.md cross-references in `issue-review`, `verification-before-completion`,
+  `verification-enforcement`
+
+  - Deprecation errors for old invocation paths redirect to new syntax
+
+
+  ## How to verify completion
+
+
+  - **SC-2-1:** Directory check: `ls -d .opencode/skills/*-auditor/` returns adversarial-audit
+  only
+
+  - **SC-2-2:** Cross-reference sweep: grep for deprecated skill names in SKILL.md
+  files returns zero matches
+
+  - **SC-2-3:** Behavioral test: `/skill spec-auditor` returns deprecation error pointing
+  to `adversarial-audit --task spec-audit`
+
+  - **SC-2-4:** Deprecation message test: verify redirect message shows new invocation
+  syntax
+
+
+  ## What could go wrong
+
+
+  - **Risk-2-1:** Missed reference in non-pipeline file → grep sweep across entire
+  repo
+
+  - **Risk-2-2:** External documentation still references old skills → add to changelog,
+  update docs/ if present
+
+
+  ## Dependencies
+
+
+  Phase 1 (replacement infrastructure must exist).
+
+
+  ## Concern Boundary
+
+
+  **Leaving:** Infrastructure creation (task files complete)
+
+  **Entering:** Cleanup and migration (no new functionality)
+
+  **Handoff:** All deprecated functionality must have replacement before deletion
+
+
+  ## Files Affected
+
+
+  | Directory/File | Action |
+
+  |----------------|--------|
+
+  | `.opencode/skills/spec-auditor/` | Delete (entire directory) |
+
+  | `.opencode/skills/plan-fidelity-auditor/` | Delete (entire directory) |
+
+  | `.opencode/skills/concern-separation-auditor/` | Delete (entire directory) |
+
+  | `.opencode/skills/coherence-auditor/` | Delete (entire directory) |
+
+  | `.opencode/skills/guideline-auditor/` | Delete (entire directory) |
+
+  | `.opencode/skills/issue-review/SKILL.md` | Modify (update Cross-References) |
+
+  | `.opencode/skills/verification-before-completion/SKILL.md` | Modify (update Cross-References)
+  |
+
+  | `.opencode/skills/verification-enforcement/SKILL.md` | Modify (update Cross-References)
+  |
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:38:57+00:00'
-updated_at: '2026-12-03T19:38:57+00:00'
+updated_at: '2026-12-03T19:39:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/471
