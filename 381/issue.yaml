@@ -1,7 +1,68 @@
 title: '[SPEC-REV] Multi-Model Sub-Agent Dispatch for Dual-Adversarial Auditor Cross-Validation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Root Cause\n\nThe `task()` built-in tool has no model selection parameter\
+  \ — every sub-agent inherits the orchestrator's model. The dual-adversarial auditor\
+  \ pattern from #365, #364, #362 requires two different cloud models evaluating the\
+  \ same evidence independently. The current clean-room mechanism (`opencode-cli run\
+  \ --model` via bash) is the correct approach — the AI agent cannot test AI agent\
+  \ skill changes from within itself.\n\n## Scope\n\nCreate `.opencode/agents/` directory\
+  \ with markdown agent files for the 7 qualified auditor models, plus a thin skill\
+  \ wrapper for dual-auditor cross-validation dispatch. Configuration-only — no engine\
+  \ changes required.\n\n## Fix Approach\n\n### Phase 1: Auditor Agent Files\n\nCreate\
+  \ `.opencode/agents/` with one markdown file per qualified model from `qualified-auditor-pool.sh`.\
+  \ Each file specifies:\n- `mode: subagent`\n- `model: ollama/:cloud`\n- `description`:\
+  \ adversarial auditing of model output\n- `permission`:\n  - `read`: allow\n  -\
+  \ `glob`: allow\n  - `grep`: allow\n  - `skill`: allow\n  - `webfetch`: allow\n\
+  \  - `websearch`: allow\n  - `edit`: deny\n  - `bash`: deny\n  - `task`: deny\n\
+  \  - `todowrite`: deny\n  - `question`: deny\n- Prompt instructing the model it\
+  \ is an autonomous adversarial auditor\n\n**7 agents:** (deepseek-v4-pro and devstral-2\
+  \ removed — not in ollama cloud pool)\n\n1. `auditor-deepseek-flash` (model: `ollama/deepseek-v4-flash:cloud`)\n\
+  2. `auditor-deepseek-v3` (model: `ollama/deepseek-v3.2:cloud`)\n3. `auditor-glm-5.1`\
+  \ (model: `ollama/glm-5.1:cloud`)\n4. `auditor-glm-5` (model: `ollama/glm-5:cloud`)\n\
+  5. `auditor-mistral-large` (model: `ollama/mistral-large-3:675b-cloud`)\n6. `auditor-kimi-k2`\
+  \ (model: `ollama/kimi-k2.6:cloud`)\n7. `auditor-qwen3.5` (model: `ollama/qwen3.5:397b-cloud`)\n\
+  \n### Phase 2: Skill Wrapper\n\nCreate skill (`adversarial-audit`) wrapping dual-auditor\
+  \ dispatch:\n- Task `cross-validate`: dispatch two auditor sub-agents, collect JSON\
+  \ verdicts, enforce consensus gate\n- Task `resolve-models`: cross-family model\
+  \ selection excluding orchestrator's model\n- Task `completion`: halt guarantee\n\
+  \n### Phase 3: Infrastructure Updates\n\n- Fix stale comment in `qualified-auditor-pool.sh`\
+  \ (says \"These 6 models\" but lists 7)\n- `helpers.sh` `behavior_adversarial_eval`\
+  \ already uses `opencode-cli run` — this is the correct clean-room pattern; no change\
+  \ needed\n- Update SC-5 to validate `opencode-cli run` as correct, not mark it as\
+  \ a workaround\n\n## Success Criteria\n\n| # | Criterion | Verification | Semantic\
+  \ Intent |\n|---|-----------|--------------|-----------------|\n| SC-1 | `.opencode/agents/`\
+  \ 7 auditor files with correct model, permissions, prompt | `ls agents/auditor-*.md\
+  \ | wc -l` = 7; each has `mode: subagent`, correct `model:`, 6 allow + 5 deny |\
+  \ 6 allow (read, glob, grep, skill, webfetch, websearch), 5 deny (edit, bash, task,\
+  \ todowrite, question). Auditors are leaf evaluators only. |\n| SC-2 | `qualified-auditor-pool.sh`\
+  \ comment reads \"These 7 models\" | Line 4: `# These 7 models passed both skill-listing\
+  \ and file-reading probes` | Comment matches actual pool count |\n| SC-3 | All 7\
+  \ agents appear in `opencode agent list` | Output includes all 7 agent names | CLI\
+  \ registration works end-to-end |\n| SC-4 | `adversarial-audit` skill with cross-validate,\
+  \ resolve-models, completion tasks | SKILL.md + 3 task files exist | Skill structurally\
+  \ complete |\n| SC-5 | `behavior_adversarial_eval` uses `opencode-cli run` for clean-room\
+  \ behavioral testing | `helpers.sh` contains `opencode-cli run` calls; test harness\
+  \ invokes model externally | `opencode-cli run` is the correct mechanism — the AI\
+  \ agent cannot test itself. Clean-room external invocation via `opencode-cli` is\
+  \ the only way to validate agent behavior changes. |\n| SC-6 | Dual-auditor cross-validation\
+  \ dispatch behavioral test | Two different-family auditors independently evaluate\
+  \ → structured JSON verdicts → consensus gate | Cross-family consensus prevents\
+  \ single-model bias |\n| SC-7 | Content-verification: 7 agent files, 6 allow + 5\
+  \ deny | Per file: `allow:` count = 6, `deny:` count = 5 | Permission surface is\
+  \ security boundary |\n| SC-8 | Auditor independently fetches live docs on fake\
+  \ API claim | Present \"requests.get() has `timeout_ms`\" → auditor fetches docs\
+  \ → returns FAIL | Validates auditor independence end-to-end |\n\n## Dependencies\n\
+  \nNone.\n\n## Related Issues\n\n- #365, #364, #362, #360\n\n---\n\n## Drift-Detection\
+  \ Revision (2026-05-09)\n\nAdversarial-audit drift-detection found 4 divergences\
+  \ between original spec and implementation:\n\n| Drift | Decision | Rationale |\n\
+  |-------|----------|-----------|\n| 9→7 agent files | Align spec to impl | 2 models\
+  \ removed from ollama cloud pool |\n| 7 allow + 4 deny → 6 allow + 5 deny | Align\
+  \ spec to impl | `question` is deny — leaf evaluators |\n| \"9 models\" → \"7 models\"\
+  \ in pool | Align spec to impl | Pool has 7 models |\n| SC-5: opencode-cli run vs\
+  \ task() | Validate opencode-cli as correct | AI agent cannot test itself; opencode-cli\
+  \ run is the mandatory clean-room boundary |\n\n\U0001F916 Co-authored with AI:\
+  \ OpenCode (ollama-cloud/glm-5.1) revised"
 created_at: '2026-12-03T19:32:28+00:00'
-updated_at: '2026-12-03T19:32:28+00:00'
+updated_at: '2026-12-03T19:32:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/381
