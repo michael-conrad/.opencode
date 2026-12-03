@@ -1,4 +1,88 @@
 labels:
 - spec-cleared
 - approved-for-pr
-updated_at: '2026-08-18T14:31:19+00:00'
+updated_at: '2026-12-03T18:58:59+00:00'
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2296/
+
+
+  ## Problem
+
+
+  Skill card task dispatch wording uses dead-weight link text. Across 50 SKILL.md
+  files, 48 contain dispatch links and all 255 dispatch links use `[text]` that restates
+  the path (e.g., `[gh-cli/tasks/authenticate.md](.opencode/skills/gh-cli/tasks/authenticate.md)`),
+  duplicating the URL and giving the tasked sub-agent zero semantic context until
+  it opens the file. The deck already documents the correct semantic pattern in body
+  cross-references and DISPATCH_GATE tables but never applies it to actual dispatch
+  strings — an internal contradiction that every new skill card inherits.
+
+
+  ## Scope
+
+
+  - Rewrite all 255 dispatch link `[text]` values across the 48 affected SKILL.md
+  files as condensations of their task card''s purpose statement (URL remains the
+  path).
+
+  - Correct purpose statements that fail the condensation audit (not condensable,
+  not outcome-as-subject, not distinctive from siblings).
+
+  - Convert `playwright-cli` and `completion-core` from legacy table dispatch format
+  to the canonical checkbox-list sub-bullets format.
+
+  - Convert the audit skill''s 4 placeholder dispatch links to semantic templates.
+
+  - Add a structural condensation-format validation gate to `skill-creator` and lock
+  the condensation dispatch template in the two reference documents.
+
+
+  **Out of scope:**
+
+  - Behavioral RED/GREEN enforcement test for the condensation rule — enforcement
+  is a structural validation-gate check, not a behavior fix.
+
+  - Any change to the dispatch-link URL/path structure — only the `[text]` anchor
+  content changes.
+
+  - The body cross-reference form (`Read [the full operating protocol](path)`) — already
+  correct, not in scope.
+
+
+  ## Approach
+
+
+  Rewrite every dispatch link `[text]` as a condensation of the linked task card''s
+  Purpose statement, preserving the URL as the path. Correct purpose statements that
+  fail the condensation audit. Convert the two legacy-format skills to the canonical
+  checkbox-list format and the audit skill''s placeholder links to semantic templates.
+  Add a structural condensation-format validation gate to skill-creator and lock the
+  condensation dispatch template in the two reference documents. Enforcement is a
+  structural condensation-format check, not a behavioral RED test.
+
+
+  ## Impact
+
+
+  - **Risk:** Condensation rewrites break dispatch routing. **Mitigation:** URL/path
+  stays identical; only `[text]` changes, so routing still resolves.
+
+  - **Risk:** Validation gate too strict or too loose. **Mitigation:** Unit-test the
+  gate (positive: condensation passes; negative: path-restatement FAILs) before shipping.
+
+  - **Risk:** Purpose corrections cause semantic drift. **Mitigation:** Each corrected
+  purpose is a separate atomic work unit with intent-preservation review.
+
+
+  **Dependencies:** `reference/task-card-structure-standards.md` §4 and `reference/skill-card-description-standards.md`
+  define the condensation source and format contracts; `skill-creator/scripts/validate_skill_cards.py`
+  hosts the validation gate.
+
+
+  **Call to action:** Review and approve this spec to begin implementation.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2296
