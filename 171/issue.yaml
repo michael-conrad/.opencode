@@ -1,8 +1,138 @@
 title: '[SPEC-FIX] Agent Enters Read-Only Research Spiral After Authorization — Implementation-First
   Gate Bypass'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Agent Enters Read-Only Research Spiral After Authorization — Implementation-First
+  Gate Bypass
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-27
+
+
+  ---
+
+
+  ## Objective
+
+
+  Fix the agent behavioral regression where authorization triggers additional read-only
+  research instead of immediate implementation dispatch. When a user says "approved"
+  or "go", the agent MUST transition to the implementation dispatch chain within a
+  bounded number of tool calls — not enter an unbounded metadata-gathering spiral.
+
+
+  ## Bug Report (Condensed)
+
+
+  **Trigger:** User says `#158 phase 2.5 approved for implementation and code review`
+
+
+  **Expected behavior:** Authorization → `approval-gate verify` → `git-workflow pre-work`
+  → `divide-and-conquer assemble-work` → first file modification
+
+
+  **Actual behavior:** Authorization → 8+ consecutive read-only tool calls (`github_issue_read`,
+  `github_search_issues`, `task(sub-agent)` for JSON parsing) → zero file modifications
+  → user intervention required
+
+
+  **Impact:** Every authorized implementation task is at risk of the same spiral.
+  Context budget wasted. User trust eroded.
+
+
+  ## Root Cause Analysis
+
+
+  ### Cause 1: Implementation-First Gate Exists but is Weakly Enforced
+
+  `000-critical-rules.md` §"Implementation-First Gate" states that halting with zero
+  file modifications is a critical violation. However, the gate is enforced at completion
+  time ("reporting complete"), not at authorization time ("after receiving authorization,
+  begin implementing"). The agent can spend unlimited context on read-only research
+  between authorization and the first file modification without triggering the gate.
+
+
+  ### Cause 2: `approval-gate` Skill Lacks a "Dispatch Window" Bound
+
+  The `approval-gate` skill''s `verify-authorization` task verifies authorization,
+  scope, and sub-issues. But there is NO step that says: "After Step 6 (auto-dispatch),
+  if N tool calls have occurred without a file modification, HALT and self-correct."
+  The skill ends with "route to next skill" but provides no guard against infinite
+  intermediate dispatch or sub-agent calls.
+
+
+  ### Cause 3: Sub-Agent Abuse for Trivial Parsing
+
+  The agent dispatched two `task(subagent_type="general")` calls to parse `github_issue_read`
+  JSON output that had already been fetched into context. Sub-agents are for heavy
+  work dispatch, not JSON parsing. Their near-zero cost makes them tempting, but they
+  consume context budget and create delay between authorization and implementation.
+
+
+  ## Success Criteria
+
+
+  - [ ] **SC 1: Post-Authorization Dispatch Bound** — After `approval-gate --task
+  verify-authorization` returns `authorized`, the agent MUST invoke `git-workflow
+  --task pre-work` within at most 3 subsequent tool calls. If more than 3 tools calls
+  occur without reaching `pre-work`, HALT and report the delay.
+
+  - [ ] **SC 2: Implementation-First Gate Triggered at Authorization Time** — Update
+  `000-critical-rules.md` §Implementation-First Gate to trigger when authorization
+  is received, not just at completion time. The gate stops research spirals before
+  they start.
+
+  - [ ] **SC 3: Sub-Agent Restriction for Read-Only Parsing** — Guidelines updated:
+  after authorization is received, sub-agent dispatch for parsing already-fetched
+  data is PROHIBITED. Sub-agents are for implementation work only.
+
+  - [ ] **SC 4: Behavioral Test** — Add `.opencode/tests/behaviors/post-auth-dispatch-bound.sh`
+  that simulates an authorization scenario and verifies: (a) no more than 3 tool calls
+  between authorization and `pre-work`, (b) first file modification occurs within
+  5 tool calls total after authorization.
+
+  - [ ] **SC 5: No Context Budget Exhaustion** — After the fix, an agent receiving
+  "approved" must have at least 70% of its context budget remaining when the first
+  file modification occurs (measured via word count estimation).
+
+
+  ## Files Affected
+
+
+  - `.opencode/guidelines/000-critical-rules.md` — Strengthen Implementation-First
+  Gate (authorization-time trigger)
+
+  - `.opencode/skills/approval-gate/tasks/verify-authorization.md` — Add post-auth
+  dispatch window bound
+
+  - `.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md` —
+  Add tool-call count enforcement
+
+  - `.opencode/guidelines/060-tool-usage.md` — Add sub-agent restriction for read-only
+  parsing post-auth
+
+  - `.opencode/tests/behaviors/post-auth-dispatch-bound.sh` — New behavioral enforcement
+  test
+
+  - `.opencode/tests/behaviors/post-auth-no-spiral.sh` — New test: verify no research
+  spiral after authorization
+
+
+  ## Related Issues
+
+
+  - See #99 for the related but distinct issue of pre-creation authorization deliberation
+  latency.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)
+
+  '
 created_at: '2026-12-03T19:15:14+00:00'
-updated_at: '2026-12-03T19:15:14+00:00'
+updated_at: '2026-12-03T19:15:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/171
