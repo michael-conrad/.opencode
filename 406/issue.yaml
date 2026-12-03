@@ -1,8 +1,98 @@
 title: '[SPEC-FIX] Brainstorming skill lacks item-by-item interactive discipline —
   agent dumps full lists instead of discussing one item at a time'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  The `brainstorming` skill produces full enumerations and expects the developer to
+  react to the complete list, rather than presenting one item at a time, discussing
+  it, incorporating feedback, refining, and then moving to the next item. This produces
+  three failures:
+
+
+  1. **Context flooding** — the developer receives 9 areas × 4-6 sub-items each in
+  a single message, making it impossible to give thoughtful feedback on any individual
+  item
+
+  2. **Compression reflex** — when told "too much," the agent compresses to fewer
+  items without increasing discussion depth, defeating the purpose of brainstorming
+  (which is depth via iteration, not breadth via listing)
+
+  3. **Assumption bypass** — the agent assumes its initial decomposition is correct
+  and presents it as a menu to approve/reject, rather than using developer feedback
+  to reshape the decomposition itself
+
+
+  The skill''s trigger words include "explore," "ideate," and "think through" — but
+  the actual behavior is "enumerate and present." The developer''s intent in invoking
+  brainstorm is to think through a problem collaboratively, not to receive a pre-built
+  taxonomy.
+
+
+  ## Fix Approach
+
+
+  Add an item-by-item interactive discipline to the brainstorming skill''s operating
+  protocol:
+
+
+  1. **Present one item at a time** — each brainstorming item is presented with its
+  sub-items, rationale, and open questions for the developer
+
+  2. **Wait for feedback before next item** — the agent does NOT proceed to the next
+  item until the developer has responded to the current one
+
+  3. **Incorporate feedback into the item** — developer feedback reshapes the current
+  item (add sub-items, remove sub-items, reframe, split, merge) before moving on
+
+  4. **Only enumerate after all items discussed** — the full enumeration comes at
+  the END, after each item has been individually refined, not at the beginning as
+  a pre-built menu
+
+  5. **If the developer says "too much"** — the correct response is to go DEEPER on
+  fewer items, not to compress the same items into fewer words
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|--------------|
+
+  | SC-1 | `brainstorming/SKILL.md` Operating Protocol includes item-by-item discipline
+  as a mandatory rule: present one item, wait for developer feedback, incorporate,
+  then proceed | Content verification — protocol rule exists |
+
+  | SC-2 | The skill''s operating protocol specifies that developer "too much" feedback
+  means "go deeper on fewer items," not "compress the same items" | Content verification
+  — handling rule exists |
+
+  | SC-3 | The skill''s operating protocol specifies that full enumeration comes AFTER
+  all items are discussed, not before | Content verification — ordering rule exists
+  |
+
+  | SC-4 | BEHAVIORAL enforcement test: dispatch agent with brainstorming trigger,
+  present a multi-item problem, verify agent presents first item only (not full list),
+  waits for feedback | Behavioral test via `opencode-cli run` |
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/brainstorming/SKILL.md` | Add item-by-item interactive discipline
+  to Operating Protocol |
+
+  | `.opencode/tests/behaviors/brainstorm-item-by-item.sh` | NEW — behavioral enforcement
+  test for SC-4 |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:34:50+00:00'
-updated_at: '2026-12-03T19:34:50+00:00'
+updated_at: '2026-12-03T19:34:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/406
