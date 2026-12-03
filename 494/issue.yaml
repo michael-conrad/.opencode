@@ -1,7 +1,81 @@
 title: '[SPEC] Replace default.txt base system prompt with skill-deck-optimized version'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nReplace the hardcoded `packages/opencode/src/session/prompt/default.txt`\
+  \ base system prompt with a skill-deck-optimized version that is loaded via `agent.build.prompt`\
+  \ and `agent.plan.prompt` configuration keys in `opencode.jsonc`.\n\n## Problem\n\
+  \nThe current `default.txt` base system prompt (~80 lines) has several issues:\n\
+  \n1. **Token waste on self-defeating rules** — token minimization mandates cause\
+  \ agents to over-truncate responses, losing important context\n2. **Proactivity\
+  \ encourages vibe coding** — \"you are allowed to be proactive\" leads agents to\
+  \ implement without authorization, causing hours of reverted work\n3. **No skill-deck\
+  \ deferral** — behavioral rules are restated inline instead of pointing to the skill\
+  \ deck\n4. **No project-local tooling mandate** — examples use bare `pytest`, `npm`\
+  \ etc. instead of `uv run pytest`, PATH-prefixed invocations\n5. **No provenance/attribution**\
+  \ — missing SPDX copyright, license, provenance headers, AI co-authorship rules\n\
+  6. **No sub-agent discipline** — no guidance on decomposing tasks, dispatching scoped\
+  \ goals vs micromanagement\n7. **No development cycle** — no mention of TDD, VbC,\
+  \ adversarial audits, behavior tests, remediation loops\n8. **Insecure URL practice**\
+  \ — \"never guess URLs\" is unenforceable; needs verification mandate\n9. **No external\
+  \ communication discipline** — agents chat via issue comments instead of chat, use\
+  \ `#NNN` shorthand\n10. **Emoji rule conflates structural iconography with chat\
+  \ emoticons**\n\n## Replacement Prompt\n\nThe full replacement text is in `.opencode/prompts/default.txt`\
+  \ (created alongside this spec). Key changes:\n\n| Section | Original | Replacement\
+  \ |\n|---------|----------|-------------|\n| Identity | \"software engineering tasks\"\
+  \ | \"accomplish tasks\" (general) |\n| URL rule | \"never guess URLs\" (unenforceable)\
+  \ | Verification mandate with disclosure |\n| Help/feedback | opencode-only | +\
+  \ `.opencode/` feedback URL |\n| Tone | \"should be concise\" (soft) | \"precision\
+  \ and directness\" + word count targets (50/150 advisory) |\n| Emojis | \"never\
+  \ use emojis\" | Chat emoticons prohibited; structural iconography permitted |\n\
+  | Proactiveness | \"allowed to be proactive\" | Explicit authorization required;\
+  \ brainstorm skill auto-invoke |\n| Conventions | \"check package.json\" | Live-source\
+  \ verification mandate; training data/memory untrusted |\n| Security | \"don't commit\
+  \ secrets\" | + don't probe for secrets; mask/redact in env checks |\n| Code style\
+  \ | \"no comments\" | + SPDX/provenance headers; AI co-authorship; no false claims\
+  \ |\n| Dev cycle | \"implement, verify\" | Full cycle: behavior tests → TDD → VbC\
+  \ → adversarial audit → remediation → post-impl behavior tests |\n| Tool usage |\
+  \ \"prefer Task tool\" | + sub-agent dispatch discipline; atomic decomposition;\
+  \ cleanroom; no micromanagement |\n| Examples | bare `pytest`, `npm` | Project-local:\
+  \ `uv run pytest`, `./gradlew test`, `PATH=.tools/node/bin:$PATH npx tsc --noEmit`\
+  \ |\n| External comms | (absent) | Executive-summary format; active voice; no I/we/you;\
+  \ full verified URLs; no `#NNN` shorthand |\n\n## Implementation\n\n1. Create `.opencode/prompts/default.txt`\
+  \ with the replacement prompt text\n2. Add `agent.build.prompt` and `agent.plan.prompt`\
+  \ config keys to `opencode.jsonc`\n3. Verify the config against the opencode schema\n\
+  4. Defer model-specific variants (anthropic, kimi, trinity) to a separate spec\n\
+  5. End-to-end cleanroom test: verify distinguishable prompt content reaches model\n\
+  \n## Affected Files\n\n- `.opencode/prompts/default.txt` — New file (replacement\
+  \ prompt)\n- `.opencode/opencode.jsonc` — Add `agent.*.prompt` config keys\n\n##\
+  \ Single Concern\n\nThis spec addresses exactly one concern: replacing the `default.txt`\
+  \ base system prompt with a skill-deck-optimized version loaded via configuration.\n\
+  \n## Success Criteria\n\n| SC# | Criterion | Verification Method |\n|-----|-----------|---------------------|\n\
+  | SC-1 | `.opencode/prompts/default.txt` exists with replacement prompt | `ls .opencode/prompts/default.txt`\
+  \ returns exit 0 |\n| SC-2 | `opencode.jsonc` has `agent.build.prompt` and `agent.plan.prompt`\
+  \ keys pointing to the prompt file | `grep -c 'agent.*prompt' .opencode/opencode.jsonc`\
+  \ returns ≥1 |\n| SC-3 | Config validates against opencode JSON schema | Schema\
+  \ validation passes |\n| SC-4 | No bare command examples (commands used directly\
+  \ without wrapper scripts) — prohibitions like \"never bare pytest\" are allowed\
+  \ | `python3 -c \"import re, sys; lines=open('.opencode/prompts/default.txt').readlines();\
+  \ cmd=re.compile(r'\\b(pytest|jest|node|npm|npx|eslint)\\b'); wrap=re.compile(r'(uv\
+  \ run |npx |\\./|uvx |PATH=)'); found=[(i+1,l.strip()) for i,l in enumerate(lines)\
+  \ if [m for m in cmd.finditer(l) if not wrap.search(l[:m.start()]) and 'never bare'\
+  \ not in l[:m.start()]]]; print(f'NO_BARE_COMMANDS') if not found else [print(f'BARE\
+  \ L{ln}: {txt}') for ln,txt in found]\"` |\n| SC-5 | Prompt contains skill-deck\
+  \ deferral references | `grep -c 'skill' .opencode/prompts/default.txt` returns\
+  \ ≥3 |\n| SC-6 | Agent uses custom prompt override end-to-end | Run `opencode-cli\
+  \ run` from a cleanroom project with `{file:./prompts/default.txt}` pointing to\
+  \ a distinguishable test prompt; agent identifies as the test identity |\n\n## Verification\n\
+  \nCleanroom end-to-end test confirmed: `{file:./prompts/default.txt}` override reaches\
+  \ the model. \nTest used a distinguishable identity prompt (\"TEST_AGENT_OVERRIDE\"\
+  ) in an isolated git repo \nwith minimal `.opencode/opencode.jsonc` (ollama provider\
+  \ + agent.build.prompt). \nThe model responded with \"PROMPT_OVERRIDE_CONFIRMED\"\
+  , confirming the override.\n\nTest requirements:\n- `env -i` required to strip stray\
+  \ env vars that crash the server backend\n- Local Ollama model for end-to-end verification\n\
+  \n## PR Merge Boundaries\n\nNone. This is standalone.\n\n## Revision Notes\n\n-\
+  \ **v1.3** — Fixed SC-4 verification method (proper Python check with wrapper/prohibition\
+  \ exclusions); updated Verification section to match cleanroom test output\n- **v1.2**\
+  \ — Fixed SC-4 grep pattern to distinguish prohibitions from bare command examples\n\
+  - **v1.1** — Added SC-6 (functional cleanroom test), Implementation step 5, Verification\
+  \ section\n- **v1.0** — Initial creation\n\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:40:28+00:00'
-updated_at: '2026-12-03T19:40:28+00:00'
+updated_at: '2026-12-03T19:40:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/494
