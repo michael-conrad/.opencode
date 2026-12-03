@@ -3,9 +3,52 @@ title: validation/audit sessions discovering deliverable-already-on-trunk leave 
 status: closed
 labels:
 - bug
-body: ''
+body: "## Problem\n\nA validation/audit session that discovers dated evidence that\
+  \ the owning\nticket's deliverable is **already delivered on trunk** has **no obligation\
+  \ to\nupdate the ticket's status** — the session records its verdict in\n`{N}/audit/validation.yaml`\
+  \ and exits, leaving the ticket `open` indefinitely.\n\nObserved instance: `.opencode#2648`.\
+  \ Three fresh-context spec-validation\nrounds on 2026-11-02 (rounds 1–2, then a\
+  \ clean round-3 PASS) each verified\nthe spec's delivery claims true — the R-1 fix\
+  \ was already on trunk via\n`b71a8c1c4` — yet the ticket stayed `open` with no status\
+  \ transition and no\nreconciliation. The false-open state surfaced only when the\
+  \ developer\nencountered it and asked about a PR.\n\nWhy it matters: the developer's\
+  \ status semantics — `open` ⇒ pending work,\n`closed` ⇒ no pending work — are silently\
+  \ violated. A reader checking the\ntracker sees pending work where none exists;\
+  \ diagnosis effort is wasted\nre-deriving the delivered state each session.\n\n\
+  ## Scope\n\nA deck rule (verify card / validation-standards, or the issues card)\
+  \ binding\nthe agent running any validation/audit cycle: when the cycle's executed\n\
+  evidence independently and verifiably shows the owning ticket's deliverables\ncomplete\
+  \ on trunk (no pending work), the agent reconciles the owning ticket\nin the same\
+  \ workflow — `local-issues close --reason completed` (or a triage\nstatus transition\
+  \ via `update --status`) plus remote-tracker reconciliation\nper the issues card\
+  \ — without waiting for the developer to name the state.\n\n## Requirements\n\n\
+  - R-1: A validation/audit cycle whose executed, dated evidence verifiably\n  shows\
+  \ the owning ticket's deliverables already complete on trunk SHALL\n  transition\
+  \ the owning ticket's state (closure with a completed-reason\n  verdict, or an equivalent\
+  \ triage status) and reconcile the remote tracker\n  to that state in the same workflow,\
+  \ recording the verdict grounds on the\n  ticket.\n  - Verification instrument:\
+  \ a validation/audit run against a ticket whose\n    deliverable is verifiably on\
+  \ trunk produced a closed (or\n    triage-status-updated) local record and a matching\
+  \ remote state at the\n    session's end.\n- R-2: The deck SHALL state the ticket-status\
+  \ semantics (`open` ⇒ pending\n  work exists; `closed` ⇒ no pending work) so every\
+  \ ticket-state rule reads\n  against a defined meaning, and SHOULD define the `needs-approval`\
+  \ label's\n  lifecycle (its only definitions live in `attic/`, pre-rip content).\n\
+  \n## Impact\n\n- Consumers: every validation loop (`verify` card §3–§4, spec\n \
+  \ validation-standards §Loop) and every audit/triage session — the loop's\n  only\
+  \ exits are clean PASS and escalation, both passing the ticket's status\n  field\
+  \ entirely.\n- Existing near-miss rules: the verified-resolved reconciliation exception\n\
+  \  (floor) and issues §5 triage path fire only on the developer naming the\n  false\
+  \ state; issues §6 hygiene fires only on local/remote divergence. An\n  internally-consistent\
+  \ false-open state triggers none of them.\n- Risk if unfixed: delivered tickets\
+  \ accumulate as false-open; the exception\n  fires one ticket at a time, only on\
+  \ developer attention.\n- Blast radius: deck content only (`skills/verify/SKILL.md`,\n\
+  \  `skills/spec/references/validation-standards.md`, `skills/issues/SKILL.md`,\n\
+  \  and/or floor.md) — deck-governance card governs admission.\n\n> Full spec and\
+  \ plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2702/\n\
+  \n`Artifacts: .opencode/.issues/2702/`\n"
 created_at: '2026-11-02T15:12:33+00:00'
-updated_at: '2026-12-03T17:58:48+00:00'
+updated_at: '2026-12-03T19:03:44+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2702
 closed_at: '2026-11-02T15:25:26+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2702
