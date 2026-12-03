@@ -69,4 +69,10 @@ body: '# Plan: .opencode#1590 — SKILL.md Trigger Dispatch Table pipeline entry
   | New test script |
 
   '
-updated_at: '2026-06-29T23:34:56+00:00'
+updated_at: '2026-12-03T18:48:08+00:00'
+status: closed
+labels:
+- SPEC-FIX
+- critical
+- skill
+remote_url: https://github.com/michael-conrad/.opencode/issues/1590
