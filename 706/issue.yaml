@@ -1,9 +1,171 @@
 title: Superseded ticket — see remote michael-conrad/.opencode#706
 status: closed
-labels: []
-body: ''
+labels:
+- spec-fix
+- approved-for-pr
+body: '## Problem
+
+
+  Behavioral tests (`tests/behaviors/run-all.sh`) fail to dispatch any model in clean
+  test homes. Three systemic root causes:
+
+
+  ### Root Cause 1: `with-test-home` seeds minimal opencode.jsonc without cloud provider
+
+
+  `seed_model_config()` generates a hardcoded `opencode.jsonc` with only an `ollama`
+  provider pointing to `http://localhost:11434/v1`. This config has no `ollama-cloud`
+  provider entries, no API keys, and no cloud model mappings. When `behavior_run`
+  dispatches `--model ollama/deepseek-v4-flash:cloud` against this config, opencode-cli
+  returns "Session not found" because the required provider config doesn''t exist
+  in the test home.
+
+
+  **Evidence:** Running `opencode-cli run --model ollama/deepseek-v4-flash:cloud`
+  with the minimal seeded config returns "Session not found". Running it with the
+  real `~/.config/opencode/opencode.jsonc` copied in produces 247 words of correct
+  output, including references to `resolve-models`.
+
+
+  ### Root Cause 2: `helpers.sh` model pool populated from `ollama list`, not `opencode-cli
+  models`
+
+
+  `ollama list` returns ALL models known to Ollama, including ones that exist only
+  on Ollama''s cloud proxy and are NOT configured in the user''s `opencode.jsonc`.
+  Models like `qwen3-coder-next:cloud` and `minimax-m2.7:cloud` appear in `ollama
+  list` but `opencode-cli run --model ollama/qwen3-coder-next:cloud` returns "Model
+  not found" because opencode-cli''s config doesn''t include them.
+
+
+  **Evidence:** `opencode-cli models` shows 0 models matching `ollama/qwen3-coder-next:cloud`,
+  while `ollama list` shows it. Pool populated from `opencode-cli models` only includes
+  models actually deployable.
+
+
+  ### Root Cause 3: No sourcing guard in `with-test-home`
+
+
+  When `helpers.sh` sources `with-test-home` to get the `ollama_models()` function,
+  the sourcing triggers the main body (including `usage()` → `exit 2`) because there
+  was no `${BASH_SOURCE[0]} != ${0}` guard. This caused `helpers.sh` to exit during
+  `source` with code 2.
+
+
+  **Evidence:** `source with-test-home` produced "Usage" output and returned exit
+  code 2 before the sourcing guard was added.
+
+
+  ### Root Cause 4: No model randomization in model pool
+
+
+  `helpers.sh` used `head -2` to select the first 2 cloud models from `opencode-cli
+  models`. This is deterministic — the same models are selected every time, creating
+  selection bias. Different models may have different instruction-following characteristics.
+  A `shuf` pipe is needed for randomized selection.
+
+
+  ### Root Cause 5: Local models unsuitable for behavioral specs
+
+
+  All local Ollama models are either too large (17-23 GB quantized, exceeding available
+  VRAM) or too small (llama3.2:3b at 2 GB, which hallucinates command names instead
+  of understanding spec-audit instructions). The 3B model produced a hallucinated
+  `selection` command when asked about auditor selection procedure. Cloud-only dispatch
+  is required for meaningful behavioral test results.
+
+
+  ## Fixes Applied (uncommitted, on `remediate/695-audit-verification`)
+
+
+  | File | Fix |
+
+  |------|-----|
+
+  | `tests/with-test-home` | Added `${BASH_SOURCE[0]} != ${0}` sourcing guard (line
+  38-40) |
+
+  | `tests/with-test-home` | `seed_model_config()` now copies real `~/.config/opencode/opencode.jsonc`
+  if it exists (preferred), falls back to minimal local config otherwise |
+
+  | `tests/behaviors/helpers.sh` | `BEHAVIORAL_MODEL_POOL` now populated from `opencode-cli
+  models | grep ''^ollama/.*:cloud'' | shuf | head -2` — authorative source, cloud-only,
+  randomized |
+
+  | `tests/behaviors/helpers.sh` | Display name strips `ollama/` prefix for cleaner
+  output |
+
+
+  ## Remaining Issues
+
+
+  - `deepseek-v3.2:cloud` model still references the direct tool path `.opencode/tools/resolve-models`
+  in behavioral test output (1 occurrence found in test). This causes `assert_forbidden_pattern_absent_all_models`
+  to FAIL. Whether this is a model-level issue or a guideline coverage gap needs investigation.
+
+  - `BEHAVIOR_TIMEOUT=300` may be tight for first-run database migration in clean
+  test homes — the migration completes in ~30-60s but combined with model dispatch
+  latency could exceed timeout.
+
+  - Behavioral test running 2 models × 2 retries × 300s = up to 20 minutes total.
+  Cap of 2 models keeps this manageable but shuf means results vary per run.
+
+
+  ## Success Criteria
+
+
+  | # | Criterion | Verification |
+
+  |---|---|---|
+
+  | SC-1 | `with-test-home` copies real config when available | `bash .opencode/tests/with-test-home
+  opencode-cli run "hi" --model <cloud-model>` returns >3 words of output |
+
+  | SC-2 | Model pool only includes cloud models from opencode.jsonc | `source tests/behaviors/helpers.sh;
+  echo ${BEHAVIORAL_MODEL_POOL[@]}` shows only `ollama/*:cloud` models |
+
+  | SC-3 | `helpers.sh` sources `with-test-home` without exit | `bash tests/behaviors/helpers.sh;
+  echo OK` returns `OK` (no exit 2) |
+
+  | SC-4 | Model pool randomized across runs | Two consecutive runs produce different
+  model orderings (statistical) |
+
+  | SC-5 | Sourcing guard doesn''t break standalone usage | `bash tests/with-test-home
+  --clean-all` works normally |
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `tests/with-test-home` | Sourcing guard added; config seeding now copies real
+  config |
+
+  | `tests/behaviors/helpers.sh` | Model pool uses `opencode-cli models` with `shuf`;
+  cloud-only filter |
+
+  | `docs/adversarial-audit-sc6959-verification.md` | Preexisting — verification report
+  on `remediate/695-audit-verification` |
+
+
+  ## Out of Scope
+
+
+  - Fixing behavioral test assertion failures (e.g., `deepseek-v3.2:cloud` referencing
+  direct tool path) — those are model/guideline issues, not infrastructure issues
+
+  - Adding new behavioral tests beyond what exists
+
+  - Changes to `adversarial-audit` skill files or `resolve-models` tool
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-09-03T15:52:08+00:00'
-updated_at: '2026-12-03T17:48:23+00:00'
+updated_at: '2026-12-03T18:39:35+00:00'
 closed_at: '2026-09-03T15:52:12+00:00'
 close_reason: duplicate
 duplicate_of: 2433
+remote_url: https://github.com/michael-conrad/.opencode/issues/706
