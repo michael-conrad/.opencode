@@ -1,8 +1,41 @@
 title: '[BUG] spec-creation SKILL.md missing push-artifacts dispatch step — artifact_url
   is an unpopulatable placeholder'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe `spec-creation` SKILL.md workflow (`analyze` → `create` →\
+  \ `reconcile-push` → `validate`) has NO `push-artifacts` dispatch step, yet the\
+  \ `reconcile-push` task card's entry criteria require `push-artifacts` to have already\
+  \ run and returned the `artifact_url`. The `artifact_url` is therefore an unpopulatable\
+  \ placeholder that `reconcile-push` cannot reconcile against a real pushed URL.\n\
+  \n## Evidence\n\n- `.opencode/skills/spec-creation/SKILL.md` lines 39-64 — the Create-a-new-spec\
+  \ workflow sequences:\n  - Step 1 `analyze`\n  - Step 2 `create` (returns `{status,\
+  \ spec_path, issue_url, artifact_url, finding_summary}`)\n  - Step 2.1 `reconcile-push`\
+  \ (passes `artifact_url` to the sub-agent)\n  - Step 3 `validate`\n  - Step 4 `revise`\
+  \ (validate→revise loop)\n  \n  There is no `push-artifacts` dispatch step anywhere\
+  \ in the sequence. `reconcile-push` is dispatched directly after `create`, but `create`'s\
+  \ result contract claims to carry an `artifact_url` that nothing has produced.\n\
+  \n- `.opencode/skills/spec-creation/tasks/reconcile-push.md` line 14 (entry criteria):\
+  \ \"`push-artifacts` has already run and returned the `artifact_url` for the `.issues/{N}/`\
+  \ spec artifacts\" — this precondition is never satisfied by the SKILL.md workflow.\n\
+  \n- `.opencode/skills/spec-creation/tasks/create.md` Step 7 (lines 148-153): \"\
+  This task does NOT dispatch `push-artifacts` or `reconcile-push` internally — the\
+  \ orchestrator dispatches each as a separate workflow step.\" Step 7 only instructs\
+  \ the sub-agent to \"Record the `artifact_url` returned by `push-artifacts` in the\
+  \ result contract\" — but nothing runs `push-artifacts`, so there is no `artifact_url`\
+  \ to record.\n\n## Observed Impact (spec-creation pipeline run)\n\nThe `artifact_url`\
+  \ in `create`'s result contract is an unpopulatable placeholder. The `reconcile-push`\
+  \ sub-agent receives a placeholder URL it cannot reconcile against a real pushed\
+  \ URL, so the Spec Reference Blockquote / artifact URL in the remote issue body\
+  \ is never correctly reconciled after a push.\n\n## Expected vs Actual\n\n- Expected:\
+  \ the SKILL.md workflow includes a `push-artifacts` dispatch step between `create`\
+  \ and `reconcile-push`, so the real pushed `artifact_url` flows into `reconcile-push`.\n\
+  - Actual: `reconcile-push` is dispatched directly after `create`, and `artifact_url`\
+  \ is never produced by any workflow step.\n\n## Severity\n\nHIGH — breaks the post-push\
+  \ reconciliation contract; the workflow advertises an artifact URL it cannot produce.\n\
+  \n## Suggested Fix\n\nAdd a `push-artifacts` dispatch step to the SKILL.md Create-a-new-spec\
+  \ workflow between Step 2 (`create`) and Step 2.1 (`reconcile-push`), passing the\
+  \ returned `artifact_url` into the `reconcile-push` dispatch context. Update the\
+  \ step numbering accordingly.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T20:30:22+00:00'
-updated_at: '2026-12-03T20:30:22+00:00'
+updated_at: '2026-12-03T20:30:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2378
