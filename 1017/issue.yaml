@@ -1,8 +1,26 @@
 title: '[BUG] auditor-gemma4 rejects spec success criteria as PRELOADED_CONTEXT_REJECTED
   — SC_CONFLICT exception violated'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Permanent Retraction
+
+
+  This bug report is INVALID and permanently closed. The auditor-gemma4 correctly
+  rejected the dispatch context.
+
+
+  The dispatch contained inline tool commands, expected results (`— should return
+  nothing`), and pre-written artifact paths — all violations of the DISPATCH_GATE
+  protocol per `020-go-prohibitions.md` §DISPATCH_GATE. The SC_CONFLICT exception
+  in the adversarial-audit SKILL.md allows inline success criteria (SC text), not
+  an entire execution script with expected outcomes.
+
+
+  The auditor''s `CONTEXT_TAINTED` rejection was the correct behavior. The error was
+  entirely in the dispatch prompt, not the auditor implementation.
+
+
+  🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:13:30+00:00'
-updated_at: '2026-12-03T20:13:30+00:00'
+updated_at: '2026-12-03T20:13:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1017
