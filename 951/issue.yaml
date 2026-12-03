@@ -1,7 +1,44 @@
 title: '[SPEC] solve contract/state integration into skill task workflows'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe `solve` tool at `.opencode/tools/solve` provides Z3-driven\
+  \ contract/state verification (check, model, prove, state actions), but no skill\
+  \ task files actually call it. AI agent workflows still have no pre-dispatch precondition\
+  \ verification and no post-return state assertion because no task file invokes `solve\
+  \ check` or `solve state update`.\n\nEach skill task file that dispatches sub-agents\
+  \ needs:\n- A `solve check` pre-dispatch gate verifying preconditions from current\
+  \ state\n- Per-variable `solve state update --var-name --var-value` calls to advance\
+  \ pipeline position (current_step, previous_step) — tool accepts one variable per\
+  \ invocation. Sub-agents with bash access call these themselves; orchestrator calls\
+  \ them for bash:deny auditors.\n- A `solve check` post-return gate verifying postconditions\n\
+  \nStep results go to the YAML disk artifact (per #932/#915 convention) — never into\
+  \ solve state. Solve state tracks pipeline **position** only.\n\n## Z3-Verified\
+  \ Placement\n\nThis spec is in **Phase 2** of the 909 cluster ordering. Depends\
+  \ on Merge Group A (#915, Phase 1).\n\n### Dependency Graph (encoded in `.issues/909/909-phase-contract.yaml`)\n\
+  \n```\n#915 (Phase 1) ──> #951 (Phase 2) ──> #952 (Phase 3)\n                  \
+  \                 ──> #954 (Phase 3, also > #932 Phase 1)\n```\n\nVerified SAT by\
+  \ Z3. Phase 1 (rename creates new file paths for implementation-pipeline) must land\
+  \ before solve gates can be added to the renamed files.\n\n## Scope\n\nThis spec\
+  \ covers adding `solve check` gates and `solve state update` calls to **existing\
+  \ skill task files only**. It does NOT:\n- Define contract content (per-skill author\
+  \ responsibility)\n- Add `contract.yaml` files to any skill (the `solve` spec #872\
+  \ uses test contracts in `./tmp/test-contracts/`)\n- Modify the `solve` tool itself\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method\
+  \ |\n|----|-----------|---------------|---------------------|\n| SC-1 | At least\
+  \ one skill task file has pre-dispatch `solve check` gate | `structural` | grep\
+  \ for `solve check` in skill task file |\n| SC-2 | At least one skill task file\
+  \ has post-return `solve check` gate | `structural` | grep for `solve check` in\
+  \ skill task file |\n| SC-3 | At least one skill task file has `solve state update\
+  \ --var-name --var-value` calls advancing pipeline position | `structural` | grep\
+  \ for `solve state update` in skill task file |\n| SC-4 | Agent executes `solve\
+  \ check` before sub-agent dispatch in at least one skill task workflow | `behavioral`\
+  \ | `opencode-cli run` with task scenario → stderr shows `solve check` invocation\
+  \ |\n\n## Dependencies\n\n- **#872** — solve tool (merged)\n- **#915** — Must land\
+  \ before Phase 2 (rename creates new file paths + defines pipeline-state-machine.yaml\
+  \ step labels that state update references). Phase 1 (read-only audit) can start\
+  \ before #915.\n\n### Z3 Model Reference\n\nOrdering model: `.issues/909/909-phase-contract.yaml`\n\
+  State assignment: `.issues/909/state-3-phase.yaml`\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:11:35+00:00'
-updated_at: '2026-12-03T20:11:35+00:00'
+updated_at: '2026-12-03T20:11:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/951
