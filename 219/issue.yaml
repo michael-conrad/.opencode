@@ -1,7 +1,408 @@
 title: '[SPEC-FIX] Spec and Plan Issue Bodies Lack MANDATORY TASKS Checkbox Sections'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Spec and Plan Issue Bodies Lack MANDATORY TASKS Checkbox Sections
+  — AI Agents Ignore Prose Requirements
+
+
+  ## Problem
+
+
+  AI agents are ignoring entire sections of spec/plan issue bodies because mandatory
+  requirements are written as descriptive prose (bold paragraphs, numbered lists,
+  bullet points, tables) rather than as actionable `- [ ] MANDATORY:` checkbox task
+  items.
+
+
+  ### Systemic findings from auditing 21 open issues in michael-conrad/gitbucket:
+
+
+  Every open spec, plan, and phase-task issue had mandatory requirements buried in
+  prose, tables, and numbered lists — zero had `- [ ] MANDATORY:` checkbox items.
+  AI agents treated these as optional reading.
+
+
+  ### Root Causes
+
+
+  1. **`spec-creation` skill prescribes prose-driven format** (`spec-creation/tasks/write.md`):
+  "The spec should read as a coherent narrative document, not as a mechanical checklist."
+  This directly causes specs to be written as descriptions instead of task lists.
+
+
+  2. **`writing-plans` skill prescribes prose-driven format** (`writing-plans/tasks/create/plan-structure.md`):
+  "Prose-driven, not template-driven." Plans follow the same descriptive pattern.
+
+
+  3. **No skill mandates `- [ ] MANDATORY:` checkbox format** — zero occurrences across
+  all skill files, guidelines, templates, and task files.
+
+
+  4. **Existing guidelines explicitly prohibit markdown checkboxes as tracking** (`000-critical-rules.md`,
+  `020-go-prohibitions.md`): "assuming markdown checkboxes = tracking" is FORBIDDEN.
+  This well-intentioned rule (preventing agents from treating unchecked boxes as proof
+  of completion) inadvertently discourages using checkboxes for their primary purpose:
+  making mandatory tasks unskippable.
+
+
+  5. **`issue-operations` skill has no body format mandate** — it prescribes title
+  format and labels but leaves body structure entirely to the calling skill, which
+  means specs and plans inherit the prose-driven format with no corrective mechanism.
+
+
+  6. **SKILL.md files themselves have the same problem** — mandatory invocations,
+  enforcement steps, and prohibitions are buried in Operating Protocol paragraphs,
+  NEVER DO/ALWAYS DO bullet lists, and `yaml+symbolic` declarative blocks rather than
+  actionable `- [ ] MANDATORY:` execution checklists. Without a reference implementation
+  in the skill cards themselves, agents have no live pattern to model spec/plan MANDATORY
+  TASKS sections after.
+
+
+  ### Impact
+
+
+  | Symptom | Root Cause |
+
+  |---------|-----------|
+
+  | AI agent skips success criteria verification | SC-1 through SC-15 are in a table,
+  not `- [ ] MANDATORY: Verify SC-1` checkboxes |
+
+  | AI agent skips TDD RED phase | TDD requirements are numbered prose paragraphs,
+  not actionable tasks |
+
+  | AI agent skips smoke tests | Smoke test requirements are in tables and prose,
+  not checkbox tasks |
+
+  | AI agent skips anti-pattern prohibitions | "Do NOT X" is in a prose bullet list,
+  not `- [ ] MANDATORY: Do NOT X` |
+
+  | AI agent skips pre-existing bug workflow | 6-step process is numbered prose, not
+  checkbox tasks |
+
+  | AI agent skips mandatory skill invocations | MANDATORY callouts buried in Operating
+  Protocol paragraphs, not checkbox tasks |
+
+  | Spec/plan MANDATORY TASKS sections written inconsistently | No reference implementation
+  exists in SKILL.md files to pattern-match against |
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Add MANDATORY TASKS sections to SKILL.md files (PREREQUISITE)
+
+
+  **This phase MUST complete before Phase 2+ because skill cards serve as the reference
+  implementation that agents model spec/plan formatting after. Without live examples
+  in the skills themselves, agents will inconsistently apply the MANDATORY TASKS pattern
+  to specs and plans.**
+
+
+  Add a `## MANDATORY TASKS` section to every SKILL.md that currently has mandatory
+  steps buried in Operating Protocol prose, NEVER DO/ALWAYS DO lists, or enforcement
+  paragraphs. This section is IN ADDITION TO (not replacing) existing prose content.
+
+
+  Each SKILL.md''s MANDATORY TASKS section contains ALL mandatory actions as `- [
+  ] MANDATORY:` checkboxes ordered by pipeline dependency:
+
+
+  - Every mandatory invocation → `- [ ] MANDATORY: Invoke <skill> --task <task>`
+
+  - Every mandatory enforcement step → `- [ ] MANDATORY: Verify <condition>`
+
+  - Every prohibition → `- [ ] MANDATORY: Do NOT <action>`
+
+  - Every required gate → `- [ ] MANDATORY: Pass <gate-name> gate`
+
+
+  **Priority skill cards (must be updated in this phase):**
+
+
+  | SKILL.md | Why Priority |
+
+  |----------|-------------|
+
+  | `spec-creation/SKILL.md` | Produces specs — its own MANDATORY TASKS section models
+  the pattern specs will follow |
+
+  | `writing-plans/SKILL.md` | Produces plans — same modeling rationale |
+
+  | `issue-operations/SKILL.md` | Validates issue body format — needs MANDATORY TASKS
+  to know what to validate |
+
+  | `spec-auditor/SKILL.md` | Will audit for MANDATORY TASKS sections — needs its
+  own section as reference |
+
+  | `approval-gate/SKILL.md` | Enforces mandatory steps — its MANDATORY TASKS section
+  is the enforcement checklist |
+
+  | `divide-and-conquer/SKILL.md` | Dispatches sub-agents — dispatch steps must be
+  checkbox-enumerated |
+
+  | `verification-before-completion/SKILL.md` | Final verification gate — every SC
+  check must be an actionable checkbox |
+
+  | `git-workflow/SKILL.md` | Multi-task skill with many mandatory steps across tasks
+  |
+
+
+  **Distinction from spec/plan MANDATORY TASKS:** In SKILL.md files, the `## MANDATORY
+  TASKS` section is an **execution checklist** — it declares what the *agent executing
+  this skill* must complete before transitioning to the next pipeline stage. In specs/plans,
+  it declares what the *implementation* must deliver. The checkbox format is identical;
+  the semantic content differs.
+
+
+  **Extraction protocol:** For each SKILL.md:
+
+  1. Scan Operating Protocol, Enforcement, Hard Gates, and NEVER DO/ALWAYS DO sections
+  for mandatory actions
+
+  2. Extract each mandatory action into a `- [ ] MANDATORY:` checkbox
+
+  3. Order by pipeline dependency (pre-conditions → execution → post-conditions →
+  verification)
+
+  4. Place the `## MANDATORY TASKS` section after the Overview and before Operating
+  Protocol
+
+  5. Preserve ALL original prose — MANDATORY TASKS is additive, not replacement
+
+
+  ### Phase 2: Update spec-creation skill
+
+
+  Update `spec-creation/tasks/write.md` to require a **MANDATORY TASKS** section at
+  the top of every spec body, containing ALL mandatory actions as `- [ ] MANDATORY:
+  ` checkboxes ordered by dependency. This section is IN ADDITION TO (not replacing)
+  the existing prose content.
+
+
+  - Every success criterion → `- [ ] MANDATORY: Verify `
+
+  - Every prohibition → `- [ ] MANDATORY: Do NOT `
+
+  - Every required step → `- [ ] MANDATORY: `
+
+  - Tasks ordered by dependency (pre-implementation → implementation → post-implementation
+  → verification)
+
+
+  **Reference implementation:** Phase 1 skill card updates provide the live pattern
+  agents model this section after.
+
+
+  ### Phase 3: Update writing-plans skill
+
+
+  Update `writing-plans/tasks/create/plan-structure.md` and `writing-plans/tasks/create/create-and-validate.md`
+  to require a MANDATORY TASKS section at the top of every plan body.
+
+
+  **Reference implementation:** Phase 1 skill card updates provide the live pattern.
+
+
+  ### Phase 4: Add MANDATORY TASKS validation to issue-operations
+
+
+  Update `issue-operations/tasks/creation.md` to validate that new spec/plan issues
+  include a MANDATORY TASKS section with `- [ ] MANDATORY:` checkboxes. Flag as auto-fix
+  if missing.
+
+
+  ### Phase 5: Reconcile checkbox prohibition with mandatory task format
+
+
+  Update `000-critical-rules.md` and `020-go-prohibitions.md` to distinguish:
+
+  - **FORBIDDEN**: Treating markdown checkbox state (checked/unchecked) as evidence
+  of completion (existing prohibition — stays)
+
+  - **REQUIRED**: Using `- [ ] MANDATORY:` checkboxes to declare what MUST be done
+  (new requirement — checkboxes as task declaration, not completion tracking)
+
+
+  The distinction: checkboxes are for **declaring what MUST be done**, not for **tracking
+  whether it was done**. Completion is verified by tool-call artifacts, not by checking
+  a box.
+
+
+  ### Phase 6: Add spec-auditor check for MANDATORY TASKS section
+
+
+  Update `spec-auditor` skill to flag specs/plans that lack a MANDATORY TASKS section
+  with `- [ ] MANDATORY:` checkbox items as an auto-fix finding. Also flag SKILL.md
+  files that lack a MANDATORY TASKS section when auditing skills.
+
+
+  ## PR Merge Boundaries
+
+
+  | Boundary | Issues | Must Merge Before | Self-Enforcing | Halt Reason |
+
+  |----------|--------|--------------------|-----------------|-------------|
+
+  | PR1 | #219 Phase 1 (skill card MANDATORY TASKS sections) | #219 Phases 2–6 (spec/plan
+  format, validation, guidelines, auditor) | Yes — agents executing Phase 2+ skills
+  will read the updated SKILL.md files and pattern-match the MANDATORY TASKS format
+  from Phase 1; without Phase 1 merged, agents have no reference implementation and
+  will produce inconsistent MANDATORY TASKS sections | Skill cards must contain the
+  pattern before specs/plans are required to use it |
+
+  | PR2 | #219 Phases 2–3 (spec-creation + writing-plans MANDATORY TASKS requirement)
+  | #219 Phases 4–6 (validation, guidelines, auditor) | Yes — issue-operations validation
+  gate in Phase 4 will reject specs/plans without MANDATORY TASKS sections; this gate
+  is self-enforcing (`spec-auditor` and `creation.md` will auto-fix missing sections)
+  | Spec/plan format must be established before validation gates enforce it |
+
+
+  **Phase dependency chain:** PR1 → PR2 → Phases 4–6 (can be a single PR or split,
+  no merge boundary required between 4/5/6 since they modify different files with
+  no agent-facing dependency).
+
+
+  ## Success Criteria
+
+
+  - [ ] MANDATORY: `spec-creation/SKILL.md` has MANDATORY TASKS section with `- [
+  ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `writing-plans/SKILL.md` has MANDATORY TASKS section with `- [
+  ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `issue-operations/SKILL.md` has MANDATORY TASKS section with `-
+  [ ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `spec-auditor/SKILL.md` has MANDATORY TASKS section with `- [ ]
+  MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `approval-gate/SKILL.md` has MANDATORY TASKS section with `- [
+  ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `divide-and-conquer/SKILL.md` has MANDATORY TASKS section with
+  `- [ ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `verification-before-completion/SKILL.md` has MANDATORY TASKS section
+  with `- [ ] MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `git-workflow/SKILL.md` has MANDATORY TASKS section with `- [ ]
+  MANDATORY:` checkboxes for all mandatory execution steps
+
+  - [ ] MANDATORY: `spec-creation/tasks/write.md` requires MANDATORY TASKS section
+  with `- [ ] MANDATORY:` checkboxes in spec deliverables
+
+  - [ ] MANDATORY: `writing-plans/tasks/create/plan-structure.md` requires MANDATORY
+  TASKS section with `- [ ] MANDATORY:` checkboxes in plan deliverables
+
+  - [ ] MANDATORY: `writing-plans/tasks/create/create-and-validate.md` validates MANDATORY
+  TASKS section exists
+
+  - [ ] MANDATORY: `issue-operations/tasks/creation.md` validates MANDATORY TASKS
+  section exists in new spec/plan issues
+
+  - [ ] MANDATORY: `000-critical-rules.md` distinguishes checkbox-as-declaration (REQUIRED)
+  from checkbox-as-tracking (FORBIDDEN)
+
+  - [ ] MANDATORY: `020-go-prohibitions.md` distinguishes checkbox-as-declaration
+  (REQUIRED) from checkbox-as-tracking (FORBIDDEN)
+
+  - [ ] MANDATORY: `spec-auditor` flags missing MANDATORY TASKS section as auto-fix
+  finding (for specs, plans, AND skill cards)
+
+  - [ ] MANDATORY: Behavioral enforcement test confirms agent writes MANDATORY TASKS
+  section when creating specs/plans
+
+  - [ ] MANDATORY: Behavioral enforcement test confirms agent follows MANDATORY TASKS
+  execution checklist when executing skills
+
+
+  ## Affected Files
+
+
+  | File | Change Type |
+
+  |------|-------------|
+
+  | `skills/spec-creation/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/writing-plans/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/issue-operations/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/spec-auditor/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/approval-gate/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/divide-and-conquer/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/verification-before-completion/SKILL.md` | Add MANDATORY TASKS section
+  for skill execution steps |
+
+  | `skills/git-workflow/SKILL.md` | Add MANDATORY TASKS section for skill execution
+  steps |
+
+  | `skills/spec-creation/tasks/write.md` | Add MANDATORY TASKS section requirement
+  for spec deliverables |
+
+  | `skills/writing-plans/tasks/create/plan-structure.md` | Add MANDATORY TASKS section
+  requirement for plan deliverables |
+
+  | `skills/writing-plans/tasks/create/create-and-validate.md` | Add MANDATORY TASKS
+  section validation |
+
+  | `skills/issue-operations/tasks/creation.md` | Add body format validation gate
+  |
+
+  | `guidelines/000-critical-rules.md` | Reconcile checkbox prohibition with declaration
+  format |
+
+  | `guidelines/020-go-prohibitions.md` | Reconcile checkbox prohibition with declaration
+  format |
+
+  | `skills/spec-auditor/` (relevant task files) | Add MANDATORY TASKS section check
+  (specs, plans, AND skill cards) |
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |------|-----------|
+
+  | Checkbox proliferation — too many MANDATORY items dilutes focus | Group by phase/subsection;
+  keep each item atomic and actionable |
+
+  | Prose content becomes redundant with MANDATORY TASKS | Keep prose as reference
+  context; MANDATORY TASKS are the action list |
+
+  | Conflict with existing checkbox prohibition | Explicitly reconcile in guidelines
+  update (Phase 5) |
+
+  | Skill card updates are large scope — 8 SKILL.md files | Phase 1 is the prerequisite
+  precisely because it establishes the pattern; subsequent phases are smaller and
+  can reference the established format |
+
+  | MANDATORY TASKS section in skill cards vs specs has different semantic content
+  | Document the distinction clearly: skill MANDATORY TASKS = execution checklist
+  (what the agent must do), spec/plan MANDATORY TASKS = deliverable checklist (what
+  the implementation must deliver) |
+
+  | Phase 2+ agents operating against old skill cards before Phase 1 merges | PR merge
+  boundary ensures Phase 1 skill cards are in the dev branch before Phase 2+ implementation
+  begins; approval-gate verify-authorization checks PR merge status before allowing
+  subsequent phases |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:18:18+00:00'
-updated_at: '2026-12-03T19:18:18+00:00'
+updated_at: '2026-12-03T19:18:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/219
