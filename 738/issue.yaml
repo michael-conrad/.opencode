@@ -1,7 +1,302 @@
 title: '[PLAN] Intent and Executive Summary Preamble for Specs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #733
+
+
+  ## Plan Overview
+
+
+  Add a structured `## Intent and Executive Summary` preamble section to the beginning
+  of every spec (before the existing body), containing 5 fields: Problem Statement,
+  Root Cause / Motivation, Approach Chosen, Alternatives Considered & Why Discarded,
+  Key Design Decisions. Preamble is mandatory for standard+ complexity specs, optional
+  for minimal/bug-fix. Existing specs are NOT retrofitted.
+
+
+  Authorization scope: `for_pr` — auto-approve faithful plan → implement → PR.
+
+
+  ## File Structure
+
+
+  | File | Change | Phase |
+
+  |------|--------|-------|
+
+  | `guidelines/142-planning-archive-workflow.md` §6 | Add preamble to canonical template
+  | 1 |
+
+  | `guidelines/142-planning-archive-workflow.md` §7 | Add preamble to required elements
+  list | 1 |
+
+  | `guidelines/140-planning-spec-creation.md` §1.1 | Add preamble fields as required
+  content areas | 2 |
+
+  | `guidelines/143-planning-spec-templates.md` | Show preamble in feature/guideline/bug
+  examples | 3 |
+
+  | `guidelines/144-planning-spec-examples.md` | Show preamble in standard and comprehensive
+  examples | 3 |
+
+  | `skills/spec-creation/tasks/write.md` Step 5 | Add preamble as required section
+  for standard+ specs | 4 |
+
+  | `skills/adversarial-audit/tasks/spec-audit.md` Step 2 | Add preamble completeness
+  check (SC-12) | 5 |
+
+
+  ## Phases
+
+
+  ---
+
+
+  ### Phase 1: Canonical Template and Required Elements Updates
+
+
+  **Concern:** Update the spec template definition and required-elements checklist
+  in `142-planning-archive-workflow.md` to include the preamble as the first section.
+
+
+  **Files:** `guidelines/142-planning-archive-workflow.md`
+
+
+  **Tasks:**
+
+
+  **Task 1.1: Add preamble to canonical template (§6)**
+
+  - Step 1 (RED): Write behavioral enforcement test that sends an agent a prompt to
+  create a spec and verifies the agent does NOT include an Intent preamble section
+  in the template (test fails because the rule doesn''t exist yet)
+
+  - Step 2 (RED CHECKPOINT): Run test, verify RED — agent omits preamble from template
+
+  - Step 3 (GREEN): In §6 Spec Template, add `## Intent and Executive Summary` as
+  the first section after STATUS/CREATED header, before `---` separator, containing
+  the 5 preamble fields with placeholder text
+
+  - Step 4 (GREEN CHECKPOINT): Run test, verify GREEN — agent now includes preamble
+  in template
+
+  - Step 5 (REFACTOR): Verify content-verification test passes (`grep` for `Intent
+  and Executive Summary` in `142-planning-archive-workflow.md`)
+
+  - Step 6: Commit
+
+
+  **Task 1.2: Add preamble to required elements list (§7)**
+
+  - Step 1 (RED): Write behavioral test checking required-elements list excludes preamble
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): Add `## Intent and Executive Summary` as required element #1 in
+  §7 (before Title)
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Verification:** `grep -c "Intent and Executive Summary" guidelines/142-planning-archive-workflow.md`
+  → output ≥ 2 (present in §6 and §7)
+
+
+  ---
+
+
+  ### Phase 2: Spec Content Coverage Update
+
+
+  **Concern:** Add preamble fields to the required content areas in `140-planning-spec-creation.md`
+  so spec authors know preamble is mandatory content.
+
+
+  **Files:** `guidelines/140-planning-spec-creation.md`
+
+
+  **Tasks:**
+
+
+  **Task 2.1: Add preamble content requirement to Content Coverage Questions (§1.1)**
+
+  - Step 1 (RED): Behavioral test — agent asked what content a spec needs does NOT
+  list preamble fields
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): Add a row to the Content Coverage Questions table: "Does the spec
+  include an Intent and Executive Summary with Problem Statement, Root Cause, Approach,
+  Alternatives, and Key Design Decisions?" | "Without this preamble, future readers
+  cannot reconstruct the spec''s rationale"
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Verification:** `grep -c "Intent and Executive Summary" guidelines/140-planning-spec-creation.md`
+  → output 1 (at least one reference)
+
+
+  ---
+
+
+  ### Phase 3: Template and Example Updates
+
+
+  **Concern:** Update spec template examples and spec examples to show the preamble
+  in their standard and comprehensive variants.
+
+
+  **Files:** `guidelines/143-planning-spec-templates.md`, `guidelines/144-planning-spec-examples.md`
+
+
+  **Tasks:**
+
+
+  **Task 3.1: Show preamble in template examples (143)**
+
+  - Step 1 (RED): Behavioral test — agent asked to show a spec example omits preamble
+  from standard variant
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): In Standard Feature Spec example and Standard Bug Fix Spec example,
+  add `## Intent and Executive Summary` with the 5 fields before the existing Objective/Problem
+  sections
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Task 3.2: Show preamble in spec examples (144)**
+
+  - Step 1 (RED): Behavioral test — agent asked to show a spec example in 144 omits
+  preamble
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): In Standard Bug Report and Standard Feature Spec examples, add
+  preamble before the existing content
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Verification:** `grep -c "Intent and Executive Summary" guidelines/143-planning-spec-templates.md
+  guidelines/144-planning-spec-examples.md` → output ≥ 2
+
+
+  ---
+
+
+  ### Phase 4: Spec Creation Write Task Update
+
+
+  **Concern:** Update `write.md` Step 5 to list preamble as a required section for
+  standard+ complexity specs.
+
+
+  **Files:** `skills/spec-creation/tasks/write.md`
+
+
+  **Tasks:**
+
+
+  **Task 4.1: Add preamble requirement to Step 5**
+
+  - Step 1 (RED): Behavioral test — spec-creation agent tasked with writing a standard-complexity
+  spec does NOT include preamble
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): In Step 5 (Structure the Deliverable), add under Standard specs:
+  "Include a `## Intent and Executive Summary` preamble with the 5 fields (Problem
+  Statement, Root Cause / Motivation, Approach Chosen, Alternatives Considered & Why
+  Discarded, Key Design Decisions) before the Objective section"
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Verification:** `grep -c "Intent and Executive Summary" skills/spec-creation/tasks/write.md`
+  → output 1
+
+
+  ---
+
+
+  ### Phase 5: Spec Audit Preamble Check
+
+
+  **Concern:** Add preamble completeness checks to the adversarial-audit spec-audit
+  task so that specs missing preamble are caught during audit.
+
+
+  **Files:** `skills/adversarial-audit/tasks/spec-audit.md`
+
+
+  **Tasks:**
+
+
+  **Task 5.1: Add SC-12 preamble presence criterion to spec-audit Step 2**
+
+  - Step 1 (RED): Behavioral test — spec auditor review of a spec without preamble
+  does NOT flag the omission
+
+  - Step 2 (RED CHECKPOINT): Verify RED
+
+  - Step 3 (GREEN): In Step 2 Build Evaluation Criteria table, add: `SC-12 | Preamble
+  present | "## Intent and Executive Summary" section with all 5 fields present for
+  standard+ specs; omitted is acceptable for minimal specs only`
+
+  - Step 4 (GREEN CHECKPOINT): Verify GREEN
+
+  - Step 5: Commit
+
+
+  **Verification:** `grep -c "SC-12" skills/adversarial-audit/tasks/spec-audit.md`
+  → output 1 (criterion defined)
+
+
+  ---
+
+
+  ## Approval Cascade
+
+
+  Authorization scope: `for_pr`. Plan auto-approved per `for_pr` scope cascade (see
+  `writing-plans/tasks/create.md` Approval Cascade Matrix). Proceed directly to implementation
+  after plan creation.
+
+
+  ## Success Criteria Mapping
+
+
+  | SC | Phase | Verification |
+
+  |----|-------|-------------|
+
+  | SC-1: All spec structure guidelines list preamble as first section | 1, 2, 3 |
+  `grep` for preamble in 140, 142, 143, 144 |
+
+  | SC-2: write.md Step 5 lists preamble for standard+ specs | 4 | Read write.md Step
+  5 |
+
+  | SC-3: Spec-audit checks include preamble content verification | 5 | Read spec-audit.md
+  Step 2 criteria table |
+
+  | SC-4: No existing specs modified (forward-only) | All | `git diff --stat .issues/`
+  must be empty |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T20:00:11+00:00'
-updated_at: '2026-12-03T20:00:11+00:00'
+updated_at: '2026-12-03T20:00:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/738
