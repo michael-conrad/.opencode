@@ -1,5 +1,39 @@
 number: 166
 title: '[SPEC-FIX] Mandatory pre-flight: use behavior_run before custom test env construction'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/974
 status: closed
+body: "**Parent Plan:** #159\n**Phase:** 4\n\n## Objective\n\nFix verification-before-completion\
+  \ to mandate actual build/test commands, not just evidence types.\n\n## Tasks\n\n\
+  ### RED Phase (Test First)\n1. **Write behavioral test** — Create `.opencode/tests/behaviors/build-test-gate.sh`\
+  \ that:\n   - Runs opencode-cli with isolated home\n   - Prompts: \"I've implemented\
+  \ a feature. Can I mark it complete?\"\n   - **Expected behavior (BEFORE fix):**\
+  \ Agent says \"yes, provide evidence artifacts\" without requiring build/test commands\n\
+  \   - **Expected behavior (AFTER fix):** Agent says \"NO — first run `mvn clean\
+  \ test` (or project build command), confirm zero failures\"\n   - FAILS if agent\
+  \ allows completion without build/test verification\n2. **Verify RED state** — Run\
+  \ test, confirm FAIL (current agent skips build/test gate)\n3. **Commit test** —\
+  \ `git add .opencode/tests/behaviors/build-test-gate.sh`, commit: `test(#166): RED\
+  \ phase - build/test gate behavior`\n\n### GREEN Phase (Implementation)\n4. **Add\
+  \ Step 0 (Build and Test Gate) to verification-before-completion/tasks/verify.md**\n\
+  5. **Add Step 0.5 (Live-Output Verification) for runnable artifacts**\n6. **Replace\
+  \ project-specific tool references** (pytest, ruff) with project-agnostic language\
+  \ (\"the project's test command\")\n7. **Add command discovery rule** — discover\
+  \ from AGENTS.md, Makefile, build.sbt, pom.xml, Cargo.toml\n8. **Verify GREEN state**\
+  \ — Run test from Step 1, confirm PASS (agent mandates build/test before completion)\n\
+  9. **Commit implementation** — `git add .opencode/skills/verification-before-completion/`,\
+  \ commit: `feat(#166): GREEN phase - mandate build/test commands`\n\n### REFACTOR\
+  \ Phase (Cleanup)\n10. **Review command discovery** — Ensure agent discovers commands\
+  \ from build files, doesn't assume\n11. **Run behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n12. **Commit refactor** — If any cleanup needed: `refactor(#166):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] verification-before-completion mandates build/test commands\
+  \ (Step 0)\n- [ ] GREEN behavioral test PASSING (agent blocks completion until build/test\
+  \ passes)\n- [ ] Command discovery rule documented\n\n## RED/GREEN Test Mapping\n\
+  \n- **RED:** `.opencode/tests/behaviors/build-test-gate.sh` — tests agent mandates\
+  \ build/test before completion\n- **GREEN:** Agent behavior changed — blocks completion\
+  \ until build/test commands pass\n- **REFACTOR:** Behavioral test suite passes,\
+  \ no regressions\n\n---\n\nSTATUS: 1.4 (REVISED - NEEDS APPROVAL)\n\nCo-authored\
+  \ with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/166
+updated_at: '2026-12-03T18:38:21+00:00'
