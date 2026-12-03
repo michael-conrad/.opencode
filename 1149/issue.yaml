@@ -1,8 +1,26 @@
 title: '[SPEC] Update viewport-editor MCP plugin to v0.3.3 with AGENTS.md activation
   stanza'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1149/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1149-spec-update-viewport-editor-mcp-plugin-to-v033-with)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1149/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  Update viewport-editor MCP plugin from `@v0.2.0` to `@v0.3.3` in `opencode.jsonc`
+  and add the prescribed AGENTS.md activation stanza with 11-tool table.
+
+
+  SC-1: opencode.jsonc references @v0.3.3
+
+  SC-2: AGENTS.md has viewport-editor stanza with 11-tool table
+
+  SC-3: AGENTS.md has recommended agent behavior section'
 created_at: '2026-12-03T20:19:59+00:00'
-updated_at: '2026-12-03T20:19:59+00:00'
+updated_at: '2026-12-03T20:20:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1149
