@@ -1,8 +1,136 @@
 title: '[BUG] Guidelines contain stale cross-repo references (pubmed, notebooks, parsing
   pipeline)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\n`.opencode/guidelines/` and `.opencode/skills/` contain extensive\
+  \ references to files, directories, classes, and infrastructure from their originating\
+  \ monorepo (a biomedical NLP/PubMed pipeline project). These references are not\
+  \ repo-agnostic — they make the guidelines misleading and non-portable for any consuming\
+  \ repository that doesn't share that origin project's structure.\n\n## Status (2026-07-01):\
+  \ SUPERSEDED\n\n**This issue is superseded by #806 (Phase 2: Bright-Line Audit —\
+  \ Rewrite All Guidelines).** The repo-agnosticism intent is absorbed into #806's\
+  \ expanded scope as new success criteria. See #806 for the active remediation plan.\n\
+  \n---\n\n## Priority Ordering\n\nFiles ranked by contamination severity (most references\
+  \ → most urgent):\n\n| Priority | File | Contamination Count | Primary Issue |\n\
+  |----------|------|-------------------|---------------|\n| **P1** | `100-persistence.md`\
+  \ | ~20 references | Heavily pgserver-contaminated; entire file is project-specific\
+  \ |\n| **P2** | `080-code-standards.md` | ~8 references | Scattered across parsing,\
+  \ re-export, cross-reference sections |\n| **P3** | `070-environment.md` | ~4 references\
+  \ | pgserver + notebook_utils references |\n| **P4** | `090-data-integrity.md` |\
+  \ ~3 references | pubmed_data_2 examples |\n| **P5** | `210-scripting.md` | 1 reference\
+  \ | `_dh[0]` Jupyter hint |\n| **P6** | `142-planning-archive-workflow.md` | 1 reference\
+  \ | MeshValidator in code example |\n| **P7** | `sync-guidelines/tasks/classify.md`\
+  \ | 1 reference (meta — exempt) | pubmed_data_3/ as classification example |\n\n\
+  ---\n\n## Scope Classification\n\nStale references fall into two categories with\
+  \ different remediation strategies:\n\n### Category A: Project-Specific References\n\
+  \nReferences to specific files, classes, directories, and infrastructure that exist\
+  \ only in the originating project. These are further divided into two sub-categories:\n\
+  \n#### A1: Instructional References (MUST be generalized)\n\nThese references tell\
+  \ the agent what to do — they are directives, not examples. They MUST be generalized\
+  \ to generic patterns or removed.\n\n| Referenced Artifact | File (current line)\
+  \ | Impact | Remediation |\n|---|---|---|---|\n| `src/commons/parsing/` — directory\
+  \ | `080-code-standards.md:20` | Pipeline rerun rule references nonexistent code\
+  \ | Generalize to \"parsing module\" |\n| `0100_ingest_xml.ipynb` — notebook | `080-code-standards.md:21`\
+  \ | Step 100 reference for nonexistent notebook | Remove or generalize |\n| `ConfigurationManager`\
+  \ — class | `080-code-standards.md:67` | Mandated class that doesn't exist in portable\
+  \ context | Generalize to \"project configuration utility\" |\n| `project-config.ini`\
+  \ — config file | `080-code-standards.md:68` | Referenced config file doesn't exist\
+  \ | Generalize to \"project configuration file\" |\n| `pubmed_data_2/`, `pubmed_data_3/`\
+  \ — directories | `090-data-integrity.md:45,53`, `100-persistence.md:9,48` | Dataset\
+  \ path examples for nonexistent data | Generalize to \"archived dataset\" |\n| `PubmedArticleRepository`\
+  \ — class | `100-persistence.md:13,37,160` | Repository pattern example points to\
+  \ nonexistent class | Generalize to \"Repository class\" |\n| `PgServerManager`\
+  \ — class | `100-persistence.md:23,25,34,38,41,49,51,147,157,164,172`, `070-environment.md:290,291`\
+  \ | Context manager mandate for nonexistent infrastructure | Conditionalize for\
+  \ projects using embedded PostgreSQL |\n| `pgserver_start.py`, `pgserver_stop.py`\
+  \ — scripts | `100-persistence.md:39,165,166`, `070-environment.md:274` | Script\
+  \ references from different project | Conditionalize or remove |\n| `pgserver`,\
+  \ `sqlbind` — libraries | `100-persistence.md:27,30,32,34,40,111,150` | Infrastructure\
+  \ references from different project | Remove or conditionalize |\n| `notebook_utils.py`\
+  \ — module | `070-environment.md:301` | Example path references nonexistent utility\
+  \ | Generalize to \"project utility module\" |\n| PMIDs — domain entity IDs | `090-data-integrity.md:73`\
+  \ | Hardcoding example uses project-specific entity type | Generalize to \"domain\
+  \ entity IDs\" |\n\n#### A2: Illustrative References (CAN stay as-is)\n\nThese references\
+  \ appear in code examples that illustrate a *pattern* — the specific class/module\
+  \ name is incidental. The rule being illustrated is what matters, not the example\
+  \ name. These are **acceptable to keep** but MAY be generalized for consistency.\n\
+  \n| Referenced Artifact | File (current line) | Context | Recommendation |\n|---|---|---|---|\n\
+  | `MeshValidator` / `commons.mesh.validator` | `080-code-standards.md:44,709` |\
+  \ Re-export rule example showing concrete module path | Keep — the pattern (concrete\
+  \ import path) is what matters |\n| `MeshValidator` | `142-planning-archive-workflow.md:60,63`\
+  \ | Code example in spec template | Keep — illustrates test script pattern |\n|\
+  \ `pubmed_client.py` | `080-code-standards.md:708` | Cross-reference example in\
+  \ table | Keep — illustrates function reference format |\n\n### Category B: Conditional\
+  \ Rules (Notebook/Infrastructure/NLP)\n\nRules that are valid when the consuming\
+  \ repo has notebooks, specific infrastructure, or specific tooling, but are unconditional\
+  \ in the current text. These must be **conditionalized with applicability guards**\
+  \ — the rules stay but are explicitly scoped to repos that use the relevant technology.\n\
+  \n| Rule Area | Files | Current State | Remediation |\n|---|---|---|---|\n| Notebook\
+  \ cell size limits | `080-code-standards.md:39,50` | Unconditional | Conditional:\
+  \ \"When the project uses Jupyter notebooks\" |\n| Notebook MCP mandate (zero tolerance)\
+  \ | `060-tool-usage.md:27,32,37-38,142,225-229`, `016-srclight-preference.md:271`\
+  \ | Unconditional | Conditional: \"For projects with `.ipynb` files\" |\n| Notebook\
+  \ MCP mandate (skills) | `mcp-tool-usage/SKILL.md:14,20,29,40,45,58,63,88`, `mcp-tool-usage/tasks/selection-guide.md:30,40,44`\
+  \ | Unconditional | Conditional: \"For projects with `.ipynb` files\" |\n| Notebook\
+  \ operations (read/edit/execute) | `210-scripting.md:78-119,130-162` | Unconditional\
+  \ | Conditional: \"When the project uses Jupyter notebooks\" |\n| Notebook execution\
+  \ prohibition (production) | `070-environment.md:273-274` | Unconditional | Conditional:\
+  \ \"When the project has notebooks touching production data\" |\n| `_dh[0]` Jupyter\
+  \ directory hint | `210-scripting.md:41` | Unconditional | Conditional: \"In Jupyter\
+  \ notebook contexts\" |\n| Notebook TDD items | `executing-plans/tasks/start.md:20`\
+  \ | Unconditional | Conditional: \"For notebook cell items\" |\n| Notebook/Python\
+  \ dual mentions | `090-data-integrity.md:11,34` | Unconditional | \"code and notebooks\"\
+  \ → \"code (and notebooks when present)\" |\n| Notebook references in persistence\
+  \ | `100-persistence.md:36,37,38,106,123,160,163` | Unconditional | Conditionalize\
+  \ repository lifecycle rules for notebook contexts |\n| Notebook references in data\
+  \ integrity | `090-data-integrity.md:73` | Unconditional | \"source code or notebooks\"\
+  \ → \"source code (and notebooks when present)\" |\n| Notebook code size limits\
+  \ | `programming-principles/SKILL.md:14` | Unconditional | Conditional: \"When the\
+  \ project uses notebooks\" |\n| Notebook references in environment | `070-environment.md:180,181,182,209`\
+  \ | Unconditional production data rules mention notebooks | Conditionalize notebook-specific\
+  \ language |\n| `nltk` / NLP pipeline references | `080-code-standards.md:61` |\
+  \ Unconditional mandate to use NLTK for NLP | Conditional: \"For projects with NLP\
+  \ tasks\" |\n\n---\n\n## Root Cause\n\nThese `.opencode/` files originated from\
+  \ the `snea` monorepo environment which included both a biomedical NLP pipeline\
+  \ (PubMed XML ingestion, Jupyter notebooks, pubmed_data archives, embedded PostgreSQL)\
+  \ and the MDF shoebox editor. When `.opencode/` was extracted as a portable guideline\
+  \ set, it inherited rules covering the full pipeline but was never trimmed to be\
+  \ repo-agnostic.\n\n---\n\n## Desired Behavior\n\nGuidelines should be portable/repo-agnostic.\
+  \ The `.opencode/` should reference patterns, not project-specific names. Specifically:\n\
+  \n1. **Category A1 (Instructional) references** — Replace project-specific names\
+  \ with generic patterns:\n   - `PubmedArticleRepository` → \"Repository class\"\n\
+  \   - `pubmed_data_2` → \"archived dataset\"\n   - `ConfigurationManager` → \"project\
+  \ configuration utility\"\n   - `pubmed_client.py` → generic module example (e.g.,\
+  \ `api_client.py`)\n   - PMIDs → \"domain entity IDs\"\n\n2. **Category A2 (Illustrative)\
+  \ references** — May be kept as-is. The pattern is what matters, not the example\
+  \ name. Generalization is optional for consistency.\n\n3. **Category B rules** —\
+  \ Add conditional guards:\n   - \"When the project uses Jupyter notebooks, ...\"\
+  \ for notebook-specific rules\n   - \"For projects using embedded PostgreSQL, ...\"\
+  \ for pgserver-specific rules\n   - \"For projects with NLP tasks, ...\" for NLTK\
+  \ mandates\n\n4. **Priority ordering** — Remediate in priority order: P1 (`100-persistence.md`)\
+  \ first, then P2-P7.\n\n---\n\n## Success Criteria\n\n- **SC-1 (Instructional):**\
+  \ No guideline/skill file contains an *instructional* reference to a project-specific\
+  \ class, file, or directory by name (verified by grep with word-boundary anchors).\
+  \ Illustrative references (code examples showing a pattern) are exempt.\n- **SC-2:**\
+  \ All notebook/pgserver/NLP rules are conditionalized with applicability guards.\n\
+  - **SC-3:** Grep for `\\bpubmed\\b|\\bPubmedArticle\\b|\\bConfigurationManager\\\
+  b|\\bMeshValidator\\b|\\bpgserver\\b|\\bsqlbind\\b|\\b_dh\\[0\\]\\b|\\bproject-config\\\
+  .ini\\b|\\bnotebook_utils\\b|\\bingest_xml\\b` across `.opencode/` returns zero\
+  \ unconditional matches. **Exception:** `sync-guidelines/tasks/classify.md` references\
+  \ are meta-usage (examples of project-specific content to flag during classification)\
+  \ and are exempt.\n- **SC-4:** All conditional rules include a clear \"When\"/\"\
+  For projects that\" guard clause (including `nltk` in `080-code-standards.md:61`).\n\
+  - **SC-5:** Cross-reference examples in instructional contexts use generic names\
+  \ (e.g., `api_client.py` instead of `pubmed_client.py`). Cross-reference examples\
+  \ in illustrative contexts (tables showing format) may keep project-specific names.\n\
+  \n---\n\n## Revision History\n\n- **1.0 (2026-05-11):** Initial filing.\n- **2.0\
+  \ (2026-07-01):** Revised per codebase audit. Added: priority ordering (P1-P7),\
+  \ instructional vs. illustrative distinction (A1/A2), meta-reference exception for\
+  \ `sync-guidelines/classify.md`, updated line numbers to current codebase state,\
+  \ status note confirming zero remediation.\n- **3.0 (2026-07-01):** SUPERSEDED by\
+  \ #806. Intent absorbed into #806's expanded scope as new success criteria (SC-10\
+  \ through SC-12). This issue is closed as superseded — the work lives in #806.\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:42:38+00:00'
-updated_at: '2026-12-03T19:42:38+00:00'
+updated_at: '2026-12-03T19:42:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/514
