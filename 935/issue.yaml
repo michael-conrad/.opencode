@@ -1,7 +1,86 @@
 title: '[SPEC-FIX] Remove devsstral-small-2 from auditor pool (thought-loop failures)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `devsstral-small-2:24b-cloud` model keeps getting hung in thought loops when
+  operating as an adversarial auditor, producing unusable verdicts or timing out.
+  It was added in #928 but needs to be removed.
+
+
+  ## Scope
+
+
+  Remove devsstral-small-2 from the auditor lineup:
+
+
+  - Delete `agents/auditor-devsstral-small-2.md` (agent card)
+
+  - Remove `devstral-small-2:24b-cloud` from `tests/qualification/qualified-auditor-pool.sh`
+  (pool entry)
+
+  - Remove `auditor-devsstral-small-2` entry from `tests/enforcement/agents-content/test-all-auditor-agents.sh`
+  (content-verification test), update EXPECTED_COUNT from 6 to 5
+
+
+  No changes needed to `resolve-models` — it dynamically discovers cards and cross-references
+  against the pool.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `agents/auditor-devsstral-small-2.md` no longer exists | `structural` |
+
+  | SC-2 | `qualified-auditor-pool.sh` no longer contains `devstral-small-2:24b-cloud`
+  | `string` |
+
+  | SC-3 | `test-all-auditor-agents.sh` no longer references `auditor-devsstral-small-2`
+  and EXPECTED_COUNT = 5 | `string` |
+
+  | SC-4 | `resolve-models --orchestrator-model "ollama/deepseek-v4-flash:cloud"`
+  succeeds (selects 2 from different families among remaining 5) | `behavioral` |
+
+  | SC-5 | `bash .opencode/tests/enforcement/agents-content/test-all-auditor-agents.sh`
+  → PASS | `behavioral` |
+
+
+  ## Files to Modify
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/agents/auditor-devsstral-small-2.md` | DELETE |
+
+  | `.opencode/tests/qualification/qualified-auditor-pool.sh` | Remove `devstral-small-2:24b-cloud`
+  line |
+
+  | `.opencode/tests/enforcement/agents-content/test-all-auditor-agents.sh` | Remove
+  `MODELS["auditor-devsstral-small-2"]`; update `EXPECTED_COUNT` from 6 to 5 |
+
+
+  ## Implementation Plan
+
+
+  1. Delete the agent card
+
+  2. Remove the pool entry
+
+  3. Remove the test entry and update EXPECTED_COUNT
+
+  4. Verify: `test-all-auditor-agents.sh` → PASS
+
+  5. Verify: `resolve-models` → selects 2 from different families
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:10:55+00:00'
-updated_at: '2026-12-03T20:10:55+00:00'
+updated_at: '2026-12-03T20:11:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/935
