@@ -1,8 +1,140 @@
 title: '[SPEC] Spec-revision pipeline deletes committed analytical artifacts from
   issues-data HEAD (spec-rot regression)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2475/
+
+
+  ## Problem
+
+
+  During the spec revision of Brothertown-Language/snea-shoebox-editor issue #36 (commit
+  d072bf7 → revision commit 73d6a47 on the issues-data branch), 10 previously-committed
+  analytical artifacts under `.issues/36/artifacts/` (state-analysis.yaml, concern-map.yaml,
+  interface-compat.yaml, code-path-inventory.yaml, etc.) were DELETED from issues-data
+  HEAD. Additionally, `decompose-output.yaml` was never committed for #36 at any revision
+  despite being cited in the spec body (SC-2/SC-5/SC-11 cite D1-ITEM-* refs into it).
+  The revision commit message claims "analytical artifacts committed at issues-data
+  HEAD retained" — verified false. The writing-plans artifact gate now hits MISSING_SPEC_ARTIFACT
+  at Entry Criteria.
+
+
+  ## Root-Cause Direction
+
+
+  The spec-revision flow does not regenerate or re-commit analytical artifacts after
+  a spec revision, and artifact deletion was committed without a regeneration step.
+  Root cause analysis will be required in the fix spec.
+
+
+  **Critical recovery constraint (developer directive):** recovery by restoring artifacts
+  from git history (d072bf7) is PROHIBITED — stale artifacts must NEVER be restored
+  because spec-rot would corrupt downstream work. Artifacts must always be REGENERATED
+  (e.g. via writing-plans backfill retroactive mode) from the current spec revision.
+
+
+  ## Scope
+
+
+  - Spec-revision workflow mandates regeneration (not restoration) of analytical artifacts
+  after any substantive spec revision, committed to issues-data HEAD in the same revision
+
+  - Gate/check detecting artifact deletion or regeneration failure at revision commit
+  time (no false "retained" claims in commit messages)
+
+  - `decompose-output.yaml` presence verification wherever the spec cites it (missing
+  → backfill via writing-plans retroactive mode before plan creation)
+
+  - Behavioral enforcement test coverage for regeneration-after-revision and blocked
+  restoration of stale artifacts
+
+
+  **Out of scope:**
+
+  - Fix implementation (this is a bug report; scope is the `.opencode` repo only)
+
+  - Restoring stale artifacts from git history (prohibited — developer directive)
+
+
+  ## Approach
+
+
+  Root-cause the spec-revision pipeline so substantive revisions regenerate analytical
+  artifacts from the current spec and commit them at issues-data HEAD, add a revision-commit-time
+  gate that detects failed/deleted artifact regeneration (preventing false "retained"
+  claims), and enforce decompose-output.yaml presence wherever the spec cites it —
+  with backfill-via-retroactive-mode as the only sanctioned recovery path and stale-history
+  restoration explicitly blocked. Note: the general revise/delete contradiction is
+  tracked separately in #2333 — this issue covers the cross-repo regression incident,
+  the regeneration-not-restoration directive, and the decompose-output backfill gate.
+
+
+  ## Impact
+
+
+  **Top risks:**
+
+  1. writing-plans artifact gate MISSING_SPEC_ARTIFACT at Entry Criteria blocks all
+  downstream plan work for specs citing missing artifacts — mitigation: regenerated
+  artifacts satisfy current-spec alignment, not stale copies
+
+  2. Regeneration without a commit-time gate can silently regress again (commit message
+  already claimed "retained" falsely once) — mitigation: behavioral enforcement test
+  plus gate check
+
+  3. Behavioral tests depend on live model runs — mitigation: scope via `with-test-home`
+  harness tests-v2 discipline
+
+
+  **Call to action:** developer review; fix spec must include root cause analysis
+  of the revision flow''s artifact commit path.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification sketch |
+
+  |----|-----------|---------------------|
+
+  | SC-1 | Spec-revision workflow mandates regeneration — not restoration — of analytical
+  artifacts after any substantive spec revision, and commits regenerated artifacts
+  to issues-data HEAD in the same revision | Read revise flow: restore-from-history
+  path prohibited; regenerated artifacts present at HEAD post-revision |
+
+  | SC-2 | Gate or check detects artifact deletion/regeneration failure at revision
+  commit time; no false "retained" claims possible | Dry-run a revision that fails
+  regeneration; gate reports failure |
+
+  | SC-3 | `decompose-output.yaml` presence verified wherever the spec cites it; missing
+  → backfill via writing-plans retroactive mode before plan creation | Spec citing
+  decompose-output with file missing → gate triggers backfill, not stale restore |
+
+  | SC-4 | Behavioral enforcement test covering: substantive spec revision → artifacts
+  regenerated and committed at HEAD; restoring stale artifacts from git history is
+  blocked/detected | opencode run via with-test-home; stderr evidence of regeneration
+  and blocked restoration |
+
+
+  ## Related Issues
+
+
+  - #2333 (open) — general revise-delete/validate contradiction in spec-creation cards;
+  RELATED-BUT-DISTINCT (this issue covers the concrete cross-repo regression + regeneration
+  mandate + decompose-output gate)
+
+  - #2330 (open) — sibling artifact drift sweep proposal; adjacent
+
+
+  **Evidence basis:** verified live against Brothertown-Language/snea-shoebox-editor
+  issues-data branch via `git -C .issues` history. Dedup checked against michael-conrad/.opencode
+  open+closed: no EXACT-DUPLICATE or NEAR-DUPLICATE.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-12-03T20:34:43+00:00'
-updated_at: '2026-12-03T20:34:43+00:00'
+updated_at: '2026-12-03T20:34:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2475
