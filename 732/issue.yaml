@@ -3,7 +3,6 @@ title: '[SPEC] Brainstorming skill proactive research gate — inline per-turn r
   dispatch'
 status: closed
 labels:
-- needs-approval
 - spec
 - brainstorming
 - research
@@ -41,7 +40,7 @@ body: "## Problem\n\nThe brainstorming skill's `explore` task has no research di
   \ to state, no training-data fallback | Behavioral test: unverifiable external claim\
   \ → assert \"cannot find current information\" pattern |\n"
 created_at: '2026-05-20T05:26:26Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:37+00:00'
 remote_issue: 732
 remote_url: https://github.com/michael-conrad/.opencode/issues/732
 promoted_at: '2026-08-27T03:25:11.992105+00:00'
