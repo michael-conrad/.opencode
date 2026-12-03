@@ -1,1 +1,58 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict (2026-12-03): moot — the reported defect does not exist against
+    the deck state at the report''s own HEAD; no deck change is warranted.
+
+
+    Freshness gate ran before the verdict: root main = origin/main (up to date); submodule
+    .opencode synced to its own trunk tip 3c1680323 and recorded as the triage reading;
+    the pulled parent tip''s gitlink (81ac6934) differs — sanctioned pointer-drift
+    recorded here per the gate rule, not resolved by the gate.
+
+
+    Grounds:
+
+    1. The classification check the report calls absent existed at the reported HEAD
+    8f307be3: tools/local-issues carried _reject_pull_only (#2667 R-3) — every mutation
+    (create/update/comment/close/delete/link/renumber/sync-file) naming a pull-only
+    repo is refused at the tool''s command-resolution layer with a diagnostic naming
+    the repository and its classification. Executed instrument this session: git show
+    8f307be3:tools/local-issues (the refusal docstring present). #2667 delivered 2026-10-27,
+    a month before the reported session, with the refusal executed as SC-1/SC-3; #2655
+    SC-5 preserves the refusal in later delivered work.
+
+    2. The card gate existed too: skills/issues/SKILL.md §1 carried the pull-only
+    store rule (holds no local issue store; the local store''s operations never target
+    it; issues read and written through the platform CLI against its own tracker)
+    at 8f307be3 — git show verified 2026-12-03.
+
+    3. Triage questions answered by delivered work. Q2 (tool-entry check): R-3 exists,
+    deliberately placed at the command-resolution layer (#2667 Section 6 — the only
+    mechanically decidable enforcement point; hooks and pre-command gates discarded
+    on the record there). Q3 (filing-flow restatement): §1''s rule binds unconditionally
+    regardless of filesystem state; #2723''s local-only-registration warning reinforces
+    remote-first filing; #2791 published the filing directive. Q1 (legacy worktree
+    disposition): answered in mechanism — _ensure_all_worktrees skips a pull-only
+    child before any store-host evaluation (no store branch, no worktree, no fetch,
+    no push; the absent store is intentional), _is_store_host documents that pull-only
+    classification runs first at every gate site orthogonal to legacy store evidence,
+    and doctor reports the classification instead of the UNHEALTHY marker (#2667 SC-18).
+    A legacy .issues/ worktree in a pull-only checkout is therefore inert and never
+    read as an operating license; removal cannot be an agent operation — the tool
+    refuses every mutation on a pull-only repository by design (R-3) — so disposition
+    is the checkout owner''s local action, and the deck cannot prescribe an action
+    it forbids the agent from performing.
+
+    4. What the report actually documents is an agent-compliance miss: an agent announced
+    a flow that violated a rule already in its context and a gate that would have
+    refused its announced next step mid-flow (mirror registration is a create mutation
+    — refused under R-3). The report concedes the attempt was intercepted before any
+    tool invocation, so the gate was never exercised, not absent. No deck change fixes
+    the application failure of an existing rule.
+
+
+    Disposition: label needs-approval removed on supersession (the open triage questions
+    the label awaited are answered above); record closed not_planned; remote tracker
+    reconciled in the same workflow — the remote body''s missing closing artifacts
+    pointer repaired via the §2 in-place body-edit route (gh issue edit, never a comment).'
+  timestamp: '2026-12-03T14:18:08+00:00'
