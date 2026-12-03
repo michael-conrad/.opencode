@@ -1,7 +1,150 @@
 title: '[SPEC] Session enforcement plugin doesn''t hard-halt on broken skill frontmatter'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `session-enforcement.ts` plugin''s `loadSkillDescriptions()` function (lines
+  828-883) validates SKILL.md frontmatter but only produces advisory `<FRONTMATTER_VALIDATION_WARNING>`
+  blocks — **never ERROR-level diagnostics and never a hard halt**. This means broken
+  frontmatter that makes skills invisible to opencode''s discovery produces at most
+  a soft warning in the system prompt, which the AI agent can easily ignore.
+
+
+  The plugin already has a robust diagnostic system (`writeDiagnostic()`, `buildDiagnosticBlock()`)
+  that can produce ERROR-level blocks with `🚫 MUST NOT proceed` language. But frontmatter
+  validation doesn''t use it.
+
+
+  ## Root Cause
+
+
+  1. **`loadSkillDescriptions()` collects `errors`** (line 833, 865-867) but these
+  are only used to build `<FRONTMATTER_VALIDATION_WARNING>` (line 894-914) — an advisory
+  block, not an ERROR block.
+
+  2. **No diagnostic is written** via `writeDiagnostic()` for frontmatter failures
+  — only in-memory `errors` array that becomes a soft warning.
+
+  3. **The `extractFrontmatter()` parser** (lines 789-810) uses a naive line-by-line
+  `indexOf(":")` split that **silently mangles multi-colon values** like `Triggers
+  on: approval, authorized` — it truncates descriptions at the second colon and produces
+  garbage key-value pairs. This parser should either use proper YAML parsing or at
+  minimum wrap values in quotes before splitting.
+
+
+  ## Contrast with Existing Hard-Halt Patterns
+
+
+  The plugin already produces hard halts for:
+
+  - `IDENTITY_VALIDATION_FAILURE` (missing platform/owner/repo)
+
+  - `NO_VERIFY_BLOCKED` (git hook violations)
+
+  - `GIT_CONFIG_MUTATION` (security-relevant config changes)
+
+
+  All of these use ERROR-level language (`🚫 FATAL`, `MUST NOT proceed`). Frontmatter
+  validation produces only a `<FRONTMATTER_VALIDATION_WARNING>` with advisory tone.
+
+
+  ## Success Criteria
+
+
+  - [ ] SC-1: When `loadSkillDescriptions()` detects frontmatter errors (missing `name`,
+  missing `description`, unparseable YAML, or `description` not starting with "Use
+  when"), it writes ERROR-level diagnostics via `writeDiagnostic()` in addition to
+  the existing warning block
+
+  - [ ] SC-2: The `buildDiagnosticBlock()` for frontmatter errors produces a `<PLUGIN_DIAGNOSTICS>`
+  block with `🚫 MUST NOT proceed` language (same severity as identity validation failures)
+
+  - [ ] SC-3: The `extractFrontmatter()` parser either uses proper YAML parsing (e.g.,
+  `js-yaml` or equivalent) or handles multi-colon values correctly (quoting values
+  that contain colons)
+
+  - [ ] SC-4: A missing `SKILL.md` file in a skill directory is detected and reported
+  as an ERROR-level diagnostic (currently not checked at all — directories without
+  `SKILL.md` are silently skipped on line 841)
+
+  - [ ] SC-5: No false positives — skills with valid frontmatter must not trigger
+  ERROR or WARNING diagnostics
+
+
+  ## Fix Approach
+
+
+  ### Step 1: Add ERROR-level diagnostics for frontmatter failures
+
+
+  In `loadSkillDescriptions()`, after collecting `errors`, call `writeDiagnostic()`
+  for each error with `level: "error"`. The existing `buildDiagnosticBlock()` in `buildDiagnosticBlock()`
+  already produces `🚫 MUST NOT proceed` language for ERROR-level diagnostics.
+
+
+  ### Step 2: Detect missing SKILL.md files
+
+
+  In `loadSkillDescriptions()`, when a directory in `skills/` has no `SKILL.md`, write
+  an ERROR-level diagnostic: `Skill directory ''{name}'' has no SKILL.md file — invisible
+  to opencode discovery`.
+
+
+  ### Step 3: Fix `extractFrontmatter()` parsing
+
+
+  Replace or augment the naive `indexOf(":")` parser to handle multi-colon values.
+  Options:
+
+  - **Option A (preferred):** Import a proper YAML parser (`js-yaml` or similar) for
+  frontmatter parsing. This eliminates all colon-related edge cases.
+
+  - **Option B:** In the line-by-line parser, find the LAST colon on value-only lines
+  to handle embedded `Triggers on:` patterns. This is fragile.
+
+  - **Option C:** Try `js-yaml` parse first, fall back to line-by-line on failure.
+  Best of both worlds.
+
+
+  ### Step 4: Expand validation checks
+
+
+  Add validation for:
+
+  - YAML that parses but produces unexpected types (e.g., `description` is a nested
+  map instead of a string)
+
+  - `name` field that doesn''t match the directory name (opencode requirement from
+  docs)
+
+  - `name` field that doesn''t match regex `^[a-z0-9]+(-[a-z0-9]+)*$`
+
+
+  ## Scope
+
+
+  Files to modify:
+
+  - `.opencode/plugins/session-enforcement.ts` — `loadSkillDescriptions()`, `extractFrontmatter()`,
+  error reporting, and missing SKILL.md detection
+
+
+  ## Verification
+
+
+  1. Temporarily break a skill''s frontmatter and restart opencode — must see `<PLUGIN_DIAGNOSTICS>`
+  with `🚫 MUST NOT proceed` and ERROR level for the broken skill
+
+  2. Remove a `SKILL.md` from a skill directory and restart — must see ERROR-level
+  diagnostic about missing SKILL.md
+
+  3. Fix the frontmatter — ERROR diagnostic must disappear
+
+  4. All currently-valid skills must produce zero diagnostics
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:34:21+00:00'
-updated_at: '2026-12-03T19:34:21+00:00'
+updated_at: '2026-12-03T19:34:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/401
