@@ -1,0 +1,7 @@
+title: "[SPEC-FIX] Prefer built-ins/libraries/add-ons over bespoke code"
+status: "closed"
+labels: - "spec-fix"
+body: "## Problem\n\nThe agent routinely writes bespoke code (custom scripts, inline shell commands, ad-hoc Python) when built-in tools, MCP servers, standard libraries, or existing add-ons would suffice. This creates maintenance burden, reliability risk, context waste, and inconsistency.\n\n## Scope\n\n- **AGENTS.md** — Add a standing mandate section\n- **guidelines/080-code-standards.md** — Add a \"Prefer Built-ins\" section\n- **guidelines/060-tool-usage.md** — Add a \"Prefer Built-ins\" subsection\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | AGENTS.md mandates ALL agent work prefers built-ins/libraries/add-ons over bespoke code | string |\n| SC-2 | 080-code-standards.md contains same global mandate | string |\n| SC-3 | 060-tool-usage.md references the mandate | string |\n| SC-4 | Mandate applies globally to ALL agent work | string |\n| SC-5 | Lists preferred alternatives (built-in tools, MCP servers, vibeguard, shell commands, stdlib, packages) | string |\n| SC-6 | Requires feasibility justification for new bespoke code | string |\n\n## Affected Files\n\n- `.opencode/AGENTS.md`\n- `.opencode/guidelines/080-code-standards.md`\n- `.opencode/guidelines/060-tool-usage.md`"
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/2035"

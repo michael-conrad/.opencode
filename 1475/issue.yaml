@@ -1,0 +1,7 @@
+title: "[SPEC] Fix: implementation-pipeline Skill Description Compliance"
+status: "closed"
+labels: []
+body: "**Defects:** D2 FAIL, D3 INCOMPLETE — desc is a high-level concept statement covering some dispatch conditions but not enumerating them from the Trigger Dispatch Table (10 tasks: pre-work, assemble-work, verification-before-completion, finishing-checklist, review-prep, pr-creation-workflow, git-workflow, completion-core, screen-issue, resolve-models).\n\n**Current:** \"Use when executing an approved plan through the implementation pipeline. MUST dispatch here after plan approval, before any file modification.\"\n**Proposed:** \"Use when executing an approved plan through the implementation pipeline via pre-work → assemble-work → verification-before-completion → finishing-checklist → review-prep → pr-creation workflow. Must dispatch to sub-agents — orchestrator routes, never executes inline.\"\n\n**Required action:** Update `skills/implementation-pipeline/SKILL.md` description field to match proposed text."
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/1475"

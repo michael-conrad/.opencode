@@ -1,0 +1,8 @@
+title: "[BUG] Agent Filed Issue in Wrong Repo — Ignored Submodule Routing"
+status: "closed"
+labels: - "bug"
+- "spec-fix"
+body: "Closing: This bug is already fixed. The `issue-operations` dispatcher now handles platform routing, and `000-critical-rules.md` has explicit critical violations for wrong API routing (critical-rules-036, critical-rules-platform-routing-bypass, critical-rules-platform-api-deliberation). Sub-folder repo mappings are emitted by session-init. No residual bug remains."
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/303"

@@ -1,0 +1,7 @@
+title: "[SPEC] Fix path confusion: emit project_root from session-init, replace ambiguous relative paths with project-root-anchored resolution"
+status: "closed"
+labels: - "spec"
+body: "Superseded by revision of #1677 — this was incorrectly created as a replacement instead of revising the defective spec #1677. The correct content has been applied to #1677."
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/1678"

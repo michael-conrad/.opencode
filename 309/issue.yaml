@@ -1,0 +1,7 @@
+title: "[SPEC] TDD Methodology &amp; Pipeline Enforcement — Adopt Canonical Reference Deck and Wire RED/GREEN Discipline into All Pipeline Stages"
+status: "closed"
+labels: - "spec"
+body: "Closing: This master spec is superseded by its sub-specs. Sub-spec 1 (#310) was implemented and closed. The remaining sub-specs (#311 pipeline enforcement, #312 spec-auditor TDD, #313 behavioral tests) are being closed separately as stale — the enforcement architecture has evolved significantly since this spec was written, and a fresh approach would be needed if this work is revisited."
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/309"

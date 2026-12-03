@@ -1,0 +1,7 @@
+title: "Platform Sub-Skill Description Compliance Fixes"
+status: "closed"
+labels: - "spec"
+body: "**Full spec and artifacts: [`.opencode/.issues/1472/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1472)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n>\n> **Local artifacts:** `.opencode/.issues/1472/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings\n\n---\n\n## Problem\n\nAudit #1384 identified 3 platform sub-skills with NO_TDT, D4 FAIL (no mandatory language), and D5 FAIL (narrative content): `gitbucket-api`, `github-mcp`, `local`. Each SKILL.md file has a description that doesn't enumerate TDT triggers and lacks mandatory task discipline language. Fix specs created for each sub-skill.\n\n---\n\n### Cards\n\n| Card | Status | Decision Log |\n|------|--------|--------------|\n| gitbucket-api compliance fix | proposed | — |\n| github-mcp compliance fix | proposed | — |\n| local compliance fix | proposed | — |\n\n### Key Decisions\n\n- DEC-1: One fix issue per sub-skill, narrowly scoped to description and TDT compliance\n\n### Risk Callouts\n\n- RISK-1: Low — existing sub-skill functionality is unaffected\n\n---\n\n🤖 Co-authored with AI: OpenCode (opencode/mimo-v2-pro-free)"
+created_at: "2026-12-03T20:42:13+00:00"
+updated_at: "2026-12-03T20:42:13+00:00"
+remote_url: "https://github.com/michael-conrad/.opencode/issues/1766"
