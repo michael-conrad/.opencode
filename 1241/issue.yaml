@@ -1,7 +1,46 @@
 title: '[Phase 3] Behavioral enforcement tests'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3 of #1238
+
+
+  Create behavioral enforcement tests for skildeck frontmatter validation and advisory-only
+  linters.
+
+
+  ### Files
+
+  - `.opencode/tests/behaviors/skildeck-frontmatter-validation.sh` — new
+
+  - `.opencode/tests/behaviors/linters-advisory-only.sh` — new
+
+
+  ### SCs
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | skildeck lint reports error on SKILL.md with unquoted description value
+  | behavioral |
+
+  | SC-2 | skildeck lint reports error on SKILL.md with name not matching directory
+  | behavioral |
+
+  | SC-3 | skildeck lint reports error on SKILL.md with missing required field | behavioral
+  |
+
+  | SC-4 | skildeck lint reports error on SKILL.md with YAML parse failure (unescaped
+  quotes) | behavioral |
+
+  | SC-5 | No linter runs in auto-modify mode in any pipeline gate — all linters use
+  read-only/report-only flags | behavioral |
+
+  | SC-6 | Valid SKILL.md frontmatter passes skildeck lint with no errors | behavioral
+  |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:22:19+00:00'
-updated_at: '2026-12-03T20:22:19+00:00'
+updated_at: '2026-12-03T20:22:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1241
