@@ -1,12 +1,11 @@
 title: '[REGRESSION] Audit criteria substance lost in the #2490 re-rip'
 status: closed
 labels:
-- needs-approval
 - bug
 - spec
 body: ''
 created_at: '2026-10-13T20:34:15+00:00'
-updated_at: '2026-10-14T02:55:47+00:00'
+updated_at: '2026-12-03T17:57:19+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2601
 closed_at: '2026-10-14T02:55:47+00:00'
 close_reason: completed
