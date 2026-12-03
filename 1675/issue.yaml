@@ -1,8 +1,8 @@
 labels:
-- needs-approval
 - spec
 number: 1675
 title: '[SPEC] Fix implementation pipeline workflow model — delete assemble-work.md"  and
   pipeline-executor.md, make SKILL.md dispatch table the single source of truth'
 github_url: https://github.com/michael-conrad/.opencode/issues/1675
 status: closed
+updated_at: '2026-12-03T17:53:35+00:00'
