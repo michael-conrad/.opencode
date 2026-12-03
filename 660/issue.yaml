@@ -1,8 +1,60 @@
 title: '[PLAN] Implement #630 — Restore sub-folder repo mappings and purge dead identity
   code'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nImplement spec #630 — 4 items (A–D) restoring sub-folder repo\
+  \ mappings from `session_context_identity.py` into `session-init`, removing AgentName/ModelId\
+  \ from session-init, deleting the dead `session_context_identity.py` script, and\
+  \ cleaning up AGENTS.md variable documentation.\n\n**Authorization scope:** `for_pr`\
+  \ (from #630 authorization). All items covered under unified pipeline.\n\n---\n\n\
+  ## Items\n\n### Item A: Add sub-folder repo mappings port to session-init\n\nPort\
+  \ the submodule mapping loop from `session_context_identity.py` (lines 295–316)\
+  \ into `session-init`'s stdout emission block (after line 801). Iterate `get_submodule_dirs()`,\
+  \ call `git remote get-url origin` per submodule, parse owner/repo via `parse_git_remote_url()`,\
+  \ emit a `## Sub-folder Repo Mappings` YAML block.\n\n| SC | Description | Verification\
+  \ |\n|----|-------------|-------------|\n| SC-1 | `session-init` emits `## Sub-folder\
+  \ Repo Mappings` block with submodules array when `.gitmodules` exists | `uv run\
+  \ --script .opencode/tools/session-init \\| grep -c \"Sub-folder Repo Mappings\"\
+  ` → ≥ 1 |\n| SC-4a | `FILE_SCENARIO_MAP` in `test-enforcement.sh` references `session-init`\
+  \ for subfolder mapping scenarios | `grep -c \"tools/session-init\" .opencode/tests/test-enforcement.sh`\
+  \ → ≥ 1 |\n| SC-4b | `wrong-api-routing-submodule.sh` behavioral test verifies session-init\
+  \ emits sub-folder mappings | Test exits 0 |\n| SC-4c | `issue-operations-submodule-routing.sh`\
+  \ behavioral test verifies session-init sub-folder mappings | Test exits 0 |\n|\
+  \ SC-4d | `degraded-mode-session-identity.sh` behavioral test still passes (no regression)\
+  \ | Test exits 0 |\n\n### Item B: Remove AgentName/ModelId from session-init\n\n\
+  Delete lines 740–741 from `session-init` (the `print(\"AgentName: \")` and `print(\"\
+  ModelId: \")` lines). Remove `AgentName, ModelId` from the canonical variable list\
+  \ at line 26.\n\n| SC | Description | Verification |\n|----|-------------|-------------|\n\
+  | SC-2 | `session-init` does NOT emit `AgentName` or `ModelId` lines | `uv run --script\
+  \ .opencode/tools/session-init \\| grep -c \"AgentName:\\|ModelId:\"` → 0 |\n\n\
+  ### Item C: Delete `session_context_identity.py` and update all references\n\nDelete\
+  \ `.opencode/scripts/session_context_identity.py`. Update all files that reference\
+  \ it.\n\n| SC | Description | Verification |\n|----|-------------|-------------|\n\
+  | SC-3 | `session_context_identity.py` file is deleted | `test -f .opencode/scripts/session_context_identity.py`\
+  \ → false (exit 1) |\n| SC-4e | All references to `session_context_identity.py`\
+  \ removed from: AGENTS.md (lines 115, 131), README.md (line 99), CHANGELOG.md, test-enforcement.sh,\
+  \ wrong-api-routing-submodule.sh, issue-operations-submodule-routing.sh, degraded-mode-session-identity.sh\
+  \ | `grep -rn \"session_context_identity\" .opencode/` → 0 matches (excluding git\
+  \ history/backups) |\n\n### Item D: Update AGENTS.md variable list\n\nRemove `AgentName,\
+  \ ModelId` from documented canonical variable names at AGENTS.md line 26-style section.\n\
+  \n| SC | Description | Verification |\n|----|-------------|-------------|\n| SC-5\
+  \ | AGENTS.md canonical session-init variable list does NOT include `AgentName`\
+  \ or `ModelId` | `grep \"AgentName\\|ModelId\" .opencode/AGENTS.md` → 0 matches\
+  \ (Identity Detection section exempt — byline format is different from canonical\
+  \ variable list) |\n\n---\n\n## Dependency Graph\n\n```\nItem A ──┐\n          ├──\
+  \ Item C (depends on A for SC-4a/4b/4c/4d to be green first)\nItem B ───┤  \n  \
+  \        │\nItem D ───┘ (independent)\n```\n\n- **Item C depends on Item A**: SC-4a/4b/4c/4d\
+  \ must be green before Item C deletes identity.py\n- **Items B, D are independent**:\
+  \ No ordering constraints relative to A or C\n\n---\n\n## TDD Ordering\n\n1. **Item\
+  \ A** (SC-1, SC-4a/b/c/d) — RED tests first, then GREEN\n2. **Item B** (SC-2) —\
+  \ RED test first, then GREEN\n3. **Item C** (SC-3, SC-4e) — RED tests first, then\
+  \ GREEN (after Item A done)\n4. **Item D** (SC-5) — RED test first, then GREEN\n\
+  \n**RED test files to create:**\n- `tests/behaviors/630-sc1-session-init-subfolder-mappings.sh`\n\
+  - `tests/behaviors/630-sc2-session-init-no-agentname.sh`\n- `tests/behaviors/630-sc3-identity-py-deleted.sh`\n\
+  - `tests/behaviors/630-sc5-agents-vars-clean.sh`\n\n---\n\n## Sub-issues\n\n- #??\
+  \ — Item A: Add sub-folder repo mappings port to session-init\n- #?? — Item B: Remove\
+  \ AgentName/ModelId from session-init\n- #?? — Item C: Delete session_context_identity.py\
+  \ and update references\n- #?? — Item D: Update AGENTS.md variable list\n\n"
 created_at: '2026-12-03T19:54:21+00:00'
-updated_at: '2026-12-03T19:54:21+00:00'
+updated_at: '2026-12-03T19:54:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/660
