@@ -1,5 +1,5 @@
 labels:
-- '[SPEC]'
+- SPEC
 - approved-for-pr
 - skill-creator
 - adversarial-audit
@@ -8,3 +8,90 @@ title: '[SPEC] Add Mandatory Task Discipline Admonishment to All Skill Cards and
   Cards'
 github_url: https://github.com/michael-conrad/.opencode/issues/1357
 status: closed
+body: "## Problem Statement\n\nSkill cards and task cards lack a visible, procedural\
+  \ admonishment about mandatory task discipline. The existing enforcement layer (critical-rules-034,\
+  \ critical-rules-016, critical-rules-043) catches violations after they happen —\
+  \ by then the pipeline is poisoned. A preventive admonishment block at the top of\
+  \ each card gives the agent a cognitive speed bump before it decides to skip a step,\
+  \ inline work, or spawn sub-sub-agents.\n\n## Scope\n\nAdd a mandatory task discipline\
+  \ admonishment block to all existing SKILL.md files and task card files. Create\
+  \ a canonical reference card for the admonishment text. Update the skill-creator\
+  \ skill and adversarial-audit to encode and validate the pattern.\n\n## Design Decisions\n\
+  \n### Two Audiences, Two Admonishment Formats\n\n**SKILL.md** — read by the orchestrator.\
+  \ The admonishment governs dispatch decisions.\n\n**Task cards** — read by the sub-agent.\
+  \ The admonishment governs execution behavior.\n\nThe sub-agent never sees the SKILL.md.\
+  \ If the admonishment is only in the SKILL.md, the sub-agent has no visibility into\
+  \ discipline requirements.\n\n### Numbered Checklists\n\nAgents treat `- [ ] N.`\
+  \ items as execution steps, not prose to skip. Numbered items are referenceable\
+  \ and reinforce sequential execution.\n\n### Inline Task Escape Hatch\n\nSome tasks\
+  \ are legitimately orchestrator-owned (marked `inline` in the dispatch table). These\
+  \ task cards get a stripped-down admonishment without the \"do not dispatch sub-agents\"\
+  \ item.\n\n### Canonical Reference\n\nThe canonical admonishment text lives at `.opencode/skills/skill-creator/reference/skill-card-spec.md`.\
+  \ Both skill-creator (for new skills) and adversarial-audit (for validation) consume\
+  \ this single source of truth.\n\n### Inline Text, Not Includes\n\nThe admonishment\
+  \ is copy-pasted into each SKILL.md and task card. SKILL.md files are self-contained\
+  \ — no include mechanism. The text is short (~100 words) and stable. Bounded maintenance\
+  \ cost.\n\n## Admonishment Text\n\n### SKILL.md Version (5 items)\n\n```markdown\n\
+  ## Mandatory Task Discipline\n\n- [ ] 1. Every task and sub-task in this skill is\
+  \ mandatory\n- [ ] 2. Skipping, combining, optimizing out, or performing inline\
+  \ work\n         that should be delegated to a sub-agent produces defective\n  \
+  \       deliverables that must be discarded\n- [ ] 3. Each step must be dispatched\
+  \ to a sub-agent via `task()` unless\n         explicitly marked as inline/orchestrator\
+  \ in this skill\n- [ ] 4. Sub-agents must not dispatch sub-agents\n- [ ] 5. Return\
+  \ only routing-significant data: `status`, `finding_summary`,\n         `artifact_path`,\
+  \ `blocker_reason`. Full evidence goes to disk.\n```\n\n### Task Card Version —\
+  \ Non-Inline (4 items)\n\n```markdown\n## Task Discipline\n\n- [ ] 1. Execute every\
+  \ step in this task sequentially — none are optional\n- [ ] 2. Do not dispatch sub-agents\
+  \ from within this task\n- [ ] 3. If blocked, return BLOCKED with reason — do not\
+  \ work around it\n- [ ] 4. Return only: `status`, `finding_summary`, `artifact_path`,\n\
+  \         `blocker_reason`. Full evidence goes to disk.\n```\n\n### Task Card Version\
+  \ — Inline (3 items)\n\n```markdown\n## Task Discipline\n\n- [ ] 1. Execute every\
+  \ step in this task sequentially — none are optional\n- [ ] 2. If blocked, return\
+  \ BLOCKED with reason — do not work around it\n- [ ] 3. Return only: `status`, `finding_summary`,\
+  \ `artifact_path`,\n         `blocker_reason`. Full evidence goes to disk.\n```\n\
+  \n### Placement\n\n- **SKILL.md:** after Overview, before Trigger Dispatch Table\n\
+  - **Task cards:** after Purpose, before Operating Protocol\n\n## Affected Files\n\
+  \n### SKILL.md Files (~37 files)\n\nAll files matching `.opencode/skills/*/SKILL.md`\
+  \ and `.opencode/skills/*/platforms/*/SKILL.md`.\n\n### Task Card Files (all task\
+  \ .md files under each skill's tasks/ directory)\n\nEach task card needs the admonishment\
+  \ inserted. Inline tasks (identified by `inline` in the parent SKILL.md dispatch\
+  \ table) get the 3-item variant.\n\n### New Files\n\n- `.opencode/skills/skill-creator/reference/skill-card-spec.md`\
+  \ — canonical admonishment text and skill card structure reference\n\n### Modified\
+  \ Skills\n\n- `skill-creator` — add checklist item to init task flow: \"add mandatory\
+  \ task discipline admonishment\"\n- `adversarial-audit` — add REQ-5 check to spec-audit\
+  \ and plan-fidelity: verify admonishment presence and correct variant\n\n## Implementation\
+  \ Phasing\n\nEach phase is independently valuable. After Phase 1, the highest-risk\
+  \ skills are disciplined.\n\n### Phase 1 — Verification + Approval (highest risk)\n\
+  \nSkills: `verification-before-completion`, `verification`, `verification-enforcement`,\
+  \ `adversarial-audit`, `completeness-gate`, `approval-gate`, `implementation-pipeline`\n\
+  \n### Phase 2 — Git + Issue Operations (high risk, frequent use)\n\nSkills: `git-workflow`,\
+  \ `using-git-worktrees`, `conflict-resolution`, `finishing-a-development-branch`,\
+  \ `pr-creation-workflow`, `issue-operations`, `issue-review`\n\n### Phase 3 — Spec\
+  \ + Plan (medium risk)\n\nSkills: `spec-creation`, `writing-plans`, `brainstorming`,\
+  \ `plan`, `plan-creation-pipeline`\n\n### Phase 4 — Code Quality + Research (lower\
+  \ risk)\n\nSkills: `engineering-approach`, `test-driven-development`, `programming-principles`,\
+  \ `systematic-debugging`, `research`, `researcher`\n\n### Phase 5 — Tooling + Communication\
+  \ (lowest risk)\n\nSkills: `mcp-tool-usage`, `multimodal-dispatch`, `skill-creator`,\
+  \ `sync-guidelines`, `changelog-generator`, `correspondence`, `sre-runbook`, `playwright-cli`\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method\
+  \ |\n|----|-----------|---------------|---------------------|\n| SC-1 | All SKILL.md\
+  \ files contain the 5-item Mandatory Task Discipline admonishment | `string` | grep\
+  \ for admonishment heading in all SKILL.md files |\n| SC-2 | All non-inline task\
+  \ cards contain the 4-item Task Discipline admonishment | `string` | grep for admonishment\
+  \ heading in task card files |\n| SC-3 | All inline task cards contain the 3-item\
+  \ Task Discipline admonishment (item 2 removed) | `string` | grep for admonishment\
+  \ heading + verify item 2 absent in inline task cards |\n| SC-4 | Admonishment placement\
+  \ is correct (SKILL.md: after Overview before Dispatch Table; task cards: after\
+  \ Purpose before Operating Protocol) | `semantic` | sub-agent reads cards and verifies\
+  \ positioning |\n| SC-5 | Canonical reference card exists at `.opencode/skills/skill-creator/reference/skill-card-spec.md`\
+  \ | `structural` | file existence check |\n| SC-6 | `skill-creator` init task includes\
+  \ admonishment insertion step | `string` | grep for admonishment reference in init\
+  \ task |\n| SC-7 | `validate_skill_cards.py` includes REQ-5 check for admonishment\
+  \ presence | `string` | grep for REQ-5 in validation script |\n| SC-8 | Adversarial\
+  \ audit task files check for admonishment in skill card audits | `semantic` | sub-agent\
+  \ reads auditor task files and verifies check presence |\n| SC-9 | Behavioral test\
+  \ verifies agent follows admonishment (dispatches via task(), does not inline) |\
+  \ `behavioral` | `opencode-cli run` with assertion on dispatch behavior |\n\n\U0001F916\
+  \ Co-authored with AI: opencode (opencode/mimo-v2-free)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1357
+updated_at: '2026-12-03T18:43:22+00:00'
