@@ -1,8 +1,140 @@
 title: '[SPEC-FIX] Auditor Identity Ambiguity — sub-agents spiral on dispatch vs.
   audit role'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Intent and Executive Summary\n\n### Problem Statement\nAdversarial auditor\
+  \ sub-agents (dispatched via `task()` with `subagent_type=\"auditor-*\"`) enter\
+  \ deliberation spirals about whether they are the auditor or the dispatcher. They\
+  \ express confusion about their role, their read of task files triggers dispatch-related\
+  \ verbs as self-instructions, and the AGENTS.md Skill Dispatch Gate fires inside\
+  \ their context and tells them to evaluate skills for routing.\n\n### Root Cause\
+  \ / Motivation\nThree independent sources converge inside the sub-agent's context\
+  \ to produce identity ambiguity:\n\n**Source 1 — AGENTS.md Universal Skill Dispatch\
+  \ Gate:** The `AGENTS.md` (loaded in every sub-agent's system prompt) contains the\
+  \ Pre-Response Gate Procedure: \"evaluate ALL available skills, call `skill()` before\
+  \ producing output.\" This gate fires on \"architecture decisions\" and \"any multi-paragraph\
+  \ response.\" Every audit verdict is a multi-paragraph response. Every auditor evaluates\
+  \ criteria — which is an architectural decision. The gate triggers inside the auditor,\
+  \ telling it to consider dispatching skills.\n\n**Source 2 — Task files contain\
+  \ `task()` code blocks and \"Dispatch Mandate\" sections:** Every task file in `adversarial-audit/tasks/`\
+  \ (10 files) contains:\n  - A literal `task()` Python code block in the cross-validate\
+  \ step showing dispatch parameters (e.g., `spec-audit.md` lines 108-130, `verification-audit.md`\
+  \ lines 83-101). The sub-agent reads this as \"I must call `task()` with these parameters.\"\
+  \n  - A \"Dispatch Mandate\" section (e.g., `verification-audit.md` lines 174-181,\
+  \ identical block in all 10 files) listing \"The orchestrator is responsible for:\
+  \ 1. Dispatching a sub-agent for resolve-models... 2. Dispatching auditor sub-agents...\
+  \ 3. Dispatching a sub-agent for cross-validate.\" The sub-agent misreads \"the\
+  \ orchestrator is responsible for\" as \"I, the reader, am responsible for.\"\n\
+  \  - Step headers like \"Cross-Validate with Pre-Resolved Verdicts\" that say \"\
+  Invoke `cross-validate` with artifact paths\" — the sub-agent interprets \"invoke\"\
+  \ as its own action.\n\n**Source 3 — No identity-anchoring role header:** None of\
+  \ the task files begin with an explicit role statement. The first 100 lines of every\
+  \ task file are purpose, entry criteria, exit criteria, and procedure — none say\
+  \ \"YOU ARE THE AUDITOR SUB-AGENT. You evaluate criteria. You do NOT dispatch.\"\
+  \n\nThe compound effect: sub-agent reads \"execute verification-audit\" → reads\
+  \ task file → sees `task()` code block and \"Dispatching a sub-agent for cross-validate\"\
+  \ → AGENTS.md gate fires → sub-agent deliberates: \"am I supposed to dispatch this\
+  \ cross-validate task?\" → spiral.\n\n### Approach Chosen\nThree targeted remediations,\
+  \ one per source:\n\n1. **Add role-anchoring header to all 10 task files** — first\
+  \ content after the frontmatter, before anything else. \"YOU ARE THE DISPATCHED\
+  \ AUDITOR SUB-AGENT. Your role is to evaluate criteria and produce findings. You\
+  \ do NOT dispatch sub-agents, call skill(), or orchestrate pipeline routing. The\
+  \ orchestrator handles all dispatch.\"\n\n2. **Remove `task()` code blocks from\
+  \ all task files** — replace with declarative prose. \"Cross-validate will be called\
+  \ by the orchestrator with pre-resolved `auditor_artifact_paths`.\" No literal `task()`\
+  \ invocation patterns.\n\n3. **Remove or quarantine \"Dispatch Mandate\" sections**\
+  \ — either delete entirely (responsibilities belong in SKILL.md routing / pipeline-executor.md)\
+  \ or wrap in a clearly demarcated `--- ORCHESTRATOR-ONLY ---` block at the very\
+  \ end of the file with a bold warning that auditors MUST NOT read this section (they're\
+  \ not the orchestrator).\n\n### Alternatives Considered & Why Discarded\n- **Add\
+  \ AGENTS.md exemption for dispatched sub-agents:** The AGENTS.md is loaded via instructions\
+  \ array and applies to every agent. Modifying it to exempt dispatched sub-agents\
+  \ would create a carve-out that other sub-agents could misinterpret as license to\
+  \ skip the Skill Dispatch Gate entirely. Risk outweighs benefit.\n- **Change auditor\
+  \ sub-agent_type prompts to include role:** The `task()` prompt could say \"YOU\
+  \ ARE THE AUDITOR — DO NOT DISPATCH.\" But sub-agents don't reliably follow prompt\
+  \ instructions when the task file they read afterwards contradicts it (Source 2\
+  \ overrides Source 1).\n- **Single monolithic fix in one file:** The problem is\
+  \ 10 independent task files with identical patterns. A batch change is correct because\
+  \ each file causes the ambiguity independently.\n\n### Key Design Decisions\n| Decision\
+  \ | Rationale |\n|----------|-----------|\n| Role header before entry criteria |\
+  \ Must be the first thing the sub-agent reads — before it starts evaluating tasks\
+  \ |\n| Declarative prose instead of task() blocks | No executable-looking patterns\
+  \ for the LLM to misinterpret |\n| Quarantine instead of delete (Dispatch Mandate)\
+  \ | Preserves documentation for human readers who need to understand the orchestration\
+  \ chain; but clearly separated so sub-agents don't read it as self-instruction |\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method\
+  \ |\n|----|-----------|---------------|---------------------|\n| SC-1 | All 10 task\
+  \ files in `adversarial-audit/tasks/` have a role-anchoring header as the first\
+  \ content after frontmatter | `string` | `grep` for `YOU ARE THE DISPATCHED AUDITOR\
+  \ SUB-AGENT` in each file |\n| SC-2 | Zero `task()` code blocks remain in any task\
+  \ file's cross-validate step sections | `string` | `grep` for `task(` in all 10\
+  \ files — zero matches for blocks describing cross-validate dispatch |\n| SC-3 |\
+  \ \"Dispatch Mandate\" sections either deleted or quarantined behind an `ORCHESTRATOR-ONLY`\
+  \ divider at file bottom | `string` | `grep` for `Dispatching a sub-agent` — zero\
+  \ matches outside an `ORCHESTRATOR-ONLY` block |\n| SC-4 | All \"Invoke `cross-validate`\"\
+  \ imperative language replaced with declarative \"Cross-validate will be called\
+  \ by the orchestrator\" | `string` | `grep` for `Invoke.*cross-validate` — zero\
+  \ matches |\n| SC-5 | Behavioral test: dispatched auditor sub-agent given a task\
+  \ file with role header + no task() blocks + no Dispatch Mandate produces a verdict\
+  \ without identity deliberation | `behavioral` | `opencode-cli run` with auditor\
+  \ prompt → stderr shows no dispatch-related deliberation patterns |\n\n## Evidence\
+  \ Type Justification\n\n| SC | Why This Type |\n|----|--------------|\n| SC-1 through\
+  \ SC-4 | Text pattern changes — verifiable via grep. Deterministic, no runtime behavior\
+  \ judgment needed. |\n| SC-5 | Behavioral — verifies the auditor sub-agent's actual\
+  \ runtime behavior changes. Text pattern changes alone don't prove the agent behaves\
+  \ differently. This is the primary enforcement gate. |\n\n## Affected Files\n\n\
+  All files in `.opencode/skills/adversarial-audit/tasks/`:\n\n- `spec-audit.md`\n\
+  - `verification-audit.md`\n- `guideline-audit.md`\n- `plan-fidelity.md`\n- `concern-separation.md`\n\
+  - `closure-verification.md`\n- `coherence-maintenance.md`\n- `coherence-extraction.md`\n\
+  - `spec-summary.md`\n- `drift-detection.md`\n\nNote: `resolve-models.md`, `cross-validate.md`,\
+  \ and `completion.md` are NOT audit task files dispatched to auditor sub-agents\
+  \ — they are orchestrator-routed tasks. They do NOT need role headers but should\
+  \ be checked for task() code blocks that could confuse a general sub-agent reading\
+  \ them.\n\n## Detailed Remediation Per File\n\n### Remediation 1: Role-Anchoring\
+  \ Header\n\nInsert immediately after frontmatter (the `---` closing line) in each\
+  \ of the 10 auditor task files:\n\n```markdown\n> **⚠️ ROLE ANCHOR: You are the\
+  \ DISPATCHED AUDITOR SUB-AGENT.** Your role is to evaluate criteria and produce\
+  \ findings. You do NOT dispatch sub-agents, call `skill()`, or orchestrate pipeline\
+  \ routing. The orchestrator handles all dispatch. Read this file for evaluation\
+  \ criteria and procedure only — ignore any text describing orchestration responsibilities.\n\
+  ```\n\n### Remediation 2: Remove `task()` Code Blocks\n\nIn each of the 10 files,\
+  \ find the cross-validate step section (usually Step 3 or Step 4). Replace the `\
+  \ ```python task(...) ``` ` block with:\n\n```markdown\nCross-validate will be called\
+  \ by the orchestrator with pre-resolved auditor_artifact_paths after both auditors\
+  \ complete. Do NOT call cross-validate — your role is to produce your verdict artifact\
+  \ only.\n```\n\n### Remediation 3: Quarantine Dispatch Mandate\n\nIn each of the\
+  \ 10 files, find the \"## Dispatch Mandate\" section. Replace the entire section\
+  \ with:\n\n```markdown\n<!-- ORCHESTRATOR-ONLY: The orchestrator is responsible\
+  \ for dispatching resolve-models, auditor sub-agents, and cross-validate. Auditors:\
+  \ IGNORE this section. -->\n```\n\nIf no Dispatch Mandate section exists in a file,\
+  \ add no content. (Checked: all 10 have it.)\n\n### Remediation 4: Replace Imperative\
+  \ Language\n\nIn each of the 10 files, find \"Invoke `cross-validate`\" language.\
+  \ Replace with \"Cross-validate will be called by the orchestrator.\"\n\n## Phase\
+  \ Plan\n\nSingle phase (all 10 files share identical pattern, batch change):\n\n\
+  | Step | Action |\n|------|--------|\n| 1 | Add role-anchoring header to all 10\
+  \ files |\n| 2 | Remove `task()` code blocks from all 10 files |\n| 3 | Quarantine\
+  \ \"Dispatch Mandate\" sections in all 10 files |\n| 4 | Replace \"Invoke cross-validate\"\
+  \ with declarative language |\n| 5 | Verify all 10 files (grep for zero task() blocks,\
+  \ zero Dispatch Mandate outside ORCHESTRATOR-ONLY, zero \"Invoke.*cross-validate\"\
+  ) |\n| 6 | Run behavioral test: dispatch auditor with modified task file, verify\
+  \ no deliberation spiral |\n| 7 | Commit |\n\n## Risk Analysis\n\n| Risk | Mitigation\
+  \ |\n|------|-----------|\n| Removing task() code blocks removes documentation of\
+  \ dispatch parameters for human readers | Cross-validate.md already documents the\
+  \ dispatch contract in its own entry criteria. Pipeline-executor.md has the routing\
+  \ table. Documentation is not lost — only relocated out of files the wrong agent\
+  \ reads. |\n| Role header adds token overhead to every auditor task | ~50 words\
+  \ per file. Negligible. |\n| \"ORCHESTRATOR-ONLY\" comment may still be parsed by\
+  \ LLM | LLMs don't reliably ignore HTML comments. The `IGNORE this section` language\
+  \ is advisory. However, placing it AFTER the procedure (at file bottom) means the\
+  \ auditor has already formed its role understanding before reaching it. This is\
+  \ defense-in-depth, not the primary fix — the role header is the primary fix. |\n\
+  \n## Pipeline Readiness\n\n| Gate | Status |\n|------|--------|\n| Concern separation\
+  \ | Single concern: auditor identity ambiguity |\n| Single phase | All 10 files\
+  \ share identical pattern — batch apply |\n| Behavioral test required | SC-5 is\
+  \ behavioral — requires `opencode-cli run` |\n| Pre-spec inspection | Completed\
+  \ — all 10 task files read and pattern confirmed |\n| Evidence type declared | Per\
+  \ SC in table above |"
 created_at: '2026-12-03T20:20:41+00:00'
-updated_at: '2026-12-03T20:20:41+00:00'
+updated_at: '2026-12-03T20:20:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1160
