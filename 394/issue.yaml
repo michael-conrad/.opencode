@@ -1,8 +1,127 @@
 title: '[SPEC-FIX] Auditor Sub-Agent Recursion — Agents Expand Scope and Dispatch
   Sub-Agents Instead of Returning Verdict'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Auditor Sub-Agent Recursion — Agents Expand Scope and Dispatch
+  Sub-Agents Instead of Returning Verdict
+
+
+  **STATUS: 1.0 (DRAFT)**
+
+
+  ## Root Cause
+
+
+  The `auditor-devstral-2` sub-agent, when dispatched with a scoped instruction to
+  evaluate spec #393 for body coherence and return a JSON verdict array, recursively
+  dispatched sub-agents to run a full test suite instead. The dispatch chain was:
+
+
+  ```
+
+  orchestrator → auditor-devstral-2 (eval spec text) → sub-agent (run tests) → sub-agent
+  (bash denied)
+
+  ```
+
+
+  The agent interpreted "audit spec" as "verify correctness by running the test suite"
+  rather than "evaluate whether the spec body text is internally coherent." This scope-expansion
+  was enabled by:
+
+
+  1. **Dispatch context ambiguity**: The instruction said "Read the spec" and "Evaluate
+  EACH acceptance criterion" but did not explicitly FORBID execution or test-running
+
+  2. **Agent autonomous scope creep**: The auditor determined its own verification
+  approach (execution-based) rather than following the explicit instruction (text-based
+  coherence review)
+
+  3. **No execution-forbidden boundary in dispatch**: The adversarial-audit `cross-validate`
+  task''s dispatch context includes `evidence_payload` and `evaluation_criteria` but
+  does not include a `permitted_actions: [read_only]` or `forbidden_actions: [execute,
+  run, test, bash_mutate]` constraint
+
+
+  ## Fix Approach
+
+
+  ### Fix 1: Dispatch Context Hardening (Primary)
+
+
+  Add `forbidden_actions` to auditor dispatch context in `cross-validate.md` Steps
+  3-4 and `SKILL.md` operating protocol:
+
+
+  ```
+
+  forbidden_actions: "execution, test-running, sub-agent dispatch for implementation,
+  file modification, git mutation"
+
+  scope: "SPEC-TEXT-COHERENCE-ONLY — evaluate whether the spec body text provides
+  clear, unambiguous, and implementable criteria. Do NOT verify by execution. Do NOT
+  run tests. Do NOT dispatch sub-agents. Return read-only text analysis only."
+
+  ```
+
+
+  ### Fix 2: Return Contract Schema Validation Gate (Defense-in-Depth)
+
+
+  Add to `cross-validate.md` Step 5: audit the auditor''s result contract for compliance.
+  If the result contains evidence of execution (references to test-run output, bash
+  commands beyond `read`/`grep`/`github_issue_read`), flag as `SCOPE_VIOLATION` and
+  treat as FAIL.
+
+
+  ### Fix 3: SKILL.md Operating Protocol Amendment
+
+
+  Add to `adversarial-audit/SKILL.md` Operating Protocol:
+
+
+  | Rule | Text |
+
+  |---|---|
+
+  | **8. Auditors are read-only analysts** | Auditors evaluate evidence text and return
+  verdicts. They MUST NOT run tests, execute code, mutate files, dispatch sub-agents,
+  or perform any action beyond reading the provided evidence. Execution is the orchestrator''s
+  concern, not the auditor''s. |
+
+
+  ## Acceptance Criteria
+
+
+  | # | Criteria | Evidence |
+
+  |---|---|---|
+
+  | **SC1** | `cross-validate.md` Steps 3-4 include `forbidden_actions` and `scope`
+  fields in dispatch context | grep in tasks/cross-validate.md |
+
+  | **SC2** | `cross-validate.md` Step 5 validates auditor result contracts for SCOPE_VIOLATION
+  (execution evidence) | grep in tasks/cross-validate.md |
+
+  | **SC3** | `adversarial-audit/SKILL.md` Operating Protocol includes rule 8 (auditors
+  are read-only) | grep in SKILL.md |
+
+  | **SC4** | No regression in existing cross-validation workflow | Run `test-enforcement.sh
+  --changed` or behavioral tests |
+
+
+  ## Revision Notes
+
+
+  - N/A (initial draft)
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)
+
+  '
 created_at: '2026-12-03T19:33:42+00:00'
-updated_at: '2026-12-03T19:33:42+00:00'
+updated_at: '2026-12-03T19:33:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/394
