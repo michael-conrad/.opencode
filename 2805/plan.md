@@ -30,10 +30,11 @@ items act on.
 
 **Item 1 — floor.md: Identity contract + static-stamp removal (SC-2).**
 
-- **Deliverable:** floor.md's Identity section (lines 13–15) states the three
-  contract facts — `<ModelId>` is runtime data supplied per session from the
-  running session's context; live static deck content never carries a model
-  id; the identity-bearing byline is emitted on runtime-emitted surfaces
+- **Deliverable:** floor.md's Identity section states the three
+  contract facts — `<AgentName>` and `<ModelId>` are runtime data supplied
+  per session from the running session's context; live static deck content
+  never carries an identity constant (model id or agent name); the
+  identity-bearing byline is emitted on runtime-emitted surfaces
   (session start; byline on posted content; commit trailers at commit time).
   floor.md's stamped footer (line 276) re-stamps to the constant-free static form `🤖 Co-authored with AI`.
 - **RED:** targeted read of floor.md's Identity section finds none of the
