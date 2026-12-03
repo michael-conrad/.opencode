@@ -1,7 +1,99 @@
 title: '[SPEC] Z3 workflow correctness via contract/state files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "\n# [SPEC] Z3 workflow correctness via contract/state files\n\n## Problem\n\
+  \nThe `sym-*` tool suite (15 scripts: `sym-conflicts`, `sym-flow`, `sym-states`,\
+  \ `sym-complete`, `sym-drift`, `sym-analyze`, `sym-extract`, `sym-extract-dot`,\
+  \ `sym-report`, `sym-guards`, `sym-triggers`, `sym-enforcement`, `sym-decomposition`,\
+  \ `sym-exhaustive`, `sym-entailment`) at `.opencode/tools/impl/sym-*` are dead —\
+  \ the AI agent never discovers or dispatches them because no guideline provides\
+  \ trigger keywords. They sit behind a `symbolic` dispatcher whose name evokes symbolic\
+  \ math, not workflow correctness.\n\nThe tools use SymPy as the SAT engine. SymPy\
+  \ is boolean-only (`satisfiable`) — it cannot express integer resource bounds, real-valued\
+  \ timing constraints, quantified invariants, or bitvector protocol constraints.\n\
+  \n## Tool design\n\n| Dimension | Decision |\n|---|---|\n| Tool name | `solve` —\
+  \ single dispatcher at `.opencode/tools/solve` |\n| Actions | `check`, `model`,\
+  \ `prove`, `state` |\n| Engine | Z3 via PEP 723 inline script |\n| Contract location\
+  \ | Expects contract files at `<path>/contract.yaml` |\n| State scope | `./tmp/state/<n>/state.yaml`\
+  \ |\n| Old tools | Purge entirely |\n\n### Actions\n\n`solve check --state-path\
+  \ <path> --contract-path <path>` — returns SAT/UNSAT + unsat core. Validates that\
+  \ `state.yaml` satisfies `contract.yaml` constraints.\n\n`solve model --contract-path\
+  \ <path> --query <expr>` — returns SAT + satisfying assignment. Diagnostic.\n\n\
+  `solve prove --contract-path <path> --theorem <expr>` — returns valid/invalid. Invariant\
+  \ verification.\n\n`solve state init|update|status <path> [args]` — `init` creates\
+  \ fresh state file. `update` validates a single variable write against schema (type,\
+  \ domain) and writes. `status` prints current state.\n\n### Contract format\n\n\
+  Contract files use YAML with the following shape:\n\n```yaml\nname: <skill-name>\n\
+  preconditions:\n  - <z3-expr>\npostconditions:\n  - <z3-expr>\ninvariants:\n  -\
+  \ <z3-expr>\nvariables:\n  <name>:\n    type: bool | string | int | real\n    domain:\
+  \ [<value>, ...]    # optional: string domain constraint\n    nullable: true | false\
+  \    # optional: allows null value\n```\n\nVariables declared in `variables:` are\
+  \ defined as Z3 constants. Constraint expressions use Z3 Python syntax referencing\
+  \ those constants.\n\nExample:\n```yaml\nname: brainstorming\npreconditions:\n \
+  \ - spec_scope_defined == True\nvariables:\n  spec_scope_defined:\n    type: bool\n\
+  ```\n\n### State format\n\nState files at `./tmp/state/<n>/state.yaml`:\n\n```yaml\n\
+  issue: <n>\nvariables:\n  <name>: <value>\nvariables_updated_at: \"<iso-timestamp>\"\
+  \n```\n\n### Test contracts\n\nTest contract fixtures live in `./tmp/test-contracts/`\
+  \ — not in skill directories. These exercise edge cases during tool build (multiple\
+  \ preconditions, invariants, type domains, nullable variables, cross-variable constraints).\
+  \ Cleaned up with `./tmp/`.\n\n## Purge plan\n\nDelete in a single pass:\n\n| Path\
+  \ | Description |\n|---|---|\n| `.opencode/tools/impl/sym-conflicts` | Conflict\
+  \ detection |\n| `.opencode/tools/impl/sym-flow` | Flow analysis |\n| `.opencode/tools/impl/sym-states`\
+  \ | State analysis |\n| `.opencode/tools/impl/sym-complete` | Completeness check\
+  \ |\n| `.opencode/tools/impl/sym-drift` | Documentation drift |\n| `.opencode/tools/impl/sym-analyze`\
+  \ | Constraint analysis |\n| `.opencode/tools/impl/sym-extract` | YAML extraction\
+  \ |\n| `.opencode/tools/impl/sym-extract-dot` | DOT extraction |\n| `.opencode/tools/impl/sym-report`\
+  \ | Report generation |\n| `.opencode/tools/impl/sym-guards` | Guard analysis |\n\
+  | `.opencode/tools/impl/sym-triggers` | Trigger analysis |\n| `.opencode/tools/impl/sym-enforcement`\
+  \ | Enforcement analysis |\n| `.opencode/tools/impl/sym-decomposition` | Decomposition\
+  \ |\n| `.opencode/tools/impl/sym-exhaustive` | Exhaustive scan |\n| `.opencode/tools/impl/sym-entailment`\
+  \ | Entailment check |\n| `.opencode/tools/symbolic` | Dispatcher script |\n\nNo\
+  \ code migration — clean break. `solve` built fresh.\n\n## Implementation checklist\n\
+  \n- [ ] **1.** Pre-work — git-workflow: create feature branch, tag submodule\n-\
+  \ [ ] **2.** Pre-analysis — independent scope discovery sub-agent\n- [ ] **3.**\
+  \ Delete all 15 sym-* scripts at .opencode/tools/impl/sym-*\n- [ ] **4.** Delete\
+  \ .opencode/tools/symbolic dispatcher\n- [ ] **5.** Create solve dispatcher at .opencode/tools/solve\
+  \ with PEP 723 header, dependencies: [\"z3-solver\", \"pyyaml>=6.0\"]\n     - [\
+  \ ] **5.1** Implement solve check — load state.yaml + contract.yaml, call Z3 SAT,\
+  \ return SAT/UNSAT + unsat core\n     - [ ] **5.2** Implement solve model — load\
+  \ contract.yaml, call Z3 with query, return satisfying assignment\n     - [ ] **5.3**\
+  \ Implement solve prove — load contract.yaml, call Z3 theorem prover, return valid/invalid\n\
+  \     - [ ] **5.4** Implement solve state init — create ./tmp/state/<n>/ directory,\
+  \ write initial state.yaml\n     - [ ] **5.5** Implement solve state update — read\
+  \ state.yaml, validate variable type/domain, write updated state.yaml\n     - [\
+  \ ] **5.6** Implement solve state status — read and print current state variables\n\
+  - [ ] **6.** Create test contract fixtures at ./tmp/test-contracts/\n     - [ ]\
+  \ **6.1** Fixture A: single bool precondition\n     - [ ] **6.2** Fixture B: multiple\
+  \ preconditions + postconditions, cross-variable constraint\n     - [ ] **6.3**\
+  \ Fixture C: string variable with domain constraint, nullable variable\n     - [\
+  \ ] **6.4** Fixture D: invariants with int and real variables\n- [ ] **7.** Verify\
+  \ solve --help lists 4 actions\n- [ ] **8.** Verify solve check returns SAT for\
+  \ satisfied fixture and UNSAT + unsat core for violated fixture\n- [ ] **9.** Verify\
+  \ solve state init creates valid state.yaml\n- [ ] **10.** Verify solve state update\
+  \ accepts valid writes and rejects invalid writes\n- [ ] **11.** Verify solve state\
+  \ status prints variables\n- [ ] **12.** Verify solve prove returns valid/invalid\n\
+  - [ ] **13.** Verify solve model returns satisfying assignment\n- [ ] **14.** REFACTOR\
+  \ — cross-reference consistency, verify existing tests still pass\n- [ ] **15.**\
+  \ Completeness gate — non-adversarial deliverable check\n- [ ] **16.** Adversarial\
+  \ audit — cross-family auditor, verifies SCs against live evidence. FAIL: remediate\
+  \ + re-verify. Double-fail: halt + report\n- [ ] **17.** Verification-before-completion\
+  \ — SC verification. FAIL: remediate + re-verify. Double-fail: halt + report\n-\
+  \ [ ] **18.** Finishing checklist — finishing-a-development-branch: uncommitted\
+  \ check, lint, typecheck, format\n- [ ] **19.** Review prep — PR body, compare URL,\
+  \ squash to 1 commit\n- [ ] **20.** PR creation — push, create PR targeting dev\n\
+  - [ ] **21.** Post-merge cleanup — delete branch, close issues, sync dev, clean\
+  \ ./tmp/\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|---|---|---|\n\
+  | SC-1 | `solve --help` lists 4 actions (check, model, prove, state) | string |\n\
+  | SC-2 | `solve check` returns SAT for satisfied contract | string |\n| SC-3 | `solve\
+  \ check` returns UNSAT + unsat core for violated contract | string |\n| SC-4 | `solve\
+  \ state init` creates valid state.yaml | structural |\n| SC-5 | `solve state update`\
+  \ accepts valid variable writes | string |\n| SC-6 | `solve state update` rejects\
+  \ writes with wrong type or out-of-domain value | string |\n| SC-7 | `solve state\
+  \ status` prints current variable values | string |\n| SC-8 | `solve prove` returns\
+  \ valid/invalid for Z3 theorems | string |\n| SC-9 | `solve model` returns satisfying\
+  \ assignment for SAT queries | string |\n| SC-10 | All 15 sym-* scripts deleted\
+  \ | structural |\n| SC-11 | `symbolic` dispatcher deleted | structural |\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-v4-flash-free)"
 created_at: '2026-12-03T20:07:59+00:00'
-updated_at: '2026-12-03T20:07:59+00:00'
+updated_at: '2026-12-03T20:08:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/872
