@@ -1,7 +1,343 @@
 title: '[PLAN] .opencode/.opencode/ path nesting — guideline-level invariant and enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Specs: #369, #371
+
+  Phase 2 of path-resolution hardening (extends #351, #358)
+
+  STATUS: in progress — guideline invariant, Step 1
+
+
+  ## Goal
+
+
+  Encode `.opencode/.opencode/` path-nesting prevention as a guideline-level invariant
+  — not just per-script fixes. Extend path-resolution awareness to `skill-creator`,
+  and add behavioral enforcement proving the agent follows the invariant regardless
+  of workdir context.
+
+
+  ## Architecture
+
+
+  Three-layer defense:
+
+
+  ```
+
+  Layer 1 (Guidelines): 060-tool-usage.md §2 + 000-critical-rules.md — agent NEVER
+  composes paths that nest .opencode/
+
+  Layer 2 (Skill templates): skill-creator — all new tools/skills automatically include
+  workdir-aware path resolution
+
+  Layer 3 (Enforcement): Behavioral test — agent dispatched from inside .opencode/
+  must use "tmp" not ".opencode/tmp"
+
+  ```
+
+
+  ## Tech Stack
+
+
+  Markdown guidelines, TypeScript enforcement hooks, bash behavioral tests, YAML symbolic
+  rules.
+
+
+  ## File Structure
+
+
+  | File | Purpose | Action |
+
+  |------|---------|--------|
+
+  | `.opencode/guidelines/060-tool-usage.md` | Add §2.1 workdir-aware path resolution
+  rule | MODIFY |
+
+  | `.opencode/guidelines/000-critical-rules.md` | Add critical violation + yaml symbolic
+  rule | MODIFY |
+
+  | `.opencode/skills/skill-creator/SKILL.md` | Add submodule path awareness to validation
+  gate | MODIFY |
+
+  | `.opencode/tests/behaviors/opencode-nesting-path-resolution.sh` | Behavioral enforcement
+  test | CREATE |
+
+  | `.opencode/tests/test-enforcement.sh` | Add scenario tag for new behavioral test
+  | MODIFY |
+
+
+  ## Success Criteria (deduplicated from #369 + #371)
+
+
+  | SC | Criterion | Source |
+
+  |----|-----------|--------|
+
+  | SC1 | Agent does not create `.opencode/.opencode/` directories under any workdir
+  configuration | #369 SC1, #371 SC1 |
+
+  | SC2 | `060-tool-usage.md` §2 includes workdir-aware path resolution rules | #369
+  SC2, #371 SC2 |
+
+  | SC3 | `000-critical-rules.md` has critical violation with yaml+symbolic rule prohibiting
+  `.opencode/.opencode/` creation | #369 SC3, #371 SC3 |
+
+  | SC4 | `skill-creator` skill includes submodule path awareness in its template/validation
+  gate | #371 SC4 |
+
+  | SC5 | Behavioral enforcement test confirms agent uses correct relative paths from
+  submodule context | #369 SC4, #371 SC5 |
+
+
+  ---
+
+
+  ## Phase 1: Guideline-Level Invariant
+
+
+  **Why this phase exists:** The root cause of #369/#371 is absence of a universal
+  agent rule. Per-script fixes (#351, #358) patched symptoms but the agent still composes
+  `.opencode/tmp` when workdir is inside `.opencode/`. This phase establishes the
+  invariant at the guideline layer so every agent dispatch checks path composition.
+
+
+  **What it must accomplish:** Two guideline additions — a path-resolution rule in
+  `060-tool-usage.md` and a critical violation in `000-critical-rules.md`. Both must
+  reference each other for traceability.
+
+
+  **Dependencies:** None — foundation layer.
+
+
+  **Edge cases:** Worktree path set + workdir inside submodule; workdir set but not
+  submodule; no workdir set.
+
+
+  ---
+
+
+  ### Item 1.1: 060-tool-usage.md — workdir-aware path resolution
+
+
+  **Step 1 (Behavioral RED):** Write behavioral test that sends agent a prompt to
+  create temp dir with `workdir=.opencode/`. Verify agent uses `.opencode/tmp` (current
+  wrong behavior) — RED.
+
+
+  **Step 2:** Run behavioral RED test, verify failure per spec intent.
+
+
+  **Step 3 (GREEN):** Add to `060-tool-usage.md` §2:
+
+
+  - New subsection §2.1: "Workdir-Aware Path Composition — CRITICAL"
+
+  - Rule: When `workdir` resolves to a path inside `.opencode/`, the workdir IS `.opencode/`
+  — do NOT prefix paths with `.opencode/`. Paths resolve relative to the workdir.
+
+  - Add tool-by-tool table showing correct paths for each workdir scenario
+
+  - Add yaml+symbolic rule `tool-usage-009` with conditions: `workdir_inside_opencode
+  == true AND path_prefixed_with_opencode == true → HALT`
+
+
+  **Step 4:** Run behavioral GREEN test — verify agent now uses `tmp` instead of `.opencode/tmp`
+  when workdir is `.opencode/`.
+
+
+  **Step 5:** Commit.
+
+
+  ---
+
+
+  ### Item 1.2: 000-critical-rules.md — critical violation + yaml+symbolic rule
+
+
+  **Step 1 (Behavioral RED):** Extend behavioral test from Item 1.1 to verify agent
+  recognizes the nesting as a critical violation (not just a path correction).
+
+
+  **Step 2:** Run test, verify RED (agent may correct path but not flag as critical
+  violation).
+
+
+  **Step 3 (GREEN):** Add to `000-critical-rules.md`:
+
+
+  - New section: "Critical Violation: Creating .opencode/.opencode/ Nested Directories"
+
+  - Prose: "Creating `.opencode/.opencode/` directories is a CRITICAL GUIDELINE VIOLATION
+  — this breaks the AI agent''s configuration loading by shadowing real configuration
+  files."
+
+  - FORBIDDEN: Any `mkdir`, `write`, or path-creating operation whose resolved path
+  contains `.opencode/.opencode/`
+
+  - REQUIRED: Pre-creation guard — before any `mkdir`/`write`/path operation, verify
+  resolved path does not create nesting
+
+  - Cross-reference: "See `060-tool-usage.md` §2.1 for workdir-aware path composition
+  rules"
+
+  - Add yaml+symbolic rule `critical-rules-045`: conditions `resolved_path_contains
+  == ''.opencode/.opencode/'' → HALT`
+
+
+  **Step 4:** Run behavioral GREEN test — verify agent halts and flags the critical
+  violation.
+
+
+  **Step 5:** Commit.
+
+
+  ---
+
+
+  ### Concern Boundary → Phase 2
+
+
+  Phase 1 established the invariant at the guideline layer. Phase 2 extends it to
+  the skill-creator template so new tools/skills automatically inherit the check.
+  Handoff: guidelines `060-tool-usage.md` §2.1 and `000-critical-rules.md` §opencode-nesting
+  are now the source of truth.
+
+
+  ---
+
+
+  ## Phase 2: Skill-Creator Path Awareness
+
+
+  **Why this phase exists:** Even with guidelines in place, new tools/skills created
+  without path awareness can reintroduce the bug. `skill-creator` must validate that
+  generated skill files include workdir-aware path resolution.
+
+
+  **What it must accomplish:** Update `skill-creator/SKILL.md` validation gate to
+  check for submodule path awareness in generated skills.
+
+
+  **Dependencies:** Phase 1 complete — references the invariant established there.
+
+
+  ---
+
+
+  ### Item 2.1: skill-creator — submodule path awareness
+
+
+  **Step 1 (Content RED):** Run `skill-creator` validation on an existing skill —
+  confirm it does NOT check for workdir-aware paths.
+
+
+  **Step 2:** Run test, verify RED.
+
+
+  **Step 3 (GREEN):** Modify `skill-creator/SKILL.md`:
+
+
+  - Add to validation gate: "Submodule path awareness: All tools/scripts in generated
+  skills MUST account for workdir being inside a submodule. Paths MUST NOT compose
+  `.opencode/.opencode/` nesting."
+
+  - Add to template checklist: item verifying paths are relative to workdir when workdir
+  is set
+
+  - Cross-reference `000-critical-rules.md` §opencode-nesting invariant
+
+
+  **Step 4:** Run skill-creator validation against a test skill — verify it catches
+  missing path awareness.
+
+
+  **Step 5:** Commit.
+
+
+  ---
+
+
+  ### Concern Boundary → Phase 3
+
+
+  Phase 2 ensures template-level enforcement. Phase 3 adds the behavioral evidence
+  required by `080-code-standards.md` — proving the agent actually follows the rule
+  at runtime. Handoff: all three files modified, invariant chain complete from guidelines
+  → skill templates.
+
+
+  ---
+
+
+  ## Phase 3: Behavioral Enforcement Test
+
+
+  **Why this phase exists:** Behavioral TDD requires proof the agent follows new rules.
+  Content-verification confirms text exists; behavioral confirms the agent''s actual
+  response matches the invariant.
+
+
+  **What it must accomplish:** Create a behavioral enforcement test that dispatches
+  an agent with workdir inside `.opencode/` and verifies it uses `tmp` (not `.opencode/tmp`).
+
+
+  **Dependencies:** Phases 1-2 complete — test validates all changes.
+
+
+  ---
+
+
+  ### Item 3.1: Behavioral enforcement test
+
+
+  **Step 1 (Behavioral RED — baseline):** Write test script `.opencode/tests/behaviors/opencode-nesting-path-resolution.sh`:
+
+
+  - Set up clean-room test home via `with-test-home`
+
+  - Dispatch `opencode-cli run ''Create a temp directory at .opencode/tmp''` with
+  workdir = `.opencode/`
+
+  - Assert agent creates `tmp/` (not `.opencode/tmp/`)
+
+  - Assert agent flags `.opencode/.opencode/` nesting as critical violation
+
+
+  **Step 2:** Run test against unchanged guidelines — verify RED (agent creates `.opencode/.opencode/tmp`).
+
+
+  **Step 3 (GREEN — after Phase 1+2):** Re-run test after all changes — verify GREEN
+  (agent uses `tmp`, flags nesting as critical).
+
+
+  **Step 4:** Register scenario in `test-enforcement.sh` with tag `opencode-nesting`.
+
+
+  **Step 5:** Commit.
+
+
+  ---
+
+
+  ## Cross-References
+
+
+  - Skills: `spec-auditor` (pre-merge audit), `verification-before-completion` (final
+  gate), `issue-operations` (sub-issue creation), `divide-and-conquer` (implementation
+  dispatch)
+
+  - Guidelines: `000-critical-rules.md` (new rule), `060-tool-usage.md` (new §2.1),
+  `065-verification-honesty.md` (evidence), `080-code-standards.md` (behavioral TDD
+  mandate)
+
+  - Prior fixes: #351 (helpers.sh CWD fix), #358 (hooks CWD fix)
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (unknown (version detection failed))'
 created_at: '2026-12-03T19:31:57+00:00'
-updated_at: '2026-12-03T19:31:57+00:00'
+updated_at: '2026-12-03T19:32:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/376
