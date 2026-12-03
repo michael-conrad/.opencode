@@ -1,5 +1,58 @@
 number: 23
 title: '[SPEC] Paper edits — Unix Philosophy Skill Deck Architecture analysis'
-labels: '[[{"name": "[SPEC]", "color": "ededed", "description": ""}, {"name": "approved-for-pr",
-  "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
+- bug-report
 status: closed
+body: "## Bug Summary\n\nAgent halt-point messages are functionally silent — they\
+  \ state what was completed but do **not** explain what is blocked, why progress\
+  \ stopped, or what developer action is required to continue. This violates the spirit\
+  \ of the \"no silent halt\" rule even when output is technically produced.\n\n##\
+  \ Root Cause\n\nThe mandatory chat output format (`000-critical-rules.md` §Chat\
+  \ Output Format) requires:\n- Summary\n- Outcome  \n- URL (conditional)\n- Byline\n\
+  \nIt does **not** require a field explaining:\n1. **What remains blocked** (missing\
+  \ authorization, missing plan, missing spec, etc.)\n2. **Why the agent stopped**\
+  \ (constraint violated, scope boundary reached, etc.)\n3. **What explicit developer\
+  \ action is needed** to unblock (\"say approved\", \"create spec\", etc.)\n\nThe\
+  \ `approval-gate --task completion` subtask lists \"What happens next\" as required,\
+  \ but this is often collapsed into vague phrasing (\"needs approval\") without specifying\
+  \ the exact blocker or required action. The guidelines treat \"zero output\" as\
+  \ a critical violation but do not treat \"output without blocker visibility\" with\
+  \ equal weight.\n\n## Why This Matters\n\n- Developer sees \"Spec revision completed\"\
+  \ but not \"Spec needs explicit approval before implementation\"\n- Developer sees\
+  \ \"Outcome: Spec updated\" but not \"HALT reason: No authorization for implementation\
+  \ scope\"\n- Developer must infer why the agent stopped instead of being told explicitly\n\
+  - The current completion guarantee (`NO authorization check ends without a status\
+  \ message`) is satisfied by technically present but functionally empty status messages\n\
+  \n## Reproduction\n\n1. Agent revises a spec in response to explicit developer instruction\n\
+  2. Spec is updated on GitHub\n3. Agent produces required format: Summary + Outcome\
+  \ + URL + Byline\n4. BUT: no field explains that the spec status is `REVISED - NEEDS\
+  \ APPROVAL` and that implementation is blocked pending explicit authorization\n\
+  5. Developer sees \"completed\" and assumes work is done, or must ask \"why did\
+  \ you stop?\"\n\n## Proposed Fix\n\n### Guideline Change\n\nAdd to `000-critical-rules.md`\
+  \ §Chat Output Format:\n\n```\n**Blockers:** (REQUIRED when halt is due to incomplete\
+  \ workflow)\n<Specific constraint preventing progress and what developer must do\
+  \ to resolve>\n\nExamples:\n- \"Blocked: Spec updated but lacks explicit authorization.\
+  \ Say 'approved #N' to proceed.\"\n- \"Blocked: No approved plan exists for this\
+  \ spec. Create and approve a plan first.\"\n- \"Blocked: Context budget insufficient\
+  \ for implementation. Provide authorization with scope.\"\n```\n\n### Skill Change\n\
+  \nAdd to `approval-gate/tasks/completion.md` §Completion Guarantee:\n\n- Field 4\
+  \ (new): **Blocker state** — what constraint caused the halt (authorization/spec/plan/budget/error)\n\
+  - Field 5 (new): **Developer action required** — exact phrase or step the developer\
+  \ must provide to continue\n\nWhen `status == blocked`, the Blockers section MUST\
+  \ be non-empty and specific. Vague phrasing like \"needs approval\" is STRUCTURE-VIOLATION.\n\
+  \n### Enforcement\n\n- `verification-before-completion --task verify` must check\
+  \ that halt messages contain a Blockers section when `workflow_state != complete`\n\
+  - Content-verification test: scan last agent message before halt for \"blocked\"\
+  , \"halt\", or \"stopped\" and verify a \"what you need to do next\" sentence follows\n\
+  \n## Success Criteria\n\n1. ✅ Every agent halt message explains why it stopped\n\
+  2. ✅ Every blocked halt message states the exact developer action required to unblock\n\
+  3. ✅ No halt message ends with only Summary/Outcome/URL/Byline when work is incomplete\n\
+  4. ✅ Verification-before-completion checks Blockers section presence on non-complete\
+  \ states\n5. ✅ Approval-gate completion task includes Blocker state and Developer\
+  \ action required fields\n\n## Related\n\n- `000-critical-rules.md` §Chat Output\
+  \ Format\n- `000-critical-rules.md` §Silent Agent Termination\n- `approval-gate/tasks/completion.md`\n\
+  - `approval-gate/tasks/verify-qa-mode.md` §Step 2.5\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/23
+updated_at: '2026-12-03T18:37:18+00:00'

@@ -35,13 +35,12 @@ items act on.
   running session's context; live static deck content never carries a model
   id; the model-id-bearing byline is emitted on runtime-emitted surfaces
   (session start; byline on posted content; commit trailers at commit time).
-  floor.md's stamped footer (line 276) re-stamps to the model-id-free static
-  form `🤖 Co-authored with AI: OpenCode`.
+  floor.md's stamped footer (line 276) re-stamps to the form  form `🤖 Co-authored with AI`.
 - **RED:** targeted read of floor.md's Identity section finds none of the
   three statements present, and the census shows floor.md carrying a literal
   `glm-5.3-flash` line.
 - **GREEN:** add the three statements to the Identity section; replace the
-  stamped footer's parenthesized model id with the static model-id-free form.
+  stamped footer's parenthesized model id with the static constant-free form.
 - **Tier marks:** no authored tests; instrument class = targeted content
   read (fact check).
 - **Instrument:** SC-2's targeted read — the three statements present; SC-1's
@@ -51,7 +50,7 @@ items act on.
 
 - **Deliverable:** every remaining live occurrence of the token removed or
   rewritten by surface class: (a) stamped attribution footers /
-  trailer-shaped lines → `🤖 Co-authored with AI: OpenCode` (static
+  trailer-shaped lines → `🤖 Co-authored with AI` (static
   model-id-free form; match each line's existing formatting — markdown italic,
   code comment, fixture narrative quoting, yaml fixture comment); (b)
   `tests-v2/behaviors/fixtures/issues/4299-sc3-analyze-target/spec.md`'s
@@ -59,7 +58,7 @@ items act on.
   phrasing (model id supplied per session from runtime context, never a deck
   constant); (c) `tests-v2/behaviors/fixtures/issues/2432-sc9-fixture/issue.yaml`'s
   quoted comment → the model-id-free form; (d) `docs/ragsync-service.md`'s
-  footer → the model-id-free form. Excluded by surface class: none beyond
+  footer → the constant-free form. Excluded by surface class: none beyond
   `attic/`; commit history untouched.
 - **RED:** SC-1's census — `git grep -i -I "glm-5.3-flash" -- ':!attic'`
   returns 114+ lines across 114 live tracked files at the branch's base tip.
@@ -104,7 +103,7 @@ items act on.
 
 ## 4. Dependency order
 
-Item 1 first: it defines the static model-id-free stamp form and the contract
+Item 1 first: it defines the static constant-free stamp form and the contract
 wording Items 2–3 apply; Items 2 and 3 then consume that convention (Item 2's
 bulk rewrites and Item 3's mechanism-shaped fixture both reference the form
 Item 1 states). Item 4 last: it verifies the composed state of Items 1–3 and
