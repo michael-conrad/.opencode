@@ -2,7 +2,6 @@ number: 1007
 title: '[SPEC] Re-evaluate and replace authorization scope model'
 status: closed
 labels:
-- needs-approval
 - '[SPEC]'
 body: '## Problem Statement
 
@@ -301,7 +300,7 @@ body: '## Problem Statement
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-06-03T22:53:23Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:29+00:00'
 remote_issue: 1007
 remote_url: https://github.com/michael-conrad/.opencode/issues/1007
 promoted_at: '2026-08-27T03:25:12.490216+00:00'
