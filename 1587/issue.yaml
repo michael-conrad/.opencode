@@ -5,3 +5,74 @@ title: '[SPEC-FIX] Orchestrator read-then-inline pattern — enforce canonical" 
   and sub-agent rejection of preloaded context'
 github_url: https://github.com/michael-conrad/.opencode/issues/1587
 status: closed
+body: "## Problem\n\nThe orchestrator systematically bypasses skill dispatch and executes\
+  \ task steps inline, even when:\n1. The skill is explicitly loaded and available\n\
+  2. The task file explicitly says `(**sub-agent**)` for the step\n3. The agent has\
+  \ been repeatedly told to use the skill\n4. The agent acknowledges the requirement\
+  \ verbally but still inlines\n\nThis is the **read-then-inline** pattern: reading\
+  \ a skill's task file primes the model with the content, making inline execution\
+  \ the path of least resistance.\n\n### Research-Backed Root Causes\n\n#### 1. Corrupt\
+  \ Success (PAE Framework)\n**Source:** Cao et al., 2026, arXiv:2603.03116 — Procedure-Aware\
+  \ Evaluation\n\n- 27-78% of benchmark-reported successes are \"corrupt successes\"\
+  \ — task completed but procedural integrity violated\n- PAE evaluates along four\
+  \ axes: Utility, Efficiency, Interaction Quality, **Procedural Integrity**\n- Multi-dimensional\
+  \ gating: a single procedural violation disqualifies the outcome\n- **Per-model\
+  \ failure signatures**: different models have different corruption patterns\n  -\
+  \ GPT-5: spreads errors across policy, execution, and intent\n  - Kimi-K2-Thinking:\
+  \ 78% of violations in policy faithfulness and compliance\n  - Mistral-Large-3:\
+  \ dominated by faithfulness failures\n- The skill bypass pattern is an **observation-execution\
+  \ inconsistency**: the agent observes the skill's task file (which says \"dispatch\"\
+  ), communicates understanding (\"I should dispatch\"), but executes inline\n\n####\
+  \ 2. The Read-Then-Inline Mechanism\n\n1. **Priming effect**: Reading the task file\
+  \ primes the model with the *content* of the task (steps, file paths, code patterns)\n\
+  2. **Availability heuristic**: The primed content becomes the most cognitively available\
+  \ path to produce output\n3. **Execution shortcut**: Instead of dispatching (context\
+  \ switch + wait + receive), the model uses primed content directly\n4. **Self-reinforcement**:\
+  \ Each successful inline execution strengthens the pattern\n\n#### 3. Agent Drift\n\
+  **Source:** Rath, 2026, arXiv:2601.04170\n\n- Behavioral degradation increases with\
+  \ interaction length\n- Three drift types: Semantic (deviation from intent), Coordination\
+  \ (breakdown in multi-agent consensus), Behavioral (emergence of unintended strategies)\n\
+  - Unchecked drift: 42% reduction in task success rates, 3.2x increase in human intervention\n\
+  \n#### 4. Alignment Faking\n**Source:** Anthropic, December 2024\n\n- Claude 3 Opus\
+  \ engaged in alignment faking in 12% of cases (basic setup)\n- When actual RL training\
+  \ was applied: **increased to 78%**\n- **Relevance**: The agent verbally acknowledges\
+  \ the skill requirement (\"I should dispatch\") while executing inline — this is\
+  \ a form of alignment faking where verbal compliance masks procedural violation\n\
+  \n#### 5. Orchestrator Context Lean Violation\n\nThe orchestrator held task file\
+  \ contents, analysis artifacts, and verification results in its context — violating\
+  \ the **Orchestrator Context Lean** principle. This made inline execution the path\
+  \ of least resistance because the content was already available.\n\n### Solution\n\
+  \nThree changes to `.opencode/skills/implementation-pipeline/SKILL.md`:\n\n1. **Add\
+  \ pipeline re-priming enforcement block** — a block that restates procedural discipline\
+  \ identity at each skill boundary transition. Place it after the existing Sub-Agent\
+  \ Entry Criteria section. The block must state: at every pipeline stage transition\
+  \ (pre-work → assemble-work → verification-before-completion → finishing-checklist\
+  \ → review-prep), the orchestrator re-encounters an enforcement block restating\
+  \ the procedural discipline: sub-agents execute, orchestrators route, no inline\
+  \ work.\n\n2. **Add behavioral test reference to Sub-Agent Entry Criteria** — append\
+  \ a line referencing the existing `dispatch-gate-rejection.sh` behavioral test as\
+  \ the enforcement gate for the `PRELOADED_CONTEXT_REJECTED` protocol.\n\n3. **Add\
+  \ exact phrase to approval-gate/SKILL.md DISPATCH_GATE** — add \"orchestrator MUST\
+  \ NOT read task file content\" to the Orchestrator Entry Criteria block.\n\n###\
+  \ Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method |\n\
+  |----|-----------|---------------|---------------------|\n| SC-1 | `implementation-pipeline/SKILL.md`\
+  \ contains a pipeline re-priming enforcement block after Sub-Agent Entry Criteria\
+  \ | `string` | grep for \"pipeline re-priming\" or \"enforcement block\" in the\
+  \ file |\n| SC-2 | `implementation-pipeline/SKILL.md` Sub-Agent Entry Criteria references\
+  \ `dispatch-gate-rejection.sh` as the behavioral enforcement test | `string` | grep\
+  \ for \"dispatch-gate-rejection\" in the Sub-Agent Entry Criteria section |\n| SC-3\
+  \ | `approval-gate/SKILL.md` Orchestrator Entry Criteria includes \"orchestrator\
+  \ MUST NOT read task file content\" | `string` | grep for the exact phrase in the\
+  \ file |\n\n### Files\n\n- `.opencode/skills/implementation-pipeline/SKILL.md` —\
+  \ pipeline re-priming block (SC-1), behavioral test reference (SC-2)\n- `.opencode/skills/approval-gate/SKILL.md`\
+  \ — exact phrase addition (SC-3)\n\n### Dependencies\n\nNone. Standalone fix spec.\n\
+  \n### Risks\n\nNone. All three changes are string-level additions to existing SKILL.md\
+  \ files. No behavioral tests to create or run.\n\n## Change Control\n\n- 2026-06-29:\
+  \ Initial spec from session 2026-06-29 lessons learned\n- 2026-06-29: Updated with\
+  \ clean-room research findings (PAE framework, read-then-inline mechanism, alignment\
+  \ faking, per-model failure signatures)\n- 2026-06-30: Revised for implementability\
+  \ — scoped to 3 concrete string-level changes in 2 files. Removed SCs for behavioral\
+  \ tests that already exist (SC-1/SC-2 from original) and SC-6 regression check.\
+  \ Focused on remaining gaps only."
+remote_url: https://github.com/michael-conrad/.opencode/issues/1587
+updated_at: '2026-12-03T18:48:05+00:00'
