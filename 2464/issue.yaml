@@ -1,0 +1,8 @@
+title: '[BUG] spec-creation create.md blockquote template uses stale issues-data path
+  .issues/N - pushed blockquote 404s'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:34:18+00:00'
+updated_at: '2026-12-03T20:34:18+00:00'
