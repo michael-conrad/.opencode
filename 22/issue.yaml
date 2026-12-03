@@ -1,7 +1,37 @@
 title: '[BUG] Agent scope creep during implementation of #5'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '### Bug: Agent scope creep during implementation of #5
+
+
+  STATUS: ✅ ADDRESSED
+
+
+  ---
+
+
+  **Resolution:** The behavioral issues described in this bug report have been addressed
+  through subsequent guideline and skill enforcement changes:
+
+
+  - **Dispatch chain enforcement** (PR #32): Added mandatory skill dispatch gates
+  — agents cannot bypass `divide-and-conquer` for single issues or implement directly
+  without sub-agent dispatch
+
+  - **Incremental build discipline** (`091-incremental-build.md`): Enforces per-item
+  TDD, item decomposition, and separate branches per concern
+
+  - **Scope creep critical violation** (`000-critical-rules.md` §Scope Creep): Explicitly
+  forbids implementing changes outside the spec
+
+
+  The root cause (agent mixing concerns on a single branch) is now prevented by structural
+  enforcement: mandatory skill dispatch, item decomposition requirements, and explicit
+  scope creep prohibitions.
+
+
+  🤖 Co-authored with AI: unknown (version detection failed) (ollama-cloud/glm-5.1)
+  ✅ completed'
 created_at: '2026-12-03T19:07:00+00:00'
-updated_at: '2026-12-03T19:07:00+00:00'
+updated_at: '2026-12-03T19:07:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/22
