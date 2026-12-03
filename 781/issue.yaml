@@ -1,7 +1,68 @@
 title: '[Task: #777] Phase 2 — Binary Verdict Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #777
+
+  **Parent Spec:** #762
+
+  **Phase:** 2 of 5
+
+
+  ## Objective
+
+
+  Remove INCONCLUSIVE from all adversarial-audit task files. Add verdict self-consistency
+  gate to cross-validate.md.
+
+
+  ## SCs Covered
+
+
+  - **SC-3:** INCONCLUSIVE removed from `spec-audit.md`, `test-quality-audit.md`,
+  `plan-fidelity.md` (all verdict schemas, result contracts, error-handling tables)
+
+  - **SC-4:** Verdict self-consistency gate in `cross-validate.md` — if `result: "PASS"`
+  while `explanation`, `evidence`, or `remediation` contains finding language, downgrade
+  to FAIL. `clean_room.verified` must be `false` when `violations_detected` is non-empty.
+
+
+  ## Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | Remove INCONCLUSIVE
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md` | Remove INCONCLUSIVE
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md` | Remove INCONCLUSIVE
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/cross-validate.md` | Add verdict self-consistency
+  gate between Step 5 and Step 6 |
+
+
+  ## TDD
+
+
+  | Phase | Action |
+
+  |-------|--------|
+
+  | RED | grep for INCONCLUSIVE returns hits; content-verification test fails |
+
+  | GREEN | Remove all INCONCLUSIVE references; add self-consistency gate |
+
+  | REFACTOR | Verify grep returns 0; lint |
+
+  | COMMIT | Test + changes committed together |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:03:39+00:00'
-updated_at: '2026-12-03T20:03:39+00:00'
+updated_at: '2026-12-03T20:03:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/781
