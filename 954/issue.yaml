@@ -3,7 +3,6 @@ title: '[SPEC] Skill Task File Inventory — frugal contract limits, solve gate 
   two-tier protocol (enforcement fields per #1222)'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '> **Scope revision: `.opencode#1222` (Enforcement-Gated Contract Schema) replaces
   the evidence-gating and artifact-mandatory aspects of this spec. The standardized
@@ -128,7 +127,7 @@ body: '> **Scope revision: `.opencode#1222` (Enforcement-Gated Contract Schema) 
 
   🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-05-30T14:44:38Z'
-updated_at: '2026-09-03T15:49:19+00:00'
+updated_at: '2026-12-03T17:50:43+00:00'
 remote_issue: 954
 remote_url: https://github.com/michael-conrad/.opencode/issues/954
 promoted_at: '2026-08-27T03:25:12.411263+00:00'
