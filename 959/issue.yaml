@@ -1,7 +1,104 @@
 title: '[SPEC-FIX] Remove auditor-gpt-oss and auditor-gpt-oss-120b from auditor pool'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Two GPT-OSS auditor cards exist but both have issues:
+
+
+  1. `auditor-gpt-oss` (20b) — model hallucinates tool calls (tries to call non-existent
+  `search` tool), produces unreliable verdicts
+
+  2. `auditor-gpt-oss-120b` (120b) — legacy card, missing all recent updates: no Audit
+  Workflow Checklist, no Mandatory Input Directory Pre-Check, no Context Taint Detection,
+  no spec_local_dir field handling. It''s a pre-#956 card that was never updated.
+
+
+  Additionally, all auditor cards have an inconsistency in the spec_local_dir fallback
+  behavior:
+
+  - The card says "if path not found: fallback to GitHub fetch via github_issue_read"
+
+  - The spec (#956) requires that missing spec_local_dir from dispatch context → BLOCKED.
+  The "fallback to GitHub" behavior is not what the spec says.
+
+
+  ## Scope
+
+
+  ### Part A: Remove both GPT-OSS auditor cards
+
+  1. Delete `agents/auditor-gpt-oss.md`
+
+  2. Delete `agents/auditor-gpt-oss-120b.md`
+
+  3. Remove `gpt-oss:20b-cloud` from `qualified-auditor-pool.sh`
+
+  4. Remove `auditor-gpt-oss` and `auditor-gpt-oss-120b` from `test-all-auditor-agents.sh`
+
+
+  ### Part B: Fix spec_local_dir fallback behavior
+
+  The spec (#956) says: missing spec_local_dir → BLOCKED with MISSING_INPUT_DIR. No
+  fallback to GitHub. The current card wording "fallback to GitHub fetch via github_issue_read"
+  violates the spec. Fix all remaining 4 cards to match: file not found at path →
+  BLOCKED with SPEC_NOT_FOUND, no GitHub fallback.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `agents/auditor-gpt-oss.md` | DELETE |
+
+  | `agents/auditor-gpt-oss-120b.md` | DELETE |
+
+  | `tests/qualification/qualified-auditor-pool.sh` | Remove `gpt-oss:20b-cloud` |
+
+  | `tests/enforcement/agents-content/test-all-auditor-agents.sh` | Remove 2 entries,
+  EXPECTED_COUNT=4 |
+
+  | `agents/auditor-deepseek-flash.md` | Fix fallback: SPEC_NOT_FOUND, not GitHub
+  fetch |
+
+  | `agents/auditor-gemma4.md` | Same fix |
+
+  | `agents/auditor-mistral-large.md` | Same fix |
+
+  | `agents/auditor-qwen3.5.md` | Same fix |
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `agents/auditor-gpt-oss.md` no longer exists | `structural` |
+
+  | SC-2 | `agents/auditor-gpt-oss-120b.md` no longer exists | `structural` |
+
+  | SC-3 | `qualified-auditor-pool.sh` no longer contains `gpt-oss:20b-cloud` | `string`
+  |
+
+  | SC-4 | `test-all-auditor-agents.sh` no longer references gpt-oss entries, EXPECTED_COUNT=4
+  | `string` |
+
+  | SC-5 | All 4 remaining cards have consistent spec_local_dir handling: file not
+  found → SPEC_NOT_FOUND (no GitHub fallback) | `string` |
+
+  | SC-6 | `test-all-auditor-agents.sh` → PASS | `behavioral` |
+
+  | SC-7 | `resolve-models` succeeds with remaining 4 (deepseek, gemma, mistral, qwen)
+  | `behavioral` |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:11:52+00:00'
-updated_at: '2026-12-03T20:11:52+00:00'
+updated_at: '2026-12-03T20:11:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/959
