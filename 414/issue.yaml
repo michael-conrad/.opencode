@@ -1,8 +1,29 @@
 title: '[SPEC-FIX] Complete spec #404 cleanup: remove dead stubs + prohibit submodule-bump-only
   parent PRs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nTwo issues remaining from spec #404 implementation:\n\n1. **Lost\
+  \ dead-code cleanup:** `ProjectMetadata` interface, `readProjectMetadata()`, and\
+  \ the stubs `buildMetadataBlock()`/`buildGuidelineIndexBlock()` were removed in\
+  \ a force-push after PR #413 merged — the orphaned commits never made it to `dev`.\n\
+  \n2. **Submodule-bump-only parent PRs prohibited:** Creating a parent repo PR that\
+  \ only updates the submodule SHA (no other changes) is a violation. The parent PR\
+  \ should include meaningful changes, or the submodule update should be part of a\
+  \ real change PR.\n\n## Root Cause\n\n1. Force-pushed `feature/404-remove-duplicate-plugin-injections`\
+  \ after PR #413 was merged. The merged SHA `aca78c9` does not include the dead-code\
+  \ removal commits `795a500` or later.\n2. Created parent PR #44 as a submodule-bump-only\
+  \ PR, violating the guideline against such PRs.\n\n## Fix Approach\n\n### Part 1:\
+  \ Re-apply dead-code cleanup on dev branch\n\nCreate a new branch from `.opencode`\
+  \ dev, remove:\n- `ProjectMetadata` interface\n- `readProjectMetadata()` function\
+  \  \n- `buildMetadataBlock()` stub (gutted to `return \"\"`)\n- `buildGuidelineIndexBlock()`\
+  \ stub (gutted to `return \"\"`)\n\n### Part 2: Prohibit submodule-bump-only parent\
+  \ PRs\n\nAdd to git-workflow or approval-gate: when the parent repo PR contains\
+  \ ONLY a `.opencode` submodule pointer change, the agent MUST NOT create the parent\
+  \ PR — instead close with a comment explaining the submodule SHA was already updated\
+  \ by the submodule PR merge.\n\n### Part 3: Update opencode-config parent pointer\n\
+  \nAfter Part 1 merges to `.opencode` dev, update `opencode-config` to point at the\
+  \ new submodule SHA as part of a broader PR (not a standalone bump).\n\n---\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:35:13+00:00'
-updated_at: '2026-12-03T19:35:13+00:00'
+updated_at: '2026-12-03T19:35:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/414
