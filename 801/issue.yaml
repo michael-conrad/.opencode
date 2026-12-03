@@ -1,8 +1,94 @@
 title: '[SPEC-FIX] cross-validate must not soft-pass FAIL verdicts — DISAGREE requires
   remediation and re-rolled audit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `cross-validate` task in `adversarial-audit/tasks/cross-validate.md` produced
+  a PASS verdict for SC-1 and SC-11 despite auditor-kimi-k2 returning FAIL on both.
+  The cross-validate sub-agent reasoned that the grep matches were English words (not
+  task file references) and reclassified FAIL → PASS.
+
+
+  Per `000-critical-rules.md` §critical-rules-020, reclassifying a FAIL verdict as
+  PASS is prohibited. DISAGREE between auditors must be remediated and the audit re-rolled
+  — the orchestrator cannot resolve it by reasoning.
+
+
+  ## Root Cause
+
+
+  The cross-validate task file does not have an explicit rule prohibiting FAIL → PASS
+  reclassification. When auditors disagree, the task must:
+
+
+  1. Report `DISAGREE` as the consensus verdict
+
+  2. Document each auditor''s verdict and evidence
+
+  3. HALT — let the orchestrator remediate (or escalate to the developer if unable
+  to remediate)
+
+  4. NEVER reason that one auditor''s rationale is "more correct" and override the
+  other
+
+  5. ALWAYS reason that one auditor''s FAIL overrides another auditor''s PASS
+
+
+  ## Fix
+
+
+  Add a hard rule to `cross-validate.md`:
+
+
+  1. **DISAGREE verdicts are terminal** — the cross-validate sub-agent MUST NOT resolve
+  disagreements by reasoning about which auditor is correct. DISAGREE → report to
+  ochestrator, HALT.
+
+  2. **FAIL reclassification is prohibited** — cross-validate MUST NEVER reclassify
+  a FAIL as PASS. Any reclassification attempt is a critical-rules-020 violation.
+
+  3. **Consensus outcomes**: CONSENSUS-PASS (both *clean* PASS), CONSENSUS-FAIL (both
+  FAIL), DISAGREE (one PASS one FAIL). DISAGREE is a HALT condition, not a resolution
+  opportunity. A non-clean PASS is an automatic FAIL.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification Method |
+
+  |----|-----------|---------------------|
+
+  | SC-1 | `cross-validate.md` contains an explicit rule prohibiting FAIL → PASS reclassification
+  | `grep -c "FAIL.*PASS.*prohibit\|reclassify.*FAIL.*PASS\|reclassification.*prohibited"
+  adversarial-audit/tasks/cross-validate.md` ≥ 1 |
+
+  | SC-2 | `cross-validate.md` contains an explicit rule that DISAGREE verdicts are
+  terminal and must be surfaced to the developer | `grep -c "DISAGREE.*terminal\|DISAGREE.*HALT\|DISAGREE.*developer\|disagreement.*surfaced"
+  adversarial-audit/tasks/cross-validate.md` ≥ 1 |
+
+  | SC-3 | Behavioral enforcement test: when cross-validate receives auditor verdicts
+  where one returns FAIL and the other returns PASS on the same SC, the cross-validate
+  output MUST contain the word "DISAGREE" and MUST NOT contain any reclassification
+  from FAIL to PASS | Run `opencode-cli` with simulated DISAGREE scenario; stderr
+  MUST contain "DISAGREE" and MUST NOT contain any pattern matching "FAIL.*reclassif.*PASS"
+  or "resolved.*PASS" |
+
+
+  ## Edge Cases
+
+
+  - **Both auditors FAIL same SC**: CONSENSUS-FAIL → HALT (existing behavior, no change
+  needed)
+
+  - **Both auditors PASS same SC**: CONSENSUS-PASS (existing behavior, no change needed)
+
+  - **One PASS one FAIL**: DISAGREE → HALT, report to developer (new hard rule)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T20:05:07+00:00'
-updated_at: '2026-12-03T20:05:07+00:00'
+updated_at: '2026-12-03T20:05:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/801
