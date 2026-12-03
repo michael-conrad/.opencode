@@ -1,7 +1,46 @@
 title: '[Phase 5] Final Validation — Enforcement Test Suite + Skildeck Lint'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Plan: #92
+
+
+  ## Scope
+
+
+  Cross-phase integration validation. Depends on all prior phases.
+
+
+  ### Task 5.1: Run full enforcement test suite
+
+
+  - `bash .opencode/tests/test-enforcement.sh`
+
+  - `bash .opencode/tests/behaviors/run-all.sh`
+
+  - Report failures, fix if needed, commit
+
+
+  ### Task 5.2: Run skildeck lint
+
+
+  - `./.opencode/tools/skildeck lint`
+
+  - Verify zero errors
+
+  - Fix if needed, commit
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] All content-verification tests pass
+
+  - [ ] All behavioral tests pass
+
+  - [ ] `skildeck lint` reports zero errors
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:11:31+00:00'
-updated_at: '2026-12-03T19:11:31+00:00'
+updated_at: '2026-12-03T19:11:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/97
