@@ -3,7 +3,6 @@ title: '[SPEC] Evidence Type Cost Model — formalize death spiral / break dynam
   via defect-discovery-latency'
 status: closed
 labels:
-- needs-approval
 - spec
 - approved-for-pr
 body: '# [SPEC] Evidence Type Cost Model — formalize death spiral / break dynamics
@@ -454,7 +453,7 @@ body: '# [SPEC] Evidence Type Cost Model — formalize death spiral / break dyna
 
   | 1.0 | 2026-05-26 | michael-conrad | Initial spec |'
 created_at: '2026-05-26T04:21:41Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:23+00:00'
 remote_issue: 916
 remote_url: https://github.com/michael-conrad/.opencode/issues/916
 promoted_at: '2026-08-27T03:25:12.300627+00:00'
