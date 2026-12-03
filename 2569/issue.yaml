@@ -2,9 +2,49 @@ title: '[SPEC] Math MCP deny-by-default + dedicated math-ops subagent'
 status: closed
 labels:
 - spec
-body: ''
+body: "## Why\n\nMeasured evidence from `opencode.db` (3,444 sessions, 2026-03 → 2026-10):\
+  \ the math MCP contributes ~2.0K tokens of schema to every main-agent session while\
+  \ recording **6 total uses in seven months**. Mined trigger analysis shows all 6\
+  \ uses were *incidental arithmetic inside dispatched subagent work* (research, plan-execution,\
+  \ TDD dispatches calling `math_batch_calculate`/`math_calculate_expression`) — never\
+  \ the purpose of a session. The capability math MCP provides is natively covered\
+  \ by bash/python.\n\nConstraint from the developer: **no plugin removals** — this\
+  \ deck is shared across projects, and other projects may need these servers. The\
+  \ token cost must therefore be cut by *hiding*, not deleting.\n\nMechanism (verified\
+  \ against opencode docs + source, Oct 2026): a blanket `permission` deny rule on\
+  \ a tool pattern (`\"math_*\": \"deny\"`) removes the tool's schema from the LLM\
+  \ request entirely (v1 `resolveTools`/`Permission.disabled`; v2 `whollyDisabled`).\
+  \ Servers must stay `enabled: true` — a globally disabled server cannot be re-enabled\
+  \ per-agent. Agent-level permission rules take precedence over global rules (docs:\
+  \ permissions, agents; mcp-servers \"Per agent\").\n\nDesign principle adopted in\
+  \ exploration: **every global deny is paired with a dedicated subagent card that\
+  \ allows the pattern** — the intent-match surface survives (anti-lobotomy), with\
+  \ minimal description text for auto-injection. For math specifically, the card is\
+  \ the preservation mechanism (removal is off the table), while incidental arithmetic\
+  \ continues to flow to bash/python as the usage history shows it already does.\n\
+  \n## Final What\n\n1. Deck config (`.opencode/opencode.jsonc`) gains `\"permission\"\
+  : { \"math_*\": \"deny\" }`. The math MCP server definition stays exactly as configured.\n\
+  2. New subagent card `.opencode/agent/math-ops.md`:\n   - `mode: subagent`, dispatched\
+  \ via the task tool on explicit math-tool intent.\n   - Explicit `permission: {\
+  \ \"math_*\": \"allow\" }` (never rely on the `ask` default).\n   - Minimal, matchable\
+  \ description (~20 words): *\"Math MCP operations — precise calculation, statistics,\
+  \ unit conversion, matrices, number theory. Dispatch for explicit math-tool work;\
+  \ incidental arithmetic stays in bash.\"*\n   - Card body carries the math tool-handling\
+  \ instructions and states the scope boundary: the card serves explicit math-MCP\
+  \ work; everyday arithmetic is native (bash/python) and must not be dispatched here.\n\
+  \n## Verification\n\n- DB diff protocol: first-turn `tokens.input` for a standard\
+  \ main-agent session (same model) drops by ≥1,000 tokens vs the measured ~22.0K\
+  \ baseline.\n- Behavioral runs: main agent session exposes no `math_*` tools; math-ops\
+  \ dispatch exposes them and completes a calculation without a permission stall.\n\
+  - Structural checks: deny rule present, card frontmatter and description word-count,\
+  \ no `mcp` definition removed anywhere.\n\nExpected effect: contributes to main-agent\
+  \ first-turn ~22.0K → ~17.5K when combined with the gmail change.\n\nOut of scope:\
+  \ ragsync (not set up yet — developer instruction), jupyter scripts purge, floor\
+  \ external-access table rewrite (separate governed edit covering all three plugin\
+  \ changes), MCP definition relocation.\n"
 created_at: '2026-10-10T02:47:39+00:00'
-updated_at: '2026-12-03T17:57:01+00:00'
+updated_at: '2026-12-03T19:01:40+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2569
 closed_at: '2026-10-10T14:12:28+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2569
