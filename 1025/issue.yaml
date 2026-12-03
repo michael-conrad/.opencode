@@ -4,7 +4,6 @@ title: '[SPEC-FIX] adversarial-audit dispatch: spec_local_dir and artifact_evide
   non-local references'
 status: closed
 labels:
-- needs-approval
 - spec-fix
 body: '## Problem
 
@@ -129,7 +128,7 @@ body: '## Problem
 
   🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-06-05T03:03:54Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:44+00:00'
 remote_issue: 1025
 remote_url: https://github.com/michael-conrad/.opencode/issues/1025
 promoted_at: '2026-08-27T03:25:12.539840+00:00'
