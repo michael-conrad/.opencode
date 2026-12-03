@@ -362,5 +362,9 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2161/`](https://github.c
 
   '
 labels:
-- +approved-for-pr
-updated_at: '2026-07-27T15:40:17+00:00'
+- spec
+- approved-for-pr
+- fix
+updated_at: '2026-12-03T18:57:18+00:00'
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2161
