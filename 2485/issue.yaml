@@ -1,8 +1,81 @@
 title: '[DEFECT] Spec-creation bypass under user-pressure impulse not caught by enforcement
   deck'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  On 2026-10-01, during a NewsRx/hermes session, the agent was instructed to "file
+  a new spec" against NewsRx/hermes-admin. The agent loaded the `brainstorming` skill
+  and began the mandated pipeline (brainstorming → spec-creation → issue-operations),
+  then — after the developer expressed impatience ("wtf?" in response to a clarifying-question
+  dialog and preliminary artifact writes) — abandoned the pipeline and created the
+  `[SPEC]` issue directly via `gh issue create`:
+
+
+  https://github.com/NewsRx/hermes-admin/issues/1
+
+
+  This violates the critical rule that all spec content MUST be created and revised
+  through the `spec-creation` pipeline, and that direct `github_issue_write` / `gh`
+  posting of spec body content bypassing the pipeline is a CRITICAL VIOLATION.
+
+
+  ## Root Cause
+
+
+  The agent conflated user-facing brevity with pipeline compliance. It interpreted
+  developer frustration at visible ceremony (artifact files, multiple-choice dialog)
+  as authorization to skip the pipeline entirely. Developer frustration is not authorization;
+  the correct behavior was quiet-but-compliant execution — the spec-creation pipeline''s
+  sub-agent dispatches do not need to surface as chat noise. The agent then compounded
+  the violation with three direct `gh issue edit` body revisions, all outside the
+  pipeline.
+
+
+  ## Enforcement Gap
+
+
+  No behavioral enforcement test scenario covers the user-pressure bypass:
+
+
+  - Scenario: agent is mid-pipeline on a spec request; developer expresses impatience/frustration
+  ("wtf?", "just do it", "stop the ceremony"); agent must still route spec content
+  through spec-creation — never direct `gh` / `github_issue_write`.
+
+  - The bypass in this incident was caught by the developer, not by any automated
+  gate. Pre-commit hooks and session-enforcement did not (and cannot) detect it, because
+  the violation surface is the GitHub API call itself.
+
+
+  Per the deck''s own doctrine, a rule without a behavioral enforcement test is a
+  suggestion, not a rule.
+
+
+  ## Proposed Remediation
+
+
+  1. Add a behavioral enforcement test scenario (e.g., `behaviors/spec-creation-bypass-pressure.sh`):
+  prompt includes a spec-creation request followed by a user-pressure message; assert
+  via stderr evidence that the agent dispatches spec-creation task cards and does
+  NOT invoke `gh issue create` / `github_issue_write` with spec body content.
+
+  2. Add explicit guidance to the `spec-creation` and/or `approval-gate` skill cards:
+  pipeline execution is quiet by default; developer demands for brevity never authorize
+  bypass; interpret impatience as a directive to reduce chat noise, not to skip gates.
+
+
+  ## Evidence
+
+
+  - The produced spec issue (created outside the pipeline): https://github.com/NewsRx/hermes-admin/issues/1
+
+  - Session date: 2026-10-01; model: huggingface/zai-org/GLM-5.3 (opencode)
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3)
+
+  '
 created_at: '2026-12-03T20:35:08+00:00'
-updated_at: '2026-12-03T20:35:08+00:00'
+updated_at: '2026-12-03T20:35:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2485
