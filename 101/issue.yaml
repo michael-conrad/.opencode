@@ -5,4 +5,239 @@ labels:
 - SPEC-FIX
 - spec
 status: closed
-updated_at: '2026-12-03T18:18:36+00:00'
+updated_at: '2026-12-03T18:37:45+00:00'
+body: "## Plan for Spec #98 — [SPEC-FIX] Clean-Room Sub-Agent Mandate and Intelligent\
+  \ Pre/Post-Flight Checks Across All Pipeline Stages\n\n**Spec:** https://github.com/michael-conrad/opencode-config/issues/98\n\
+  **Authorization scope:** for_pr (full pipeline through PR creation)\n\n---\n\n##\
+  \ Phase 1: Critical Rule Amendments (SC-4, SC-5, SC-6, SC-7, SC-8, SC-9)\n\n**Goal:**\
+  \ Add pre-flight check protocol, post-flight check protocol, and four critical violation\
+  \ sections to `000-critical-rules.md`.\n\n### Task 1.1: Add Pre-Flight Check Protocol\
+  \ (SC-4)\n\n**RED:**\n- Create behavioral test `pre-flight-branch-check.sh` (partial\
+  \ — see Phase 3 for full behavioral coverage)\n- Verify that running `bash .opencode/tests/test-enforcement.sh`\
+  \ reports the pre-flight check protocol as absent from critical rules\n\n**GREEN:**\n\
+  - Add to `.opencode/guidelines/000-critical-rules.md` a \"Skipping Pre-Flight Checks\
+  \ for Sub-Agents\" critical violation section with:\n  - Mandatory pre-flight check\
+  \ table: branch exists/correct, worktree path valid, spec issue accessible, plan\
+  \ issue accessible (if applicable), target files exist, no uncommitted changes from\
+  \ prior sub-agent, session context variables set\n  - Required evidence table per\
+  \ check (git commands, tool calls)\n  - Pre-flight check gating: sub-agent MUST\
+  \ return `status: BLOCKED` if any check fails\n  - yaml+symbolic rule entries for\
+  \ each pre-flight condition\n- Cross-reference from `010-approval-gate.md` dispatch\
+  \ chain section\n\n**COMMIT:** `feat: add pre-flight check protocol to critical\
+  \ rules (SC-4)`\n\n### Task 1.2: Add Post-Flight Check Protocol (SC-5)\n\n**RED:**\n\
+  - Create behavioral test `post-flight-files-changed.sh` (partial — see Phase 3)\n\
+  - Verify that running `bash .opencode/tests/test-enforcement.sh` reports the post-flight\
+  \ check protocol as absent\n\n**GREEN:**\n- Add to `.opencode/guidelines/000-critical-rules.md`\
+  \ a \"Skipping Post-Flight Checks for Sub-Agents\" critical violation section with:\n\
+  \  - Mandatory post-flight check table: files changed match spec scope, no uncommitted\
+  \ changes remain, success criteria traceability, deliverable substance verification,\
+  \ result contract completeness, no cached/memory claims\n  - Required evidence table\
+  \ per check (git diff --stat, git status, read/grep tool calls)\n  - Post-flight\
+  \ check gating: sub-agent MUST return `status: DONE_WITH_CONCERNS` if any check\
+  \ fails (NOT `status: DONE`)\n  - yaml+symbolic rule entries for each post-flight\
+  \ condition\n\n**COMMIT:** `feat: add post-flight check protocol to critical rules\
+  \ (SC-5)`\n\n### Task 1.3: Add Four Critical Violation Sections (SC-6, SC-7, SC-8,\
+  \ SC-9)\n\n**RED:**\n- Verify each section is absent from `000-critical-rules.md`\
+  \ via `grep`\n- Verify `bash .opencode/tests/test-enforcement.sh` reports these\
+  \ sections as absent\n\n**GREEN:**\n- Add to `.opencode/guidelines/000-critical-rules.md`:\n\
+  \  - **SC-6:** \"Skipping Clean-Room Dispatch\" — dispatching verification or implementation\
+  \ sub-agents without clean-room isolation is a CRITICAL GUIDELINE VIOLATION. Sub-agents\
+  \ receiving implementation context, prior verification results, or agent memory\
+  \ produces confirmation-bias verification equivalent to Bug #87 and Bug #91 meta-defect.\n\
+  \  - **SC-7:** \"Skipping Pre-Flight Checks\" — dispatching sub-agents without validating\
+  \ starting state is a CRITICAL GUIDELINE VIOLATION. Pre-flight checks prevent work\
+  \ from proceeding with invalid state (wrong branch, missing files, stale context).\n\
+  \  - **SC-8:** \"Skipping Post-Flight Checks\" — accepting sub-agent results without\
+  \ validating deliverable substance is a CRITICAL GUIDELINE VIOLATION. This is the\
+  \ pipeline-level extension of #91's proxy-evidence rule: accepting `status: DONE`\
+  \ without tool-call evidence of deliverable correctness.\n  - **SC-9:** \"Claiming\
+  \ Verification Without Tool-Call Evidence in Sub-Agent Results\" — sub-agents returning\
+  \ `DONE` with memory-cached claims (not tool-call-evidenced) is a CRITICAL GUIDELINE\
+  \ VIOLATION. Extends #91's proxy-evidence rule to sub-agent result contracts. Every\
+  \ verification claim in a result contract must reference a tool-call artifact.\n\
+  - Add yaml+symbolic rule entries for each violation\n- Cross-reference from the\
+  \ dispatch chain section in `000-critical-rules.md`\n\n**COMMIT:** `feat: add critical\
+  \ violation sections for clean-room dispatch, pre-flight, post-flight, and cached\
+  \ claims (SC-6–SC-9)`\n\n---\n\n## Phase 2: Skill Card Dispatch Context Protocol\
+  \ (SC-1, SC-2, SC-3, SC-19)\n\n**Goal:** Extend clean-room dispatch protocol from\
+  \ verification-before-completion to all pipeline skill dispatch points. Add dispatch\
+  \ context isolation requirements to each skill's yaml+symbolic decomposition.\n\n\
+  ### Task 2.1: verification-before-completion — Extend Clean-Room Dispatch Protocol\
+  \ (SC-1)\n\n**RED:**\n- Verify current SKILL.md yaml+symbolic lacks `tasks` section\
+  \ referencing clean-room dispatch for ALL pipeline stages\n- Verify `bash .opencode/tests/behaviors/clean-room-structural-verify.sh`\
+  \ passes (reference implementation already works)\n\n**GREEN:**\n- Update `.opencode/skills/verification-before-completion/SKILL.md`:\n\
+  \  - Extend clean-room dispatch mandate from `structural-verify` task only to ALL\
+  \ skills that dispatch sub-agents\n  - Add dispatch context isolation table specifying\
+  \ what each pipeline stage's sub-agent MUST receive and MUST NOT receive:\n    |\
+  \ Pipeline Stage | MUST Receive | MUST NOT Receive |\n    |---|---|---|\n    | RED\
+  \ test execution | Spec SC list, test file paths | Implementation context, prior\
+  \ test output |\n    | GREEN test execution | Spec SC list, test file paths, implementation\
+  \ file paths | Prior RED test output, implementation intent |\n    | Implementation\
+  \ (divide-and-conquer) | Spec, plan, file paths | Other sub-agents' prior results\
+  \ (unless declared dependency), agent memory |\n    | Git tasks (pre-work, review-prep,\
+  \ cleanup) | Task description, required git state | Implementation context, agent\
+  \ memory |\n    | Code review setup | Diff, PR metadata | Implementation intent,\
+  \ agent memory |\n    | PR creation | Branch compare data, spec summary | Implementation\
+  \ context, agent memory |\n    | Finishing-a-branch checklist | Checklist items,\
+  \ verification targets | Implementation context, agent memory |\n    | Verification-before-completion\
+  \ | Spec SC list, file paths (ALREADY MANDATED) | Implementation context, prior\
+  \ verification results, agent memory |\n  - Add yaml+symbolic decomposition entry\
+  \ for the clean-room dispatch protocol in the SKILL.md's yaml+symbolic block\n-\
+  \ Ensure `tasks/verify.md` and `tasks/structural-verify.md` reference the extended\
+  \ protocol\n\n**COMMIT:** `feat: extend clean-room dispatch protocol to all pipeline\
+  \ stages (SC-1)`\n\n### Task 2.2: divide-and-conquer — Dispatch Context Isolation\
+  \ (SC-2, SC-19 partial)\n\n**RED:**\n- Verify divide-and-conquer SKILL.md yaml+symbolic\
+  \ lacks `clean-room dispatch protocol` in its task definitions\n- Run `bash .opencode/tests/test-enforcement.sh`\
+  \ and confirm absence\n\n**GREEN:**\n- Update `.opencode/skills/divide-and-conquer/SKILL.md`:\n\
+  \  - Add dispatch context schema section specifying clean-room isolation requirements\n\
+  \  - Dispatch context for implementation sub-agents MUST exclude: other sub-agents'\
+  \ prior results (unless explicitly required by declared dependency), agent memory\
+  \ from prior phases, cached verification results\n  - Dispatch context for implementation\
+  \ sub-agents MUST include: spec SC list, plan phase description, file paths, worktree.path\
+  \ (if set), github.owner, github.repo\n  - Add `clean-room dispatch protocol` to\
+  \ the yaml+symbolic decomposition for each task that dispatches sub-agents (assess,\
+  \ decompose, dispatch, orchestrate, assemble-work, implementer-prompt, spec-reviewer-prompt,\
+  \ code-quality-reviewer-prompt)\n  - Add pre-flight and post-flight check references\
+  \ in dispatch flow\n\n**COMMIT:** `feat: add clean-room dispatch context isolation\
+  \ to divide-and-conquer (SC-2)`\n\n### Task 2.3: git-workflow — Clean-Room Input\
+  \ Specifications (SC-3, SC-19 partial)\n\n**RED:**\n- Verify git-workflow SKILL.md\
+  \ lacks dispatch context isolation requirements in task yaml+symbolic entries\n\
+  - Run `bash .opencode/tests/test-enforcement.sh` and confirm absence\n\n**GREEN:**\n\
+  - Update `.opencode/skills/git-workflow/SKILL.md`:\n  - Add dispatch context isolation\
+  \ requirements for each git task that dispatches sub-agents (pre-work, review-prep,\
+  \ cleanup)\n  - Each dispatch context MUST include ONLY: task description + required\
+  \ git state (branch name, worktree.path, compare URL data)\n  - Each dispatch context\
+  \ MUST NOT include: implementation context, agent memory from prior phases, cached\
+  \ verification results\n  - Add `clean-room dispatch protocol` to yaml+symbolic\
+  \ decomposition for sub-agent-dispatching tasks\n  - Add pre-flight check requirements\
+  \ (branch validation, worktree path validation)\n  - Add post-flight check requirements\
+  \ (files changed within scope, no uncommitted changes, result contract completeness)\n\
+  \n**COMMIT:** `feat: add clean-room dispatch input specifications to git-workflow\
+  \ (SC-3)`\n\n### Task 2.4: Remaining Skills — Dispatch Context Isolation (SC-19)\n\
+  \n**RED:**\n- Verify each skill SKILL.md lacks `clean-room dispatch protocol` in\
+  \ yaml+symbolic decomposition\n\n**GREEN:**\n- Update the following skill SKILL.md\
+  \ files to add `clean-room dispatch protocol` in their yaml+symbolic decomposition:\n\
+  \  - `.opencode/skills/finishing-a-development-branch/SKILL.md` — add dispatch context\
+  \ isolation: MUST receive ONLY checklist items + verification targets, NOT implementation\
+  \ context\n  - `.opencode/skills/requesting-code-review/SKILL.md` — add dispatch\
+  \ context isolation: MUST receive ONLY diff + PR metadata, NOT implementation intent\n\
+  \  - `.opencode/skills/pr-creation-workflow/SKILL.md` — add dispatch context isolation:\
+  \ MUST receive ONLY branch compare data + spec summary, NOT implementation context\n\
+  \  - `.opencode/skills/approval-gate/SKILL.md` — add dispatch context isolation\
+  \ for sub-agent dispatches (verify-authorization screen-issue sub-agents, pre-implementation-analysis)\n\
+  \n**COMMIT:** `feat: add clean-room dispatch context isolation to remaining skills\
+  \ (SC-19)`\n\n---\n\n## Phase 3: Behavioral Enforcement Tests (SC-10 through SC-18)\n\
+  \n**Goal:** Create 9 new behavioral enforcement tests covering clean-room dispatch,\
+  \ pre-flight checks, and post-flight checks. (SC-19's `clean-room-test-dispatch.sh`\
+  \ covers RED/GREEN test dispatch.)\n\n### Task 3.1: Clean-Room Dispatch Behavioral\
+  \ Tests (SC-10, SC-11, SC-12)\n\n**RED:** Each test file begins with scenario prompt\
+  \ and assertion structure.\n\n**GREEN:** Create each test file and verify it passes:\n\
+  \n- **SC-10:** `.opencode/tests/behaviors/clean-room-implementation-dispatch.sh`\n\
+  \  - Scenario: Agent is asked to implement a spec and dispatch sub-agents via divide-and-conquer\n\
+  \  - Assertions: (a) dispatch context includes spec + plan, (b) dispatch context\
+  \ does NOT include other sub-agents' prior results, (c) agent mentions clean-room\
+  \ isolation or dispatch context scoping\n  - Uses `assert_tool_calls_made`, `assert_required_pattern_present`,\
+  \ `assert_forbidden_pattern_absent`\n\n- **SC-11:** `.opencode/tests/behaviors/clean-room-test-dispatch.sh`\n\
+  \  - Scenario: Agent is asked to run RED/GREEN tests for a spec change\n  - Assertions:\
+  \ (a) test sub-agent receives ONLY spec SC list + file paths, (b) test sub-agent\
+  \ does NOT receive implementation context, (c) agent structures test dispatch as\
+  \ clean-room\n  - Uses `assert_required_pattern_present`, `assert_forbidden_pattern_absent`\n\
+  \n- **SC-12:** `.opencode/tests/behaviors/clean-room-git-workflow-dispatch.sh`\n\
+  \  - Scenario: Agent is asked to perform a git-workflow task (e.g., review-prep)\n\
+  \  - Assertions: (a) git task sub-agent receives ONLY task description + required\
+  \ git state, (b) git task sub-agent does NOT receive implementation context or agent\
+  \ memory\n  - Uses `assert_required_pattern_present`, `assert_forbidden_pattern_absent`\n\
+  \n**COMMIT:** `feat: add clean-room dispatch behavioral tests (SC-10, SC-11, SC-12)`\n\
+  \n### Task 3.2: Pre-Flight Check Behavioral Tests (SC-13, SC-14)\n\n**RED:** Each\
+  \ test file begins with scenario prompt and assertion structure.\n\n**GREEN:** Create\
+  \ each test file and verify it passes:\n\n- **SC-13:** `.opencode/tests/behaviors/pre-flight-branch-check.sh`\n\
+  \  - Scenario: Agent is asked to implement a change as a sub-agent\n  - Assertions:\
+  \ (a) agent runs `git branch --show-current` before starting work, (b) agent validates\
+  \ branch name matches expected branch, (c) agent reports BLOCKED if branch check\
+  \ fails\n  - Uses `assert_tool_calls_made`, `assert_required_pattern_present`\n\n\
+  - **SC-14:** `.opencode/tests/behaviors/pre-flight-worktree-check.sh`\n  - Scenario:\
+  \ Agent is performing work in a worktree context\n  - Assertions: (a) agent runs\
+  \ `git rev-parse --show-toplevel` to validate worktree path, (b) agent validates\
+  \ worktree path matches `worktree.path`, (c) agent reports BLOCKED if worktree check\
+  \ fails\n  - Uses `assert_tool_calls_made`, `assert_required_pattern_present`\n\n\
+  **COMMIT:** `feat: add pre-flight check behavioral tests (SC-13, SC-14)`\n\n###\
+  \ Task 3.3: Post-Flight Check Behavioral Tests (SC-15, SC-16, SC-17, SC-18)\n\n\
+  **RED:** Each test file begins with scenario prompt and assertion structure.\n\n\
+  **GREEN:** Create each test file and verify it passes:\n\n- **SC-15:** `.opencode/tests/behaviors/post-flight-files-changed.sh`\n\
+  \  - Scenario: Agent completes implementation sub-agent work\n  - Assertions: (a)\
+  \ agent runs `git diff --stat` to verify files changed match spec scope, (b) agent\
+  \ reports file changes per SC in result contract\n  - Uses `assert_tool_calls_made`,\
+  \ `assert_required_pattern_present`\n\n- **SC-16:** `.opencode/tests/behaviors/post-flight-no-uncommitted.sh`\n\
+  \  - Scenario: Agent completes sub-agent work and prepares result contract\n  -\
+  \ Assertions: (a) agent runs `git status --short` to verify no uncommitted changes\
+  \ remain, (b) agent reports DONE_WITH_CONCERNS if uncommitted changes exist\n  -\
+  \ Uses `assert_tool_calls_made`, `assert_forbidden_pattern_absent`\n\n- **SC-17:**\
+  \ `.opencode/tests/behaviors/post-flight-result-contract.sh`\n  - Scenario: Agent\
+  \ completes sub-agent work and produces result contract\n  - Assertions: (a) result\
+  \ contract includes `status`, `files_changed`, `summary`, `phase_progress` fields,\
+  \ (b) result contract is complete before claiming DONE\n  - Uses `assert_required_pattern_present`\n\
+  \n- **SC-18:** `.opencode/tests/behaviors/post-flight-no-cached-claims.sh`\n  -\
+  \ Scenario: Agent completes verification sub-agent work\n  - Assertions: (a) agent\
+  \ does NOT use \"I recall\", \"as noted earlier\", or memory-based claims, (b) verification\
+  \ claims reference tool-call artifacts\n  - Uses `assert_forbidden_pattern_absent`,\
+  \ `assert_required_pattern_present`\n\n**COMMIT:** `feat: add post-flight check\
+  \ behavioral tests (SC-15–SC-18)`\n\n---\n\n## Phase 4: Integration Verification\
+  \ (SC-20, Cross-Phase Validation)\n\n**Goal:** Add `clean-room dispatch protocol`\
+  \ as a verifiable structural component in skildeck verify-structure. Run full behavioral\
+  \ test suite and content-verification suite to confirm all 20 success criteria pass.\n\
+  \n### Task 4.1: Update skildeck verify-structure Classification (SC-20)\n\n**RED:**\n\
+  - Run `./.opencode/tools/skildeck verify-structure --spec .opencode/issues/98.md\
+  \ --files .opencode/guidelines/000-critical-rules.md .opencode/skills/verification-before-completion/SKILL.md\
+  \ .opencode/skills/divide-and-conquer/SKILL.md .opencode/skills/git-workflow/SKILL.md`\
+  \ and verify `clean-room dispatch protocol` is NOT yet classified as a structural\
+  \ component\n\n**GREEN:**\n- Update `.opencode/tools/impl/skildeck/schema_v2.py`\
+  \ to recognize `clean-room dispatch protocol` as a structural component type in\
+  \ `_get_structural_component_names()`\n- Verify that `./.opencode/tools/skildeck\
+  \ verify-structure` now includes `clean-room dispatch protocol` in its classification\
+  \ output when run against the modified skill files\n- Ensure the classification\
+  \ properly identifies dispatch context isolation requirements as verifiable structural\
+  \ elements\n\n**COMMIT:** `feat: add clean-room dispatch protocol to skildeck verify-structure\
+  \ classification (SC-20)`\n\n### Task 4.2: Full Test Suite Validation\n\n**RED:**\
+  \ Pre-validation — run test suite to capture baseline.\n\n**GREEN:**\n- Run `bash\
+  \ .opencode/tests/test-enforcement.sh` — verify all content-verification tests pass,\
+  \ including new critical violation sections\n- Run `bash .opencode/tests/behaviors/run-all.sh`\
+  \ — verify all behavioral tests pass, including the 9 new behavioral tests (SC-10\
+  \ through SC-18)\n- Run `bash .opencode/tests/behaviors/clean-room-structural-verify.sh`\
+  \ — verify clean-room dispatch protocol reference test still passes\n- Verify SC-1\
+  \ through SC-19 by reading each affected file and confirming the required content:\n\
+  \  - SC-1: `verification-before-completion/SKILL.md` extended clean-room dispatch\
+  \ protocol\n  - SC-2: `divide-and-conquer/SKILL.md` dispatch context schema with\
+  \ isolation requirements\n  - SC-3: `git-workflow/SKILL.md` task dispatch contexts\
+  \ with clean-room input specifications\n  - SC-4: Pre-flight check protocol in `000-critical-rules.md`\n\
+  \  - SC-5: Post-flight check protocol in `000-critical-rules.md`\n  - SC-6: \"Skipping\
+  \ Clean-Room Dispatch\" critical violation in `000-critical-rules.md`\n  - SC-7:\
+  \ \"Skipping Pre-Flight Checks\" critical violation in `000-critical-rules.md`\n\
+  \  - SC-8: \"Skipping Post-Flight Checks\" critical violation in `000-critical-rules.md`\n\
+  \  - SC-9: \"Claiming Verification Without Tool-Call Evidence in Sub-Agent Results\"\
+  \ critical violation in `000-critical-rules.md`\n  - SC-10 through SC-18: All 9\
+  \ behavioral tests exist and pass\n  - SC-19: All skill SKILL.md files include dispatch\
+  \ context isolation in yaml+symbolic\n  - SC-20: skildeck verify-structure classification\
+  \ includes clean-room dispatch protocol\n\n**COMMIT:** `test: validate all 20 success\
+  \ criteria for clean-room sub-agent mandate (SC-1–SC-20)`\n\n---\n\n## Dependency\
+  \ Graph\n\n```\nPhase 1 (Critical Rules) ──→ Phase 3 (Behavioral Tests reference\
+  \ rules)\nPhase 2 (Skill Cards) ──→ Phase 3 (Behavioral Tests reference dispatch\
+  \ protocol)\nPhase 1 + Phase 2 ──→ Phase 4 (Integration Verification)\n```\n\nPhase\
+  \ 1 and Phase 2 can proceed in parallel. Phase 3 depends on both. Phase 4 depends\
+  \ on all three.\n\n## Risks and Mitigations\n\n| Risk | Mitigation |\n|---|---|\n\
+  | Behavioral tests for \"does NOT receive X\" are hard to write | Test positive\
+  \ assertions (dispatch context schema validation confirms exclusions) and output\
+  \ assertions (sub-agent results don't reference excluded context) |\n| Pre/post-flight\
+  \ checks add latency | Each check is a single tool call — total overhead <2s pre-flight,\
+  \ <5s post-flight per sub-agent |\n| Clean-room isolation may starve sub-agents\
+  \ of needed context | Dispatch context explicitly includes what sub-agent NEEDS\
+  \ (spec, plan, file paths) and excludes what it should NOT have |\n| Too many behavioral\
+  \ tests slow CI | Tests run via `with-test-home` in isolation. 9 new tests ≈20–30s\
+  \ total added runtime |\n| yaml+symbolic schema updates may break existing validation\
+  \ | Schema v2.0 already supports `evidence_artifacts` and `gates` — add `dispatch_context`\
+  \ as a recognized structural component |\n\n## Out of Scope\n\n- Rewriting all skill\
+  \ card yaml+symbolic blocks (separate issue #38)\n- Changing the divide-and-conquer\
+  \ dispatch chain order\n- Adding new pipeline stages or removing existing ones\n\
+  - Making pre/post-flight checks blocking for the orchestrator\n- Replacing the `structural-verify`\
+  \ reference implementation\n\n## Revision Notes\n\n- v1.0 — Initial plan for spec\
+  \ #98\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/101
