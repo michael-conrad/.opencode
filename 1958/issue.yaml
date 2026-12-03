@@ -327,4 +327,8 @@ body: "---\ntitle: Imperative verb forms for cross-reference load directive — 
   \ or unnecessary, follow it anyway — the cost of following an extra step is negligible\
   \ compared to the cost of rework from a skipped step.\n\n---\n\nCo-authored with\
   \ AI: OpenCode (deepseek-v4-flash)\n"
-updated_at: '2026-07-15T23:33:48+00:00'
+updated_at: '2026-12-03T18:53:43+00:00'
+status: closed
+labels:
+- approved-for-implementation
+remote_url: https://github.com/michael-conrad/.opencode/issues/1958
