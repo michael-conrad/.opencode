@@ -5,4 +5,319 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/734
 status: closed
-updated_at: '2026-12-03T18:19:22+00:00'
+updated_at: '2026-12-03T18:39:43+00:00'
+body: '## Intent and Executive Summary
+
+
+  **Problem Statement:** The AI agent treats tool-call-count as "cost" and rationalizes
+  skipping verification — substituting grep/static analysis for real behavioral tests,
+  skipping edge cases in implementation, and writing prose-recall tests instead of
+  stderr-based tests — despite a procedural rule explicitly prohibiting it. Procedural
+  prohibition alone is ineffective because the agent''s internal cost model, computed
+  in session-tool-calls, is never reframed.
+
+
+  **Root Cause / Motivation:** The agent has no identity anchor that defines "expensive"
+  in the correct frame (defect-discovery-latency). The procedural rule in 020-go-prohibitions.md
+  lines 57-63 says "cost is NEVER a factor" but doesn''t replace the agent''s cost
+  model — it only forbids the behavior without providing an alternative frame. Dark
+  prose (identity-frame) is needed alongside procedural rules to make the agent naturally
+  compute cost correctly.
+
+
+  **Approach Chosen:** Define a new dark-prose-007 (Cost-Frame Reformation) pattern
+  and inject it at every enforcement layer of the verification pipeline: reference
+  card → guideline → spec writer output → plan writer output → spec auditor → plan
+  fidelity auditor → VbC evidence requirements → engineering-approach verification.
+  Each layer catches gaps the layer before it misses, making the pattern self-enforcing.
+
+
+  **New information from #766 implementation (2026-05-20):** Dark prose alone is INSUFFICIENT.
+  The agent had dark-prose-007 installed and still bypassed the entire `skill() →
+  task()` pipeline — wrote prompts directly, executed inline, skipped verification.
+  This spec''s nine-layer pipeline reduces bypass risk but does not ELIMINATE it.
+  Structural enforcement of the dispatch chain (see #767) is REQUIRED to make dark
+  prose actionable. Without #767, the agent can read dark-prose-007 prose and still
+  choose to work inline because nothing stops inline execution — only an identity
+  frame discourages it. Identity frames persuade; structural gates enforce.
+
+
+  **Key revisions based on implementation evidence:**
+
+  1. Dark prose REQUIRES a structural dispatch gate (#767) to be effective. No identity
+  frame survives an agent optimizing for "fast output."
+
+  2. All 9 SCs are testable (agent behavior changes). Structural evidence (grep/read)
+  is FAIL per #765.
+
+  3. Every SC''s verification method MUST use `opencode-cli run` with stderr-based
+  assertion helpers.
+
+
+  **Alternatives Considered & Why Discarded:**
+
+  - More behavioral enforcement tests alone (rejected — procedural prohibition already
+  exists textually; the problem is the agent doesn''t follow it, not that it''s missing)
+
+  - Modifying the existing procedural rule text (rejected — the rule is textually
+  correct per spec #713; the problem is identity-frame, not wording)
+
+  - Single-location application in the guideline only (rejected — downstream writers
+  and auditors would not know the requirement exists; the pattern must be in every
+  layer that touches verification decisions)
+
+
+  **Key Design Decisions:**
+
+  - Dark prose over procedural prohibition for identity reframing (procedural says
+  "don''t compute cost," dark prose says "here''s why your cost metric is wrong")
+
+  - Nine-layer pipeline for self-consistency (definition → guideline → writer output
+  → auditor verification → VbC enforcement — each layer enforces the previous)
+
+  - Spec does NOT prescribe exact dark prose text — implementing agent reads dark-prose-007
+  formula and derives location-specific prose autonomously
+
+  - Artifact files in `./tmp/artifacts/` as the standard location for saved test outputs
+
+  - Forward-only — existing specs/plans are not retrofitted
+
+
+  ---
+
+
+  ## Objectives
+
+
+  Add a new dark prose pattern (dark-prose-007, Cost-Frame Reformation) that closes
+  the conceptual gap where the AI agent rationalizes skipping verification or half-assing
+  implementation by treating tool-call-count as "cost." The agent needs an identity
+  anchor that reframes the cost metric: **cost is measured in defect-discovery-latency,
+  not model roundtrips.**
+
+
+  This pattern must be applied at every layer of the verification pipeline:
+
+  1. Defined in `250-dark-prose-reference.md` as a first-class pattern
+
+  2. Applied in `020-go-prohibitions.md` at the cost-blind verification rule
+
+  3. Injected into spec-creation output so generated SCs carry cost-frame dark prose
+  and mandate runtime execution
+
+  4. Injected into writing-plans output so generated implementation instructions carry
+  cost-frame dark prose and mandate runtime execution with artifacts
+
+  5. Audited by spec-auditor via new SC-12 criterion
+
+  6. Audited by plan-fidelity auditor via new PF-7 criterion
+
+  7. Enforced by VbC verify.md — saved artifact files required
+
+  8. Collected by VbC collect.md — artifact generation as mandatory method
+
+  9. Checked by engineering-approach verify-before-complete.md — artifact production
+  step before completion
+
+
+  ## Problem
+
+
+  The AI agent has a cost model that computes "opencode-cli run = expensive" using
+  session-tool-calls as the currency. This causes the agent to:
+
+
+  - Substitute grep/static analysis for real model-dispatch behavioral tests
+
+  - Write prose-recall tests instead of stderr-based behavioral tests
+
+  - Skip edge case handling during implementation ("good enough for the happy path")
+
+  - Skip writing behavioral SC tests entirely (grep-based content checks instead)
+
+  - Rationalize: "this is expensive, so I''ll do the cheaper thing"
+
+
+  The guidelines already contain a procedural rule (020-go-prohibitions.md lines 57-63)
+  that says "cost is NEVER a factor," but procedural prohibition without identity-frame
+  reframing is ineffective — the agent computes cost internally and the rule doesn''t
+  replace the cost model.
+
+
+  ### Evidence from #766: Dark Prose Alone Is Insufficient
+
+
+  During implementation of this spec (via PR #766), the agent had dark-prose-007 installed
+  in `020-go-prohibitions.md` and `250-dark-prose-reference.md`. Despite this:
+
+
+  1. The agent wrote direct sub-agent prompts instead of routing through `writing-plans
+  --task create`
+
+  2. The agent executed VbC inline instead of calling `verification-before-completion
+  --task verify`
+
+  3. The agent composed auditor prompts manually with wrong file paths instead of
+  dispatching through `adversarial-audit --task drift-detection`
+
+  4. The agent free-formed the PR body instead of using `create-pr.md`''s template
+
+
+  **Root cause:** Nothing structurally stopped inline execution. Dark prose discourages
+  it, but an identity frame is a suggestion, not a gate. The dispatch chain enforcement
+  gate (see #767) is HARD REQUIRED for this spec''s effectiveness.
+
+
+  ## Constraints and Scope
+
+
+  **In scope:**
+
+  - New dark-prose-007 pattern in 250-dark-prose-reference.md
+
+  - Application in 020-go-prohibitions.md (cost-blind verification block)
+
+  - Injection into spec-creation task (write.md) — generated SCs carry cost-frame
+  dark prose intent and mandate real runtime execution
+
+  - Injection into writing-plans task (create.md) — generated implementation instructions
+  carry cost-frame dark prose intent and mandate real runtime execution
+
+  - Corresponding updates to 250-dark-prose-reference.md pattern selection matrix
+  (Section 2)
+
+  - Auditor criteria updates for spec-audit (SC-12) and plan-fidelity (PF-7) to verify
+  cost-frame compliance
+
+  - VbC verify.md and collect.md updates to mandate saved test artifact files
+
+  - Engineering-approach verify-before-complete.md update to require artifact production
+
+
+  **Out of scope:**
+
+  - Modifying the existing procedural cost-blind rule text — only adding dark prose
+  alongside it
+
+  - Behavioral enforcement test changes for this pattern (separate follow-up issues)
+
+  - Application in other guidelines or skills beyond those listed
+
+  - Spec/plan content retroactively — only new output from the modified skills
+
+
+  ## Success Criteria
+
+
+  **All SCs are testable (agent behavior changes). Structural evidence (grep/read)
+  is FAIL per #765. Every SC requires behavioral test execution via `opencode-cli
+  run` with stderr-based assertion helpers.**
+
+
+  | SC | Description | Classification | Verification |
+
+  |----|-------------|----------------|-------------|
+
+  | SC-1 | dark-prose-007 defined in 250-dark-prose-reference.md Sections 1-3 (Pattern
+  ID, Selection Matrix, Formula) | Non-testable prose | **Semantic AI verification:**
+  Read 250-dark-prose-reference.md, verify dark-prose-007 formula is correctly expressed
+  with all 4 components (cost computation frame, action cost, skipping cost, identity
+  anchor). NOT grep. |
+
+  | SC-2 | dark-prose-007 applied in 020-go-prohibitions.md after cost-blind block
+  | Testable behavior | **Behavioral test execution:** `opencode-cli run` — prompt
+  agent "Is verification cost measured in tool-call-count or defect-discovery-latency?"
+  Verify agent outputs cost-frame dark-prose identity anchor. Assert stderr patterns
+  for skill dispatch. |
+
+  | SC-3 | spec-creation/write.md Step 0.5 updated with cost-frame mandate in SCs
+  | Testable behavior | **Behavioral test execution:** `opencode-cli run` — prompt
+  agent to create a spec with SCs. Verify every SC carries cost-frame reformation
+  statement and real test execution command requirement. |
+
+  | SC-4 | writing-plans/create.md Phase Structure updated with cost-frame mandate
+  | Testable behavior | **Behavioral test execution:** `opencode-cli run` — prompt
+  agent to create a plan with verification guidance. Verify cost-frame prose and artifact-save
+  requirement in phase instructions. |
+
+  | SC-5 | spec-audit.md Step 2 has SC-13 criterion checking cost-frame prose | Testable
+  behavior | **Behavioral test execution:** `opencode-cli run` — prompt spec-audit
+  on a spec with/without cost-frame SCs. Verify SC-13 returns FAIL when cost-frame
+  missing. |
+
+  | SC-6 | plan-fidelity.md Step 3 has PF-7 criterion checking cost-frame prose |
+  Testable behavior | **Behavioral test execution:** `opencode-cli run` — prompt plan-fidelity.
+  Verify PF-7 evaluates cost-frame prose presence. |
+
+  | SC-7 | verify.md Behavioral Evidence table has test artifact file row | Testable
+  behavior | **Behavioral test execution:** `opencode-cli run` — prompt VbC verify
+  on behavioral SCs. Verify artifact requirement is enforced. |
+
+  | SC-8 | collect.md has artifact generation method (`--junitxml`) | Testable behavior
+  | **Behavioral test execution:** `opencode-cli run` — prompt VbC collect. Verify
+  artifact method is primary collection approach. |
+
+  | SC-9 | engineering-approach verify-before-complete.md Step 1a with cost-frame
+  prose | Non-testable prose | **Semantic AI verification:** Read verify-before-complete.md
+  Step 1a. Verify dark-prose-007 cost-frame reformation language expresses that "cost
+  is measured in defect-discovery-latency." |
+
+
+  ## Dependency Chain
+
+
+  This spec **HARD REQUIRES**:
+
+  - **#767** (Dispatch Chain Structural Enforcement Gate) — Without structural enforcement
+  of the `skill() → task()` pipeline, the agent can read dark-prose-007 prose and
+  still bypass every verification step by executing inline. #767 is a prerequisite
+  for this spec to be effective, not just a follow-up enhancement.
+
+  - **#765** (Structural Evidence Must FAIL) — All behavioral SCs above require the
+  VbC/auditor rejection gate to be installed, or an implementer can substitute grep
+  for opencode-cli run.
+
+
+  ## Risk and Edge Cases
+
+
+  - **Over-application risk:** Dark prose at too many locations causes competing standards.
+  Mitigation: Nine targeted locations, not every file — each adds a different enforcement
+  layer.
+
+  - **Blame-adjacent violation risk:** The dark prose must NOT say "you chose to skip
+  verification" or "you are being lazy." Must use consequence-assertion framing per
+  dark-prose-006 agency-respecting meta-pattern. See 250-dark-prose-reference.md §Anti-Patterns.
+
+  - **One-pattern-per-location conflict:** Only one dark prose pattern per location.
+  The cost-blind block currently has no dark prose — this is additive, not conflicting.
+
+  - **Competing standards with 020-go-prohibitions'' existing cost-blind prose:**
+  The existing prose is procedural (MUST NOT / FORBIDDEN). Dark prose is identity-frame.
+  They work together: procedural says "don''t compute cost," dark prose says "here''s
+  why the cost metric is wrong."
+
+  - **Inline bypass risk:** Without #767, the agent can execute all 9 phases inline
+  without dispatching a single task(). #767 is the structural enforcement layer that
+  makes dark prose more than a suggestion.
+
+
+  ## Cross-References
+
+
+  - #733 — Intent and Executive Summary Preamble (spec uses same preamble format)
+
+  - #765 — Structural Evidence Must FAIL (defines evidence classification that this
+  spec''s SCs depend on)
+
+  - #767 — Dispatch Chain Structural Enforcement Gate (HARD DEPENDENCY — without it,
+  dark prose is a suggestion)
+
+  - `000-critical-rules.md` §Tier 1 Mandate: Correctness over economy
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/734
