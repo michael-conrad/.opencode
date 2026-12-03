@@ -1,7 +1,6 @@
 title: '[SPEC-FIX] Audit arbiter false PASS for never-evaluated criteria'
 status: closed
 labels:
-- needs-approval
 - spec-draft
 body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2317/
 
@@ -124,7 +123,7 @@ body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
 
   '
 created_at: '2026-08-24T15:23:03+00:00'
-updated_at: '2026-10-17T14:14:27+00:00'
+updated_at: '2026-12-03T17:54:26+00:00'
 closed_at: '2026-10-17T14:14:27+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
