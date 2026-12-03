@@ -1,6 +1,74 @@
 number: 1229
 title: '[SPEC-FIX] spec-creation/write: post-SC uplift check'
-labels: '[[SPEC-FIX, approved-for-plan]"'
+labels:
+- SPEC-FIX
+- approved-for-plan
 created: 2026-06-15
 remote_url: https://github.com/michael-conrad/.opencode/issues/1229
-status: open
+status: closed
+body: "> **Full spec and plan artifacts: `.opencode/.issues/{ISSUE_NUMBER}/`**\n\n\
+  ## Problem\n\nWhen a spec writer creates success criteria in `write.md`, the Evidence\
+  \ Type Classification Gate (§3) already instructs correct classification at authorship\
+  \ time. However, there is **no post-creation step** that systematically re-examines\
+  \ ALL SCs for missed runtime-behavioral misclassification, applies automatic uplift,\
+  \ provides structured remediation, and re-checks before the spec is considered complete.\n\
+  \nThe pipeline-readiness gate validates SC atomicity, dependency ordering, single\
+  \ concern, and phase DAG — but does **not** check evidence type correctness against\
+  \ the BEH-EV substrate classification (\"does this change affect runtime behavior?\"\
+  ).\n\nThis means: an SC misclassified as `structural` for a runtime-behavioral change\
+  \ will pass the pipeline-readiness gate, pass self-review, and only be caught downstream\
+  \ at VbC time — the exact death-spiral pattern the BEH-EV classification gate was\
+  \ designed to prevent.\n\n## Scope\n\n**In scope:**\n- Add a post-SC uplift check\
+  \ step to `write.md`, positioned between self-review (Step 6) and the evidence artifact\
+  \ verification (Step 6.5)\n- The check MUST: re-examine each SC's evidence type\
+  \ against the substrate BEH-EV question, auto-uplift misclassified SCs to `behavioral`,\
+  \ provide remediation guidance, and re-check after remediation\n- Update `completion.md`\
+  \ to verify this step ran\n- Update `write.md` Operating Protocol and/or procedure\
+  \ to reflect the new step\n\n**Out of scope:**\n- Changes to the pipeline-readiness\
+  \ gate itself (PR-3 single concern already validates verification domain — that's\
+  \ a separate check)\n- Changes to VbC pre-flight classification (already covers\
+  \ downstream uplift)\n- Changes to guidance in `000-critical-rules.md` or `080-code-standards.md`\
+  \ (the BEH-EV rules are correct; the gap is procedural enforcement at spec-creation\
+  \ time)\n\n## Approach\n\nAdd a new substep under `write.md` Step 6 (Self-Review),\
+  \ positioned **before Step 6.5 (Evidence Artifact Verification)** — since the uplift\
+  \ check IS an evidence type verification that should feed into the artifact verification\
+  \ step.\n\nThe step:\n\n1. **SC evidence type re-check**: For each SC in the spec\
+  \ body, evaluate the substrate question: \"Does this change affect runtime behavior?\"\
+  \n2. **Uplift misclassified SCs**: If runtime-behavioral YES but evidence type is\
+  \ NOT behavioral → auto-uplift to `behavioral`. Log the uplift action as a finding.\n\
+  3. **Downgrade flag (conditional)**: If runtime-behavioral NO but evidence type\
+  \ IS behavioral → flag for review. The writer may have intended a behavioral test\
+  \ for structural reasons, but this mismatch warrants human review.\n4. **Remediation\
+  \ guidance**: For each uplifted SC, provide guidance on what changes (if any) the\
+  \ verification method needs:\n   - `structural` → `behavioral`: Must add a real\
+  \ test execution command (e.g., `opencode-cli run`, `pytest`, `bash test.sh`)\n\
+  \   - `string` → `behavioral`: Must replace grep assertion with test execution +\
+  \ semantic inspection\n5. **Re-check**: After remediation, re-run the classification\
+  \ check. Confirm no remaining misclassifications.\n6. **Evidence artifact**: Write\
+  \ findings to `.issues/{N}/post-sc-uplift-check.yaml`\n\n## Impact\n\n| Risk | Mitigation\
+  \ |\n|------|------------|\n| False positives (uplifting SCs that legitimately don't\
+  \ need behavioral tests) | The downgrade-flag path catches → flagged-for-review,\
+  \ no auto-change |\n| Adding too many behavioral SCs increases verification burden\
+  \ | Intentional — per BEH-EV rule, behavioral is the only valid evidence for runtime-behavioral\
+  \ changes. The cost is bounded and intentional. |\n| Existing specs not retroactively\
+  \ checked | Out of scope — this fix applies to spec creation time only |\n\n## Key\
+  \ Decisions\n\n- **Position**: After Step 6 (self-review), before Step 6.5 (artifact\
+  \ verification). Rationale: uplift check IS an evidence type verification, and Step\
+  \ 6.5 consolidates all evidence artifact checks.\n- **Auto-uplift**: Only for `structural`/`string`\
+  \ → `behavioral` when runtime-behavioral. Downgrade (`behavioral` → `structural`)\
+  \ is always conditional/flag-for-review — never auto.\n- **Single step, not separate\
+  \ task**: The check is simple enough to be a substep within Step 6, avoiding an\
+  \ extra task file. If it grows, split into `post-sc-uplift-check.md` later.\n\n\
+  ## Cards (dependency order)\n\n1. **Add post-SC uplift check substep in write.md**\
+  \ — New step between Step 6 and Step 6.5: SC evidence type re-check, auto-uplift,\
+  \ remediation guidance, re-check, evidence artifact for each SC\n2. **Update completion.md**\
+  \ — Verify post-SC uplift check step ran before spec completion\n3. **Update write.md\
+  \ Operating Protocol checklist** — Add the new step to the procedure checklist\n\
+  \n## AI Agent Instructions\n\nThis issue is an executive summary for human stakeholders.\n\
+  The authoritative spec and plan artifacts are at `.opencode/.issues/{N}/`.\nAfter\
+  \ creation, `local-issues sync {N}` MUST be run and the result committed to create\
+  \ the local `.opencode/.issues/{N}/` entry.\nThe implementation plan will be created\
+  \ in `.opencode/.issues/{N}/plan.md` after approval.\nAI agents MUST read the local\
+  \ spec/plan files for implementation\nand MUST NOT base implementation on this summary.\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+updated_at: '2026-12-03T18:42:05+00:00'
