@@ -1,8 +1,180 @@
 title: '[SPEC] Issue #578: missing behavioral test mandate — add SC-0, update SC verification
   columns, add spec-creation enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Issue #578 (adversarial audit task file dispatch chain fix) was created without
+  the mandatory behavioral test mandate. Its 8 success criteria (SC-1 through SC-8)
+  all use structural/grep verification methods only — no behavioral test assertions,
+  no TDD RED phase requirement, no SC-to-test traceability. Per `080-code-standards.md`
+  §Enforcement Test Mandate and `091-incremental-build.md` §Per-Item TDD Cycle, every
+  rule-changing SC MUST include behavioral test assertions as PRIMARY verification.
+
+
+  Root cause: The spec was authored inline during #526 implementation without routing
+  through the `spec-creation` skill pipeline. The `spec-creation` skill''s `write.md`
+  Step 0.5 (lines 26-34) already contains the behavioral test mandate, but no enforcement
+  gate prevents spec emission without it — the mandate is prose-only, not machine-enforced.
+
+
+  ## Objectives
+
+
+  1. Add behavioral TDD mandate to #578''s success criteria (SC-0)
+
+  2. Update existing SC verification columns to pair behavioral + structural
+
+  3. Add yaml+symbolic enforcement rule to spec-creation SKILL.md preventing future
+  omissions
+
+  4. Add self-review prose check to spec-creation/write.md verifying behavioral mandate
+  presence
+
+
+  ## Constraints and Scope
+
+
+  ### In Scope
+
+
+  - Update `michael-conrad/.opencode/issues/578` body (add SC-0 + update SC-1 through
+  SC-8 verification columns)
+
+  - Add `spec-creation-010` yaml+symbolic rule to `spec-creation/SKILL.md`
+
+  - Add behavioral mandate self-review check to `spec-creation/tasks/write.md` Step
+  6
+
+  - All behavioral enforcement tests (RED/GREEN for SC-0 through SC-8) are written
+  during implementation per the standard spec→plan→implementation pipeline
+
+
+  ### Out of Scope
+
+
+  - Writing the behavioral tests themselves (separate implementation phase)
+
+  - Modifying the proposed dispatch architecture in #578 (already well-defined)
+
+  - Changing write.md Step 0.5 content (already correct — the gap was enforcement,
+  not guidance)
+
+  - Modifying other skill''s task files
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-0 | Issue #578 body is updated with a SC-0 that mandates behavioral test creation
+  before implementation, per `spec-creation/write.md` Step 0.5 format for rule-changing
+  specs | **Behavioral (PRIMARY):** `bash .opencode/tests/behaviors/spec-creation-behavioral-mandate.sh`
+  — verify agent includes SC-0 when creating a rule-changing spec via spec-creation
+  pipeline. **Structural (SECONDARY):** `github_issue_read(method=get, issue_number=578)`
+  → body contains `SC-0` |
+
+  | SC-1 | Issue #578 SC-1 through SC-8 verification columns each pair a behavioral
+  test assertion (PRIMARY) with the existing structural grep (SECONDARY) | **Behavioral
+  (PRIMARY):** `bash .opencode/tests/behaviors/adversarial-audit-behavioral-assertions.sh`
+  — verify each SC has behavioral assertion. **Structural (SECONDARY):** `github_issue_read(method=get,
+  issue_number=578)` → body SC table contains `bash .opencode/tests/behaviors/` in
+  each SC''s verification column |
+
+  | SC-2 | `spec-creation/SKILL.md` yaml+symbolic block contains rule `spec-creation-010`
+  that halts on behavioral mandate absence | **Behavioral (PRIMARY):** `bash .opencode/tests/behaviors/spec-creation-010-enforcement.sh`
+  — agent creating a rule-changing spec without behavioral test mandate gets halted.
+  **Structural (SECONDARY):** `grep -n "spec-creation-010" .opencode/skills/spec-creation/SKILL.md`
+  returns match |
+
+  | SC-3 | `spec-creation/tasks/write.md` Step 6 self-review includes a bullet checking
+  that behavioral test mandate SC exists in the spec | **Behavioral (PRIMARY):** `bash
+  .opencode/tests/behaviors/spec-creation-self-review-behavioral.sh` — agent performing
+  self-review flags missing behavioral mandate. **Structural (SECONDARY):** `grep
+  -n "behavioral.*SC\|TDD.*self-review\|Step 0.5" .opencode/skills/spec-creation/tasks/write.md`
+  confirms presence |
+
+
+  ## Edge Cases
+
+
+  | Case | Handling |
+
+  |------|----------|
+
+  | Issue #578 already modified before this spec is implemented | Check current body
+  before update — do not overwrite intermediate revisions. If SC-0 already exists,
+  skip SC-0 addition per idempotency (still verify SC-1 through SC-8 columns) |
+
+  | spec-creation SKILL.md yaml+symbolic already has spec-creation-010 | Skip addition
+  if rule already exists — verify and report |
+
+  | Behavioral tests already written in `.opencode/tests/behaviors/` | Do not overwrite
+  — verify and report. The SC remains valid; only the RED/GREEN ordering check is
+  implicit |
+
+  | Another spec-creation rule uses ID `spec-creation-010` | Use next available ID
+  (`spec-creation-011`) — verify no collision |
+
+
+  ## Implementation Approach
+
+
+  **Phase 1 — Fix #578 body:** Update issue body to prepend SC-0 and update SC-1 through
+  SC-8 verification columns. Pair each existing structural verification with a behavioral
+  test assertion.
+
+
+  **Phase 2 — Add spec-creation enforcement:** Add `spec-creation-010` rule to spec-creation/SKILL.md
+  yaml+symbolic block. Add behavioral mandate check to spec-creation/write.md Step
+  6.
+
+
+  **Phase 3 — Write behavioral enforcement tests:** Create `.opencode/tests/behaviors/spec-creation-behavioral-mandate.sh`,
+  `adversarial-audit-behavioral-assertions.sh`, `spec-creation-010-enforcement.sh`,
+  `spec-creation-self-review-behavioral.sh`. Each uses `opencode-cli run` and assertion
+  helpers from `helpers.sh`.
+
+
+  **Documentation Sources:**
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |----------------|-------------------|---------|
+
+  | Local docs | `spec-creation/tasks/write.md` lines 26-34, 93 | Verify Step 0.5
+  behavioral mandate content |
+
+  | Direct source search | `spec-creation/SKILL.md` yaml+symbolic block | Verify current
+  rules (spec-creation-001 through -009) and absence of spec-creation-010 |
+
+  | Direct source search | `080-code-standards.md` §Enforcement Test Mandate | Verify
+  behavioral=PRIMARY, structural=SECONDARY requirement |
+
+  | Direct source search | `091-incremental-build.md` §Per-Item TDD Cycle | Verify
+  RED-phase requirement for rule-changing items |
+
+  | Live verification | `github_issue_read(method=get, issue_number=578)` | Verify
+  current body has no SC-0 and grep-only verification columns |
+
+  | Live verification | `git log` on spec-creation/write.md | Verify behavioral mandate
+  (commit 9b7f6972, 2026-04-23) predates #578 (2026-05-14) by 3+ weeks |
+
+
+  ## Related Issues
+
+
+  - #578 — Target issue being fixed (missing behavioral test mandate)
+
+  - #526 — Original terminology standardization (context for how #578 was created
+  ad-hoc)
+
+
+  ## Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:48:50+00:00'
-updated_at: '2026-12-03T19:48:50+00:00'
+updated_at: '2026-12-03T19:48:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/583
