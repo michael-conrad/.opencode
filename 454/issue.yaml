@@ -1,7 +1,32 @@
 title: 'Phase 4: session-enforcement.ts Index-Only Loading (SC-6)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4: session-enforcement.ts Index-Only Loading
+
+
+  **Parent plan:** #451
+
+  **Spec:** #276
+
+  **Dependencies:** Phase 1, Phase 2
+
+
+  ### Tasks
+
+
+  1. Modify `session-enforcement.ts` to load only INDEX.md + skill index into orchestrator
+  system prompt
+
+  2. Remove full guideline body loading from orchestrator context
+
+
+  ### Acceptance
+
+
+  Orchestrator system prompt contains only index-level content
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:37:35+00:00'
-updated_at: '2026-12-03T19:37:35+00:00'
+updated_at: '2026-12-03T19:37:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/454
