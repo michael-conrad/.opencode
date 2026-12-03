@@ -1,7 +1,317 @@
 title: '[SPEC] Purge branch status trigger noise and resulting dead code'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Remove all branch-status-based session triggers that cause AI agent malfunctions
+  — they pressure agents into unnecessary git actions, create context noise, and lead
+  to bypassing mandatory workflows. These triggers fire on branch state at session
+  start, driving agents to create submodule-bump commits, suggest pair mode inappropriately,
+  auto-triage stashes (causing data loss), and waste context on non-actionable warnings.
+
+
+  ## Root Cause
+
+
+  The `scripts/session_context_triggers.py` script and `plugins/session-enforcement.ts`
+  plugin inject multiple branch-status triggers into the agent''s context at session
+  start:
+
+
+  1. `on_main_branch` — warns about being on main, suggests pair mode
+
+  2. `protected_branch_with_changes` — warns about edits on dev, suggests pair mode
+
+  3. `dev_branch_with_changes` — warns about edits on dev without worktree/pair-mode
+
+  4. `uncommitted_work_warning` — warns about uncommitted changes on non-protected
+  branches
+
+  5. `stale_submodule` — tells agent to auto-bump submodule SHA
+
+  6. `has_unpushed_commits` — tells agent to push
+
+  7. `has_orphaned_worktrees` — tells agent to delete worktrees
+
+  8. `stale_stash` — tells agent to auto-drop or auto-pop stashes (has caused data
+  loss)
+
+  9. `has_merge_conflict` — redundant, conflict resolution is handled by `conflict-resolution`
+  skill
+
+  10. `is_local_only_repo` — generates worthless XML directive
+
+  11. `detect_check_prs_intent` — checks user message content at session start and
+  injects cleanup directive; redundant with the `check-pr` task routing in `git-workflow`
+
+
+  Additionally, the per-turn protected branch edit guard in `session-enforcement.ts`
+  fires after every assistant turn, injecting `### Session Triggers / protected_branch_with_changes`
+  into the conversation whenever uncommitted changes exist on a protected branch.
+  This creates constant noise and pressures agents to "resolve" the dirty state.
+
+
+  These create a feedback loop: trigger fires → agent feels pressure to "fix" the
+  state → creates unnecessary commits/branches/PRs → violates rules.
+
+
+  ## Purge List
+
+
+  ### `scripts/session_context_triggers.py` — Functions to Remove
+
+
+  | Function | Reason |
+
+  |----------|--------|
+
+  | `get_remote_url()` | Never called |
+
+  | `is_on_main_branch()` | Branch status trigger |
+
+  | `is_on_protected_branch()` | Branch status trigger |
+
+  | `get_diff_summary()` | Only called by removed warning builders |
+
+  | `get_stash_analysis()` | Only called by `build_stale_stash_warning` |
+
+  | `has_uncommitted_changes()` | Branch status trigger |
+
+  | `has_stale_stash()` | Has caused data loss |
+
+  | `has_merge_conflict()` | Redundant — handled by conflict-resolution skill |
+
+  | `has_unpushed_commits()` | Causes agent confusion |
+
+  | `has_orphaned_worktrees()` | Causes agent confusion |
+
+  | `has_stale_submodules()` | Causes unnecessary submodule-bump commits |
+
+  | `build_main_branch_warning()` | Branch status trigger |
+
+  | `build_protected_branch_warning()` | Branch status trigger |
+
+  | `build_dev_branch_with_changes_warning()` | Branch status trigger |
+
+  | `build_uncommitted_work_warning()` | Causes confusion |
+
+  | `build_stale_stash_warning()` | Has caused data loss |
+
+  | `build_merge_conflict_warning()` | Redundant |
+
+  | `build_unpushed_commits_warning()` | Causes agent confusion |
+
+  | `build_orphaned_worktrees_warning()` | Causes agent confusion |
+
+  | `build_stale_submodule_warning()` | Causes unnecessary submodule-bump commits
+  |
+
+  | `build_local_only_repo_directive()` | Worthless XML generation |
+
+  | `detect_check_prs_intent()` | Redundant — handled by git-workflow check-pr routing
+  |
+
+  | `build_check_prs_directive()` | Redundant |
+
+  | `CHECK_PRS_PATTERNS` constant | Used only by `detect_check_prs_intent` |
+
+
+  ### `scripts/session_context_triggers.py` — Functions to Keep
+
+
+  | Function | Reason |
+
+  |----------|--------|
+
+  | `run_git()` | Used by `build_pair_mode_resume`, `has_nested_opencode` |
+
+  | `get_current_branch()` | Used by `is_pair_mode_branch`, `build_pair_mode_resume`
+  |
+
+  | `get_root_dir()` | Used by `has_nested_opencode` |
+
+  | `is_pair_mode_branch()` | Used by `main()` for pair mode resume |
+
+  | `build_pair_mode_resume()` | First-turn only pair mode notification |
+
+  | `has_nested_opencode()` | Critical — needs to be more forceful |
+
+  | `build_nested_opencode_warning()` | Keep but revise to be more forceful |
+
+  | `is_local_only_repo()` | Used by `main()` (keep the function, remove the injection)
+  |
+
+  | `NESTED_OPENCODE_DIR` | Used by `has_nested_opencode` |
+
+
+  ### `scripts/session_context_triggers.py` — `main()` Changes
+
+
+  Remove these calls:
+
+  - Branch status detection and collection (removed functions)
+
+  - `has_stale_stash` / `build_stale_stash_warning`
+
+  - `has_merge_conflict` / `build_merge_conflict_warning`
+
+  - `has_unpushed_commits` / `build_unpushed_commits_warning`
+
+  - `has_orphaned_worktrees` / `build_orphaned_worktrees_warning`
+
+  - `has_stale_submodules` / `build_stale_submodule_warning`
+
+  - `is_local_only_repo` / `build_local_only_repo_directive`
+
+  - `detect_check_prs_intent` / `build_check_prs_directive`
+
+
+  Keep these calls:
+
+  - `is_pair_mode_branch` / `build_pair_mode_resume` (first turn only)
+
+  - `has_nested_opencode` / `build_nested_opencode_warning` (revised to be more forceful)
+
+
+  ### `plugins/session-enforcement.ts` — Functions to Remove
+
+
+  | Function | Reason |
+
+  |----------|--------|
+
+  | `buildProtectedBranchEditTrigger()` | Per-turn noise maker |
+
+  | `detectUncommittedFileChanges()` | Only called by per-turn guard |
+
+  | `isProtectedBranch()` | Only called by per-turn guard |
+
+
+  Also remove the per-turn guard block (lines 1243-1261).
+
+
+  Keep `getCurrentBranch()` and `isPairModeBranch()` — used by inline work detector.
+
+
+  ### `guidelines/117-session-trigger-behavior.md` — Changes
+
+
+  | Section | Action |
+
+  |---------|--------|
+
+  | Trigger Behavior Map table: `protected_branch_with_changes` row | Remove |
+
+  | Trigger Behavior Map table: `on_main_branch` row | Remove |
+
+  | Trigger Behavior Map table: `stale_submodule` row | Remove |
+
+  | Trigger Behavior Map table: `stale_stash` row | Remove |
+
+  | Trigger Behavior Map table: `merge_conflict` row | Remove |
+
+  | Trigger Behavior Map table: `unpushed_commits` row | Remove |
+
+  | Trigger Behavior Map table: `orphaned_worktrees` row | Remove |
+
+  | `## Diff Analysis Requirement` section | Remove entirely |
+
+  | `## Stash Analysis Protocol` section | Remove entirely |
+
+  | `## Pair Mode Suggestion Protocol` section | Remove entirely |
+
+  | No-Echo Rule examples referencing removed triggers | Update |
+
+  | Suppression rule: visible trigger list | Update to only `pair_mode_resume` |
+
+  | yaml+symbolic: `session-trigger-002` through `session-trigger-006` | Remove (`-001`
+  stays for no-echo rule) |
+
+
+  ### `tools/impl/skildeck/skill-registry-v2-guidelines.json` — Changes
+
+
+  Remove entries for `session-trigger-002` through `session-trigger-006`. Update `session-trigger-005`
+  if it still exists, or remove entirely.
+
+
+  ## Revision: `has_nested_opencode` / `build_nested_opencode_warning`
+
+
+  The current warning is too weak — it gets buried in trigger noise and agents ignore
+  it. Revise to:
+
+
+  1. Inject the warning **separately** from the triggers block (after all other content
+  in the first user message), not inside `### Session Triggers`
+
+  2. Use `### NESTED_OPENCODE_FATAL` heading — distinct from trigger noise
+
+  3. Make the opening line `FATAL ERROR: AI agent configuration is broken` not a ⚠️
+  warning
+
+  4. Add explicit instruction: `HALT all operations. Do NOT continue working. Report
+  this to the developer immediately.`
+
+
+  This means `has_nested_opencode` needs to be detected in `session-enforcement.ts`
+  directly (not via `session_context_triggers.py`), and injected as a standalone block
+  in the first user message, separate from the trigger injection.
+
+
+  ## Remaining Triggers (Only `pair_mode_resume`)
+
+
+  After all purges, the only remaining session-start trigger is `pair_mode_resume`
+  — a simple notification that you''re resuming a pair-mode session. No action directives,
+  no git state mutations, no pressure to "fix" anything.
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|--------------|
+
+  | SC-1 | `session_context_triggers.py` no longer contains any removed function |
+  Content verification — grep each removed name |
+
+  | SC-2 | `session_context_triggers.py` `main()` only calls `build_pair_mode_resume`
+  and `has_nested_opencode` | Read `main()` |
+
+  | SC-3 | `session_context_triggers.py` still contains `build_pair_mode_resume`,
+  `is_pair_mode_branch`, `get_current_branch`, `has_nested_opencode`, `build_nested_opencode_warning`
+  | Grep for kept functions |
+
+  | SC-4 | `session-enforcement.ts` no longer contains `buildProtectedBranchEditTrigger`,
+  `detectUncommittedFileChanges`, `isProtectedBranch` | Grep |
+
+  | SC-5 | `session-enforcement.ts` per-turn guard block removed | Read plugin file
+  |
+
+  | SC-6 | `117-session-trigger-behavior.md` no longer references removed triggers
+  in behavior table | Grep |
+
+  | SC-7 | `117-session-trigger-behavior.md` no longer has removed sections | Grep
+  for section headings |
+
+  | SC-8 | `117-session-trigger-behavior.md` suppression rule updated | Read |
+
+  | SC-9 | `skill-registry-v2-guidelines.json` no longer contains `session-trigger-002`
+  through `session-trigger-006` | Grep |
+
+  | SC-10 | `session-enforcement.ts` injects `### NESTED_OPENCODE_FATAL` as separate
+  block when nested `.opencode` detected | Read plugin file |
+
+  | SC-11 | `session_context_triggers.py` dead code count verified: `from __future__`
+  imports and `datetime` removed if no longer used | Python syntax check |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:35:58+00:00'
-updated_at: '2026-12-03T19:35:58+00:00'
+updated_at: '2026-12-03T19:36:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/426
