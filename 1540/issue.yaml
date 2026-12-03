@@ -65,4 +65,10 @@ body: "# Spec: Replace Mandatory Three-Branch Model with Single-Path Branch Work
   \ tag-based hash permanence system remains unchanged\n4. All existing git hooks\
   \ continue to function without modification\n5. `main` remains the default PR target\
   \ when no target is specified\n"
-updated_at: '2026-06-28T20:43:30+00:00'
+updated_at: '2026-12-03T18:47:11+00:00'
+status: closed
+labels:
+- spec
+- approved-for-plan
+- BRANCH-MANAGEMENT
+remote_url: https://github.com/michael-conrad/.opencode/issues/1540
