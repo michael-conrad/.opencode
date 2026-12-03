@@ -1,0 +1,7 @@
+title: '[Bug] Agent Solicits Authorization Confirmation for Already-Parsed Scope'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:10:50+00:00'
+updated_at: '2026-12-03T19:10:50+00:00'
