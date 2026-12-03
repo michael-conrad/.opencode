@@ -3,8 +3,30 @@ title: '[BUG] local-issues create enforces global cross-repo issue-number unique
 status: closed
 labels:
 - BUG
-body: ''
+body: "## Summary\n\n`local-issues create` enforces a **global cross-repo** issue-number\
+  \ uniqueness check that blocks legitimate per-repo numbering. Creating an issue\
+  \ in one repo fails because a *sibling* repo already uses the same number.\n\n##\
+  \ Verified Facts\n\n- **Tool:** `.opencode/tools/local-issues` (Python CLI).\n-\
+  \ **Defect location:** `_check_duplicate_issue()` in `cmd_create` (`local-issues`\
+  \ ~line 876-898). It iterates ALL child repos (discovered from `.gitmodules` via\
+  \ `_discover_all_repos()`) and hard-exits (`sys.exit(1)`) if ANY repo has an issue\
+  \ with the same number — even when the target repo does not.\n- **Symptom:** creating\
+  \ `SHARED-DAO#36` fails with:\n  ```\n  Issue #36 already exists in NewsRxUI. Use\
+  \ qualified form NewsRxUI#36.\n  ```\n  even though SHARED-DAO has no local issue\
+  \ #36 and the remote GitBucket SHARED-DAO repo legitimately assigned #36 to a spec.\n\
+  - **Root cause:** GitBucket (and GitHub) number issues **per-repo**, not globally.\
+  \ A remotely filed spec reserves its number for THAT repo only. The tool's cross-repo\
+  \ uniqueness check is therefore wrong: it must only check the target repo (the one\
+  \ named in the `repo#N` qualifier).\n- **Reproduction:** from CrossrefAbstracts\
+  \ root,\n  `./.opencode/tools/local-issues create --number SHARED-DAO#36 --title\
+  \ \"test\"`\n  → blocked because `NewsRxUI#36` exists (NewsRxUI is a sibling repo,\
+  \ not the target).\n- **Workaround used in the field:** none via the tool; manual\
+  \ `git -C <tree>/.issues/` worktree creation was required.\n\n## Expected Behavior\n\
+  \n`local-issues create --number SHARED-DAO#36` should succeed when SHARED-DAO itself\
+  \ has no #36, regardless of other repos' numbering. The duplicate check should be\
+  \ scoped to the target repo only.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)\n"
 created_at: '2026-10-07T12:51:54+00:00'
-updated_at: '2026-12-03T17:55:41+00:00'
+updated_at: '2026-12-03T18:59:33+00:00'
 closed_at: '2026-10-07T16:30:14+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2394
