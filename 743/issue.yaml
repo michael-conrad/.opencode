@@ -1,7 +1,21 @@
 title: 'Phase 3: Verification-Evidence Data Flow'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #740
+
+
+  Add artifact-reading instructions in Step 4.5:
+
+  - Read VbC evidence from `./tmp/artifacts/verification-*.md`
+
+  - Read cross-validation from `./tmp/artifacts/audit-cross-validate-*.json`
+
+  - Populate per-SC evidence table and dual-auditor table from artifacts
+
+  - Route all issue reads through `issue-operations --task` dispatcher
+
+
+  SC-7, SC-8, SC-9'
 created_at: '2026-12-03T20:00:52+00:00'
-updated_at: '2026-12-03T20:00:52+00:00'
+updated_at: '2026-12-03T20:00:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/743
