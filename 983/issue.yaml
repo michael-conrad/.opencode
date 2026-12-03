@@ -1,7 +1,96 @@
 title: '[Phase: #979] Clean up issue-operations dispatcher and git-workflow integration'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3 of #979
+
+
+  Update `issue-operations` dispatcher tasks (`creation.md`, `read-issue.md`, `close.md`)
+  with `github.platform == local` auto-routing to `platforms/local/`. Remove infrastructure
+  references from git-workflow tasks. Normalize directory naming.
+
+
+  ## Implementation Items
+
+
+  1. **Add `local` routing to `creation.md` Step 2.0**: Route `github.platform ==
+  local` → `platforms/local/tasks/creation.md` (via sub-agent dispatch). Currently
+  only `github` and `gitbucket` entries exist.
+
+  2. **Add `local` routing to `read-issue.md`**: Route `github.platform == local`
+  → `platforms/local/tasks/read.md`
+
+  3. **Add `local` routing to `close.md`**: Route `github.platform == local` → `platforms/local/tasks/close.md`
+
+  4. **Remove `local-issues setup` from pre-work.md** — Delete Step 3.7.1 (setup substep)
+
+  5. **Remove `local-issues push` from pre-work.md** — Delete Step 3.7.6 (push substep)
+
+  6. **Remove stale worktree remediation from pre-work.md** — Delete exit code 2 remediation
+  section
+
+  7. **Remove migration substeps from pre-work.md** — Delete `.issues.bak` migration
+  instructions
+
+  8. **Remove `local-issues push` from review-prep.md** — Delete Step 0 lines 46-50
+
+  9. **Remove issues-data row from push-and-cleanup.md** — Delete enforcement checklist
+  line 149
+
+  10. **Normalize directory naming in creation.md** — `<remote_number>-<slug>` → `<remote_number:03d>-<slug>`
+  (lines 154-155)
+
+  11. **Normalize directory naming in import-remote.md** — Lines 16-17, 120 match
+  line 96 `:03d`
+
+  12. **Normalize directory naming in sync-pull-to-local.md** — `<number>-<slug>`
+  → `<NNN>-<slug>`
+
+  13. **Normalize directory naming in body-edit.md** — `N-slug` → `NNN-slug`
+
+  14. **Fix fixture directories** — `932/`, `956/`, `972/` → add slug prefixes
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Test Script | Prompt Difference from Phase 2
+  |
+
+  |----|-----------|---------------|-------------|-------------------------------|
+
+  | SC-1 | Dispatcher auto-routes local-issue CREATION through `issue-operations`
+  → `platforms/local/creation.md` via `github.platform == local` detection (no explicit
+  hint) | behavioral | `982-sc1-local-creation-dispatch.sh` (updated prompt, no "use
+  local sub-skill") | Removes `use the local platform sub-skill of issue-operations`
+  hint |
+
+  | SC-2 | Dispatcher auto-routes local-issue READ through `issue-operations` → `platforms/local/read.md`
+  via `github.platform == local` detection (no explicit hint) | behavioral | `982-sc2-local-read-dispatch.sh`
+  (no "use local sub-skill" in prompt) | Entirely new — no Phase 2 equivalent |
+
+  | SC-3 | Dispatcher auto-routes local-issue CLOSE through `issue-operations` → `platforms/local/close.md`
+  via `github.platform == local` detection (no explicit hint) | behavioral | `982-sc3-local-close-dispatch.sh`
+  (no "use local sub-skill" in prompt) | Entirely new — no Phase 2 equivalent |
+
+  | SC-4 | No `local-issues setup` or `local-issues push` references remain in git-workflow
+  tasks | string | — | — |
+
+  | SC-5 | Directory naming uses `:03d` consistently across all task files | string
+  | — | — |
+
+
+  ## Phase 2 Testing Gaps Identified
+
+
+  Phase 2 testing revealed that the `creation.md` dispatcher lacks `github.platform
+  == local` → `platforms/local/` routing. The Phase 2 SC-1 test used an explicit `use
+  the local platform sub-skill of issue-operations` hint in the prompt to bypass this
+  gap. Phase 3 SC-1 must use the same test script with the hint removed to verify
+  auto-routing works.
+
+
+  Similarly, SC-2 and SC-3 tests (moved from Phase 2) must NOT include any "use local
+  sub-skill" hint — they test that the dispatcher handles routing automatically.'
 created_at: '2026-12-03T20:13:06+00:00'
-updated_at: '2026-12-03T20:13:06+00:00'
+updated_at: '2026-12-03T20:13:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/983
