@@ -1,8 +1,7 @@
 number: 722
 title: '[SPEC] Add q/a command documentation and Q/A workflow skill'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: '# Spec: Add q/a Command Documentation and Q/A Workflow Skill
 
 
@@ -178,7 +177,7 @@ body: '# Spec: Add q/a Command Documentation and Q/A Workflow Skill
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-05-19T18:55:19Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:27+00:00'
 remote_issue: 722
 remote_url: https://github.com/michael-conrad/.opencode/issues/722
 promoted_at: '2026-08-27T03:25:11.942798+00:00'
