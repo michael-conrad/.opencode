@@ -1,8 +1,17 @@
 title: '[BUG] spec-creation task cards reference missing reference files spec-structure-standards.md
   and cost-model-standards.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'The spec-creation skill''s task cards (create.md, validate.md, revise.md) reference
+  reference files spec-structure-standards.md and cost-model-standards.md that do
+  not exist in the skill deck. The .opencode/skills/spec-creation/reference/ directory
+  contains only sc-table-columns.md. Consequence: sub-agents executing spec-creation
+  tasks cannot load the canonical structure/cost-model standards and fall back to
+  imitating sibling specs or the sc-table-columns.md column definitions, producing
+  inconsistent spec structure across issues. Also caused validation ambiguity: validate.md''s
+  inline ''Documentation Sources column in SC table'' check conflicts with the canonical
+  spec-structure-standards.md which (where it exists elsewhere) defines the SC table
+  as exactly 4 columns with Documentation Sources as a separate section.'
 created_at: '2026-12-03T20:32:46+00:00'
-updated_at: '2026-12-03T20:32:46+00:00'
+updated_at: '2026-12-03T20:32:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2401
