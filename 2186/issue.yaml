@@ -61,7 +61,7 @@ body: "## Problem\n\nThe `spec-audit-validator` task applies `spec-passed-review
   \ gap, (2) SC-1 non-atomic, (3) SC-1 evidence type mismatch | spec-creation revise\
   \ pipeline |\n\n"
 created_at: '2026-07-29T23:56:28+00:00'
-updated_at: '2026-12-03T18:19:01+00:00'
+updated_at: '2026-12-03T18:57:41+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -69,3 +69,4 @@ sweep_evidence: Targets .opencode/skills/audit/tasks/spec-audit-{validator,evalu
   — the audit-triad DiMo role chain — which exist only under .opencode/attic/skills/audit/tasks/;
   the live deck has no audit skill (its role is covered by the verify card). SPEC-FIX
   against retired audit-triad/DiMo machinery.
+remote_url: https://github.com/michael-conrad/.opencode/issues/2186
