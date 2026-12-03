@@ -2,7 +2,6 @@ number: 799
 title: '[SPEC] Binary verification enforcement — no non-PASS statuses across RED/GREEN/VbC/Audit'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '## Problem
 
@@ -378,7 +377,7 @@ body: '## Problem
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-05-21T18:31:27Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:08+00:00'
 remote_issue: 799
 remote_url: https://github.com/michael-conrad/.opencode/issues/799
 promoted_at: '2026-08-27T03:25:12.061623+00:00'
