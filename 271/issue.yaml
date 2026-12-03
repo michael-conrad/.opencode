@@ -1,8 +1,85 @@
 title: '[BUG] Nested .opencode/.opencode/ Breaks Skill Discovery — Agent Sees Only
   3 Skills Instead of 41'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  When a `.opencode/.opencode/` directory exists at the project root (nested inside
+  the `.opencode/` submodule), the AI agent''s skill scanner resolves to the inner
+  `.opencode/skills/` path — which is empty or incomplete — instead of the top-level
+  `.opencode/skills/` directory. The result is catastrophic: only 3 platform sub-skills
+  (`local`, `github-mcp`, `gitbucket-api`) appear in `<available_skills>`, while 38
+  top-level workflow skills (approval-gate, divide-and-conquer, git-workflow, verification-before-completion,
+  etc.) are invisible.
+
+
+  **Reproduction:**
+
+  1. Clone `opencode-config` with `.opencode/` as a submodule
+
+  2. Create a nested `.opencode/.opencode/` directory within the submodule
+
+  3. Start a new agent session
+
+  4. Agent sees only 3 skills instead of 41
+
+
+  ## Root Cause
+
+
+  The nested `.opencode/` was likely created by an agent operating in a worktree or
+  pair-mode branch where relative paths resolved incorrectly (e.g., `write(filePath=".opencode/some_file")`
+  that resolved relative to the submodule root instead of the worktree), or by a tool/script
+  that created a `.opencode/` directory inside the submodule without checking for
+  path collision. The `.opencode/.gitignore` didn''t have `.opencode/` listed, so
+  git silently tracked the nested directory.
+
+
+  ## Fix Applied
+
+
+  1. **Prevention**: Added `.opencode/` to `.opencode/.gitignore` so git won''t track
+  a nested `.opencode/` directory inside the submodule
+
+  2. **Detection**: Added `has_nested_opencode()` + `build_nested_opencode_warning()`
+  to `scripts/session_context_triggers.py` — emits a session trigger warning when
+  `.opencode/.opencode/` exists, instructing the agent to delete it immediately and
+  verify `.gitignore` is correct
+
+
+  ### Files Changed
+
+  - `.gitignore` — Added `.opencode/` entry to prevent git tracking of nested directory
+
+  - `scripts/session_context_triggers.py` — Added nested `.opencode` detection trigger
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | Agent receives `<SESSION_TRIGGERS>` warning when `.opencode/.opencode/`
+  exists |
+
+  | SC-2 | Agent identifies and deletes the nested directory autonomously |
+
+  | SC-3 | `.opencode/.gitignore` blocks future nested `.opencode/` from being committed
+  |
+
+  | SC-4 | All 41 skills load correctly after nested directory is removed |
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT — NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:22:25+00:00'
-updated_at: '2026-12-03T19:22:25+00:00'
+updated_at: '2026-12-03T19:22:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/271
