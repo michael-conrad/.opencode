@@ -1,7 +1,184 @@
 title: '[PLAN] Fix Relative Path CWD Bug in Behavioral Test Infrastructure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #351
+
+
+  STATUS: in progress — path anchoring fix, Task 1 Step 1
+
+
+  ## Summary
+
+
+  Two-line mechanical fix implementing the relative path CWD bug fix approved in spec
+  #351. Both changes use already-computed `PROJECT_DIR` variables to anchor paths
+  to the project root, eliminating the nested `.opencode/.opencode/` directory creation
+  that breaks AI agent skill loading.
+
+
+  ## Architecture
+
+
+  Runtime shell scripts; no language changes. `PROJECT_DIR` walk-up logic already
+  exists in both files and is verified correct. Fix adds exactly one line per file:
+  a path prefix in one and a `cd` in the other.
+
+
+  ## File Structure
+
+
+  | File | Line | Responsibility |
+
+  |------|------|----------------|
+
+  | `.opencode/tests/behaviors/helpers.sh` | 15 | Anchor BEHAVIOR_LOG_DIR default
+  to PROJECT_DIR |
+
+  | `.opencode/tests/with-test-home` | 162 | Anchor CWD to PROJECT_DIR before command
+  dispatch |
+
+
+  ## Item Decomposition
+
+
+  | Item | Dependency | Deliverable | AC |
+
+  |------|-----------|-------------|-----|
+
+  | Item 1: Fix BEHAVIOR_LOG_DIR in helpers.sh | None | 1-line change at helpers.sh:15
+  | SC-1, SC-2, SC-3 |
+
+  | Item 2: Fix CWD anchoring in with-test-home | None | 1-line addition at with-test-home:162
+  | SC-1, SC-2, SC-4 |
+
+
+  Both items are independent and parallel-safe.
+
+
+  ## Phase 1: Path Anchoring Fix
+
+
+  **Why this phase exists:** Both files share the same root cause — bare relative
+  paths that break when CWD is not the project root. The `PROJECT_DIR` walk-up logic
+  is already present in both files but unused for these specific defaults. Both fixes
+  are independent mechanical additions that can be implemented in any order.
+
+
+  **What it must accomplish:**
+
+  - Item 1: Prefix `BEHAVIOR_LOG_DIR` default with `$PROJECT_DIR` so log directories
+  are created at the project root regardless of caller CWD
+
+  - Item 2: Insert `cd "$PROJECT_DIR"` before the `env -i ... "$@"` dispatch so `opencode-cli
+  run` always starts with the project root as CWD
+
+
+  **How to verify completion:** 4 SCs from spec #351:
+
+  - SC-1: Behavioral test infrastructure functions correctly when called from a non-project-root
+  CWD
+
+  - SC-2: No nested `.opencode/.opencode/` directory is created during behavioral
+  test execution
+
+  - SC-3: Existing behavioral tests continue to pass unchanged
+
+  - SC-4: `opencode-cli run` correctly resolves skill/guideline paths regardless of
+  caller CWD
+
+
+  **What could go wrong:**
+
+  - `PROJECT_DIR` not set in an unexpected execution path (defensive: both scripts
+  already compute it unconditionally at the top of their execution flow)
+
+  - Whitespace in `PROJECT_DIR` path (existing quoting patterns in both files handle
+  this correctly)
+
+  - Existing BEHAVIOR_LOG_DIR override behavior changes (the `${BEHAVIOR_LOG_DIR:-default}`
+  pattern preserves overrides exactly as before)
+
+
+  **What must be done first:** None. Both items are independent. No prior phase.
+
+
+  ### Task 1: Fix BEHAVIOR_LOG_DIR in helpers.sh
+
+
+  | Step | Action | Verification |
+
+  |------|--------|-------------|
+
+  | Step 1 | Write behavioral RED test: run a behavioral test from `.opencode/` CWD,
+  verifying agent fails due to skill loading error | Test script exists at `.opencode/tmp/test-cwd-behavioral-helpers.sh`
+  |
+
+  | Step 2 | Run test, verify RED | Tool-call evidence: agent output shows path resolution
+  failure or nested directory creation |
+
+  | Step 3 | Apply fix: change `BEHAVIOR_LOG_DIR="${BEHAVIOR_LOG_DIR:-.opencode/tmp/...}"`
+  to `BEHAVIOR_LOG_DIR="${BEHAVIOR_LOG_DIR:-$PROJECT_DIR/.opencode/tmp/...}"` at helpers.sh:15
+  | `git diff` confirms 1-line change |
+
+  | Step 4 | Run test, verify GREEN | Tool-call evidence: agent runs successfully
+  from `.opencode/` CWD |
+
+  | Step 5 | Commit item 1 | `git log` shows single commit for this item |
+
+
+  ### Task 2: Fix CWD anchoring in with-test-home
+
+
+  | Step | Action | Verification |
+
+  |------|--------|-------------|
+
+  | Step 1 | Write behavioral RED test: run `with-test-home opencode-cli run ''...''`
+  from `.opencode/` CWD, verifying agent path resolution fails | Test script exists
+  at `.opencode/tmp/test-cwd-with-test-home.sh` |
+
+  | Step 2 | Run test, verify RED | Tool-call evidence: agent output shows missing
+  `.opencode/AGENTS.md` or equivalent path error |
+
+  | Step 3 | Apply fix: insert `cd "$PROJECT_DIR"` immediately before `env -i HOME="$TEST_HOME"
+  ... "$@"` at with-test-home:162 | `git diff` confirms 1-line addition |
+
+  | Step 4 | Run test, verify GREEN | Tool-call evidence: agent resolves paths correctly
+  regardless of caller CWD |
+
+  | Step 5 | Commit item 2 | `git log` shows single commit for this item |
+
+
+  ## Success Criteria Traceability
+
+
+  | SC | Covered By | Verification Method |
+
+  |----|------------|---------------------|
+
+  | SC-1: Non-root CWD behavior correct | Tasks 1, 2 | Behavioral test dispatched
+  from `.opencode/` CWD |
+
+  | SC-2: No nested `.opencode/.opencode/` | Tasks 1, 2 | `find` check after behavioral
+  test run confirms absence of `.opencode/.opencode/tmp/` |
+
+  | SC-3: Existing tests pass unchanged | Tasks 1, 2 | Run `bash .opencode/tests/behaviors/run-all.sh`
+  from project root — all pass |
+
+  | SC-4: Path resolution regardless of CWD | Task 2 | `with-test-home` from varied
+  CWDs, verify `opencode-cli run` resolves `.opencode/AGENTS.md` correctly |
+
+
+  ## Concern Boundary
+
+
+  Single architectural concern — shell runtime path anchoring. No concern transitions
+  within this plan.
+
+
+  Co-authored with AI: OpenCode (unknown (version detection failed))
+
+  '
 created_at: '2026-12-03T19:31:50+00:00'
-updated_at: '2026-12-03T19:31:50+00:00'
+updated_at: '2026-12-03T19:31:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/375
