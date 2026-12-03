@@ -68,10 +68,11 @@ labels:
 status: closed
 title: '[SPEC] Behavioral enforcement tests for per-step dispatch — orchestrator dispatches
   task files, not SKILL.md'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:25+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: tests-v2 per-step dispatch tests retired ceremony
 number: 2054
 github_url: https://github.com/michael-conrad/.opencode/issues/2054
+remote_url: https://github.com/michael-conrad/.opencode/issues/2054
