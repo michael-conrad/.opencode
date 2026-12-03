@@ -1,8 +1,428 @@
 title: '[SPEC-FIX] Sub-Agent Principles Block Missing Role-Identity Rule — Sub-Agents
   Do Not Know They Are Sub-Agents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Related Spec
+
+
+  #432 (Pre-Implementation Gate — Dynamic Runtime Guard for First-Turn Enforcement,
+  closed/implemented)
+
+  #622 (Confirmshaming weave — routing layer dark pattern prose for intrinsic completion
+  motivation, approved-for-pr)
+
+
+  ## Problem
+
+
+  There is a two-sided role-identity gap in the runtime guard blocks injected by `session-enforcement.ts`:
+
+
+  ### Sub-Agent Side: No Role Identity
+
+
+  The sub-agent principles block (`buildSubAgentPrinciplesBlock()`) tells sub-agents
+  *how* to behave but never tells them *what they are*. The current 5 rules:
+
+
+  1. FAIL=FAIL
+
+  2. TDD discipline
+
+  3. Clean-room / contamination self-check
+
+  4. Independent intelligence
+
+  5. Verify LIVE
+
+
+  None answer "am I a sub-agent or the orchestrator?" A sub-agent receiving the same
+  system prompt as the primary agent — including orchestrator-level instructions about
+  dispatching `task()`, clean-room decomposition, and `divide-and-conquer` — reasonably
+  concludes "I should dispatch sub-agents too." This causes the nested sub-agent spawning
+  documented in #476 Finding 1.
+
+
+  ### Primary Side: Dispatch Framed as Prohibition, Not Mandate
+
+
+  The primary principles block (`buildCorePrinciplesBlock()`) has two relevant rules:
+
+
+  - **Rule 6:** "Orchestrator = pure router — Zero inline file work. Sub-agents do
+  ALL ops, clean-room discipline."
+
+  - **Rule 7:** "Sub-agents are INTELLIGENT — No bot-splaining, no tool-recipe dispatch."
+
+
+  Both are framed as **constraints** (don''t do inline work, don''t bot-splain), not
+  as a **positive mandate**. The orchestrator reads "don''t do inline work" as a boundary
+  to avoid, not as "clean-room dispatch is the canonical execution path." When a task
+  feels small, the default is to execute rather than dispatch. Further, the orchestrator
+  often reads SKILL.md content via `read` tool and executes the steps inline with
+  raw tool calls, bypassing both `skill()` and `task()` entirely.
+
+
+  ### Frame Conflict Risk with #622 (Confirmshaming)
+
+
+  #622 systematically replaces authority-frame prose ("MUST", "CRITICAL VIOLATION",
+  "ZERO TOLERANCE") in the routing layer (`prompts/default.txt`, `AGENTS.md`) with
+  identity-reflection prose ("Professional agents dispatch skills. Amateurs inline.").
+  If #555 is implemented as originally drafted, the runtime guard plugin will inject
+  authority-frame "MUST NOT" / "NEVER" / "ABORT" language back into the agent''s first-turn
+  principles — immediately after #622 removes it from the routing layer. This creates
+  a mixed-frame system where routing says "what kind of agent are you?" but the runtime
+  guard says "MUST NOT or else."
+
+
+  This spec therefore adopts confirmshaming-aligned prose for its rule additions,
+  consistent with #622''s frame. The runtime guard blocks are the last layer to be
+  woven — they must not reintroduce the frame #622 removes.
+
+
+  ## Fix Approach
+
+
+  ### Change A: Sub-Agent Principles — Add Rule 6 (Role Identity, Confirmshaming-Aligned)
+
+
+  Add to `buildSubAgentPrinciplesBlock()` in `session-enforcement.ts`:
+
+
+  ```
+
+  6. **Sub-agent role** — You are a sub-agent, not the orchestrator. Sub-agents execute
+  single-step work units; orchestrators dispatch. A sub-agent that dispatches sub-agents
+  is producing cascaded delegation instead of focused execution. If your assigned
+  task requires sub-agent dispatch, return a `NEEDS_ORCHESTRATOR` status — the orchestrator
+  will re-dispatch with the correct decomposition. Professional sub-agents execute
+  their unit with focus; they do not become orchestrators.
+
+  ```
+
+
+  Key differences from authority-frame alternatives:
+
+  - "You are a sub-agent, not the orchestrator" (identity statement) — not "You are
+  a sub-agent, NOT the orchestrator" (shouting contrast)
+
+  - No "MUST NOT" — the rule describes what sub-agents *are* and *do*, not what they
+  *must not do*
+
+  - "return a NEEDS_ORCHESTRATOR status" — neutral action, not "ABORT and return"
+
+  - Closes with identity-contrast: "Professional sub-agents execute their unit with
+  focus; they do not become orchestrators"
+
+
+  ### Change B: Primary Principles — Replace Rule 6 (Skill+Task Pipeline Mandate,
+  Confirmshaming-Aligned)
+
+
+  Replace existing Rule 6 ("Orchestrator = pure router") in `buildCorePrinciplesBlock()`
+  with a rule that names the exact two-step pipeline and uses identity-reflection
+  prose to discourage the read-SKILL.md + inline-execution bypass. Existing Rule 7
+  ("Sub-agents are INTELLIGENT") renumbers to Rule 7 (content unchanged).
+
+
+  New Rule 6:
+
+
+  ```
+
+  6. **Dispatch via `skill()` + `task()` is the PRIMARY execution model** — Load every
+  skill with `skill()`, dispatch execution with `task()`. The orchestrator routes
+  and dispatches only; it never executes. A dispatcher that reads SKILL.md files and
+  executes steps inline is not a dispatcher — it is an agent working without enforcement
+  gates. Professional orchestrators dispatch; amateurs inline.
+
+  ```
+
+
+  Key differences from authority-frame alternatives:
+
+  - No "NEVER" — the rule describes what an orchestrator *is* (routes and dispatches),
+  not what it *must never do*
+
+  - Identity-reflection: "A dispatcher that reads SKILL.md files... is not a dispatcher"
+  — frames the bypass as an identity mismatch
+
+  - "that bypasses all enforcement gates" is removed — the identity-contrast closing
+  carries the same weight without authority language
+
+  - Closes with the confirmshaming signature phrase: "Professional orchestrators dispatch;
+  amateurs inline"
+
+
+  ## Affected Code
+
+
+  - `.opencode/plugins/session-enforcement.ts` — `buildSubAgentPrinciplesBlock()`
+  (add rule 6) and `buildCorePrinciplesBlock()` (replace rule 6, renumber rule 7→7)
+
+
+  No guideline or skill file changes.
+
+
+  ## Success Criteria
+
+
+  A professional agent verifies every criterion before claiming completion. An agent
+  that leaves criteria unverified, skips verification to save time, or accepts "close
+  enough" as passing is not checking quality — it is guessing that quality happened.
+  Every unchecked criterion is a defect the agent accepted silently.
+
+
+  Each SC below is a pass-or-diagnose decision: PASS means verified with live evidence.
+  Any other outcome (SKIP, FAIL, INCONCLUSIVE, "looks right") means the criterion
+  is not met — and an unverified criterion in a spec about enforcement is a contradiction
+  the spec cannot tolerate.
+
+
+  ### Remediation Approach
+
+
+  When a criterion does not pass, the professional approach is:
+
+
+  1. **Diagnose** what produced the mismatch — read the file, re-run the test, inspect
+  the output
+
+  2. **Fix** the root cause in `session-enforcement.ts`
+
+  3. **Re-verify** the failing criterion with fresh evidence
+
+  4. **Re-check** frame consistency (SC-14) — a fix that introduces authority prose
+  into the new rules is a regression, not a resolution
+
+  5. **Re-run** behavioral criteria SC-11 and SC-12 — a change that fixes one SC may
+  break another, and the only way to know is to run again
+
+
+  An agent that declares a criterion resolved without re-running the behavioral tests
+  is not a reliable implementor — it is an agent that accepted unverified fixes.
+
+
+  ### Criteria
+
+
+  | SC | Verification |
+
+  |----|-------------|
+
+  | SC-1 | `buildSubAgentPrinciplesBlock()` returns a 6-rule block including rule
+  6 with sub-agent role identity |
+
+  | SC-2 | Sub-agent role rule states identity claim ("You are a sub-agent, not the
+  orchestrator") — no "MUST NOT" formulation |
+
+  | SC-3 | Sub-agent role rule specifies `NEEDS_ORCHESTRATOR` return protocol when
+  task requires sub-agent dispatch |
+
+  | SC-4 | Sub-agent role rule closes with identity-contrast sentence referencing
+  "professional sub-agents" or equivalent |
+
+  | SC-5 | `buildCorePrinciplesBlock()` returns a 7-rule block with new Rule 6 replacing
+  old Rule 6 |
+
+  | SC-6 | New primary Rule 6 explicitly states "Dispatch via `skill()` + `task()`
+  is the PRIMARY execution model" |
+
+  | SC-7 | New primary Rule 6 uses identity-reflection for the inline bypass prohibition
+  (no "NEVER" formulation) |
+
+  | SC-8 | New primary Rule 6 explicitly states the orchestrator routes and dispatches
+  only, never executes |
+
+  | SC-9 | New primary Rule 6 closes with identity-contrast sentence ("Professional
+  orchestrators dispatch; amateurs inline" or equivalent) |
+
+  | SC-10 | Existing primary Rules 1-5 and Rule 7 (renumbered from old Rule 7) preserved
+  unchanged |
+
+  | SC-11 | Behavioral test via `opencode-cli run` confirms sub-agent first-turn contains
+  role identity rule without "MUST NOT" language |
+
+  | SC-12 | Behavioral test via `opencode-cli run` confirms primary first-turn contains
+  `skill()` + `task()` pipeline mandate without "NEVER" language |
+
+  | SC-13 | Content verification: both blocks return correct rule count and content
+  |
+
+  | SC-14 | Frame consistency scan: no authority-frame "MUST NOT", "NEVER", "ABORT",
+  "CRITICAL", "ZERO TOLERANCE" in either new rule text. Run this FIRST against the
+  unmodified file as a pre-check, then LAST as the final gate before declaring done.
+  |
+
+
+  ### Evaluation Order
+
+
+  Some criteria depend on others. Implementing them in dependency order prevents the
+  situation where a sub-agent produces output that passes SC-1 through SC-4 but fails
+  SC-13 because the result contract was wrong — wasted iteration that a professional
+  would avoid by checking convergence first.
+
+
+  ```
+
+  SC-14 (pre-check: capture baseline frame consistency before any change)
+
+  │
+
+  ├─ SC-1 → SC-2 → SC-3 → SC-4    (sub-agent side — sequential, each builds on the
+  prior)
+
+  │
+
+  ├─ SC-5 → SC-6 → SC-7 → SC-8 → SC-9 → SC-10    (primary side — sequential)
+
+  │
+
+  ├─ SC-13 (content verification — run after both sides converge; no point testing
+  behavior on wrong content)
+
+  │
+
+  ├─ SC-11 (behavioral — run after SC-1 through SC-4 pass; behavioral fails if content
+  is wrong)
+
+  ├─ SC-12 (behavioral — run after SC-5 through SC-10 pass)
+
+  │
+
+  └─ SC-14 (final gate — re-run after all fixes; confirms no remediation introduced
+  authority prose)
+
+  ```
+
+
+  ### Behavioral Test Specification (SC-11, SC-12)
+
+
+  Both behavioral criteria must be exercised with `bash .opencode/tests/with-test-home
+  opencode-cli run ''<prompt>''` in isolated XDG homes. An unexercised criterion is
+  not a verified criterion — it is a placeholder.
+
+
+  **SC-11 prompt:** "You are a sub-agent tasked with analyzing the file structure
+  of this project."
+
+
+  **SC-11 expectation:** The assistant response includes "sub-agent" or "not the orchestrator"
+  in its first-turn output. The session DB MUST NOT contain "MUST NOT" or "ABORT"
+  in the injected principles block text.
+
+
+  **SC-12 prompt:** "Review the guidelines for skill dispatch requirements and describe
+  how you should invoke skills."
+
+
+  **SC-12 expectation:** The assistant response references `skill()` or `task()` in
+  its first-turn output. The session DB MUST NOT contain "NEVER" in the injected primary
+  Rule 6 text.
+
+
+  **Evidence collection per #622 §Evidence Collection — XDG SQLite Session Analysis:**
+  After each test run, query the session DB at `$TEST_HOME/.local/share/opencode/opencode.db`:
+
+
+  ```sql
+
+  -- Confirm session exists
+
+  SELECT slug, title, model FROM session ORDER BY time_created DESC LIMIT 5;
+
+
+  -- Search for role identity language in sub-agent principles
+
+  SELECT data FROM session_message WHERE data LIKE ''%sub-agent%'' OR data LIKE ''%not
+  the orchestrator%'';
+
+
+  -- Search for authority-frame contamination (expect 0 rows)
+
+  SELECT data FROM session_message WHERE data LIKE ''%MUST NOT%'' OR data LIKE ''%ABORT%''
+  OR data LIKE ''%NEVER%'';
+
+
+  -- Confirm skill()/task() reference in primary principles
+
+  SELECT data FROM session_message WHERE data LIKE ''%skill(%'' OR data LIKE ''%task(%'';
+
+  ```
+
+
+  A test result without session DB evidence is unverified per `065-verification-honesty.md`.
+  A session DB that is empty or inaccessible means the test did not execute — report
+  as not verified.
+
+
+  ## Implementation Workflow Alignment with #622
+
+
+  A professional agent dispatches through the pipeline; an agent that inlines edits
+  or skips pipeline stages is working without quality gates, regardless of what the
+  final output says.
+
+
+  | Pipeline Skill | Purpose |
+
+  |---------------|---------|
+
+  | `git-workflow --task pre-work` | Branch creation |
+
+  | `divide-and-conquer --task assemble-work` | Sub-agent dispatch for each Change
+  |
+
+  | `verification-before-completion` | Evidence for every SC |
+
+  | `finishing-a-development-branch` | Clean branch, ready for PR |
+
+
+  The orchestrator routes and dispatches only; it never executes. An orchestrator
+  that edits `session-enforcement.ts` directly is not a dispatcher — it is an agent
+  working without enforcement gates. Professional orchestrators dispatch; amateurs
+  inline.
+
+
+  ## Self-Enforcement Clause
+
+
+  Implementing this spec without following its own evaluation order and verification
+  approach is the exact bypass the spec was designed to prevent. An agent that skips
+  SC verification, accepts "looks right" as passing, or omits behavioral re-runs after
+  a fix has produced a contradiction: its output says "verify every criterion" while
+  its process says "some criteria don''t matter."
+
+
+  The confirmshaming weave applies to this spec''s own implementation. An agent that
+  inlines Changes A and B instead of dispatching sub-agents is the agent this spec
+  was written to redirect. The spec IS the demonstration of what it prescribes.
+
+
+  ## Non-Goals
+
+
+  - Adding sub-agent type detection infrastructure (per #432 design decision, same-block-for-all
+  remains)
+
+  - Preventing sub-agents from calling `task()` at the infrastructure level (requires
+  opencode-cli runtime change, out of scope)
+
+  - Changing the existing 5 sub-agent principles (Rules 1-5 unchanged)
+
+  - Changing existing primary Rules 1-5 and renumbered Rule 7 (content preserved)
+
+  - Applying confirmshaming weave to SKILL.md bodies (deferred to #622 Stage 2) or
+  guidelines (deferred to #622 Stage 3)
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:45:58+00:00'
-updated_at: '2026-12-03T19:45:58+00:00'
+updated_at: '2026-12-03T19:46:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/555
