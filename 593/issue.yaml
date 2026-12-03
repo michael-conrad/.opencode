@@ -3,7 +3,6 @@ title: '[SPEC] Adversarial-audit dispatch boilerplate — correct skill() call f
   next_step routing'
 status: closed
 labels:
-- needs-approval
 - spec
 - skill-deck
 body: '# SPEC: Adversarial-Audit Dispatch Boilerplate — Correct Call Format + Next_Step
@@ -116,7 +115,7 @@ body: '# SPEC: Adversarial-Audit Dispatch Boilerplate — Correct Call Format + 
 
   '
 created_at: '2026-05-15T05:29:16Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:45+00:00'
 remote_issue: 593
 remote_url: https://github.com/michael-conrad/.opencode/issues/593
 promoted_at: '2026-08-27T03:25:11.770883+00:00'
