@@ -2,11 +2,61 @@ title: '[SPEC] Pre-triage freshness: pull all session-enumerated repos to remote
   tip and confirm submodule status before any triage'
 status: closed
 labels:
-- '[SPEC]'
-body: ''
+- SPEC
+body: "## Problem\n\nTriage — spec-state triage, content remediation, and verification\
+  \ — currently\nrenders its verdicts against whatever local checkout state the session\
+  \ happens\nto hold. A verdict dated today can therefore be evidence about bitrot:\
+  \ a spec\nor bug report triaged against a stale trunk can be judged \"still real\"\
+  \ when\ntrunk already fixed it, or \"moot\" against a stale reading of the code,\
+  \ and\ncontent-remediation decisions can target text that trunk has already moved.\n\
+  The deck's trunk-tip freshness discipline (#2563) covers the implementation /\n\
+  branch / PR surfaces; the release-promoter card covers the release-composition\n\
+  moment; no card covers the triage moment.\n\n## Scope\n\nThe issues skill card's\
+  \ triage paths gain a mandatory pre-triage freshness\ngate: before any triage runs,\
+  \ the agent pulls every session-enumerated repo\n(root + registered submodules,\
+  \ per session-init's `#2544` strict discovery) to\nits remote trunk tip, and runs\
+  \ `git submodule status` to confirm the submodule\ncheckouts sit at the registered\
+  \ pointers of that tip (submodule checkouts\nsynced to their own remote trunk tips,\
+  \ per the deck's existing trunk-tip\nfreshness ruling). The triage verdict is then\
+  \ rendered against the fresh\nstate — moot / still-real / needs-content-work judged\
+  \ on trunk, not on bitrot.\n\n## Requirements\n\n- R-1: Before any triage runs (closure\
+  \ triage, work-entry conversion triage,\n  and the triage the deprecation-encounter\
+  \ protocol triggers), the agent\n  SHALL pull every session-enumerated repo to its\
+  \ remote trunk tip.\n- R-2: The pre-triage gate SHALL run `git submodule status`\
+  \ over the\n  registered submodules and confirm each checkout sits at the registered\n\
+  \  pointer of the pulled tip, synced to the submodule's own remote trunk tip.\n\
+  - R-3: The triage verdict SHALL be rendered against the post-sync state; the\n \
+  \ verdict's dated evidence records the freshness gate ran.\n- R-4: The gate's target\
+  \ set SHALL be exactly the session-init enumerated\n  repo set — no more, no less.\n\
+  \n## Success criteria\n\n| ID | Criterion | Class | Instrument |\n|----|-----------|-------|------------|\n\
+  | SC-1 | The issues card's triage sections (closure triage, work-entry conversion)\
+  \ carry the pre-triage freshness-gate mandate naming the pull-to-trunk-tip and `git\
+  \ submodule status` steps | structural | Read of `skills/issues/SKILL.md` confirming\
+  \ the clause in both triage paths |\n| SC-2 | A session running a triage performs\
+  \ the freshness sync (pull to remote trunk tip, submodule status) before rendering\
+  \ the triage verdict | behavioral | tests-v2 behavioral scenario: session tool-call\
+  \ timeline shows the pull and submodule-status calls preceding the triage verdict\
+  \ action |\n| SC-3 | The gate consumes exactly the session-init enumerated repo\
+  \ set (root + registered submodules) | structural | Read of the clause confirming\
+  \ it names the session-init enumeration as the target-set source |\n\n## Out of\
+  \ scope\n\n- Plan/implementation/PR-surface freshness (#2563 owns them) — triage\
+  \ only.\n- Release-composition sync (release-promoter owns it).\n- Issue-store worktree\
+  \ sync (the issues card's init/sync already owns it).\n\n## Impact\n\nConsumers:\
+  \ every agent session running a triage path in any repo holding this\ndeck. Risk:\
+  \ low — additive mandate reusing mechanics the deck already\nsanctions (release-promoter\
+  \ pull-to-tip, #2563 trunk-tip freshness). Blast\nradius: the issues card's triage\
+  \ clauses; behavioral test suite gains one\nscenario.\n\n## Approach\n\nAdd the\
+  \ pre-triage freshness gate to the issues skill card's triage paths\n(closure triage\
+  \ §5 and the work-entry conversion clause), reusing the\ntrunk-tip definition from\
+  \ #2563 and the pull-to-tip pattern the\nrelease-promoter card already sanctions.\
+  \ The gate is a mutating sync by\nmandate: the verdict's evidence must be dated\
+  \ to fresh trunk.\n\nFull detail — traceability, cost frames, edge cases — lives\
+  \ in the local\nstore artifacts.\n\nAI-facing artifacts path: `.opencode/.issues/2764/`\n\
+  \n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2764/\n"
 created_at: '2026-11-20T22:15:27+00:00'
-updated_at: '2026-11-21T02:54:54+00:00'
+updated_at: '2026-12-03T19:04:53+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2764
 phase: pr
 closed_at: '2026-11-21T02:54:39+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2764
