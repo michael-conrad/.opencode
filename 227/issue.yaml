@@ -6,4 +6,9 @@ labels:
 - priority-high
 github_url: https://github.com/michael-conrad/.opencode/issues/227
 status: closed
-updated_at: '2026-12-03T18:19:03+00:00'
+updated_at: '2026-12-03T18:38:39+00:00'
+body: 'Implemented and merged via PR #231 (submodule michael-conrad/.opencode#231),
+  PR #241 (submodule michael-conrad/.opencode#241), and PR #13 (parent michael-conrad/opencode-config#13).
+  Content verified on dev — question-response gate enforcement rule and behavioral
+  tests present.\n\n🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/227
