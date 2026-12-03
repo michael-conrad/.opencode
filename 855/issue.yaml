@@ -1,8 +1,7 @@
 number: 855
 title: '[SPEC] Reference Card Research Topics — Future Pattern Investigation'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: '## [SPEC] Reference Card Research Topics — Future Pattern Investigation
 
 
@@ -209,7 +208,7 @@ body: '## [SPEC] Reference Card Research Topics — Future Pattern Investigation
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-05-23T23:09:54Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:48+00:00'
 remote_issue: 855
 remote_url: https://github.com/michael-conrad/.opencode/issues/855
 promoted_at: '2026-08-27T03:25:12.199786+00:00'
