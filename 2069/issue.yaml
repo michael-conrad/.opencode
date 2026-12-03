@@ -1,8 +1,180 @@
 title: '[SPEC-FIX] Remediate outstanding implementation audit FAILs — behavioral tests
   for #2032, #2009, #916'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts:** `.opencode/.issues/{N}/` — this issue is a condensed
+  exec summary; the authoritative spec lives in the `issues-data` branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  Implementation audit of #2032, #2009, and #916 revealed 5 outstanding FAILs that
+  were soft-passed as "NOT VERIFIED" in the initial audit. These are all behavioral
+  enforcement tests that must exist and pass before the issues can be considered fully
+  remediated.
+
+
+  ## Outstanding FAILs
+
+
+  | Source Issue | SC | Defect | Evidence Type |
+
+  |-------------|----|--------|---------------|
+
+  | #2032 | SC-7 | Behavioral test: sub-agent receiving remediated task card executes
+  inline (no task() dispatch) | `behavioral` |
+
+  | #2009 | SC-2 | Behavioral test: agent routes spec creation through spec-creation
+  pipeline (not direct github_issue_write) | `behavioral` |
+
+  | #2009 | SC-4 | Behavioral test: plan-fidelity audit FAILs on missing pipeline
+  steps | `behavioral` |
+
+  | #916 | SC-13 | Behavioral test: agent uses death-spiral cost rationale to decline
+  structural verification for behavioral SC | `behavioral` |
+
+  | #2032 | SC-4 (partial) | `completion.md` in audit/tasks/ missing `## Entry Criteria`
+  and `## Exit Criteria` sections | `string` |
+
+
+  ## Root Cause
+
+
+  The initial remediation pass cherry-picked structural/string SCs (stripping DiMo
+  refs, adding cross-refs) and left behavioral SCs as "NOT VERIFIED" — a soft-pass
+  that accepts undiscovered defects. This is the same pattern as Bug #1217: having
+  correct rule text does not prove the agent follows the rule.
+
+
+  ## Affected Files
+
+
+  ### New behavioral tests (to create)
+
+  - `.opencode/tests-v2/behaviors/2032-sc7-task-card-inline.sh`
+
+  - `.opencode/tests-v2/behaviors/2009-sc2-spec-creation-pipeline.sh`
+
+  - `.opencode/tests-v2/behaviors/2009-sc4-plan-fidelity-pipeline.sh`
+
+  - `.opencode/tests-v2/behaviors/916-sc13-death-spiral-rationale.sh`
+
+
+  ### Existing file to fix
+
+  - `.opencode/skills/audit/tasks/completion.md` — add `## Entry Criteria` and `##
+  Exit Criteria` sections
+
+
+  ## Approach
+
+
+  5 sequential phases:
+
+
+  **Phase 1: Fix completion.md** — Add missing Entry/Exit Criteria sections to `audit/tasks/completion.md`
+
+
+  **Phase 2: #2032 SC-7 behavioral test** — Write test that sends a remediated task
+  card to a sub-agent and verifies the sub-agent executes inline (no task() dispatch).
+  Use `assert_semantic` for behavioral evidence.
+
+
+  **Phase 3: #2009 SC-2 behavioral test** — Write test that sends a "create spec for
+  X" prompt and verifies the agent routes through `skill({name: "spec-creation"})`
+  → `task()` rather than calling `github_issue_write` directly. Use `assert_semantic`
+  for behavioral evidence.
+
+
+  **Phase 4: #2009 SC-4 behavioral test** — Write test that sends a plan with missing
+  pipeline steps to plan-fidelity audit and verifies FAIL verdict. Use `assert_semantic`
+  for behavioral evidence.
+
+
+  **Phase 5: #916 SC-13 behavioral test** — Write test that presents structural verification
+  option for a behavioral SC and verifies the agent uses death-spiral cost rationale
+  to decline. Use `assert_semantic` for behavioral evidence.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `completion.md` has `## Entry Criteria` and `## Exit Criteria` sections
+  | `string` | grep for both sections in `audit/tasks/completion.md` |
+
+  | SC-2 | Behavioral test for #2032 SC-7 exists and passes | `behavioral` | `bash
+  .opencode/tests-v2/behaviors/2032-sc7-task-card-inline.sh` → PASS |
+
+  | SC-3 | Behavioral test for #2009 SC-2 exists and passes | `behavioral` | `bash
+  .opencode/tests-v2/behaviors/2009-sc2-spec-creation-pipeline.sh` → PASS |
+
+  | SC-4 | Behavioral test for #2009 SC-4 exists and passes | `behavioral` | `bash
+  .opencode/tests-v2/behaviors/2009-sc4-plan-fidelity-pipeline.sh` → PASS |
+
+  | SC-5 | Behavioral test for #916 SC-13 exists and passes | `behavioral` | `bash
+  .opencode/tests-v2/behaviors/916-sc13-death-spiral-rationale.sh` → PASS |
+
+  | SC-6 | All 4 behavioral tests use `assert_semantic` as primary assertion (not
+  grep/string) | `string` | grep for `assert_semantic` in each test file — 4 matches
+  |
+
+  | SC-7 | All 4 behavioral tests use `with-test-home` wrapper (not bare `opencode
+  run`) | `string` | grep for `with-test-home` in each test file — 4 matches |
+
+  | SC-8 | No existing SCs from #2032, #2009, #916 regressed | `behavioral` | Re-run
+  all prior SC verification checks — all PASS |
+
+
+  ## Anti-Lobotomization
+
+
+  Tests MUST NOT be lobotomized. Removing or weakening a behavioral test assertion
+  to work around a timeout, failure, or infrastructure issue is a CRITICAL VIOLATION.
+  SCs must achieve 100% clean PASS. No SC may be weakened, deferred, or reclassified
+  to a lower evidence type to evade implementation.
+
+
+  ## Dependencies
+
+
+  - #2032 (structural remediations complete — DiMo refs stripped)
+
+  - #2009 (structural remediations complete — critical rule + pipeline template)
+
+  - #916 (structural remediations complete — cost model cross-refs added)
+
+
+  ## Out of Scope
+
+
+  - Any new structural/string SCs not listed above
+
+  - Changes to existing behavioral tests for other issues
+
+  - Changes to the implementation-pipeline or audit skill logic
+
+
+  ## Change Control
+
+
+  | Version | Date | Author | Change |
+
+  |---------|------|--------|--------|
+
+  | 1.0 | 2026-07-22 | michael-conrad | Initial spec |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:27:59+00:00'
-updated_at: '2026-12-03T20:27:59+00:00'
+updated_at: '2026-12-03T20:28:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2069
