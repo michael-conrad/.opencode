@@ -1,8 +1,105 @@
 title: '[BUG] local-issues: child-repo discovery misses .opencode; legacy-format false
   positive on conforming store; wiki remoteless-store init hard-fails'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Observed in session: 2026-10-15, hermes-ingest-pubmed working tree, `.opencode/tools/local-issues`.
+
+  > Amended 2026-10-15: finding 1 reframed — a parent-repo tool must NEVER enumerate
+  `.opencode` or `.opencode/.issues` (it is an independent git repo, not a submodule);
+  the legitimate surface is current-repo resolution from the `.opencode` root itself.
+
+
+  ## Observed behavior
+
+
+  Three defects in repo discovery / store validation, all hit in one session:
+
+
+  1. **Child-repo discovery and current-repo resolution both breach the submodule-only
+  enumeration boundary.** `.opencode` (`git@github.com:michael-conrad/.opencode.git`)
+  is an independent git repo nested in the tree — it is NOT a submodule of the parent
+  and must never appear in the parent repo''s enumeration. Observed, however: (a)
+  `_discover_all_repos()` walks child repos with no submodule check, so nothing stops
+  `.opencode` (and its `.issues/` store) from being enumerated by a parent-repo invocation
+  — the correct behavior today is accidental (hidden-dir skip), not designed; (b)
+  `_resolve_repo_name()` walks past git roots when resolving the current repo from
+  inside `.opencode/`: `./tools/local-issues read --number 9999` run with cwd=`.opencode/`
+  still reports the parent `hermes-ingest-pubmed` (and `wiki`) as the current repo
+  instead of resolving `.opencode` itself — while simultaneously omitting `.opencode/.issues/`
+  as a store. The result is the worst of both: the enclosing non-submodule repo leaks
+  into enumeration, and the enclosing repo cannot be addressed from its own root.
+  `.opencode/.issues/` is a live store (`.counter` present, hundreds of `{N}/` folders).
+
+
+  2. **Legacy-format warning is a false positive on stores that satisfy the documented
+  format.** Every invocation prints `Warning: Legacy issue directory format detected
+  in .issues/. Correct format is .issues/{N}/ (flat numbered directories) or .opencode/.issues/{N}/
+  for submodule repos. AI agent must inspect and remediate manually.` The parent store
+  `.issues/` contains only flat numeric directories (`1`, `10`, … `227`) — exactly
+  the documented correct format. The warning fires unconditionally, contradicting
+  its own remediation claim and demanding agent remediation of a non-defect on every
+  call. Its message text also cites `.opencode/.issues/{N}/ for submodule repos` —
+  misleading phrasing in any repo where `.opencode` is not a submodule (per the deck
+  boundary, it never is).
+
+
+  3. **`init` hard-fails (status: conflict) on the wiki store.** `init` reported `wiki:
+  status: conflict, pull_result: ''fatal: couldn''''t find remote ref issues-data''`
+  — the wiki repo has an `.issues/` folder with 0 issues and no `issues-data` branch.
+  A remoteless store''s init should be a clean skip (or `no_store`), not a conflict
+  state; the tool exits with a remediation hint pointing at a pull that can never
+  succeed.
+
+
+  ## Expected behavior
+
+
+  - **Enumeration is submodule-scoped.** From the parent repo, `_discover_all_repos()`
+  enumerates ONLY repos declared in `.gitmodules` (e.g. `wiki`) — never `.opencode`
+  or `.opencode/.issues`. No qualifier for `.opencode` may exist in a parent-repo
+  invocation.
+
+  - **Current-repo resolution stops at the enclosing git root.** Running the tool
+  from inside `.opencode/` resolves `.opencode` as the current repo (qualifier `opencode#N`,
+  store `.opencode/.issues/`) — that is the only legitimate way `.opencode`''s store
+  is addressed; it is not reachable by parent-repo invocations.
+
+  - The legacy-format warning fires only when the store genuinely deviates from the
+  documented format.
+
+  - Remoteless stores (no `issues-data` ref) are skipped by `init`/`sync` without
+  conflict status.
+
+
+  ## Repro
+
+
+  ```
+
+  cd <any checkout of hermes-ingest-pubmed>
+
+  ./.opencode/tools/local-issues read --number 9999        # qualifier list omits
+  .opencode
+
+  ./.opencode/tools/local-issues list                      # warning fires on a conforming
+  store
+
+  ./.opencode/tools/local-issues init                      # wiki: conflict on missing
+  remote ref
+
+  ```
+
+
+  ## Component
+
+
+  `.opencode/tools/local-issues` — `_discover_all_repos()` / `_resolve_repo_name()`
+  / legacy-format detection / `init` sync loop.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3)
+
+  '
 created_at: '2026-12-03T20:36:32+00:00'
-updated_at: '2026-12-03T20:36:32+00:00'
+updated_at: '2026-12-03T20:36:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2627
