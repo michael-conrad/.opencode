@@ -1,7 +1,40 @@
 title: '[PHASE] Integration Test for Dispatch-Failure Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent plan: #299
+
+
+  ## Phase 3: Integration Test
+
+
+  **Why this phase exists:** Verification that the full pipeline works end-to-end:
+  dispatch failure → INCONCLUSIVE → correct reporting. Phases 1-2 could pass in isolation
+  but fail together.
+
+
+  **Dependencies:** Phases 1-2, #294 (model config seeding for valid dispatch path)
+
+
+  #### Task 3: End-to-End Integration Test
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Run with broken model | `behavior_run` with nonexistent model name →
+  verify all assertions INCONCLUSIVE |
+
+  | Step 2 | Run with valid model | `behavior_run` with installed model → verify assertions
+  PASS/FAIL normally |
+
+  | Step 3 | Verify run-all.sh output | INCONCLUSIVE and FAILED counted separately
+  in summary |
+
+  | Step 4 | Commit (if changes needed) | Any integration fixes |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:27:46+00:00'
-updated_at: '2026-12-03T19:27:46+00:00'
+updated_at: '2026-12-03T19:27:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/333
