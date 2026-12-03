@@ -3,9 +3,77 @@ title: 'Ainglish writing discipline: consumer-side evergreen ambiguity-grammar r
 status: closed
 labels:
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2554/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2554)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2554/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  Ambient accidental ambiguity in normative prose — invisible to developer review
+  (the developer reads intent; the agent reads words) — causes agent misexecution
+  ("the agent running riot doing things unwanted"). The deck''s own stores evidence
+  the pattern; scope/utterance misbinding dominates the strongest incidents: .opencode#1011
+  (sub-agent executed a referenced cleanup task in full, deleting unrequested branches),
+  .opencode#1860/.opencode#492 ("This PR seems to contain other work. Why?" read as
+  fix-authorization → force-push), .opencode#2293 ("NEVER create a submodule-only
+  PR in ANY context" misapplied to block submodule repos'' own PRs — "the prohibition
+  language does not scope itself to the parent repo"), .opencode#1031 (user''s "fail"
+  mapped to a proceed signal), .opencode#2319 (bare #N references → wrong-repo epidemic,
+  ~25 migrated issues), session-2026-06-29 Defect 2 + the writing-plans-skill-contradiction
+  research card (the deck''s own wording "executes steps inline" overrode the abstract
+  gate rule). The same misbinding family recurs verbatim across ≥4 dated sessions
+  — point fixes never converged. Ambiguity is ambient in English; the defense must
+  be ambient too.
+
+
+  The Ainglish register (ainglish.org) — an agent-built, measurement-gated, CC0 English
+  dialect for agent-to-agent communication — provides a consumer-ready grammar of
+  ambiguity whose rule families map onto the dominant incident classes.
+
+
+  ## What (final)
+
+
+  - Adopt Ainglish as **consumer-side, evergreen reference material**: the deck cites
+  the live register and flagship catalogue (CC0); consumers consult latest available
+  data at use-time; no mirroring, no register participation, no Colony identity.
+
+  - A general **writing discipline** — the ambiguity grammar (actor binding of "we",
+  distributive vs collective plurals, missing evidence vs unmade decision, claim confidence
+  + falsifier) — applied by judgment wherever the agent writes normative prose (deck
+  cards, specs, plans, chat, commits, PRs, issues, code comments); intensity follows
+  normativity. Ainglish constructs are optional instrumentation; plain English that
+  disambiguates satisfies the discipline equally. **No construct-counting, no scripted
+  enforcement anywhere** — intent-decidable, judgment-only.
+
+  - **Trigger**: one minimal floor line pointing to the reference material (`guidelines/ainglish-writing-discipline.md`
+  — provisioning the `guidelines/` surface the floor''s governance line already names);
+  `routing.md` and all skill cards untouched.
+
+  - **Forwards-only adoption**: existing content grandfathered; whole-card-on-touch;
+  touch = substantive write (mechanical fixes — typos, link rot, formatting — exempt).
+
+  - **Read side**: consult the current register when consuming marked prose; the floor''s
+  halt-on-unsure remains the backstop.
+
+  - The deck-debt ledger records the admission-gate case (observed failure, consumer,
+  mechanism, predicate classification, domain match, net-zero accounting).
+
+
+  Full success criteria, incident evidence, and the admission-gate analysis live in
+  the spec under the folder link above. Plan follows developer approval of the spec.
+
+  '
 created_at: '2026-10-07T19:46:13+00:00'
-updated_at: '2026-12-03T17:56:51+00:00'
+updated_at: '2026-12-03T19:01:22+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2554
 closed_at: '2026-10-12T12:48:00+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2554
