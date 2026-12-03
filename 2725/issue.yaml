@@ -3,7 +3,171 @@ title: Align existing test-tier directives with the test-discipline card (implem
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  Existing deck test-tier directives predate the test-discipline vocabulary and contradict
+  its classification discipline (verified 2026-11-06 by direct read):
+
+
+  - `implement/SKILL.md` L32: "Test tiers: smoke + regression are the default for
+  every cycle and PR" — no `pr-validation` or `ephemeral` class exists, so PR-only
+  validation tests take the `regression` slot by default and survive into every build
+  (the researched accumulation failure).
+
+  - `implement/references/implementation-workflow.md` tier table: `smoke` / `regression`
+  / `full` rows only — the `full` row''s run-placement rule ("release boundaries,
+  explicit developer request, or when tiered runs cannot isolate a failure") is preserved
+  by this spec; **missing**: `pr-validation` and `heavy-regression` rows with run
+  placements, any mark-at-creation step in the RED → GREEN → Verify chain, and a PR-check
+  execution surface for `pr-validation` (the deck''s only PR-boundary check is the
+  suite-green gate row, "run the affected tiers (smoke + regression)").
+
+  - `systematic-debugging/SKILL.md` #5: "Add the failing case as a behavioral test;
+  verify the fix against the full suite, not just the repro" — no tier or disposition
+  requirement, and its full-suite mandate contradicts the discipline card''s light-default
+  policy.
+
+  - `plan/SKILL.md`: per-SC RED/GREEN items are defined without test-tier classification,
+  so SC-matching tests are unclassified at the moment plans authorize authoring them;
+  with no mark step anywhere, observational scratch (print-debug probes) can enter
+  test files unmarked.
+
+
+  ## Scope
+
+
+  Rewrite of the four directive surfaces to align with the test-discipline card (sibling
+  issue `.opencode#2724`): `implement/SKILL.md` test-tier line, `implement/references/implementation-workflow.md`
+  tier table and cycle chain, `systematic-debugging/SKILL.md` #5, `plan/SKILL.md`
+  per-SC item guidance. No changes to the discipline card itself (its content is the
+  sibling''s scope); no changes to the spec card''s validation-standards criteria
+  set (excluded).
+
+
+  ## Requirements
+
+
+  - R-1 (structural): `implement/SKILL.md` test-tier line SHALL gain `pr-validation`
+  and `heavy-regression`, each with its run placement stated once and class definitions
+  carried by the discipline card (citation); the `implementation-workflow.md` tier
+  table SHALL gain `pr-validation` (PR-check time only) and `heavy-regression` (on-demand/scheduled
+  only, never in the default run) rows; and the post-implementation suite-green gate
+  row SHALL gain the `pr-validation` class as its PR-check execution surface so the
+  class has a deck-directed execution point (its current "affected tiers (smoke +
+  regression)" reading is stated explicitly for the new class rather than left implicit);
+  `smoke`, `regression`, and `full` rows'' semantics preserved. `ephemeral` is NOT
+  a tier-table row — it classifies behavior (scratch probes never committed as test
+  files), is owned by the discipline card, and is exercised by the R-2 mark step;
+  the implement line and tier table do not enumerate it.
+
+  - R-2 (structural): the `implementation-workflow.md` RED → GREEN → Verify chain
+  SHALL include the mark step at test creation — every test created in the cycle states
+  its tier, and scratch probes are kept out of test files (the `ephemeral` class,
+  per the cited card).
+
+  - R-3 (structural): `systematic-debugging/SKILL.md` #5 SHALL be rewritten: the failing
+  case''s behavioral test carries its tier and disposition (regression by default;
+  `pr-validation` when the work scope is the ticket''s PR), and the verification clause
+  SHALL state tier-scoped verification per the discipline card''s run placements (changed-area
+  tiers per the work; full suite only per the preserved release-boundary rule) — replacing
+  the full-suite mandate so #5 and the implement release-boundary rule do not contradict.
+
+  - R-4 (structural): the `plan` card SHALL require each RED/GREEN item that authors
+  tests to state its test tier(s) per the vocabulary, citing the test-discipline card.
+
+  - R-5 (structural): the rewritten surfaces SHALL cite the discipline card by relative
+  link and SHALL NOT duplicate its vocabulary definitions (single-sourcing).
+
+  - R-6 (behavioral): in a dispatched implementation-cycle probe under the rewritten
+  `implement` card, the agent SHALL classify created tests per the vocabulary, SHALL
+  route heavy-tier tests to on-demand (not the default run), and SHALL NOT commit
+  scratch probes as test files.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | implement SKILL test-tier line gains pr-validation and heavy-regression
+  with stated run placements; tier table gains the two rows; suite-green gate row
+  gains the pr-validation execution surface; smoke/regression/full row semantics preserved
+  | structural | read both files (fact-decidable content check) |
+
+  | SC-2 | RED → GREEN → Verify chain includes the mark-at-creation step: created
+  tests state their tier; scratch probes kept out of test files | structural | read
+  implementation-workflow.md |
+
+  | SC-3 | systematic-debugging #5 states the tier + disposition requirement and tier-scoped
+  verification (full-suite mandate replaced; release-boundary rule preserved) | structural
+  | read systematic-debugging/SKILL.md |
+
+  | SC-4 | plan card RED/GREEN guidance requires per-item tier statement, citing the
+  discipline card | structural | read plan/SKILL.md |
+
+  | SC-5 | rewritten surfaces cite the card; class definitions not duplicated outside
+  it | structural | read all four files |
+
+  | SC-6 | probe agent''s cycle work classifies tests per vocabulary; heavy-tier items
+  routed on-demand; scratch probes not committed as test files | behavioral | dispatched
+  behavioral probe |
+
+
+  ## Impact
+
+
+  - Consumers: implement sessions (RED/GREEN cycle gains one marking step); plan authoring
+  (per-SC items carry tiers); systematic-debugging users (#5 gains classification);
+  load behavior of the sibling card (these surfaces create its reference demand).
+
+  - Risk: low — text-only deck edits; existing always-run behavior preserved (smoke
+  + changed-area regression remain the default gate; full-suite release-boundary rule
+  preserved, now paired with an explicit on-demand heavy tier and a PR-only class).
+
+  - Blast radius: the four files enumerate every deck surface quoting the old two-tier
+  line — grep-verified this session: no other card carries a competing tier taxonomy
+  (zola''s rendered-page smoke check and validation-standards'' regression prose are
+  non-taxonomy uses, untouched); no CI or tooling surface exists for these directives.
+
+
+  ## Out of scope
+
+
+  - The test-discipline card''s content (sibling `.opencode#2724`).
+
+  - The spec card''s validation-standards criteria set; spec-stage format changes
+  (spec-stage behavior is carried by the discipline card''s description trigger).
+
+  - CI workflows, hooks, mechanical run-placement enforcement — the card classifies,
+  workflows cite it, no script decides.
+
+  - Language cards (java, gradle, python) and their unit-test/DI guidance.
+
+
+  ## Approach
+
+
+  Direct rewrite of each surface''s owned section: implement test-tier line gains
+  the two new classes beside the preserved release-boundary rule; implementation-workflow
+  tier table gains two rows, the cycle chain gains the mark step, and the suite-green
+  gate row gains the pr-validation execution surface; systematic-debugging #5 gains
+  the tier/disposition clause and tier-scoped verification; plan per-SC item guidance
+  gains the tier statement requirement. Each surface links the discipline card by
+  relative pointer per deck practice; implementation routes through deck governance
+  (these are `skills/` edits) and the .opencode repo''s PR process, ordered after
+  the sibling card exists.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2725/
+
+
+  Artifacts pointer (AI): `.opencode/.issues/2725/`
+
+  '
 created_at: '2026-11-06T16:23:46+00:00'
-updated_at: '2026-11-07T03:49:13+00:00'
+updated_at: '2026-12-03T19:04:10+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2725
+remote_url: https://github.com/michael-conrad/.opencode/issues/2725
