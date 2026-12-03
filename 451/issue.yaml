@@ -1,7 +1,48 @@
 title: '[PLAN] #276 — Orchestrator Context Reduction'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# PLAN: Orchestrator Context Reduction — Progressive Disclosure for All Guidelines\
+  \ and SKILL.md Files\n\n**Parent spec:** #276\n\n## Phase 1: Guideline Frontmatter\
+  \ + INDEX.md (SC-1, SC-2, SC-4, SC-7)\n\n**Dependencies:** None\n\n**Tasks:**\n\n\
+  1. Add `trigger_on`, `tier`, `load_when` frontmatter to every guideline file (26\
+  \ files) per spec format\n2. Create `.opencode/guidelines/INDEX.md` with name +\
+  \ trigger-pattern pairs, ≤1,500 words\n3. Update or remove the lazy-loading section\
+  \ in `060-tool-usage.md` (superseded by universal progressive disclosure)\n4. Verify\
+  \ full guideline bodies are loaded only by sub-agents when enforcement gates fire\
+  \ — never by the orchestrator\n\n**Acceptance:** All 26 guideline files have frontmatter;\
+  \ INDEX.md exists at ≤1,500 words; 060-tool-usage.md lazy-loading section updated/removed\n\
+  \n## Phase 2: SKILL.md Reduction (SC-3)\n\n**Dependencies:** Phase 1\n\n**Tasks:**\n\
+  \n1. Audit all 45 SKILL.md files for word count (each must be ≤600 words)\n2. Reduce\
+  \ over-limit SKILL.md files to ≤600 words with only index-level content (name, description,\
+  \ disjoint trigger pattern, task references with input/output contracts, dispatch\
+  \ audit table)\n3. Move all procedural workflow content to task files (already loaded\
+  \ by sub-agents)\n\n**Acceptance:** All 45 SKILL.md files ≤600 words, index-only\
+  \ content\n\n## Phase 3: skildeck Lint Rule (SC-5)\n\n**Dependencies:** Phase 1\n\
+  \n**Tasks:**\n\n1. Add lint rule to `.opencode/tools/skildeck` that validates:\n\
+  \   - Every guideline file has `trigger_on`, `tier`, `load_when` frontmatter\n \
+  \  - Every SKILL.md does not exceed 600 words\n   - The guideline index (INDEX.md)\
+  \ is ≤1,500 words\n\n**Acceptance:** `skildeck lint` produces CRITICAL findings\
+  \ for violations of the above\n\n## Phase 4: session-enforcement.ts Index-Only Loading\
+  \ (SC-6)\n\n**Dependencies:** Phase 1, Phase 2\n\n**Tasks:**\n\n1. Modify `session-enforcement.ts`\
+  \ plugin to load only the guideline index (INDEX.md) and skill index (≤600 words\
+  \ per skill) into the orchestrator system prompt\n2. Remove full guideline body\
+  \ loading from orchestrator context\n3. Full bodies loaded only by sub-agents when\
+  \ enforcement gates fire per the trigger map\n\n**Acceptance:** Orchestrator system\
+  \ prompt contains only index-level content, not full guideline or SKILL.md bodies\n\
+  \n## Phase 5: Behavioral Tests (SC-8, SC-9)\n\n**Dependencies:** Phase 4, #296 merged\n\
+  \n**Tasks:**\n\n1. Create behavioral enforcement test for SC-8: verify orchestrator\
+  \ context contains ≤2,500 words total (indexes + result contracts + work state file\
+  \ only, no full guideline or SKILL.md bodies)\n2. Create behavioral enforcement\
+  \ test for SC-9: verify orchestrator does not preload sub-agents with guideline\
+  \ body content or file-level instructions\n3. Both tests dispatch `opencode-cli\
+  \ run` against real AI model via `with-test-home` wrapper\n\n**Acceptance:** Behavioral\
+  \ tests PASS (SC-8, SC-9)\n\n## Phase 6: Content-Verification Tests (SC-10)\n\n\
+  **Dependencies:** Phase 1, Phase 2, Phase 3\n\n**Tasks:**\n\n1. Add content-verification\
+  \ scenarios to `.opencode/tests/test-enforcement.sh` with `progressive-disclosure`\
+  \ tag:\n   - Confirm all guideline files have trigger frontmatter\n   - Confirm\
+  \ all SKILL.md files are ≤600 words\n   - Confirm INDEX.md file exists\n   - Confirm\
+  \ skildeck lint rule fires on violations\n\n**Acceptance:** Content-verification\
+  \ scenarios PASS\n\n---\n\nFixes #276\n\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:37:13+00:00'
-updated_at: '2026-12-03T19:37:13+00:00'
+updated_at: '2026-12-03T19:37:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/451
