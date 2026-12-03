@@ -1,7 +1,59 @@
 title: '[SPEC] P2: Restore verify-before-acceptance FAIL protocol to enforcement files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nPR #372 shipped the verify-before-acceptance FAIL protocol across\
+  \ four enforcement files. PR #484 (#242 compression) destroyed all of it. PR #485\
+  \ restored none. This gate prevents orchestrators from accepting sub-agent FAIL\
+  \ claims at face value — it is the structural enforcement for the correctness-over-economy\
+  \ mandate.\n\n## Fix Approach\n\nRe-add the approved content from commit `50cfa081`\
+  \ across four files, adapted to current execution-plans/divide-and-conquer architecture:\n\
+  \n### Change 1: `skills/divide-and-conquer/enforcement/completion-checkpoint.md`\n\
+  \nAdd FAIL status row to the Status Classification table:\n```\n| `FAIL` | Sub-agent\
+  \ claims operation failed | Do NOT accept — invoke verify-before-acceptance protocol\
+  \ |\n```\n\nAdd \"Verify-Before-Acceptance Protocol (FAIL results only)\" section:\n\
+  ```\nWhen a sub-agent returns `status: FAIL`, the orchestrator MUST NOT accept the\
+  \ claim without independent verification:\n\n1. **Check `error_output`** — the result\
+  \ contract MUST include raw tool invocation error output. Empty or prose-summary\
+  \ `error_output` is INCOMPLETE_FAIL → re-dispatch.\n\n2. **Independently reproduce\
+  \ the failure** — execute the claimed failing tool/command from the orchestrator\
+  \ context:\n   - Tool succeeds → sub-agent fabricated → re-dispatch clean-room sub-agent\n\
+  \   - Tool fails with different error → sub-agent misreported → re-dispatch\n  \
+  \ - Tool fails with matching error → verified FAIL → escalate to completion\n\n\
+  3. **Re-dispatch:** Dispatch fresh clean-room sub-agent with identical scoped context\
+  \ (no prior error_output). On re-dispatch FAIL, verify again. On re-dispatch DONE,\
+  \ accept and note fabrication in work state.\n\n4. **Double verification:** After\
+  \ two independently verified FAIL results, invoke `--task completion`, HALT with\
+  \ status message + byline.\n\nAccepting a FAIL result contract without independent\
+  \ verification violates `000-critical-rules.md` §Verify-Before-Acceptance.\n```\n\
+  \n### Change 2: `skills/divide-and-conquer/enforcement/result-validation.md`\n\n\
+  Add FAIL result handler and FAIL Result Validation Protocol section (exact protocol\
+  \ per Change 1 above).\n\nAdd `FAIL` to the status enum and `error_output` to Required\
+  \ Result Contract Fields as CONDITIONAL (required when `status: FAIL`).\n\n### Change\
+  \ 3: `skills/divide-and-conquer/tasks/dispatch.md`\n\n- Add `FAIL` to the status\
+  \ enum in the Sub-agent Result Contract template\n- Add `error_output` field to\
+  \ result contract template (conditional on FAIL)\n- Add FAIL status row to the Status\
+  \ Action table: \"Do NOT accept — independently verify\"\n- Add FAIL step in Sub-Agent\
+  \ Completion Checkpoint: \"do NOT accept; invoke verify-before-acceptance protocol\"\
+  \n- Add Step 4.1: Verify-Before-Acceptance Protocol (MANDATORY for FAIL results)\
+  \ with the full protocol\n\n### Change 4: `skills/divide-and-conquer/tasks/assemble-work.md`\n\
+  \nAdd FAIL handling reference in the result contract collection gate (Step 6 area):\
+  \ \"FAIL status: do NOT accept — invoke verify-before-acceptance protocol (see dispatch\
+  \ task Step 4.1)\"\n\n## Success Criteria\n\n1. `completion-checkpoint.md` has FAIL\
+  \ status row + Verify-Before-Acceptance protocol section\n2. `result-validation.md`\
+  \ has FAIL result status + FAIL Result Validation Protocol section + `error_output`\
+  \ field\n3. `dispatch.md` has FAIL in status enum, `error_output` field, FAIL status\
+  \ table row, FAIL checkpoint step, and full Verify-Before-Acceptance protocol\n\
+  4. `assemble-work.md` references FAIL protocol\n5. All content uses current terminology\
+  \ (call/dispatch, current skill and file names)\n\n## Files Affected\n\n- `skills/divide-and-conquer/enforcement/completion-checkpoint.md`\n\
+  - `skills/divide-and-conquer/enforcement/result-validation.md`\n- `skills/divide-and-conquer/tasks/dispatch.md`\n\
+  - `skills/divide-and-conquer/tasks/assemble-work.md`\n\n## Out of Scope\n\n- Guidelines\
+  \ changes (sub-issue P1 — dependency: P1 ships verify-before-acceptance critical\
+  \ violation that this protocol references)\n- SKILL.md correctness lines (sub-issue\
+  \ P3)\n- Prevention tests (sub-issue P4)\n\n## Related Issues\n\n| Issue | Relationship\
+  \ |\n|-------|-------------|\n| #614 | Parent recovery spec |\n| #359 | Original\
+  \ spec (verify-before-acceptance gate) |\n| P1 (#615) | Must merge first — this\
+  \ protocol references the critical violation added by P1 |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:50:07+00:00'
-updated_at: '2026-12-03T19:50:07+00:00'
+updated_at: '2026-12-03T19:50:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/615
