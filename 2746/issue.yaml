@@ -3,9 +3,140 @@ title: '[SPEC] Playwright browser-session defaults: msedge + durable saved profi
 status: closed
 labels:
 - spec-draft
-body: ''
+body: '## Problem
+
+
+  Agent web research loses to anti-bot surfaces and can never reuse logins under the
+  current deck''s browser-session posture. Verified 2026-11-16 (Cherokee-morphology
+  thesis availability research): bare `playwright-cli open` dies (`Chrome distribution
+  ''chrome'' is not found at /opt/google/chrome/chrome`); headless chromium with a
+  throwaway in-memory profile is blocked at WorldCat (Cloudflare HTTP 429), HathiTrust
+  (Cloudflare 403 "Just a moment"), and JSTOR ("Client Challenge", never cleared across
+  waits + reloads). A headed browser with a persistent profile clears the same walls.
+  The observed working stack — **Microsoft Edge channel plus the durable saved Chromium
+  profile `~/.cache/ms-playwright/daemon/ud-bl-persist`** — passed Google''s OAuth
+  browser check (archive.org login completed with the developer''s 2FA 2026-11-16;
+  sessions persisted in the profile''s cookie store, verified after clean close) and
+  cleared JSTOR''s Client Challenge. A mismatched Firefox build pairing hit Google''s
+  "This browser or app may not be secure" — the pairing is what passes, so the default
+  must name channel + profile together. Root cause: the deck''s `playwright-cli` card
+  names no default channel, profile doctrine, or headless/headed posture, and the
+  `research` card never states a browser-first posture — so every session improvises
+  the losing form and discards login state.
+
+
+  ## Scope
+
+
+  Deck-only (michael-conrad/.opencode): `skills/playwright-cli/SKILL.md`, `skills/playwright-cli/references/install.md`,
+  `skills/research/SKILL.md`. Doctrine + default-launch recipe + login-once flow +
+  provisioning path; research card gains the browser-first policy. Live working evidence
+  from 2026-11-16 recorded in the research card of record.
+
+
+  ## Requirements
+
+
+  - **R-1.** The `playwright-cli` card SHALL state the default browser-session launch
+  as one pairing: Microsoft Edge channel (`--browser msedge`) + durable persistent
+  profile (`--persistent --profile ~/.cache/ms-playwright/daemon/ud-bl-persist`),
+  headed for interactive web surfaces; headless and throwaway launches SHALL appear
+  only as documented, explicitly non-default fallbacks for API-clean checks. The card
+  SHALL state the default''s per-site channel exception in the same doctrine: msedge
+  is the default, not a per-site mandate — where a particular site demonstrably works
+  better under a different browser, that browser serves that site, as a named, observation-bound
+  deviation rather than an improvised alternate channel.
+
+  - **R-2.** The provisioning runbook SHALL carry: (a) msedge-presence check; (b)
+  the default launch command; (c) the login-once flow (headed window, developer signs
+  in, cookies persist in the durable profile across sessions); (d) the absent-channel
+  path: provisioning a vendor browser build into the gitignored `.tools/` tree and
+  pointing the channel at it (runbook recipe, mirroring its vendored-Node pattern),
+  never an improvised alternate channel and never a system-level/system-package install.
+
+  - **R-3.** The `research` card SHALL state the browser-first posture: playwright
+  sessions per the R-1 channel-and-profile doctrine (the default pairing and its per-site
+  channel exception) are used as needed for web research and assumed in preference
+  to curl/raw page fetches for most sites; clean JSON endpoints remain the direct-call
+  case; browser usage is not an undocumented per-session discretionary step.
+
+  - **R-4.** The doctrine SHALL name the live, login-bearing profile path — never
+  a fresh path that would discard the planted Google/archive.org sessions.
+
+
+  ## Impact
+
+
+  Consumers: every session doing web research in every consuming repo. Surfaces: three
+  deck files; no code, no tooling. Risks: card-text drift between the three surfaces
+  (mitigated — one pairing stated once); msedge absence on other machines (R-2d `.tools/`
+  provisioning); shared-profile concurrent-launch lock (existing close-when-done hygiene
+  covers); the per-site exception degraded into wholesale channel downgrade (mitigated
+  — the exception is stated as site-scoped and observation-bound, and SC-1 checks
+  its presence beside the default).
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | `playwright-cli` card states the R-1 default pairing, headless/throwaway
+  only as explicit fallbacks, and states the per-site channel exception | structural
+  | Read card; quote the default-launch passage and the per-site exception passage;
+  confirm fallback framing |
+
+  | SC-2 | Runbook contains all four R-2 elements, including the `.tools/` provisioning
+  recipe | structural | Read `references/install.md`; quote each element |
+
+  | SC-3 | Research card states the R-3 posture per the R-1 doctrine, no contradiction
+  of the playwright card''s default-and-exception doctrine | structural | Read card;
+  quote the posture sentences |
+
+  | SC-4 | The documented default launch opens an msedge session on the durable profile
+  | behavioral | Execute the documented launch; capture daemon session record (launchOptions
+  + profile fields) as executed evidence |
+
+  | SC-5 | A saved login is reused without login interaction across close/reopen |
+  behavioral | Two-cycle executed check on archive.org (authenticated markers asserted,
+  clean close, relaunch, re-assert); both cycles'' evidence recorded |
+
+
+  ## Out of scope
+
+
+  Browser installation outside the gitignored `.tools/` tree (system packages, `/opt`
+  targets, un-shepherded install time); credential handling (login stays developer-planted);
+  site-specific recipes; Firefox/chromium-for-testing profile migration or cleanup;
+  curl references in other cards.
+
+
+  ## Approach
+
+
+  Card-content changes to the three deck surfaces implementing R-1..R-4, then execution
+  of the SC-4/SC-5 behavioral instruments on the live machine. Browser provisioning
+  into `.tools/` follows the vendored-tooling precedent (developer directive 2026-11-16:
+  "it is acceptable to install browsers into the ignored .tools/"). The default channel
+  carries its per-site exception (developer directive 2026-11-17: "msedge does not
+  need to be the default if other browsers work better for a particular site or sites")
+  — a named, observation-bound, site-scoped deviation; sites without such an observation
+  keep the default. Skill-card edits ride the deck''s own governance path at implementation
+  time.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2746/
+
+
+  Agent-ingest artifacts: `.opencode/.issues/2746/` (local-authoritative; glob for
+  contents).
+
+  '
 created_at: '2026-11-17T04:17:53+00:00'
-updated_at: '2026-12-03T17:59:15+00:00'
+updated_at: '2026-12-03T19:04:30+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2746
 closed_at: '2026-11-17T05:29:12+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2746
