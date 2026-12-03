@@ -1,7 +1,61 @@
 title: '[Task: #2264] Documentation references updated'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2264
+
+
+  ## Phase 5 — Documentation references updated
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `red` |
+
+  | Target | `.opencode/commands/submodule-tag-prework.md` |
+
+  | SCs | SC-5 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  file: .opencode/commands/submodule-tag-prework.md
+
+  references: trunk-detection logic (DEFAULT_BRANCH usage in sync steps)
+
+  expected: docs describe per-submodule lookup and parent-trunk fallback
+
+  sc_ids: [SC-5]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 21. **RED (**sub-agent**).** Write a failing enforcement test grepping documentation
+  referencing trunk detection; assert current docs do not describe the per-submodule
+  lookup (fails — change doesn''t exist yet). **→ SC-5**
+
+  - [ ] 22. **GREEN (**sub-agent**).** Update `.opencode/commands/submodule-tag-prework.md`
+  and any other trunk-detection references to describe the per-submodule lookup and
+  parent-trunk fallback. **→ SC-5**
+
+  - [ ] 23. **GREEN doublecheck (**clean-room**).** Verify the documentation describes
+  the per-submodule lookup and fallback reference. **→ SC-5**
+
+  - [ ] 24. **Checkpoint commit (**inline**).** Commit the documentation update.
+
+  - [ ] 25. **VbC (**clean-room**).** grep the documentation for the per-submodule
+  lookup description and fallback reference. **→ SC-5**
+
+  '
 created_at: '2026-12-03T20:29:40+00:00'
-updated_at: '2026-12-03T20:29:40+00:00'
+updated_at: '2026-12-03T20:29:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2278
