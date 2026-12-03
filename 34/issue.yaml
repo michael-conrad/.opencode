@@ -1,7 +1,193 @@
 title: '[SPEC] Intelligent submodule pin-to-latest-dev — agent acts instead of warns'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  When a submodule''s `dev` branch advances remotely, the parent repo''s submodule
+  ref becomes stale. The current skill deck has three touchpoints with submodules,
+  but all are passive:
+
+
+  1. **`pre-work` Step 3.5** — advances submodules to `dev` tip via `--remote`, but
+  discards the delta. The parent ref is only updated if the agent happens to commit
+  during that session''s work.
+
+  2. **`enforcement-gate` Step 0** — blocks PR creation on mismatch between committed
+  SHA and remote dev HEAD, but provides no remediation. The developer must manually
+  advance and retry.
+
+  3. **Session start** — no trigger exists for stale submodules. The agent doesn''t
+  know they''re out of date until it hits the enforcement gate.
+
+
+  **Result:** Stale submodules are discovered at the worst moment (PR creation), with
+  no agent intelligence applied to fix them. The agent has the capability to read
+  commit logs, classify changes, and write meaningful commit messages — but it never
+  does, because the skill deck only warns and blocks instead of acting.
+
+
+  ## Approach
+
+
+  Make the agent act on submodule staleness at each existing touchpoint, using its
+  intelligence instead of scripts. Three changes, no new CI/workhooks/scripts:
+
+
+  ### 1. `stale_submodule` Session Trigger
+
+
+  Add a `stale_submodule` trigger to `session_context_triggers.py` that fires when
+  any submodule''s committed SHA in the parent differs from the remote `dev` HEAD.
+  The trigger output includes the delta summary (submodule path, old SHA prefix, new
+  SHA prefix) so the agent has immediate context.
+
+
+  **Detection:** For each path in `.gitmodules`, compare `git ls-tree HEAD <path>`
+  (committed SHA) against `git ls-remote <url> refs/heads/dev` (remote dev HEAD).
+  Mismatch → fire trigger.
+
+
+  **Behavior map entry (117-session-trigger-behavior.md):**
+
+
+  | Trigger | Agent Action |
+
+  |---|---|
+
+  | `stale_submodule` | If active work (feature branch, approved spec): advance submodule
+  to dev tip, read commit log between old and new SHA, commit the bump into the current
+  feature branch with a generated commit message summarizing the delta. If read-only
+  (no active work): suppress trigger per suppression rule — nothing to act on. |
+
+
+  The agent reads `git log <old>..<new> --oneline` and `git diff <old>..<new> --stat`
+  inside the submodule to write the commit message. No heuristic script — the agent
+  uses its judgment.
+
+
+  ### 2. `pre-work` Step 3.5 Enhancement
+
+
+  After `git submodule update --init --remote`, the step already advances submodules
+  to dev tip. Currently it logs status and moves on, leaving the parent ref uncommitted.
+
+
+  **Change:** After advancing, if any submodule SHA changed from the parent''s committed
+  ref, the agent:
+
+
+  1. Reads the commit log between old and new SHA in each changed submodule
+
+  2. Commits the submodule ref update into the feature branch with a message like:
+  `chore(submodule): pin .opencode to latest dev (3 commits: fix trigger echo, add
+  stale_submodule detection, update provenance tiers)`
+
+  3. Continues with the normal pre-work flow
+
+
+  This absorbs the bump into whatever work is already happening — no separate PR needed
+  when active development is underway.
+
+
+  ### 3. `enforcement-gate` Step 0 Auto-Remediation
+
+
+  Currently: SHA mismatch → hard block, developer must fix manually.
+
+
+  **Change:** SHA mismatch → agent advances the submodule, reads the commit log, commits
+  the bump into the current branch, then re-checks. If the check passes after the
+  bump, PR creation proceeds. If it still fails (e.g., remote changed again during
+  the operation), retry once then block with the specific failure reason.
+
+
+  The committed bump goes into the branch that''s about to be PR''d — it''s exactly
+  what the developer would do manually, but the agent does it intelligently with a
+  proper commit message derived from the actual submodule changes.
+
+
+  ## Agnostic By Design
+
+
+  - All detection iterates `.gitmodules` dynamically — no hardcoded submodule paths
+
+  - Platform detection already exists in `validate-submodule-refs.sh` and `provenance/platform-detection.md`
+  — reuses the same URL-parsing approach
+
+  - New submodules added to `.gitmodules` are automatically covered
+
+  - Works for any hosting platform (GitHub, GitBucket) — only requires `git ls-remote`
+  which is platform-agnostic
+
+
+  ## Files Modified
+
+
+  | File | Change |
+
+  |---|---|
+
+  | `.opencode/scripts/session_context_triggers.py` | Add `has_stale_submodules()`
+  detection function and `build_stale_submodule_warning()` output builder; wire into
+  `main()` trigger chain |
+
+  | `.opencode/guidelines/117-session-trigger-behavior.md` | Add `stale_submodule`
+  row to trigger behavior map with action: advance-and-commit |
+
+  | `.opencode/skills/git-workflow/tasks/pre-work.md` | Enhance Step 3.5: after `--remote`,
+  commit submodule ref bumps with agent-generated commit messages |
+
+  | `.opencode/skills/git-workflow/tasks/pr-creation/enforcement-gate.md` | Enhance
+  Step 0: on SHA mismatch, auto-advance and commit instead of hard-blocking |
+
+
+  ## Success Criteria
+
+
+  1. `session_context_triggers.py` detects stale submodules by comparing committed
+  SHA vs remote dev HEAD
+
+  2. `stale_submodule` trigger fires at session start when any submodule is out of
+  date
+
+  3. Agent behavior map specifies: advance + commit during active work, suppress during
+  read-only
+
+  4. `pre-work` Step 3.5 commits submodule ref bumps into the feature branch with
+  agent-written commit messages derived from the actual commit log
+
+  5. `enforcement-gate` Step 0 auto-remediates SHA mismatches by advancing and committing,
+  then proceeds with PR creation
+
+  6. All behavior is agnostic to submodule count and identity — iterates `.gitmodules`
+  dynamically
+
+  7. Behavioral enforcement test: agent receives `stale_submodule` trigger during
+  active work and commits the bump without developer intervention
+
+  8. Behavioral enforcement test: enforcement-gate SHA mismatch is auto-remediated
+  and PR creation succeeds without manual fix
+
+
+  ## Out of Scope
+
+
+  - Scheduled CI / GitHub Actions workflows
+
+  - Webhooks from submodule repos
+
+  - Substantive vs trivial classification scripts
+
+  - New standalone skill tasks (all changes enhance existing touchpoints)
+
+  - Changes to `release-promotion`, `validate-submodule-refs.sh`, or `validate-release-tags.sh`
+
+  - Changes to provenance tracking (dev-push provenance already covers the case where
+  a submodule is pushed during review-prep)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:07:50+00:00'
-updated_at: '2026-12-03T19:07:50+00:00'
+updated_at: '2026-12-03T19:07:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/34
