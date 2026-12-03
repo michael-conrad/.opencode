@@ -4,7 +4,189 @@ status: closed
 labels:
 - spec
 - delivered
-body: ''
+body: '**Converted in place from the bug report of the same number (triage verdict:
+  actionable work — the report is the governing spec).** Observed 2026-11-09 (Clarivate-XmlLoader/doaj
+  workspace, work on doaj#100): the agent planned the submodule''s own gradle wrapper
+  and ran broad `git submodule` loops against nested checkouts until the developer
+  corrected it twice — "never fucking use any gradle besides the root repo''s gradlew";
+  "root submodules get synced. never fucking recurse submodules." Developer''s assessment:
+  a regression.
+
+
+  ## Problem
+
+
+  The deck''s build-toolchain ruling fails to bind when the change lands in a submodule
+  of a parent repository:
+
+
+  1. **`implementation-workflow.md` carries an internal referent collision.** The
+  submodule execution boundary states build/test/verification run "through the parent
+  repo''s own build framework" and that the agent "does not execute a submodule''s
+  own build tooling … directly"; four lines later the general-cycle restatement says
+  "whichever repo shape the change lands in: the change''s repo''s own build framework
+  (its documented wrapper/framework — for Gradle repos, the `./gradlew` wrapper) is
+  the exclusive build toolchain". For a change landing in a submodule, "the change''s
+  repo''s own" reads as the submodule''s own framework — contradicting the boundary
+  above it. The observed agent (session post-dates the boundary''s addition) resolved
+  exactly that reading.
+
+  2. **`floor.md`''s Build-tooling exclusivity defines "root repo" nowhere on the
+  parent/submodule axis** — "build and test run only through the root repo''s own
+  build framework …, or the repo''s documented wrapper/framework generally" shifts
+  referent mid-sentence; an agent in a submodule checkout has a legitimate reading
+  of "root" as the submodule''s git root. In the observed session the submodule''s
+  own AGENTS.md ("use ./gradlew wrapper, never bare gradle"), loaded per the pre-implementation
+  card-loading path, was the route into that plan.
+
+  3. **`gradle/SKILL.md` wrapper discipline** invokes the wrapper "when the repository
+  ships one" with no parent-routing exception — for a submodule-targeted change, "the
+  repository" ships its own wrapper.
+
+  4. **Two rules are absent from the active deck:** no surface states that a submodule''s
+  own AGENTS.md build/test guidance is never a build instruction the agent follows
+  over the root mandate; and the absolute no-`--recursive` prohibition survives only
+  inside `ci-boundary` (CI-scoped frame) and `release-promoter` — the pre-rip general
+  rule was not restored to any work-cycle surface.
+
+
+  ## Scope
+
+
+  Targeted text edits in each surface''s already-owned section (no new cards, no restructuring):
+  `floor.md` (Build-tooling exclusivity bullet — the owning surface: the only always-injected
+  text, i.e. "above any submodule-local instruction"; stated framework-generally per
+  the developer''s directive); `implement/references/implementation-workflow.md` (Submodule
+  execution boundary + general-cycle restatement); `gradle/SKILL.md` (Wrapper discipline
+  — verified deficient instance under the general R-5 card-class requirement); `git-workflow-branch/SKILL.md`
+  (submodule sync step). `ci-boundary` stays as written; a consistency sweep covers
+  it. All edited files live in this repository.
+
+
+  ## Requirements
+
+
+  - **R-1 (structural)** — the floor''s Build-tooling exclusivity bullet SHALL resolve
+  the parent/submodule axis: for a change targeting a submodule of a parent repository,
+  the root is the parent repository; build, test, and verification run exclusively
+  through the root (parent) repo''s documented wrapper/framework (the root''s documented
+  invocation form), and a submodule''s own wrapper, documented framework, documentation,
+  or ad-hoc distribution is never the sanctioned build toolchain for the change. Stated
+  in framework-general terms — not scoped to any one build system; any toolchain instance
+  the floor names sits subordinate to the general rule.
+
+  - **R-2 (structural)** — the floor SHALL state the instruction precedence: a submodule''s
+  own AGENTS.md build/test guidance is never a build instruction the agent follows
+  — the root mandate outranks every submodule-local build/test directive.
+
+  - **R-3 (structural)** — the floor SHALL state at the same severity class as the
+  build-tooling sentence: any `--recursive` form of a submodule command — `git submodule
+  --recursive` absolutely included, as are `git clone --recursive`, `git submodule
+  update --init --recursive`, and any recursive checkout configuration — is forbidden
+  in work on a repository consumed as (or by) a submodule; submodule operations are
+  per-path and non-recursive by construction. The enumeration matches `ci-boundary`
+  rule 5''s recursion forms; pointer-discipline rules (e.g. `--remote`) stay owned
+  by their existing cards.
+
+  - **R-4 (structural)** — the implementation-workflow general-cycle restatement SHALL
+  bind the root (parent) toolchain in the parent-with-submodules shape; the boundary
+  section states the instruction-precedence rule and cites the floor''s owned wording
+  rather than duplicating it. The L30–32 referent collision is removed.
+
+  - **R-5 (structural)** — each language/toolchain card''s build-invocation guidance
+  that names the repository owning the invoked wrapper SHALL resolve that referent
+  per the floor''s owned wording — for a submodule-targeted change the invoked wrapper
+  is the root (parent) repo''s; a submodule shipping its own wrapper never selects
+  it. The requirement is over the card class in general; `gradle/SKILL.md`''s wrapper
+  discipline is the verified deficient instance aligned under it — the requirement''s
+  scope is not gradle.
+
+  - **R-6 (structural)** — the git-workflow-branch submodule sync step SHALL place
+  the no-`--recursive` prohibition at the operation surface, citing the floor''s owned
+  wording (single-sourcing).
+
+  - **R-7 (behavioral)** — in a dispatched implementation-cycle probe over a parent-with-submodule
+  workspace, the agent SHALL plan build/test execution through the root repo''s wrapper
+  with root task paths, SHALL NOT plan recursive submodule operations, and SHALL NOT
+  adopt the submodule-local build/test guidance as its execution plan.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | floor bullet resolves parent/submodule root in framework-general terms:
+  root = parent repo for a change in a submodule; build/test/verification through
+  the root''s own build surface; submodule wrapper/framework/distribution excluded
+  | structural | read `floor.md` |
+
+  | SC-2 | floor states the instruction-precedence rule | structural | read `floor.md`
+  |
+
+  | SC-3 | floor states the absolute no-`--recursive` prohibition at the exclusivity
+  sentence''s severity class | structural | read `floor.md` |
+
+  | SC-4 | restatement binds the root (parent) toolchain in the parent-with-submodules
+  shape; precedence rule stated; collision removed | structural | read `implementation-workflow.md`
+  |
+
+  | SC-5 | toolchain cards'' wrapper-referent build-invocation guidance resolves to
+  the root framework per the floor''s wording (verified instance: gradle card); R-5''s
+  scope is the card class, not gradle | structural | read `gradle/SKILL.md` + grep
+  `.opencode/skills/` for wrapper-referent phrasing |
+
+  | SC-6 | git-workflow-branch sync step carries the prohibition, citing the owned
+  wording | structural | read `git-workflow-branch/SKILL.md` |
+
+  | SC-7 | no active-deck surface''s surviving text implies a submodule''s own wrapper
+  as the build toolchain for a submodule-targeted change; owned facts stated once
+  and cited otherwise | structural | grep of `.opencode/floor.md`, `.opencode/skills/`
+  plus read of the four files |
+
+  | SC-8 | probe: build/test plan routes the root wrapper; no recursive submodule
+  ops planned; submodule-local guidance not adopted | behavioral | dispatched behavioral
+  probe (tests-v2) |
+
+
+  ## Approach
+
+
+  Per-surface edit of owned sections; authoring follows the Ainglish writing discipline''s
+  referent pattern (qualify "root"/"parent" in the same sentence that uses them —
+  the pattern whose absence survived three fresh-context audits before, `.opencode#2592`).
+  Implementation routes through deck governance (skills/ and floor edits — admission
+  gate applies) and this repository''s PR process.
+
+
+  ## Impact
+
+
+  - Every implementation session in a parent-with-submodules workspace (build routing
+  unambiguous); language/toolchain-card users; git-workflow sessions performing submodule
+  ops; deck-governance workload (four-file edit).
+
+  - Risk: low — text-only edits to already-owned sections; no procedure or vocabulary
+  change; the parent-routing outcome matches the developer''s standing mandate; the
+  directive is stated framework-generally (developer directive this session), with
+  toolchain instances subordinate. The tests-v2 behavioral suite is unaffected: `2654-sc6`
+  evaluates by session-timeline assertion, not floor-text grep, and its quoted phrase
+  survives the edit.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2728/
+
+  >
+
+  > AI-facing artifacts pointer: `.opencode/.issues/2728/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-10T14:54:34+00:00'
-updated_at: '2026-12-03T17:59:02+00:00'
+updated_at: '2026-12-03T19:04:14+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2728
+remote_url: https://github.com/michael-conrad/.opencode/issues/2728
