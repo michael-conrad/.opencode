@@ -1,7 +1,73 @@
 title: '[SPEC] texted MCP Server — Headless Scriptable Text Editor for AI Agent Toolchain'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Install and configure `texted`, a Go-based headless scriptable text editor with
+  a built-in MCP server, as a project-local tool. `texted` provides buffer/point/mark
+  editing semantics (Emacs-inspired) with 47 built-in functions — enabling precise
+  multi-step text transformations that `sed`/find-and-replace cannot express.
+
+
+  The tool is bootstrapped at first use via a PEP 723 Python wrapper that auto-downloads
+  a Go toolchain to `.tools/go/`, compiles `texted` to `.tools/gopath/bin/texted`,
+  and execs the MCP server.
+
+
+  [Problem, Root Cause, Fix Approach, Dependencies, etc. unchanged]
+
+
+  ## Success Criteria
+
+
+  | SC# | Criterion | Verification Method |
+
+  |-----|-----------|---------------------|
+
+  | SC-1 | `.opencode/tools/run-texted-mcp` exists with PEP 723 self-contained script
+  format; `go install` uses commit hash `2a9d1b04e7ac0e5a98dd648534f438626a9437a1`
+  | Structural: `head -1` returns shebang; `grep` finds commit hash |
+
+  | SC-2 | `opencode.jsonc` has a `texted` entry in `"mcp": {}` with command pointing
+  to the wrapper | Structural: `grep -A5` returns correct command path |
+
+  | SC-3 | `.tools/` is in `.gitignore` (both root and submodule) | Structural: `grep
+  -E ''^\.tools/'' .gitignore` from both levels exits 0 |
+
+  | SC-4 | `run-texted-mcp --version` returns version string including commit hash
+  | Structural: `uv run --script tools/run-texted-mcp --version` prints version |
+
+  | SC-5 | texted MCP server registers all three tools: `edit_file`, `texted_eval`,
+  `texted_doc` | Protocol: start server, send `tools/list` JSON-RPC, assert all three
+  tool names in response |
+
+  | SC-6 | No system-level Go installation, no system pollution | Structural: `which
+  go` returns empty; Go toolchain in `.tools/go/` only |
+
+  | SC-7 | `opencode-cli run` session can use texted MCP tools to perform buffer edits
+  | **Behavioral**: In isolated git-init test repo with texted MCP configured, run
+  `opencode-cli run` with prompt asking agent to use texted to edit a file. Assert
+  agent invokes texted MCP tool and content is transformed |
+
+  | SC-8 | Go toolchain is cached — subsequent invocations skip download and compilation
+  | Protocol: remove texted binary, restart MCP server, verify no Go re-download |
+
+
+  ## Revision Notes
+
+
+  - **v1.0** — Initial creation
+
+  - **v1.1** — Pinned texted to commit
+
+  - **v2.0** — Added `--version`, protocol-level tests for SC-5/SC-7/SC-8
+
+  - **v3.0** — SC-7 upgraded to require `opencode-cli run` behavioral test (agent
+  must actually use texted via opencode, not just protocol handshake)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:43:08+00:00'
-updated_at: '2026-12-03T19:43:08+00:00'
+updated_at: '2026-12-03T19:43:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/521
