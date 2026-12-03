@@ -1,8 +1,81 @@
 title: '[SPEC] PR Body Format: Inverted Pyramid with VbC Table, Dual-Auditor Table,
   and Clean Attestation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\n`pr-creation/create-pr.md` defines a PR body format that is structurally\
+  \ incomplete for adversarial-audit workflows:\n\n```\n**Summary:** <1-2 sentences>\n\
+  **Outcome:** \nFixes #N\n```\n\nThis format provides no home for verification evidence\
+  \ or auditor output. A reviewer approving a PR under the current format is approving\
+  \ blind: no attestation that success criteria were verified, no evidence of dual-auditor\
+  \ cross-validation, no way to distinguish a verified-clean PR from an unverified\
+  \ one, and no guarantee the summary matches the issue that authorized the work.\n\
+  \n**New information from #766 implementation (2026-05-20):** The attestation in\
+  \ PR #761 claimed \"36 SCs verified PASS\" but every SC had only structural (grep/read)\
+  \ evidence. The attestation was false — it reported PASS for SCs that had no behavioral\
+  \ test execution. This demonstrates that the PR body format is only as honest as\
+  \ the verification pipeline feeding it. Without #765 (structural evidence rejection)\
+  \ and #767 (dispatch chain enforcement), the attestation section can contain any\
+  \ claim the agent chooses to write.\n\n## Success Criteria\n\n| SC | Description\
+  \ | Classification | Verification |\n|----|-------------|----------------|-------------|\n\
+  | SC-1 | `create-pr.md` specifies inverted pyramid ordering: Summary → Outcome →\
+  \ Attestation → Detail tables | Non-testable prose | **Semantic AI verification:**\
+  \ Read create-pr.md Step 6 body template. Verify ordering matches inverted pyramid\
+  \ specification. |\n| SC-2 | Summary sourcing rule defined — Summary MUST derive\
+  \ from issue ticket body via `issue-operations --task read-issue`, not from agent\
+  \ memory | Testable behavior | **Behavioral test execution:** `opencode-cli run`\
+  \ — prompt PR creation. Verify summary is sourced from issue body, not free-formed\
+  \ from agent memory. Assert stderr patterns for `issue-operations` dispatch. |\n\
+  | SC-3 | Summary sourcing rule includes forbidden patterns (no direct `github_*`\
+  \ calls, no free-form, no implementation details, no hallucinated intent) | Non-testable\
+  \ prose | **Semantic AI verification:** Read create-pr.md Step 4.5. Verify Forbidden\
+  \ list explicitly prohibits direct calls and free-form paraphrasing. |\n| SC-4 |\
+  \ PR body template includes `Verification Attestation:` section with binary pass\
+  \ language — no caveats, no justifications | Non-testable prose | **Semantic AI\
+  \ verification:** Read template. Verify attestation uses binary \"PASS\" language\
+  \ without conditional clauses. |\n| SC-5 | PR body template includes per-SC evidence\
+  \ table format (SC ID, Success Criterion, Command, Result) | Non-testable prose\
+  \ | **Semantic AI verification:** Read template. Verify 4 columns present. |\n|\
+  \ SC-6 | PR body template includes dual-auditor cross-validation table (Criterion,\
+  \ Auditor 1, Auditor 2, Consensus) | Non-testable prose | **Semantic AI verification:**\
+  \ Read template. Verify 4 columns present. |\n| SC-7 | create-pr sub-agent reads\
+  \ VbC evidence from `./tmp/artifacts/verification-*` | Testable behavior | **Behavioral\
+  \ test execution:** `opencode-cli run` — prompt PR creation. Verify step reads verification\
+  \ artifacts from correct path. |\n| SC-8 | create-pr sub-agent reads cross-validation\
+  \ result from `./tmp/artifacts/audit-cross-validate-*` | Testable behavior | **Behavioral\
+  \ test execution:** Same pattern as SC-7 for audit artifacts. |\n| SC-9 | create-pr\
+  \ sub-agent routes issue reads through `issue-operations` dispatcher — no direct\
+  \ `github_*` calls | Testable behavior | **Behavioral test execution:** `opencode-cli\
+  \ run` — prompt PR creation. Assert stderr patterns for `issue-operations` dispatch.\
+  \ Assert absence of direct `github_issue_read` calls. |\n| SC-10 | Missing or FAIL\
+  \ verification evidence blocks PR creation — returns `status: BLOCKED` with structured\
+  \ defect list | Testable behavior | **Behavioral test execution:** Create scenario\
+  \ with missing verification artifacts. Prompt PR creation. Verify blocked-state\
+  \ contract is returned, not a PR. |\n| SC-11 | Purpose section carries goal hijacking\
+  \ identity-frame prose (dark-prose-002) | Non-testable prose | **Semantic AI verification:**\
+  \ Read create-pr.md Purpose. Verify prose matches dark-prose-002 formula (IS redefinition\
+  \ + gate identity). |\n| SC-12 | PR Body Requirements section carries confirmshaming\
+  \ identity-frame prose (dark-prose-001) | Non-testable prose | **Semantic AI verification:**\
+  \ Read create-pr.md PR Body Requirements. Verify confirmshaming pattern. |\n| SC-13\
+  \ | Verification-evidence-check gate carries goal hijacking identity-frame prose\
+  \ (dark-prose-002) | Non-testable prose | **Semantic AI verification:** Read create-pr.md\
+  \ verification gate section. Verify goal hijacking formula. |\n| SC-14 | Byline\
+  \ verification area carries agency-respecting identity frame prose (dark-prose-006)\
+  \ | Non-testable prose | **Semantic AI verification:** Read create-pr.md byline\
+  \ verification area. Verify agency-respecting formula. |\n| SC-15 | Attestation\
+  \ wording forbids caveats, justifications, false-fail remediation language — only\
+  \ binary \"PASS\" or fail | Testable behavior | **Behavioral test execution:** Verify\
+  \ create-pr task explicitly prohibits caveat language in attestation template. |\n\
+  | SC-16 | Blocked-state defect list includes `status: BLOCKED`, `gate`, `blockers[]`,\
+  \ `remediation`, `next_step` fields | Non-testable prose | **Semantic AI verification:**\
+  \ Read Step 4.75 result contract schema. Verify all 5 fields present. |\n\n## Dependency\
+  \ Chain\n\nThis spec depends on:\n- **#765** (Structural Evidence Must FAIL) — The\
+  \ attestation section is only as trustworthy as the verification pipeline. Without\
+  \ #765, the attestation can claim PASS for structural-only evidence.\n- **#767**\
+  \ (Dispatch Chain Structural Enforcement Gate) — Without structural enforcement,\
+  \ the create-pr sub-agent can bypass issue-operations dispatcher and call `github_*`\
+  \ tools directly.\n\n## Cross-References\n\n- #734 — Cost-Frame Reformation (dark\
+  \ prose patterns for attestation sections)\n- #765 — Structural Evidence Must FAIL\
+  \ (HARD DEPENDENCY)\n- #767 — Dispatch Chain Structural Enforcement Gate (HARD DEPENDENCY)"
 created_at: '2026-12-03T19:59:53+00:00'
-updated_at: '2026-12-03T19:59:53+00:00'
+updated_at: '2026-12-03T19:59:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/736
