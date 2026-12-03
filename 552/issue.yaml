@@ -1,7 +1,20 @@
 title: 'Phase 1: Update guidelines/143-planning-spec-templates.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1 of Issue #499
+
+
+  Add Documentation Sources section to spec template.
+
+
+  - Add Documentation Sources as content coverage checklist item
+
+  - Add example Documentation Sources table to example spec variant
+
+
+  **Sub-issue of:** #501
+
+  '
 created_at: '2026-12-03T19:45:35+00:00'
-updated_at: '2026-12-03T19:45:35+00:00'
+updated_at: '2026-12-03T19:45:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/552
