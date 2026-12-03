@@ -1,7 +1,108 @@
 title: 'Bug: Agent prompts for authorization after explicit authorization was given'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug Description
+
+
+  When the user provides explicit pipeline-scoped authorization (e.g., `#5 approved
+  for pr`), the agent incorrectly prompts for confirmation instead of proceeding immediately
+  to implementation.
+
+
+  ## Expected Behavior
+
+
+  After explicit authorization (`approved`/`go`), the agent should proceed directly
+  to implementation without prompting for confirmation. The execution plan is presented
+  for informational purposes only.
+
+
+  ## Actual Behavior
+
+
+  The agent responded with a confirmation-seeking question: *"Would you like me to
+  proceed with dispatching the full `for_pr` chain, or pause at any stage to inspect?"*
+
+
+  ## Root Cause
+
+
+  The agent invoked `approval-gate --task verify-authorization`, parsed `#5 approved
+  for pr` correctly (`scope=for_pr`, `halt_at=pr_created`), and then erroneously treated
+  the execution plan presentation as a **decision point** instead of a status report.
+  Instead of proceeding silently to `pre-implementation-analysis → pre-work → assemble-work`,
+  the agent inserted a confirmation-seeking question.
+
+
+  ## Violated Rules
+
+
+  ### `020-go-prohibitions.md` §1 — NEVER prompt or solicitation for authorization:
+
+
+  > *"The agent is absolutely prohibited from asking, prompting, nudging, or inviting
+  the user to issue ''GO'', ''approved'', or any other approval token in any form."*
+
+
+  ### `020-go-prohibitions.md` §1 — No leading or pushy authorization questions:
+
+
+  > *"The agent must not ask ''May I proceed?'', ''Shall I continue?'', ''Ready for
+  me to start?'', or any similar request for permission to begin implementation."*
+
+
+  ### `approval-gate/tasks/pre-impl/yield-to-assemble-work.md` Step 6:
+
+
+  > *"The plan is presented for informational purposes. Agent proceeds immediately
+  to execution. No confirmation is requested or awaited."*
+
+
+  ## Reproduction Steps
+
+
+  1. Provide explicit authorization with pipeline scope: `#N approved for pr`
+
+  2. Observe agent''s response
+
+  3. **Expected:** Agent proceeds to `pre-implementation-analysis` without prompting
+
+  4. **Actual:** Agent asks "Would you like me to proceed..."
+
+
+  ## Impact
+
+
+  | Dimension | Assessment |
+
+  |-----------|------------|
+
+  | **User impact** | Users with `for_pr` authorization experience friction and process
+  violation |
+
+  | **Code scope** | Agent reasoning / behavioral pattern, not source code |
+
+  | **Fix complexity** | Enforcement behavior — requires a behavioral test to verify
+  |
+
+  | **Urgency** | Moderate — violates core authorization gate principles |
+
+
+  ## Related Issues
+
+
+  - `approval-gate/tasks/pre-impl/yield-to-assemble-work.md` — already prohibits confirmation
+  prompts, but agent behavior regressed
+
+
+  ---
+
+
+  **Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1262 (original issue — refiled
+  here)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:06:25+00:00'
-updated_at: '2026-12-03T19:06:25+00:00'
+updated_at: '2026-12-03T19:06:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/15
