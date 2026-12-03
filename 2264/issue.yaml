@@ -1,3 +1,77 @@
 labels:
 - approved-for-for_pr
-updated_at: '2026-08-11T16:42:34+00:00'
+updated_at: '2026-12-03T18:58:49+00:00'
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2264/
+
+
+  ## Problem
+
+
+  The `.opencode/hooks/pre-commit` Gate 2 stale-pointer check queries each submodule''s
+  remote using the **parent repo''s** trunk branch name. When a submodule''s trunk
+  differs from the parent''s trunk, the hook blocks legitimate submodule pointer commits
+  with a false "stale pointer" error — e.g. `SharedPojos` (trunk=`main`) inside `Patents`
+  (trunk=`master`) is falsely flagged stale even when its staged pointer is at `origin/main`.
+
+
+  ## Scope
+
+
+  - Replace parent-repo trunk lookup with per-submodule trunk lookup in `.opencode/hooks/pre-commit`
+  Gate 2
+
+  - Add fallback to parent trunk only when submodule trunk lookup fails
+
+  - Update related documentation references to the trunk-detection logic
+
+  - Verify against at least 2 submodules with known-different trunks (`SharedPojos`
+  uses `main`, `Patents` uses `master`)
+
+
+  **Out of scope:**
+
+
+  - Rewriting the entire stale-pointer check algorithm
+
+  - Adding new override flags or escape hatches beyond existing `SKIP_STALE_POINTER_CHECK`
+
+  - Pre-push hook Gate 2 (separate hook file, separate issue if applicable)
+
+  - The `awk substr` bug from #2258 (already closed/remediated)
+
+
+  ## Approach
+
+
+  Change Gate 2 from a single shared `DEFAULT_BRANCH` lookup to a per-submodule trunk
+  lookup. For each submodule, run `git -C "$sp" remote show origin` and extract the
+  submodule''s own `HEAD branch:` line; fall back to the parent''s trunk only when
+  the submodule lookup fails. Each submodule has its own remote with its own HEAD
+  branch; the current implementation accidentally reuses the parent''s trunk name
+  because both repos used the same default branch during development.
+
+
+  ## Impact
+
+
+  - **Risk:** False-positive blocks force legitimate pointer commits to use the `SKIP_STALE_POINTER_CHECK=1`
+  override (documented "deliberate action only"). **Mitigation:** Fix the trunk lookup
+  so the override is no longer needed for routine release work.
+
+  - **Risk:** Local-clone setups with unconfigured submodule remotes fall back to
+  parent trunk — same false-positive as today. **Mitigation:** Fallback only fires
+  when the submodule lookup fails.
+
+  - **Risk:** Submodules whose trunks are being renamed may produce ambiguous results.
+  **Mitigation:** Out of scope — separate migration; today''s behavior is no better.
+
+  - **Dependencies:** None beyond existing git/sed tooling already in the hook.
+
+  - **Call to action:** Apply the per-submodule lookup; verify against `SharedPojos`
+  (trunk=`main`) and a submodule sharing parent''s trunk (`master`); remove any `SKIP_STALE_POINTER_CHECK=1`
+  uses only needed due to this bug.
+
+
+  🤖 OpenCode (ollama-cloud/minimax-m3) created'
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2264
