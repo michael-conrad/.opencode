@@ -1,8 +1,139 @@
 title: '[SPEC-FIX] Cleanup Pipeline Fails to Verify Sub-issue Closure Before Closing
   Parent Plan'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  After PR #260 merged (walk-up root detection work, plan #251), cleanup closed parent
+  plan #251 while sub-issue #253 (Phase 5: VERIFY — Enforcement Suite) remained open.
+  Three independent pipeline gates failed to detect this in sequence, each capable
+  of catching it alone:
+
+
+  1. **verification-before-completion** — Per-plan SC table requires evidence of enforcement
+  suite execution (SC-11, SC-12, SC-13). These SCs were never verified with tool-call
+  artifacts, yet the gate accepted the branch as complete.
+
+  2. **finishing-a-development-branch checklist** — Checklist item verifying all acceptance
+  criteria met with evidence. Accepted the branch as ready despite unverified Phase
+  5 SCs.
+
+  3. **git-workflow cleanup Step 2.7-2.8** — Hierarchical closure mandates closing
+  sub-issues before parent, verifying ALL children closed before closing the parent
+  plan. Parent #251 was closed while #253 remains open — the child-open gate was bypassed.
+
+
+  **Secondary contributor:** PR #260 body listed fixed issues as `#252, #254, #255,
+  #257, #256` — explicitly omitting #253. The cleanup process did not cross-reference
+  the plan body''s phase list against the set of actually-closed sub-issues.
+
+
+  **Consequence:** Behavioral tests for the walk-up root detection transformation
+  were never completed. The enforcement suite (full test-enforcement.sh + behaviors/run-all.sh)
+  was never executed against the transformed codebase. The fix shipped without verification
+  evidence.
+
+
+  ## Root Cause
+
+
+  The cleanup task (Step 2.7-2.8) has a structural gap: it relies on the agent to
+  enumerate sub-issues and verify each is closed, but there is no **programmatic guard**
+  that cross-references the plan body''s phase list against the actual closed sub-issue
+  count. The agent can close the parent without this cross-check, and nothing blocks
+  it.
+
+
+  Additionally, `verification-before-completion` and `finishing-a-development-branch
+  checklist` accepted the branch without requiring evidence for every SC in the plan
+  body. Phase 5''s "no file modifications planned" wording created a blind spot —
+  agents treated the enforcement suite execution as skippable because nothing was
+  committed.
+
+
+  ## Fix Approach
+
+
+  1. **programmatic_parent_child_verification**: Add a `count` guard in cleanup Step
+  2.7: before closing parent, fetch `get_sub_issues` on the parent, verify count equals
+  the plan body''s phase count, verify every sub-issue is `state: closed`. If mismatch,
+  HALT and report which sub-issues remain open. This gate must produce a tool-call
+  artifact (the comparison table) before proceeding.
+
+
+  2. **zero_deliverable_detection**: Add a gate in `verification-before-completion`
+  and `finishing-a-development-branch checklist`: if a phase in the plan body has
+  "no file modifications planned" language, the enforcement suite execution (or equivalent
+  evidence artifact) is the deliverable. The gate must detect when SCs lack evidence
+  and block branch completion.
+
+
+  3. **pr_body_fixes_completeness**: Add enforcement that PR body `Fixes:` list must
+  match the plan''s phase list — any missing sub-issue number is a STRUCTURE-VIOLATION.
+
+
+  ## Files Affected
+
+
+  - `skills/git-workflow/tasks/cleanup.md` — Add cross-reference count guard (Step
+  2.7 sub-issue closure verification)
+
+  - `skills/verification-before-completion/tasks/verify.md` — Add zero-deliverable
+  phase detection gate
+
+  - `skills/finishing-a-development-branch/tasks/checklist.md` — Add enforcement-suite
+  execution evidence gate for verify-only phases
+
+  - `skills/git-workflow/tasks/pr-creation/enforcement-gate.md` — Add pr_body_phase_completeness
+  check
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | Cleanup Step 2.7 fetches `get_sub_issues`, verifies count matches plan
+  body phase count, verifies all children are closed before closing parent |
+
+  | SC-2 | Cleanup Step 2.7 produces tool-call artifact (sub-issue state comparison
+  table) before proceeding |
+
+  | SC-3 | Cleanup Step 2.7 HALT and reports which sub-issues remain open on count
+  mismatch |
+
+  | SC-4 | `verification-before-completion` detects phases whose SCs lack evidence
+  artifacts and blocks branch completion |
+
+  | SC-5 | `finishing-a-development-branch checklist` requires enforcement suite evidence
+  for verify-only phases |
+
+  | SC-6 | PR creation enforcement gate cross-references `Fixes:` list against plan
+  body phase sub-issues; flags missing numbers |
+
+
+  ## Prohibited Patterns (After Fix)
+
+
+  - Closing a parent plan without first producing a tool-call table confirming all
+  sub-issues are closed
+
+  - Accepting a branch as complete when any SC lacks evidence artifact
+
+  - Omitting Phase 5 (or any verify-only phase) sub-issues from the PR body `Fixes:`
+  list when the parent plan lists them
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT — NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:22:10+00:00'
-updated_at: '2026-12-03T19:22:10+00:00'
+updated_at: '2026-12-03T19:22:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/269
