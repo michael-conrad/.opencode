@@ -1,8 +1,64 @@
 title: '[SPEC] Plan writer must dispatch to implementation skills instead of emitting
   inline prose'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1311-spec-plan-writer-must-dispatch-to-implementation-skills-inst/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1311-spec-plan-writer-must-dispatch-to-implementation-skills-inst)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/1311-spec-plan-writer-must-dispatch-to-implementation-skills-inst/`
+  — spec, plan, research
+
+
+  ## Problem
+
+
+  The plan writer only supports `(**clean-room**)` and `(**inline**)` dispatch indicators
+  — neither carries a skill name. This produces steps with inline implementation prose
+  (preloaded context) instead of routing to the skill that governs that concern. Three
+  concrete defects: inline prose instead of dispatch, no skill-to-concern mapping
+  at plan-creation time, and missing mandatory pipeline skills (adversarial-audit,
+  completeness-gate, completion-core) in post-RED sections.
+
+
+  ## Skills Audit (12 skills relevant to plan routing)
+
+
+  `engineering-approach` (language-agnostic, applies to any code writing), `test-driven-development`
+  (RED/GREEN cycles), `adversarial-audit`, `completeness-gate`, `verification-before-completion`,
+  `finishing-a-development-branch`, `git-workflow`, `completion-core`, `skill-creator`
+  (task file remediation), `implementation-pipeline` (handoff validation), `solve`/`plan`
+  (dependency ordering — already handled), `programming-principles` (size/composition).
+
+
+  ## Phases
+
+
+  1. **Dispatch Format Change** — markers include skill name (`engineering-approach`,
+  `test-driven-development`, etc.); step bodies describe dispatch targets not implementation
+  prose; validation rejects non-existent skill names
+
+  2. **Concern-to-Skill Mapping** — plan-structure produces `phase-to-skill-mapping.yaml`
+  from the Dispatch Routing Table at plan-creation time
+
+  3. **Post-RED/green Coverage** — mandatory adversarial-audit, completeness-gate,
+  and completion-core steps in every phase
+
+  4. **Template Updates** — create-and-validate.md format template, plan-structure.md
+  output format spec, Step 10 skill-name validation rule
+
+
+  See `.opencode/.issues/1311-spec-plan-writer-must-dispatch-to-implementation-skills-inst/spec.md`
+  for full 12 SCs, evidence types, and verification methods.
+
+
+  **Plan:** See [plan.md](.opencode/.issues/1311-spec-plan-writer-must-dispatch-to-implementation-skills-inst/plan.md)
+  — 4 phases, 12 TDD items, skill-name dispatch markers throughout.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:24:55+00:00'
-updated_at: '2026-12-03T20:24:55+00:00'
+updated_at: '2026-12-03T20:25:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1311
