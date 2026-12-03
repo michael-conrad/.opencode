@@ -1,7 +1,60 @@
 title: '[Task: #2264] Parent-trunk fallback'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2264
+
+
+  ## Phase 2 — Parent-trunk fallback
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `red` |
+
+  | Target | `.opencode/hooks/pre-commit` Gate 2 |
+
+  | SCs | SC-2 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  file: .opencode/hooks/pre-commit
+
+  target_line: 54
+
+  fallback: ''[ -z "$SUBMODULE_TRUNK" ] && SUBMODULE_TRUNK="$DEFAULT_BRANCH"''
+
+  sc_ids: [SC-2]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 6. **RED (**sub-agent**).** Write a failing enforcement test asserting the
+  fallback `[ -z "$SUBMODULE_TRUNK" ] && SUBMODULE_TRUNK="$DEFAULT_BRANCH"` is absent
+  (fails — change doesn''t exist yet). **→ SC-2**
+
+  - [ ] 7. **GREEN (**sub-agent**).** Add the fallback assignment so an empty `SUBMODULE_TRUNK`
+  resolves to `DEFAULT_BRANCH`. **→ SC-2**
+
+  - [ ] 8. **GREEN doublecheck (**clean-room**).** Verify the fallback fires only
+  on empty `SUBMODULE_TRUNK`. **→ SC-2**
+
+  - [ ] 9. **Checkpoint commit (**inline**).** Commit the fallback change.
+
+  - [ ] 10. **VbC (**clean-room**).** grep `.opencode/hooks/pre-commit` for the exact
+  fallback line; assert it fires only on empty `SUBMODULE_TRUNK`. **→ SC-2**
+
+  '
 created_at: '2026-12-03T20:29:15+00:00'
-updated_at: '2026-12-03T20:29:15+00:00'
+updated_at: '2026-12-03T20:29:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2275
