@@ -1,7 +1,58 @@
 title: '[SPEC-FIX] Pre-push hook must inspect push refspecs, not local checkout branch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Fix Spec: Pre-push Hook Must Inspect Push Refspecs, Not Local Checkout Branch\n\
+  \n## Root Cause\n\nAll three gates in `.opencode/hooks/pre-push` derive the target\
+  \ branch from `CURRENT_BRANCH=$(git branch --show-current)`. This is semantically\
+  \ wrong — the push hook operates on refspecs, and the local checkout branch is irrelevant\
+  \ to what is being pushed.\n\n### Symptom 1: False positive block on `--delete`\
+  \ operations\n\n```bash\ngit checkout dev\ngit push origin --delete feature/foo\n\
+  # BLOCKED: Direct pushes to 'dev' are prohibited.\n```\n\nThe hook sees `CURRENT_BRANCH=dev`,\
+  \ applies Gate 0, and blocks the push — even though the actual operation deletes\
+  \ `feature/foo`, not `dev`. The `:refspec` being pushed is `:feature/foo` (delete),\
+  \ not `dev`.\n\n### Symptom 2: Missed block on non-checked-out protected pushes\n\
+  \n```bash\ngit checkout feature/bar\ngit push origin dev  # pushes local dev to\
+  \ remote dev\n# Only Gate 0 checks CURRENT_BRANCH, which is 'feature/bar'\n# The\
+  \ push to dev passes through unchecked\n```\n\n### Symptom 3: Agent resorts to force\
+  \ push\n\nBecause the hook incorrectly blocks legitimate operations, the agent (and\
+  \ human) are forced to use `SKIP_BRANCH_PROTECTION=1` or `--force` to work around\
+  \ false positives. This is the wrong behavior — the override should only be needed\
+  \ for deliberate exceptions, not routine branch deletion.\n\n## Fix Approach\n\n\
+  Change the hook to read refspecs from stdin (the pre-push hook standard input protocol)\
+  \ and apply branch protection based on the **remote ref being updated**, not the\
+  \ local `CURRENT_BRANCH`.\n\nPre-push hook stdin format:\n```\n<local-ref> <local-sha>\
+  \ <remote-ref> <remote-sha>\n```\n\nFor `git push origin --delete feature/foo`:\n\
+  ```\n: 0000000000000000000000000000000000000000 refs/heads/feature/foo  <existing-sha>\n\
+  ```\n\nFor `git push origin dev` from any branch:\n```\nrefs/heads/dev <local-sha>\
+  \ refs/heads/dev <remote-sha>\n```\n\n### Changes Required\n\n| File | Change |\n\
+  |------|--------|\n| `.opencode/hooks/pre-push` | Replace `CURRENT_BRANCH`-based\
+  \ protection with stdin refspec parsing in all three gates |\n\n### Gate 0: Replace\
+  \ CURRENT_BRANCH check with refspec check\n\nParse stdin. For each refspec line:\n\
+  - Extract the remote ref basename (strip `refs/heads/`)\n- If the remote ref is\
+  \ `main`, `master`, or `dev` AND the push is not a delete (`local-sha` is not `000...0`):\n\
+  \  - **Block** with \"Direct pushes to '$remote_ref' are prohibited\"\n- Deletes\
+  \ (`000...0` local-sha) of any ref are always permitted\n\n### Gate 1: Merged branch\
+  \ topology check — no change to logic\n\nThe Gate 1 check (`--merged dev`, `--merged\
+  \ main`) already correctly targets `CURRENT_BRANCH` since it's checking whether\
+  \ the push *source* is already merged. But this gate should also read the actual\
+  \ push ref — not `CURRENT_BRANCH`.\n\n### Gate 2: Commit count check — must read\
+  \ push ref\n\nReplace `CURRENT_BRANCH` with the actual local ref being pushed. Count\
+  \ commits on the ref being pushed, not `git branch --show-current`.\n\n### Success\
+  \ Criteria\n\n| ID | Criterion | Verification Method |\n|----|-----------|-------------------|\n\
+  | SC-1 | `git push origin --delete feature/foo` while on `dev` succeeds without\
+  \ override | Hook does not block delete refspecs |\n| SC-2 | `git push origin dev`\
+  \ while on `feature/bar` is blocked | Hook inspects remote ref, finds `dev`, blocks\
+  \ |\n| SC-3 | `git push origin feature/bar` while on `dev` succeeds (single commit)\
+  \ | Hook inspects remote ref, finds feature branch, Gate 2 runs against feature/bar\
+  \ |\n| SC-4 | `SKIP_BRANCH_PROTECTION=1` still overrides Gate 0 for legitimate ops\
+  \ | Override env var functions as before |\n\n## Impact\n\n- Branch deletion becomes\
+  \ seamless — no `SKIP_BRANCH_PROTECTION=1` needed for cleanup\n- Protected branch\
+  \ enforcement applies regardless of which local branch is checked out\n- No false\
+  \ positives; agents never need force-push workarounds for cleanup operations\n-\
+  \ Gate 1 and Gate 2 operate on the actual push ref, not the checkout branch\n\n\
+  ## PR Merge Boundaries\n\nDepends on PR #410 (the current hook implementation) being\
+  \ merged first — this is a refinement on top of that change.\n\n---\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (unknown)\n"
 created_at: '2026-12-03T19:35:05+00:00'
-updated_at: '2026-12-03T19:35:05+00:00'
+updated_at: '2026-12-03T19:35:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/411
