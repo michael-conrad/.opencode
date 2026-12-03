@@ -1,8 +1,220 @@
 title: '[SPEC] Fix skill task file invocations of PEP 723 scripts — ''uv run --script''
   prefix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  When an AI agent reads a skill task file and encounters a bare script invocation
+  like `scripts/validate_svg.py`, the agent must guess the invocation method. PEP
+  723 scripts with `# /// script` metadata require `uv run --script <path>` to resolve
+  inline dependencies. Failure modes:
+
+
+  - `bash scripts/validate_svg.py` — bash interprets Python source → runtime failure
+
+  - `./scripts/validate_svg.py` — no shebang → exec fails
+
+  - `python scripts/validate_svg.py` — PEP 723 deps unresolved → import failure
+
+  - `uv run --script scripts/validate_svg.py` — **correct**
+
+
+  This is distinct from issue #709 (bash-guard approach: making scripts resilient
+  to bash invocation). This spec approaches from the **skill card side**: fixing invocation
+  instructions agents read, so agents never need to guess.
+
+
+  ## Pre-Spec Investigation
+
+
+  ### Affected Scripts (PEP 723, no shebang)
+
+
+  | Script | Deps |
+
+  |--------|------|
+
+  | `validate_svg.py` | lxml |
+
+  | `validate_interaction_spec.py` | pyyaml |
+
+  | `render_html_screenshot.py` | playwright |
+
+  | `render_svg_to_png.py` | cairosvg |
+
+  | `diff_mockups.py` | Pillow |
+
+  | `animate_flow.py` | playwright, pyyaml |
+
+
+  ### Affected Task Files
+
+
+  | File | Line | Text |
+
+  |------|------|------|
+
+  | `skills/ui-design/tasks/design.md` | 28 | `scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/design.md` | 29 | `scripts/validate_interaction_spec.py`
+  |
+
+  | `skills/ui-design/tasks/review.md` | 29 | `scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/review.md` | 30 | `scripts/validate_interaction_spec.py`
+  |
+
+  | `skills/ui-design/tasks/wireframe.md` | 16 | `validate_svg.py` |
+
+  | `skills/ui-design/tasks/wireframe.md` | 27 | `scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/interaction-spec.md` | 27 | `scripts/validate_interaction_spec.py`
+  |
+
+  | `skills/ui-design/tasks/mockup.md` | 27 | `scripts/render_html_screenshot.py`
+  |
+
+  | `skills/ui-design/tasks/screenshot.md` | 23 | `scripts/render_html_screenshot.py`
+  |
+
+  | `skills/ui-design/tasks/screenshot.md` | 24 | `scripts/render_svg_to_png.py` |
+
+
+  ### Secondary Issue
+
+
+  `skills/adversarial-audit/tasks/resolve-models.md:7`: `bash .opencode/tools/resolve-models`
+  — redundant `bash` prefix on a `#!/bin/bash` script. Sets bad pattern.
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|-------------|
+
+  | SC-1 | All 10 bare script references in `ui-design/tasks/*.md` updated to `uv
+  run --script scripts/<script>.py` | grep for bare `.py` in task files |
+
+  | SC-2 | `resolve-models.md` uses direct path `.opencode/tools/resolve-models` instead
+  of `bash .opencode/tools/resolve-models` | read line 7 |
+
+  | SC-3 | `ui-engineer/scripts/README.md` remains correct (already `uv run --script`)
+  | content-verification grep |
+
+  | SC-4 | 6 ui-design scripts optionally receive shebangs `#!/usr/bin/env -S uv run
+  --script` | first line check |
+
+  | SC-5 | Behavioral test: agent given "Validate with `scripts/validate_svg.py`"
+  uses `uv run --script` (stderr), not `bash` | opencode-cli run + stderr assertion
+  in opencode-config |
+
+
+  ### Exit Criterion Note (wireframe.md:16)
+
+
+  `wireframe.md:16` reads "SVG passes `validate_svg.py` validation" — this is a state
+  assertion, not an invocation command. Fix: rephrase as "SVG passes validation (via
+  `uv run --script scripts/validate_svg.py`)" rather than mechanically prefixing.
+
+
+  ## Changes
+
+
+  ### Phase 1: Update task files (10 refs in 7 files)
+
+
+  All script names prefixed with `uv run --script`:
+
+
+  | File | Old | New |
+
+  |------|-----|-----|
+
+  | `design.md:28` | `scripts/validate_svg.py` | `uv run --script scripts/validate_svg.py`
+  |
+
+  | `design.md:29` | `scripts/validate_interaction_spec.py` | `uv run --script scripts/validate_interaction_spec.py`
+  |
+
+  | `review.md:29` | same | same |
+
+  | `review.md:30` | same | same |
+
+  | `wireframe.md:16` | `validate_svg.py` | `uv run --script scripts/validate_svg.py`
+  (rephrased as exit criterion; see note above) |
+
+  | `wireframe.md:27` | `scripts/validate_svg.py` | `uv run --script scripts/validate_svg.py`
+  |
+
+  | `interaction-spec.md:27` | `scripts/validate_interaction_spec.py` | `uv run --script
+  scripts/validate_interaction_spec.py` |
+
+  | `mockup.md:27` | `scripts/render_html_screenshot.py` | `uv run --script scripts/render_html_screenshot.py`
+  |
+
+  | `screenshot.md:23` | `scripts/render_html_screenshot.py` | `uv run --script scripts/render_html_screenshot.py`
+  |
+
+  | `screenshot.md:24` | `scripts/render_svg_to_png.py` | `uv run --script scripts/render_svg_to_png.py`
+  |
+
+
+  ### Phase 2: resolve-models.md
+
+
+  Line 7: `bash .opencode/tools/resolve-models` → `.opencode/tools/resolve-models`
+
+
+  ### Phase 3 (OPTIONAL): Add shebangs to 6 scripts
+
+
+  Prepend `#!/usr/bin/env -S uv run --script` before `# /// script` block. Enables
+  both `./` and `uv run --script` invocations.
+
+
+  ### Phase 4: Behavioral test (in opencode-config)
+
+
+  Add test that prompts with "Validate all SVG artifacts with `scripts/validate_svg.py`"
+  and asserts `uv run --script` appears in stderr, not `bash`.
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | `uv run --script` prefix missed on new task files | Medium | Low | Behavioral
+  test SC-5 catches regressions |
+
+  | Shebangs conflict with PEP 723 metadata | Low | Low | Existing pattern in `tools/*`
+  (shebang before `# /// script`) |
+
+  | Agent ignores `uv run --script` prefix | Low | High | SC-5 stderr assertion catches
+  this |
+
+
+  ## Non-Goals
+
+
+  - No bash guard changes (issue #709)
+
+  - No changes to `.opencode/tools/` scripts (correct shebangs)
+
+  - No changes to bash scripts
+
+  - No changes to skill-creator refs (already correct)
+
+
+  ## Co-Authored
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:58:18+00:00'
-updated_at: '2026-12-03T19:58:18+00:00'
+updated_at: '2026-12-03T19:58:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/711
