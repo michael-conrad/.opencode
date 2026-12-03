@@ -1,7 +1,82 @@
 title: Bot Identity for Desktop CLI — Solve Provenance Attribution Problem
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\n**Agent actions performed via the OpenCode desktop CLI are attributed\
+  \ to the developer's personal GitHub account.** This is a provenance failure — there\
+  \ is no way to distinguish human-authored changes from AI-agent-authored changes\
+  \ in issue timelines, commit history, PR reviews, or audit logs.\n\nThis is NOT\
+  \ acceptable. Every action the agent takes (issue comments, PR creation, commits,\
+  \ label changes, reviews) looks like the human did it. The developer's account bears\
+  \ full attribution for all bot activity with no way to differentiate.\n\n## Current\
+  \ State\n\n| Context | Identity | Provenance |\n|----------|----------|------------|\n\
+  | Desktop CLI (`opencode` in terminal) | `michael-conrad` (personal user) | **BROKEN\
+  \ — human and bot indistinguishable** |\n| GitHub Actions (`/opencode` in issues/PRs)\
+  \ | `app/opencode-agent[bot]` | Works — bot identity visible |\n\nThe GitHub Actions\
+  \ path works via the official `opencode-agent` GitHub App. The desktop CLI path\
+  \ has NO bot identity mechanism.\n\n## Verified Findings (Source Code Analysis)\n\
+  \nResearch against the **actual `anomalyco/opencode` source code** confirms:\n\n\
+  1. **OpenCode has no CLI-side GitHub App auth mechanism.** The `opencode-agent`\
+  \ GitHub App is the only bot identity mechanism, and it works exclusively in GitHub\
+  \ Actions context (`github/index.ts` uses `@actions/core` and `@actions/github`).\n\
+  2. **Desktop CLI uses personal credentials only.** There are no `GITHUB_APP_ID`,\
+  \ `PRIVATE_KEY_PATH`, or App token injection fields in `opencode.jsonc` or `opencode.ai/config.json`.\n\
+  3. **GitHub App installation tokens expire after 1 hour.** Any local workaround\
+  \ using App installation tokens must handle automatic refresh — there is no refresh\
+  \ token; you must generate a new one via the Apps API.\n4. **GitHub ToS Section\
+  \ B.3 explicitly permits machine accounts.** A machine account is an Account set\
+  \ up by an individual human who accepts the Terms on behalf of the Account, provides\
+  \ a valid email address, and is responsible for its actions. You may maintain no\
+  \ more than one free machine account in addition to your free Personal Account.\
+  \ This is NOT a ToS violation.\n\n## Required Outcome\n\n**All agent actions must\
+  \ appear as `app/[bot]` or with clear bot attribution** — regardless of whether\
+  \ they originate from:\n\n- Desktop CLI (local terminal)\n- GitHub Actions (CI/CD\
+  \ workflow)\n- IDE integration\n- Any other invocation method\n\n## Proposed Runbook\n\
+  \n### Sections\n\n1. **Problem Statement** — Provenance attribution failure in desktop\
+  \ CLI context\n2. **Architecture Options** — Evaluate approaches for bot identity\
+  \ in local CLI:\n   - **Option A: GitHub App installation token injection** — Generate\
+  \ app installation tokens server-side, inject as `GITHUB_TOKEN` into CLI sessions.\
+  \ Requires token refresh mechanism (1-hour expiry). Requires App private key management.\n\
+  \   - **Option B: GitHub Actions-only** — Restrict all agent write operations to\
+  \ Actions context, CLI is read-only. Strong provenance but limits CLI utility significantly.\n\
+  \   - **Option C: Machine account** — Create a GitHub machine user account (per\
+  \ ToS Section B.3), add as org collaborator, authenticate CLI with machine account\
+  \ token. Simplest strong-provenance option. Requires a real email address and a\
+  \ responsible human. ToS-compliant — explicitly permitted. Must be used exclusively\
+  \ for automated tasks. Note: Gmail `+` sub-addressing (e.g., `user+bot@gmail.com`)\
+  \ does NOT create a separate Google account — it aliases to the same account. A\
+  \ separate Gmail account is required.\n   - **Option D: Co-authored-by / bot metadata**\
+  \ — Keep personal token authentication but enforce bot attribution markers (co-authored-by\
+  \ trailers, bot metadata on comments, commit trailers). Weakest provenance — still\
+  \ shows as personal user in UI.\n   - **Option E: Token proxy / credential helper**\
+  \ — Local proxy that exchanges personal tokens for app installation tokens and refreshes\
+  \ automatically.\n\n3. **Recommended Approach** — Select the best option with tradeoff\
+  \ analysis (security, complexity, provenance strength, org-wide applicability)\n\
+  \n   | Option | Provenance | Complexity | Org-Wide? | ToS Risk | Feasibility |\n\
+  \   |--------|-----------|------------|-----------|----------|-------------|\n \
+  \  | A: Local token proxy | Strong (bot identity) | Medium | Yes (needs App private\
+  \ key) | None | Requires private key management |\n   | C: Machine account | Strong\
+  \ (separate identity) | Low | Yes | None — explicitly permitted | **Simplest strong-provenance\
+  \ option** |\n   | B: Actions-only | Strong (bot identity) | Low | Yes | None |\
+  \ Limits CLI utility |\n   | D: Metadata-only | Weak (personal identity visible)\
+  \ | Low | Yes | None | Provenance is cosmetic, not structural |\n   | E: Dedicated\
+  \ bot GH account | Strong (separate identity) | Low | Yes | None | Subsumed by Option\
+  \ C |\n\n4. **Step-by-Step Setup** — Detailed instructions for the recommended approach\n\
+  5. **Org-Wide Deployment** — Install on all current and future repos under `michael-conrad`\n\
+  6. **Verify Bot Identity** — Confirm all agent actions show bot attribution across\
+  \ all contexts\n7. **Fallback: GitHub Actions-Only** — If CLI bot identity is not\
+  \ achievable, document the minimum viable path (GitHub Actions `/opencode` commands\
+  \ only, no local bot identity)\n8. **Troubleshooting** — Common failure modes\n\n\
+  ### Acceptance Criteria\n\n- [ ] Runbook exists at `.opencode/docs/runbooks/github-app-bot-identity.md`\n\
+  - [ ] All agent actions from desktop CLI show bot attribution (NOT personal account)\n\
+  - [ ] org-wide installation covers all current and future repos\n- [ ] Provenance\
+  \ is enforceable — no action from the agent can be confused with human action\n\
+  - [ ] Token refresh mechanism documented and tested (if applicable)\n- [ ] Troubleshooting\
+  \ section covers at least 6 failure modes\n\n## Impact\n\n- **Severity**: High —\
+  \ provenance failure means developer account is legally and operationally on the\
+  \ hook for all bot actions\n- **Scope**: All repos under `michael-conrad`, desktop\
+  \ CLI context\n- **Urgency**: Blocking — cannot use the agent for issue/PR management\
+  \ without provenance until resolved\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:19:08+00:00'
-updated_at: '2026-12-03T19:19:08+00:00'
+updated_at: '2026-12-03T19:19:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/236
