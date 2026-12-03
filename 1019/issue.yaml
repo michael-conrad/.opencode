@@ -1,0 +1,8 @@
+title: '[BUG] Dispatch table routes adversarial-audit through general — fix routing
+  source (downstream detected by #1222)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:13:46+00:00'
+updated_at: '2026-12-03T20:13:46+00:00'
