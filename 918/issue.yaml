@@ -2,8 +2,7 @@ number: 918
 title: '[SPEC] Meta-prompt test audit — remove prose-recall tests, codify behavioral
   mandate'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: "## Problem\n\nThe behavioral test suite contains ~30+ tests (~15-20% of 193\
   \ test files) that use **meta-prompt patterns** — prompts that ask the agent to\
   \ describe, reason, evaluate, or advise rather than **perform an action**. These\
@@ -169,7 +168,7 @@ body: "## Problem\n\nThe behavioral test suite contains ~30+ tests (~15-20% of 1
   \ -->\n<!-- SPDX-License-Identifier: MIT -->\n<!-- Provenance: AI-generated -->\n\
   \nCo-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-05-26T13:49:47Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:27+00:00'
 remote_issue: 918
 remote_url: https://github.com/michael-conrad/.opencode/issues/918
 promoted_at: '2026-08-27T03:25:12.321055+00:00'
