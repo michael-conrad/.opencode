@@ -1,8 +1,14 @@
 title: '[SPEC] Remove commit-per-issue enforcement from pre-push hook — defer to PR-time
   enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Implementation verified on dev branch (commit `2775d5ba`). Gate 2 (commit count
+  check, lines 106-158) removed from `hooks/pre-push`. Commit structure enforcement
+  is now solely at PR creation time per `pr-creation/enforcement-gate.md` Step 1.2.
+  Merged via PR #825.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T20:05:57+00:00'
-updated_at: '2026-12-03T20:05:57+00:00'
+updated_at: '2026-12-03T20:06:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/818
