@@ -1,3 +1,194 @@
 labels:
 - superseded
-updated_at: '2026-07-20T15:57:08+00:00'
+updated_at: '2026-12-03T18:43:35+00:00'
+body: '## Problem
+
+
+  The `writing-plans` skill''s Trigger Dispatch Table classifies `create`, `retroactive`,
+  and `completion` as `sub-task` dispatches, but their task files contain orchestrator-level
+  routing instructions (sub-agent dispatches, Z3 checks, skill invocations). A sub-agent
+  has no `task()` tool and cannot dispatch sub-agents. This creates an impossible
+  execution path.
+
+
+  Additionally, the `tasks/create/` subdirectory contains two monolithic legacy task
+  files (`create-and-validate.md`, `plan-structure.md`) that bundle multiple pipeline
+  steps, duplicate content from the decomposed top-level task files, contain orchestrator-level
+  instructions, use wrong syntax, and bypass platform routing. These are deprecated
+  artifacts that must be purged.
+
+
+  Additionally, 6 SKILL.md files reference `.issues/` paths using only the bare `.issues/{N}/`
+  pattern without accounting for submodule/sub-repo issue tracking at `*/.issues/{N}/`.
+
+
+  ## Root Cause
+
+
+  The `create.md` task file''s operating protocol lists 10 steps of "orchestrator
+  routes to: X via sub-agent" — instructions only the orchestrator can execute. The
+  Trigger Dispatch Table incorrectly classifies this as `sub-task` instead of `orchestrator`.
+  Same pattern applies to `retroactive` and `completion`.
+
+
+  The `create/` subdirectory files were written before the skill was decomposed into
+  10 individual sub-task files. They were never removed after decomposition, creating
+  duplicate, contradictory, and stale content.
+
+
+  The `.issues/` path references across 6 SKILL.md files were written for root-repo-only
+  usage and never updated to support submodule/sub-repo issue tracking.
+
+
+  ## Fix
+
+
+  1. Change Trigger Dispatch Table entries for `create`, `retroactive`, `completion`
+  from `sub-task` to `orchestrator`
+
+  2. Update Invocation table: orchestrator reads task file and executes steps inline,
+  does not `task()` itself
+
+  3. Update `audit-fidelity.md` and `audit-concern.md`: remove "with auditor sub-agent
+  type context"
+
+  4. Update `create.md` operating protocol: add missing `[inline]` step 1 and all
+  10 `[z3-check]` steps
+
+  5. Update `completion.md`: remove all `task()` calls and skill invocations
+
+  6. Update `retroactive.md`: align with the 21-step pipeline; remove sub-task dispatches
+
+  7. Update SKILL.md §Sub-Agent Routing: remove false claims about `task()` and inline
+  work
+
+  8. Fix `create.md` entry criteria: remove circular "Spec-to-plan handoff PASS" requirement
+
+  9. Fix `completion.md` line 41: correct path to `completion-core/SKILL.md`
+
+  10. PURGE `tasks/create/` subdirectory
+
+  11. Update `create.md` line 5: remove claim of "10 decomposed sub-task files"
+
+  12. Remove `create.md` §Sub-Task Files table
+
+  13. Add `## Plan Format Requirements` section to `create.md`
+
+  14. Update all 6 SKILL.md files referencing `.issues/` paths to use dual pattern
+  `.issues/{N}/` (root repo) or `*/.issues/{N}/` (submodule/sub-repo) with parenthetical
+  explanation
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `create` dispatch type is `orchestrator` in Trigger Dispatch Table | structural
+  | `grep` for `create.*orchestrator` in SKILL.md |
+
+  | SC-2 | `retroactive` dispatch type is `orchestrator` in Trigger Dispatch Table
+  | structural | `grep` for `retroactive.*orchestrator` in SKILL.md |
+
+  | SC-3 | `completion` dispatch type is `orchestrator` in Trigger Dispatch Table
+  | structural | `grep` for `completion.*orchestrator` in SKILL.md |
+
+  | SC-4 | Invocation table does not list orchestrator tasks as `task()` calls | structural
+  | `grep` for `task(..., prompt: "execute create task"` returns no match |
+
+  | SC-5 | `audit-fidelity.md` does not contain "with auditor sub-agent type context"
+  | structural | `grep` returns no match |
+
+  | SC-6 | `audit-concern.md` does not contain "with auditor sub-agent type context"
+  | structural | `grep` returns no match |
+
+  | SC-7 | `create.md` operating protocol includes all 21 steps (1 inline + 10 sub-task
+  + 10 z3-check) | structural | Count steps in create.md operating protocol |
+
+  | SC-8 | `completion.md` contains no `task()` calls | structural | `grep` for `task(`
+  returns no match |
+
+  | SC-9 | `completion.md` contains no skill invocations | structural | `grep` for
+  `invoke` returns no match |
+
+  | SC-10 | `retroactive.md` operating protocol matches 21-step pipeline | structural
+  | Count steps; verify no sub-task dispatches |
+
+  | SC-11 | SKILL.md §Sub-Agent Routing does not claim "All tasks run via `task()`"
+  | structural | `grep` returns no match |
+
+  | SC-12 | SKILL.md §Sub-Agent Routing does not claim "No inline work" | structural
+  | `grep` returns no match |
+
+  | SC-13 | `create.md` entry criteria does not require "Spec-to-plan handoff PASS"
+  | structural | `grep` returns no match |
+
+  | SC-14 | `completion.md` references correct path `completion-core/SKILL.md` | structural
+  | `grep` returns match |
+
+  | SC-15 | `tasks/create/` subdirectory does not exist | structural | `ls` returns
+  no such file |
+
+  | SC-16 | `create.md` does not reference `create-and-validate` or `plan-structure`
+  | structural | `grep` returns no match |
+
+  | SC-17 | `create.md` contains `## Plan Format Requirements` section | structural
+  | `grep` returns match |
+
+  | SC-18 | Plan Format Requirements includes admonishment text | structural | `grep`
+  for "Compliance Requirement" returns match |
+
+  | SC-19 | Plan Format Requirements includes all 14 required sections | structural
+  | Read section; verify 14 sections listed |
+
+  | SC-20 | Plan Format Requirements includes all 12 validation rules | structural
+  | Count validation rules |
+
+  | SC-21 | Plan Format Requirements includes prohibited patterns list | structural
+  | `grep` for "Prohibited Patterns" returns match |
+
+  | SC-22 | Plan Format Requirements includes all three dispatch indicators | structural
+  | `grep` for all three `(**sub-agent**)`, `(**clean-room**)`, `(**inline**)` |
+
+  | SC-23 | Plan Format Requirements includes RED+green chain specification | structural
+  | `grep` for "RED+green" returns match |
+
+  | SC-24 | Plan Format Requirements includes phase completion block spec | structural
+  | `grep` for "Phase completion" returns match |
+
+  | SC-25 | Plan Format Requirements includes concern transition spec | structural
+  | `grep` for "Concern transition" returns match |
+
+  | SC-26 | Plan Format Requirements includes exit criteria spec | structural | `grep`
+  for "Exit Criteria" returns match |
+
+  | SC-27 | `writing-plans/SKILL.md` `.issues/` refs use dual pattern with explanation
+  | structural | `grep` for explanation in all `.issues/` refs |
+
+  | SC-28 | `plan-creation-pipeline/SKILL.md` `.issues/` refs use dual pattern with
+  explanation | structural | `grep` for explanation in all `.issues/` refs |
+
+  | SC-29 | `issue-operations/SKILL.md` `.issues/` refs use dual pattern with explanation
+  | structural | `grep` for explanation in all `.issues/` refs |
+
+  | SC-30 | `github-mcp/SKILL.md` `.issues/` refs use dual pattern with explanation
+  | structural | `grep` for explanation in all `.issues/` refs |
+
+  | SC-31 | `local/SKILL.md` `.issues/` refs use dual pattern with explanation | structural
+  | `grep` for explanation in all `.issues/` refs |
+
+  | SC-32 | `implementation-pipeline/SKILL.md` `.issues/` refs use dual pattern with
+  explanation | structural | `grep` for explanation in all `.issues/` refs |
+
+
+  ## Labels
+
+
+  `[SPEC-FIX]`, `skill`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/1372
