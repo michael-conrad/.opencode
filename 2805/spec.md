@@ -20,7 +20,7 @@ stamped byline/trailer text into tracked files — 125 case-insensitive
 (114 live + 11 archived under `attic/`); a same-day census also found static
 agent-name stamps (`Co-authored with AI: OpenCode`-class, ~149 lines across
 the same tree classes) and additional session-model constants on the same
-stamp class (`deepseek-v4-flash`-wring stamps in `docs/` and `tests-v2/`).
+stamp class (`deepseek-v4-flash`-wrung stamps in `docs/` and `tests-v2/`).
 The floor's identity contract states report identity as byline
 `🤖 <AgentName> (<ModelId>) <status>` resolved per session, and the floor's
 Environment principle names runtime facts as things agents never hard-code

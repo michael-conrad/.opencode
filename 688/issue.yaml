@@ -1,7 +1,43 @@
 title: 'Phase 4: Decision Log → .issues/ storage'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4: Decision Log → .issues/ storage
+
+
+  **Parent:** #683
+
+  **File:** `skills/divide-and-conquer/tasks/assemble-work.md` Step 7
+
+
+  ### Current Behavior
+
+
+  Posts `decision_log_entry` as a GitHub Issue comment on the Plan issue.
+
+
+  ### New Behavior
+
+
+  Write `decision_log_entry` to `.issues/` local storage using `local-issues comment
+  N --body "..."`. Do NOT post to GitHub.
+
+
+  ### Rationale
+
+
+  The Decision Log is internal reasoning — sub-agent design decisions, edge case handling,
+  non-obvious constraints, assumptions. This belongs in `.issues/` only. Stakeholders
+  get the exec summary from the deliverable artifact, not the reasoning trace.
+
+
+  ### Exit Criteria
+
+
+  - Step 7 writes decision_log_entry to .issues/ via local-issues comment
+
+  - No `github_add_issue_comment` for decision log entries
+
+  - Decision Log remains accessible for session-restart scenarios via .issues/'
 created_at: '2026-12-03T19:56:41+00:00'
-updated_at: '2026-12-03T19:56:41+00:00'
+updated_at: '2026-12-03T19:56:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/688
