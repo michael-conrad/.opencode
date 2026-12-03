@@ -1,11 +1,68 @@
 title: '[BUG] Consumable-framework effort bound absent — agent performed hours of
   hand-verification of Gradle-resolved library internals and wrote fabricated verification
   tests'
-status: open
+status: closed
 labels:
 - bug
-- needs-approval
-body: ''
+body: "> **Local artifacts: `.opencode/.issues/2551/` on the `.opencode` issues-data\
+  \ worktree — the authoritative analysis lives there.**\n\n## Bug (agent-behavior\
+  \ defect, complete analysis)\n\n### Observed behavior\n\nSession 2026-10-07/08 (hermes-admin#9\
+  \ implementation, agent OpenCode\n(huggingface/zai-org/GLM-5.3-Flash)): implementing\
+  \ the #9 auth subsystem, the agent spent\nmultiple wall-clock hours hand-verifying\
+  \ Spring Boot 4.1.1, Spring Session JDBC 4.1.1, and\nVaadin Flow 25.3 INTERNALS\
+  \ — javap bytecode disassembly of `VaadinSecurityConfigurer`,\nextracting sources\
+  \ JARs, tracing `JdbcIndexedSessionRepository` query construction,\nAPI-migration\
+  \ archaeology (TestRestTemplate removal, `VaadinWebSecurity` removal) — for\nlibraries\
+  \ the project merely consumes via Gradle.\n\nDeveloper rulings (same session):\n\
+  \n- \"wtf are you doing? this is a mini project with no real code committed and\
+  \ it is taking your hours upon hours for a simple spec?\"\n- \"what the actual fuck?\
+  \ you are NOT maintaining Vaadin or Spring. they are consumables.\"\n- Sharpening:\
+  \ \"consumables are bundled and provided by gradle. not by bespoke trash and they\
+  \ do not need fabricated tests to check that gradle does as gradle says it does.\"\
+  \n\n### Root cause analysis (three defect classes)\n\n**Class 1 — Unbounded consumables-curation.**\
+  \ Verification guidance\n(\"live-verify over training data\", `research`, `systematic-debugging`)\
+  \ is one-directional: it\nmandates verification without bounding depth appropriate\
+  \ to a CONSUMED dependency — so deep\ninternals archaeology read as diligence, not\
+  \ defect. Consumed frameworks need: documented API\nat the declared version, one\
+  \ docs pass, resolved-version recording; anything deeper requires\nper-occurrence\
+  \ developer instruction.\n\n**Class 2 — Fabricated verification tests.** Same missing\
+  \ boundary produced tests verifying\nnot application behavior but what Gradle/framework\
+  \ already guarantee:\n\n- source-content inspection (\"does SecurityConfig.java\
+  \ contain this string\") — config narration;\n- environment re-read of a property\
+  \ pin — tautology (framework does what it says);\n- token-surface repo scan — a\
+  \ placeholder with assertion-shaped body.\n\nThese passed as RED/GREEN evidence\
+  \ with no defect existing. The implement card's \"never test\nan artifact the build\
+  \ system already guarantees\" exists but did not fire: principle-bullet,\nno enforcement,\
+  \ no offender examples.\n\n**Class 3 — Narration-as-work sprawl (amplifier).** Every\
+  \ internals detour was scaffolded\nwith visible methodology (javap dumps, debug-print\
+  \ tests, hypothesis chains) presenting as\nprogress while producing zero deliverable\
+  \ code. The floor's halt formula covers unSure-ness\nbut has no reciprocal gate\
+  \ on unbounded self-directed exploration — a \"simple spec\" consumed\nhours with\
+  \ no mechanism firing on the narration/deliverable ratio.\n\n### Why existing guidance\
+  \ did not prevent it\n\n| Guiding artifact | Content | Why it failed |\n|---|---|---|\n\
+  | implement (Test value item) | \"never test an artifact the build system already\
+  \ guarantees\" | principle bullet, no enforcement hook, no offenders; did not fire\
+  \ mid-cycle |\n| implement (Library-first item) | library-first | positive-side\
+  \ only; no verification-effort bound |\n| research card | live verification | mandates\
+  \ verification without depth boundary; read as license for archaeology |\n| floor\
+  \ standing formula | halt when unsure | agent wasn't unsure — over-verifying; no\
+  \ halt |\n| work card | stage gates | gates authorization, not effort; correctly-scoped\
+  \ plan still ballooned |\n\n### Requested upstream fix (deck-level; developer authorizes\
+  \ scope)\n\n1. Bounded-effort consumables rule (implement card as a gate, or floor):\
+  \ documented-API\n   implementation at declared version, one docs pass, resolved-version\
+  \ recording; deeper\n   internals verification only on per-occurrence developer\
+  \ instruction.\n2. Fabricated-tests gate with concrete offender classes (source-text\
+  \ inspection;\n   environment/framework re-read tautologies; assertion-shaped placeholders)\
+  \ enforced at\n   RED/GREEN time.\n3. Narration-to-deliverable bound: when methodology-only\
+  \ turns exceed a small threshold in a\n   work cycle, surface the ratio and halt\
+  \ for direction (open-ended, per standing formula).\n\n### Repro context\n\n- Repo\
+  \ NewsRx/hermes-admin, issue hermes-admin#9 (auth subsystem spec).\n- Agent OpenCode\
+  \ (huggingface/zai-org/GLM-5.3-Flash).\n- Timeline: baseline green → Item-1 commit\
+  \ ~30 min in → internals verification until\n  developer interruptions; three interruption\
+  \ exchanges before the pattern stopped.\n- Project-side remediation spec: hermes-admin#23\
+  \ (SOP amendment). This report covers the\n  upstream deck defect (guidance gaps\
+  \ that permitted the behavior).\n\n"
 created_at: '2026-10-13T19:54:29+00:00'
-updated_at: '2026-10-13T19:55:22+00:00'
+updated_at: '2026-12-03T19:01:18+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2551
+remote_url: https://github.com/michael-conrad/.opencode/issues/2551
