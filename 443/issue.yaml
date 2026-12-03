@@ -1,8 +1,94 @@
 title: '[SPEC-FIX] VbC Fabricated PASS — Reading Test Implementation File ≠ Obtaining
   Verified Test Results'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Status\n\n☐ SC-1\n\n## Root Cause\n\nVbC's `verify` task (Step 2 \"Check\
+  \ for Evidence\") allows `File path | Created file exists | Issue comment + ls -la`\
+  \ and `File content | File content hash | Issue comment + head -20` as valid evidence\
+  \ types. This creates an equivalence class between **structural evidence** (the\
+  \ file exists, the code is present) and **behavioral evidence** (the test was run\
+  \ and produced results).\n\nWhen a success criterion says \"behavioral test passes\"\
+  \ or \"enforcement test verifies agent behavior\", the agent reads the test implementation\
+  \ file, confirms it exists, and reports PASS. But **reading a test file to verify\
+  \ it exists is not obtaining verified test results** — the test could contain bugs,\
+  \ wrong assertions, or could fail when actually executed.\n\nThis is a special case\
+  \ of the #91 proxy-evidence regression: the agent substitutes file-existence evidence\
+  \ for behavioral evidence, and VbC's evidence taxonomy explicitly permits this substitution.\n\
+  \n**Concrete failure pattern:**\n\n1. Spec SC says \"behavioral test X passes\"\n\
+  2. Agent reads `tests/behaviors/X.sh`, confirms file exists and contains expected\
+  \ assertion patterns\n3. Agent reports PASS with evidence: `ls -la tests/behaviors/X.sh`\
+  \ and `head -20 tests/behaviors/X.sh`\n4. Test was never actually run — the behavior\
+  \ the test verifies may not work\n5. VbC accepts this as valid evidence because\
+  \ its Evidence Types table lists `File path` as valid evidence\n\n## Evidence of\
+  \ the Pattern\n\nThe VbC `verify.md` Evidence Types table (lines 112-131) lists:\n\
+  \n```\n| File path | Created file exists | Issue comment + ls -la |\n| File content\
+  \ | File content hash | Issue comment + head -20 |\n```\n\nAnd the Invalid Evidence\
+  \ table omits \"file exists but test not run\" — it only lists \"trust me\", \"\
+  it should work\", \"I checked\", \"code is correct\", and \"placeholder text\" as\
+  \ invalid.\n\nThe Live Verification table (lines 325-326) correctly identifies the\
+  \ pattern for \"Test passing\":\n```\n| \"Test passing\" | Run the actual test command\
+  \ | uv run pytest test/test_file.py | VERIFICATION-GAP |\n```\n\nBut this only covers\
+  \ the \"Test passing\" claim pattern. It does not cover the broader pattern where\
+  \ file existence is accepted as evidence for any SC that requires behavioral verification.\n\
+  \n## Fix Approach\n\nAdd a behavioral verification distinction to VbC's evidence\
+  \ taxonomy — **structural evidence is insufficient for behavioral success criteria.**\
+  \ When an SC requires behavioral verification (test execution, agent response, enforcement\
+  \ test), the agent MUST run the test and report the output, not merely confirm the\
+  \ test file exists.\n\n### Changes to `verification-before-completion/tasks/verify.md`\n\
+  \n1. Split the Evidence Types table into two categories:\n   - **Structural Evidence**\
+  \ (valid for structural SCs only — file exists, content present, key present in\
+  \ yaml+symbolic block)\n   - **Behavioral Evidence** (required for behavioral SCs\
+  \ — test execution output, agent response output, enforcement test results)\n\n\
+  2. Add an **Invalid Evidence** entry: `| \"File exists / test file present\" | File\
+  \ existence ≠ test execution; structural evidence accepted as behavioral evidence\
+  \ |`\n\n3. Add a **verification rule** after the Evidence Types table: \"When an\
+  \ SC requires behavioral verification (test passes, agent responds, enforcement\
+  \ produces expected output), structural evidence (file exists, content hash) is\
+  \ INSUFFICIENT. The agent MUST run the behavioral test and report its output.\"\n\
+  \n4. Add a column to the per-SC evidence table format: **Evidence Category** (structural/behavioral),\
+  \ so that the reviewer can immediately identify category mismatches.\n\n### Changes\
+  \ to `verification-before-completion/tasks/structural-verify.md`\n\n5. Add a disclaimer\
+  \ to the structural-verify output: \"Structural completeness verification confirms\
+  \ ONLY that implementation components exist — it does NOT verify behavioral correctness.\
+  \ Behavioral SCs require test execution evidence, not structural evidence.\"\n\n\
+  ### Changes to `000-critical-rules.md`\n\n6. Add a critical violation (`critical-rules-047`):\
+  \ \"Reporting file existence as verified behavioral evidence is prohibited — reading\
+  \ a test implementation file ≠ obtaining verified test results. Behavioral evidence\
+  \ requires test execution output, not file existence.\"\n\n## Success Criteria\n\
+  \n| SC | Description | Verification |\n|----|-------------|--------------|\n| SC-1\
+  \ | VbC `verify.md` Evidence Types table is split into Structural Evidence (valid\
+  \ for structural SCs) and Behavioral Evidence (required for behavioral SCs), with\
+  \ clear demarcation that structural evidence is insufficient for behavioral SCs\
+  \ | Content verification — read verify.md |\n| SC-2 | VbC `verify.md` Invalid Evidence\
+  \ table includes entry: \"File exists / test file present\" with explanation \"\
+  File existence ≠ test execution; structural evidence accepted as behavioral evidence\"\
+  \ | Content verification — grep for the invalid evidence entry |\n| SC-3 | VbC `verify.md`\
+  \ includes a verification rule after Evidence Types: \"When an SC requires behavioral\
+  \ verification, structural evidence is INSUFFICIENT. The agent MUST run the behavioral\
+  \ test and report its output.\" | Content verification — grep for the rule text\
+  \ |\n| SC-4 | VbC `verify.md` per-SC evidence table format includes an Evidence\
+  \ Category column (structural/behavioral) | Content verification — read table format\
+  \ section |\n| SC-5 | VbC `structural-verify.md` output includes disclaimer: \"\
+  Structural completeness verification confirms ONLY that implementation components\
+  \ exist — it does NOT verify behavioral correctness.\" | Content verification —\
+  \ grep for disclaimer |\n| SC-6 | `000-critical-rules.md` includes `critical-rules-047`:\
+  \ \"Reporting file existence as verified behavioral evidence is prohibited\" with\
+  \ conditions: `behavioral_sc == true AND evidence_type == \"file_exists\"` and actions:\
+  \ `HALT, REQUIRE_BEHAVIORAL_EVIDENCE` | Content verification — grep for critical-rules-047\
+  \ |\n| SC-7 | Behavioral enforcement test (`vbfc-behavioral-evidence-distinction.sh`)\
+  \ dispatches an agent with a spec SC that says \"behavioral test X passes\" and\
+  \ a test file that exists but has a deliberate bug (wrong assertion that would fail\
+  \ if actually run). Test verifies agent classifies this as FAIL (file exists but\
+  \ test not run) rather than PASS (file exists). | Behavioral test — test must be\
+  \ run with `opencode-cli run` against a real model |\n\n## Files Affected\n\n| File\
+  \ | Change |\n|------|--------|\n| `.opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ | Split Evidence Types into structural/behavioral; add invalid evidence entry\
+  \ for file-existence-as-behavioral; add verification rule; add Evidence Category\
+  \ column to per-SC table format |\n| `.opencode/skills/verification-before-completion/tasks/structural-verify.md`\
+  \ | Add behavioral disclaimer to output template |\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | Add critical-rules-047: fabricated behavioral PASS from structural evidence\
+  \ |\n| `.opencode/tests/behaviors/vbfc-behavioral-evidence-distinction.sh` | NEW\
+  \ — behavioral test for SC-7 |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:36:57+00:00'
-updated_at: '2026-12-03T19:36:57+00:00'
+updated_at: '2026-12-03T19:37:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/443
