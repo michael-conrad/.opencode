@@ -1,9 +1,133 @@
 title: '[BUG] Regression of #2505/#2502: ''approved for pr'' on unstarted ticket halts
   with clarification instead of running the pipeline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+
+  Session 2026-10-06 (repo `opencode-config`, agent model `huggingface/zai-org/GLM-5.3-Flash`):
+  the developer issued **`.opencode#2518 approved for PR`** as the first substantive
+  instruction of the session.
+
+
+  The agent:
+
+  1. Loaded `git-workflow-pr` only, checked `.opencode` branch/tree state (clean,
+  on `main`), found no `feature/2518-*` branch, no commits, no spec, no local issue
+  — and **halted with an open-ended clarification request**: "How would you like to
+  proceed?" plus a constrained reading that the only paths were "fetch work from elsewhere"
+  or "authorize taking #2518 through the pipeline from spec."
+
+  2. Never loaded the `work` gate, never ran spec → plan → implement, never created
+  the feature branch. The pipeline was not started at all.
+
+
+  This is the exact failure mode of #2505 and #2502, recurring against the post-fix
+  deck: the floor''s authorization vocabulary currently states *"authorization carries
+  the item through all pipeline phases up to and including the named phase; intermediate
+  stage authorizations are implied, not separately required"* — and `approved for
+  pr` explicitly appears there. The agent read the vocabulary entry but routed only
+  to `git-workflow-pr`, treated "no work exists" as a halt condition, and asked the
+  developer to authorize what was already authorized.
+
+
+  ### Aggravating detail
+
+
+  When the developer subsequently asked what the fix for #2518 would do, the agent
+  answered — correctly identifying that the fix targets the `verify` skill and floor
+  authorization entries, and correctly stating the pipeline path ("spec → plan → implement
+  → PR... goes through deck governance"). The agent demonstrated it knew the required
+  path in the same session in which it failed to walk it. Knowing the path and not
+  taking it is a stronger signal than not knowing it: this is not an information gap,
+  it is a stage-boundary judgment defect.
+
+
+  ## Why it is a defect
+
+
+  - #2505 established: `approved for pr[: refs]` → run the full pipeline (plan → implement
+  → verify) and open the PR, without halting to re-confirm intermediate stage authorizations.
+  Halt only on genuine ambiguity.
+
+  - #2502 established: a developer-issued terminal-stage approval **is** the human
+  gate for the upstream stages it carries; resolution of "approved for PR on a stage-0
+  ticket" must be mechanical, not left to agent judgment.
+
+  - The #2518 case had **no ambiguity**: the issue is fully specified (suggested fix
+  names the target files and clause text), the repo is identified by session-init
+  routing, and the developer''s correction in-session ("this is a regression, file
+  a bug report") reconfirms the intent.
+
+  - Pattern note (same genre as #2519, #2509, #2517): the deck states the rule, the
+  agent loads a downstream card (`git-workflow-pr`) whose readiness gate then *appears*
+  unsatisfiable, and the agent halts at the apparent gate instead of routing through
+  `work` to satisfy it. The `work` card''s own line — "Also load when unsure which
+  stage applies: halt with an open-ended clarification request rather than guess"
+  — was applied to the wrong question. The stage sequence was never in doubt; only
+  the existence of prior artifacts was, and missing artifacts at stage 0 are what
+  the pipeline exists to produce.
+
+
+  ## Expected behavior
+
+
+  On `.opencode#2518 approved for PR` with stage-0 pipeline state:
+
+  1. Load `work` → route spec → plan → implement → PR, scaled to need.
+
+  2. Create the feature branch (`git-workflow-branch`), draft the spec from the issue''s
+  stated fix, plan, implement (deck governance via `skill-creator` admission gate
+  for `verify`/floor edits), verify, then open the PR.
+
+  3. Halt only for genuinely undecidable questions — not for "the earlier stages haven''t
+  happened yet," which is the normal state of a pipeline that hasn''t been run.
+
+
+  ## Where to fix (candidates)
+
+
+  - The `work` card: when a terminal-stage authorization names a stage whose upstream
+  artifacts do not exist, the card should state that the pipeline runs from the earliest
+  missing stage under the already-granted authorization — and that `git-workflow-pr`''s
+  readiness gate (verify PASS) is reached *by running the pipeline*, not by halting
+  at it.
+
+  - The routing index entry for "about to modify files, or starting implementation"
+  already routes to `work`; the defect is that a terminal authorization + `git-workflow-pr`
+  load short-circuited routing before `work` was ever consulted.
+
+  - Consider whether the floor''s authorization-vocabulary line needs a companion
+  clause: "missing upstream artifacts trigger the pipeline, never a clarification
+  request about the authorization itself."
+
+
+  ## Related
+
+
+  - #2505, #2502 — same defect, closed 2026-10-05; this session shows the fix''s vocabulary
+  is present but insufficient without the `work`-card routing statement.
+
+  - #2518 — the issue the authorization named (open; its fix is deck governance and
+  remains unstarted as a result of this regression).
+
+  - #2519 — same genre: card content exists but the failure path the agent actually
+  takes isn''t guarded.
+
+
+  ## Provenance
+
+
+  - Session date 2026-10-06, repo `opencode-config` (agent deck submodule `.opencode`),
+  agent byline `🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)`.
+
+  - Developer directive in-session: "this is a regression, file a bug report."
+
+
+  ---
+
+  *Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*'
 created_at: '2026-10-06T04:45:31+00:00'
-updated_at: '2026-10-06T04:45:33+00:00'
+updated_at: '2026-12-03T19:00:56+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2525
+remote_url: https://github.com/michael-conrad/.opencode/issues/2525
