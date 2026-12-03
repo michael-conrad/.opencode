@@ -1,0 +1,8 @@
+title: '[BUG] auditor-gemma4 rejects spec success criteria as PRELOADED_CONTEXT_REJECTED
+  — SC_CONFLICT exception violated'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:13:30+00:00'
+updated_at: '2026-12-03T20:13:30+00:00'
