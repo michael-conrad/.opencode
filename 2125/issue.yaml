@@ -1,8 +1,128 @@
 title: '[SPEC] Compact 060-tool-usage.md — move Guidelines Lookup and Todowrite Lifecycle
   to mcp-tool-usage skill card'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `060-tool-usage.md` is ~227 lines / ~15KB. It contains sections that are tool-specific
+  usage patterns (Guidelines Lookup, Todowrite Lifecycle) that belong in the `mcp-tool-usage`
+  skill card, loaded on dispatch. It also contains sections duplicated in `000-critical-rules.md`
+  (Progressive Disclosure, Skill Call Principle).
+
+
+  ## Proposed Solution
+
+
+  ### Remove (duplicated in 000-critical-rules.md):
+
+
+  | Section | Lines | Duplicated In |
+
+  |---|---|---|
+
+  | §0 Progressive Disclosure | 9-20 | 000 (Orchestrator Context Lean) |
+
+  | §8 Skill Call Principle | 198-208 | 000 (DISPATCH_GATE, Canonical Dispatch String)
+  |
+
+
+  ### Move to `mcp-tool-usage` skill card:
+
+
+  | Section | Rationale |
+
+  |---|---|
+
+  | §1 Guidelines Lookup (lines 51-66) | Tool-specific usage pattern — how to read
+  guidelines via `./.opencode/tools/guidelines` |
+
+  | §7 Todowrite Lifecycle (lines 181-196) | Tool-specific lifecycle — `todowrite`
+  lifecycle management |
+
+
+  ### Keep (universal, needed at session start):
+
+
+  - §1 Tool Priority Hierarchy tier summary
+
+  - §1 Prohibited patterns + API Client Mandatory
+
+  - §2 Path Rules (worktree, project_root, .issues/ exemption)
+
+  - §3 Temp Files & Cleanliness
+
+  - §4 Command Restrictions
+
+  - §5 Verification & Audit
+
+  - §6 File Renaming
+
+  - §9 Identity Source Semantics
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Remove §0 Progressive Disclosure | string | grep for absence of ''Progressive
+  Disclosure'' |
+
+  | SC-2 | Remove §8 Skill Call Principle | string | grep for absence of ''Skill Call
+  Principle'' |
+
+  | SC-3 | Move §1 Guidelines Lookup to mcp-tool-usage skill card | string | grep
+  for guidelines lookup rules in mcp-tool-usage/SKILL.md |
+
+  | SC-4 | Move §7 Todowrite Lifecycle to mcp-tool-usage skill card | string | grep
+  for todowrite lifecycle rules in mcp-tool-usage/SKILL.md |
+
+  | SC-5 | All 8 keep sections remain | string | grep for each section header |
+
+  | SC-6 | Final file size < 200 lines | structural | wc -l |
+
+
+  ## Implementation Plan
+
+
+  ### Phase 1: Remove §0 Progressive Disclosure and §8 Skill Call Principle
+
+  ### Phase 2: Move §1 Guidelines Lookup to mcp-tool-usage skill card
+
+  ### Phase 3: Move §7 Todowrite Lifecycle to mcp-tool-usage skill card
+
+  ### Phase 4: Verify all 8 keep sections remain and file is < 200 lines
+
+
+  ## Files Affected
+
+
+  - `.opencode/guidelines/060-tool-usage.md` — compacted
+
+  - `.opencode/skills/mcp-tool-usage/SKILL.md` — receives Guidelines Lookup and Todowrite
+  Lifecycle
+
+
+  ## Risks
+
+
+  - **Content loss**: Removed sections must be verified to exist in 000 or target
+  skill card. Mitigation: SC-1 through SC-4 verify each move/removal.
+
+
+  ## Dependencies
+
+
+  - Depends on 000-critical-rules.md compaction (spec #2121).
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:28:25+00:00'
-updated_at: '2026-12-03T20:28:25+00:00'
+updated_at: '2026-12-03T20:28:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2125
