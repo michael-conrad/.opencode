@@ -1,7 +1,68 @@
 title: '[SPEC] Restore Tier 1 guideline files to opencode.jsonc instructions array'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Root Cause\n\nAt commit `51c338d` (\"feat: load INDEX.md instead of full\
+  \ guideline bodies in session-enforcement.ts\"), the `instructions` array in `.opencode/opencode.jsonc`\
+  \ was changed from loading 7 individual guideline files to loading only `INDEX.md`.\
+  \ This was part of a progressive-disclosure optimization. However, it had an unintended\
+  \ safety-critical consequence:\n\n**The orchestrator (main agent) no longer receives\
+  \ Tier 1 safety mandates at session start.** Guidelines marked Tier 1 contain rules\
+  \ the orchestrator must follow before any sub-agent dispatch. INDEX.md is a trigger-pattern\
+  \ routing table — it tells the agent where to look, not what the rules are.\n\n\
+  ### Defect Class\n\nSafety-critical content was treated as optimization cargo. The\
+  \ `instructions` array was changed from:\n\n```jsonc\n\"instructions\": [\n    \"\
+  .opencode/AGENTS.md\",\n    \".opencode/guidelines/000-critical-rules.md\",\n  \
+  \  \".opencode/guidelines/010-approval-gate.md\",\n    \".opencode/guidelines/020-go-prohibitions.md\"\
+  ,\n    \".opencode/guidelines/060-tool-usage.md\",\n    \".opencode/guidelines/065-verification-honesty.md\"\
+  ,\n    \".opencode/guidelines/075-docs-verification.md\"\n]\n```\n\nto:\n\n```jsonc\n\
+  \"instructions\": [\n    \".opencode/AGENTS.md\",\n    \".opencode/guidelines/INDEX.md\"\
+  \n]\n```\n\nAdditionally, 6 new Tier 1 guideline files were added after this change\
+  \ and have **never** been in the `instructions` array:\n\n- `067-context-completeness.md`\
+  \ — Read all comments before acting\n- `080-code-standards.md` — Attribution, byline\
+  \ format, enforcement test mandate\n- `090-data-integrity.md` — No synthetic data,\
+  \ fail-fast\n- `091-incremental-build.md` — Item decomposition, per-item TDD\n-\
+  \ `117-session-trigger-behavior.md` — No-echo rule for session triggers\n- `130-authority-source.md`\
+  \ — Code is authoritative, check superseding issues\n\n### Directly Caused Violation\n\
+  \nThe orchestrator called `github_merge_pull_request` without authorization because\
+  \ `000-critical-rules.md` §Human-only merge was never loaded into system context.\
+  \ The agent had no knowledge of the prohibition at session start.\n\n### What INDEX.md\
+  \ Says\n\nThe INDEX.md itself annotates `000-critical-rules.md` as \"Always loaded\"\
+  \ — but that annotation is aspirational. The file is only always loaded if it's\
+  \ in the `instructions` array. The annotation is a lie-by-omission.\n\n## Fix Approach\n\
+  \n### Change 1: Restore ALL Tier 1 guideline files to `instructions` array\n\n**File:**\
+  \ `.opencode/opencode.jsonc`\n\nAdd the 6 original files plus the 6 never-loaded\
+  \ Tier 1 files to the `instructions` array, before INDEX.md:\n\n```jsonc\n\"instructions\"\
+  : [\n    \".opencode/AGENTS.md\",\n    \".opencode/guidelines/000-critical-rules.md\"\
+  ,\n    \".opencode/guidelines/010-approval-gate.md\",\n    \".opencode/guidelines/020-go-prohibitions.md\"\
+  ,\n    \".opencode/guidelines/060-tool-usage.md\",\n    \".opencode/guidelines/065-verification-honesty.md\"\
+  ,\n    \".opencode/guidelines/067-context-completeness.md\",\n    \".opencode/guidelines/075-docs-verification.md\"\
+  ,\n    \".opencode/guidelines/080-code-standards.md\",\n    \".opencode/guidelines/090-data-integrity.md\"\
+  ,\n    \".opencode/guidelines/091-incremental-build.md\",\n    \".opencode/guidelines/117-session-trigger-behavior.md\"\
+  ,\n    \".opencode/guidelines/130-authority-source.md\",\n    \".opencode/guidelines/INDEX.md\"\
+  \n]\n```\n\n### Change 2: Update INDEX.md to remove \"Always loaded\" for 000-critical-rules.md\n\
+  \nThe INDEX.md table says `000-critical-rules.md` has `Load When: Always loaded\
+  \ (critical rules)`. After this fix, that is now genuinely true — the file will\
+  \ be loaded via `instructions`. However, the note implies something special about\
+  \ this file. After the fix, all Tier 1 files are always loaded. Update the annotation\
+  \ to reflect the new reality:\n\nChange the `000-critical-rules.md` row's `Load\
+  \ When` column from `Always loaded (critical rules)` to `Instructions array (Tier\
+  \ 1)` — consistent with the other Tier 1 files that are now all in `instructions`.\n\
+  \nActually, simpler: remove the `Load When` special status for `000-critical-rules.md`\
+  \ since the distinction is no longer meaningful. All files in `instructions` are\
+  \ always loaded. The INDEX.md should be a pure description column — the `instructions`\
+  \ array is the actual loading mechanism.\n\n## Success Criteria\n\n1. `000-critical-rules.md`\
+  \ is loaded into orchestrator system context at every session start — verified by\
+  \ checking that a new session has access to critical-rules-003 (human-only merge)\n\
+  2. All 12 Tier 1 guideline files are in `instructions` array — verified by reading\
+  \ `.opencode/opencode.jsonc`\n3. INDEX.md row for `000-critical-rules.md` no longer\
+  \ claims special \"Always loaded\" status — the actual mechanism (instructions array)\
+  \ is the truth\n4. No Tier 1 guideline content is available only via INDEX.md routing\
+  \ — all Tier 1 files are in `instructions`\n5. INDEX.md remains for Tier 2 files\
+  \ that are legitimately loaded on demand by sub-agents\n6. Tier 2 files (`015`,\
+  \ `016`, `045`, `050`, `070`, `086`, `087`, `100`, `115`, `116`, `140-144`, `200-210`)\
+  \ remain sub-agent-only via INDEX.md routing — they do not need orchestrator context\n\
+  \n## Sub-issue Structure\n\nThis is a single-issue fix. No decomposition needed.\n\
+  \n---\n\n\U0001F916 OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:40:36+00:00'
-updated_at: '2026-12-03T19:40:36+00:00'
+updated_at: '2026-12-03T19:40:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/497
