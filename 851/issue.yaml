@@ -3,7 +3,6 @@ title: '[SPEC] Systematic Embedding — Backfill All AI-Agent-Facing Output Touc
   with Dark Prose and Distribution-Shifting Patterns'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '## [SPEC] Systematic Embedding — Backfill All AI-Agent-Facing Output Touchpoints
 
@@ -172,7 +171,7 @@ body: '## [SPEC] Systematic Embedding — Backfill All AI-Agent-Facing Output To
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-05-23T16:11:27Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:46+00:00'
 remote_issue: 851
 remote_url: https://github.com/michael-conrad/.opencode/issues/851
 promoted_at: '2026-08-27T03:25:12.194400+00:00'
