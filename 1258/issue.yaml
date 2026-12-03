@@ -1,7 +1,116 @@
 title: '[SPEC] Fix: Sub-agent detection race condition — move detection into messages.transform'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  The sub-agent detection mechanism in `session-enforcement.ts` is split across two
+  async hooks with a race condition:
+
+
+  1. **`system.transform`** (line 892-913): Queries `input.client.session.get()` for
+  `parentID` via `await`, then populates the module-level `subAgentSessions` Set.
+
+  2. **`messages.transform`** (line 970-978): Checks if session ID is in the Set.
+
+
+  The framework does NOT guarantee that `system.transform`''s `await` completes before
+  `messages.transform` runs. If `messages.transform` executes before the `await input.client.session.get()`
+  resolves, the session ID is never registered in the Set, so `isSubAgent` is always
+  `false` — and the full Core Principles block is injected instead of the Sub-Agent
+  block.
+
+
+  ## Fix Approach
+
+
+  Move sub-agent detection entirely into `messages.transform`. The `_input` parameter
+  (type `PluginInput`) already has `client.session.get()` available — there is no
+  need for the cross-hook Set-based approach.
+
+
+  **Changes:**
+
+  1. Remove the `subAgentSessions` Set (line 317) and the `system.transform` detection
+  block (lines 893-913)
+
+  2. In `messages.transform`, replace the Set lookup with a direct `await _input.client.session.get()`
+  call
+
+  3. Keep the same graceful degradation: on API failure, assume primary session (`isSubAgent
+  = false`)
+
+
+  This eliminates the race condition because detection and injection happen in the
+  same hook, with no cross-hook timing dependency.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Sub-agents dispatched via `task()` receive the `## Core Principles (Sub-Agent)`
+  block instead of the full `## Core Principles (Zero Tolerance)` block | `behavioral`
+  | Dispatch sub-agent, ask it to self-detect which block it received |
+
+  | SC-2 | A behavioral test exists that verifies SC-1 at runtime | `behavioral` |
+  Run the behavioral test and confirm PASS |
+
+  | SC-3 | The three content-verification tests (`sub-agent-session-detection`, `sub-agent-injection-gating`,
+  `sub-agent-operational-guards-unconditional`) still pass | `string` | Run `test-enforcement.sh
+  --tag session-enforcement` and confirm PASS |
+
+
+  ## Affected Files
+
+
+  - `.opencode/plugins/session-enforcement.ts` — Remove `subAgentSessions` Set, move
+  detection into `messages.transform`
+
+
+  ## Risk Assessment
+
+
+  - **Low risk**: The `_input` parameter in `messages.transform` already has `client.session.get()`
+  — this is the same API call `system.transform` was making. The only change is which
+  hook makes it.
+
+  - **Regression**: If `_input.client.session.get()` is not available in `messages.transform`
+  (unlikely, same PluginInput type), the graceful degradation path (`isSubAgent =
+  false`) produces the same behavior as the current broken state — so no regression
+  possible.
+
+  - **Performance**: One additional `await` in `messages.transform` on first turn
+  only. Negligible.
+
+
+  ## Test Assertions
+
+
+  | SC ID | Test Scenario | Assertion |
+
+  |-------|--------------|-----------|
+
+  | SC-1 | `sub-agent-principles-injection` | Behavioral: dispatch sub-agent, verify
+  it receives Sub-Agent block |
+
+  | SC-2 | `sub-agent-principles-injection` | Behavioral: same test, PASS confirms
+  SC-2 |
+
+  | SC-3 | `sub-agent-session-detection` | Content-verification: grep for sub-agent
+  detection in messages.transform |
+
+  | SC-3 | `sub-agent-injection-gating` | Content-verification: grep for isFirstTurn
+  && isSubAgent gating |
+
+  | SC-3 | `sub-agent-operational-guards-unconditional` | Content-verification: grep
+  for unconditional guards |
+
+
+  *Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*'
 created_at: '2026-12-03T20:23:00+00:00'
-updated_at: '2026-12-03T20:23:00+00:00'
+updated_at: '2026-12-03T20:23:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1258
