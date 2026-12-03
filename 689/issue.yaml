@@ -1,7 +1,66 @@
 title: 'Phase 6: Behavioral enforcement tests'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 6: Behavioral enforcement tests
+
+
+  **Parent:** #683
+
+
+  ### New Test Files
+
+
+  | File | Tests |
+
+  |------|-------|
+
+  | `tests/behaviors/content-classification-gate.sh` | Phase 1: classification gate
+  routes stakeholder vs internal correctly |
+
+  | `tests/behaviors/platform-routing-enforcement.sh` | Phase 2: direct github_* calls
+  blocked, dispatcher used |
+
+  | `tests/behaviors/decision-log-local-first.sh` | Phase 4: decision log written
+  to .issues/, not GitHub comment |
+
+  | `tests/behaviors/spec-body-staleness-fix.sh` | Phase 3: body updated when comment
+  revises spec |
+
+
+  ### SC Coverage
+
+
+  | SC | Phase | Criterion | Test |
+
+  |----|-------|-----------|------|
+
+  | SC-1 | 1 | comment.md has classification gate | content-classification-gate.sh
+  |
+
+  | SC-2 | 1 | stakeholder→remote.md, internal→.issues/ | content-classification-gate.sh
+  |
+
+  | SC-3 | 1 | default internal when uncertain | content-classification-gate.sh |
+
+  | SC-4 | 2 | Platform Routing Bypass in 000-critical-rules.md | platform-routing-enforcement.sh
+  |
+
+  | SC-5 | 2 | Platform API Deliberation Prohibited section | platform-routing-enforcement.sh
+  |
+
+  | SC-6 | 2 | 7 new read/query tasks in SKILL.md | platform-routing-enforcement.sh
+  |
+
+  | SC-7 | 2 | Zero direct github_* outside issue-operations/ | platform-routing-enforcement.sh
+  |
+
+  | SC-8 | 3 | Body update on revision | spec-body-staleness-fix.sh |
+
+  | SC-9 | 4 | Decision Log to .issues/ not GitHub | decision-log-local-first.sh |
+
+  | SC-10 | 5 | All 35-40 files route through dispatcher | Per-file verification |
+
+  | SC-11 | 6 | Behavior tests exist | ls tests/behaviors/ |'
 created_at: '2026-12-03T19:56:49+00:00'
-updated_at: '2026-12-03T19:56:49+00:00'
+updated_at: '2026-12-03T19:56:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/689
