@@ -1,7 +1,33 @@
 title: '[PHASE] Phase 5: T5 Git Workflow — Top 6 Models'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 5: T5 Git Workflow — Top 6 Models
+
+
+  **Why this phase exists:** T5 tests the `git-workflow` skill with real git operations
+  in the scratch repo. Only top-performing models proceed — it measures which models
+  can reliably invoke implementation skills.
+
+
+  **What it must accomplish:** Rank models by score from T1-T4 results. Top 3 local
+  + top 3 cloud by score. Tiebreak: lowest total wall-clock time. Each runs T5 with
+  `--git-repo` flag. Scratch repo seeded with seed `tool.py` (no docstring). 6 T5
+  result.json files.
+
+
+  **Dependencies:** Phases 2-4 (results needed for ranking), #294, #296 (assertion
+  reliability)
+
+
+  **Tasks:**
+
+  - Task 6: Rank and Execute T5
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:30+00:00'
-updated_at: '2026-12-03T19:28:30+00:00'
+updated_at: '2026-12-03T19:28:35+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/339
