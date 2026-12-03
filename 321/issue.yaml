@@ -1,7 +1,16 @@
 title: 'Phase 1: Root-Guard Addition — 31 shell + 20 Python scripts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Add filesystem-root guard to all walk-up loops. Phase 1 of plan #320 for spec
+  #317.
+
+
+  - 31 shell scripts: add PARENT check in while loop
+
+  - 20 Python scripts: add parent == _path check
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:26:26+00:00'
-updated_at: '2026-12-03T19:26:26+00:00'
+updated_at: '2026-12-03T19:26:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/321
