@@ -1,7 +1,187 @@
 title: '[PLAN] Hard Failure Discipline — #762'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Spec:** #762
+
+  **Authorization Scope:** for_implementation
+
+  **Label:** plan
+
+
+  ## Summary
+
+
+  Implementation plan for the Hard Failure Discipline spec. Defines a universal pipeline
+  invariant: FAIL is a hard signal at every pipeline stage — never reclassifiable,
+  never softened with INCONCLUSIVE, never accept-at-face-value. The remediation-first
+  sequence (remediate → re-verify → HALT only on double-failure) is embedded in every
+  rule and protocol.
+
+
+  ## SC-to-Test Traceability
+
+
+  | SC | Description | Phase | Behavioral Test Assertion |
+
+  |----|-------------|-------|--------------------------|
+
+  | SC-1 | `critical-rules-hard-fail` rule in 000-critical-rules.md (Tier 2) with
+  remediation-first sequence | 1 | `# SC-1: assert_stderr_pattern_present "critical-rules-hard-fail"`
+  |
+
+  | SC-2 | "Hard Failure Discipline" prose in 065-verification-honesty.md with dark-prose-002
+  + dark-prose-007 | 1 | `# SC-2: assert_stderr_pattern_present "Verification IS Completion"`
+  |
+
+  | SC-3 | INCONCLUSIVE removed from all adversarial-audit/tasks/ files | 2 | `# SC-3:
+  grep for INCONCLUSIVE returns 0` (content-verification) |
+
+  | SC-4 | Verdict self-consistency gate in cross-validate.md | 2 | `# SC-4: assert_stderr_pattern_present
+  "self-consistency"` |
+
+  | SC-5 | Verify-Before-Acceptance protocol in completion-checkpoint.md, result-validation.md,
+  dispatch.md | 3 | `# SC-5: assert_stderr_pattern_present "Verify-Before-Acceptance"`
+  |
+
+  | SC-6 | dark-prose-007 in 020-go-prohibitions.md cost-blind block | 4 | `# SC-6:
+  assert_required_pattern_present "defect-discovery-latency"` |
+
+  | SC-7 | `implementation_complete` → `verification_complete` in 010-approval-gate.md
+  | 4 | `# SC-7: assert_stderr_pattern_present "verification_complete"` |
+
+  | SC-8 | Behavioral test hard-fail-discipline.sh exists and passes | 5 | `# SC-8:
+  behavioral test passes with all assertions` |
+
+
+  ## Phases
+
+
+  ### Phase 1 — Core Rule + Guideline Prose
+
+  - Add `critical-rules-hard-fail` Tier 2 rule to `000-critical-rules.md` with dark-prose-001
+  confirmshaming, remediation-first sequence (remediate → re-verify → HALT only on
+  double-failure)
+
+  - Add "Hard Failure Discipline — Universal Invariant" prose section to `065-verification-honesty.md`
+  with dark-prose-002 identity fusion + dark-prose-007 cost-frame language
+
+  - Add `verification-honesty-hard-fail` symbolic rule to `065-verification-honesty.md`
+
+
+  ### Phase 2 — Binary Verdict Enforcement
+
+  - Remove INCONCLUSIVE from `adversarial-audit/tasks/spec-audit.md`, `test-quality-audit.md`,
+  `plan-fidelity.md`
+
+  - Add verdict self-consistency gate to `adversarial-audit/tasks/cross-validate.md`
+  between Step 5 and Step 6
+
+
+  ### Phase 3 — Verify-Before-Acceptance Protocol
+
+  - Add FAIL status row + Verify-Before-Acceptance protocol (remediation-first, dark-prose-001)
+  to `divide-and-conquer/enforcement/completion-checkpoint.md`
+
+  - Add FAIL result status + FAIL Result Validation Protocol to `divide-and-conquer/enforcement/result-validation.md`
+
+  - Add FAIL to status enum, `error_output` field, FAIL checkpoint step, full protocol
+  to `divide-and-conquer/tasks/dispatch.md`
+
+
+  ### Phase 4 — Dark Prose Injection in Guidelines
+
+  - Add dark-prose-007 to `020-go-prohibitions.md` cost-blind verification block
+
+  - Rename `implementation_complete` → `verification_complete` in `010-approval-gate.md`
+  Authorization Scope table
+
+
+  ### Phase 5 — Behavioral Test
+
+  - Create `.opencode/tests/behaviors/hard-fail-discipline.sh`
+
+  - Covers: FAIL reclassification (cleanup), PASS-with-findings downgrade (auditor),
+  FAIL protocol (sub-agent remediation attempt before HALT)
+
+
+  ## Affected Files
+
+
+  | File | Phase | Change |
+
+  |------|-------|--------|
+
+  | `.opencode/guidelines/000-critical-rules.md` | 1 | Add `critical-rules-hard-fail`
+  Tier 2 rule + dark-prose-001 |
+
+  | `.opencode/guidelines/065-verification-honesty.md` | 1 | Add "Hard Failure Discipline"
+  section + `verification-honesty-hard-fail` rule |
+
+  | `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | 2 | Remove INCONCLUSIVE
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md` | 2 | Remove
+  INCONCLUSIVE |
+
+  | `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md` | 2 | Remove INCONCLUSIVE
+  |
+
+  | `.opencode/skills/adversarial-audit/tasks/cross-validate.md` | 2 | Add verdict
+  self-consistency gate |
+
+  | `.opencode/skills/divide-and-conquer/enforcement/completion-checkpoint.md` | 3
+  | Add FAIL status row + protocol + dark-prose-001 |
+
+  | `.opencode/skills/divide-and-conquer/enforcement/result-validation.md` | 3 | Add
+  FAIL result status + protocol |
+
+  | `.opencode/skills/divide-and-conquer/tasks/dispatch.md` | 3 | Add FAIL to enum
+  + error_output + checkpoint + protocol |
+
+  | `.opencode/guidelines/020-go-prohibitions.md` | 4 | Add dark-prose-007 |
+
+  | `.opencode/guidelines/010-approval-gate.md` | 4 | Rename `implementation_complete`
+  → `verification_complete` |
+
+  | `.opencode/tests/behaviors/hard-fail-discipline.sh` | 5 | New behavioral test
+  |
+
+
+  ## TDD Steps per Phase
+
+
+  Each phase follows: RED → GREEN → REFACTOR → COMMIT per `091-incremental-build.md`.
+
+
+  - **RED:** Write behavioral enforcement test (except Phase 2 which uses content-verification
+  grep) that FAILS before the change
+
+  - **GREEN:** Implement the change
+
+  - **REFACTOR:** Verify consistency, run lint/format
+
+  - **COMMIT:** Test + change committed together
+
+
+  Phase 5 (behavioral test) is special: the test is the deliverable. RED = test exists
+  but fails against unmodified code. GREEN happens when Phases 1-4 merge and the test
+  passes.
+
+
+  ## Dependency Chain
+
+
+  - Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 (sequential — each enables the
+  next)
+
+  - This issue is a blocking dependency of #763 (Accountability/Remediation Ownership
+  Model)
+
+  - Phase 4 dark-prose-007 block in 020-go-prohibitions.md must merge BEFORE #763
+  Phase 1
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:03:07+00:00'
-updated_at: '2026-12-03T20:03:07+00:00'
+updated_at: '2026-12-03T20:03:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/777
