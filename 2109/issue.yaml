@@ -1,6 +1,7 @@
 number: 2109
 title: '[BUG] Agent ignores ''stop'' command — predatory solicitation pattern'
-labels: '[{"name": "approved-for-pr", "color": "ededed", "description": ""}]'
+labels:
+- approved-for-pr
 body: '---
 
   number: 2109
@@ -158,6 +159,7 @@ body: '---
   evidence types | for_pr scope |
 
   '
-updated_at: '2026-07-24T23:19:05+00:00'
+updated_at: '2026-12-03T18:56:24+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2109
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2109
