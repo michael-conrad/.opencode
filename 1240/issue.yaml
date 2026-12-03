@@ -1,7 +1,60 @@
 title: '[Phase 1] skildeck frontmatter validation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1 of #1238
+
+
+  Add `lint_skill_frontmatter()` to skildeck-lint to validate SKILL.md YAML frontmatter
+  against the opencode schema.
+
+
+  ### Checks
+
+  - `name` exists and matches directory name
+
+  - `name` matches regex `^[a-z0-9]+(-[a-z0-9]+)*$`
+
+  - `name` is 1-64 characters
+
+  - `description` exists and is 1-1024 characters
+
+  - `description` value is properly quoted
+
+  - YAML frontmatter parses without error
+
+  - No unknown fields beyond recognized set
+
+  - `license` if present is a valid SPDX identifier
+
+
+  ### Files
+
+  - `.opencode/tools/impl/skildeck/skildeck-lint` — add `lint_skill_frontmatter()`
+
+
+  ### SCs
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | skildeck lint reports error on SKILL.md with unquoted description value
+  | behavioral |
+
+  | SC-2 | skildeck lint reports error on SKILL.md with name not matching directory
+  | behavioral |
+
+  | SC-3 | skildeck lint reports error on SKILL.md with missing required field | behavioral
+  |
+
+  | SC-4 | skildeck lint reports error on SKILL.md with YAML parse failure (unescaped
+  quotes) | behavioral |
+
+  | SC-6 | Valid SKILL.md frontmatter passes skildeck lint with no errors | behavioral
+  |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:22:11+00:00'
-updated_at: '2026-12-03T20:22:11+00:00'
+updated_at: '2026-12-03T20:22:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1240
