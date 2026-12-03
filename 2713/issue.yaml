@@ -3,7 +3,219 @@ title: '[SPEC] SC subject-matter discipline — criteria verify behavior or cont
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  The agent keeps authoring success criteria whose subject is byte-exact equality
+  or what the build toolchain already guarantees, instead of the deliverable''s behavior
+  or content. The developer''s stated rule, 2026-11-04: SCs target the deliverable''s
+  behavior or its content — never byte-exact matches as such, never a check on whether
+  the build tool is doing its job (the verbatim utterance lives in the local spec''s
+  User Intent section).
+
+
+  Measured pattern (research card `.opencode/.issues/research-cards/sc-subject-matter-byte-exact-performativity.md`,
+  2026-11-04): 35 deck-store tickets carry byte-identical/exact language. The observed
+  performative shapes, each read in context:
+
+
+  - **Toolchain-guarantee criteria** — "TypeScript compiles without errors" (`tsc
+  --noEmit`) as an SC (`.opencode#2097` SC-11, root-store #300 SC-11): the instrument
+  observes the toolchain, not the deliverable.
+
+  - **Scope-restatement byte guards** — `.opencode#2618` SC-4 (`floor.md`/`routing.md`
+  byte-identical though the change never touches them); `.opencode#2444`''s read-only
+  "canonical documents byte-identical before/after". The scoped diff already states
+  this.
+
+  - **Manufactured RED** — `.opencode#2460` Item 5: "RED: field-diff check fails against
+  a deliberately mutated fixture (test validates its own sensitivity)" — a RED produced
+  by mutating the input the check reads, then un-mutating it, evidences the check''s
+  sensitivity, never the criterion.
+
+  - **Byte-equality as drift control** — `.opencode#2458` SC-3''s six-card byte-identical
+  inlining, explicitly retired by `.opencode#2618` NREQ-3 as a retired old-deck mechanism,
+  replaced by link integrity.
+
+  - **Count-threshold targets** — the `#2347` SC-8 family, ruled false targets once
+  already (`.opencode#2411`).
+
+
+  Legitimate uses exist and must stay legitimate: byte-exactness where identity or
+  preservation is itself the stated requirement — `.opencode#2346` SC-1b (safety-critical
+  blocks preserved during condensation of the same file), `.opencode#2304` SC-3 (git
+  commands untouched by a prose sweep of that same file), `.opencode#2660` (preserved
+  passages), `.opencode#2643` (archive content preservation), root-store #374 (point-in-time
+  records).
+
+
+  The validators never fired: `.opencode#2643`''s validation defended a byte-identical
+  shorthand as "the only capable reading"; `.opencode#2660`''s validation spent its
+  judgment adjudicating a one-space soft-wrap delta under a byte-exact requirement.
+  `validation-standards.md` findings 5 (incapable instrument) and 7 (trivially-true
+  restatement) name the genus abstractly and passed these criteria in practice.
+
+
+  **Root cause:** `skills/spec/SKILL.md` rule 3 constrains *how* an SC is checked
+  ("behavioral SCs get a runtime verification instrument; structural SCs get a fact-decidable
+  check") and never *what* an SC may be about — "fact-decidable" reads as grep/diff/byte-equality,
+  the easiest decidable check. The implement card''s rule 7 carries the correct rule
+  for tests ("Never test an artifact the build system already guarantees", with offender
+  classes) but nothing equivalent governs SC authoring, so the performative criterion
+  is authored upstream and flows into plans and tests. The `#2411` false-target rule
+  retired to `attic/` in the deck restructure — no live anchor remains — and covered
+  only reduction thresholds. Store precedent feeds the mimicry: the agent reads prior
+  specs and copies the pattern forward.
+
+
+  ## Scope
+
+
+  Two files inside `skills/spec/` — the rules'' content lives with their R-numbers,
+  never in this table:
+
+
+  - `skills/spec/SKILL.md` rule 3 — the authoring-side subject-matter rule (R-1, R-2,
+  R-3).
+
+  - `skills/spec/references/validation-standards.md` — the observed concrete shapes
+  named as judgment descriptions within the existing defect classes (R-4).
+
+
+  ## Approach
+
+
+  Rule 3 gains the subject-matter constraint: an SC''s subject is the deliverable''s
+  behavior (a runtime effect the deliverable owns) or its content (what the deliverable
+  states or contains); the toolchain prohibition; and the byte-exactness reservation
+  with its identity/preservation carve-out. The validation standards gain the five
+  observed shapes as described classes for reviewer judgment — never a keyword table,
+  per that page''s own constitution ("no keyword lists, no trigger-word tables"; judgment,
+  not lexical checks). The new rule subsumes the retired `#2411` false-numerical-target
+  rule — a count/byte/percentage reduction threshold is neither behavior nor content
+  — so no attic restoration is needed and the attic copy stays retired.
+
+
+  ## Requirements
+
+
+  - **R-1 — SC subject matter.** Rule 3 of `skills/spec/SKILL.md` SHALL state that
+  every SC asserts the deliverable''s behavior — a runtime effect the deliverable
+  owns — or its content — what the deliverable states or contains — and nothing else.
+
+  - **R-2 — The toolchain prohibition.** Rule 3 SHALL prohibit, as SC subjects, what
+  the build system or toolchain already guarantees: compilation, packaging, a tool
+  succeeding at its own job.
+
+  - **R-3 — The byte-exactness reservation.** Rule 3 SHALL reserve byte-exact instruments
+  for criteria whose stated requirement is itself identity or preservation — guarding
+  sections of a file the same change edits, point-in-time records, content-preservation
+  moves — and SHALL state that a byte-exact check never substitutes for a behavioral
+  or content criterion, never serves as a reduction target, and never restates the
+  change''s declared scope.
+
+  - **R-4 — The validator-side shapes.** The validation standards'' per-criterion
+  defect classes SHALL name the five observed shapes as judgment descriptions within
+  the existing structure, each carrying the identity/preservation carve-out so legitimate
+  byte-exact criteria are not flagged: the toolchain-guarantee criterion (incapable
+  instrument — the instrument observes the toolchain, not the deliverable); the count/byte/percentage
+  reduction-threshold target (incapable instrument — the instrument answers "how many"
+  when the requirement asks whether the content is right); the scope-restatement byte
+  guard (trivially-true restatement — the scoped diff already states it); byte-equality
+  asserted as drift control where a content or link check answers the criterion''s
+  question (trivially-true restatement); and the manufactured RED (incapable instrument
+  — a RED produced by mutating the input the check reads and un-mutating it evidences
+  the check''s sensitivity, never the criterion). The additions are defect descriptions
+  for reviewer judgment: no keyword list, no trigger-word table, no scripted check.
+
+  - **R-5 — Single sourcing.** The rule SHALL live in exactly one authoring place
+  (the spec card) and one validation place (the validation reference); no other card
+  or reference gains a copy, and the implement card''s existing test-side rule 7 is
+  neither duplicated nor modified.
+
+  - **R-6 — Whole-card conversion.** Each substantively edited file SHALL return its
+  entire normative prose under the deck''s writing discipline (guidelines/ainglish-writing-discipline.md)
+  — the whole-card-on-touch adoption rule.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Rule 3 states the subject-matter constraint — SC subjects are the deliverable''s
+  behavior or content — binding SC authorship | structural | Read rule 3; the operative
+  sentence states the constraint and binds the SC author |
+
+  | SC-2 | Rule 3 prohibits, as SC subjects, what the build system or toolchain already
+  guarantees — compilation, packaging, a tool succeeding at its own job | structural
+  | Read rule 3; the prohibition clause is present with its scope |
+
+  | SC-3 | Rule 3 reserves byte-exact instruments for criteria whose stated requirement
+  is itself identity or preservation, and states that a byte-exact check never substitutes
+  for a behavioral or content criterion, never serves as a reduction target, and never
+  restates the change''s declared scope | structural | Read rule 3; the reservation
+  clause and its three never-clauses are present |
+
+  | SC-4 | The validation standards name the five observed shapes as judgment descriptions
+  inside the existing defect-class structure, with the carve-out stated, and no keyword
+  table or scripted check enters the page | structural | Read the defect classes;
+  each shape present as a described class with its ground; the page''s no-keyword-list
+  constitution intact |
+
+  | SC-5 | The rule is single-sourced: the operative phrasing appears only in the
+  spec card and the validation reference; the implement card is unchanged | structural
+  | Search `skills/` for the rule''s operative phrasing — matches only in the two
+  owning files; `implement/SKILL.md` carries no new copy |
+
+  | SC-6 | Both edited files'' entire normative prose reads under the writing discipline
+  | structural | Read each edited file end-to-end; the discipline''s families hold
+  across the whole normative body (judgment recorded in the validation record) |
+
+  | SC-7 | Deck validation is green after the edits | structural | `./.opencode/tools/skildeck
+  lint` exits 0 |
+
+
+  ## Out of scope
+
+
+  - The plan card and `plan-validation-standards.md` — plans derive entirely from
+  the spec; fixing the source stops the flow.
+
+  - A tests-v2 behavioral pickup scenario — the validation dispatch reading the sharpened
+  reference is the in-flow enforcement point; heavier machinery than the observed
+  failure requires.
+
+  - Retroactive remediation of existing specs'' criteria.
+
+  - The implement card — its rule 7 already states the test-side rule.
+
+  - `floor.md` — card-scoped directive stays card-level (always-loaded surface discipline).
+
+  - Restoring `#2411`''s attic rule — the new rule subsumes it.
+
+
+  ## Impact
+
+
+  Consumers: every spec authored under the deck — the spec card is the authoring gate
+  and the validation standards are the single criteria source every validation dispatch
+  reads. Risk: low — additive prose constraints, no behavior or script surfaces; the
+  residual risk is over-flagging legitimate byte-exact guards, bounded by R-3/R-4''s
+  carve-out. Blast radius: two files in `skills/spec/`; no tool, harness, hook, or
+  script changes. Changing the validation criteria set is deck governance per that
+  page''s own closing rule — this filed spec is that governance act.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2713/
+
+
+  Artifacts for agents: `.opencode/.issues/2713/`.
+
+  '
 created_at: '2026-11-04T20:07:01+00:00'
-updated_at: '2026-12-03T17:58:56+00:00'
+updated_at: '2026-12-03T19:03:54+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2713
+remote_url: https://github.com/michael-conrad/.opencode/issues/2713
