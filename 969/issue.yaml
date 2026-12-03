@@ -1,7 +1,60 @@
 number: 969
 title: '[SPEC-FIX] Remove github MCP perms from all auditor agent cards'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "platform-routing",
-  "color": "ededed", "description": ""}, {"name": "auditor", "color": "ededed", "description":
-  ""}]""'
+labels:
+- spec-fix
+- platform-routing
+- auditor
 github_url: https://github.com/michael-conrad/.opencode/issues/969
 status: closed
+body: "## Problem\n\nAll four auditor agent cards (`auditor-deepseek-flash`, `auditor-gemma4`,\
+  \ `auditor-qwen3.5`, `auditor-mistral-large`) permit `github_issue_read`, `github_search_issues`,\
+  \ and `github_list_issues`. This is a platform routing violation — auditors must\
+  \ work from local spec copies and artifacts only, independent of any remote platform.\n\
+  \nAdditionally, the `closure-verification` task in `adversarial-audit` has hardcoded\
+  \ `github_pull_request_read` and `github_issue_read` calls. This task is inherently\
+  \ platform-dependent and should not live in the adversarial-audit skill at all.\n\
+  \n## Scope\n\nRemove GitHub MCP permissions from auditor agent cards and unload\
+  \ closure-verification to git-workflow cleanup.\n\n## Files Affected\n\n| File |\
+  \ Change |\n|------|--------|\n| `agents/auditor-deepseek-flash.md` | Remove `github_issue_read`,\
+  \ `github_search_issues`, `github_list_issues` from permission block |\n| `agents/auditor-gemma4.md`\
+  \ | Same |\n| `agents/auditor-qwen3.5.md` | Same |\n| `agents/auditor-mistral-large.md`\
+  \ | Same |\n| `skills/adversarial-audit/tasks/closure-verification.md` | Delete\
+  \ — closure verification becomes part of git-workflow cleanup |\n| `skills/adversarial-audit/tasks/spec-summary.md`\
+  \ | Replace `github_pull_request_read` direct calls with references to issue-operations\
+  \ dispatcher |\n| `skills/adversarial-audit/SKILL.md` | Remove `closure-verification`\
+  \ from task list; update cross-references |\n\n## Detailed Changes\n\n### 1. Auditor\
+  \ Agent Cards — Permission Removal\n\nIn each of the 4 `agents/auditor-*.md` files:\n\
+  \n```yaml\n  github_*: deny\n- github_issue_read: allow\n- github_search_issues:\
+  \ allow\n- github_list_issues: allow\n  srclight_*: allow\n```\n\nRemove lines 21-23\
+  \ from all cards. The `github_*: deny` broad rule on line 20 already covers all\
+  \ github tools; the per-tool allow overrides are what need removing.\n\n### 2. SC_CONFLICT\
+  \ Protocol Update\n\nThe SC_CONFLICT step in each auditor card references fetching\
+  \ specs from GitHub. Since auditors no longer have GitHub access, SC_CONFLICT detection\
+  \ MUST use `spec_local_dir` content instead. The protocol becomes:\n\n- Fetch spec\
+  \ from `spec_local_dir` (local filesystem, provided by orchestrator)\n- Compare\
+  \ caller-provided SCs against spec-declared SCs\n- Same conflict/superset/subset/absent\
+  \ classification\n\nNo live GitHub fetch. (`spec_local_dir` is orchestrator-provided,\
+  \ but the auditor independently reads and parses the files — it does not receive\
+  \ the spec body inline.)\n\n### 3. Closure Verification — Removed from adversarial-audit\n\
+  \nDelete the entire `skills/adversarial-audit/tasks/closure-verification.md` task\
+  \ file. The adversarial-audit skill no longer owns post-merge verification. This\
+  \ task was never a proper adversarial audit (single-path deterministic check, not\
+  \ dual cross-family).\n\nPost-merge verification will be added to `git-workflow`\
+  \ cleanup in the parent repo (scoped separately).\n\n### 4. spec-summary.md — Platform\
+  \ Call Routing\n\n`spec-summary.md` has three direct `github_pull_request_read(method=\"\
+  get\"/\"get_files\"/\"get_commits\")` calls. This task runs in the orchestrator's\
+  \ context (spec-summary generator, not an auditor), so it has access to platform\
+  \ APIs. Replace direct calls with `issue-operations` dispatcher invocations.\n\n\
+  ### 5. SKILL.md — Remove closure-verification from task list\n\nRemove the `closure-verification`\
+  \ row from the Tasks table in `skills/adversarial-audit/SKILL.md`.\n\n## Success\
+  \ Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | No auditor agent card permits any `github_*` tool beyond `github_*: deny`\
+  \ | `string` — grep for `github_` permission lines |\n| SC-2 | No `closure-verification.md`\
+  \ exists in skills/adversarial-audit/tasks/ | `structural` — ls |\n| SC-3 | `closure-verification`\
+  \ not listed in adversarial-audit SKILL.md tasks | `string` — grep SKILL.md |\n\
+  | SC-4 | `spec-summary.md` has no direct `github_pull_request_read` calls | `string`\
+  \ — grep spec-summary.md |\n| SC-5 | SC_CONFLICT protocol in auditor cards references\
+  \ no `github_issue_read` | `string` — grep all auditor cards |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/969
+updated_at: '2026-12-03T18:40:48+00:00'
