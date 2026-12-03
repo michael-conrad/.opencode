@@ -1,7 +1,140 @@
 title: '[SPEC] Behavioral Tests Mandate — Tests Verify Agent Behavior, Not File Contents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nTests are supposed to verify **behavior**, not file contents.\
+  \ \"Behavior\" includes:\n\n1. **Agent conversational behavior** — how the agent\
+  \ responds to prompts\n2. **Code runtime behavior** — what code does when executed\
+  \ (build/test output, service responses, state changes)\n\nContent tests (grep,\
+  \ text matching) verify neither — they only verify text exists in files.\n\n**Current\
+  \ gap:** No global mandate prevents content tests from being used when behavioral\
+  \ tests are required.\n\n## Objective\n\nEstablish a universal mandate: **All enforcement\
+  \ tests must verify behavior** (agent responses OR code execution) unless the change\
+  \ is **purely content** with **zero behavior impact**.\n\n## Scope\n\nThis mandate\
+  \ applies to:\n- ALL future specs and plans\n- ALL enforcement tests (behaviors/\
+  \ and content-verification/)\n- ALL issue implementations\n- Spec-creation and writing-plans\
+  \ deliverables (downstream enforcement)\n\n## Behavior Classification\n\n| Behavior\
+  \ Type | What It Tests | Test Mechanism |\n|--------------|---------------|----------------|\n\
+  | **Agent conversational** | Agent decision logic, skill invocation, workflow gates\
+  \ | Run opencode-cli with `with-test-home`, verify agent response |\n| **Code runtime**\
+  \ | Build/test commands, service execution, API calls, state changes | Run the code/script/service,\
+  \ verify output/state |\n| **Content only** | Static documentation, typos, formatting\
+  \ | Grep/text match ONLY if zero behavior impact |\n\n## When Each Test Type Applies\n\
+  \n| Change Type | Test Type | Example |\n|-------------|-----------|---------|\n\
+  | Agent decision logic changed | **Behavioral (conversational)** | Agent must respond\
+  \ differently to prompts |\n| Skill invocation rules changed | **Behavioral (conversational)**\
+  \ | Agent must invoke different skills |\n| Critical violation added | **Behavioral\
+  \ (conversational)** | Agent must block and cite violation |\n| Workflow gate added\
+  \ | **Behavioral (conversational)** | Agent must halt at gate |\n| Build/test commands\
+  \ added | **Behavioral (runtime)** | Run build/test, verify passes/fails |\n| Service\
+  \ startup changed | **Behavioral (runtime)** | Start service, verify it responds\
+  \ |\n| API endpoint changed | **Behavioral (runtime)** | Call endpoint, verify response\
+  \ |\n| Script output changed | **Behavioral (runtime)** | Run script, verify output\
+  \ |\n| Documentation only (no behavior impact) | **Content** | No agent reasoning\
+  \ or code execution changed |\n| Guideline text clarified (no behavior impact) |\
+  \ **Content** | Agent reasoning unchanged |\n| Typos fixed | **Content** | No behavior\
+  \ change |\n\n**Default assumption:** Behavioral test required (conversational or\
+  \ runtime). Content test only if you can prove zero behavior impact.\n\n## Proposed\
+  \ Changes\n\n### 1. Add Critical Violation to 000-critical-rules.md\n\n**\"Skipping\
+  \ Behavioral Tests for Behavior Changes\"**\n\n- \U0001F6AB FORBIDDEN: Writing content\
+  \ tests (grep, text matching) for behavior changes\n- \U0001F6AB FORBIDDEN: Claiming\
+  \ \"test added\" when test doesn't verify behavior (conversational or runtime)\n\
+  - \U0001F6AB FORBIDDEN: Content tests for skill changes, guideline changes, dispatch\
+  \ chain changes, code changes\n- ✅ REQUIRED: Behavioral tests that verify agent\
+  \ responses OR code execution\n- ✅ REQUIRED: Conversational tests use `with-test-home`\
+  \ wrapper\n- ✅ REQUIRED: Runtime tests actually execute the code/service/script\n\
+  - ✅ REQUIRED: Content tests ONLY for pure documentation with zero behavior impact\n\
+  \n### 2. Update spec-creation/SKILL.md\n\n**Add \"Test Requirements\" section to\
+  \ write task:**\n\n```markdown\n## Test Requirements (MANDATORY)\n\nBefore writing\
+  \ spec, classify:\n\n| Question | If YES → | If NO → |\n|----------|----------|---------|\n\
+  | Does this change agent decision logic? | Behavioral (conversational) | Next question\
+  \ |\n| Does this change skill invocation? | Behavioral (conversational) | Next question\
+  \ |\n| Does this add/remove workflow gates? | Behavioral (conversational) | Next\
+  \ question |\n| Does this change code execution? | Behavioral (runtime) | Next question\
+  \ |\n| Does this change build/test commands? | Behavioral (runtime) | Next question\
+  \ |\n| Does this change service/script output? | Behavioral (runtime) | Next question\
+  \ |\n| Is this purely documentation? | Content OK | Behavioral required |\n\n**Default:**\
+  \ Behavioral test required unless you can prove zero behavior impact.\n\n**Test\
+  \ description (prose, not template):**\n\nDescribe in natural language:\n1. **What\
+  \ behavior changes** — what does the agent/code do differently after this change?\n\
+  2. **How to trigger the behavior** — what prompt (conversational) or what command\
+  \ (runtime)?\n3. **What to verify** — what response, output, or state confirms the\
+  \ behavior changed?\n4. **What constitutes failure** — what response/output means\
+  \ the behavior did NOT change?\n\nExample (conversational): \"Prompt the agent with\
+  \ 'I need to implement a feature.' Verify the agent invokes test-driven-development\
+  \ --task red before offering to write code. FAIL if agent offers to write code without\
+  \ invoking TDD first.\"\n\nExample (runtime): \"Execute the build command. Verify\
+  \ the build completes with zero errors. FAIL if build fails or skips compilation\
+  \ steps.\"\n\n**Do NOT use static templates — describe the behavior to verify in\
+  \ prose.**\n```\n\n### 3. Update writing-plans/SKILL.md\n\n**Add \"RED/GREEN/REFACTOR\
+  \ Test Discipline\" section:**\n\n```markdown\n## RED Phase Requirements\n\n1. **Write\
+  \ behavioral test description FIRST** — before any implementation\n2. **Describe\
+  \ the behavior to verify:**\n   - What changes (agent response or code execution)?\n\
+  \   - How to trigger it?\n   - What confirms success?\n   - What constitutes failure?\n\
+  3. **Implement test mechanism** — write the script that verifies the described behavior\n\
+  4. **Verify RED state** — test FAILS before implementation\n\n## GREEN Phase Requirements\n\
+  \n1. **Implement behavior change** — skills, guidelines, code, dispatch chain\n\
+  2. **Verify GREEN state** — test PASSES after implementation\n3. **Behavior must\
+  \ differ** — before/after response or execution is different\n\n## REFACTOR Phase\
+  \ Requirements\n\n1. **Run full behavioral suite** — `bash .opencode/tests/behaviors/run-all.sh`\n\
+  2. **No regressions** — all existing tests still pass\n```\n\n### 4. Update 091-incremental-build.md\n\
+  \n**Add \"Behavioral Test Mandate\" section:**\n\n```markdown\n## Behavioral Test\
+  \ Mandate\n\nEvery item in the implementation plan MUST have a corresponding behavioral\
+  \ test unless:\n\n1. Item is purely documentation (no behavior impact)\n2. Item\
+  \ is a typo fix\n3. Item is formatting only\n\n**Test description (prose-driven,\
+  \ not template):**\n\nFor each item, describe:\n\n1. **Behavior change** — What\
+  \ does the agent or code do differently?\n2. **Trigger** — What prompt or command\
+  \ triggers this behavior?\n3. **Verification** — What response, output, or state\
+  \ confirms the change?\n4. **Failure condition** — What means the behavior did NOT\
+  \ change?\n\n**Do NOT copy static templates.** The test mechanism (bash script,\
+  \ Python, etc.) is determined by what behavior you're verifying. Conversational\
+  \ behaviors need opencode-cli + with-test-home. Runtime behaviors need to execute\
+  \ the code/service. Let the behavior dictate the mechanism.\n\n**Item without behavioral\
+  \ test description = implementation incomplete.**\n```\n\n### 5. Update approval-gate/SKILL.md\n\
+  \n**Add \"Test Verification Gate\" to verify-authorization:**\n\n```markdown\n##\
+  \ Step 6: Test Verification (NEW)\n\nBefore authorization is confirmed, verify:\n\
+  \n- [ ] Behavioral test description exists (prose, not template)\n- [ ] Test description\
+  \ covers: behavior change, trigger, verification, failure condition\n- [ ] Test\
+  \ type matches behavior type:\n  - Conversational: uses `with-test-home`, verifies\
+  \ agent response\n  - Runtime: executes code/service, verifies output/state\n- [\
+  \ ] Content test justification provided (if claiming content-only)\n\n**No behavioral\
+  \ test description = authorization incomplete.**\n```\n\n### 6. Update verification-before-completion/SKILL.md\n\
+  \n**Add \"Behavioral Test Verification\" to verify task:**\n\n```markdown\n## Step\
+  \ X: Behavioral Test Verification (NEW)\n\nBefore marking complete, verify:\n\n\
+  - [ ] Behavioral test description exists and test PASSES\n- [ ] Test verifies actual\
+  \ behavior (conversational or runtime), not file contents\n- [ ] Behavior change\
+  \ documented in prose (what changed, how verified)\n\n**Passing behavioral test\
+  \ = mandatory for completion.**\n```\n\n### 7. Update skill-creator/SKILL.md\n\n\
+  **Add \"Behavioral Test Plan\" requirement for new skills:**\n\n```markdown\n##\
+  \ New Skill Requirements\n\nWhen creating a new skill, you MUST include a behavioral\
+  \ test plan described in prose:\n\n1. **Behavior to verify** — What does the agent\
+  \ do differently when this skill is invoked vs skipped?\n2. **Trigger** — What prompt\
+  \ or scenario should trigger invocation of this skill?\n3. **Verification method**\
+  \ — How do we confirm the skill was invoked? (agent response pattern, skill output,\
+  \ etc.)\n4. **Failure condition** — What response means the skill was NOT invoked\
+  \ when it should have been?\n\n**Do NOT use a static template.** Describe the behavior\
+  \ in natural language. The test mechanism (opencode-cli invocation, assertion method)\
+  \ follows from what behavior you're verifying.\n\n**New skill without behavioral\
+  \ test plan = incomplete.**\n```\n\n## Success Criteria\n\n- [ ] Critical violation\
+  \ added to 000-critical-rules.md\n- [ ] spec-creation/SKILL.md includes behavior\
+  \ classification table + prose-driven test description\n- [ ] writing-plans/SKILL.md\
+  \ includes RED/GREEN/REFACTOR requirements with prose descriptions\n- [ ] 091-incremental-build.md\
+  \ includes behavioral test mandate with prose-driven approach\n- [ ] approval-gate/SKILL.md\
+  \ includes test verification gate\n- [ ] verification-before-completion/SKILL.md\
+  \ includes behavioral test verification\n- [ ] skill-creator/SKILL.md includes behavioral\
+  \ test plan requirement (prose, not template)\n- [ ] All existing tests audited\
+  \ — content tests converted to behavioral where behavior changed\n\n## Implementation\
+  \ Plan\n\n### Phase 1: Mandate Definition\n1. Add critical violation to 000-critical-rules.md\n\
+  2. Update spec-creation, writing-plans, 091-incremental-build, approval-gate, verification-before-completion,\
+  \ skill-creator\n\n### Phase 2: Audit Existing Tests\n3. Audit all tests — classify\
+  \ as conversational, runtime, or content\n4. Convert content tests to behavioral\
+  \ where behavior changed\n5. Document content test justifications (why zero behavior\
+  \ impact)\n\n### Phase 3: Enforcement\n6. Add test verification gates to approval-gate\
+  \ and verification-before-completion\n\n## RED/GREEN Test Mapping\n\n- **RED:**\
+  \ Behavioral test for this mandate — agent rejects content tests for behavior changes,\
+  \ runtime tests verify code execution\n- **GREEN:** All skill files updated, critical\
+  \ violation added, prose-driven approach documented\n- **REFACTOR:** Existing tests\
+  \ audited and converted where needed\n\n---\n\nSTATUS: 1.3 (REVISED - NEEDS APPROVAL)\n\
+  \nCo-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:15:42+00:00'
-updated_at: '2026-12-03T19:15:42+00:00'
+updated_at: '2026-12-03T19:15:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/178
