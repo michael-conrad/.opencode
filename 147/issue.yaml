@@ -4,4 +4,49 @@ title: '[SPEC-FIX] Cross-Validate Output-Integrity Gate — Zero-Tolerance Verdi
 labels:
 - SPEC-FIX
 status: closed
-updated_at: '2026-12-03T18:18:46+00:00'
+updated_at: '2026-12-03T18:38:07+00:00'
+body: '## Bug Report
+
+
+  **Issue:** Agent checks parent repo remotes (which has 0 by design in submodule-local
+  mode) and incorrectly concludes "cannot push" instead of operating within submodule
+  directory where remote exists.
+
+
+  **Root Cause:** Context pollution from parent repo git state. Agent ran `git remote
+  -v` from parent repo root instead of `cd .opencode && git remote -v`.
+
+
+  **Impact:** PR creation blocked for submodule work despite submodule having full
+  remote access.
+
+
+  ## Fix Approach
+
+
+  1. Add guideline rule: "When `github.identity_source == submodule`, ALL git operations
+  MUST run from submodule directory"
+
+  2. Add skill enforcement: `git-workflow --task pr-creation` must verify it''s operating
+  in correct repo context before checking remotes
+
+  3. Add behavioral test: Verify agent creates PR from submodule context when working
+  on submodule files
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] Guideline amendment in `060-tool-usage.md` or `000-critical-rules.md` documenting
+  submodule git operation context
+
+  - [ ] Skill enforcement in `git-workflow --task pr-creation` or `pre-work` verifying
+  correct repo context
+
+  - [ ] Behavioral test verifying submodule PR creation workflow
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)
+
+  '
+remote_url: https://github.com/michael-conrad/.opencode/issues/147
