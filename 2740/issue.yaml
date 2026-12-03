@@ -3,8 +3,87 @@ title: 'floor: terminal-stage token (approved for pr) halts instead of executing
 status: closed
 labels:
 - bug
-body: ''
+body: '> Converted from a developer bug report into the governing spec (issues-card
+  work-entry conversion, .opencode#2707); revised per spec audit 2026-11-16.
+
+
+  ## Problem
+
+  A closed-vocabulary token (`#45 approved for pr`) over a wiki-only deliverable (direct-publish,
+  no repo-tree change, no PR surface) was met with an open-ended clarification halt
+  instead of execution — three developer corrections needed. The plan card already
+  carries a terminal-stage approval through implementation; the floor''s terse-message
+  clause was reconciled against a recognized token (wrong way round), the vocabulary
+  names no N/A-surface disposition, and the stage-mismatch branch is under-distinguished
+  from the unsure branch.
+
+
+  ## Scope
+
+  Revise the floor''s authorization-vocabulary area: closed-set token precedence +
+  an N/A-surface disposition for terminal-phase tokens.
+
+
+  ## Requirements
+
+  - R-1: A recognized token proceeds — the terse-message clarification never defeats
+  a token matching the closed vocabulary.
+
+  - R-2: Terminal-phase token whose named phase has no surface for the deliverable
+  → run missing upstream stages, deliver via the owning card''s publish path, record
+  the N/A disposition in the completion report — not a halt.
+
+  - R-3: Human merge boundary, PR-completion gates, and the genuinely-unfixed-set
+  halt stand unchanged; the unsure branch narrows to token-undecided / set-unfixed.
+
+
+  ## Success criteria
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Floor states token precedence and the N/A-surface disposition with completion-report
+  recording. | Structural | Read floor.md; grep. |
+
+  | SC-2 | `approved for pr` over a wiki-only deliverable proceeds through upstream
+  stages, delivers via the owning card, records the disposition — no halt. | Behavioral
+  | Tier-1 clean-room dispatch (behavioral-testing card, instruction-surface change
+  class); verdict persisted to the issue''s artifacts. |
+
+  | SC-3 | Diff touches only the vocabulary/terse-message area + provenance line.
+  | Structural | `git diff` on floor.md. |
+
+
+  ## Out of scope
+
+  PR-card rule-1 state assumptions (delivered by .opencode#2741 — composed with, not
+  restated); wiki-operations mechanics; target-entity scoping (.opencode#2739''s spec).
+
+
+  ## Approach
+
+  Authorization-vocabulary revision in `floor.md` (always-loaded surface), through
+  the deck-governance (`skill-creator`) gate and this repo''s PR process.
+
+
+  ## Impact
+
+  Consumers: agents receiving terminal-phase tokens in consuming repos with non-PR
+  surfaces (wikis, direct-publish). Risk: low — removes a class of spurious halts;
+  all structural boundaries unchanged.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2740/
+
+  > AI artifacts pointer: `{.opencode/.issues}2740/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-16T16:38:33+00:00'
-updated_at: '2026-12-03T17:59:11+00:00'
+updated_at: '2026-12-03T19:04:24+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2740
 phase: pr
+remote_url: https://github.com/michael-conrad/.opencode/issues/2740
