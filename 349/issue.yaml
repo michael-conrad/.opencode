@@ -1,8 +1,88 @@
 title: '[SPEC-FIX] Behavioral Enforcement Tests Must Be Individual Self-Contained
   Files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Behavioral enforcement tests are being embedded in uber test scripts (`run-all.sh`)
+  and integration orchestration scripts instead of being standalone individual test
+  files in `scenarios/`. This creates three structural problems:
+
+
+  1. **Scope-limiting is impossible** — `--scenario` filtering can''t isolate individual
+  behavioral assertions when they''re all tangled in one monolithic script. Running
+  the full suite every time wastes context budget.
+
+  2. **Cross-contamination** — multiple behavioral concerns coexist in a single file,
+  violating the Single Concern Principle (000-critical-rules.md §SCP).
+
+  3. **Clean-room dispatch is blocked** — sub-agents cannot be dispatched against
+  one behavioral rule when it''s embedded in a wrapper script alongside unrelated
+  assertions.
+
+
+  ## Root Cause
+
+
+  No guideline mandates that behavioral enforcement tests must be self-contained individual
+  files. The behavioral test infrastructure (`scenarios/`, `run-all.sh`, `helpers.sh`)
+  was built incrementally and grew organically, leading to assertion logic creeping
+  into orchestration layers.
+
+
+  ## Fix Approach
+
+
+  Add a critical rule to `080-code-standards.md` (or a new behavioral-testing guideline)
+  mandating:
+
+
+  1. Every behavioral enforcement test MUST be its own self-contained file in `scenarios/`
+
+  2. No behavioral assertion logic may be embedded in `run-all.sh`, `helpers.sh`,
+  or any orchestration script
+
+  3. `run-all.sh` and `helpers.sh` exist ONLY for orchestration/dispatch — zero behavioral
+  assertions inline
+
+  4. The enforcement test mandate in `080-code-standards.md` must be updated to specify
+  individual file requirements
+
+
+  ## Success Criteria
+
+
+  - **SC-1:** A rule is added to `080-code-standards.md` or a new behavioral testing
+  guideline mandating that every behavioral enforcement test must be in its own self-contained
+  file
+
+  - **SC-2:** A behavioral enforcement test verifies that the agent creates individual
+  files, not monolithic scripts with embedded assertions
+
+  - **SC-3:** Existing `scenarios/` files are audited for violations (uber-files containing
+  multiple independent behavioral assertions)
+
+
+  ## Affected Files
+
+
+  - `.opencode/guidelines/080-code-standards.md` — or a new behavioral-testing guideline
+  section
+
+
+  ## Related Issues
+
+
+  - #296
+
+  - #345
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:29:43+00:00'
-updated_at: '2026-12-03T19:29:43+00:00'
+updated_at: '2026-12-03T19:29:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/349
