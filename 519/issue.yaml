@@ -1,8 +1,103 @@
 title: '[SPEC-FIX] Cleanup creates submodule-only PRs instead of leaving dirty pointer
   on dev'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe `git-workflow --task cleanup` execution created a standalone\
+  \ submodule-pointer PR (#73 in `opencode-config`) instead of leaving the submodule\
+  \ pointer dirty on `dev`. The cleanup task file (`branch-cleanup.md` Step 1.7) explicitly\
+  \ prohibits this, but a **critical-rules-048 violation** caused the regression:\
+  \ the orchestrator bypassed the mandatory `skill()` invocation, read the task file\
+  \ into context, and dispatched a generic sub-agent with custom instructions that\
+  \ overrode the task file.\n\n## Regression\n\nWhen running cleanup after PR #518\
+  \ merged in `.opencode/`:\n\n1. **What should have happened:**\n   - Invoke `skill({name:\
+  \ \"git-workflow\"})` to load the cleanup task\n   - The cleanup task (already in\
+  \ the skill's context) executes with all enforcement gates\n   - Task file Step\
+  \ 1.7: leave submodule pointer dirty on `dev`\n   - Task file Step 3: delete merged\
+  \ branch, verify clean state, HALT\n\n2. **What actually happened:**\n   - Orchestrator\
+  \ **read the task files** (`cleanup/branch-cleanup.md`, `cleanup/verify-merge.md`,\
+  \ `cleanup/issue-closure.md`) into its own context via `read` tool\n   - Orchestrator\
+  \ **did NOT invoke `skill({name: \"git-workflow\"})`**\n   - Orchestrator dispatched\
+  \ a **generic sub-agent** with a **custom prompt** containing: \"Stage the submodule\
+  \ pointer: `git add .opencode`\" and \"Commit: `git commit -m ...`\"\n   - The custom\
+  \ prompt **overrode** the task file's explicit prohibition (Step 1.7)\n   - Result:\
+  \ PR #73 created in `opencode-config` — a submodule-only bump PR\n\n## Root Cause:\
+  \ critical-rules-048 Violation\n\nThis is a direct instance of **critical-rules-048**\
+  \ (Pre-reading skill task files and executing steps inline instead of dispatching\
+  \ via `skill()`):\n\n| Violation | What Happened |\n|-----------|---------------|\n\
+  | Skill task file read | Orchestrator read `cleanup/*.md` files into context |\n\
+  | Skill NOT dispatched | `skill({name: \"git-workflow\"})` never called |\n| Inline\
+  \ execution followed | Generic sub-agent executed steps from custom prompt, not\
+  \ from loaded skill |\n| Enforcement gates skipped | Pre-commit hook, work state\
+  \ validation, task entry/exit criteria all bypassed |\n\nThe custom sub-agent prompt\
+  \ included steps that:\n1. Were not derived from the loaded skill context\n2. Contradicted\
+  \ the task file's explicit rules\n3. Created side effects (PR creation) the task\
+  \ file prohibits\n\n## Fix Approach\n\n### Immediate: Strengthen task file (already\
+  \ applied in commit)\n\nIn `cleanup/branch-cleanup.md` Step 1.7, added:\n- \U0001F6AB\
+  \ FORBIDDEN: Creating a PR whose sole purpose is to update a submodule pointer\n\
+  - \U0001F6AB FORBIDDEN: Running `git add .opencode`, `git commit`, or any git operation\
+  \ that commits the submodule pointer during cleanup\n- ✅ REQUIRED: Submodule pointer\
+  \ updates happen on feature branches during pre-work (Step 3.5), never on `dev`\
+  \ during cleanup\n\n### Structural: Dispatch chain audit\n\nThe `divide-and-conquer`\
+  \ or `finishing-a-development-branch` orchestration that triggers cleanup must ensure:\n\
+  - `skill({name: \"git-workflow\"})` is ALWAYS invoked with `--task cleanup`\n- No\
+  \ custom prompts override task file instructions\n- Sub-agents receive ONLY `{ branch_name,\
+  \ worktree.path, github.owner, github.repo }`, NOT step-by-step instructions\n\n\
+  ### Guideline enforcement\n\nConsider adding to `000-critical-rules.md`:\n- Symbolic\
+  \ rule: `cleanup-submodule-pr-creation` — standalone submodule-only PR creation\
+  \ during cleanup is a critical violation\n- Reference: `critical-rules-048` as the\
+  \ parent violation class\n\n## Affected Files\n\n- `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ — strengthened prohibition (already committed)\n- `.opencode/skills/git-workflow/tasks/cleanup/verify-merge.md`\
+  \ — verify no custom override paths\n- `.opencode/skills/divide-and-conquer/` —\
+  \ ensure cleanup dispatch uses `skill()` not custom prompt\n- Optionally: `.opencode/guidelines/000-critical-rules.md`\
+  \ — add symbolic rule for standalone submodule-only PR creation\n\n## References\n\
+  \n- #516 — Skill Dispatch Mandate (the rule that was violated to cause this regression)\n\
+  - `cleanup/branch-cleanup.md` Step 1.7 (correctly prohibits submodule pointer commits)\n\
+  - `pre-work.md` Step 3.5 (correctly commits submodule bump on feature branch)\n\
+  - AGENTS.md Submodule Discipline section\n- critical-rules-048 — Skill Pre-Read\
+  \ + Inline Execution violation\n\n---\n\n## PLAN\n\n**Classification:** Single-task\
+  \ spec-fix (one coherent concern: prevent skill-bypass during cleanup dispatch)\n\
+  \n**Rationale:** The fix targets a single causal chain — orchestrator bypasses `skill()`\
+  \ in cleanup dispatch. All modifications serve this one concern.\n\n### Phase 1:\
+  \ Audit and fix divide-and-conquer dispatch chain\n\n**Affected file:** `.opencode/skills/divide-and-conquer/tasks/assemble-work.md`\n\
+  \n| SC-ID | Success Criterion |\n|-------|-------------------|\n| SC-1 | `assemble-work.md`\
+  \ Step 5 explicitly requires invoking `git-workflow` via `skill({name: \"git-workflow\"\
+  , args: \"--task cleanup\"})` — no custom prompts, no inline steps |\n| SC-2 | `assemble-work.md`\
+  \ Sub-Agent Dispatch Audit table includes constraint: dispatch context for cleanup\
+  \ sub-agents MUST NOT contain step-by-step instructions, tool recipes, or git commands\
+  \ |\n\n**Changes:**\n1. In Step 5 (Post-Work Review-Prep), after \"Run git-workflow\
+  \ --task review-prep for the work branch\", add enforcement gate: \"\U0001F6AB REQUIRED:\
+  \ The cleanup step MUST be invoked via `skill({name: \"git-workflow\", args: \"\
+  --task cleanup\"})`. Reading task files and dispatching a custom sub-agent with\
+  \ inline instructions is a critical-rules-048 violation.\"\n2. In Sub-Agent Dispatch\
+  \ Audit table, add row for cleanup dispatch context restrictions: only `{ branch_name,\
+  \ worktree.path, github.owner, github.repo }` permitted.\n3. Add a new mandatory\
+  \ rule (#12): \"Cleanup dispatch MUST use skill() — no custom prompts, no inline\
+  \ task file reads\"\n\n### Phase 2: Audit and fix finishing-a-development-branch\
+  \ dispatch chain\n\n**Affected file:** `.opencode/skills/finishing-a-development-branch/tasks/checklist.md`\n\
+  \n| SC-ID | Success Criterion |\n|-------|-------------------|\n| SC-3 | `checklist.md`\
+  \ Post-Merge Cleanup Verification section requires `skill({name: \"git-workflow\"\
+  , args: \"--task cleanup\"})` invocation — not custom dispatch |\n| SC-4 | `checklist.md`\
+  \ includes explicit prohibition against reading cleanup task files and dispatching\
+  \ custom sub-agents |\n\n**Changes:**\n1. In Post-Merge Cleanup Verification section\
+  \ (line 96), strengthen the cleanup trigger from a checklist item to an enforcement\
+  \ gate:\n   - Change \"git-workflow --task cleanup invoked after PR merge confirmation\"\
+  \ to explicitly reference `skill({name: \"git-workflow\", args: \"--task cleanup\"\
+  })`\n   - Add: \"\U0001F6AB FORBIDDEN: Reading cleanup task files into context and\
+  \ dispatching a generic sub-agent with custom instructions. This is a critical-rules-048\
+  \ violation.\"\n2. Add Sub-Agent Dispatch Audit section if missing, or extend existing\
+  \ one with cleanup-specific constraints.\n\n### Phase 3: Add symbolic rule to 000-critical-rules.md\
+  \ (optional)\n\n| SC-ID | Success Criterion |\n|-------|-------------------|\n|\
+  \ SC-5 | Symbolic rule exists in 000-critical-rules.md for standalone submodule-only\
+  \ PR creation during cleanup |\n\n**Changes:**\n1. Add symbolic rule to the yaml+symbolic\
+  \ block:\n\n```yaml\n  - id: critical-rules-049\n    title: \"Standalone submodule-only\
+  \ PR creation during cleanup is a critical violation\"\n    conditions:\n      all:\n\
+  \        - \"pipeline_stage == 'cleanup'\"\n        - \"pr_created == true\"\n \
+  \       - \"pr_changes_only_submodule == true\"\n    actions:\n      - HALT\n  \
+  \  conflicts_with: [critical-rules-048]\n    requires: []\n    triggers: [git-workflow]\n\
+  \    source: \"000-critical-rules.md §critical-rules-049\"\n```\n\n### PR Strategy\n\
+  \nSingle PR targeting `dev` in `michael-conrad/.opencode`. All three phases combined.\n\
+  \n### Halt-At\n\n`review-prep` — standard scope. No PR creation without explicit\
+  \ instruction.\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:43:00+00:00'
-updated_at: '2026-12-03T19:43:00+00:00'
+updated_at: '2026-12-03T19:43:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/519
