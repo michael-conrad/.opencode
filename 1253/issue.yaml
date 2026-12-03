@@ -1,6 +1,6 @@
 number: 1253
 title: '[SPEC-FIX] Fix requires-python tilde specifier in all PEP 723 scripts'
-labels: '[]'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/1253
 status: closed
 body: '## Problem
@@ -210,6 +210,7 @@ body: '## Problem
   **
 
   '
-updated_at: '2026-10-17T02:25:59+00:00'
+updated_at: '2026-12-03T18:42:18+00:00'
 closed_at: '2026-10-17T02:25:59+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/1253
