@@ -1,7 +1,65 @@
 title: '[PLAN] Implement Documentation Sources Section (Issue #499)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# PLAN: Implement Documentation Sources Section
+
+
+  Implements spec #499 (Documentation Sources section for spec template).
+
+
+  **Parent issue:** #479
+
+
+  ## Phases
+
+
+  ### Phase 1: Add Documentation Sources section to `guidelines/143-planning-spec-templates.md`
+
+  - Add Documentation Sources as content coverage checklist item
+
+  - Add example Documentation Sources table to example spec variant
+
+
+  ### Phase 2: Add example spec with Sources to `guidelines/144-planning-spec-examples.md`
+
+  - Add a standard feature spec example that includes populated Documentation Sources
+
+  - Demonstrate all 5 source categories
+
+
+  ### Phase 3: Update `skills/spec-creation/tasks/write.md` template
+
+  - Add Documentation Sources as structured section in Step 1 (assemble spec)
+
+  - Document source categories
+
+
+  ### Phase 4: Update `skills/adversarial-audit/tasks/spec-audit.md`
+
+  - Add "Documentation Sources present and populated" criterion to evaluation criteria
+  table
+
+  - FAIL if missing or empty
+
+  - Add yaml+symbolic rule for Documentation Sources requirement
+
+
+  ### Phase 5: Update `skills/verification-enforcement/SKILL.md`
+
+  - Add reference to Documentation Sources as required section
+
+  - Cross-reference to spec-audit enforcement
+
+
+  ## Sub-Issues
+
+
+  Each phase tracked as sub-issue.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:40:58+00:00'
-updated_at: '2026-12-03T19:40:58+00:00'
+updated_at: '2026-12-03T19:41:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/501
