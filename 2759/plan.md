@@ -226,4 +226,4 @@ additionally carries item 2's release instance.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

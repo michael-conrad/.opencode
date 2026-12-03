@@ -1,5 +1,5 @@
 # Concern map for .opencode#2434 (backfill — retroactive)
-# Generated: 2026-09-04 by OpenCode (ollama-cloud/glm-5.3-flash)
+# Generated: 2026-09-04 by OpenCode
 # Decomposes the 11 SCs into concern groups, each mapped to a phase boundary.
 concern_groups:
   - group_id: "A-harness-hardening"

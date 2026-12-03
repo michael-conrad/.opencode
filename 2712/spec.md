@@ -139,4 +139,4 @@ bundled-scope evidence); R-3 ← the brainstorm's enforcement decision
 (proactive over reactive-only); R-4 ← the developer's stated constraint
 (2026-11-04).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

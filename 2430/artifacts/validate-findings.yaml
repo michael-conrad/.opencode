@@ -124,4 +124,4 @@ archived_content: |
       without Dispatch lines) is verified remediated in-plan. One advisory carried forward (SC-5
       RED folded into GREEN step 29 — same-phase, documented, not a triplet split). Overall: PASS.
 
-    co-authored_with_ai: "OpenCode (ollama-cloud/glm-5.3-flash)"
+    co-authored_with_ai: "OpenCode"

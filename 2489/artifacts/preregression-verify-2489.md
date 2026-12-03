@@ -2,7 +2,7 @@
 
 status: PASS
 verified: 2026-10-03T01:00Z
-verifier: 🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+verifier: 🤖 OpenCode
 
 ## Claims Verified
 

@@ -119,4 +119,4 @@ The basis for the three card defects is the cards themselves, quoted here so the
 - Measurement container: `tests-v2-gitbucket:latest` (GitBucket 4.48.0 release WAR; image built 2026-10-13).
 - Cross-reference gate: `.opencode/tools/reference-integrity` — introduced in commit `5d5fd3a7` (2026-10-03, `.opencode#2489`); the normative cross-reference form it enforces was stated in `.opencode#2634`.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

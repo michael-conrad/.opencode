@@ -44,4 +44,4 @@ All structural except SC-4, SC-5 — runtime effects of the dispatcher, verified
 The change is two file operations — one dispatcher edit, one file deletion — with zero deck-content growth and zero floor growth. Four SCs are file facts; two are single-command executions with no harness provisioning. Rollback is a single git revert: the deleted script's content lives in commit history, so the operation is fully reversible and no data-loss scenario exists. No behavioral test scenario is authored — the runtime checks are direct CLI executions, the same instruments this issue's triage evidence used.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

@@ -134,4 +134,4 @@ existing harness test suite with shown output.
 | R-4 | Issue defect 2 (SC-13 rewrite path) — confirmed at helpers.sh ~911–925. |
 | R-5 | Issue statement: the SC-7 record path must remain the orchestrator's decision surface. |
 
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

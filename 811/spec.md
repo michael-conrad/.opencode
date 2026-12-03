@@ -79,4 +79,4 @@ Optionally register the tool names in the agent's tool allowlist so the agent is
 - uv scripts guide: https://docs.astral.sh/uv/guides/scripts/ — `requires-python` handling and per-invocation `--python` override semantics
 
 🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

@@ -156,4 +156,4 @@ detached-HEAD fallback is required for the chain to resolve.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

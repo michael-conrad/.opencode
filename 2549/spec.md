@@ -154,4 +154,4 @@ Dropped by developer decision (2026-10-07): the `locate` subcommand idea
 - **Lessons-learned consumption workflow** (`.opencode/.issues/AGENTS.md:139-157`)
   — separate mandate, no bearing on reference resolution.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

@@ -69,4 +69,4 @@ File remote (this issue, exists) → local spec (this file) → submodule
 feature branch → card + routing edits → skildeck/reference-integrity → PR →
 human merge.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

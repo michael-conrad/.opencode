@@ -47,7 +47,7 @@ body: "# Restore Stacked-PR Mandate — Spec\n\n## Problem Statement\n\nThe pre-
   \ output.\n\n## References\n\n- `attic/skills/git-workflow-pr/SKILL.md` and\n  `attic/guidelines/000-critical-rules.md`\
   \ `[critical-rules-PR-ORG]` — the\n  pre-rip authority for this invariant\n- Regression\
   \ record: `.opencode#2529` / `.opencode#2530` (2026-10-06)\n\n---\n\n\U0001F916\
-  \ Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
+  \ Co-authored with AI: OpenCode\n"
 created_at: '2026-10-06T15:40:48+00:00'
 updated_at: '2026-12-03T17:56:29+00:00'
 github_url: 'true'

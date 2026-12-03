@@ -84,7 +84,7 @@ governance route and land here by a human-merged PR.
 - Observed failure quoted from the report (2026-12-03): the developer
   reported **"I see no changes"** after a local-only spec revision
   (CrossrefAbstracts#87); the remote body carried the malformed lead-in
-  paragraph `Byline: 🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash) for
+  paragraph `Byline: 🤖 OpenCode for
   Michael Conrad`.
 
 ## 2. Not Included
@@ -208,4 +208,4 @@ when no criterion remains unverified.
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

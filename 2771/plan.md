@@ -124,4 +124,4 @@ verification evidence).
 Implementation state lives in the pipeline; no status fields in this plan.
 
 <!-- SPDX-FileCopyrightText: footer per repo convention -->
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

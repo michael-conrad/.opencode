@@ -142,4 +142,4 @@ mandate; the run verifies the mandate's removal changes that behavior.
 - No edits to `attic/`, closed issues, or `issues-data` history.
 - No edits to the issues card or any other card's closure/mirroring mechanics.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

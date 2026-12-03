@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated; converted in place from the bug report .opencode#2793 (filed 2026-12-01) under the issues card's work-entry conversion, triage 2026-12-02 -->
 
-Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+Co-authored with AI: OpenCode
 
 # [SPEC] Scope-match behavioral-SC evidence routing: harness-only in the deck repo, sanctioned instrument classes in consuming repos
 
@@ -284,4 +284,4 @@ anchor and the amended cards.
 Every success criterion passes before the deliverable is complete; partial
 implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

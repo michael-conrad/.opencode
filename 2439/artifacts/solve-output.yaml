@@ -29,4 +29,4 @@ solve_output:
         - once_per_release_promotion_gate()
       note: "Tamer produced the canonical execution order matching structure.yaml phases 1-4 in dependency order."
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode

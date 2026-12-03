@@ -1,5 +1,5 @@
 # Testability assessment for .opencode#2434 (backfill — retroactive)
-# Generated: 2026-09-04 by OpenCode (ollama-cloud/glm-5.3-flash)
+# Generated: 2026-09-04 by OpenCode
 # Assigns evidence types to each SC. Evidence types per tests-v2/SKILL.md taxonomy:
 # behavioral (runtime behavior via opencode run / harness probes), string (direct text evidence).
 assessments:

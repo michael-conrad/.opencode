@@ -14,4 +14,4 @@ When an agent directly parses or writes structured data for consumption by anoth
 
 Former interdependencies #1208, #1222, and #936 are closed/superseded by #2433; no live dependency remains.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

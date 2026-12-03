@@ -230,4 +230,4 @@ Every SC covered; every item traces.
 No STATUS fields or progress markers in this plan; implementation state lives
 in the pipeline and the issue's validation record.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

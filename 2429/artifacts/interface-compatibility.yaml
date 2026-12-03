@@ -8,7 +8,7 @@ archived_content: |
     # Regenerated 2026-09-03 (scope H): Interface 8 added (spec-creation create task, remote-number-first numbering);
     # dependency_contract section extended with the scope-H edges matching dependency-contract.yaml REMOTE_NUMBER_FIRST.
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+    # Co-authored with AI: OpenCode
     status: complete
     source: "formalized from brainstorming preliminary + live verification; Interface 8 derived from spec.md §3 SC-11 + live read of skills/spec-creation/tasks/create.md (2026-09-03)"
     produced_at: "2026-09-03T22:29:00Z"

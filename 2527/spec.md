@@ -54,4 +54,4 @@ mentions in the card; 25 in the harness docs).
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

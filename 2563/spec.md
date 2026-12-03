@@ -273,4 +273,4 @@ Per-SC item enumeration; each SC maps to exactly one item. RED states were verif
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated -->
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

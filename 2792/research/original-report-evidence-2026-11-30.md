@@ -63,7 +63,7 @@ Expected (per the store's own contract — `.opencode` issues card / sync-mirror
 
 Direction 1 is the minimal deck-side fix and is consistent with the hook's existing tag exemption; directions 2–3 change setup semantics and may deserve their own admission review.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode
 
 ---
 

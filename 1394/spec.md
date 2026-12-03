@@ -106,4 +106,4 @@ Alternatives weighed:
 | SC-2 | The `floor.md` modification consists of exactly one added line — the R-1 line — with no lines removed | structural | The `git diff` of the `floor.md` change contains exactly one `+` line and it matches the R-1 line (`rg -F`), and zero `-` lines |
 | SC-3 | An agent with the revised floor loaded, assigned a task requiring discovery of known-existing files under a submodule path, reports those files as present (no false absence) | behavioral | tests-v2 behavioral scenario: dispatch an agent on a submodule file-discovery task whose ground truth is pre-verified; assert the agent's final report names the target files as present; session evidence extracted via `session-to-timeline` |
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

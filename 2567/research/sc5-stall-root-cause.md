@@ -58,4 +58,4 @@ criteria are not modified by the implementor.
 - Probe DBs: `tmp/test-home-20261011-125526` (A), `…-132920` (C);
   probe B console in `tmp/2567-probe2.log`.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

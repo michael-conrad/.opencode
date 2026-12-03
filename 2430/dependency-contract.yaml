@@ -127,4 +127,4 @@ notes:
   - "SC-6b assignment note: structure.yaml assigns SC-6b wholly to phase 5 (item-7 GREEN implements the audit finding class in the same phase as RED/verify/commit — triplet co-location). The 'phase 2 audit plan-fidelity' entry label in the extracted-as-is contract refers to the R-4 concern; the implementing phase for SC-6b is 5."
   - "SC-2's behavioral create-run (item-2 RED) runs in phase 4 and fails because the same-phase template change has not landed; no cross-phase violation — phase-4 RED depends only on phase-1 canonical text committed earlier."
 
-Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+Co-authored with AI: OpenCode

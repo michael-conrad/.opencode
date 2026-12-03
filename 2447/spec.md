@@ -118,11 +118,11 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 ---
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode
 
 ---
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode
 
 ## Change Control
 

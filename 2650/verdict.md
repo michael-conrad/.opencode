@@ -14,4 +14,4 @@ Verified against the current deck trunk by code inspection; the file has had no 
 
 Disposition: stays open awaiting pick-up (bug label, unchanged). The fix shape recorded in the issue body (idempotent scalar overwrite + a per-pass list key for pass annotations, or grep-guarded echoes) is a reasonable target surface; SC-7's identical block is the sibling to share the helper with.
 
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

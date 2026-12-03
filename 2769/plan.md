@@ -211,4 +211,4 @@ source change.
   fresh-context verify dispatch; the verify PASS and suite outputs feed the
   PR body's Evidence section.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

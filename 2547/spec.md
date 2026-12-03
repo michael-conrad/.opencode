@@ -208,4 +208,4 @@ test-framework skill card. Observed failures (this session, GREEN attempts
 - **Description rewrite beyond the additive extension** — re-phrasing existing
   triggers or re-ordering clauses is out; SC-2 pins the edit as additive.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

@@ -102,5 +102,5 @@ Direct text edit of the worktree section, preserving the section header and ✅/
 | 1. Rewrite `.opencode/AGENTS.md` worktree section | SC-1..SC-4 | RED: grep assertions fail on current text; GREEN: edits make them pass |
 | 2. Add behavioral scenario script | SC-5 | RED: scenario fails against current guidance; GREEN: passes after item 1 |
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode
 

@@ -57,7 +57,7 @@ body: "## Summary\n\nTwo agent sessions on a consuming repository's root issue s
   \ …#2440 …#1`,\n  identity/pointer corrections inside the record (merged branch\
   \ name\n  `feature/2440-gradle-9.7` and deleted `tmp/2440/` scratch paths left as\
   \ true\n  history), `validate-yaml` exit 0, store synced.\n\n\U0001F916 Co-authored\
-  \ with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n\n"
+  \ with AI: OpenCode\n\n"
 created_at: '2026-11-23T18:53:51+00:00'
 updated_at: '2026-11-25T04:00:27+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2770

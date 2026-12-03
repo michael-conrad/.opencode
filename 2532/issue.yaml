@@ -99,7 +99,7 @@ body: "# [SPEC] Add email-management skill card with install and workflow detail
   \ for the\n  details cards, not adopted verbatim\n- Deck: `skill-creator` (admission\
   \ gate), `routing.md`, `behavioral-testing`\n  (SC-7/8/9 instruments), `skildeck`\
   \ (lint / verify-acceptance)\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode\
-  \ (huggingface/zai-org/GLM-5.3-Flash)\n"
+  \\n"
 created_at: '2026-10-06T17:41:25+00:00'
 updated_at: '2026-12-03T17:56:31+00:00'
 github_url: 'true'

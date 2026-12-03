@@ -35,4 +35,4 @@ Agents on live blockers halt for developer direction on questions their own spec
 >
 > Artifacts for agent ingest: `.opencode/.issues/2784/`
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

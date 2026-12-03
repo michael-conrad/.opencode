@@ -61,4 +61,4 @@ through the sibling tests' `uv run --with pyyaml` subprocess pattern.
 | R-2 | SC-3, SC-4 | Developer instruction: implement for PR (#2675); observed 3-failure evidence |
 
 ---
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

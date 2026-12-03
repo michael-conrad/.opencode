@@ -112,4 +112,4 @@ Attic'd card resurrection; any file beyond the three named above; root
 changes to the `local-issues` tool script.
 
 ---
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

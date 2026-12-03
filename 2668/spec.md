@@ -242,4 +242,4 @@ were.
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-authored, .opencode#2668; evidence base: the 2026-10-24 session record on CherokeeLanguage/cherokee-vocab-data#9, the developer statement of 2026-10-24, the pre-replacement deck's [critical-rules-merge] three-gate design carried in attic/guidelines/000-critical-rules.md -->
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

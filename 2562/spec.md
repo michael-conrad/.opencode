@@ -71,4 +71,4 @@ references to injected stores are not deck instructions.
 - Filed from session 2026-10-09 during the #2561 implementation cycle.
 - Related: `.opencode#2506` (original store-path gate rationale).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

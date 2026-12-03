@@ -101,4 +101,4 @@ criterion.
 - Relocating or deduplicating any MCP server definition between global and
   project config.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

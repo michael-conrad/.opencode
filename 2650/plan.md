@@ -92,4 +92,4 @@ against the spec (primary artifacts: spec.md, branch diff, probe output)
 before PR creation. Item boundaries carry RED/GREEN evidence captured during
 execution; the verify dispatch is the pre-PR gate.
 
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

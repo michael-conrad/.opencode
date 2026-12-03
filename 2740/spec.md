@@ -36,4 +36,4 @@ A developer issued a closed-vocabulary token (`#45 approved for pr`) whose named
 
 Revise the floor's authorization-vocabulary section (closed-set token precedence sentence) and the terse-message clause (reconciliation), both in `floor.md` — always-loaded surface: token semantics govern the proceed-or-halt decision before any card dispatch. Authored through the deck-governance (`skill-creator`) gate and the deck repo's PR process.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

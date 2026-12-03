@@ -14,7 +14,7 @@ body: "Standing ledger per the skill-creator governance card: usage observations
   \ = install verification fact-decidable, send/move intent-decidable (no scripts);\
   \ domain match = tool live-validated read-only on the reference machine same day;\
   \ root-agnostic; displaces nothing (net-new).\n- **PR:** to be linked on PR creation\
-  \ for #2532.\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n\
+  \ for #2532.\n\n\U0001F916 Co-authored with AI: OpenCode\n\
   \n### 2026-10-07 — Admission: dispatch-scope containment floor section (.opencode#1011)\n\
   \n- **What:** new always-loaded floor section `Dispatched sub-agent scope` — ONE\
   \ consolidated rule (scope-bounded authorization extended to the dispatch boundary)\
@@ -64,7 +64,7 @@ body: "Standing ledger per the skill-creator governance card: usage observations
   \ are intent-decidable in operation); only execution-behavior RULE-D tests re-admitted\
   \ (HALT-framing tests verify the retired Tier model).\n- **Spec/plan:** `.opencode/.issues/2563/spec.md`,\
   \ `.opencode/.issues/2563/plan.md`.\n- **PR:** to be linked on PR creation for #2563.\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n\
+  \n\U0001F916 Co-authored with AI: OpenCode\n\
   \n\n### 2026-10-11 — Retirement: vision-specialist agent card (.opencode#2567)\n\
   \n\n- **What:** retired the vision-specialist agent card; its analysis rubric relocated\n\
   \  to `skills/multimodal-dispatch/references/vision-critique.md` (caller-agnostic,\n\
@@ -107,7 +107,7 @@ body: "Standing ledger per the skill-creator governance card: usage observations
   \ trigger is intent-decidable (agent judgment at dispatch time); the SCs are structural\
   \ (text facts) plus one behavioral SC.\n- **Spec/plan:** `.opencode/.issues/2547/spec.md`,\
   \ `.opencode/.issues/2547/plan.md`.\n- **PR:** https://github.com/michael-conrad/.opencode/pull/2604\n\
-  \n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n\
+  \n\U0001F916 Co-authored with AI: OpenCode\n\
   \n\n### 2026-10-14 — Governance decision: unified review-audit loop, spin-bounded\
   \ (.opencode#2606)\n\n- **What:** one loop rule now governs every review/audit cycle\
   \ — FAIL → genuine remediation → fresh re-review → repeat until a zero-finding verdict.\

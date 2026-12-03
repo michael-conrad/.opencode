@@ -141,4 +141,4 @@ Session directives, in order: report of the regression ("the agent is no longer 
 
 Sequencing note: the currency pass (Item 1, SC-15) precedes writing the tier table into the shared DI card, so the canonical content lands verified.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

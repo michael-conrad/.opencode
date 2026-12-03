@@ -225,4 +225,4 @@ complete — the guidance document, its two discovery pointers, and the executed
 behavioral scenario stand or fall together; partial implementation is not
 permitted.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

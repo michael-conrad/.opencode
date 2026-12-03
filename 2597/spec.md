@@ -44,4 +44,4 @@ All structural (card text and ledger state are file facts). RED states verified 
 Card-text amendments across four cards plus one ledger comment — the smallest surface that restores both lost moments. The `issues` card grows by one numbered rule (and one sentence inside the creation rule); the `spec` card gains two sentences inside its write-and-persist step; the `verify` card grows by one numbered rule; the `plan` card gains one clause inside its consume-validated-specs rule. No new cards, no routing changes, no new references. Behavioral SCs are not included: the rules are intent-decidable in operation (an agent decides when discovery occurs and how to mirror), and the deck's founding defect is scripted checks on judgment; the structural SCs make the text falsifiable and every future audit and issue operation applies the rules by judgment — the same rationale recorded in #2575's cost frame.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

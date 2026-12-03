@@ -51,4 +51,4 @@ the choice among fix options is developer judgment.
 - Related: `.opencode#2561` (BLOCKED SC-1/SC-2), `.opencode#2562` (stacked
   hook-scope fix on the same branch).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

@@ -65,4 +65,4 @@ Card-content changes to three deck surfaces (`playwright-cli/SKILL.md`, `playwri
 
 All success criteria SHALL pass before this deliverable is complete; partial implementation is not permitted. The validation record at `.opencode/.issues/2746/audit/validation.yaml` carries the loop history.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

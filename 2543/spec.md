@@ -90,4 +90,4 @@ Recorded at filing (2026-10-07), scratch workspaces under /tmp:
 - **Source verification**: duplicate-guard cross-repo iteration (`_check_duplicate_issue`), counter advance-on-create (`cmd_create`), `_ensure_all_worktrees()` in `cmd_create`, `YAML_FILES` scan scope, `cmd_promote` print-only body — all confirmed at current HEAD.
 - **Doc-surface check (2026-10-07)**: `.opencode/skills/issues/SKILL.md` is a five-point routing card carrying no local-issues tool documentation; `.opencode/.issues/AGENTS.md` carries the invocation walkthrough, usage examples (including `promote` and counter-era auto-numbered create), the command/auto-commit table, and tool standards; the retired detail-card pattern survives in `attic/skills/issue-operations/platforms/local/`; no tooling-doc file exists under `.opencode/docs/`.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

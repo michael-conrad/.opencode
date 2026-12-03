@@ -204,4 +204,4 @@ This skill operates in the main repo directory (direct-branch mode). When `WORKT
 ---
 
 *Co-authored with AI: OpenCode (deepseek-v4-flash)*
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

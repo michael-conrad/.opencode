@@ -68,4 +68,4 @@ The structural criteria are content checks run against the amended files and the
 2. The §14 monitor's early-death defect (dies after poll 2) — a separate harness defect, noted for a future ticket.
 3. Deck card wording beyond what #2639/#2645 already ship.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

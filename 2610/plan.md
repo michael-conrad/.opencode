@@ -106,4 +106,4 @@ Every spec SC covered; every item traces to exactly one SC. Surface coverage
 matches the spec's affected set (`floor.md`, `skills/skill-creator/SKILL.md`)
 — no undeclared blast radius.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

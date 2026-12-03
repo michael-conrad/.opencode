@@ -113,4 +113,4 @@ The change passes the deck's own admission gate as recorded: the deck-debt ledge
 - Any scripted ambiguity detection, lexical scanning, or construct-counting enforcement — intent-decidable; scripts forbidden; static checks on judgment are the deck's founding defect.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

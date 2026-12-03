@@ -114,4 +114,4 @@ Traceability: SC-1 ← R-1; SC-2 ← R-2; SC-3 ← R-3; SC-4 ← R-4; SC-5 ← R
 - **Skipping cost:** every future spec can ship performative criteria that flow into plans as manufactured RED, and validators keep spending judgment on byte-deltas (the `#2660` one-space adjudication) instead of content — against a 35-ticket precedent base that feeds the mimicry.
 - **Correctness is the only success metric** — no score for speed, brevity, or economy.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

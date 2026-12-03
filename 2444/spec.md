@@ -76,4 +76,4 @@ Update the 4 reference paths in `.opencode/skills/spec-creation/tasks/validate.m
 - SC-1/SC-3: grep + path-existence check over every `reference/` mention in `.opencode/skills/spec-creation/` (structural).
 - SC-2: behavioral — an isolated validate-task run that reaches past the reference-deck integrity gate without `reference-deck-integrity: FAIL`.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

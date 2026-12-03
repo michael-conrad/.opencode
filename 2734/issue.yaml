@@ -217,7 +217,7 @@ body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-I
   \  provenance comments state history, not prescriptions, and move only where\n \
   \ the revision touches them.\n\n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2734/\n\
   > Local artifacts: `.opencode/.issues/2734/`\n\n\U0001F916 Co-authored with AI:\
-  \ OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
+  \ OpenCode\n"
 created_at: '2026-11-12T17:53:48+00:00'
 updated_at: '2026-12-03T17:59:06+00:00'
 github_url: michael-conrad/.opencode

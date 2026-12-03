@@ -14,4 +14,4 @@ Two closing notes. (1) This ticket is the first observed instance (2026-10-21, G
 
 Closing verified-resolved.
 
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

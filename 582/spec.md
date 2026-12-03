@@ -144,4 +144,4 @@ Scan live LLM-consumed content (the Scope set) for fenced JSON contract template
 - `tests-v2/AGENTS.md` — behavioral harness specification (precondition cycle, artifact-only paradigm)
 - improvingagents.com (2025) — YAML vs JSON comprehension benchmarks for LLMs
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

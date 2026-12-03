@@ -77,4 +77,4 @@ cycle start and PR-boundary check.
 - The 4 pre-existing failures' root causes beyond what C3 already covers
   (all four are the stale-contract cases enumerated above).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

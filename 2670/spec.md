@@ -96,4 +96,4 @@ Measured history behind every claim above, all verified against the store this s
 - `.opencode/tests-v2/AGENTS.md` line 681 — the existing R-20 model-instance of R-5.
 - `skills/implement/SKILL.md` items 2, 4, 6, 12 and `skills/implement/references/implementation-workflow.md` — the fidelity-bound placement and composition surfaces, read this session.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

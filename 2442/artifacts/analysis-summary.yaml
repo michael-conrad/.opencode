@@ -3,7 +3,7 @@
 # YAML scalar; repair touches validity only (SC-2: minimal preservation).
 archived_content: |
     # Analysis summary — issue 2442 (analyze task + writing-plans backfill, mode: retroactive)
-    # Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+    # Co-authored with AI: OpenCode
     spec_path: .opencode/.issues/2442/spec.md
     approval_status:
       approved: true

@@ -147,4 +147,4 @@ Consolidate the family to one survivor:
   All deletions are git-tracked and recoverable. The survivor's
   `SCENARIO_PROMPT` is unchanged — no other scenario is touched.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

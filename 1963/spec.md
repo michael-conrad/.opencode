@@ -60,4 +60,4 @@ Adjacent finding, filed separately (not ridden here): `tests-v2/behaviors/
 issue-ops-core-routing.sh` still references the retired `issue-operations-core`
 skill as its scenario target.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

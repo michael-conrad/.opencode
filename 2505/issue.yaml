@@ -56,7 +56,7 @@ body: '# [BUG] Agent halts on `approved for pr` instead of proceeding through al
   > **Local artifacts:** `.opencode/.issues/2505/`
 
 
-  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+  🤖 Co-authored with AI: OpenCode
 
   '
 created_at: '2026-10-05T20:47:03+00:00'

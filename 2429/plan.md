@@ -587,4 +587,4 @@ From `.opencode/.issues/2429/artifacts/blast-radius.yaml` — verdict MEDIUM. Di
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*
+*Co-authored with AI: OpenCode*

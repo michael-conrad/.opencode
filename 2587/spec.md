@@ -320,4 +320,4 @@ list.
 - Attic deletion (rip stage 5, soak-gated) — separate workstream.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

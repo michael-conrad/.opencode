@@ -85,4 +85,4 @@ edits on `issues-data`.
 - Fresh-context `verify` PASS against `.opencode/.issues/2659/spec.md`.
 - Store commits land on `issues-data` via sync; no deck-trunk surface touched.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+🤖 Co-authored with AI: OpenCode

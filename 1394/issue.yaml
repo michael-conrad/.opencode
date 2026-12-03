@@ -62,7 +62,7 @@ body: "## Problem\n\nThe platform `glob` tool silently returns no results for pa
   investigation. Full evidence, root-cause analysis, and artifacts live in the\nlocal\
   \ store.\n\n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/1394/\n\
   \nAI-facing artifacts pointer: `.opencode/.issues/1394/`\n\n\U0001F916 Co-authored\
-  \ with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
+  \ with AI: OpenCode\n"
 updated_at: '2026-10-17T04:50:39+00:00'
 closed_at: '2026-10-17T04:50:39+00:00'
 close_reason: completed

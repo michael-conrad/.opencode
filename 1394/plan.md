@@ -62,4 +62,4 @@ the GREEN run requires Items 1–2 landed.
 - `floor.md` (the edited surface)
 - `tests-v2/AGENTS.md` (scenario authoring contract)
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

@@ -104,4 +104,4 @@ cross_phase_edges:
     to: 4
     rationale: "The once-per-release promotion gate composes all prior gate outcomes (drift, manifest, build/test) into the block-promotion decision."
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode

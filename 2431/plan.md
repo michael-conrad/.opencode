@@ -616,4 +616,4 @@ Verification coercions (from the implementation-workflow reference card): a DONE
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*
+*Co-authored with AI: OpenCode*

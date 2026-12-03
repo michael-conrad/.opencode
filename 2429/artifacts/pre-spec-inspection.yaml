@@ -6,7 +6,7 @@ archived_content: |
     # Topic: Injected Tier-1 corpus duplication/incorrect-placement remediation
     # Basis: DUPLICATION + INCORRECT PLACEMENT (developer binding scope) — size is diagnostic evidence only
     inspected_at: "2026-09-02T20:18:00-04:00"
-    inspector: "OpenCode (ollama-cloud/glm-5.3-flash) — spec-creation analyze task"
+    inspector: "OpenCode — spec-creation analyze task"
 
     ## Issue Binding
     issue_number: 2427

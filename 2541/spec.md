@@ -76,4 +76,4 @@ the judgment note, and confirm the three amended rows (baseline, post-regression
    and one section.
 8. **Always-loaded surface** — no floor.md change; card-level only.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

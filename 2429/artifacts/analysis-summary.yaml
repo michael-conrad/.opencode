@@ -7,7 +7,7 @@
 # crosscheck re-run against the 11-SC sc-summary.yaml (sc_count: 11, SC-11 present).
 # Remediation for CONCERN_MAP_MISSING_SCOPE_H (validate-findings category 4 FAIL,
 # 2026-09-03T22:20:31Z) — sibling artifact batch regenerated in the same pass.
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+# Co-authored with AI: OpenCode
 spec_path: .opencode/.issues/2429/spec.md
 approval:
   source: .opencode/.issues/2429/issue.yaml

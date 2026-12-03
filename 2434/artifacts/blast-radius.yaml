@@ -1,5 +1,5 @@
 # Blast-radius analysis for .opencode#2434 (backfill — retroactive)
-# Generated: 2026-09-04 by OpenCode (ollama-cloud/glm-5.3-flash)
+# Generated: 2026-09-04 by OpenCode
 spec_path: ".opencode/.issues/2434/spec.md"
 affected_files:
   - path: ".opencode/tests-v2/with-test-home"

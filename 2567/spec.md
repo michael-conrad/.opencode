@@ -219,4 +219,4 @@ clean-room evaluation as a separate dispatch.
 - Research: `research-cards/glm-5.3-flash-agent-card-settings.md`
   (opencode-config store, 2026-10-09, confidence 0.85).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

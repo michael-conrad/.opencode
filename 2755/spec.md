@@ -242,4 +242,4 @@ the dispatch procedure and sweep-completeness rule, leaves the CLI
 reference's disposition unbound, or ships the repair side without the
 emission-side guidance, is not a complete deliverable.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

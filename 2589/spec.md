@@ -147,4 +147,4 @@ Predicate classification: SC-1 through SC-4 are fact-decidable at the mechanism
 level; SC-5 and SC-6 are behavioral (runtime effect on agent behavior and
 remote state).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

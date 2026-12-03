@@ -25,4 +25,4 @@ mapping_rule: >
   distinct (no two phases share a concern) and align 1:1 with the plan's
   phase table and the dependency contract's phase_ordering.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode

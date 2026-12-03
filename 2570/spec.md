@@ -145,4 +145,4 @@ allow-surface.
 - Relocating, deduplicating, or fixing any MCP server definition — the server
   is denied at the permission layer regardless of its health.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

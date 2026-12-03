@@ -7,7 +7,7 @@ archived_content: |
     # Regenerated 2026-09-03: scope G added — Phase 8 column (monitoring mandate evidence).
     # Regenerated 2026-09-03 (scope H): Phase 9 column added (remote-number-first create task, SC-11).
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+    # Co-authored with AI: OpenCode
     status: complete
     source: "formalized from brainstorming preliminary + live verification; Phase 9 column derived from spec.md §3 SC-11/§5 Item 11 + dependency-contract.yaml REMOTE_NUMBER_FIRST invariant (2026-09-03)"
     produced_at: "2026-09-03T22:28:00Z"

@@ -243,9 +243,9 @@ body: "> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
   \ weeks — operators rediscover orphaned placeholders with no documented semantics.\n\
   \n> **Enforcement gate:** All success criteria MUST pass before this spec is considered\
   \ complete. Partial implementation is not permitted.\n\n---\n\U0001F916 OpenCode\
-  \ (ollama-cloud/glm-5.3-flash) created\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)\n\
-  \U0001F916 OpenCode (ollama-cloud/glm-5.3-flash) body-revised — spec-audit round-1\
-  \ remediation (2026-09-29)\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)"
+  \ created\nCo-authored with AI: OpenCode\n\
+  \U0001F916 OpenCode body-revised — spec-audit round-1\
+  \ remediation (2026-09-29)\nCo-authored with AI: OpenCode"
 created_at: '2026-09-29T20:21:24+00:00'
 updated_at: '2026-12-03T17:56:06+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2478

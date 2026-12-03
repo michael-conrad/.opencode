@@ -219,4 +219,4 @@ complete — the card doctrine, the store-guide extension, and the recorded
 tier-1 behavioral dispatch stand or fall together; partial implementation is
 not permitted.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

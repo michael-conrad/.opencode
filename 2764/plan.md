@@ -70,4 +70,4 @@ The mandated text is deck content authored under the deck-governance card's stan
 <!-- SPDX-License-Identifier: MIT -->
 
 ---
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode

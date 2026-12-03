@@ -64,4 +64,4 @@ fires for those entries. Left unaddressed, this decay class is what caused
 this issue's stale evidence in the first place and can re-create prior
 issues' work; any repair is new scoped work, not this closure.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

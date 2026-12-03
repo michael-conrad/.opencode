@@ -340,4 +340,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 New deck-fix specs (recommended fixes to agent skill/guideline decks) discovered during testing are filed via the GitHub API against the `michael-conrad/.opencode` repo for review. Unless a fix is drastic, its implementation may be folded directly onto the existing feature branch, then tested for effectiveness and adjusted before being generalized and continuing on the feature branch.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+Co-authored with AI: OpenCode

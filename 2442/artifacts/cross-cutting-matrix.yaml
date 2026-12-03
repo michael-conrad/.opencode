@@ -1,5 +1,5 @@
 # Cross-cutting matrix — issue 2442 (backfill, mode: retroactive)
-# Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+# Co-authored with AI: OpenCode
 cross_cutting:
   - scs: [SC-1, SC-2, SC-3, SC-4]
     dimension: single-file internal consistency

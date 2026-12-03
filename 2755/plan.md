@@ -173,4 +173,4 @@ Item 6's evaluation (GREEN) runs last, after items 2–4.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

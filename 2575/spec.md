@@ -164,4 +164,4 @@ Single phase — all four items are deck-governance edits under the skill-creato
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-generated; restored rule text: attic skills/audit/tasks/spec-audit-evaluator.md, attic skills/audit/SKILL.md (tag pre-rip); observed failure: 2026-10-10 .opencode#2563 spec audit; developer directive 2026-10-10 -->
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

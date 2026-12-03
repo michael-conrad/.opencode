@@ -102,4 +102,4 @@
 - `skills/spec/references/remote-body-format.md` — trigger rule
 - `skills/skill-creator/SKILL.md` — admission gate applied above
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

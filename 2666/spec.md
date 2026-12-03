@@ -102,4 +102,4 @@ integration; upstream contribution to CodeSigils; Tera-v2 migration
 guidance; deck governance-process changes.
 
 ---
-*🤖 OpenCode (ollama-cloud/glm-5.3-flash)*
+*🤖 OpenCode*

@@ -1,5 +1,5 @@
 # Planning problem — issue 2442 (phases from dependency-contract.yaml)
-# Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+# Co-authored with AI: OpenCode
 domain: issue-2442-phase-ordering
 fluents:
   - name: phase1_done

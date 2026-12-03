@@ -199,4 +199,4 @@ Item SC1-body-template (daisy chain: this is the only item; its commit is the ph
 
 ---
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+🤖 Co-authored with AI: OpenCode

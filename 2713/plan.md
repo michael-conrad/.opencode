@@ -60,4 +60,4 @@ Item 1 ← SC-1/SC-2/SC-3 ← R-1/R-2/R-3. Item 2 ← SC-4 ← R-4. Item 3 ←
 SC-5/SC-6/SC-7 ← R-5/R-6. No untraceable items; the plan adds nothing the
 spec does not state.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

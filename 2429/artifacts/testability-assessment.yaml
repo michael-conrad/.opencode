@@ -8,7 +8,7 @@ archived_content: |
     # Regenerated 2026-09-03 (scope H): SC-11 remote-number-first evidence row appended
     # (structural per developer direction — fixture scenario script, prose recall NOT evidence).
     # Remediation for CONCERN_MAP_MISSING_SCOPE_H stale-artifact batch.
-    # Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+    # Co-authored with AI: OpenCode
     status: complete
     source: "formalized from brainstorming preliminary + live grep verification; SC-11 row derived from spec.md §3 SC-11/§5 Item 11 + live 2241-sc6 script read (2026-09-03)"
     produced_at: "2026-09-03T22:31:00Z"

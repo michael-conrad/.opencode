@@ -85,4 +85,4 @@ The structural criteria are content checks run against the amended files. The be
 5. Release-PR shape — already universal under rule 3; the amendment adds no release-specific provision.
 6. Scope aggregation for surfaces beyond the branch-creation and PR-creation decisions — the incident record covers only PR-shape decisions; broader aggregation rules are unobserved and uncalled for.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

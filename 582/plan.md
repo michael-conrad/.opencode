@@ -175,4 +175,4 @@ Items 1–3 are completed scans (conditional GREEN only) → item 4 (the edits,
 on the feature branch) → items 5–6 (diff checks) → item 7 (suite +
 reference-integrity) → item 8 (verify pass) → PR per `git-workflow-pr`.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

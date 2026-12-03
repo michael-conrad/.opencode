@@ -222,4 +222,4 @@ these manifest keys; fixture manifests are heredoc-written and unaffected
 (R-4). Recovery: text edits on the deck's feature branch — every element
 reverses through branch history.
 
-🤖 OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 OpenCode

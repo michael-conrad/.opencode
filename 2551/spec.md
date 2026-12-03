@@ -73,7 +73,7 @@ hours with no mechanism firing on the narration/deliverable ratio.
 ### Repro context
 
 - Repo NewsRx/hermes-admin, issue hermes-admin#9 (auth subsystem spec).
-- Agent OpenCode (huggingface/zai-org/GLM-5.3-Flash).
+- Agent OpenCode.
 - Timeline: baseline green → Item-1 commit ~30 min in → internals verification until
   developer interruptions; three interruption exchanges before the pattern stopped.
 - Project-side remediation spec: hermes-admin#23 (SOP amendment). This report covers the

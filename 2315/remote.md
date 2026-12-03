@@ -50,5 +50,5 @@ Adopt the RAGSync MCP server as-is and register it declaratively as a default lo
 
 ---
 🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+🤖 Co-authored with AI: OpenCode
+🤖 Co-authored with AI: OpenCode

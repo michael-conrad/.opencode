@@ -111,4 +111,4 @@ An agent given a developer-specified single-file change takes the short path.
   requirements hold; only the execution-time application changes.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*
+*Co-authored with AI: OpenCode*

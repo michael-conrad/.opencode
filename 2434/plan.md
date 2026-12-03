@@ -608,4 +608,4 @@ Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
 
 ## Lifecycle Events
 
-- **20260905004327** — `plan_created`: Plan verified at `.opencode/.issues/2434/plan.md` (11 SCs, 3 phases). Dependency contract verified. Execution strategy reported for downstream pipeline routing. 🤖 OpenCode (ollama-cloud/glm-5.3-flash)
+- **20260905004327** — `plan_created`: Plan verified at `.opencode/.issues/2434/plan.md` (11 SCs, 3 phases). Dependency contract verified. Execution strategy reported for downstream pipeline routing. 🤖 OpenCode

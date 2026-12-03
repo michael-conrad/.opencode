@@ -34,7 +34,7 @@ comments:
     - **PR:** to be linked on PR creation for #2550.
 
 
-    🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+    🤖 Co-authored with AI: OpenCode'
   timestamp: '2026-10-07T19:19:12+00:00'
 - type: internal
   body: '### 2026-10-09 — Admission: floor no-solicitation rule (.opencode#1195, revised
@@ -106,7 +106,7 @@ comments:
     branch `feature/2575-automatic-fail-restoration`.
 
 
-    🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+    🤖 Co-authored with AI: OpenCode'
   timestamp: '2026-10-11T01:49:45+00:00'
 - type: internal
   body: '### 2026-10-11 — Admission: ainglish writing-discipline floor trigger + guidelines
@@ -148,7 +148,7 @@ comments:
     pointer form so the slip cost is one line.
 
 
-    🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+    🤖 Co-authored with AI: OpenCode'
   timestamp: '2026-10-12T02:33:08+00:00'
 - type: internal
   body: 'Retirement record — skildeck symbolic-processing half (.opencode#2587, developer
@@ -404,5 +404,5 @@ comments:
     the decision without reopening the issue.
 
 
-    🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+    🤖 Co-authored with AI: OpenCode'
   timestamp: '2026-10-15T14:02:44+00:00'

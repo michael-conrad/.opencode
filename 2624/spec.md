@@ -115,4 +115,4 @@ Root-cause coverage: gap (1) client-death survival → R-1, R-6; gap (2) unbound
 
 Every success criterion (SC-1 through SC-9) passes on executed evidence before the deliverable is complete; partial implementation is not permitted.
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)
+🤖 Co-authored with AI: OpenCode

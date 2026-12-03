@@ -97,4 +97,4 @@ Root-cause coverage: cause 1 (missing card grounding for the next route) → R-1
 
 Every success criterion in §4 passes before the deliverable is complete; partial implementation is not permitted — the deliverable is incomplete if any criterion's instrument fails, including the byte-exact preservation guard.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

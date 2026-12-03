@@ -319,4 +319,4 @@ per SC need; no combining, no whole-suite sweeps). Ceremony-retirement check: ea
 scenario catches a defect that escapes without it (the regression's facets are the
 survival condition) — none greps prose for phrasing.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

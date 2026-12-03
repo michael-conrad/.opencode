@@ -32,4 +32,4 @@ Registration alone does not exclude wikis: the wiki-operations card's provisioni
 5. **Regression invariant**: within the old scan's reach (depth ≤ 2 relative to the workspace root), the root repo, every non-wiki registered submodule of the registered tree with a checkout and a parseable origin URL, and the `.issues/` carve-outs behave exactly as today — same coverage, same inventory lines, same hooks. Behavior changes are confined to the stated classes: ignored/independent sub-repos and wiki-origin repos drop out of coverage and are self-healed; registered-tree submodules deeper than the old reach are newly covered (stated extension, item 1); registered submodules declared inside non-registered containers are no longer reached by coverage — the workspace orchestrates only its registered tree — and are handled by cleanup.
 
 ---
-*🤖 OpenCode (ollama-cloud/glm-5.3-flash) — filed from hermes-admin session per developer directive*
+*🤖 OpenCode — filed from hermes-admin session per developer directive*

@@ -251,4 +251,4 @@ but leaves the capture step unasserted, keeps a recorded-and-continue clause
 anywhere on the release path, or aligns the composition phase without the
 rule-2 carve-out, is not a complete deliverable.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+🤖 Co-authored with AI: OpenCode

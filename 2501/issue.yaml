@@ -173,7 +173,7 @@ body: '# [SPEC] Rip-and-replace agent instruction deck with progressive-disclosu
   - No change to the human-only merge rule or to identity/attribution conventions.
 
 
-  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+  🤖 Co-authored with AI: OpenCode'
 created_at: '2026-10-05T02:07:25+00:00'
 updated_at: '2026-12-03T17:56:16+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2501
