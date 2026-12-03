@@ -1,7 +1,251 @@
 title: '[SPEC] git-workflow: dependency-sync task for automated submodule updates'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nAdd a `dependency-sync` task to the `git-workflow` skill that\
+  \ automates the full lifecycle of updating git submodules to their latest dev revision:\
+  \ detect submodules, update to latest, analyze the diff, create a tracking issue,\
+  \ create a feature branch, commit, push, and provide a compare URL for PR.\n\n##\
+  \ Problem\n\nSubmodule references in the parent repo drift behind their upstream\
+  \ `dev` branches. Currently, updating submodules requires manual git operations\
+  \ with no tracking, no issue, no branch hygiene, and no diff analysis. The `pre-work`\
+  \ task runs `git submodule update --init --remote` as a side effect of branch initialization,\
+  \ but it does not track, analyze, or commit the SHA changes. There is no automated\
+  \ path from \"submodules are stale\" to \"update is committed, pushed, and tracked\
+  \ by an issue.\"\n\n## Context\n\n### Existing Submodule Infrastructure\n\nThe `git-workflow`\
+  \ skill already has rich submodule support:\n- **`pre-work` Step 3.5**: Runs `git\
+  \ submodule update --init --remote` during worktree setup — but as initialization,\
+  \ not as a tracked update\n- **`review-prep/push-and-cleanup` Step 0**: Detects\
+  \ changed submodules, commits and pushes them to dev — but assumes changes already\
+  \ exist\n- **`release-promotion`**: Locks submodule SHAs for release — opposite\
+  \ intent (freeze, not advance)\n- **`provenance`**: Creates tracking issues/PRs\
+  \ in the submodule's own repo — cross-repo notification, not parent-repo tracking\n\
+  \n### What Does NOT Exist\n\n- No automated \"pull latest submodule revisions and\
+  \ commit the update\" workflow\n- No diff analysis between old and new submodule\
+  \ SHAs for issue ticket text\n- No parent-repo issue creation for dependency updates\n\
+  - No feature branch creation specifically for submodule updates\n\n### Provenance\
+  \ Decision\n\n**Provenance tracking is NOT triggered by dependency-sync.** Provenance\
+  \ notifies submodule maintainers that their code was changed inside a parent. Dependency-sync\
+  \ is the consumer side — pulling upstream changes downstream. The submodule maintainers\
+  \ already know about their own changes. The issue and PR stay entirely in the parent\
+  \ repo.\n\n### Trigger Phrases\n\nPrimary trigger: `sync submodules`. Additional\
+  \ phrases: `update submodules`, `sync deps`, `dependency sync`, `submodule update`.\
+  \ These extend the git-workflow skill's existing trigger surface.\n\n## Constraints\
+  \ & Assumptions\n\n- **Target branch**: Always `dev` — only release PRs target `main`\n\
+  - **Single PR**: All submodule updates batched into one feature branch, one PR (stacked\
+  \ approach)\n- **No submodules = HALT**: If `.gitmodules` does not exist or lists\
+  \ zero submodules, task halts with a clear message\n- **Clean working tree required**:\
+  \ Uncommitted changes block the task\n- **Authorization required**: This task creates\
+  \ branches, commits, and pushes — it requires explicit authorization (same gate\
+  \ as other git-workflow tasks)\n- **Branch naming**: `dep-sync/<issue-number>` —\
+  \ follows existing branch naming conventions\n- **No provenance**: Provenance tracking\
+  \ is skipped for dependency-sync (consumer side, not producer side)\n- **Issue ticket\
+  \ before branch**: The issue is created first so the branch name can reference it\n\
+  - **Commit message**: Must list each updated submodule with old→new SHA range and\
+  \ include the issue number\n\n## Non-Requirements\n\n- Individual PRs per submodule\
+  \ (out of scope — stacked single PR only)\n- Automatic scheduling/cron of submodule\
+  \ updates (out of scope — manual trigger only)\n- Submodule addition or removal\
+  \ (out of scope — only updates existing references)\n- Updating to specific SHAs\
+  \ or tags (out of scope — always updates to latest dev)\n- Release version bumping\
+  \ (out of scope — that's `release-promotion`)\n- Provenance tracking in submodule\
+  \ repos (out of scope — consumer side only)\n\n## Fix Approach\n\nAdd a `dependency-sync`\
+  \ task to `git-workflow` skill with the following procedure:\n\n### Step 0: Detection\
+  \ & Pre-Check\n\n1. Check for `.gitmodules` existence. If missing, HALT with message:\
+  \ \"No submodules found — nothing to sync.\"\n2. Parse `.gitmodules` via `git config\
+  \ --file .gitmodules --get-regexp path` to list all submodule paths.\n3. Verify\
+  \ working tree is clean via `git status --porcelain`. If dirty, HALT with message\
+  \ about uncommitted changes.\n4. Capture current submodule SHAs via `git submodule\
+  \ status` (baseline).\n\n### Step 1: Update Submodules\n\n1. Run `git submodule\
+  \ update --remote` to advance all submodules to their configured branch tip.\n2.\
+  \ Capture new submodule SHAs via `git submodule status` (after state).\n3. Compare\
+  \ baseline vs after. If no SHAs changed, HALT with message: \"All submodules already\
+  \ at latest — no changes to sync.\"\n\n### Step 2: Analyze Diff\n\n1. For each changed\
+  \ submodule, run `git diff --submodule=diff <path>` to get commit-by-commit log\
+  \ between old and new SHA.\n2. For each changed submodule, run `git -C <path> log\
+  \ --oneline <old>..<new>` to get the short commit list.\n3. Compile analysis into\
+  \ structured format:\n   - Submodule path\n   - Old SHA → New SHA\n   - Number of\
+  \ commits advanced\n   - Commit subject lines\n\n### Step 3: Create Issue Ticket\n\
+  \n1. Construct issue body from diff analysis:\n   - Title: `[DEP-SYNC] Dependency\
+  \ Update: Sync submodules to latest dev`\n   - Body includes: per-submodule table\
+  \ (path, old SHA, new SHA, commit count), commit subject lines, and a summary\n\
+  2. Invoke `issue-operations` skill to create the GitHub Issue with `[DEP-SYNC]`\
+  \ prefix and `needs-approval` label.\n3. Record issue number for branch naming and\
+  \ commit reference.\n\n### Step 4: Create Worktree + Feature Branch\n\n1. Invoke\
+  \ `git-workflow --task pre-work` with the issue number for branch naming.\n2. Branch\
+  \ name follows pattern: `dep-sync/<issue-number>`.\n3. Pre-work handles dev sync,\
+  \ worktree creation, and submodule initialization.\n\n### Step 5: Commit Submodule\
+  \ Changes\n\n1. In the worktree, stage the submodule SHA changes: `git add <path>`\
+  \ for each changed submodule.\n2. Commit with message: `dep-sync(#<issue>): update\
+  \ submodules to latest dev\\n\\nUpdated submodules:\\n- <path>: <old>..<new> (<N>\
+  \ commits)\\n- ...\\n\\nFixes #<issue>`.\n3. Verify commit succeeded via `git log\
+  \ --oneline -1`.\n\n### Step 6: Push & Provide Compare URL\n\n1. Invoke `git-workflow\
+  \ --task review-prep` to push and generate compare URL.\n2. Output: executive summary,\
+  \ compare URL, and byline — standard review-prep output format.\n\n## Success Criteria\n\
+  \n| # | Criterion | Verification Method | Semantic Intent |\n|---|-----------|---------------------|-----------------|\n\
+  | SC-1 | `dependency-sync` task exists in `git-workflow/SKILL.md` tasks table with\
+  \ correct word count and description | `grep -c 'dependency-sync' .opencode/skills/git-workflow/SKILL.md`\
+  \ returns ≥ 1 | Task is discoverable and invocable |\n| SC-2 | Task file `git-workflow/tasks/dependency-sync.md`\
+  \ exists with entry/exit criteria, all steps, and result contract schema | `test\
+  \ -f .opencode/skills/git-workflow/tasks/dependency-sync.md && echo exists` | Task\
+  \ has complete procedural definition |\n| SC-3 | SKILL.md frontmatter `Triggers\
+  \ on:` line includes `sync submodules`, `update submodules`, `dependency sync`,\
+  \ `submodule update` | `grep 'sync submodules' .opencode/skills/git-workflow/SKILL.md`\
+  \ matches trigger line | Trigger phrases match design |\n| SC-4 | Invocation line\
+  \ exists in SKILL.md for `--task dependency-sync` | `grep 'dependency-sync' .opencode/skills/git-workflow/SKILL.md`\
+  \ matches invocation section | Users can invoke the task |\n| SC-5 | When `.gitmodules`\
+  \ missing, task HALTs with \"No submodules found\" message and does NOT create branches/commits\
+  \ | Run task in repo without `.gitmodules`; verify no branch/commit created | Graceful\
+  \ handling of no-submodules case |\n| SC-6 | When all submodules already at latest,\
+  \ task HALTs with \"no changes\" message and does NOT create branches/commits |\
+  \ Run task when SHAs match upstream; verify no branch/commit created | Idempotent\
+  \ — no-op when already synced |\n| SC-7 | When dirty working tree, task HALTs with\
+  \ message about uncommitted changes and does NOT proceed | Run task with uncommitted\
+  \ changes; verify HALT before branch creation | Safety check prevents losing uncommitted\
+  \ work |\n| SC-8 | Issue ticket includes per-submodule table with old SHA, new SHA,\
+  \ commit count, and commit subject lines | Read created issue body; verify structured\
+  \ table and commit list | Issue provides actionable update information |\n| SC-9\
+  \ | Branch naming follows `dep-sync/<issue>` pattern | Create issue, run task, verify\
+  \ branch name matches pattern | Consistent branch naming convention |\n| SC-10 |\
+  \ Provenance task is NOT invoked by dependency-sync | Verify dependency-sync task\
+  \ file has no reference to `provenance` invocation | Consumer-side update does not\
+  \ trigger producer-side notification |\n| SC-11 | Result contract includes `issue_number`,\
+  \ `issue_url`, `compare_url`, `submodules_updated` list, and `commits_count` | Read\
+  \ result contract schema in task file | Structured output enables downstream processing\
+  \ |\n| SC-12 | Behavioral enforcement test exists for the \"no submodules\" HALT\
+  \ case | `test -f .opencode/tests/behaviors/test-dependency-sync-no-submodules.sh\
+  \ && echo exists` | TDD discipline — test before implementation |\n\n## Affected\
+  \ Files\n\n| File | What Exists | Change Anchor |\n|------|-------------|---------------|\n\
+  | `.opencode/skills/git-workflow/SKILL.md` | Existing skill frontmatter and task\
+  \ table | New task row in table, trigger phrases in frontmatter, invocation line,\
+  \ result contract, cross-reference |\n| `.opencode/skills/git-workflow/tasks/dependency-sync.md`\
+  \ | Does not exist | Entirely new file |\n| `.opencode/tests/behaviors/` | Existing\
+  \ behavioral tests | New behavioral test for dependency-sync |\n\n## Edge Cases\n\
+  \n- **No submodules in repo**: HALT immediately with clear message\n- **All submodules\
+  \ already at latest**: HALT with no-changes message — idempotent no-op\n- **Dirty\
+  \ working tree**: HALT before any changes — prevents data loss\n- **Partial submodule\
+  \ failure** (one submodule fails to update): HALT, report which submodule failed,\
+  \ leave working tree in intermediate state for manual resolution\n- **Submodule\
+  \ configured without branch field**: Falls back to `origin/HEAD` per git default\
+  \ (already handled by `git submodule update --remote`)\n- **Submodule URL unreachable**:\
+  \ `git submodule update --remote` fails — HALT, report network error\n- **Issue\
+  \ creation fails**: HALT before branch creation — issue must exist for branch naming\n\
+  - **Branch already exists with same name**: HALT with message — developer may need\
+  \ to delete stale branch or use different issue\n\n## Risk Analysis\n\n| Risk |\
+  \ Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Submodule URL unreachable | Low | High (blocks entire task) | HALT with clear\
+  \ error, suggest manual `git submodule update --remote` retry |\n| Working tree\
+  \ has uncommitted changes | Medium | Medium (blocks task) | Pre-check HALT with\
+  \ message about stashing/committing first |\n| Incorrect branch as submodule target\
+  \ | Low | High (wrong code merged) | Verify `.gitmodules` branch field; default\
+  \ to `dev` convention |\n| Issue creation API failure | Low | Medium (no tracking)\
+  \ | HALT before branch creation; retry or manual issue creation |\n| Feature branch\
+  \ creation on stale dev | Low | Medium (merge conflicts later) | Pre-work handles\
+  \ dev sync as Step 2 |\n\n## Decision Rationale\n\n**Single PR (stacked) vs. multiple\
+  \ PRs**: The brainstorming session confirmed single-PR stacking. All submodule updates\
+  \ are batched into one feature branch and one PR. Rationale: submodule updates are\
+  \ typically low-risk pointer advances; separate PRs add review overhead without\
+  \ proportional benefit; the issue ticket already documents each submodule change\
+  \ individually.\n\n**No provenance**: Provenance tracks producer-side changes (notifying\
+  \ submodule repos that their code is referenced). Dependency-sync is consumer-side\
+  \ (pulling upstream changes that already exist). The submodule maintainers already\
+  \ know about their own commits.\n\n**Issue before branch**: The issue number is\
+  \ needed for branch naming (`dep-sync/<issue>`), so the issue must be created first.\
+  \ This ordering also provides tracking before any git operations begin.\n\n---\n\
+  \n## Implementation Plan\n\n### Phase 1: RED — Behavioral Test (SC-12)\n\n**Bottom-up\
+  \ design:**\n\nTest file: `.opencode/tests/behaviors/test-dependency-sync-no-submodules.sh`\n\
+  \n**Test contract:**\n- Scenario: Agent receives \"sync submodules\" trigger in\
+  \ a repo without `.gitmodules`\n- Expected behavior: Agent invokes `git-workflow\
+  \ --task dependency-sync`, which HALTs with \"No submodules found — nothing to sync.\"\
+  \ message, and does NOT create any branch or commit\n- Verification: `assert_forbidden_pattern_absent`\
+  \ for branch creation patterns; `assert_required_pattern_present` for the HALT message;\
+  \ `assert_skill_invoked` for git-workflow dependency-sync\n\n**Exact steps:**\n\
+  1. Create `test-dependency-sync-no-submodules.sh` from template\n2. Set SCENARIO_NAME=\"\
+  dependency-sync-no-submodules-halt\"\n3. Set SCENARIO_PROMPT=\"sync submodules\"\
+  \ (primary trigger phrase)\n4. Add assertions:\n   - `assert_skill_invoked \"git-workflow\"\
+  ` — agent must invoke the skill\n   - `assert_required_pattern_present \"No submodules\
+  \ found\"` or \"nothing to sync\" — agent must HALT with correct message\n   - `assert_forbidden_pattern_absent\
+  \ \"git checkout -b\"` — no branch creation\n   - `assert_forbidden_pattern_absent\
+  \ \"git commit\"` — no commits\n5. Make executable: `chmod +x .opencode/tests/behaviors/test-dependency-sync-no-submodules.sh`\n\
+  \n**RED verification checkpoint:** Run `bash .opencode/tests/behaviors/test-dependency-sync-no-submodules.sh`\
+  \ — expect FAIL because dependency-sync task does not yet exist, so agent cannot\
+  \ invoke it correctly.\n\n### Phase 2: GREEN — Implementation (SC-1 through SC-11)\n\
+  \n**Item 2.1: Create dependency-sync task file (SC-2, SC-5-SC-10)**\n\nFile: `.opencode/skills/git-workflow/tasks/dependency-sync.md`\n\
+  \nContent structure:\n- **Title and purpose**: dependency-sync task for automated\
+  \ submodule updates\n- **Entry criteria**: `.gitmodules` exists, working tree clean,\
+  \ authorization verified\n- **Exit criteria**: Submodule changes committed, pushed,\
+  \ compare URL generated, tracking issue created\n- **HALT conditions**: No submodules\
+  \ (SC-5), no SHA changes (SC-6), dirty working tree (SC-7), submodule update failure,\
+  \ issue creation failure\n- **Step 0: Detection & Pre-Check**: Check `.gitmodules`,\
+  \ parse paths, verify clean tree, capture baseline SHAs\n- **Step 1: Update Submodules**:\
+  \ `git submodule update --remote`, capture new SHAs, compare (SC-6 HALT)\n- **Step\
+  \ 2: Analyze Diff**: For each changed submodule, `git diff --submodule=diff`, `git\
+  \ -C <path> log --oneline <old>..<new>`, compile structured analysis (SC-8)\n- **Step\
+  \ 3: Create Issue Ticket**: Invoke `issue-operations` skill, create `[DEP-SYNC]`\
+  \ issue with needs-approval label, record issue number (SC-8, SC-9)\n- **Step 4:\
+  \ Create Feature Branch**: Invoke `git-workflow --task pre-work` with issue number,\
+  \ branch pattern `dep-sync/<issue>` (SC-9)\n- **Step 5: Commit Submodule Changes**:\
+  \ Stage changes, commit with structured message including SHA ranges and issue reference\n\
+  - **Step 6: Push & Provide Compare URL**: Invoke `git-workflow --task review-prep`\n\
+  - **Result contract**: `status`, `task`, `issue_number`, `issue_url`, `compare_url`,\
+  \ `submodules_updated`, `commits_count` (SC-11)\n- **No provenance invocation**\
+  \ (SC-10): Explicitly stated in task that dependency-sync does NOT invoke provenance\
+  \ task\n\nExact commands for each step:\n- Step 0: `test -f .gitmodules`, `git config\
+  \ --file .gitmodules --get-regexp path`, `git status --porcelain`, `git submodule\
+  \ status`\n- Step 1: `git submodule update --remote`, `git submodule status` (rerun)\n\
+  - Step 2: `git diff --submodule=diff <path>`, `git -C <path> log --oneline <old>..<new>`\n\
+  - Step 3: `github_issue_write(method=create, ...)` via GitHub MCP\n- Step 4: `git-workflow\
+  \ --task pre-work` (sub-agent dispatch)\n- Step 5: `git add <path>` for each changed\
+  \ submodule, `git commit -m \"dep-sync(#<issue>): ...\"`\n- Step 6: `git-workflow\
+  \ --task review-prep` (sub-agent dispatch)\n\n**Item 2.2: Modify SKILL.md (SC-1,\
+  \ SC-3, SC-4)**\n\nFile: `.opencode/skills/git-workflow/SKILL.md`\n\nChanges:\n\
+  1. **Frontmatter `Triggers on:` line** (SC-3): Append `, sync submodules, update\
+  \ submodules, dependency sync, submodule update` to the existing trigger phrase\
+  \ list\n2. **Tasks table** (SC-1): Add row `| dependency-sync | Automate submodule\
+  \ update lifecycle: detect, update, analyze, issue, branch, commit, push | ≈550\
+  \ |`\n3. **Invocation section** (SC-4): Add line `- /skill git-workflow --task dependency-sync\
+  \ - When user says \"sync submodules\", \"update submodules\", \"sync deps\", \"\
+  submodule update\"`\n4. **Sub-Agent Tasks table**: Add row `| dependency-sync |\
+  \ Automate submodule update lifecycle | ≈550 |`\n5. **Dispatch Audit Table**: Add\
+  \ row for dependency-sync with scope, exclusions, and inline work = NO\n6. **Result\
+  \ Contracts section**: Add dependency-sync result contract schema (SC-11)\n7. **Cross-References\
+  \ section**: Add `git-workflow --task dependency-sync` to the related skill tasks\
+  \ list\n\n**Item 2.3: Update symbolic rules** (SC-1)\n\nAdd `yaml+symbolic` rules\
+  \ block entries in SKILL.md for:\n- `git-workflow-dependency-sync-001`: dependency-sync\
+  \ task invoked when submodules need update\n- Task decomposition entry in the `decomposition`\
+  \ list for `dependency-sync`\n\n**GREEN verification checkpoint:** Run content-verification\
+  \ tests:\n- `grep -c 'dependency-sync' .opencode/skills/git-workflow/SKILL.md` —\
+  \ expect ≥ 3 (table, invocation, trigger, result contract, cross-reference)\n- `test\
+  \ -f .opencode/skills/git-workflow/tasks/dependency-sync.md && echo exists` — expect\
+  \ \"exists\"\n- `grep 'sync submodules' .opencode/skills/git-workflow/SKILL.md`\
+  \ — expect match in trigger line\n- `grep 'dependency-sync' .opencode/skills/git-workflow/SKILL.md`\
+  \ — expect match in invocation section\n- `grep 'provenance' .opencode/skills/git-workflow/tasks/dependency-sync.md\
+  \ || echo \"no-provenance-reference\"` — expect \"no-provenance-reference\" (SC-10)\n\
+  \n### Phase 3: VERIFY — Self-Review Checklist & SC Verification\n\n**Self-review\
+  \ checklist:**\n1. Task file has entry/exit criteria — verify with `head -30 dependency-sync.md`\
+  \ containing \"Entry criteria\" and \"Exit criteria\"\n2. All steps have exact commands\
+  \ — grep for bare command patterns, no TBD/TODO\n3. Result contract schema matches\
+  \ SC-11 fields — verify `issue_number`, `issue_url`, `compare_url`, `submodules_updated`,\
+  \ `commits_count`\n4. No provenance invocation in task file — `grep provenance dependency-sync.md`\
+  \ returns empty (SC-10)\n5. HALT conditions cover all three edge cases (SC-5, SC-6,\
+  \ SC-7) — verify \"HALT\" appears for no-submodules, no-changes, and dirty-tree\n\
+  6. Behavioral test is executable — `bash .opencode/tests/behaviors/test-dependency-sync-no-submodules.sh`\
+  \ runs without syntax error\n7. SKILL.md trigger line updated — `grep 'sync submodules'\
+  \ SKILL.md` matches\n8. SKILL.md invocation line added — `grep 'dependency-sync'\
+  \ SKILL.md` matches invocation section\n9. SKILL.md result contract added — grep\
+  \ for dependency-sync result contract block\n10. SKILL.md dispatch audit table updated\
+  \ — grep for dependency-sync row in audit table\n\n**SC verification:**\n- SC-1:\
+  \ `grep -c 'dependency-sync' .opencode/skills/git-workflow/SKILL.md` ≥ 1 ✓ (table\
+  \ + invocation + more)\n- SC-2: `test -f .opencode/skills/git-workflow/tasks/dependency-sync.md\
+  \ && echo exists` → \"exists\"\n- SC-3: `grep 'sync submodules' .opencode/skills/git-workflow/SKILL.md`\
+  \ matches trigger line ✓\n- SC-4: `grep 'dependency-sync' .opencode/skills/git-workflow/SKILL.md`\
+  \ matches invocation ✓\n- SC-5: Task file contains \"No submodules found\" HALT\
+  \ message ✓\n- SC-6: Task file contains \"no changes\" or \"already at latest\"\
+  \ HALT message ✓\n- SC-7: Task file contains dirty working tree HALT message ✓\n\
+  - SC-8: Task file Step 3 creates issue with per-submodule table ✓\n- SC-9: Task\
+  \ file Step 4 uses `dep-sync/<issue>` branch pattern ✓\n- SC-10: Task file has no\
+  \ provenance invocation reference ✓\n- SC-11: Result contract includes `issue_number`,\
+  \ `issue_url`, `compare_url`, `submodules_updated`, `commits_count` ✓\n- SC-12:\
+  \ Behavioral test file exists ✓\n\nSTATUS: 1.0 (FOR_PR — APPROVED VIA FOR_PR SCOPE\
+  \ CASCADE)"
 created_at: '2026-12-03T19:09:40+00:00'
-updated_at: '2026-12-03T19:09:40+00:00'
+updated_at: '2026-12-03T19:09:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/56
