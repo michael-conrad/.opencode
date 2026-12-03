@@ -1,8 +1,117 @@
 title: '[SPEC-FIX] implementation-pipeline: adversarial-audit step must be orchestrator
   dispatch, not sub-task'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug
+
+
+  The `implementation-pipeline/SKILL.md` routes the `adversarial-audit` step as `sub-task`
+  → `general` in its Trigger Dispatch Table (line 39). The Dispatch Routing Table
+  (line 60) then describes a multi-dispatch sequence — resolve-models → auditor_1
+  (remediate loop) → auditor_2 (remediate loop) → cross-validate — that a `general`
+  sub-agent cannot execute because **sub-agents cannot dispatch sub-tasks**.
+
+
+  This produces invalid audits every time: the `general` sub-agent loads the adversarial-audit
+  skill, tries to dispatch its own sub-tasks, and produces broken results.
+
+
+  ### Root Cause
+
+
+  The implementation-pipeline SKILL.md treats all 16 pipeline steps uniformly as `sub-task`
+  → `general`, but the adversarial-audit step is fundamentally different — it is a
+  multi-agent orchestration requiring the orchestrator to dispatch resolve-models,
+  auditor_1, auditor_2, and cross-validate as separate sub-tasks. A `general` sub-agent
+  has no mechanism to dispatch further sub-tasks.
+
+
+  ## Fix
+
+
+  ### Change 1: Trigger Dispatch Table
+
+
+  Line 39 in `implementation-pipeline/SKILL.md`:
+
+
+  ```
+
+  - | "adversarial-audit" / "audit step" | `adversarial-audit` | `sub-task` | {issue_number}
+  |
+
+  + | "adversarial-audit" / "audit step" | `adversarial-audit` | `orchestrator` |
+  {issue_number} |
+
+  ```
+
+
+  ### Change 2: Dispatch Routing Table
+
+
+  Line 60 in `implementation-pipeline/SKILL.md`:
+
+
+  ```
+
+  - | `adversarial-audit` | Resolve models → dispatch audit task ... | dual-auditor
+  YAML verdicts per auditor |
+
+  + | `adversarial-audit` | **Orchestrator executes directly** — runs resolve-models,
+  dispatches auditor_1 (remediate loop), dispatches auditor_2 (remediate loop), dispatches
+  cross-validate. NOT a sub-task — sub-agents cannot dispatch sub-agents. | dual-auditor
+  YAML verdicts per auditor |
+
+  ```
+
+
+  ### Change 3: Invocation Table
+
+
+  Add an exception note to the Invocation section (line 88-92) clarifying that `adversarial-audit`
+  is orchestrator-dispatch, not sub-task:
+
+
+  ```
+
+  | `adversarial-audit` | **Orchestrator executes directly** — see Dispatch Routing
+  Table for the multi-dispatch sequence |
+
+  ```
+
+
+  ### Change 4: Sub-Agent Routing section
+
+
+  Add a note in the Sub-Agent Routing section (line 104-108) that the adversarial-audit
+  step is an exception to the "all substantive work runs via task()" rule.
+
+
+  ## SCs
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | Trigger Dispatch Table routes `adversarial-audit` as `orchestrator`, not
+  `sub-task` | string |
+
+  | SC-2 | Dispatch Routing Table describes adversarial-audit as orchestrator-executed
+  with the multi-dispatch sequence | string |
+
+  | SC-3 | Invocation table includes exception note for adversarial-audit step | string
+  |
+
+  | SC-4 | Sub-Agent Routing section notes adversarial-audit as exception to the "all
+  via task()" rule | string |
+
+  | SC-5 | Orchestrator executing the revised card correctly runs resolve-models →
+  auditor_1 → remediate → auditor_2 → cross-validate as direct sub-tasks | behavioral
+  |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:23:32+00:00'
-updated_at: '2026-12-03T20:23:32+00:00'
+updated_at: '2026-12-03T20:23:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1273
