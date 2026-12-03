@@ -2,9 +2,74 @@ title: '[REGRESSION] verified-resolved issues stay open — agent defers remote-
   closure pending explicit instruction'
 status: closed
 labels:
-- needs-approval
 - bug
-body: ''
+body: '## Summary
+
+
+  When triage conclusively verifies an issue''s defect no longer exists (e.g. a CLOSE-MOOT
+  sweep verdict with live behavioral evidence), the agent closes the local store record
+  but leaves the remote GitHub issue OPEN, deferring remote closure as a "named-destructive
+  action requiring explicit instruction." The developer must then repeat the dispatch
+  — often several times — before understanding the issue is actually resolved. The
+  open remote reads as pending work to the developer, which is exactly the confusion
+  the issue-tracking rules exist to prevent.
+
+
+  ## Observed failure (session 2026-10-09)
+
+
+  `.opencode#1205` was triaged: defect verified gone via code inspection AND a live
+  clean `session-init` run (zero spurious hook-error lines, exit 0). Local store updated
+  to `CLOSE-MOOT` / closed / not_planned. The agent then refused to reconcile the
+  still-OPEN remote mirror across four subsequent dispatches, each time re-reporting
+  the same verdict and halting on "remote issue closure needs explicit instruction."
+  The developer''s repeated re-dispatches were attempts to get the loop closed, and
+  the divergence read as unresolved work.
+
+
+  ## Root cause
+
+
+  The `issues` card''s Closure rule ("closure follows delivered work (post-merge cleanup)
+  or explicit developer instruction — never closure to tidy up") has no path for **verified-resolved/moot
+  triage verdicts**, and the sync-mirroring reference does not define remote-state
+  reconciliation as part of the close mutation. Combined with the floor''s dispatch-scope
+  destructive-action gate (issue closure), this deadlocks: a verified-moot issue can
+  only be closed by a verbatim closure command, which the agent cannot solicit and
+  the developer does not realize is needed.
+
+
+  ## Fix direction
+
+
+  Card-level only — floor.md is out of scope for this fix:
+
+
+  1. `issues` SKILL.md (§5 Closure) — a triage verdict that verifies the issue resolved/moot
+  (evidence-backed, e.g. CLOSE-MOOT) authorizes closure of the issue **including its
+  remote mirror in the same mutation**; mirror reconciliation matching an already-made
+  local closure decision is a sync operation, not a fresh destructive closure decision.
+
+  2. `references/sync-mirroring.md` — define remote-state reconciliation: local store
+  status is authoritative; local-closed/remote-open drift is repaired on next sync
+  without re-authorization.
+
+  3. Candidate: `work` / `verify` cards — a verified-resolved triage should terminate
+  in closure, not report-and-wait.
+
+
+  > **Full spec and artifacts: [`.opencode/.issues/2561/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2561)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2561/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-09T15:52:40+00:00'
-updated_at: '2026-12-03T18:31:48+00:00'
+updated_at: '2026-12-03T19:01:28+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2561
+remote_url: https://github.com/michael-conrad/.opencode/issues/2561
