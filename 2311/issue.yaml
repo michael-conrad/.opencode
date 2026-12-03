@@ -149,7 +149,7 @@ body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
 
   > 🤖  '
 created_at: '2026-08-20T15:36:37Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:59:12+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -160,3 +160,4 @@ sweep_evidence: Affected files .opencode/skills/writing-plans/tasks/backfill.md 
   pipeline ceremony.
 number: 2311
 github_url: https://github.com/michael-conrad/.opencode/issues/2311
+remote_url: https://github.com/michael-conrad/.opencode/issues/2311
