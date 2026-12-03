@@ -1,0 +1,8 @@
+title: '[SPEC] Fix all local-issues tool defects — restore broken commands, correct
+  data corruption, add TDD test harness'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:49:13+00:00'
+updated_at: '2026-12-03T19:49:13+00:00'
