@@ -5,7 +5,6 @@ labels:
 - spec-fix
 - local-issues
 - '[SPEC]'
-- needs-approval
 body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-Identifier:\
   \ MIT -->\n<!-- Provenance: AI-authored bug report, filed 2026-10-19 by michael-newsrx\n\
   \     (michael-conrad/.opencode#2642, labels spec-fix + local-issues). Triaged\n\
@@ -365,5 +364,5 @@ body: "<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->\n<!-- SPDX-License-I
   \ remote-branch deletion). Every element reverses.\n\n---\n\n*Co-authored with AI:\
   \ OpenCode (huggingface/zai-org/GLM-5.3-Flash)*\n"
 created_at: '2026-11-04T06:12:31+00:00'
-updated_at: '2026-11-04T16:08:27+00:00'
+updated_at: '2026-12-03T17:57:48+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2642
