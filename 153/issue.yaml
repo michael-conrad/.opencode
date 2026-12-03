@@ -1,7 +1,107 @@
 title: '[SPEC-FIX] Auth errors must HALT release-promotion, not silently downgrade'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec-Fix: Auth Errors Must HALT Release-Promotion, Not Silently Downgrade
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-27
+
+  UPSTREAM-OF: NewsRx/.opencode#4
+
+
+  ---
+
+
+  ## Objective
+
+
+  Fix the release-promotion workflow to treat GitHub API auth errors as fatal blockers,
+  not silent provenance tier downgrades.
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  **Current State:** `release-promotion.md` Step 0.5 classifies auth errors (`auth-failed`,
+  403, dynamic client registration failure) as `no-access` tier, silently downgrading
+  to Tier 3 and continuing. During execution, `github_create_pull_request` returned
+  an auth error and the agent continued as if nothing was wrong.
+
+
+  **Root Cause:** Auth errors mean the token is compromised or rotated — ALL GitHub
+  operations are suspect. Silent downgrade is incorrect.
+
+
+  **Impact:** Agent continued a release workflow with a missing submodule PR — a broken
+  promotion.
+
+
+  ---
+
+
+  ## Fix Approach
+
+
+  Update `release-promotion.md` Step 0.5 detection matrix:
+
+
+  | Error Type | Current | Correct |
+
+  |---|---|---|
+
+  | 403 (no scope) | `no-access` → Tier 3 | `no-access` → Tier 3 |
+
+  | 404 (no repo) | `no-repo` → Tier 3 | `no-repo` → Tier 3 |
+
+  | Auth error / token failure | `auth-failed` → Tier 3 | **FATAL — HALT** |
+
+  | Dynamic client reg failure | Not classified | **FATAL — HALT** |
+
+
+  ### Changes
+
+
+  1. **`release-promotion.md` Step 0.5:** Add FATAL classification. Auth errors =
+  HALT immediately.
+
+  2. **`release-promotion.md` Step 2d:** Add explicit HALT on auth error before submodule
+  PR.
+
+  3. **`SKILL.md` provenance section:** Clarify auth errors are NOT part of tier downgrade
+  cascade.
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  1. ☐ Auth errors HALT release-promotion immediately
+
+  2. ☐ Tier downgrade only for no-access / not-found — never auth failures
+
+  3. ☐ Detection matrix documents FATAL classification
+
+  4. ☐ Agent HALTs with clear error message on auth failure
+
+
+  ---
+
+
+  ## Migrated From
+
+
+  NewsRx/.opencode#4 — originally drafted in downstream repo. This upstream fix modifies
+  the release-promotion skill.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:14:23+00:00'
-updated_at: '2026-12-03T19:14:23+00:00'
+updated_at: '2026-12-03T19:14:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/153
