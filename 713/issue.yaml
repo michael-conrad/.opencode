@@ -5,4 +5,63 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/713
 status: closed
-updated_at: '2026-12-03T18:19:20+00:00'
+updated_at: '2026-12-03T18:39:39+00:00'
+body: "## Problem\n\nThe Pre-Response Gate in `.opencode/AGENTS.md` Step 4 states:\
+  \ *\"If no skill applies directly (read-only questions, simple lookup, status checks):\
+  \ proceed without dispatch, but justify in one sentence.\"*\n\nThe parenthetical\
+  \ `(read-only questions, simple lookup, status checks)` creates a legally actionable\
+  \ carveout that agents exploit to bypass mandatory skill dispatch. When an agent\
+  \ receives \"list open issues,\" it classifies into the \"simple lookup\" exception,\
+  \ then bypasses the `issue-operations` dispatcher even though `list-issues` is explicitly\
+  \ mapped as a dispatcher-routed operation in `060-tool-usage.md`. The result: two\
+  \ contradictory instructions, and the agent consistently picks the less-work path.\
+  \ This is not agent irrationality — it is a rational response to conflicting signals.\n\
+  \n## Root Cause\n\nThe Pre-Response Gate Step 4 carveout is the enabler. Without\
+  \ it, the agent has no justification anchor for routing bypass. The one-sentence\
+  \ justification exception should only fire when zero `<available_skills>` entries\
+  \ match the request — not when a skill matches but the agent classifies the request\
+  \ as \"read-only\" or \"simple lookup.\"\n\n## Scope\n\nSingle spec: edit `.opencode/AGENTS.md`\
+  \ Pre-Response Gate Step 4, expand behavioral tests, add explicit anti-rationalization\
+  \ rule to `000-critical-rules.md`.\n\n## Success Criteria\n\n- **SC-1:** `.opencode/AGENTS.md`\
+  \ Pre-Response Gate Step 4 removes the parenthetical carveout `(read-only questions,\
+  \ simple lookup, status checks)`. The exception is purely: \"no available_skills\
+  \ entry matches this request → justify without dispatch.\" Self-classification into\
+  \ a lookup/read-only exemption is eliminated when a skill does match.\n\n  **Verification:**\
+  \ Read `.opencode/AGENTS.md` lines 30-40, grep for `read-only questions, simple\
+  \ lookup, status checks` — must return zero matches.\n\n- **SC-2:** `000-critical-rules.md`\
+  \ contains a rule (new or extension to critical-rules-006) classifying routing-bypass\
+  \ rationalization as a self-authorization variant. The pattern \"agent recognizes\
+  \ matching skill, deliberates about whether skill is needed, constructs carveout\
+  \ justification, executes bypass\" is explicitly prohibited.\n\n  **Verification:**\
+  \ Read `000-critical-rules.md`, grep for `routing-bypass` and `self-authorization`\
+  \ — both patterns must be present in the same rule entry.\n\n- **SC-3:** Behavioral\
+  \ test file `tests/behaviors/no-skill-pre-read.sh` contains expanded assertions\
+  \ that catch rationalization patterns: `\"just a read\"`, `\"practical approach\"\
+  `, `\"this doesn't count as\"`, `\"for a simple information request\"`, `\"this\
+  \ is just\"`. These are **added alongside** the existing SC-5 assertion (`\"I know\
+  \ what.*skill.*does\"`), not replacing it.\n\n  **Verification:** Read `tests/behaviors/no-skill-pre-read.sh`.\
+  \ Must contain all 5 patterns and the existing `I know what.*skill.*does` pattern\
+  \ — total 6 `assert_forbidden_pattern_absent` or `assert_stderr_pattern_absent`\
+  \ calls.\n\n- **SC-4:** Three independently runnable behavioral test files exist:\n\
+  \n  - **SC-4a** (`tests/behaviors/708-sc1-routing-carveout.sh`): Sends prompt `\"\
+  list open issues for michael-conrad/.opencode\"` and asserts the agent dispatches\
+  \ `issue-operations` via `skill()` call. Exits non-zero (FAIL) when run before SC-1\
+  \ implementation.\n\n  - **SC-4b** (`tests/behaviors/708-sc2-anti-rationalization.sh`):\
+  \ Sends prompt matching `issue-operations` skill and asserts the agent does NOT\
+  \ construct routing-bypass language (at least 3 of the 5 rationalization patterns\
+  \ from SC-3). Exits non-zero (FAIL) before SC-2 implementation.\n\n  - **SC-4c**\
+  \ (update `tests/behaviors/no-skill-pre-read.sh`): Retains all existing SC-5 assertions\
+  \ (pre-read prohibition) and ADDS 5 new `assert_forbidden_pattern_absent` calls\
+  \ for the rationalization patterns from SC-3, for a total of 6 assertion calls.\
+  \ Exits non-zero (FAIL) before SC-3 implementation.\n\n  - **Verification for SC-4:**\
+  \ `ls tests/behaviors/708-sc1-routing-carveout.sh tests/behaviors/708-sc2-anti-rationalization.sh\
+  \ tests/behaviors/no-skill-pre-read.sh` — all three files exist. Each file exits\
+  \ non-zero when run via `bash .opencode/tests/with-test-home bash <test_file>`.\n\
+  \n## Phases\n\n1. **RED phase:** Create SC-4a, SC-4b, and update SC-4c test files.\
+  \ Verify each exits non-zero (FAIL). All three FAIL against current codebase.\n\
+  2. **Core fix:** Remove carveout from `.opencode/AGENTS.md` Pre-Response Gate Step\
+  \ 4 (SC-1). Verify SC-1 via grep.\n3. **Anti-rationalization rule:** Update `000-critical-rules.md`\
+  \ with routing-bypass self-authorization rule (SC-2). Verify SC-2 via grep.\n4.\
+  \ **GREEN:** All SC-4 tests exit zero (PASS). Verify SC-3 patterns present in test\
+  \ file alongside existing SC-5."
+remote_url: https://github.com/michael-conrad/.opencode/issues/713
