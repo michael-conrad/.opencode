@@ -1,8 +1,362 @@
 title: '[SPEC-FIX] TDD/spec-creation/writing-plans: enforce RED=FAIL semantics, mandatory
   checklists, solve+plan tools'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1129-spec-fix-tdd-writing-plans-skill-fixes/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1129-spec-fix-tdd-writing-plans-skill-fixes)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1129-spec-fix-tdd-writing-plans-skill-fixes/spec-artifacts/`
+  — implementation plan, Z3 contract, PDDL domain/problem, state file
+
+
+  ## Summary
+
+
+  Three skill files produce defective plans: RED is not defined as a FAIL event, phases
+  lack mandatory enumerated checklists integrated with the 14-step implementation
+  pipeline and routing annotations, per-phase test output artifacts are not captured
+  for auditors, and solve/plan tools are optional. This spec defines a mandatory enumerated
+  checklist that integrates the 14 pipeline gates with routing annotations into every
+  plan phase.
+
+
+  ## Problems
+
+
+  ### Problem 1: RED Is Not Defined as a FAIL Event
+
+
+  `test-driven-development/tasks/red.md` defines RED exit criteria as "Test written
+  and confirmed FAILING" but does not require the test file path as a declared artifact,
+  does not require execution with exit code verification, does not prohibit information
+  queries (grep | wc -l, "observe absence") labeled as RED, and does not specify where
+  test output artifacts are captured.
+
+
+  **Result:** Plans produce RED steps that are `grep baseline` queries — FALSE, not
+  RED.
+
+
+  ### Problem 2: Phases Lack Mandatory Enumerated Checklists with Routing Annotations
+
+
+  `spec-creation/tasks/write.md` and `writing-plans/tasks/create/create-and-validate.md`
+  define phase structure as prose descriptions. Neither enforces a mandatory enumerated
+  checklist. The `implementation-pipeline` skill defines 14 gates per unit but the
+  writing-plans skill never references them. Additionally, checklist items lack routing
+  annotations — orchestrators dispatch a single sub-agent to do the entire pipeline
+  instead of routing each gate independently.
+
+
+  ### Problem 3: solve and plan Tools Are Optional
+
+
+  `writing-plans/tasks/create/plan-structure.md` invokes `solve` and `plan` with fallback
+  paths ("If utility unavailable, validate manually"). Spec `write.md` references
+  `solve` only in Step 5.6 as optional. Neither is mandatory.
+
+
+  ## Changes Required
+
+
+  ### Change 1: test-driven-development/tasks/red.md
+
+
+  **RED != FALSE clause (first section after Exit Criteria):**
+
+  - RED is the event of writing an enforcement test, executing it, and observing it
+  FAIL (non-zero exit). RED is not the absence of a feature. If there is no test file
+  and no test run, there is no RED — there is only FALSE.
+
+  - Prohibited patterns: bare grep | wc -l, grep -c, ls, "observe that X does not
+  exist yet" — these are FALSE, not RED.
+
+
+  **Required RED structure (replace Verification Command section):**
+
+  - Test file path: permanent test storage path
+
+  - Execution command: command that produces exit code
+
+  - Expected on FAIL: exit N
+
+  - Artifact output: ./tmp/{issue-N}/artifacts/{phase}-test-output.log
+
+
+  Test files go to permanent storage (.opencode/tests/ or .issues/{N}/spec-artifacts/tests/).
+  Test output artifacts (exit code, stdout, stderr) go to ./tmp/{issue-N}/artifacts/
+  for auditor consumption. Auditors inspect artifacts, they do NOT re-run tests.
+
+
+  ### Change 2: spec-creation/tasks/write.md
+
+
+  **SC table (Step 3) — Add mandatory columns:**
+
+  - Test File (string): permanent path where the enforcement test lives
+
+  - Phase Mapping (string): which plan phase implements this SC
+
+
+  **Step 5.6 — Make solve and plan mandatory:**
+
+  - Remove fallback paths for utility unavailability: if solve or plan are unavailable,
+  HALT with blocker report
+
+  - Add plan tool invocation alongside solve: validate spec phase structure for solvability
+
+
+  ### Change 3: writing-plans/tasks/create.md — Mandatory Enumerated Checklist with
+  Routing Annotations
+
+
+  Replace all prose phase structure requirements. Every plan phase uses EXACTLY the
+  following 14-item enumerated checklist with routing annotations. No free-form prose
+  outside the Concern/Files/SCs header block. No deviations.
+
+
+  Each checklist item MUST include a routing annotation specifying which agent role
+  executes it:
+
+  - **orchestrator routes to [sub-agent-type]** — orchestrator tasks a clean-room
+  sub-agent
+
+  - **orchestrator inline** — orchestrator performs the action directly (only for
+  git commits, file reads, artifact verification)
+
+
+  The 14 gates with routing annotations:
+
+
+  - [ ] 1. SC-COHERENCE-GATE — **orchestrator routes to pre-analysis**: verify spec
+  SCs are internally consistent and complete for this phase
+
+  - [ ] 2. PRE-RED-BASELINE — **orchestrator routes to exploration**: run full test
+  suite, confirm all existing tests PASS before any changes
+
+  - [ ] 3. RED-PHASE — **orchestrator routes to RED sub-agent**: write enforcement
+  test at permanent path -> run -> capture output to ./tmp/{issue-N}/artifacts/{phase}-test-output.log
+  -> expected FAIL (exit non-zero)
+
+  - [ ] 4. RED-DOUBLECHECK — **orchestrator inline**: confirm RED evidence artifact
+  exists and shows non-zero exit
+
+  - [ ] 5. GREEN-PHASE — **orchestrator routes to GREEN sub-agent (clean-room, receives
+  spec + test path only)**: implement change -> run test -> capture output -> expected
+  PASS (exit 0)
+
+  - [ ] 6. CHECKPOINT-COMMIT — **orchestrator inline**: git commit -m "phase N checkpoint"
+  with test + change
+
+  - [ ] 7. STRUCTURAL-CHECKS — **orchestrator routes to structural sub-agent**: lint,
+  format, typecheck on changed files
+
+  - [ ] 8. GREEN-DOUBLECHECK — **orchestrator inline**: confirm GREEN evidence artifact
+  exists and shows exit 0
+
+  - [ ] 9. GREEN-VBC — **orchestrator routes to VbC sub-agent**: verification-before-completion
+  against this phase''s SCs
+
+  - [ ] 10. ADVERSARIAL-AUDIT — **orchestrator routes to resolve-models**: dispatches
+  2 auditors for plan-fidelity + concern-separation
+
+  - [ ] 11. CROSS-VALIDATE — **orchestrator inline**: verify dual-auditor consensus
+  on all phase SCs
+
+  - [ ] 12. REGRESSION-CHECK — **orchestrator routes to regression sub-agent**: full
+  test suite, confirm nothing previously passing is now broken
+
+  - [ ] 13. REVIEW-PREP — **orchestrator routes to review-prep sub-agent**: compare
+  URL (verified from session-init), PR body draft for the phase
+
+  - [ ] 14. EXEC-SUMMARY — **orchestrator inline**: read all sub-agent result contracts,
+  produce phase completion report with SC status, artifact paths, byline
+
+
+  **Inter-phase handoff (between gate 14 of phase N and gate 1 of phase N+1):**
+
+  - Update Z3 state file: solve state update with phase N''s gate states
+
+  - Run solve check: confirm phase N dependency contract still SAT
+
+  - Verify checkpoint tag exists for phase N
+
+  - Append lifecycle manifest event for phase N completion
+
+
+  **Post-all-phases sweep (after last phase''s gate 14):**
+
+  - [ ] FINISHING CHECKLIST — **orchestrator routes to finishing sub-agent**: git
+  status clean, lint/typecheck from scratch, coverage sweep
+
+  - [ ] PR CREATION — **orchestrator routes to git-workflow pr-creation**: via github_create_pull_request,
+  extract html_url from response
+
+  - [ ] POST-MERGE CLEANUP — **orchestrator routes to git-workflow cleanup**: delete
+  merged branches, close issues, sync dev
+
+
+  **Make solve and plan mandatory:**
+
+  - solve check on dependency contract: MUST return SAT. If UNSAT, HALT.
+
+  - plan plan on phase problem: MUST return SOLVED_SATISFICING or SOLVED_OPTIMALLY.
+  If UNSOLVABLE, HALT.
+
+  - Remove all "If utility unavailable, validate manually" fallback paths.
+
+
+  Add to operating protocol:
+
+  - solve tool invocation: mandatory after phase structure definition
+
+  - plan tool invocation: mandatory after solve passes
+
+
+  ### Change 4: writing-plans/tasks/create/create-and-validate.md
+
+
+  **Replace Step 7 phase body requirements with mandatory checklist template including
+  routing annotations:**
+
+
+  ```
+
+  ### Phase N: title
+
+
+  **Concern:** concern boundary
+
+  **Files:** exact paths or glob patterns
+
+  **SCs covered:** SC-1, SC-3
+
+
+  - [ ] 1. SC-COHERENCE-GATE — **orchestrator routes to pre-analysis**: verify spec
+  SCs internally consistent
+
+  - [ ] 2. PRE-RED-BASELINE — **orchestrator routes to exploration**: full test suite
+  PASS
+
+  - [ ] 3. RED-PHASE — **orchestrator routes to RED sub-agent**: write test at path
+  -> run -> FAIL -> output to ./tmp/{issue-N}/artifacts/{phase}-test-output.log
+
+  - [ ] 4. RED-DOUBLECHECK — **orchestrator inline**: confirm non-zero exit in artifact
+
+  - [ ] 5. GREEN-PHASE — **orchestrator routes to GREEN sub-agent (clean-room)**:
+  implement -> run test -> PASS -> output to same artifact path
+
+  - [ ] 6. CHECKPOINT-COMMIT — **orchestrator inline**: git commit -m "phase N checkpoint"
+
+  - [ ] 7. STRUCTURAL-CHECKS — **orchestrator routes to structural sub-agent**: ruff/pyright/tsc
+  as appropriate
+
+  - [ ] 8. GREEN-DOUBLECHECK — **orchestrator inline**: confirm exit 0 in artifact
+
+  - [ ] 9. GREEN-VBC — **orchestrator routes to VbC sub-agent**: verification-before-completion
+  against phase SCs
+
+  - [ ] 10. ADVERSARIAL-AUDIT — **orchestrator routes to resolve-models**: plan-fidelity
+  + concern-separation
+
+  - [ ] 11. CROSS-VALIDATE — **orchestrator inline**: dual-auditor consensus
+
+  - [ ] 12. REGRESSION-CHECK — **orchestrator routes to regression sub-agent**: full
+  test suite PASS
+
+  - [ ] 13. REVIEW-PREP — **orchestrator routes to review-prep sub-agent**: compare
+  URL, PR body draft
+
+  - [ ] 14. EXEC-SUMMARY — **orchestrator inline**: SC status, artifact paths, byline
+
+  ```
+
+
+  **Add mandatory artifact output capture in Step 9 (Validate Plan):**
+
+  - Verify each phase declares test output artifact paths
+
+  - Verify paths use ./tmp/{issue-N}/artifacts/ not bare ./tmp/
+
+
+  ### Change 5: writing-plans/tasks/create/plan-structure.md
+
+
+  Remove fallback paths from Steps 3.3 and 5.5:
+
+  - Step 3.3: Remove "If utility unavailable: log WARNING" — HALT instead
+
+  - Step 5.5: Remove "On utility unavailable: validate manually" — HALT instead
+
+
+  **Inter-phase handoff contract generation:** After solve check of dependency contract,
+  generate inter-phase handoff manifest at ./tmp/{issue-N}/artifacts/inter-phase-handoff.yaml
+  with fields for each phase: { phase, dependency_contract_sat, checkpoint_tag, lifecycle_event
+  }
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | test-driven-development/tasks/red.md contains RED != FALSE clause and prohibited
+  patterns section | string |
+
+  | SC-2 | test-driven-development/tasks/red.md requires test file path + execution
+  command + expected exit + artifact output in every RED step | string |
+
+  | SC-3 | spec-creation/tasks/write.md SC table includes Test File and Phase Mapping
+  columns | string |
+
+  | SC-4 | spec-creation/tasks/write.md Step 5.6 has no fallback for solve/plan —
+  HALT on unavailability | string |
+
+  | SC-5 | writing-plans/tasks/create.md mandates the 14-item enumerated checklist
+  with routing annotations per phase — no alternative format | string |
+
+  | SC-6 | writing-plans/tasks/create.md includes inter-phase handoff section (Z3
+  state update, solve check, checkpoint tag, lifecycle event) | string |
+
+  | SC-7 | writing-plans/tasks/create.md includes post-all-phases sweep section (finishing
+  checklist, PR creation, cleanup) | string |
+
+  | SC-8 | writing-plans/tasks/create/create-and-validate.md uses the 14-item checklist
+  template with routing annotations for phase body — no prose alternative | string
+  |
+
+  | SC-9 | writing-plans/tasks/create/plan-structure.md has no fallback paths for
+  solve or plan — HALT on unavailability | string |
+
+  | SC-10 | Agent writing a plan produces the 14-item checklist per phase with routing
+  annotations when prompted to plan a multi-phase spec | behavioral |
+
+  | SC-11 | writing-plans/tasks/create.md Every checklist item in the 14-gate template
+  includes a routing annotation (orchestrator routes to X / orchestrator inline) |
+  string |
+
+
+  ## Labels
+
+
+  SPEC-FIX
+
+
+  ## AI Agent Instructions
+
+
+  This issue is an executive summary for human stakeholders. The authoritative spec
+  and plan artifacts are at `.issues/1129-spec-fix-tdd-writing-plans-skill-fixes/spec-artifacts/`.
+  AI agents MUST read the local spec/plan files for implementation and MUST NOT base
+  implementation on this summary alone.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:18:46+00:00'
-updated_at: '2026-12-03T20:18:46+00:00'
+updated_at: '2026-12-03T20:18:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1129
