@@ -3,7 +3,6 @@ title: '[SPEC] Mandatory Co-Application Policy — All Three Reference Cards (25
   257) Required for AI-Agent-Facing Text'
 status: closed
 labels:
-- needs-approval
 - spec
 - approved-for-implementation
 body: '## [SPEC] Mandatory Co-Application Policy — All Three Reference Cards (250,
@@ -208,7 +207,7 @@ body: '## [SPEC] Mandatory Co-Application Policy — All Three Reference Cards (
 
   🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-05-23T16:10:50Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:44+00:00'
 remote_issue: 849
 remote_url: https://github.com/michael-conrad/.opencode/issues/849
 promoted_at: '2026-08-27T03:25:12.186947+00:00'
