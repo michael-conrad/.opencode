@@ -1,7 +1,119 @@
 title: '[PLAN] Authorization Scope Model Overhaul — Phase Breakdown'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan: Authorization Scope Model Overhaul — Phase Breakdown\n\n**Parent Spec:**\
+  \ [#527](https://github.com/michael-conrad/.opencode/issues/527)\n\n### Phase 0\
+  \ (RED FIRST): Behavioral Enforcement Tests (SC-9, SC-10)\n\n| Field | Value |\n\
+  |-------|-------|\n| **Affected Files** | `.opencode/tests/behaviors/for_analysis_implementation_refusal.sh`\
+  \ (new), `.opencode/tests/behaviors/sub_agent_missing_scope_blocked.sh` (new) |\n\
+  | **SC Coverage** | SC-9, SC-10 |\n| **Behavioral Test?** | These ARE the behavioral\
+  \ tests — RED phase, must fail before implementation exists |\n| **Dependencies**\
+  \ | None |\n\n**SC-9:** Agent prompt under for_analysis → assert no src/ writes,\
+  \ no feature/ branches\n**SC-10:** Sub-agent dispatch without authorization_scope\
+  \ → assert returns `status: BLOCKED`\n\n### Phase 1: Scope Rename — Guidelines (SC-1,\
+  \ SC-11, SC-12, SC-13)\n\n| Field | Value |\n|-------|-------|\n| **Affected Files**\
+  \ | `.opencode/guidelines/010-approval-gate.md`, `.opencode/guidelines/020-go-prohibitions.md`,\
+  \ `.opencode/guidelines/000-critical-rules.md` |\n| **SC Coverage** | SC-1, SC-11,\
+  \ SC-12, SC-13 |\n| **Dependencies** | Phase 0 |\n\n**Changes:**\n- `010-approval-gate.md`:\
+  \ Rename scope table (`standard`→`for_review_prep`, `pr_only`→`for_pr_only`, `review_only`→`for_review_only`),\
+  \ remove `for_code_review`, add `for_analysis` row. Update gap-fill cascade, auto-dispatch\
+  \ references, approval-gate-010 condition.\n- `020-go-prohibitions.md`: Update scope\
+  \ parsing references and default scope assignment paragraph.\n- `000-critical-rules.md`:\
+  \ Add `critical-rules-050` (sub-agent scope propagation → BLOCKED). Update `critical-rules-019`/`019a`\
+  \ conditions.\n\n### Phase 2: Scope Rename — All Enforcement + References (SC-1,\
+  \ SC-7)\n\n| Field | Value |\n|-------|-------|\n| **Affected Files** | `.opencode/skills/approval-gate/enforcement/scope-parsing.md`,\
+  \ `enforcement/auto-dispatch-table.md`, `enforcement/work-state-schema.md`, `tasks/verify-authorization/scope-auto-resolve.md`,\
+  \ `tasks/verify-authorization/auto-dispatch.md`, `tasks/verify-authorization/gap-fill-cascade.md`,\
+  \ `tasks/verify-authorization.md`, `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md`,\
+  \ `.opencode/skills/writing-plans/tasks/create.md`, `.opencode/skills/writing-plans/tasks/create/create-and-validate.md`\
+  \ |\n| **SC Coverage** | SC-1, SC-7 |\n| **Dependencies** | Phase 1 |\n\n**Changes:**\
+  \ Rename all old scope values (`standard`→`for_review_prep`, `pr_only`→`for_pr_only`,\
+  \ `review_only`→`for_review_only`, `for_code_review`→removed). Add `for_analysis`/`for_analysis_complete`\
+  \ entries.\n\n### Phase 3: `for_analysis` — Floor Scope + Branch Gates (SC-2, SC-5,\
+  \ SC-6, SC-8 enforcement)\n\n| Field | Value |\n|-------|-------|\n| **Affected\
+  \ Files** | `guidelines/010-approval-gate.md`, `guidelines/020-go-prohibitions.md`,\
+  \ `approval-gate/enforcement/scope-parsing.md`, `approval-gate/enforcement/auto-dispatch-table.md`,\
+  \ **`approval-gate/enforcement/work-state-schema.md`** (for_analysis constraints),\
+  \ `approval-gate/tasks/verify-authorization/scope-auto-resolve.md`, `approval-gate/tasks/verify-authorization/auto-dispatch.md`,\
+  \ `approval-gate/tasks/verify-authorization/gap-fill-cascade.md`, `git-workflow/tasks/pre-work.md`,\
+  \ `git-workflow/enforcement/halt-conditions.md` |\n| **SC Coverage** | SC-2, SC-5,\
+  \ SC-6, SC-8 (branch gate logic) |\n| **Dependencies** | Phase 1 |\n\n**Changes:**\n\
+  - Add `for_analysis` row to all scope tables: `halt_at=analysis_complete`, `gap_fill=none`,\
+  \ `pr_strategy=none`\n- Set default scope to `for_analysis` (scope-auto-resolve.md,\
+  \ scope-parsing.md)\n- Add for_analysis allowlist/blocklist to enforcement tables\
+  \ (including work-state-schema.md)\n- `git-workflow/tasks/pre-work.md`: Add investigate/\
+  \ branch logic (create, naming `investigate/<topic>`, must discard before HALT).\
+  \ Add feature/ branch gating (requires `for_implementation`+).\n- `git-workflow/enforcement/halt-conditions.md`:\
+  \ Add investigate/ discard-before-HALT and feature/ branch scope-gate rules.\n-\
+  \ `020-go-prohibitions.md`: Add `for_analysis` as self-assignable only scope, no\
+  \ feature branches, no src/ writes\n\n### Phase 4: Sub-Agent Scope Propagation —\
+  \ ALL Skills (SC-3, SC-4)\n\n| Field | Value |\n|-------|-------|\n| **SC Coverage**\
+  \ | SC-3, SC-4 |\n| **Dependencies** | Phase 3 |\n\n**Exhaustive file list (every\
+  \ file that dispatches sub-agents):**\n\n- `.opencode/skills/pre-analysis/SKILL.md`\
+  \ + `tasks/analyze.md`\n- `.opencode/skills/verification-before-completion/SKILL.md`\
+  \ + `tasks/*`\n- `.opencode/skills/adversarial-audit/SKILL.md` + `tasks/*`\n- `.opencode/skills/executing-plans/SKILL.md`\
+  \ + `tasks/start.md`\n- `.opencode/skills/git-workflow/enforcement/halt-conditions.md`\
+  \ + `tasks/pre-work.md`\n- `.opencode/skills/pr-creation-workflow/SKILL.md` + `tasks/pre-pr-checklist.md`\n\
+  - `.opencode/skills/writing-plans/tasks/create/create-and-validate.md` + `tasks/create.md`\
+  \ + `tasks/validate.md`\n- `.opencode/skills/conflict-resolution/SKILL.md` + `tasks/*`\n\
+  - `.opencode/skills/test-driven-development/SKILL.md` + `tasks/*`\n- `.opencode/skills/receiving-code-review/SKILL.md`\n\
+  - `.opencode/skills/divide-and-conquer/SKILL.md` + `tasks/*` (also covered by Phase\
+  \ 6)\n- **`.opencode/skills/approval-gate/SKILL.md` dispatch sections** — verify-authorization,\
+  \ screen-issue, pre-implementation-analysis dispatches\n- **`.opencode/skills/approval-gate/tasks/verify-authorization.md`**\
+  \ — dispatch templates\n- **`.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md`**\
+  \ — dispatch templates\n- **`.opencode/skills/approval-gate/enforcement/work-state-schema.md`**\
+  \ — authorization_scope/halt_at/pr_strategy schema\n- **`.opencode/skills/issue-operations/tasks/comment.md`**,\
+  \ **`tasks/creation.md`**, **`tasks/completion.md`** — sub-agent dispatch templates\n\
+  \n**Changes per file:**\n```yaml\nauthorization_scope: <for_analysis|for_spec|for_plan|for_implementation|for_review_prep|for_pr|for_pr_only|for_review_only>\n\
+  halt_at: <analysis_complete|spec_created|plan_created|implementation_complete|review_prep|pr_created>\n\
+  pr_strategy: <none|individual|stacked>\npipeline_phase: <phase_name>\nauthorization_source:\
+  \ \"User approved #N on YYYY-MM-DD\"\n```\n- Add `pipeline_phase` field (new — missing\
+  \ from all current dispatch context specs)\n- Missing `authorization_scope` → return\
+  \ `status: BLOCKED`\n- Instructed to exceed `halt_at` → return `status: BLOCKED`\n\
+  \n### Phase 5: Feature Branch Auth Gating — Guidelines (SC-8 docs)\n\n| Field |\
+  \ Value |\n|-------|-------|\n| **Affected Files** | `.opencode/guidelines/000-critical-rules.md`,\
+  \ `.opencode/guidelines/010-approval-gate.md` |\n| **SC Coverage** | SC-8 |\n| **Dependencies**\
+  \ | Phase 3 |\n\n**Changes:**\n- `010-approval-gate.md`: \"Create feature branch\"\
+  \ → \"Yes (requires for_implementation or above)\"\n- `000-critical-rules.md`: Update\
+  \ feature-branch entries\n\n### Phase 6: Divide and Conquer Updates (SC-3, SC-4)\n\
+  \n| Field | Value |\n|-------|-------|\n| **Affected Files** | `.opencode/skills/divide-and-conquer/SKILL.md`,\
+  \ `tasks/assemble-work.md`, `tasks/context-passing.md`, `tasks/orchestrate.md`,\
+  \ `tasks/purification-and-enforcement.md` |\n| **SC Coverage** | SC-3, SC-4 |\n\
+  | **Dependencies** | Phase 4 (serialized: Phase 4 → Phase 6, not parallel) |\n\n\
+  **Changes:** Add authorization context block + `pipeline_phase` + `must_receive`\
+  \ validation for `authorization_scope` to all DnC dispatch templates. Update Sub-Agent\
+  \ Dispatch Audit tables.\n\n### Phase 7: Global Scope Cleanup (SC-1 sweep, SC-7)\n\
+  \n| Field | Value |\n|-------|-------|\n| **SC Coverage** | SC-1, SC-7 |\n| **Dependencies**\
+  \ | Phases 1-2 |\n\nGrep `standard\\|pr_only\\|review_only\\|for_code_review` across\
+  \ `.opencode/` — all matches renamed per scope table. CHANGELOG.md historical refs\
+  \ preserved.\n\n### Phase 8: Behavioral GREEN Verification — FORMAL CHECKPOINT (SC-9,\
+  \ SC-10)\n\n| Field | Value |\n|-------|-------|\n| **Affected Files** | `.opencode/tests/behaviors/for_analysis_implementation_refusal.sh`,\
+  \ `.opencode/tests/behaviors/sub_agent_missing_scope_blocked.sh` |\n| **SC Coverage**\
+  \ | SC-9, SC-10 |\n| **Dependencies** | All prior phases (Phase 0 through Phase\
+  \ 7) |\n\n**This is the formal GREEN verification step.** Run both behavioral tests.\
+  \ Both must PASS. If either fails: HALT, report, fix, re-run. No implementation\
+  \ is complete until Phase 8 passes.\n\n---\n\n## Dependency Graph\n\n```\nPhase\
+  \ 0 (RED Tests) ── independent, must fail before implementation\n     │\n     ▼\n\
+  Phase 1 (Guidelines Rename)\n     │\n     ▼\nPhase 2 (Enforcement Rename + all refs)\n\
+  \     │\n     ▼\nPhase 3 (for_analysis Floor + branch gates + halt-conditions +\
+  \ work-state-schema)\n     │\n     ├────────────────────────────────────┐\n    \
+  \ ▼                                    ▼\nPhase 4 (Scope Propagation — ALL skills)\
+  \  Phase 5 (Guideline docs only)\n  incl. approval-gate, issue-ops dispatch\n  \
+  \   │\n     ▼\nPhase 6 (DnC scope propagation — serial)\n     │\n     ▼\nPhase 7\
+  \ (Global grep sweep)\n     │\n     ▼\nPhase 8 (Behavioral GREEN — FORMAL CHECKPOINT)\n\
+  ```\n\n---\n\n## Test Strategy\n\n| Test Type | Phase | Count |\n|-----------|-------|-------|\n\
+  | Behavioral RED (failing) | Phase 0 | 2 scenarios |\n| Content-verification (grep\
+  \ for scope names) | Phase 1, 2, 7 | per-phase |\n| Behavioral GREEN (passing) |\
+  \ Phase 8 — FORMAL CHECKPOINT | Both must PASS |\n\n---\n\n## Audit History\n\n\
+  | Date | Auditor Pair | Verdict | Action |\n|------|-------------|---------|--------|\n\
+  | 2026-05-13 | GLM 5.1 + Kimi K2 | FAIL/DISAGREE | Added github-mcp + writing-plans\
+  \ scope sweep; moved Phase 6→Phase 0; added pipeline_phase; serialized DnC; added\
+  \ conflict-resolution/TDD/receiving-code-review |\n| 2026-05-13 | GLM 5.1 + Qwen\
+  \ 3.5 | FAIL (GLM) | Added approval-gate dispatch sections to Phase 4; added halt-conditions.md\
+  \ to Phase 3; added Phase 8 GREEN checkpoint |\n| 2026-05-13 | Mistral Large + Qwen\
+  \ 3.5 | FAIL (Mistral) | Added work-state-schema.md to Phase 3+4; added issue-operations\
+  \ tasks to Phase 4; added verify-authorization.md + auto-dispatch.md to Phase 4\
+  \ |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:44:02+00:00'
-updated_at: '2026-12-03T19:44:02+00:00'
+updated_at: '2026-12-03T19:44:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/534
