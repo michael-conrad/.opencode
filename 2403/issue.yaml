@@ -1,8 +1,88 @@
 title: '[BUG] spec-creation create.md uses pre-bound local issue_number for local
   spec path, not remote-issued number — numbers-must-match mandate missing'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  When remote spec APIs are available, `spec-creation/tasks/create.md` creates a remote
+  issue stub "to establish the issue number" (Step 3) but writes the local spec to
+  `.issues/{issue_number}/` using the PRE-BOUND local `issue_number` (from dispatch
+  context / `local-issues` autonumber), NOT the remote-issued number returned by the
+  API. This produces local/remote number divergence. The correct remote-first binding
+  rule IS documented in `issue-operations-core/tasks/creation.md` ("Create local `.issues/{remote-number}/`
+  — the remote number IS the local directory name") but is NOT enforced by `spec-creation`''s
+  `create.md`.
+
+
+  ## Mandatory Rule Requested
+
+
+  Add a mandatory checkbox to the `spec-creation/tasks/create.md` workflow checkbox
+  list:
+
+
+  > When remote spec APIs are a thing, the remote spec MUST be filed FIRST to obtain
+  the real spec#, and the local spec folder MUST use that remote-issued number. Local
+  issue number MUST equal remote issue number. No exceptions. Local counter/autonumber
+  is used ONLY when no remote API exists (local-only mode).
+
+
+  This mirrors the rule already present in `issue-operations-core/tasks/creation.md`
+  Step 4 ("Create local `.issues/{remote-number}/` — the remote number IS the local
+  directory name (no local counter needed)") and elevates it to a mandatory, blocking
+  checkbox in the spec-creation workflow.
+
+
+  ## Observed (2026-08-28)
+
+
+  1. `local-issues create` (autonumber) assigned local `PdfUploader#3` before any
+  remote promotion.
+
+  2. `spec-creation` remote promotion via `gb issue create` created GitBucket issue
+  **#4** (because remote #3 was already consumed by the closed PR-tracking issue #3
+  for the Gradle upgrade).
+
+  3. Result: local `#3` ↔ remote `#4` mismatch.
+
+  4. Recovery required manual `local-issues renumber --from PdfUploader#3 --to PdfUploader#4`.
+
+
+  ## Affected Files
+
+
+  - `.opencode/skills/spec-creation/tasks/create.md` — Step 3 creates the remote stub;
+  Step 5 writes local spec to `.issues/{issue_number}/` using the pre-bound dispatch
+  `issue_number` instead of the remote-issued number.
+
+  - `.opencode/skills/issue-operations-core/tasks/creation.md` — already documents
+  the correct remote-first rule; not wired into `spec-creation`''s create.md as a
+  mandatory checkbox.
+
+
+  ## Verified Facts
+
+
+  1. `spec-creation/tasks/create.md` Step 3: "Create a minimal remote issue with `[SPEC]`
+  prefix and `needs-approval` label to establish the issue number" — extracts only
+  the `html_url`, never re-binds the local folder number to the remote-issued `number`.
+
+  2. `spec-creation/tasks/create.md` Step 5: "Root repo issues: `{project_root}/.issues/{issue_number}/spec.md`"
+  — uses the dispatch-context `issue_number`, which is the pre-bound local number,
+  not the remote API response number.
+
+  3. `issue-operations-core/tasks/creation.md` Step 4: "Create local `.issues/{remote-number}/`
+  — the remote number IS the local directory name (no local counter needed)" — correct
+  rule exists but is bypassed by the spec-creation path.
+
+  4. Observed local `#3` → remote `#4`; renumbered locally to `#4` to restore the
+  numbers-must-match invariant.
+
+
+  🤖 Co-authored with AI: OpenCode (muse-spark-1.2-contributor-free)
+
+  '
 created_at: '2026-12-03T20:32:54+00:00'
-updated_at: '2026-12-03T20:32:54+00:00'
+updated_at: '2026-12-03T20:33:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2403
