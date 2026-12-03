@@ -1,7 +1,33 @@
 title: '[BUG] local-issues init hangs on HTTPS auth prompt when pushing orphan branch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\n`local-issues init` attempts to push the orphan `issues-data`\
+  \ branch to the remote using the HTTPS remote URL, which triggers an interactive\
+  \ username/password prompt. In a non-interactive context (CI, agent session), this\
+  \ hangs indefinitely or fails with \"Authentication failed.\"\n\n## Reproduction\n\
+  \nRun `local-issues init` in a repo where the `.opencode` submodule's remote is\
+  \ an HTTPS URL:\n\n```\n$ .opencode/tools/local-issues init\nwarn: branch create\
+  \ failed: fatal: a branch named 'issues-data' already exists\nwarn: branch create\
+  \ failed: fatal: a branch named 'issues-data' already exists\nUsername for 'https://github.com':\
+  \ \nPassword for 'https://github.com': \nwarn: push orphan branch failed: remote:\
+  \ No anonymous write access.\nfatal: Authentication failed for 'https://github.com/michael-conrad/.opencode.git/'\n\
+  ```\n\n## Root Cause\n\nThe `_push_orphan_if_needed()` function (line 723) and `_push_issues_changes()`\
+  \ function (line 823) in `local-issues` call `git push -u origin <branch>` without\
+  \ any authentication mechanism. When the remote is an HTTPS URL, git prompts interactively\
+  \ for credentials, which:\n\n1. Hangs in non-interactive environments\n2. Fails\
+  \ with \"Authentication failed\" when no TTY is available\n3. Has no `--no-push`\
+  \ or `--skip-push` fallback\n\n## Affected Code\n\n- `local-issues` lines 723-748:\
+  \ `_push_orphan_if_needed()` — pushes orphan branch unconditionally\n- `local-issues`\
+  \ lines 751-782: `_push_issues_branch()` — pushes issues branch unconditionally\n\
+  - `local-issues` lines 823-847: `_push_issues_changes()` — pushes after auto-commit\n\
+  \n## Expected Behavior\n\n1. If the remote is HTTPS and no credential helper is\
+  \ configured, skip the push silently (or with a single warning line) rather than\
+  \ prompting interactively\n2. Support a `--no-push` flag to disable remote push\
+  \ entirely\n3. Consider using SSH remote URL detection as a precondition for push\
+  \ attempts\n\n## Environment\n\n- Repo: NewSRX-Tech-LLC/doaj (parent) with .opencode\
+  \ submodule\n- .opencode remote: `https://github.com/michael-conrad/.opencode.git`\n\
+  - Platform: Linux, non-interactive agent session\n- local-issues version: 2.0.0\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:24:39+00:00'
-updated_at: '2026-12-03T20:24:39+00:00'
+updated_at: '2026-12-03T20:24:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1299
