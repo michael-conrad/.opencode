@@ -1,8 +1,31 @@
 title: '[SPEC-FIX] pre-work pipeline missing local-issues setup invocation — .issues/
   files land on feature branch instead of issues-data worktree'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nSpec #523 implemented `local-issues setup` (creates orphan `issues-data`\
+  \ branch + linked worktree for `.issues/`) but **never wired it into the `git-workflow\
+  \ pre-work` pipeline**. The result: `pre-work.md` Step 3.7 creates `.issues/<N>/`\
+  \ directories and commits them directly to the feature branch instead of landing\
+  \ them on the `issues-data` worktree.\n\n## Root Cause\n\nSpec #523 has **22 success\
+  \ criteria** covering:\n- SC-1 through SC-5: `local-issues setup` working in isolation\n\
+  - SC-6 through SC-11: `sync push/pull` behavior\n- SC-12 through SC-16: `body-edit`\
+  \ task structure\n- SC-20 through SC-22: data migration\n\n**None of the SCs require\
+  \ `pre-work.md` to call `local-issues setup` before creating `.issues/<N>/` directories.**\
+  \ The integration point was never specified as a success criterion and never implemented.\n\
+  \nThe spec says \"will auto-configure its `.issues/` worktree when the tooling is\
+  \ invoked\" — but the `pre-work` pipeline is \"the tooling,\" and it doesn't invoke\
+  \ it.\n\n## Remediation\n\n1. Add SC to existing spec #523 (or create a new spec-fix\
+  \ issue):\n   - *\"`git-workflow pre-work` Step 3.7 invokes `local-issues setup`\
+  \ before creating `.issues/<N>/` directories, ensuring files land on the `issues-data`\
+  \ worktree.\"*\n\n2. Update `.opencode/skills/git-workflow/tasks/pre-work.md`:\n\
+  \   - Before Step 3.7's `mkdir -p`, add step: `local-issues setup` (idempotent —\
+  \ exits cleanly if worktree already exists)\n   - Document that `.issues/` files\
+  \ live on `issues-data` branch, not the feature branch\n\n3. Behavioral enforcement\
+  \ test:\n   - Run `git-workflow --task pre-work` and verify `.issues/` worktree\
+  \ exists on `issues-data` branch after completion\n\n## Current Impact\n\nOn the\
+  \ active `feature/683-content-classification-gate` branch, `.issues/` directories\
+  \ sit as regular tracked files on the feature branch:\n\n```\n/home/muksihs/git/opencode-config/.opencode/.issues/683-content-classification-gate/\n\
+  ```\n\nThese should be on an `issues-data` worktree, not the feature branch.\n"
 created_at: '2026-12-03T19:57:13+00:00'
-updated_at: '2026-12-03T19:57:13+00:00'
+updated_at: '2026-12-03T19:57:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/697
