@@ -1,7 +1,11 @@
 title: '[INVESTIGATE] Eval-Driven Development (eval-harness) from everything-claude-code'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: Exploratory investigation. The eval-driven development concept (quality
+  measurement post-completion) was investigated and deemed a useful gap-filler, but
+  no concrete import was planned. The current verification-before-completion pipeline
+  covers the core need. If quality measurement is needed in the future, a fresh spec
+  should be created.'
 created_at: '2026-12-03T19:25:20+00:00'
-updated_at: '2026-12-03T19:25:20+00:00'
+updated_at: '2026-12-03T19:25:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/306
