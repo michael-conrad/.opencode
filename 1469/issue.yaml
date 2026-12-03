@@ -1,8 +1,8 @@
 labels:
-- needs-approval
 - plan
 - fix
 number: 1469
 title: '[PLAN] Fix completion-core description and dispatch mapping'
 github_url: https://github.com/michael-conrad/.opencode/issues/1469
 status: closed
+updated_at: '2026-12-03T17:52:38+00:00'
