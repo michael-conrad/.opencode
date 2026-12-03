@@ -1,7 +1,47 @@
 title: '[SPEC-FIX] Missing copyright headers and AI byline on PR #22 source files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nPR #22 added two new AI-authored Scala source files that lack\
+  \ required copyright headers, AI byline, and provenance markers per `080-code-standards.md`:\n\
+  \n| File | Missing |\n|------|---------|\n| `src/main/scala/gitbucket/core/controller/api/GitBucketSwagger.scala`\
+  \ | SPDX copyright, SPDX license, Provenance header, AI byline |\n| `src/main/scala/gitbucket/core/controller/api/SwaggerResourcesApp.scala`\
+  \ | SPDX copyright, SPDX license, Provenance header, AI byline |\n\n## Root Cause\n\
+  \nThe repo (`michael-conrad/gitbucket`) is a **Scala/Java project** — `080-code-standards.md`\
+  \ only defines provenance header formats for Python, SKILL.md, and Markdown files.\
+  \ It has **no Scala file format**, so the agent had no template to follow when generating\
+  \ Scala source files.\n\nAdditionally, the provenance/byline requirement was not\
+  \ enforced at any checkpoint in the `divide-and-conquer` or `verification-before-completion`\
+  \ pipeline — there is no gate that checks \"does this new file have required headers?\"\
+  \n\n## Fix Approach\n\n### 1. Add Scala provenance header format to `080-code-standards.md`\n\
+  \nAdd a Scala file section under \"Header Format by File Type\":\n\n```scala\n//\
+  \ SPDX-FileCopyrightText: <year> <dev.name>\n// SPDX-License-Identifier: Apache-2.0\n\
+  // Provenance: AI-generated\n\n/** Module description.\n  *\n  * Co-authored with\
+  \ AI: <AgentName> (<ModelId>)\n  */\npackage gitbucket.core...\n```\n\nNote: This\
+  \ repo is Apache 2.0 (not MIT), so the SPDX license identifier differs from the\
+  \ Python template.\n\n### 2. Add generic non-Python language template guidance\n\
+  \nAdd a fallback rule: \"For languages not explicitly listed (Scala, Java, C++,\
+  \ etc.), use the language's block comment syntax to include the same three SPDX/Provenance\
+  \ lines, then a doc comment with the AI byline.\"\n\n### 3. Add header-verification\
+  \ checkpoint to `verification-before-completion`\n\nAdd a check in the verification\
+  \ pipeline: for each **new** file added by the agent, verify it contains the required\
+  \ headers per its file type. This prevents future regressions.\n\n### 4. Retroactively\
+  \ add headers to the two PR #22 files\n\nAdd the compliant headers to `GitBucketSwagger.scala`\
+  \ and `SwaggerResourcesApp.scala`.\n\n## Success Criteria\n\n- [ ] SC-1: `080-code-standards.md`\
+  \ includes Scala header format under \"Header Format by File Type\"\n- [ ] SC-2:\
+  \ `080-code-standards.md` includes fallback rule for unlisted languages\n- [ ] SC-3:\
+  \ `verification-before-completion` skill includes header-verification checkpoint\
+  \ for new files\n- [ ] SC-4: `GitBucketSwagger.scala` has SPDX copyright, SPDX license\
+  \ (Apache-2.0), Provenance header, and AI byline\n- [ ] SC-5: `SwaggerResourcesApp.scala`\
+  \ has SPDX copyright, SPDX license (Apache-2.0), Provenance header, and AI byline\n\
+  - [ ] SC-6: Behavioral enforcement test added for header-verification checkpoint\n\
+  \n## Scope\n\n- **In scope**: Guideline updates (`080-code-standards.md`), skill\
+  \ update (`verification-before-completion`), two Scala file header fixes\n- **Out\
+  \ of scope**: Adding headers to pre-existing files (grandfather clause — existing\
+  \ files without headers are exempt)\n- **No scope creep**: Only the two files from\
+  \ PR #22 get retroactive headers\n\n## Traceability\n\n- Triggered by: PR #22 review\
+  \ — missing headers on new AI-authored Scala files\n- Violates: `080-code-standards.md`\
+  \ §AI Co-Authored Attribution, §Provenance Headers\n- Parent spec: #1 (Swagger Infrastructure)\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:12:34+00:00'
-updated_at: '2026-12-03T19:12:34+00:00'
+updated_at: '2026-12-03T19:12:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/118
