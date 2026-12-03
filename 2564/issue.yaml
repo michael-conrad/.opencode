@@ -3,6 +3,50 @@ title: '[BUG] tests-v2 GitBucket fixture cannot support issue-state-mutation sce
 status: closed
 labels:
 - bug
-body: ''
+body: '## Summary
+
+
+  The tests-v2 harness''s GitBucket fixture cannot close or reopen issues remotely:
+  GitBucket''s GitHub-compatible API does not expose issue state-update endpoints
+  (POST/PATCH/PUT on issue state return 404), and `gb`''s web fallback for state changes
+  requires an interactive TTY/account password that no provisioned credential satisfies.
+  Any behavioral scenario whose success criterion requires remote issue-state mutation
+  (e.g. verified-resolved closure reconciliation, .opencode#2561 SC-1/SC-2) is structurally
+  unverifiable in this harness.
+
+
+  ## Observed failure (session 2026-10-09)
+
+
+  Both #2561 behavioral runs: agents correctly attempted `gb issue close` (REST, PAT-auth,
+  pty variants); all failed with "REST issue state updates are unavailable on this
+  GitBucket instance" / 404 / "Prompt error: IO error: not a terminal". Post-state
+  checks confirmed the remote issue remained OPEN. The agent behavior under test was
+  otherwise correct in both runs.
+
+
+  ## Fix direction (options for triage)
+
+
+  1. Provide a state-mutation-capable remote fixture (newer GitBucket if API support
+  landed, or a different forge).
+
+  2. Extend `gb`/harness provisioning with a non-interactive web-form close route
+  (session-cookie automation with the known root/root password).
+
+  3. Add a harness-declared alternative instrument for remote-state SCs (e.g. disposable
+  `gh` scratch repo) — with the tradeoff that it leaves the isolated-container model.
+
+
+  > **Full spec and artifacts: [`.opencode/.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})**
+  — condensed exec summary; authoritative spec lives in the `issues-data` branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — plan, cards, research, audit findings
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-09T19:09:31+00:00'
-updated_at: '2026-12-03T17:56:57+00:00'
+updated_at: '2026-12-03T19:01:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2564
