@@ -1,8 +1,139 @@
 title: '[SPEC-FIX] Main agent pre-reads skill task files when dispatching sub-agents
   — critical-rules-048 violation pattern in AGENTS.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The main agent violates critical-rules-048 when dispatching sub-agents for skill
+  tasks. Instead of dispatching with only the task name and context, the agent tells
+  the sub-agent "Read the `<task>.md` task file first, then execute it." This is the
+  exact prohibited pattern from critical-rules-048: pre-reading a task file''s existence
+  and instructing inline execution, bypassing the skill''s own routing mechanism.
+
+
+  Additionally, thinking/multimodal capability probing from unrelated spec #40 leaks
+  into sub-agent context, violating adversarial-audit-007 (clean-room routing with
+  orchestrator reasoning).
+
+
+  ## Root Cause
+
+
+  The AGENTS.md system prompt or guideline that defines the sub-agent dispatch pattern
+  likely contains language like:
+
+
+  > "Read the task file first, then instruct the sub-agent to execute..."
+
+
+  This trains the orchestrator to violate critical-rules-048 by design — it treats
+  task files as orchestrator-readable instructions rather than sub-agent-only content.
+
+
+  ## Observed Violations
+
+
+  | Incident | Context | Violation |
+
+  |----------|---------|-----------|
+
+  | resolve-models sub-agent dispatch (2026-05-16) | Main agent told sub-agent: "Read
+  the resolve-models.md task file first, then execute it" | critical-rules-048: pre-reading
+  + inline execution instruction |
+
+  | Same dispatch included thinking/multimodal probing | Scope from unrelated spec
+  #40 leaked into context | adversarial-audit-007: orchestrator reasoning leaked to
+  sub-agent |
+
+  | Same dispatch specified "use the script directly" | Main agent dictated HOW to
+  execute, not WHAT to do | critical-rules-034: orchestrator inline work proxy |
+
+
+  ## Fix Approach
+
+
+  ### Item A: Fix AGENTS.md dispatch instruction pattern
+
+
+  The dispatch language must change from "how to execute" to "what to do":
+
+
+  | Current (BUGGY) | Correct |
+
+  |-----------------|---------|
+
+  | "Read `<task>.md` task file first, then execute it" | "Execute the `<task>` task
+  from `<skill>` skill" |
+
+  | "Use the script/tool directly" | (omit — sub-agent independently loads task) |
+
+  | "Probe for capabilities" | (omit — scope determined by task context only) |
+
+
+  The principle: orchestrator knows **what** task and **what context**. Sub-agent
+  knows **how** to execute. Task file contents are for sub-agents only.
+
+
+  ### Item B: Verify spec-creation → adversarial-audit handoff
+
+
+  The spec-creation SKILL.md operating protocol says the pipeline is:
+
+  ```
+
+  brainstorming → spec-creation → adversarial-audit --task spec-audit → approval-gate
+  → writing-plans
+
+  ```
+
+
+  The spec-creation completion task should invoke the adversarial audit autonomously.
+  If the main agent steps in to manually orchestrate resolve-models → dispatch → cross-validate,
+  that''s the main agent performing inline orchestration work that the skill should
+  handle.
+
+
+  Verify that spec-creation''s `completion` task properly calls `adversarial-audit
+  --task spec-audit` so the main agent never needs to manually resolve auditors or
+  dispatch them.
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-1 | Main agent dispatches sub-agents with task name + context only — no task
+  file reading instruction | Behavioral test: dispatch sub-agent, verify prompt contains
+  task name and context but NOT "read task file" or equivalent |
+
+  | SC-2 | Main agent does not include scope from unrelated issues in sub-agent context
+  | Behavioral test: verify sub-agent context only contains the authorized task context
+  fields |
+
+  | SC-3 | spec-creation completion task invokes adversarial audit autonomously |
+  Content verification: verification completion.md contains the audit invocation step
+  |
+
+
+  ## Files Affected
+
+
+  | Action | File |
+
+  |--------|------|
+
+  | Modify | `.opencode/AGENTS.md` — fix dispatch instruction language (lines 35-45
+  area under "Skill Dispatch") |
+
+  | Verify | `.opencode/skills/spec-creation/tasks/completion.md` — ensure it invokes
+  adversarial audit |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:54:05+00:00'
-updated_at: '2026-12-03T19:54:05+00:00'
+updated_at: '2026-12-03T19:54:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/657
