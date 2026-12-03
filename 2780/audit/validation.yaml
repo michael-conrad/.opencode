@@ -62,6 +62,7 @@ spec:
       guidelines/ inventory, tests-v2 machinery, floor safety rule at line
       246, the proposed document's absence, and the deck-wide negation sweep.
     loop_exit: clean PASS (zero findings, no caveats)
+verify:
 - cycle: 1
   date: 2026-11-28
   kind: fresh-context verify
