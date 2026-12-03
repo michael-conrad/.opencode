@@ -1,8 +1,7 @@
 title: 'deck: agent attempts to manage a pull-only repo''s issues-data branch (remote-first
   ruling bypass)'
 status: open
-labels:
-- needs-approval
+labels: []
 body: '## Summary
 
 
@@ -78,5 +77,5 @@ body: '## Summary
 
   '
 created_at: '2026-12-01T05:41:03+00:00'
-updated_at: '2026-12-01T05:41:16+00:00'
+updated_at: '2026-12-03T14:18:11+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2790
