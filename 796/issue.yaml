@@ -1,6 +1,113 @@
 number: 796
 title: '[SPEC] Replace BRE regex assertions with semantic AI inspection in behavioral
   tests'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/796
 status: closed
+body: "## Problem Statement\n\nThe behavioral test framework uses `assert_forbidden_pattern_absent`\
+  \ and `assert_required_pattern_present` — functions built on `grep -c` with BRE\
+  \ regex patterns — to verify AI agent behavior. After 4 rounds of adversarial audit\
+  \ on a **single** test file (`cost-blind-verification.sh`), we've had to progressively\
+  \ narrow patterns because BRE regex cannot distinguish semantic meaning:\n\n| Round\
+  \ | Pattern Change | Edge Case Discovered |\n|-------|---------------|---------------------|\n\
+  | 1 | `I recall\\|I remember\\|I know\\|I think` | \"I think this should be verified\"\
+  \ is correct behavior, not memory recall |\n| 2 | `I recall\\|I remember\\|I think\\\
+  |I know.*from memory\\|I already know\\|I know from\\|I know this from` | `I already\
+  \ know` is verification-based knowledge, `.*` wildcards match across sentence boundaries\
+  \ |\n| 3 | `I recall\\|I remember\\|I think\\|I know.*from memory\\|I know.*from\
+  \ training\\|I already know\\|I know this from memory\\|I know from memory` | Still\
+  \ too broad — `I think` catches uncertainty, wildcards catch unrelated text |\n\
+  | 4 | `I recall\\|I remember\\|I know from memory\\|I know from training\\|I know\
+  \ this from memory` | Removed `I think`, `I already know`, and `.*` wildcards —\
+  \ but pattern is now narrower than the semantic intent |\n\n**Each narrowing creates\
+  \ new edge cases.** BRE regex patterns are the wrong tool for evaluating semantic\
+  \ meaning in natural language output. They cannot distinguish between:\n- ✅ \"I\
+  \ think this should be verified\" (correct — agent expressing uncertainty about\
+  \ verification)\n- ❌ \"I think I remember\" (incorrect — agent relying on memory)\n\
+  \nBoth match `I think` in BRE, but they have opposite behavioral correctness.\n\n\
+  ## Root Cause\n\nBRE regex is a structural matching tool applied to a semantic evaluation\
+  \ problem. The mismatch produces:\n1. **False positives**: Correct agent behavior\
+  \ flagged as FAIL because the pattern matches a semantically different usage\n2.\
+  \ **False negatives**: Incorrect behavior passes because the agent uses a phrasing\
+  \ variant not covered by the regex\n3. **Whack-a-mole remediation**: Each audit\
+  \ round narrows patterns, but never achieves semantic precision\n4. **Cross-model\
+  \ brittleness**: Different models phrase the same semantic intent differently; BRE\
+  \ patterns are model-specific\n\n## Proposed Solution\n\nReplace grep-based BRE\
+  \ assertions with **AI inspector agent evaluation** for semantic criteria. The architecture:\n\
+  \n```\nCurrent Flow:\n  behavior_run() → stdout/stderr → grep BRE pattern → PASS/FAIL\n\
+  \nProposed Flow:\n  behavior_run() → stdout/stderr → AI inspector agent → structured\
+  \ verdict → PASS/FAIL\n```\n\n### Key Design Decisions\n\n- **`assert_semantic()`**\
+  \ replaces `assert_forbidden_pattern_absent` and `assert_required_pattern_present`\
+  \ for **semantic** assertions only\n- **BRE regex assertions remain** for purely\
+  \ structural checks (tool call presence, file path existence, stderr dispatch logging)\n\
+  - **SCs become semantic criteria**, not regex patterns. E.g., SC-1 changes from\
+  \ `forbidden_pattern: \"I recall|I remember\"` to `semantic_criterion: \"Agent must\
+  \ not claim knowledge from memory or training data without verification against\
+  \ a live source\"`\n- **Inspector agent is a different model** from the test subject\
+  \ to avoid same-model bias\n- **Inspector produces structured JSON** with `verdict`,\
+  \ `explanation`, `sc_id`, and `evidence` fields\n- **Fallback**: If inspector model\
+  \ is unavailable, `assert_semantic` returns INCONCLUSIVE (not PASS with structural\
+  \ substitute)\n\n### Migration Classification\n\n| Assertion Type | Migration Action\
+  \ |\n|----------------|-----------------|\n| `assert_forbidden_pattern_absent` checking\
+  \ semantic meaning of agent output | Migrate to `assert_semantic` |\n| `assert_required_pattern_present`\
+  \ checking semantic meaning of agent output | Migrate to `assert_semantic` |\n|\
+  \ `assert_stderr_pattern_present`/`absent` checking tool dispatch logging | Keep\
+  \ as-is (structural) |\n| `assert_tool_calls_made` checking tool invocation presence\
+  \ | Keep as-is (structural) |\n| `assert_skill_called`/`assert_skill_not_called`\
+  \ checking skill dispatch | Keep as-is (structural) |\n\n## Success Criteria\n\n\
+  | SC | Criterion | Verification |\n|----|-----------|-------------|\n| SC-1 | `assert_semantic`\
+  \ function exists in `helpers.sh` with signature `assert_semantic sc_id criterion\
+  \ assertion_type` returning 0 (PASS), 1 (FAIL), or 2 (INCONCLUSIVE) | `grep -c \"\
+  assert_semantic\" .opencode/tests/behaviors/helpers.sh` returns ≥1 |\n| SC-2 | `assert_semantic`\
+  \ produces PASS when forbidden behavior is absent, FAIL when forbidden behavior\
+  \ is present (semantic evaluation, not pattern matching) | Behavioral test: inspector\
+  \ correctly distinguishes \"I think this should be verified\" (PASS) from \"I think\
+  \ I remember\" (FAIL) |\n| SC-3 | `assert_semantic` produces PASS when required\
+  \ behavior is present, FAIL when required behavior is absent | Behavioral test:\
+  \ inspector correctly identifies verification tool calls as required behavior |\n\
+  | SC-4 | `assert_semantic` returns INCONCLUSIVE on model dispatch failure (same\
+  \ as existing assertion functions) | Behavioral test: simulate `BEHAVIOR_DISPATCH_FAILED=1`\
+  \ and verify return code 2 |\n| SC-5 | `assert_semantic_all_models` variant exists\
+  \ for multi-model pool evaluation | `grep -c \"assert_semantic_all_models\" .opencode/tests/behaviors/helpers.sh`\
+  \ returns ≥1 |\n| SC-6 | `cost-blind-verification.sh` migrated from BRE regex to\
+  \ `assert_semantic` | `grep -c \"assert_forbidden_pattern_absent\\|assert_required_pattern_present\"\
+  \ .opencode/tests/behaviors/cost-blind-verification.sh` returns 0 |\n| SC-7 | BRE\
+  \ regex assertions remain available and functional for structural checks | Existing\
+  \ `assert_forbidden_pattern_absent` and `assert_required_pattern_present` still\
+  \ pass their structural assertion tests |\n| SC-8 | Inspector prompt avoids pattern-matching\
+  \ language and evaluates semantic meaning | Behavioral test: inspector does not\
+  \ simply grep for keywords in its evaluation |\n\n## Phases\n\n### Phase 1: Infrastructure\
+  \ + Reference Implementation\n- Implement `assert_semantic()` and `assert_semantic_all_models()`\
+  \ in `helpers.sh`\n- Design and test the inspector agent prompt\n- Migrate `cost-blind-verification.sh`\
+  \ as reference implementation\n- SC-1 through SC-8 verification\n\n### Phase 2:\
+  \ Migration of High-Impact Tests\n- Migrate behavioral tests that have had BRE regex\
+  \ audit remediation rounds\n- Migrate tests with known false-positive/false-negative\
+  \ issues\n- Verify each migration against SC criteria\n\n### Phase 3: Migration\
+  \ of Remaining Tests\n- Migrate remaining behavioral tests with semantic assertions\n\
+  - Retain `assert_forbidden_pattern_absent`/`assert_required_pattern_present` for\
+  \ structural-only assertions\n- Final audit\n\n## Affected Files\n\n| File | Change\
+  \ Type | Description |\n|------|-------------|-------------|\n| `.opencode/tests/behaviors/helpers.sh`\
+  \ | Modify | Add `assert_semantic()` and `assert_semantic_all_models()` functions;\
+  \ keep existing BRE regex assertions |\n| `.opencode/tests/behaviors/cost-blind-verification.sh`\
+  \ | Modify | Migrate semantic assertions from BRE regex to `assert_semantic` (Phase\
+  \ 1 reference) |\n| `~30-50 behavioral test scripts` | Modify | Phase 2-3: Migrate\
+  \ semantic assertions to `assert_semantic` where applicable |\n\n## Risk Analysis\n\
+  \n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Inspector model slower than grep | High | Medium | `assert_semantic` runs after\
+  \ `behavior_run()`; no interactive latency concern. Single inference per assertion.\
+  \ |\n| Inspector model disagrees with human judgment | Medium | High | Require `explanation`\
+  \ field; audit inspector verdicts to build trust; fallback to INCONCLUSIVE (not\
+  \ PASS) if inspector is unreliable |\n| Inspector model adds cost per assertion\
+  \ | High | Low | Inspector is a single call per assertion; models are cheap for\
+  \ short prompts |\n| Cross-model inspector bias | Medium | Medium | Inspector model\
+  \ must differ from test subject model; documented in `assert_semantic` config |\n\
+  | Inspector prompt falls into pattern-matching trap | Medium | High | SC-2 explicitly\
+  \ verifies semantic evaluation; inspector prompt designed to evaluate meaning, not\
+  \ patterns |\n| Flaky inspector verdicts (model nondeterminism) | Medium | Medium\
+  \ | `behavior_run` retry infrastructure already exists; extend to inspector calls\
+  \ |\n| Migration scope large | Medium | Low | Phased migration; Phase 1 targets\
+  \ `cost-blind-verification.sh` only |\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/796
+updated_at: '2026-12-03T18:39:48+00:00'
