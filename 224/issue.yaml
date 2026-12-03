@@ -1,8 +1,12 @@
 title: '[SPEC] Cleanup Must Document Submodule Pointer Handling — No Separate Pointer-Bump
   PRs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Implemented and merged via PR #226 (submodule michael-conrad/.opencode#226),
+  PR #241 (submodule michael-conrad/.opencode#241), and PR #11 (parent michael-conrad/opencode-config#11).
+  Content verified on dev — Step 5.6 added to branch-cleanup.md, git submodule update
+  prohibition documented, release-promotion advisory added.\n\n🤖 Co-authored with
+  AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:18:33+00:00'
-updated_at: '2026-12-03T19:18:33+00:00'
+updated_at: '2026-12-03T19:18:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/224
