@@ -1,7 +1,23 @@
 title: 'Phase 4: Update skills/adversarial-audit/tasks/spec-audit.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4 of Issue #499
+
+
+  Add Documentation Sources validation to spec-audit task.
+
+
+  - Add "Documentation Sources present and populated" criterion to evaluation criteria
+  table
+
+  - FAIL if missing or empty
+
+  - Add yaml+symbolic rule for Documentation Sources requirement
+
+
+  **Sub-issue of:** #501
+
+  '
 created_at: '2026-12-03T19:45:51+00:00'
-updated_at: '2026-12-03T19:45:51+00:00'
+updated_at: '2026-12-03T19:45:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/554
