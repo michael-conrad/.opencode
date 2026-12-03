@@ -1,7 +1,47 @@
 title: '[PHASE] Phase 1: Test Infrastructure — Script + Cache'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 1: Test Infrastructure — Script + Cache
+
+
+  **Why this phase exists:** Before any benchmark can run, the reusable test harness
+  and submodule cache must exist. This is the foundation for all subsequent phases.
+
+
+  **What it must accomplish:**
+
+  - `test-model.sh` accepting model+prompt+optional `--git-repo` flag
+
+  - SPECIFY phase: generates expected JSON with pass criteria and timeout
+
+  - EXECUTE phase: creates fresh test home, runs `opencode-cli run` with timeout,
+  captures stdout/stderr
+
+  - JUDGE phase: classifies output PASS/FAIL/MARGINAL, writes result.json
+
+  - Branch on model_type: local uses nvidia-smi/ollama ps; cloud uses nulls
+
+  - Bare clone cache created at `/home/muksihs/.cache/opencode-submodule-cache/.opencode`
+
+  - Scratch repo pattern: local-only git repo with `.opencode/` submodule pinned to
+  dev HEAD
+
+
+  **Dependencies:** #294 (model config seeding in test home), #296 (assertion INCONCLUSIVE
+  path for dispatch failures)
+
+
+  **Tasks:**
+
+  - Task 1: Create test-model.sh
+
+  - Task 2: Verify Scratch Repo Pattern
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:44+00:00'
-updated_at: '2026-12-03T19:28:44+00:00'
+updated_at: '2026-12-03T19:28:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/341
