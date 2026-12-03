@@ -180,10 +180,12 @@ body: '> **Full spec and artifacts:** [`.opencode/.issues/2155/`](https://github
   missing from Traceability table — no requirement maps to it and no phase covers
   it | Pipeline validation gate |
 
-  
+
 
   '
-updated_at: '2026-07-27T21:46:42+00:00'
+updated_at: '2026-12-03T18:57:14+00:00'
 labels:
 - approved-for-pr
 - spec
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2155
