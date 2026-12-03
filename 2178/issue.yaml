@@ -257,4 +257,9 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2178/`](https://github.c
   finding | AI agent (deepseek-v4-flash) |
 
   '
-updated_at: '2026-07-30T13:39:46+00:00'
+updated_at: '2026-12-03T18:57:37+00:00'
+status: closed
+labels:
+- implemented
+- spec-draft
+remote_url: https://github.com/michael-conrad/.opencode/issues/2178
