@@ -1,7 +1,102 @@
 title: 'Phase 4: Guideline Updates'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Phase 4: Guideline Updates
+
+
+  Parent: #469 ([PLAN] Consolidate Auditor Skills)
+
+
+  ## STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  ## Why this phase exists
+
+
+  Enforcement. Behavioral tests require critical rule backing. New adversarial-audit
+  rules establish mandatory cleanroom dispatch and consensus requirements.
+
+
+  ## What it must accomplish
+
+
+  - Add adversarial-audit-008 through adversarial-audit-012 to `000-critical-rules.md`
+
+  - Each rule covers: mandatory adversarial audits, consensus gates, bidirectional
+  findings, cleanroom dispatch, live-source verification
+
+  - Content-verification tests for rule presence
+
+
+  ## How to verify completion
+
+
+  - **SC-4-1:** Rule count: `grep -c "adversarial-audit-0" 000-critical-rules.md`
+  returns ≥5
+
+  - **SC-4-2:** Content check: new rules present and properly formatted
+
+  - **SC-4-3:** Grep for "Cleanroom Dispatch Protocol" in SKILL.md returns 1
+
+  - **SC-4-4:** All evaluation criteria defined per audit type (each task file has
+  evaluation_criteria table)
+
+
+  ## What could go wrong
+
+
+  - **Risk-4-1:** Rule numbering conflict → verify adversarial-audit-001 through adversarial-audit-007
+  exist in SKILL.md, start numbering at 008
+
+  - **Risk-4-2:** Overlapping enforcement with existing rules → check for redundancy
+
+
+  ## Dependencies
+
+
+  None — can run in parallel with Phases 1-3, but must complete before Phase 5.
+
+
+  ## Concern Boundary
+
+
+  **Leaving:** Automation (pipeline invocations complete)
+
+  **Entering:** Enforcement (establishing mandatory behaviors)
+
+  **Handoff:** Rules define what Phase 5 behavioral tests verify
+
+
+  ## Files Affected
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/guidelines/000-critical-rules.md` | Modify (add adversarial-audit-008
+  through adversarial-audit-012) |
+
+
+  ## Rules to Add
+
+
+  | Rule ID | Title |
+
+  |---------|-------|
+
+  | adversarial-audit-008 | All audits must be adversarial |
+
+  | adversarial-audit-009 | Consensus required at pipeline gates |
+
+  | adversarial-audit-010 | Bidirectional findings presented before revision |
+
+  | adversarial-audit-011 | Cleanroom dispatch for scan phase |
+
+  | adversarial-audit-012 | Live-source verification mandatory |
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:39:12+00:00'
-updated_at: '2026-12-03T19:39:12+00:00'
+updated_at: '2026-12-03T19:39:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/473
