@@ -267,6 +267,10 @@ not distributed through every tracked file.
   fixture data silently regress to deck constants.
 - **SC-5** — one targeted inspection of the new reference; skipping it leaves
   the status slot undecidable and the pointer dangling.
+- **SC-6** — one targeted cross-read of floor.md and the reference format
+  strings, seconds; skipping it leaves a floor/reference format divergence
+  undetected — the two then state different bylines and every future session
+  picks one at random.
   These costs anchor reasoning; they are not reduction targets.
 
 ## 9. Edge Cases

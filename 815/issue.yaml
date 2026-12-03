@@ -1,8 +1,14 @@
 title: '[SPEC-FIX] Worktree opt-in contradiction — push-and-cleanup.md, squash-push.md,
   auto-dispatch.md mandate worktrees unconditionally'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Implementation verified on dev branch (commit `3750cdb2`). Worktree mandates
+  in `auto-dispatch.md`, `push-and-cleanup.md`, and `squash-push.md` now condition
+  on WORKTREE_REQUIRED. The unconditional "All feature branches operate in worktrees"
+  statement has been replaced with conditional branching. Merged via PR #825.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T20:05:49+00:00'
-updated_at: '2026-12-03T20:05:49+00:00'
+updated_at: '2026-12-03T20:05:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/815
