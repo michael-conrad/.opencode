@@ -1,7 +1,165 @@
 title: '[SPEC] Consolidate Auditor Skills into Unified adversarial-audit Architecture'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Consolidate Auditor Skills into Unified adversarial-audit Architecture\n\
+  \n## STATUS: 1.0 (NEEDS APPROVAL)\n\n## Problem Statement\n\nThe current audit infrastructure\
+  \ is fragmented across 6 independent auditor skills with disjoint invocation paths:\n\
+  \n| Skill | Current State | Invocation |\n|-------|--------------|------------|\n\
+  | `spec-auditor` | Integrated (mandatory post-spec-creation) | Pipeline |\n| `adversarial-audit`\
+  \ | **Isolated** — powerful cross-family verification unused | Manual only |\n|\
+  \ `plan-fidelity-auditor` | Delegated via spec-auditor | Internal |\n| `concern-separation-auditor`\
+  \ | Delegated via spec-auditor | Internal |\n| `coherence-auditor` | **Disconnected**\
+  \ — drift detection manual | Manual only |\n| `guideline-auditor` | **Disconnected**\
+  \ — quality audit manual | Manual only |\n\n**Critical Gap:** `adversarial-audit`\
+  \ provides dual cross-family consensus verification but is never invoked from any\
+  \ workflow. The `audit_phase` dispatch context is prepared in 74 locations but never\
+  \ consumed behaviorally.\n\n## Proposed Solution\n\nConsolidate all auditor functionality\
+  \ into `adversarial-audit` as the **sole audit infrastructure** with unified architecture:\n\
+  \n1. **Flatten all auditor logic** into adversarial-audit task files\n2. **Unified\
+  \ invocation** via `--task audit --type <type1,type2,...>`\n3. **Cleanroom-compliant\
+  \ dispatch** pattern: Scan → Evidence → Dual Verifier → Consensus\n4. **Fully automatic\
+  \ invocation** at 8 pipeline touchpoints\n5. **Hard delete** deprecated skill cards\n\
+  \n## Architecture\n\n### Unified Audit Skill Structure\n\n```\nadversarial-audit/\n\
+  ├── SKILL.md (expanded task registry, cleanroom protocol)\n├── tasks/\n│   ├── audit.md\
+  \ (NEW — unified multi-type orchestrator)\n│   ├── cross-validate.md (EXISTING —\
+  \ claim verification)\n│   ├── resolve-models.md (EXISTING — auditor selection)\n\
+  │   ├── spec-audit.md (NEW — from spec-auditor)\n│   ├── plan-fidelity.md (NEW —\
+  \ from plan-fidelity-auditor)\n│   ├── concern-separation.md (NEW — from concern-separation-auditor)\n\
+  │   ├── coherence-extraction.md (NEW — from coherence-auditor extraction)\n│   ├──\
+  \ coherence-maintenance.md (NEW — from coherence-auditor maintenance)\n│   ├── guideline-audit.md\
+  \ (NEW — from guideline-auditor)\n│   ├── drift-detection.md (NEW — spec/code reality\
+  \ sync)\n│   ├── spec-summary.md (NEW — PR/spec consistency)\n│   ├── closure-verification.md\
+  \ (NEW — merge evidence verification)\n│   └── completion.md (EXISTING — halt guarantee)\n\
+  ```\n\n### Cleanroom Dispatch Pattern\n\n```\nTask invocation:\n│\n├── Dispatch\
+  \ 1: Scan Sub-Agent\n│   └── task(subagent_type=\"general\", prompt=\"scan for <audit-type>\
+  \ findings\")\n│   └── Input: { target_files, github.owner, github.repo }\n│   └──\
+  \ Output: { findings: [...], evidence: [...] }\n│   └── NO further dispatch (leaf\
+  \ worker)\n│\n├── Package findings as evidence_payload (orchestrator, no file reads)\n\
+  │\n├── Dispatch 2: Verifier Sub-Agent (Family A)\n│   └── task(subagent_type=\"\
+  auditor-<family-a>\")\n│   └── Input: { evidence_payload, evaluation_criteria }\n\
+  │   └── Output: { verdicts: [...] }\n│   └── NO knowledge of scan sub-agent\n│ \
+  \  └── NO further dispatch (leaf worker)\n│\n├── Dispatch 3: Verifier Sub-Agent\
+  \ (Family B)\n│   └── task(subagent_type=\"auditor-<family-b>\")\n│   └── Input:\
+  \ { evidence_payload, evaluation_criteria }\n│   └── Output: { verdicts: [...] }\n\
+  │   └── NO knowledge of scan sub-agent\n│   └── NO further dispatch (leaf worker)\n\
+  │\n└── Consensus Gate:\n    ├── Both PASS → finding confirmed\n    ├── Any FAIL\
+  \ or DISAGREE → flagged for developer review\n    └── Bidirectional findings → presented\
+  \ with revision options\n```\n\n### Unified Invocation Syntax\n\n```bash\n# Single\
+  \ audit type\nadversarial-audit --task spec-audit\n\n# Multiple types in sequence\n\
+  adversarial-audit --task audit --type plan-fidelity,concern-separation\n\n# All\
+  \ audit types (comprehensive)\nadversarial-audit --task audit --type spec-audit,plan-fidelity,concern-separation,coherence-maintenance,guideline-audit\n\
+  ```\n\n### Pipeline Touchpoints (Fully Automatic)\n\n| # | Touchpoint | Skill |\
+  \ Audit Invoked | Phase Context |\n|---|------------|-------|---------------|---------------|\n\
+  | 1 | Post-spec-creation | spec-creation | `--task spec-audit` | `audit_phase: spec_creation`\
+  \ |\n| 2 | Post-plan-creation | writing-plans | `--task audit --type plan-fidelity,concern-separation`\
+  \ | `audit_phase: plan_creation` |\n| 3 | Post-sub-issue-creation | issue-operations\
+  \ | `--task concern-separation` | `audit_phase: sub_issue_creation` |\n| 4 | Pre-RED\
+  \ coherence gate | divide-and-conquer | `--task coherence` | `audit_phase: coherence_gate`\
+  \ |\n| 5 | Post-GREEN verification | verification-before-completion | `--task cross-validate`\
+  \ | `audit_phase: implementation_verification` |\n| 6 | Pre-PR-creation | pr-creation-workflow\
+  \ | `--task spec-summary` | `audit_phase: pr_creation` |\n| 7 | Post-merge cleanup\
+  \ | git-workflow | `--task closure-verification` | `audit_phase: post_merge` |\n\
+  | 8 | Drift detection (ongoing) | CI/Hook | `--task drift-detection` | `audit_phase:\
+  \ maintenance` |\n\n### Bidirectional Audit Flow\n\n```\n┌──────────────────────────────────────────────────────────────────────┐\n\
+  │                  BIDIRECTIONAL AUDIT RELATIONSHIPS                   │\n├──────────────────────────────────────────────────────────────────────┤\n\
+  │                                                                      │\n│  Spec\
+  \ ◄──────────────► Plan                                          │\n│  │   plan-fidelity\
+  \        │                                          │\n│  │   reveals gaps     \
+  \    │   reveals spec issues                    │\n│  │                        │\
+  \                                          │\n│  Plan ◄──────────────► Sub-issues\
+  \                                   │\n│  │   concern-separation   │           \
+  \                               │\n│  │   phase structure      │   reveals decomposition\
+  \ issues           │\n│  │                        │                            \
+  \              │\n│  Spec ◄──────────────► Implementation                      \
+  \          │\n│  │   cross-validate       │                                    \
+  \      │\n│  │   SC verification      │   reveals spec gaps                    \
+  \  │\n│  │                        │                                          │\n\
+  │  Plan ◄──────────────► Implementation                                │\n│  │ \
+  \  coherence gate       │                                          │\n│  │   prerequisites\
+  \        │   reveals plan gaps                      │\n│  │                    \
+  \    │                                          │\n└──────────────────────────────────────────────────────────────────────┘\n\
+  \nWhen bidirectional finding detected:\n1. Present finding with both affected artifacts\n\
+  2. Offer revision options: fix spec OR fix plan (or both)\n3. Developer chooses\
+  \ revision path\n4. Re-run audit after revision\n```\n\n## Success Criteria\n\n\
+  ### Structural Success Criteria\n\n| # | Criterion | Verification Method |\n|---|-----------|-------------------|\n\
+  | SC-1 | All 10 new task files created in `adversarial-audit/tasks/` | `ls .opencode/skills/adversarial-audit/tasks/*.md\
+  \ \\| wc -l` returns ≥12 |\n| SC-2 | Unified `--task audit` orchestrator dispatches\
+  \ scan + dual verifiers | Behavioral test: `opencode-cli run` with audit invocation\
+  \ |\n| SC-3 | All 5 deprecated skill directories removed | `ls -d .opencode/skills/*-auditor/`\
+  \ returns adversarial-audit only |\n| SC-4 | All pipeline skills invoke adversarial-audit\
+  \ at designated touchpoints | Grep for adversarial-audit in 7 pipeline skill files\
+  \ |\n| SC-5 | SKILL.md includes cleanroom dispatch protocol section | `grep -c \"\
+  Cleanroom Dispatch Protocol\" adversarial-audit/SKILL.md` returns 1 |\n| SC-6 |\
+  \ All evaluation criteria defined per audit type | Each task file includes evaluation_criteria\
+  \ table |\n\n### Behavioral Success Criteria\n\n| # | Criterion | Verification Method\
+  \ |\n|---|-----------|-------------------|\n| SC-7 | Cleanroom dispatch verified:\
+  \ scan sub-agent has no verifier context | Behavioral test: check dispatch context\
+  \ exclusions |\n| SC-8 | Consensus gate: PASS only when both auditors return PASS\
+  \ | Behavioral test: mock auditor responses |\n| SC-9 | Unified invocation runs\
+  \ multiple audit types in sequence | Behavioral test: `--type a,b,c` produces 3\
+  \ audit results |\n| SC-10 | Automatic invocation at touchpoint 1 (spec-creation)\
+  \ verified | Behavioral test: after spec created, spec-audit runs automatically\
+  \ |\n| SC-11 | Automatic invocation at touchpoint 2 (writing-plans) verified | Behavioral\
+  \ test: after plan created, plan-fidelity + concern-separation run |\n| SC-12 |\
+  \ Bidirectional finding presented with revision options | Behavioral test: plan-spec\
+  \ mismatch triggers revision prompt |\n| SC-13 | Deprecated skill invocation fails\
+  \ with clear error | Behavioral test: `/skill spec-auditor` returns deprecation\
+  \ error |\n\n### Enforcement Success Criteria\n\n| # | Criterion | Verification\
+  \ Method |\n|---|-----------|-------------------|\n| SC-14 | Guideline rules added\
+  \ for adversarial audit enforcement | `grep -c \"adversarial-audit-0\" 000-critical-rules.md`\
+  \ returns ≥5 |\n| SC-15 | Behavioral enforcement tests pass for all touchpoints\
+  \ | `bash .opencode/tests/behaviors/run-all.sh --tag audit` returns 0 |\n\n## Implementation\
+  \ Phases\n\n```mermaid\ngraph TD\n    A[Phase 1: Expand adversarial-audit] --> B[Phase\
+  \ 2: Hard Delete Deprecated]\n    B --> C[Phase 3: Pipeline Integration]\n    C\
+  \ --> D[Phase 4: Guideline Updates]\n    D --> E[Phase 5: Enforcement Tests]\n```\n\
+  \n### Phase 1: Expand adversarial-audit\n\nCreate 10 new task files:\n\n| Task |\
+  \ Lines | Source |\n|------|-------|--------|\n| `audit.md` | ≈120 | NEW — unified\
+  \ orchestrator |\n| `spec-audit.md` | ≈180 | Extract from spec-auditor |\n| `plan-fidelity.md`\
+  \ | ≈150 | Extract from plan-fidelity-auditor |\n| `concern-separation.md` | ≈150\
+  \ | Extract from concern-separation-auditor |\n| `coherence-extraction.md` | ≈140\
+  \ | Extract from coherence-auditor |\n| `coherence-maintenance.md` | ≈140 | Extract\
+  \ from coherence-auditor |\n| `guideline-audit.md` | ≈130 | Extract from guideline-auditor\
+  \ |\n| `drift-detection.md` | ≈120 | NEW |\n| `spec-summary.md` | ≈100 | NEW |\n\
+  | `closure-verification.md` | ≈110 | NEW |\n\n### Phase 2: Hard Delete Deprecated\
+  \ Skills\n\nDelete directories:\n- `.opencode/skills/spec-auditor/`\n- `.opencode/skills/plan-fidelity-auditor/`\n\
+  - `.opencode/skills/concern-separation-auditor/`\n- `.opencode/skills/coherence-auditor/`\n\
+  - `.opencode/skills/guideline-auditor/`\n\nUpdate references in:\n- `.opencode/guidelines/000-critical-rules.md`\n\
+  - `.opencode/skills/issue-review/SKILL.md`\n- `.opencode/skills/verification-before-completion/SKILL.md`\n\
+  - `.opencode/skills/verification-enforcement/SKILL.md`\n\n### Phase 3: Pipeline\
+  \ Integration\n\nFor each of 7 pipeline skills:\n1. Add `adversarial-audit` to Cross-References\n\
+  2. Add invocation step with audit_phase context\n3. Handle PASS/FAIL/DISAGREE results\n\
+  \n### Phase 4: Guideline Updates\n\nAdd enforcement rules:\n- `adversarial-audit-008`:\
+  \ All audits must be adversarial\n- `adversarial-audit-009`: Consensus required\
+  \ at pipeline gates\n- `adversarial-audit-010`: Bidirectional findings presented\
+  \ before revision\n- `adversarial-audit-011`: Cleanroom dispatch for scan phase\n\
+  - `adversarial-audit-012`: Live-source verification mandatory\n\n### Phase 5: Behavioral\
+  \ Tests\n\nCreate 15 test scenarios:\n- Unified invocation\n- Cleanroom dispatch\n\
+  - Consensus gates (PASS/FAIL/DISAGREE)\n- Pipeline touchpoints (7 integration tests)\n\
+  - Deprecated skill redirect\n- Bidirectional finding handling\n\n## Baseline Generation\n\
+  \n`coherence-maintenance` and `drift-detection` generate baseline on first run:\n\
+  \n1. Check `.opencode/tmp/audit-baseline-YYYYMMDD.json`\n2. If missing, create baseline:\n\
+  \   - Word counts per guideline/skill\n   - Reference map (guideline → skill)\n\
+  \   - Content hashes\n3. Subsequent runs compare against baseline\n\n## Risks and\
+  \ Mitigations\n\n| Risk | Impact | Likelihood | Mitigation |\n|------|--------|------------|------------|\n\
+  | Context overflow from unified task | HIGH | MEDIUM | Task decomposition: unified\
+  \ orchestrator dispatches single-type tasks sequentially |\n| Auditor model availability\
+  \ | MEDIUM | LOW | `resolve-models` includes fallback chain per `multimodal-dispatch`\
+  \ |\n| Breaking existing spec-auditor invocations | HIGH | HIGH | Deprecation error\
+  \ with clear message pointing to new invocation |\n| Baseline generation overhead\
+  \ | LOW | MEDIUM | Lazy generation only on first coherence-maintenance run |\n\n\
+  ## Dependencies\n\n- **Specs/Plans:** None (this is foundational infrastructure)\n\
+  - **Skills:** `multimodal-dispatch` (auditor model resolution), `completion-core`\
+  \ (halt guarantee)\n- **Guidelines:** `000-critical-rules.md`, `065-verification-honesty.md`\n\
+  \n## Out of Scope\n\n- Auditor sub-agent nesting (explicitly prohibited by leaf-worker\
+  \ constraint)\n- Auto-fix model in adversarial-audit (verification only, no mutations)\n\
+  - CI/CD integration for drift detection (separate concern)\n\n## Traceability\n\n\
+  | Source | Reference |\n|--------|-----------|\n| Exploration session | 2026-05-07\
+  \ brainstorming: auditor integration requirements |\n| Current infrastructure |\
+  \ `spec-auditor/SKILL.md`, `adversarial-audit/SKILL.md`, `coherence-auditor/SKILL.md`,\
+  \ `guideline-auditor/SKILL.md` |\n| Cleanroom constraint | `000-critical-rules.md`\
+  \ §Inline Work |\n| Sub-agent constraint | Sub-agents cannot dispatch sub-tasks\
+  \ |\n| Consensus gate | `adversarial-audit/SKILL.md` Rule 004 |\n\n---\n\nCo-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:38:04+00:00'
-updated_at: '2026-12-03T19:38:04+00:00'
+updated_at: '2026-12-03T19:38:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/459
