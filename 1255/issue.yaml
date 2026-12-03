@@ -1,6 +1,6 @@
 number: 1255
 title: '[SPEC] Deviation-triggered worktree map in session-init'
-labels: '[]'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/1255
 status: closed
 body: '## Problem
@@ -172,4 +172,5 @@ body: '## Problem
   > `.opencode/.issues/1255/`
 
   '
-updated_at: '2026-10-17T03:23:15+00:00'
+updated_at: '2026-12-03T18:42:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1255
