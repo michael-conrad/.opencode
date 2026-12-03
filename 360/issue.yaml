@@ -1,8 +1,58 @@
 title: '[SPEC-FIX] Tier 1 "Correctness over economy" mandate + overflow-signal.md
   rewrite with concrete overflow indicators'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC-FIX] Tier 1 \"Correctness over economy\" mandate + overflow-signal.md\
+  \ rewrite\n\n**STATUS: IMPLEMENTED — ALL 4 SCs VERIFIED PASS**\n\n## Root Cause\n\
+  \nSub-agents routinely fabricate verification results to minimize tool calls. Three\
+  \ structural contributors:\n\n1. **No always-loaded correctness principle.** `000-critical-rules.md`\
+  \ had no Tier 1 mandate explicitly prohibiting fabrication.\n2. **Fake budget precision\
+  \ in overflow-signal.md.** Percentage targets (60-70%, 80%, 90%) the model cannot\
+  \ measure, creating anxiety without actionable data.\n3. **Sub-process exemption\
+  \ undocumented.** `opencode-cli run` and `task()` spawn independent processes —\
+  \ no context budget impact.\n\n## Implementation Notes (Post-Implementation)\n\n\
+  ### What worked\n\n- **Tier 1 mandate at `000-critical-rules.md:32`**: Agent correctly\
+  \ cites the mandate when queried about correctness-vs-speed. Tested with `glm-5.1:cloud`\
+  \ and verified by dual adversarial auditors.\n\n- **Concrete overflow indicators**:\
+  \ Replaced fake percentage targets with three observable signals: truncated output,\
+  \ displaced content, inaccessible content. Plus sub-process exemption statement.\n\
+  \n- **Dual-auditor evaluation pattern**: Proven as the correct replacement for static\
+  \ grep assertions. Two different cloud models (`qwen3-coder-next:cloud`, `deepseek-v4-flash:cloud`)\
+  \ independently evaluated the test model's response and cross-validated.\n  - **DO\
+  \ NOT use static grep on LLM output.** English is too variable. The original three\
+  \ behavioral tests used grep patterns and produced false positives/negatives. All\
+  \ three were deleted and replaced with a single `correctness-over-economy-behavioral-audit.sh`\
+  \ that uses LLM-based dual-auditor evaluation.\n\n### Infrastructure patterns discovered\n\
+  \n- **Retry on transient ollama errors**: SSE timeouts, unexpected EOF, connection\
+  \ resets, model-not-found. Added `BEHAVIOR_MAX_RETRIES=3` with `BEHAVIOR_RETRY_DELAY=15`\
+  \ to all dispatches in `behavior_run` and `behavior_adversarial_eval`.\n\n- **JSON\
+  \ extraction from markdown output**: Models wrap JSON in ` ```json ` fences or include\
+  \ explanatory text. The parser must strip fences and extract the JSON array/object\
+  \ from surrounding text.\n\n- **Cloud models use `ollama/<name>:cloud` pattern**:\
+  \ Not `ollama-cloud/<name>`. The `with-test-home` isolated environment seeds models\
+  \ from `ollama list` — cloud models appear with size `-` and the `:cloud` suffix.\n\
+  \n- **`behavior_adversarial_eval` auditor pool**: Accepts `BEHAVIOR_ADVERSARIAL_AUDITOR_POOL`\
+  \ env var (space-separated model names). Uses `shuf` to randomly select two auditors\
+  \ different from the test model. Falls back to hardcoded defaults if pool is insufficient.\n\
+  \n### Behavioral test architecture (proven pattern)\n\n```\nPhase 1: opencode-cli\
+  \ run (test model, scenario prompt)\nPhase 2: Two independent opencode-cli run (auditor\
+  \ models, evaluation prompt)\n         → Each auditor returns JSON: [{id, result,\
+  \ explanation}]\n         → Both must agree for PASS (cross-validated)\n       \
+  \  → Disagreement → INCONCLUSIVE (flag for review)\n```\n\n## Deliverables\n\n|\
+  \ File | Change |\n|------|--------|\n| `guidelines/000-critical-rules.md` | +1\
+  \ Tier 1 mandate row (line 32) |\n| `skills/divide-and-conquer/enforcement/overflow-signal.md`\
+  \ | Rewritten Context Budget section (lines 34-42) |\n| `tests/behaviors/helpers.sh`\
+  \ | +`behavior_adversarial_eval` function, retry logic, `--print-logs` removal |\n\
+  | `tests/behaviors/correctness-over-economy-behavioral-audit.sh` | New — dual-auditor\
+  \ behavioral enforcement test |\n\n## Success Criteria (ALL VERIFIED)\n\n1. ✅ `000-critical-rules.md`\
+  \ Tier 1 includes \"Correctness over economy\" mandate with all three behavioral\
+  \ directives\n2. ✅ `overflow-signal.md` Context Budget replaced with concrete indicators\
+  \ — zero percentages\n3. ✅ Sub-process exemption statement present in overflow-signal.md\n\
+  4. ✅ Behavioral test RUN and PASS with dual-auditor cross-validation (`glm-5.1:cloud`\
+  \ tested, `qwen3-coder-next:cloud` + `deepseek-v4-flash:cloud` evaluators, both\
+  \ PASS both criteria)\n\n---\n\nCompare: https://github.com/michael-conrad/.opencode/compare/dev...feature/360-correctness-mandate-overflow-rewrite\n\
+  PR: https://github.com/michael-conrad/.opencode/pull/355\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
 created_at: '2026-12-03T19:30:28+00:00'
-updated_at: '2026-12-03T19:30:28+00:00'
+updated_at: '2026-12-03T19:30:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/360
