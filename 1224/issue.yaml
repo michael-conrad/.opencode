@@ -3,10 +3,66 @@ title: '[SPEC-FIX] Replace .gitmodules-based repo discovery in local-issues with
 status: closed
 labels:
 - SPEC-FIX
-body: ''
+body: "## Problem\n\n`.opencode/tools/local-issues` has two submodule/repo discovery\
+  \ functions that both have defects:\n\n### 1. `_discover_submodules()` — `.gitmodules`-based\
+  \ (line 265)\n\nParses `.gitmodules` via `configparser`. Same failure mode as `opencode#1217`:\
+  \ stale/missing `.gitmodules` → silently returns empty. Must be removed in favor\
+  \ of filesystem glob scan.\n\n### 2. `_discover_repos()` — omits the parent repo\
+  \ (line 322)\n\nReturns **only** child sub-repos. The parent repo (`.git/` at project\
+  \ root) is never included. At least 7 callers are affected, 5 of which manually\
+  \ work around this with `repos.insert(0, current)`:\n\n| Caller | Line | Pattern\
+  \ |\n|--------|------|---------|\n| `_detect_dual_branch` | 430 | `repos.insert(0,\
+  \ current)` |\n| `_ensure_all_worktrees` | 444 | `repos.insert(0, current)` |\n\
+  | list/sync/search commands | 744, 997, 1051, 1081, 1408, 1429, 1475 | **No workaround**\
+  \ — silently misses parent repo |\n\n### 3. `_discover_subrepos()` — misses the\
+  \ `.git/` root pattern\n\nScans `*/.git` files/dirs in child directories but never\
+  \ checks `.git/` at the project root. This is correct for sub-repo discovery but\
+  \ cannot serve as the sole discovery function for callers that need the parent repo.\n\
+  \n## Solution\n\nReplace all three functions with a single `_discover_all_repos()`\
+  \ function using a pure filesystem glob scan:\n\n```python\ndef _discover_all_repos()\
+  \ -> list[Path]:\n    \"\"\"Discover parent repo + immediate child repos via filesystem\
+  \ glob.\n    \n    Scans three patterns from project root:\n    - `.git/` — parent\
+  \ repo\n    - `*/.git/` — submodule/git-repo directories\n    - `*/.git` — submodule\
+  \ gitlink files (non-bare check)\n    \n    No recursion. No .gitmodules parsing.\n\
+  \    \"\"\"\n    root = Path(os.getcwd()).resolve()\n    repos: list[Path] = []\n\
+  \    \n    # 1. Parent repo\n    repos.append(root)\n    \n    # 2. Child repos\
+  \ via glob\n    for entry in sorted(root.iterdir()):\n        if not entry.is_dir()\
+  \ or entry.name.startswith(\".\"):\n            continue\n        git_ref = entry\
+  \ / \".git\"\n        if git_ref.exists():\n            resolved = entry.resolve()\n\
+  \            if resolved not in repos:\n                result = subprocess.run(\n\
+  \                    [\"git\", \"-C\", str(resolved), \"rev-parse\", \"--is-bare-repository\"\
+  ],\n                    capture_output=True, text=True, timeout=15,\n          \
+  \      )\n                if result.returncode == 0 and result.stdout.strip() ==\
+  \ \"false\":\n                    repos.append(resolved)\n    \n    repos.sort(key=lambda\
+  \ p: str(p))\n    return repos\n```\n\n### Caller cleanup\n\nEvery existing `repos.insert(0,\
+  \ current)` workaround becomes dead code and MUST be removed — the parent repo is\
+  \ now always the first entry returned by `_discover_all_repos()`.\n\n### Function\
+  \ removals\n\n- Remove `_discover_submodules()` (lines 265-298)\n- Remove `_discover_subrepos()`\
+  \ (lines 301-319) — merged into `_discover_all_repos`\n- Replace `_discover_repos()`\
+  \ (lines 322-329) with `_discover_all_repos()`\n\nNo `.gitmodules` configuration\
+  \ parsing anywhere in the tools.\n\n## Affected File\n\n| File | Change |\n|------|--------|\n\
+  | `.opencode/tools/local-issues` | Replace 3 functions with 1; remove `.gitmodules`\
+  \ parsing; remove `insert(0, current)` workarounds |\n\n## Success Criteria\n\n\
+  | ID | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `_discover_submodules()` function removed | `string` | grep for `_discover_submodules`\
+  \ returns 0 matches in tools/ |\n| SC-2 | `_discover_subrepos()` function removed\
+  \ | `string` | grep for `_discover_subrepos` returns 0 matches in tools/ |\n| SC-3\
+  \ | `_discover_repos()` replaced by `_discover_all_repos()` inclusive of parent\
+  \ repo | `string` | New function exists; parent repo (`.git/` path) is always first\
+  \ returned element |\n| SC-4 | All `repos.insert(0, current)` workarounds removed\
+  \ | `string` | grep for `insert\\(0, current\\)` returns 0 matches |\n| SC-5 | No\
+  \ `.gitmodules` references remain in tools/ | `string` | grep for `gitmodules` in\
+  \ tools/ returns 0 matches |\n| SC-6 | `_discover_all_repos()` scans all three glob\
+  \ patterns (`.git/`, `*/.git/`, `*/.git`) | `structural` | `_discover_all_repos()`\
+  \ references root `.git/` and iterates child dirs for `/.git` existence |\n\n##\
+  \ Constraints\n\n- No `.gitmodules` parsing anywhere in tools/\n- No recursion —\
+  \ single-level scan only\n- Parent repo is always first in returned list\n- All\
+  \ sub-repos (gitlink files and directories) discovered via `*/.git` existence check\n\
+  - Bare repos excluded via `rev-parse --is-bare-repository`"
 created_at: '2026-06-15T16:23:41+00:00'
-updated_at: '2026-10-07T12:53:34+00:00'
+updated_at: '2026-12-03T18:42:03+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1224
 number: 1224
 closed_at: '2026-10-07T12:53:34+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/1224
