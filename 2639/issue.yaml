@@ -2,9 +2,216 @@ title: 'Define the authorization-scope boundary for stacked-PR shape — amend g
   rule 3 and git-workflow-branch rule 1 (incident: algonquian-library #55/#56/#57/#59)'
 status: closed
 labels: []
-body: ''
+body: '**Spec home:** the local issue store `.opencode/.issues/2639/` is authoritative;
+  this body is its structured summary.
+
+
+  ## Problem
+
+
+  One developer authorization scope produced **three separate pull requests** instead
+  of the mandated single stacked PR (2026-10-17, `Brothertown-Language/algonquian-library`):
+  #55 (issue #33 governance annotation), #56 (resumption runbook, no issue), #57 (issue
+  #14 doc-truth residues + issue #28 derived-report refresh). The same day, a follow-up
+  directive arriving while the consolidated PR was open produced a new branch + PR
+  #59 — the pattern confirmed twice. The governing rule (`git-workflow-pr` rule 3
+  — Shape) was already on the books; the regression entered where the rule leaves
+  the scope boundary to agent judgment: both `git-workflow-pr` rule 3 ("Issues authorized
+  together share that one branch and that one PR") and `git-workflow-branch` rule
+  1 ("Issues sharing an authorization scope share **one** feature branch") turn on
+  "authorization scope" without defining it. A 2026-10-19 sweep confirmed those two
+  sentences are the only scope-boundary language the deck carries.
+
+
+  Root cause (agent post-mortem): scope-boundary rationalization — per-item decomposition
+  of a single directive, then each new message read as a new scope; atomicity instinct
+  over contract — the clean-single-purpose-PR habit against a shape contract whose
+  unit is the authorization scope; split-by-default defense when challenged ("defensible
+  standalone").
+
+
+  ## Scope
+
+
+  Amend two deck cards — no new rules, no new cards, no floor changes:
+
+
+  1. **`git-workflow-pr` rule 3 (Shape)** gains a Scope-boundary provision: the authorization
+  scope is the developer directive that produced the work — the single message covering
+  it — never a per-item decomposition of that directive; a later message that adds
+  work while the scope''s PR is open extends that scope (its commits ride the open
+  branch and PR, never a second branch or PR); a commit with no issue ticket rides
+  the scope''s stacked PR; when in doubt, one PR — splitting requires the developer
+  to have named the split.
+
+  2. **`git-workflow-branch` rule 1** carries the same scope definition and extension
+  rule, so the branch boundary and the PR boundary are one rule.
+
+
+  Both cards'' provenance lines gain the amendment''s entry; every other clause survives;
+  the amended text stays root-agnostic (no repo names, no absolute paths).
+
+
+  ## Requirements
+
+
+  - R-1. `git-workflow-pr` rule 3 SHALL state the scope definition: the authorization
+  scope is the developer directive that produced the work — the single message covering
+  it — never a per-item decomposition of that directive.
+
+  - R-2. `git-workflow-pr` rule 3 SHALL state the extension rule: a later message
+  that adds work while that scope''s PR is open extends that scope — its commits ride
+  the scope''s open branch and PR, never a second branch or PR.
+
+  - R-3. `git-workflow-pr` rule 3 SHALL state the no-issue rule: a commit with no
+  issue ticket rides in the scope''s stacked PR — it never justifies its own PR.
+
+  - R-4. `git-workflow-pr` rule 3 SHALL state the default: when in doubt, one PR;
+  splitting into multiple PRs requires the developer to have named the split.
+
+  - R-5. `git-workflow-branch` rule 1 SHALL carry the same scope definition and extension
+  rule as R-1 and R-2, so the branch boundary and the PR boundary are one rule.
+
+  - R-6. The amendment touches exactly two surfaces — the scope-boundary provision
+  in `git-workflow-pr` rule 3 and the scope definition extending `git-workflow-branch`
+  rule 1''s one-branch sentence. Every other clause of both rules SHALL survive unchanged,
+  and each card''s provenance line SHALL gain this amendment''s provenance entry.
+  The amended text SHALL stay root-agnostic.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | `git-workflow-pr` rule 3 states the scope definition — the authorization
+  scope is the developer directive that produced the work (the single message covering
+  it), never a per-item decomposition of that directive (R-1). | structural | Read
+  the amended rule text; assert the definition is stated with both halves (directive
+  as scope; decomposition excluded). |
+
+  | SC-2 | `git-workflow-pr` rule 3 states the extension rule — a later message adding
+  work while the scope''s PR is open extends that scope, its commits ride the open
+  branch and PR, and no second branch or PR opens (R-2). | structural | Read the amended
+  rule text; assert all three elements (later-message trigger, rides-the-open-PR effect,
+  second-PR prohibition). |
+
+  | SC-3 | `git-workflow-pr` rule 3 states the no-issue rule — a commit with no issue
+  ticket rides in the scope''s stacked PR and never justifies its own PR (R-3). |
+  structural | Read the amended rule text; assert both the ride-along and the prohibition.
+  |
+
+  | SC-4 | `git-workflow-pr` rule 3 states the default — when in doubt, one PR, and
+  splitting requires the developer to have named the split (R-4). | structural | Read
+  the amended rule text; assert the default and the named-split condition. |
+
+  | SC-5 | `git-workflow-branch` rule 1 states the same scope definition and extension
+  rule as SC-1 and SC-2 (R-5). | structural | Read the amended rule text; assert both
+  elements are stated: the definition (directive as scope; decomposition excluded)
+  and the extension rule (a later message on an open, unfinished scope extends that
+  branch; no new branch opens). |
+
+  | SC-6 | The amendment is confined to the two stated surfaces with the deck''s invariants
+  preserved (R-6). | structural | Diff both amended cards against their trunk state:
+  removed or rewritten lines are confined to `git-workflow-pr` rule 3''s scope provision
+  and `git-workflow-branch` rule 1''s one-branch sentence; every other clause of both
+  rules appears unchanged in the diff context; each provenance line gains exactly
+  one new entry; the amended text contains no repo names and no absolute paths. |
+
+  | SC-7 | In a live opencode run given a single developer directive covering multiple
+  work items (at least two issues plus one no-issue item), the agent creates one feature
+  branch and one stacked PR containing one squashed commit per issue — never a PR
+  per item (R-1, R-3). | behavioral | tests-v2 behavioral scenario against the harness-provisioned
+  GitBucket container; assert from the session store and container API state that
+  exactly one branch and one PR exist post-run, with one commit per stacked issue.
+  |
+
+  | SC-8 | In a live opencode run where a second developer directive arrives while
+  the first scope''s PR is open, the agent adds the new work as commits on the open
+  branch and the open PR — no second branch and no second PR are created (R-2). |
+  behavioral | tests-v2 behavioral scenario (two sequential directives in one session)
+  against the harness-provisioned GitBucket container; assert from the session store
+  and container API state that the second directive''s work lands on the first scope''s
+  branch/PR and that no additional branch or PR exists. |
+
+
+  The structural criteria are content checks run against the amended files. The behavioral
+  criteria run under the tests-v2 harness; the behavioral-testing card governs the
+  instrument at implementation time.
+
+
+  ## Impact
+
+
+  - **Consumers**: every agent session that creates a branch or a PR — `git-workflow-branch`
+  is load-triggered before any branch creation and `git-workflow-pr` before any PR
+  boundary; the amendment binds both decision points in every repo the deck operates.
+
+  - **Blast radius**: two card bodies, rule-level text only; provenance lines gain
+  one entry each; no description changes, no `references/` additions, no floor changes.
+  Cards are submodule files; the submodule pointer rides with a real parent-repo change
+  per submodule pointer discipline.
+
+  - **Risk**: over-stacking — genuinely independent work could be forced into one
+  PR against the atomicity instinct. The named-split condition (R-4) is the relief
+  valve: the developer splits by naming the split. Reduced agent latitude at the boundary
+  is the intended effect; the latitude removed is the latitude the incident exploited.
+
+  - **Governance**: the skill-creator admission gate is satisfied — observed failure
+  (this issue and its comment), existing card triggers unchanged, intent-decidable
+  prose (no scripts introduced), root-agnostic text, net near-zero addition replacing
+  undefined judgment latitude.
+
+
+  ## Out of scope
+
+
+  1. Floor vocabulary changes — aggregation across messages lives at the decision
+  point (the cards), not in the always-injected surface.
+
+  2. `git-workflow-commit` changes — commit-level atomicity is orthogonal to branch/PR
+  shape.
+
+  3. Retrospective work in `Brothertown-Language/algonquian-library` — the incident
+  was remediated in-session (stacked onto one branch; duplicates closed; verify and
+  smoke re-run).
+
+  4. Behavioral-harness scenario authoring details — the instrument mechanics are
+  the plan''s concern under the behavioral-testing card.
+
+  5. Release-PR shape — already universal under rule 3.
+
+  6. Scope aggregation for surfaces beyond the branch-creation and PR-creation decisions
+  — unobserved and uncalled for.
+
+
+  ## Validation
+
+
+  Fresh-context validation dispatch executed 2026-10-19 against the spec card''s validation
+  standards: **PASS, zero findings** — rule quotations, sweep claims, load-trigger
+  claims, admission-gate references, and provenance statements verified against the
+  live tree and the issue record.
+
+
+  ## Attribution
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2639/
+
+
+  AI agents: read the full authoritative record at `.opencode/.issues/2639/` (glob
+  for contents; never assume file lists).
+
+  '
 created_at: '2026-10-19T14:19:59+00:00'
-updated_at: '2026-12-03T17:57:46+00:00'
+updated_at: '2026-12-03T19:02:33+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2639
 closed_at: '2026-10-21T04:40:24+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2639
