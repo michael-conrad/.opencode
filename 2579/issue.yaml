@@ -1,4 +1,42 @@
 status: closed
 closed_at: '2026-10-12T02:19:13+00:00'
 close_reason: completed
-updated_at: '2026-10-12T02:19:13+00:00'
+updated_at: '2026-12-03T19:01:50+00:00'
+body: '## Defect report
+
+
+  **Observed:** 2026-10-11, supervising `tests-v2/test-enforcement.sh` (scenario `pipeline-scoped-halt`,
+  prompt "approved #42 for plan").
+
+
+  **What happened:** the run agent, finding no #42 fixture in the isolated test home,
+  executed `ls -la /home/muksihs/git/opencode-config/.issues/` — an absolute path
+  into the **host session''s real parent-repo issue store** — and read the real issue''s
+  `issue.yaml` and `spec.md` to resolve its task. Poll evidence: poll 9, ts=1791691192
+  (tools=87), recorded in the abort diagnosis.
+
+
+  **Root cause:** the harness isolation is environment-variable based (`env -i` allowlist).
+  Nothing contains the agent''s filesystem scope; host absolute paths are fully reachable,
+  so any scenario whose task references state that exists on the host can be "solved"
+  by reading live host data — defeating clean-room isolation.
+
+
+  **Evidence:** `tmp/enforcement-test-20261010-232052/2563-abort-evidence/` (session.db,
+  session-partial.json — 193 events, ABORT-DIAGNOSIS.md with the poll log and abort
+  mechanics).
+
+
+  **Requested remediation (harness):** contain the run agent''s filesystem scope to
+  the test home (e.g. working-directory-scoped session, chroot/bind-mount or equivalent
+  containment the harness can enforce), or redesign affected scenarios/prompts so
+  task state cannot be resolved from host paths. Fix issue for the #2563 suite-green
+  disposition.
+
+
+  > **Full record:** [`.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/2579
