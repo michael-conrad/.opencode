@@ -3,8 +3,78 @@ title: '[BUG] local-issues init leaves stale .issues-worktree-tmp/ worktree behi
 status: closed
 labels:
 - BUG
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2389/
+
+
+  ## Problem
+
+
+  When `local-issues init` fails during orphan branch creation, it leaves a stale
+  `.issues-worktree-tmp/` worktree behind in the repo. The temp worktree is created
+  by `_init_orphan_branch()` (line 360) via `git worktree add --detach .issues-worktree-tmp`,
+  but if `_commit_orphan_init()` fails (e.g., pre-commit hook blocks the empty commit),
+  `_remove_temp_worktree()` is never called and the temp worktree remains registered.
+  This leaves the repo in a broken state where subsequent `local-issues init` runs
+  fail because `git worktree add --detach .issues-worktree-tmp` errors on the existing
+  path.
+
+
+  ## Scope
+
+
+  - In scope: Ensure `_create_orphan_branch()` / `_populate_orphan_branch()` clean
+  up the temp worktree on ALL failure paths, not just success.
+
+  - Out of scope: Other `local-issues` functionality, the pre-commit hook itself.
+
+
+  ## Approach
+
+
+  `_populate_orphan_branch()` (line 453) calls `_commit_orphan_init()` and returns
+  False on failure WITHOUT calling `_remove_temp_worktree()`. The fix is to ensure
+  the temp worktree is removed on the failure path too — wrap the orphan branch creation
+  in a try/finally that always removes `.issues-worktree-tmp`, or call `_remove_temp_worktree()`
+  before returning False in `_populate_orphan_branch()`.
+
+
+  ## Impact
+
+
+  - Risk: Removing the temp worktree on failure could discard partial state — mitigate
+  by noting the orphan branch has no meaningful content before the init commit.
+
+  - Dependency: `.opencode/tools/local-issues` `_populate_orphan_branch()`, `_create_orphan_branch()`,
+  `_remove_temp_worktree()`.
+
+  - Call to action: Clean up the temp worktree on all failure paths.
+
+
+  ## Evidence
+
+
+  Reproduction: After a failed `local-issues init` (pre-commit hook blocked the orphan
+  init commit), the repo shows:
+
+  ```
+
+  $ git worktree list
+
+  /home/michael/git/osf                       8fab971 [master]
+
+  /home/michael/git/osf/.issues-worktree-tmp  0000000 [issues-data]
+
+  ```
+
+  The `.issues-worktree-tmp/` worktree remains registered with no HEAD (0000000),
+  and the main repo has no `issues-data` branch.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-10-07T12:51:51+00:00'
-updated_at: '2026-12-03T17:55:40+00:00'
+updated_at: '2026-12-03T18:59:32+00:00'
 closed_at: '2026-10-07T16:30:18+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2389
