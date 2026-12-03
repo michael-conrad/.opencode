@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec
 - fix
 number: 1520
@@ -10,3 +9,4 @@ sweep_verdict: SUPERSEDED
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: current playwright-cli description already enumerates
   operations'
+updated_at: '2026-12-03T17:52:54+00:00'
