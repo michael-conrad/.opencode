@@ -1,5 +1,28 @@
 number: 137
 title: '[SPEC] Mandatory Co-Application Policy — Both 250-Dark-Prose and 255-Distribution-Shifting
   Required for All AI-Agent-Facing Text'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- sub-issue
 status: closed
+body: 'Phase 3 of Plan #101 — Clean-Room Sub-Agent Mandate
+
+
+  Sub-issue for Phase 3: Create 9 new behavioral enforcement tests covering clean-room
+  dispatch, pre-flight checks, and post-flight checks.
+
+
+  **Success Criteria:** SC-10, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-17, SC-18
+
+
+  **Tasks:**
+
+  - Task 3.1: Clean-Room Dispatch Behavioral Tests (SC-10, SC-11, SC-12)
+
+  - Task 3.2: Pre-Flight Check Behavioral Tests (SC-13, SC-14)
+
+  - Task 3.3: Post-Flight Check Behavioral Tests (SC-15–SC-18)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/137
+updated_at: '2026-12-03T18:38:03+00:00'
