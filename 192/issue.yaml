@@ -1,7 +1,79 @@
 title: 'Feature: Auto submodule-sync PR after cleanup to prevent detached HEAD'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Feature Request
+
+
+  ### Problem
+
+
+  After PR merge cleanup, the `.opencode` submodule is left in a detached HEAD state.
+  The cleanup task parks both repos on `dev` but never updates the parent repo''s
+  submodule pointer to match the submodule''s new dev HEAD.
+
+
+  ### Root Cause
+
+
+  Cleanup flow currently:
+
+  1. Parent repo: `git checkout dev && git pull origin dev --ff-only` ✅
+
+  2. Submodule: `cd .opencode && git checkout dev && git pull origin dev --ff-only`
+  ✅
+
+  3. **MISSING:** Stage the submodule pointer update, commit, push, create PR
+
+
+  The submodule advances to the latest `dev` tip during step 2, but the parent repo''s
+  `.opencode` reference still points to the old commit from the merged PR. This leaves
+  the submodule in detached HEAD state.
+
+
+  ### Approved Approach: Dependency-Sync PR After Cleanup
+
+
+  After cleanup completes, if the repo has submodules whose working copy differs from
+  the parent repo''s recorded hash, invoke `dependency-sync` to create a sync PR:
+
+
+  1. `git pull origin dev --ff-only` (parent repo — gets latest dev tip)
+
+  2. `cd .opencode && git pull origin dev --ff-only` (submodule — gets latest dev
+  tip)
+
+  3. `git submodule update --remote .opencode` — updates the pointer to the submodule''s
+  current dev HEAD
+
+  4. `git add .opencode && git commit && git push && create PR` — records the synced
+  submodule pointer
+
+
+  **MUST run in a clean sub-agent** to prevent context pollution. The sub-agent receives
+  only the scope: submodule path, expected branch, branch name for the sync PR. No
+  implementation context, no agent memory from the cleanup phase.
+
+
+  ### Success Criteria
+
+
+  - [ ] After cleanup, `cd .opencode && git branch --show-current` returns `dev` (no
+  detached HEAD)
+
+  - [ ] After cleanup, the parent repo''s `.opencode` submodule reference matches
+  `.opencode`''s dev HEAD
+
+  - [ ] If they don''t match, a dependency-sync PR is auto-created targeting `dev`
+
+  - [ ] The sync runs in a clean sub-agent with minimal context (no implementation
+  context from the PR that was merged)
+
+  - [ ] `git submodule update --remote` pulls the latest dev tip from remotes
+
+  - [ ] Behavioral enforcement test verifies no detached HEAD states after cleanup
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:16:33+00:00'
-updated_at: '2026-12-03T19:16:33+00:00'
+updated_at: '2026-12-03T19:16:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/192
