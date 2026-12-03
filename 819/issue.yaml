@@ -1,7 +1,14 @@
 title: '[SPEC] Auto-Discovery of Linked Repos in session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Implementation verified on dev branch (commit `1b2c8579`). `session-init` now
+  auto-discovers linked repos via depth-1 `.git` scan, replacing `.gitmodules`-only
+  discovery. New `get_linked_repo_dicts()` function emits `linked_repos` YAML with
+  `path`, `url`, `owner`, `repo`, and `platform` fields for any immediate subdirectory
+  containing `.git` with an origin remote. Merged via PR #825.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T20:06:05+00:00'
-updated_at: '2026-12-03T20:06:05+00:00'
+updated_at: '2026-12-03T20:06:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/819
