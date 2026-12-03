@@ -1,7 +1,41 @@
 number: 1562
 title: '[SKILL-FIX] writing-plans: restructure 21-step pipeline for hard limit (sub-agents'
-labels: '[]'
+labels: []
 status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: writing-plans 21-step pipeline retired
 closed_at: '2026-10-05T00:00:00+00:00'
+body: "## Intent\n\nRestructure the `writing-plans` 21-step pipeline so it actually\
+  \ works under the hard limit that sub-agents cannot dispatch sub-agents.\n\n## Problem\n\
+  \nThe 21-step pipeline in `tasks/create.md` has 10 sub-agent steps (research, readiness,\
+  \ structure, solve, write, revisit, validate, audit-fidelity, audit-concern) marked\
+  \ as `(**sub-agent**)`. These are impossible to execute because:\n- Each would need\
+  \ to dispatch further agents (solve → check, audit → auditor_1/auditor_2, etc.)\n\
+  - Sub-agents cannot dispatch sub-agents — hard system limit\n\nAdditionally, steps\
+  \ like `research.md` and `audit-concern.md` load skills and execute procedures inline\
+  \ (`skill()` + `--task verify`) — impossible for a leaf node. The pipeline as designed\
+  \ is unexecutable from day one.\n\n**Affected files:**\n- `.opencode/skills/writing-plans/SKILL.md`\
+  \ §Operating Protocol (lines 65-89)\n- `.opencode/skills/writing-plans/tasks/create.md`\
+  \ (21-step pipeline definition, lines 33-109)\n\n## Fix Approach\n\nRestructure\
+  \ the pipeline so all steps execute at the orchestrator level:\n\n**Option A (preferred):\
+  \ Flatten to orchestrator-side execution**\n- Convert all `(**sub-agent**)` steps\
+  \ in create.md to `(**inline**)` \n- Each step becomes a self-contained procedure\
+  \ the orchestrator executes directly\n- Steps like research, solve, validate, audit-fidelity\
+  \ become inline sub-procedures within create.md\n\n**Option B: Split into top-level\
+  \ dispatchable tasks**\n- Create new top-level task entries in SKILL.md Trigger\
+  \ Dispatch Table for each pipeline phase (research-phase, structure-phase, etc.)\n\
+  - Each is a standalone task that the orchestrator dispatches once\n- Eliminates\
+  \ nested sub-agent requirements\n\n**Required changes:**\n1. Update `SKILL.md` §Operating\
+  \ Protocol to reflect new step execution model\n2. Update `tasks/create.md` pipeline\
+  \ definition (all steps become inline or top-level)\n3. Remove `(**sub-agent**)`\
+  \ markers from all 10 previously-sub-agent steps\n4. Add explicit note in SKILL.md:\
+  \ \"Under the hard limit that sub-agents cannot dispatch sub-agents, this skill's\
+  \ pipeline executes at the orchestrator level\"\n\n## Success Criteria\n\n| ID |\
+  \ Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | No step\
+  \ in create.md requires a sub-agent to dispatch another agent | `string` |\n| SC-2\
+  \ | All 22 steps have a valid execution path (inline or top-level dispatch) | `string`\
+  \ |\n| SC-3 | SKILL.md Operating Protocol matches the new pipeline definition |\
+  \ `string` |\n| SC-4 | Each step has clear entry/exit criteria and chain dependency\
+  \ | `string` |\n\n## Dependencies\n\nNone — self-contained pipeline restructure."
+remote_url: https://github.com/michael-conrad/.opencode/issues/1562
+updated_at: '2026-12-03T18:47:27+00:00'
