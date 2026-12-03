@@ -1,8 +1,155 @@
 title: '[SPEC] Peripheral Output Weave — dark prose injection into progress comments
   and review context'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Peripheral Output Weave — dark prose injection into progress comments
+  and review context
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card
+
+  - **#633** — Spec/Plan Output Weave (primary documents layer)
+
+  - **#634** — Sub-agent Runtime Weave (execution layer)
+
+
+  ## Problem
+
+
+  Progress comments, issue creation comments, and code review context documents are
+  secondary outputs that other agents read during workflows. When an agent reviews
+  an issue before acting (mandatory per `067-context-completeness.md`), it reads progress
+  updates.
+
+
+  These outputs currently carry no identity-framing. A progress comment says "Implemented
+  X. Verified Y. Files changed: A, B, C" — neutral, factual, and motivationally flat.
+  An agent reading the comment extracts facts but receives no identity signal about
+  complete, verified delivery.
+
+
+  These are peripheral outputs — lower leverage than specs/plans or sub-agent dispatch,
+  but every interaction point is an opportunity to reinforce professional identity.
+
+
+  ## Solution
+
+
+  Inject light-touch identity-framing into three peripheral output templates. Lightest
+  weave of the three output-layer specs — artifact-focused, never intrusive.
+
+
+  ### Change 1: issue-operations/tasks/comment.md — Progress comment preamble
+
+
+  **Insert as first line of every substantive progress comment:**
+
+
+  > A progress update without verification evidence is narrative, not status — agents
+  reading this issue need facts, not storytelling.
+
+
+  **Edge case:** Status-only comments ("Approved", label changes) carry no preamble.
+
+
+  ### Change 2: issue-operations/tasks/creation.md — Issue creation note
+
+
+  **Insert between issue body and AI byline:**
+
+
+  > An issue without structured requirements is a forum post, not a work item. Structured
+  tracking is the difference between trackable progress and lost work.
+
+
+  ### Change 3: requesting-code-review/tasks/prepare.md — PR Description Template
+  header
+
+
+  **Insert above the PR Description Template (line 64, before `## PR Description Template`):**
+
+
+  > Reviewer context without spec references is a diff without history. A reviewer
+  who needs to search for context is a reviewer whose attention is divided before
+  they start.
+
+
+  **Location:** Insert as a separate paragraph immediately before the `## PR Description
+  Template` heading at line 64. This ensures the framing appears before the PR description
+  that reviewers will read.
+
+
+  ## Files Changed
+
+
+  - `.opencode/skills/issue-operations/tasks/comment.md` — Change 1
+
+  - `.opencode/skills/issue-operations/tasks/creation.md` — Change 2
+
+  - `.opencode/skills/requesting-code-review/tasks/prepare.md` — Change 3
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | issue-operations/tasks/comment.md has light confirmshaming preamble for
+  substantive progress comments | Read comment template first line |
+
+  | SC-2 | issue-operations/tasks/creation.md has light confirmshaming footer before
+  byline | Read issue body template footer |
+
+  | SC-3 | requesting-code-review/tasks/prepare.md has light confirmshaming paragraph
+  before `## PR Description Template` heading | Read prepare.md lines 62-66 |
+
+  | SC-4 | No blame-adjacent patterns in any injected prose | grep for blame patterns
+  returns 0 |
+
+  | SC-5 | Injection is artifact-focused — describes what OUTPUT means, not what AGENT
+  is | Read each injection point; verify "[action] means [quality consequence]" not
+  "you [verb] [bad thing]" |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Progress comments become too verbose | Low | Low | Single-sentence preamble. Status-only
+  comments exempt. |
+
+  | Footer in issue creation looks out of place | Low | Low | Positioned before byline,
+  same pattern as AI attribution |
+
+  | Agent ignores lightweight framing | Medium | Low | Framing is additive to full
+  weave across all layers |
+
+  | Change 3 insertion point conflicts with PR Description Template formatting | Low
+  | Low | Insert as standalone paragraph, not inside the template block |
+
+
+  ## Out of Scope
+
+
+  - Spec/plan output weave (spec''d in #633)
+
+  - Sub-agent runtime weave (spec''d in #634)
+
+  - PR body content modifications (agent populates the PR body separately)
+
+  - Changelog entries (primarily human-audience)
+
+  - Correspondence / stakeholder communications (primarily human-audience)
+
+  - Runbook sections (primarily human-audience)'
 created_at: '2026-12-03T19:51:47+00:00'
-updated_at: '2026-12-03T19:51:47+00:00'
+updated_at: '2026-12-03T19:51:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/635
