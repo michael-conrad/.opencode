@@ -1,6 +1,64 @@
 number: 317
 title: '[SPEC-FIX] Walk-up root detection loops lack filesystem-root guard — infinite
   loop on missing .opencode/'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
+- approved-for-implementation
 github_url: https://github.com/michael-conrad/.opencode/issues/317
 status: closed
+body: "> **Full spec and artifacts: [`.opencode/.issues/317/`](https://github.com/michael-conrad/.opencode/tree/issues-data/317)**\
+  \ — this issue is a condensed exec summary; the authoritative spec lives in the\
+  \ `issues-data` branch.\n>\n> **Local artifacts:** `.opencode/.issues/317/` — implementation\
+  \ plan, card catalogue, dependency contracts, research, designs, audit findings\n\
+  \n## Problem\n\n~26 scripts across `.opencode/` use the walk-up-to-`.opencode` pattern\
+  \ for root detection, but none of the canonical implementations include a guard\
+  \ against reaching the filesystem root. If `.opencode/` is ever unreachable from\
+  \ a script's location (wrong CWD, symlink anomaly, corrupted clone, script run outside\
+  \ the project tree), the loop walks up to `/`, where `dirname \"/\"` = `\"/\"`,\
+  \ and hangs in an infinite loop.\n\n### Affected Categories\n\n| Category | Count\
+  \ | Has Root-Guard? |\n|---|---|---|\n| Shell scripts (canonical walk-up) | 14 files\
+  \ | NO |\n| Shell impl scripts (canonical walk-up) | 8 files | NO |\n| Python scripts\
+  \ (canonical walk-up) | 1 file | NO |\n| Python test/skill scripts | 3 files | NO\
+  \ |\n\n## Acceptance Criteria\n\n### Phase 1: Root-Guard Addition (NEEDS IMPLEMENTATION)\n\
+  \n| ID | Criterion | Evidence Type | Verification Method |\n|---|---|---|---|\n\
+  | SC-1 | All 14 shell scripts with canonical walk-up pattern have root-guard | `behavioral`\
+  \ | Execute each script outside `.opencode/` tree; MUST exit with FATAL error, not\
+  \ hang |\n| SC-2 | All 8 shell impl scripts with canonical walk-up pattern have\
+  \ root-guard | `behavioral` | Execute each script outside `.opencode/` tree; MUST\
+  \ exit with FATAL error, not hang |\n| SC-3 | All 3 Python scripts with canonical\
+  \ walk-up pattern have root-guard | `behavioral` | Run each script outside `.opencode/`\
+  \ tree; MUST raise RuntimeError, not hang |\n| SC-4 | Consistent guard pattern:\
+  \ `if parent == current → fatal error` | `string` | `grep` for the guard pattern\
+  \ in all 26 files; MUST match canonical form |\n| SC-5 | `tools/local-issues` retains\
+  \ its existing root-guard | `string` | Verify root-guard is present and unchanged\
+  \ in `tools/local-issues` |\n\n### Phase 2: `.git`-Walking Migration ✅ COMPLETED\
+  \ (PR #328)\n\n| ID | Criterion | Evidence Type | Status |\n|---|---|---|---|\n\
+  | SC-6 | All 5 `.git`-walking files migrated to `.opencode` walk-up pattern | `behavioral`\
+  \ | ✅ DONE — PR #328 |\n| SC-7 | Root-guards included in migrated implementations\
+  \ | `behavioral` | ✅ DONE — PR #328 |\n\n### Phase 3: Guideline & Test Update ✅\
+  \ COMPLETED (PR #328)\n\n| ID | Criterion | Evidence Type | Status |\n|---|---|---|---|\n\
+  | SC-8 | `guidelines/210-scripting.md` updated: canonical pattern includes root-guard\
+  \ | `string` | ✅ DONE — PR #328 |\n| SC-9 | Enforcement test `tests/test-pep723-tools.sh`\
+  \ updated to verify root-guard presence | `behavioral` | ✅ DONE — PR #328 |\n\n\
+  ## Affected Files (Phase 1 — 26 files)\n\n### Shell Scripts (14 files)\n- `tools/guidelines`\n\
+  - `tools/md`\n- `tools/py`\n- `tools/file-exists`\n- `tools/session-init`\n- `tools/help`\n\
+  - `tools/jupyter`\n- `tools/jupyter-start`\n- `tools/jupyter-stop`\n- `tools/skildeck`\n\
+  - `tools/plan`\n- `tools/solve`\n- `tools/detect-secrets-wrapper.sh`\n- `tools/ensure-node`\n\
+  \n### Shell Impl Scripts (8 files)\n- `tools/impl/guidelines-read`\n- `tools/impl/guidelines-show`\n\
+  - `tools/impl/guidelines-search`\n- `tools/impl/guidelines-edit`\n- `tools/impl/jupyter-start`\n\
+  - `tools/impl/jupyter-stop`\n- `tools/impl/py-ls`\n- `tools/impl/py-mkpkg`\n\n###\
+  \ Python Scripts (4 files)\n- `scripts/session_context_triggers.py`\n- `skills/.../verify_api.py`\n\
+  - `skills/.../test_pr_idempotency.py`\n- `tests/regressions/regression-91-verify-structure.py`\n\
+  \n## Canonical Pattern (with root-guard)\n\n### Shell\n```bash\nSCRIPT_DIR=\"$(cd\
+  \ \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nPROJECT_DIR=\"$SCRIPT_DIR\"\n\
+  while [ \"$(basename \"$PROJECT_DIR\")\" != \".opencode\" ]; do\n    PARENT=\"$(dirname\
+  \ \"$PROJECT_DIR\")\"\n    if [ \"$PARENT\" = \"$PROJECT_DIR\" ]; then\n       \
+  \ echo \"FATAL: Could not find .opencode/ directory\" >&2\n        exit 1\n    fi\n\
+  \    PROJECT_DIR=\"$PARENT\"\ndone\nPROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\n\
+  ```\n\n### Python\n```python\nfrom pathlib import Path\n_path = Path(__file__).resolve().parent\n\
+  while _path.name != \".opencode\":\n    parent = _path.parent\n    if parent ==\
+  \ _path:\n        raise RuntimeError(\"Could not find .opencode/ directory\")\n\
+  \    _path = parent\nPROJECT_ROOT = _path.parent\n```\n\n---\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (deepseek-v4-pro)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/317
+updated_at: '2026-12-03T18:38:46+00:00'
