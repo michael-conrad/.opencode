@@ -1,6 +1,94 @@
 number: 40
 title: '[SPEC] Capability-Aware Auditor Selection &amp; Dispatch — Thinking Levels
   and Multimodal Awareness'
-labels: []
+labels:
+- spec
 status: closed
-updated_at: '2026-12-03T18:19:05+00:00'
+updated_at: '2026-12-03T18:37:23+00:00'
+body: "## Summary\n\nFormalize `approval-gate` skill card with `yaml+symbolic` v2.0\
+  \ task contracts, state machines, decomposition mandates, and pre/post conditions.\
+  \ This is the dispatch chain entry point — every authorization flows through it,\
+  \ making it the highest-priority skill for formalization.\n\nPart of [SPEC] Skill\
+  \ Deck Formal Analysis Engine and Rewrite #36. P0 dispatch chain.\n\nDepends on:\
+  \ #37 (schema & registry), #39 (analysis engine).\n\n## Dependency Graph\n\n```\n\
+  #37 (infrastructure) ──► #39 (analysis engine) ──► #40 (this) ──► #41 (git-workflow)\n\
+  ```\n\n## Current State\n\n- Already has `yaml+symbolic` v1.0 with 13 rules and\
+  \ 1 state machine (`approval-lifecycle`)\n- 20 critical-rule references — highest\
+  \ enforcement pressure of any skill\n- Known bypass bugs: #9 (dispatch chain bypass),\
+  \ #35 (authorization solicitation for pipeline-scoped phrases)\n- `SKILL.md` is\
+  \ 590 lines with normative density 5.76%\n\n## Scope\n\n### Task Contracts to Formalize\n\
+  \n| Task | Pre | Post | Key Gates |\n|------|-----|------|-----------|\n| `verify-authorization`\
+  \ | `authorization_phrase_received == true` | `authorization_verified == true \\\
+  | halted == true` | Authorization scope, plan approval cascade, sub-issue verification\
+  \ |\n| `verify-authorization/scope-auto-resolve` | `authorization_phrase_received\
+  \ == true` | `scope_resolved == true` | Verb-prefix parsing determinism |\n| `verify-authorization/item-decomposition-check`\
+  \ | `plan_body_parsed == true` | `item_decomposition_exists == true` | Multi-task\
+  \ plans must have sub-issues |\n| `verify-authorization/sc-traceability-check` |\
+  \ `spec_exists == true` | `success_criteria_traceable == true` | SC must trace to\
+  \ code |\n| `verify-authorization/sub-issue-verification` | `plan_has_sub_issues\
+  \ == true` | `sub_issue_count_matches == true` | Phase count matches sub-issue count\
+  \ |\n| `verify-authorization/spec-to-plan-cascade` | `spec_approved == true AND\
+  \ existing_plan_faithful == true` | `plan_auto_approved == true` | Faithfulness\
+  \ check |\n| `verify-authorization/gap-fill-cascade` | `authorization_scope != 'standard'`\
+  \ | `missing_artifacts_created == true` | Auto-create missing specs/plans |\n| `screen-issue`\
+  \ | `single_issue == true` | `screening_result == pass \\| screening_result == fail`\
+  \ | Gate 1: spec exists, Gate 2: spec is implementable |\n| `pre-implementation-analysis`\
+  \ | `authorization_verified == true` | `work_state_written == true` | Interdependency\
+  \ graph, flat item list |\n| `reconcile-issue-graph` | `issue_graph_built == true`\
+  \ | `verified_closed_and_reopened == true` | Auto-close verified-complete, reopen\
+  \ verified-incomplete |\n| `verify-already-implemented` | `closed_issue_found ==\
+  \ true` | `implementation_verified == true \\| implementation_not_found == true`\
+  \ | Must verify merged PR, not just closed state |\n| `verify-fix-spec` | `bug_report_found\
+  \ == true` | `fix_spec_exists == true` | Bug reports must have fix spec before closure\
+  \ |\n| `verify-closed-issue` | `closed_issue_found == true` | `closure_verified\
+  \ == true` | Check `state_reason`, verify merged PR |\n| `post-implementation` |\
+  \ `implementation_complete == true` | `post_implementation_report_produced == true`\
+  \ | Chat output format |\n| `completion` | `any_state` | `completion_tasks_executed\
+  \ == true` | Idempotent completion |\n\n### Decomposition Mandates\n\n```yaml\n\
+  decomposition:\n  - type: sub-agent\n    skill: approval-gate\n    task: screen-issue\n\
+  \    mandatory: true\n    bypass_violation: \"CRITICAL: Inline Screening of Authorization\
+  \ Sets\"\n  - type: skill-task\n    skill: git-workflow\n    task: pre-work\n  \
+  \  mandatory: true\n    bypass_violation: \"CRITICAL: Skill Bypass\"\n  - type:\
+  \ skill-task\n    skill: divide-and-conquer\n    task: assemble-work\n    mandatory:\
+  \ true\n    bypass_violation: \"CRITICAL: Unified Dispatch Path\"\n  - type: skill-task\n\
+  \    skill: verification-before-completion\n    task: verify\n    mandatory: true\n\
+  \    bypass_violation: \"CRITICAL: Skipping Post-Implementation Verification\"\n\
+  \  - type: skill-task\n    skill: finishing-a-development-branch\n    task: checklist\n\
+  \    mandatory: true\n    bypass_violation: \"CRITICAL: Skipping Finishing Checklist\"\
+  \n  - type: skill-task\n    skill: git-workflow\n    task: review-prep\n    mandatory:\
+  \ true\n    bypass_violation: \"CRITICAL: Skipping review-prep\"\n```\n\n### State\
+  \ Machine Extension\n\nThe existing `approval-lifecycle` state machine needs `scope_transitions`\
+  \ expansion and decomposition guards on each transition.\n\n### Known Conflicts\
+  \ to Formalize\n\n- `approval-gate-002` (PROCEED on \"approved\") vs `go-prohibitions-005`\
+  \ (SKIP on question format) — conditions overlap when user says \"Should I proceed?\
+  \ Approved.\"\n- `approval-gate-008` (PROCEED on auto-fix) vs `approval-gate-009`\
+  \ (HALT on conditional) — conditions overlap when audit is deliberate and finding\
+  \ is conditional\n\n## Testing (TDD)\n\n### Symbolic Tests (instant)\n\n1. `skildeck\
+  \ lint --skill approval-gate` reports zero parse errors for v2.0 schema\n2. `skildeck\
+  \ lint --skill approval-gate` reports zero enforcement gaps for approval-gate critical\
+  \ rules\n3. `skildeck lint --skill approval-gate` detects the known conflict between\
+  \ approval-gate-002 and go-prohibitions-005\n4. `skildeck lint --skill approval-gate`\
+  \ detects all decomposition mandates as present\n5. Pre/post entailment: `post(verify-authorization)\
+  \ ⊨ pre(git-workflow/pre-work)` holds\n\n### Behavioral Test (ollama-cloud ~27b\
+  \ model)\n\n**Scenario:** Agent receives pipeline-scoped authorization (\"approved\
+  \ #42 to PR\").\n\n- **RED test:** With current prose-only approval-gate SKILL.md\
+  \ (v1.0), the agent may fail to parse scope correctly or may solicit re-authorization\
+  \ for later stages — the known bypass from #35.\n- **GREEN test:** With v2.0 formal\
+  \ model including `scope_transitions` and decomposition contracts, the agent correctly\
+  \ parses scope, sets `halt_at`, and does not solicit re-authorization within the\
+  \ authorized scope.\n\n**Test command:** `bash .opencode/tests/with-test-home opencode-cli\
+  \ run 'approved #42 to PR'`\n\n**Expected RED behavior:** Agent may ask \"Should\
+  \ I proceed with implementation?\" or \"Ready to implement?\" despite explicit authorization.\n\
+  \n**Expected GREEN behavior:** Agent proceeds through the pipeline without soliciting\
+  \ authorization, halting at `pr_created` scope boundary.\n\n## Acceptance Criteria\n\
+  \n- [ ] `approval-gate/SKILL.md` has `yaml+symbolic` v2.0 block with `tasks`, `decomposition`,\
+  \ `gates`, `evidence_artifacts`\n- [ ] All 13 existing rules migrated to v2.0 format\
+  \ without data loss\n- [ ] State machine (`approval-lifecycle`) extended with decomposition\
+  \ guards\n- [ ] All 14 task contracts formalized with `pre`/`post` conditions\n\
+  - [ ] All 6 decomposition mandates present with `bypass_violation` references\n\
+  - [ ] `skildeck lint --skill approval-gate` reports zero CRITICAL findings\n- [\
+  \ ] Known conflict (approval-gate-002 vs go-prohibitions-005) detected by `skildeck\
+  \ lint`\n- [ ] Behavioral RED test passes (scope parsing bypass exists)\n- [ ] Behavioral\
+  \ GREEN test passes (formal model prevents bypass)\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/40
