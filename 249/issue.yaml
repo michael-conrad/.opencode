@@ -1,8 +1,108 @@
 title: '[SPEC-FIX] Unified canonical root detection — walk-up-to-.opencode pattern
   (supersedes #150, #234, #239)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nAll scripts in `.opencode/` use fragile root detection methods\
+  \ that fail when `.opencode/` is a git submodule:\n- Shell scripts hardcode `../..`\
+  \ or `../../..` depth traversals from `BASH_SOURCE`\n- Python scripts use `git rev-parse\
+  \ --show-toplevel` (returns submodule root, not parent repo root), `.parent` chains,\
+  \ `.git`-directory walking, and `sys.path.insert` hacks\n- The current guideline\
+  \ `210-scripting.md` mandates `git rev-parse --show-cdup`, which no scripts follow,\
+  \ and prohibits `--show-toplevel` while allowing other broken patterns to proliferate\n\
+  \n**Impact:** When `.opencode/` is a git submodule, path doubling occurs (`../..`\
+  \ lands in `.opencode/` submodule root, not parent repo root) and credential files\
+  \ are found at wrong paths.\n\nThis spec-fix **supersedes** #150, #234, #239 — all\
+  \ three describe different manifestations of the same root cause.\n\n## Root Cause\n\
+  \nNo canonical root detection method exists in `.opencode/`. Scripts independently\
+  \ reinvent root detection using pattern-matching and git commands, each fragile\
+  \ in different ways. When `.opencode/` is a submodule, the git-based methods and\
+  \ depth-counting traversals diverge from the correct answer.\n\n## Fix Approach\n\
+  \n1. **One canonical method for all scripts.** Walk up from script location until\
+  \ the current directory is named `.opencode` — the project root is the parent of\
+  \ that `.opencode/` directory.\n\n2. **Zero shared functions.** No imports, no source,\
+  \ no sys.path hacks. Each script inlines its own walk-up loop.\n\n3. **Rewrite `210-scripting.md`.**\
+  \ Replace `--show-cdup` mandate with the walk-up pattern as the canonical method.\
+  \ Prohibit all previous anti-patterns.\n\n4. **Mechanical replacement.** Replace\
+  \ every root detection pattern in ~30 shell scripts and ~6 Python scripts with the\
+  \ inlined walk-up loop.\n\n## Canonical Pattern\n\n**Shell:**\n```bash\nSCRIPT_DIR=\"\
+  $(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nPROJECT_DIR=\"$SCRIPT_DIR\"\
+  \nwhile [ \"$(basename \"$PROJECT_DIR\")\" != \".opencode\" ]; do\n    PROJECT_DIR=\"\
+  $(dirname \"$PROJECT_DIR\")\"\ndone\nPROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\
+  \n```\n\n**Python:**\n```python\nfrom pathlib import Path\n_path = Path(__file__).resolve().parent\n\
+  while _path.name != \".opencode\":\n    _path = _path.parent\nPROJECT_DIR = _path.parent\n\
+  ```\n\n## Prohibited Patterns\n\nAfter this fix, these are forbidden in all `.opencode/`\
+  \ scripts:\n- `git rev-parse --show-cdup` for root resolution\n- `git rev-parse\
+  \ --show-toplevel` for root resolution\n- `../..` or deeper relative traversals\
+  \ from script location for root resolution\n- `.parent.parent` (or deeper) chains\
+  \ for root resolution\n- `sys.path.insert` or `sys.path.append` for enabling root\
+  \ detection imports\n- Any shared/imported function for root detection\n- `.git`\
+  \ directory walking to determine project root\n\n## Files Affected\n\n### Shell\
+  \ scripts — standard `../..` / `../../..` pattern (25 files)\ntests/behaviors/helpers.sh\n\
+  tests/test-enforcement.sh\ntests/test-enforcement-phase1-scoped.sh\ntests/test-enforcement-phase2-scoped.sh\n\
+  tests/test-enforcement-phase3-scoped.sh\ntests/test-enforcement-phase4-scoped.sh\n\
+  tests/test-verification-honesty.sh\ntests/behaviors/identity-source-submodule-no-remote.sh\n\
+  tests/behaviors/degraded-mode-session-identity.sh\ntests/behaviors/local-issue-routing.sh\n\
+  tests/behaviors/issue-operations-submodule-routing.sh\ntests/behaviors/wrong-api-routing-submodule.sh\n\
+  tests/behaviors/multimodal-dispatch-cache.sh\ntests/behaviors/multimodal-verification-research.sh\n\
+  tests/behaviors/multimodal-dispatch-schema.sh\ntests/behaviors/spec-creation-red-gate-removal.sh\n\
+  tests/behaviors/spec-auditor-tdd-discipline.sh\ntests/behaviors/issue-closure-phase-completion.sh\n\
+  tests/behaviors/session-enforcement-no-1pct.sh\ntests/behaviors/plan-issue-closure-after-sub-issues.sh\n\
+  tests/behaviors/post-dispatch-output-guarantee.sh\ntests/behaviors/halt-blockers-section.sh\n\
+  tests/behaviors/header-verification-checkpoint.sh\ntests/behaviors/git-no-verify-local-allowed.sh\n\
+  tests/behaviors/git-config-watchdog-detection.sh\n\n### Shell scripts — non-standard\
+  \ patterns (5 files)\ntests/behaviors/for-pr-no-halt-after-analysis.sh (over-traverses\
+  \ 4 levels)\ntests/behaviors/skill-dispatch-audit.sh (SKILLS_DIR via ../..)\ntests/behaviors/vbc-evidence-artifacts-dispatch-mapped.sh\
+  \ (SKILL_FILE via ../..)\ntests/behaviors/finishing-branch-evidence-artifacts-dispatch-mapped.sh\
+  \ (SKILL_FILE via ../..)\ntests/with-test-home\n\n### Python scripts (6 files)\n\
+  scripts/session_context_identity.py (git rev-parse --show-toplevel)\nscripts/session_context_triggers.py\
+  \ (git rev-parse --show-toplevel)\ntests/regressions/regression-91-verify-structure.py\
+  \ (.parent chain)\ntools/impl/gitbucket_api.py (.git directory walking)\nskills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py\
+  \ (sys.path.insert)\nskills/issue-operations/platforms/gitbucket-api/tests/verify_api.py\
+  \ (.parent.parent)\n\n### Guideline (1 file)\nguidelines/210-scripting.md — mandatory\
+  \ rewrite\n\n### Enforcement tests (1 file)\ntests/test-pep723-tools.sh — update\
+  \ --show-cdup checks to walk-up checks\n\n## RED/GREEN TDD Discipline\n\n| Phase\
+  \ | Items | Description |\n|-------|-------|-------------|\n| RED 1 | Rewrite 210-scripting.md\
+  \ to mandate walk-up, prohibit all legacy patterns | Spec defines \"correct\" |\n\
+  | RED 2 | Rewrite test-pep723-tools.sh to check for walk-up, flag prohibited patterns\
+  \ | Test fails on current codebase |\n| GREEN 3 | Fix 25 standard shell scripts\
+  \ with walk-up loop | All ../.. patterns replaced |\n| GREEN 4 | Fix 5 non-standard\
+  \ shell scripts (over-traverse, SKILLS variants) | Walk-up + relative construction\
+  \ |\n| GREEN 5 | Fix with-test-home shell script | Walk-up loop |\n| GREEN 6 | Fix\
+  \ 2 session context Python scripts | Remove git rev-parse dependency |\n| GREEN\
+  \ 7 | Fix 4 remaining Python scripts (.parent chain, .git walk, sys.path) | Walk-up\
+  \ loop |\n| VERIFY 8 | Run full enforcement suite | test-enforcement.sh + run-all.sh\
+  \ pass |\n| REFACTOR 9 | Update .issues/ tracking | Superseded refs present |\n\n\
+  Items 3–7 are independent and can execute in parallel after Item 2 defines the validation\
+  \ criteria.\n\n## Success Criteria\n\n| ID | Criterion | Verification |\n|----|-----------|--------------|\n\
+  | SC-1 | 210-scripting.md mandates walk-up pattern, prohibits all legacy patterns\
+  \ | Read guideline, verify content |\n| SC-2 | test-pep723-tools.sh checks for walk-up\
+  \ and flags prohibited patterns | Fail before GREEN, pass after |\n| SC-3 | All\
+  \ 25 standard shell scripts use walk-up loop — zero ../.. traversals | `rg '\\.\\\
+  .\\/\\.\\.' .opencode/tests/` returns empty |\n| SC-4 | 5 non-standard shell scripts\
+  \ use walk-up loop — zero over-traversals | `rg '\\.\\.\\/\\.\\.\\/\\.\\.' .opencode/tests/`\
+  \ returns empty |\n| SC-5 | with-test-home uses walk-up loop | Verify script contents\
+  \ |\n| SC-6 | session_context_identity.py and session_context_triggers.py produce\
+  \ identical output | Run both scripts, compare output |\n| SC-7 | regression-91-verify-structure.py\
+  \ uses walk-up, zero .parent chains | `grep -c '\\.parent\\.parent' .opencode/tests/regressions/regression-91-verify-structure.py`\
+  \ returns 0 |\n| SC-8 | gitbucket_api.py uses walk-up, zero .git directory walking\
+  \ | `grep -c '\\.git.*exists' .opencode/tools/impl/gitbucket_api.py` returns 0 |\n\
+  | SC-9 | test_pr_idempotency.py runs without sys.path manipulation | `uv run pytest`\
+  \ passes on the test file |\n| SC-10 | verify_api.py uses walk-up, zero .parent.parent\
+  \ | Verify file contents |\n| SC-11 | test-enforcement.sh exits 0 (GREEN) | Run\
+  \ enforcement test |\n| SC-12 | behaviors/run-all.sh exits 0 (no behavioral regressions)\
+  \ | Run behavioral suite |\n| SC-13 | Zero prohibited patterns remain anywhere in\
+  \ .opencode/ scripts | `rg '--show-cdup|--show-toplevel|\\.\\.\\/\\.\\.' .opencode/`\
+  \ returns zero production hits |\n| SC-14 | .issues/ spec-fix file references all\
+  \ fixed files and superseded issues | Read .issues/ file |\n\n## SC-to-Phase Mapping\n\
+  \n| Phase | SCs |\n|-------|-----|\n| RED | SC-1, SC-2 |\n| GREEN shell | SC-3,\
+  \ SC-4, SC-5 |\n| GREEN python | SC-6, SC-7, SC-8, SC-9, SC-10 |\n| VERIFY | SC-11,\
+  \ SC-12, SC-13 |\n| REFACTOR | SC-14 |\n\n## Superseded Issues\n\nThis spec-fix\
+  \ supersedes:\n- #150: `gitbucket-api` wrapper path doubling (symptom of depth-counting\
+  \ in PROJECT_ROOT)\n- #234: Python tool root detection via --show-toplevel and .git\
+  \ walking (symptom of git-based methods)\n- #239: Shell scripts hardcoded ../..\
+  \ traversals (symptom of depth-counting)\n\nAll three share the same root cause\
+  \ and are resolved by the single canonical walk-up pattern.\n\n---\n\nSTATUS: 1.0\
+  \ (DRAFT - NEEDS APPROVAL)\n\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:19:58+00:00'
-updated_at: '2026-12-03T19:19:58+00:00'
+updated_at: '2026-12-03T19:20:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/249
