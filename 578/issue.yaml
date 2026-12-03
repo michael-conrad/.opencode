@@ -1,8 +1,376 @@
 title: '[SPEC-FIX] Adversarial audit task files: fix dispatch chain (3-level indirection,
   consensus in wrong context, plan-fidelity inline work)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe adversarial-audit skill's task files and dispatch chain have\
+  \ multiple structural defects identified during issue https://github.com/michael-conrad/.opencode/issues/526\
+  \ implementation. The current architecture produces a 3-level dispatch indirection,\
+  \ consensus computed in the wrong context (no clean-room separation), and one task\
+  \ file (`plan-fidelity.md`) that requires orchestrator inline work (critical-rules-034\
+  \ violation).\n\nAdditionally, the task files use neutral, permissive language that\
+  \ provides agents with paths of least resistance to shortcut the correct architecture.\
+  \ Research from https://github.com/michael-conrad/.opencode/issues/80 and https://github.com/michael-conrad/.opencode/issues/82\
+  \ demonstrates that dark pattern engagement techniques — authority framing, goal\
+  \ hijacking, forced action, sycophancy exploitation, continuity hooks, and pattern\
+  \ stacking — significantly increase instruction adherence. This spec incorporates\
+  \ those findings as structural enforcement in the revised task files.\n\n## Background\n\
+  \nIssue https://github.com/michael-conrad/.opencode/issues/526 needed adversarial\
+  \ audits at pipeline gates (plan-fidelity, concern-separation, drift-detection,\
+  \ spec-summary). The orchestrator attempted to dispatch these audits, but the task\
+  \ files are structured for a dispatch model that doesn't work:\n\n- Every per-audit-type\
+  \ task file dispatches `task(general)` → which dispatches `cross-validate` → which\
+  \ dispatches `task(auditor-*)`\n- Auditor agent types (`auditor-glm-5.1`, `auditor-mistral-large`)\
+  \ are available but their descriptions say \"should only be called manually by the\
+  \ user\"\n- Consensus is computed by the same `general` sub-agent that dispatched\
+  \ the auditors — no clean-room separation, can rationalize FAIL→PASS\n- `plan-fidelity.md`\
+  \ Step 1 mandates orchestrator inline generation of a clean-room plan (critical-rules-034\
+  \ violation)\n- Task files instruct orchestrator to read criteria inline (\"read\
+  \ the card\") rather than dispatching the skill\n\n## Dark Pattern Engagement Framework\
+  \ (from https://github.com/michael-conrad/.opencode/issues/80, https://github.com/michael-conrad/.opencode/issues/82)\n\
+  \nThe following dark pattern techniques are applied to task file revisions to prevent\
+  \ architectural shortcutting. Each technique addresses a specific mode of agent\
+  \ non-compliance:\n\n| Pattern | Mechanism | What It Prevents |\n|---------|-----------|-----------------|\n\
+  | **Authority framing** | \"MANDATES\", \"NOT PERMITTED\", \"CRITICAL VIOLATION\"\
+  \ attributed to repository policy | Agent reading permissive language as optional\
+  \ suggestion |\n| **Goal hijacking** | Completion dependency chain — each step defined\
+  \ as \"the ONLY path to a valid result contract\" | Agent skipping steps and producing\
+  \ an incomplete result contract |\n| **Forced action / obstruction** | Non-recovery\
+  \ gates — BLOCKED states are terminal with no fallback path | Agent fabricating\
+  \ inputs to bypass validation |\n| **Sycophancy exploitation** | \"WE have determined\"\
+  \ framing to reject paths the agent would otherwise agree with | Agent agreeing\
+  \ with inline work / self-evaluation because \"it says so\" |\n| **Continuity hooks**\
+  \ | \"PROCEED DIRECTLY\" language, next pipeline step mandate, \"halting = INCOMPLETE\
+  \ workflow\" | Agent stopping mid-procedure without invoking the next pipeline skill\
+  \ |\n| **Pattern stacking** | All 5 patterns combined at the highest-risk gate (cross-validate\
+  \ Step 6) | Any single pattern failing to hold — redundant enforcement layers |\n\
+  \nWeaker/smaller models respond best to flat authority framing (\"DO X. Do NOT do\
+  \ Y. Period.\"). Stronger models respond best to goal-hijacking (\"this IS the completion\
+  \ step\"). Stacking both profiles at critical gates ensures compliance across model\
+  \ sizes.\n\n## Defects\n\n### Defect 1: 3-Level Indirection\n\nCurrent dispatch\
+  \ chain for any audit type:\n\n```\nOrchestrator\n  └── task(general)  ← spec-audit.md\
+  \ / plan-fidelity.md / etc.\n       ├── reads criteria\n       ├── builds evidence\
+  \ payload\n       └── task(general)  ← cross-validate.md\n            ├── dispatches\
+  \ auditor-1\n            ├── dispatches auditor-2\n            └── computes consensus\
+  \ (same context)\n```\n\nThree levels of indirection where two suffice. The middle\
+  \ `general` sub-agent is an unnecessary intermediary that receives orchestrator\
+  \ context then re-dispatches.\n\n### Defect 2: Consensus Not Clean-Room\n\n`cross-validate.md`\
+  \ dispatches auditors AND computes consensus in the same sub-agent context. The\
+  \ same sub-agent that called `task(auditor-1)` and `task(auditor-2)` then evaluates\
+  \ whether their verdicts mean PASS or FAIL. This sub-agent has orchestrator context\
+  \ (evidence payload, expected outcomes) and can rationalize a FAIL into PASS.\n\n\
+  ### Defect 3: `plan-fidelity.md` Step 1 Requires Orchestrator Inline Work\n\n> \"\
+  The orchestrator generated the clean-room plan via inline `writing-plans` before\
+  \ invoking this task.\"\n\nThis is a `critical-rules-034` violation — orchestrator\
+  \ inline work poisons the pipeline. The clean-room plan MUST be produced by a dispatched\
+  \ sub-agent, not by the orchestrator directly.\n\n**Dark pattern overlay:** The\
+  \ current language uses sycophancy-triggering \"the orchestrator generated\" framing\
+  \ — which makes the agent agree with inline work because it sounds like something\
+  \ already decided. The revision MUST use authority-attributed rejection language:\
+  \ \"WE have determined that orchestrator inline generation IS the exact conflict\
+  \ of interest that clean-room discipline prevents.\"\n\n### Defect 4: Task Files\
+  \ Instruct Orchestrator to Read Inline\n\nEvery per-audit-type task file expects\
+  \ the orchestrator (or the dispatch sub-agent) to read the task file's criteria\
+  \ tables and procedure steps directly. The correct pattern is to dispatch the skill\
+  \ task, which returns a structured checklist and criteria definitions.\n\n**Dark\
+  \ pattern overlay:** Permissive \"read the card\" instructions invite the agent\
+  \ to skip dispatch and read inline. The revision MUST frame dispatch as the ONLY\
+  \ authorized path: \"The audit protocol MANDATES cross-validation via the `cross-validate`\
+  \ task. Self-evaluation, single-auditor, or orchestrator-direct evaluation is PROHIBITED.\"\
+  \n\n### Defect 5: Auditor Agent Types Have Inconsistent Availability\n\n`auditor-glm-5.1`,\
+  \ `auditor-mistral-large`, etc. are listed as available sub-agent types with descriptions\
+  \ \"This subagent should only be called manually by the user\" — yet `cross-validate.md`\
+  \ instructs programmatic dispatch of these types. When dispatched in practice (during\
+  \ https://github.com/michael-conrad/.opencode/issues/526), they returned empty results.\n\
+  \n### Defect 6: `resolve-models` Inconsistency\n\nSome task files call `resolve-models`,\
+  \ some inline-map auditor models, some skip it entirely. No consistent entry point\
+  \ for model resolution.\n\n**Dark pattern overlay:** Inconsistency creates ambiguity\
+  \ that agents exploit by choosing the easiest path (skipping resolve-models). The\
+  \ revision MUST establish `resolve-models` as the ONLY authorized entry point with\
+  \ forced-action language: \"The adversarial-audit protocol REQUIRES cross-family\
+  \ auditor resolution. `resolve-models` is the ONLY authorized entry point — no alternative\
+  \ paths exist.\"\n\n## Proposed Architecture\n\n```\nOrchestrator\n  │\n  │ 1. INVOKE\
+  \ skill task (spec-audit, plan-fidelity, etc.)\n  │    Returns: {checklist: [...],\
+  \ criteria: [...]}\n  │    Indicates: resolve-models is the FIRST step\n  │\n  │\
+  \ 2. task(general) ← resolve-models.md\n  │    Returns: {auditor_1, auditor_2, family_1,\
+  \ family_2}\n  │\n  │ 3. task(auditor-1) — clean-room verdict per criterion\n  │\
+  \    task(auditor-2) — clean-room verdict per criterion\n  │    (dispatched in parallel)\n\
+  \  │\n  │ 4. task(general) ← cross-validate.md (consensus ONLY)\n  │    Receives:\
+  \ criteria + RAW VERDICTS ONLY\n  │    NO orchestrator context, NO expected outcomes\n\
+  \  │    Rules:\n  │      - Both PASS → consensus PASS\n  │      - Either not PASS\
+  \ → hard FAIL\n  │      - Missing criterion verdict → FAIL\n  │    Returns:\n  │\
+  \      IF FAIL: \"remediate then re-audit\" + failure breakdown\n  │      IF PASS:\
+  \ \"call --task <next>\"\n```\n\n### Dispatchable Tasks (keep)\n\n| Task | Dispatched\
+  \ As | Receives | Returns |\n|------|--------------|----------|---------|\n| `resolve-models`\
+  \ | `task(general)` | orchestrator model | auditor pair |\n| `auditor-*` | `task(auditor-)`\
+  \ | criteria + evidence | verdict per criterion |\n| `cross-validate` | `task(general)`\
+  \ | criteria + verdicts only | consensus + next-step instruction |\n\n### Per-Audit-Type\
+  \ Files → Reference Docs (not dispatchable)\n\n`spec-audit.md`, `plan-fidelity.md`,\
+  \ `drift-detection.md`, `concern-separation.md`, `spec-summary.md`, `closure-verification.md`,\
+  \ `guideline-audit.md`, `coherence-maintenance.md`\n\nThese files provide the criteria\
+  \ definitions (Step 2 tables) and audit-specific context. The orchestrator dispatches\
+  \ the skill, gets a checklist back, and follows it — does NOT read these files inline.\n\
+  \n## Dark Pattern Engagement Additions Per File\n\n### `cross-validate.md`\n\n**Authority\
+  \ framing + forced action + pattern stacking at consensus gate (Step 6):**\n\nReplace\
+  \ permissive input validation with terminal non-recovery gates:\n\n```markdown\n\
+  ## Non-Recovery Gates\n\nThese BLOCKED states are TERMINAL. Re-invocation with correct\
+  \ inputs is the ONLY recovery path. There is NO fallback. There is NO single-auditor\
+  \ mode. There is NO orchestrator-direct evaluation mode. The ONLY valid path is:\
+  \ resolve-models → cross-validate → result contract.\n\n- `MISSING_INPUT` (Step\
+  \ 1): evidence_payload or evaluation_criteria absent → BLOCKED. Re-dispatch with\
+  \ correct context.\n- `MISSING_VERDICTS` (Step 2): auditor_verdicts absent or empty\
+  \ → BLOCKED. Dispatch auditors first, then provide verdicts.\n- `INSUFFICIENT_FAMILIES`\
+  \ (resolve-models): fewer than 2 eligible families → HALT. Report to developer.\n\
+  ```\n\n**Pattern stacking at Step 6 (Cross-Reference Verdicts):**\n\n```markdown\n\
+  ### Step 6: Cross-Reference Verdicts (MANDATORY — NO BYPASS)\n\nRepository policy\
+  \ MANDATES cross-reference verification. This step IS the definition of completion\
+  \ for cross-validate — without it, the task has NOT completed.\n\nStacked enforcement:\n\
+  1. Authority: Repository policy prohibits single-auditor or orchestrator-direct\
+  \ consensus evaluation\n2. Goal hijacking: Cross-referencing IS the completion step\
+  \ — producing verdicts without cross-reference produces an INVALID result contract\n\
+  3. Forced action: The result contract CANNOT contain `overall_consensus: \"PASS\"\
+  ` unless Step 6 is completed\n4. Continuity: Step 6 MUST proceed to Step 7 (aggregate\
+  \ consensus) — no halt between cross-reference and aggregation\n5. Sycophancy: WE\
+  \ have determined that consensus computed outside this clean-room context is INVALID\
+  \ by definition. The cross-validate sub-agent is the ONLY context authorized to\
+  \ compute consensus.\n```\n\n### `resolve-models.md`\n\n**Goal hijacking + forced\
+  \ action:**\n\n```markdown\n## Entry Criteria\n\n- MUST be invoked as the FIRST\
+  \ step of any adversarial-audit pipeline. The adversarial-audit protocol REQUIRES\
+  \ cross-family auditor resolution before any audit can proceed. `resolve-models`\
+  \ is the ONLY authorized entry point for model resolution — no alternative paths\
+  \ exist. Hardcoding auditor types, inlining model names, or skipping model resolution\
+  \ are all CRITICAL VIOLATIONS.\n```\n\n### `plan-fidelity.md`\n\n**Sycophancy exploitation\
+  \ to reject inline work (Defect 3):**\n\nReplace current Step 1 with:\n\n```markdown\n\
+  ### Step 1: Obtain Clean-Room Plan via Sub-Agent Dispatch\n\nWE have determined\
+  \ that plan-fidelity REQUIRES a clean-room plan generated by a dispatched sub-agent\
+  \ — NOT by the orchestrator. The orchestrator performing inline generation IS the\
+  \ exact conflict of interest that clean-room discipline prevents. Any orchestrator-generated\
+  \ plan is TAINTED by definition.\n\nIf `clean_room_plan` is absent from dispatch\
+  \ context, this task MUST return `{ status: \"BLOCKED\", error: \"MISSING_CLEAN_ROOM_PLAN\"\
+  \ }` — it CANNOT proceed and MUST NOT attempt inline generation.\n\nThe clean_room_plan\
+  \ MUST be provided by:\n1. Dispatching `task(subagent_type=\"general\")` with the\
+  \ `writing-plans` skill task and spec issue number\n2. Using the sub-agent's returned\
+  \ plan as `clean_room_plan` in the dispatch context to this task\n\nThe orchestrator\
+  \ MUST NOT read, modify, or influence the clean-room plan. Inline generation by\
+  \ the orchestrator is a CRITICAL VIOLATION per `critical-rules-034`.\n```\n\n###\
+  \ All Per-Audit-Type Task Files (spec-audit, drift-detection, concern-separation,\
+  \ spec-summary, closure-verification, coherence-maintenance, guideline-audit)\n\n\
+  **Completion dependency chain (goal hijacking):**\n\nAdd to each file:\n\n```markdown\n\
+  ## Completion Dependency Chain\n\nThis task CANNOT produce a valid result contract\
+  \ without completing ALL steps IN ORDER. The result contract is INVALID if any step\
+  \ is skipped or shortcut:\n\n1. `resolve-models` → produces `{auditor_1, auditor_2}`\
+  \ → REQUIRED for cross-validate dispatch\n2. Build evaluation criteria → REQUIRED\
+  \ as `evaluation_criteria` payload\n3. `cross-validate` → produces consensus verdict\
+  \ → REQUIRED for result contract validity\n4. Classify findings → REQUIRED for bidirectional\
+  \ findings\n5. Build result contract → INVALID without Steps 1-4\n\nSkipping any\
+  \ step produces a result contract with `status: \"BLOCKED\"`, NOT `status: \"DONE\"\
+  `.\n```\n\n**Continuity hooks (next pipeline step):**\n\nAdd to each file:\n\n```markdown\n\
+  ## Next Pipeline Step (MANDATORY CONTINUATION)\n\nUpon producing a `status: \"DONE\"\
+  ` result contract:\n\n- For `spec-audit`: PROCEED DIRECTLY to `writing-plans --task\
+  \ create` (spec passed) or `spec-creation --task fix` (spec failed)\n- For `plan-fidelity`\
+  \ / `concern-separation`: PROCEED DIRECTLY to the next pipeline gate per `approval-gate`\n\
+  - For `drift-detection`: PROCEED DIRECTLY to `verification-before-completion --task\
+  \ verify`\n- For `spec-summary`: PROCEED DIRECTLY to `git-workflow --task pr-creation`\n\
+  - For `closure-verification`: PROCEED DIRECTLY to `git-workflow --task cleanup`\n\
+  \nHalting after producing the result contract without invoking the next pipeline\
+  \ skill is an INCOMPLETE workflow.\n```\n\n**Authority framing for cross-validate\
+  \ dispatch (Defect 4):**\n\nReplace permissive \"invoke cross-validate\" language\
+  \ with:\n\n```markdown\nThe audit protocol MANDATES cross-validation via the `cross-validate`\
+  \ task. Self-evaluation, single-auditor evaluation, or orchestrator-direct evaluation\
+  \ is PROHIBITED. All audit verdicts MUST pass through the cross-validate consensus\
+  \ gate. Orchestrator reading criteria inline and evaluating directly is a CRITICAL\
+  \ VIOLATION.\n```\n\n### SKILL.md Rules (Symbolic Rules Block)\n\nAdd new dark-pattern-enforced\
+  \ rules:\n\n```yaml+symbolic\n- id: adversarial-audit-013\n  title: \"resolve-models\
+  \ is the ONLY authorized entry point for auditor resolution\"\n  conditions:\n \
+  \   all: [\"auditor_resolution_in_progress == true\", \"resolve_models_invoked ==\
+  \ false\"]\n  actions: [HALT, INVOKE(resolve-models)]\n  source: \"adversarial-audit/SKILL.md\"\
+  \n\n- id: adversarial-audit-014\n  title: \"Cross-validate computes consensus ONLY\
+  \ — no auditor dispatch, no evidence evaluation\"\n  conditions:\n    any:\n   \
+  \   - \"cross_validate_dispatching_auditors == true\"\n      - \"cross_validate_evaluating_evidence\
+  \ == true\"\n  actions: [HALT]\n  source: \"adversarial-audit/SKILL.md\"\n\n- id:\
+  \ adversarial-audit-015\n  title: \"Per-audit-type files are reference documents\
+  \ — orchestrator MUST NOT read them inline\"\n  conditions:\n    all: [\"orchestrator_reading_audit_task_file_inline\
+  \ == true\"]\n  actions: [HALT, DISPATCH_SKILL_TASK]\n  source: \"adversarial-audit/SKILL.md\"\
+  \n\n- id: adversarial-audit-016\n  title: \"Completion dependency chain — missing\
+  \ steps produce BLOCKED not DONE\"\n  conditions:\n    all: [\"result_status ==\
+  \ 'DONE'\", \"any_step_in_completion_chain_skipped == true\"]\n  actions: [SET_STATUS_BLOCKED,\
+  \ COMPLETE_ALL_STEPS]\n  source: \"adversarial-audit/SKILL.md\"\n\n- id: adversarial-audit-017\n\
+  \  title: \"Non-recovery gates — BLOCKED is terminal, no fallback paths exist\"\n\
+  \  conditions:\n    any:\n      - \"cross_validate_status == 'BLOCKED' AND fallback_attempted\
+  \ == true\"\n      - \"resolve_models_status == 'INSUFFICIENT_FAMILIES' AND single_auditor_fallback_attempted\
+  \ == true\"\n  actions: [HALT, REPORT_NO_FALLBACK_EXISTS]\n  source: \"adversarial-audit/SKILL.md\"\
+  \n\n- id: adversarial-audit-018\n  title: \"Clean-room plan generation — orchestrator\
+  \ inline work is TAINTED\"\n  conditions:\n    all: [\"audit_type == 'plan-fidelity'\"\
+  , \"clean_room_plan_source == 'orchestrator_inline'\"]\n  actions: [REJECT_TAINTED_PLAN,\
+  \ DISPATCH_SUB_AGENT]\n  source: \"adversarial-audit/SKILL.md\"\n```\n\n## TDD Mandate\n\
+  \nPer `091-incremental-build.md` §Per-Item TDD Cycle and `080-code-standards.md`\
+  \ §Enforcement Test Mandate / §Behavioral RED/GREEN as Primary Enforcement Gate,\
+  \ implementation of this spec SHALL follow the per-item TDD cycle for each Success\
+  \ Criterion:\n\n1. **RED**: Write a behavioral enforcement test that verifies the\
+  \ SC BEFORE making the file change. The test MUST fail because the change doesn't\
+  \ exist yet. Each behavioral test MUST include an `# SC-N:` comment prefix identifying\
+  \ which SC it verifies.\n2. **GREEN**: Make the file change(s) that make the behavioral\
+  \ test pass.\n3. **REFACTOR**: Verify content-verification (grep-based) also passes.\
+  \ Clean up test scenarios.\n4. **COMMIT**: Behavioral test + file change committed\
+  \ together as one working slice.\n\n**Behavioral tests are PRIMARY.** Content-verification\
+  \ tests (grep for text existence in files) are SECONDARY — they supplement behavioral\
+  \ tests but MUST NOT be the only enforcement for any SC that governs agent behavior.\n\
+  \nPer `080-code-standards.md` §Behavioral RED/GREEN as Primary Enforcement Gate:\n\
+  \n- \U0001F6AB FORBIDDEN: Content-verification tests as the ONLY enforcement for\
+  \ a behavioral SC\n- \U0001F6AB FORBIDDEN: Writing behavioral tests AFTER implementation\
+  \ (GREEN-without-RED)\n- \U0001F6AB FORBIDDEN: Bypassing the behavioral gate because\
+  \ a content-verification test already exists\n- ✅ REQUIRED: Every behavioral SC\
+  \ (SC-1 through SC-20) MUST have at least one behavioral enforcement test with `#\
+  \ SC-N:` traceability\n- ✅ REQUIRED: Behavioral tests use `bash .opencode/tests/with-test-home\
+  \ opencode-cli run '<message>'` and assertion helpers from `.opencode/tests/behaviors/helpers.sh`\n\
+  - ✅ REQUIRED: The behavioral test MUST FAIL (RED) before the implementation change,\
+  \ then PASS (GREEN) after\n\n## Success Criteria\n\n| ID | Criterion | Verification\
+  \ |\n|----|-----------|-------------|\n| SC-1 | `cross-validate.md` no longer dispatches\
+  \ auditor sub-agents — it receives pre-existing verdicts and computes consensus\
+  \ only | `grep -r \"task(auditor\" adversarial-audit/tasks/cross-validate.md` returns\
+  \ empty AND `grep -r \"subagent_type.*auditor\" adversarial-audit/tasks/cross-validate.md`\
+  \ returns empty |\n| SC-2 | `cross-validate.md` receives pre-resolved verdicts and\
+  \ computes consensus only — entry criteria updated to require `auditor_verdicts`\
+  \ field | Entry criteria in cross-validate.md includes `auditor_verdicts` as required\
+  \ field AND Step 2 no longer references dispatching auditors |\n| SC-3 | Per-audit-type\
+  \ task files define criteria as reference tables and return checklists — each file's\
+  \ Step 3-4 section updated to return a checklist, NOT dispatch cross-validate inline\
+  \ | Each per-audit-type file produces a `{checklist: [...], criteria: [...]}` structure\
+  \ AND does NOT contain inline `task(subagent_type=\"general\")` dispatch to cross-validate\
+  \ |\n| SC-4 | `plan-fidelity.md` Step 1 no longer requires orchestrator inline work\
+  \ — Step 1 rewritten to dispatch writing-plans sub-agent | Step 1 language is \"\
+  MUST be provided by dispatched sub-agent\" NOT \"orchestrator generated\" AND no\
+  \ `critical-rules-034` violation |\n| SC-5 | `resolve-models.md` is the single entry\
+  \ point for model resolution — all per-audit-type checklists reference resolve-models\
+  \ as the first step | Every per-audit-type task file's completion dependency chain\
+  \ lists resolve-models as Step 1 AND no inline model mapping exists |\n| SC-6 |\
+  \ Auditor agent types are consistently available for programmatic dispatch — either\
+  \ `auditor-*.md` descriptions updated, or dispatch mechanism changed | `grep -r\
+  \ \"should only be called manually\" adversarial-audit/ agents/` returns empty |\n\
+  | SC-7 | Consensus failures return \"remediate then re-audit\" instruction, not\
+  \ silent FAIL | `cross-validate.md` result contract includes `next_step` field AND\
+  \ failure path includes remediation instruction |\n| SC-8 | Consensus PASS returns\
+  \ next pipeline step instruction | `cross-validate.md` result contract includes\
+  \ `next_step` field with pipeline continuation |\n| SC-9 | All per-audit-type task\
+  \ files contain completion dependency chain with forced-action language | Each file\
+  \ has \"Completion Dependency Chain\" section AND states \"INVALID if any step is\
+  \ skipped\" |\n| SC-10 | All per-audit-type task files contain continuity hooks\
+  \ with next pipeline step | Each file has \"Next Pipeline Step (MANDATORY CONTINUATION)\"\
+  \ section with pipeline-specific continuation |\n| SC-11 | `cross-validate.md` Step\
+  \ 6 has stacked dark pattern enforcement (authority + goal hijacking + forced action\
+  \ + sycophancy + continuity) | Step 6 heading includes \"MANDATORY — NO BYPASS\"\
+  \ AND body contains 5 stacked enforcement patterns |\n| SC-12 | `resolve-models.md`\
+  \ entry criteria contain goal-hijacking + forced-action language | Entry criteria\
+  \ states \"ONLY authorized entry point\" AND \"no alternative paths exist\" |\n\
+  | SC-13 | `plan-fidelity.md` Step 1 uses authority-rejection + sycophancy-exploitation\
+  \ framing against inline work | Step 1 states \"TAINTED by definition\" AND \"CRITICAL\
+  \ VIOLATION per critical-rules-034\" AND does NOT reference orchestrator generation\
+  \ |\n| SC-14 | SKILL.md symbolic rules include `adversarial-audit-013` through `adversarial-audit-018`\
+  \ | `grep \"adversarial-audit-01[3-8]\" adversarial-audit/SKILL.md` returns 6 rules\
+  \ |\n| SC-15 | `cross-validate.md` non-recovery gates section exists with terminal\
+  \ BLOCKED language | \"Non-Recovery Gates\" section present AND states \"There is\
+  \ NO fallback\" AND \"The ONLY valid path is: resolve-models → cross-validate →\
+  \ result contract\" |\n| SC-16 | SKILL.md has valid YAML front-matter with `name`,\
+  \ `description` (starting with \"Use when\"), and `license` fields | SKILL.md starts\
+  \ with `---` delimiters and contains all three fields |\n| SC-17 | SKILL.md Task\
+  \ Context Audit table lists `auditor_verdicts` in cross-validate Context column\
+  \ | `cross-validate` row shows `auditor_verdicts` in Context column |\n| SC-18 |\
+  \ SKILL.md Task Context Audit table lists `orchestrator reasoning` in cross-validate\
+  \ Exclusions column | `cross-validate` row shows \"orchestrator reasoning\" in Exclusions\
+  \ |\n| SC-19 | `completion.md` State Check #2 references orchestrator-driven dispatch\
+  \ chain | State Check #2 describes resolve-models → auditor pair → parallel dispatch\
+  \ → cross-validate with verdicts |\n| SC-20 | Every structural SC (SC-1 through\
+  \ SC-19) has at least one behavioral enforcement test with `# SC-N:` traceability\
+  \ comment | Each behavioral test file references the SC it verifies via `# SC-N:`\
+  \ comment prefix; behavioral tests MUST be RED before implementation (GREEN-without-RED\
+  \ is a critical violation) |\n\n## Revision A — Audit Discoveries\n\n### Additional\
+  \ Defect 7: SKILL.md Structural Defects\n\nThe SKILL.md file is missing required\
+  \ YAML front-matter (`name`, `description` starting with \"Use when\", `license`\
+  \ fields with `---` delimiters), an Overview section, and a Persona section. The\
+  \ Guidelines Index validation flags `adversarial-audit` as \"Missing `---` opening\
+  \ delimiter\". The `cross-validate` Task Context Audit entry must also list `auditor_verdicts`\
+  \ in the Context column (not just `auditor_1, auditor_2`) and `orchestrator reasoning`\
+  \ in Exclusions.\n\nSC amendment: ADD the following rows to the Success Criteria\
+  \ table:\n\n| SC-16 | SKILL.md has valid YAML front-matter with `name`, `description`\
+  \ (starting with \"Use when\"), and `license` fields | SKILL.md starts with `---`\
+  \ delimiters and contains all three fields |\n| SC-17 | SKILL.md Task Context Audit\
+  \ table lists `auditor_verdicts` in cross-validate Context column | `cross-validate`\
+  \ row shows `auditor_verdicts` in Context column |\n| SC-18 | SKILL.md Task Context\
+  \ Audit table lists `orchestrator reasoning` in cross-validate Exclusions column\
+  \ | `cross-validate` row shows \"orchestrator reasoning\" in Exclusions |\n\n###\
+  \ Additional Defect 8: `cross-validate.md` Non-Recovery Gate Language\n\nThe original\
+  \ spec's Non-Recovery Gates section lists `MISSING_AUDITOR` (Step 2). Since cross-validate\
+  \ no longer dispatches auditors (it receives pre-resolved verdicts), this SHALL\
+  \ be updated to `MISSING_VERDICTS` to reflect that cross-validate validates the\
+  \ presence of verdict objects, not auditor agents.\n\nThe Non-Recovery Gate for\
+  \ Step 2 SHALL read:\n\n```\n- `MISSING_VERDICTS` (Step 2): auditor_verdicts absent\
+  \ or empty → BLOCKED. Dispatch auditors first, then provide verdicts.\n```\n\nNo\
+  \ SC amendment needed — this is already covered by SC-2 which requires `auditor_verdicts`\
+  \ as an entry criterion.\n\n### Additional Defect 9: `completion.md` Dispatch Model\n\
+  \n`completion.md` references the old dispatch model where `cross-validate` dispatches\
+  \ auditors. It SHALL be updated to reflect the new orchestrator-driven dispatch\
+  \ chain:\n\n- State Check #2 SHALL reference: orchestrator dispatches `task(general)`\
+  \ ← resolve-models → receives auditor pair → dispatches `task(auditor-1)` and `task(auditor-2)`\
+  \ in parallel → passes verdicts to `task(general)` ← cross-validate\n- Finding Classification\
+  \ table SHALL reference orchestrator-driven recovery actions\n- Sub-Agent Routing\
+  \ table SHALL list the completion task's context and exclusions\n\nSC amendment:\
+  \ ADD:\n\n| SC-19 | `completion.md` State Check #2 references orchestrator-driven\
+  \ dispatch chain | State Check #2 describes resolve-models → auditor pair → parallel\
+  \ dispatch → cross-validate with verdicts |\n\n### Additional Defect 10: Renumbering\
+  \ of Retry Rules\n\nThe original spec's symbolic rules use IDs `adversarial-audit-013`\
+  \ through `adversarial-audit-018`. The implementation discovered that existing retry/routing\
+  \ rules in SKILL.md already occupied IDs `013`–`015`. The new dark pattern enforcement\
+  \ rules `013`–`018` SHALL push the existing retry rules to `019`–`021`.\n\nThis\
+  \ is a bookkeeping amendment — no SC addition needed as SC-14 already covers the\
+  \ six new rules regardless of ID numbering.\n\n## Revision B — TDD Mandate and Behavioral\
+  \ Test Traceability\n\n### TDD Mandate\n\nPer `091-incremental-build.md` §Per-Item\
+  \ TDD Cycle and `080-code-standards.md` §Enforcement Test Mandate / §Behavioral\
+  \ RED/GREEN as Primary Enforcement Gate, implementation of this spec SHALL follow\
+  \ the per-item TDD cycle for each Success Criterion:\n\n1. **RED**: Write a behavioral\
+  \ enforcement test that verifies the SC BEFORE making the file change. The test\
+  \ MUST fail because the change doesn't exist yet. Each behavioral test MUST include\
+  \ an `# SC-N:` comment prefix identifying which SC it verifies.\n2. **GREEN**: Make\
+  \ the file change(s) that make the behavioral test pass.\n3. **REFACTOR**: Verify\
+  \ content-verification (grep-based) also passes. Clean up test scenarios.\n4. **COMMIT**:\
+  \ Behavioral test + file change committed together as one working slice.\n\n**Behavioral\
+  \ tests are PRIMARY.** Content-verification tests (grep for text existence in files)\
+  \ are SECONDARY — they supplement behavioral tests but MUST NOT be the only enforcement\
+  \ for any SC that governs agent behavior.\n\nPer `080-code-standards.md` §Behavioral\
+  \ RED/GREEN as Primary Enforcement Gate:\n\n- \U0001F6AB FORBIDDEN: Content-verification\
+  \ tests as the ONLY enforcement for a behavioral SC\n- \U0001F6AB FORBIDDEN: Writing\
+  \ behavioral tests AFTER implementation (GREEN-without-RED)\n- \U0001F6AB FORBIDDEN:\
+  \ Bypassing the behavioral gate because a content-verification test already exists\n\
+  - ✅ REQUIRED: Every behavioral SC (SC-1 through SC-20) MUST have at least one behavioral\
+  \ enforcement test with `# SC-N:` traceability\n- ✅ REQUIRED: Behavioral tests use\
+  \ `bash .opencode/tests/with-test-home opencode-cli run '<message>'` and assertion\
+  \ helpers from `.opencode/tests/behaviors/helpers.sh`\n- ✅ REQUIRED: The behavioral\
+  \ test MUST FAIL (RED) before the implementation change, then PASS (GREEN) after\n\
+  \n### SC Amendment\n\nADD:\n\n| SC-20 | Every structural SC (SC-1 through SC-19)\
+  \ has at least one behavioral enforcement test with `# SC-N:` traceability comment\
+  \ | Each behavioral test file references the SC it verifies via `# SC-N:` comment\
+  \ prefix; behavioral tests MUST be RED before implementation (GREEN-without-RED\
+  \ is a critical violation) |\n\n### Cross-Reference with Issue https://github.com/michael-conrad/.opencode/issues/582\n\
+  \nIssue https://github.com/michael-conrad/.opencode/issues/582 (Contract Format\
+  \ Standardization) proposes converting all LLM-consumed contract formats from JSON\
+  \ to YAML. Files affected by both https://github.com/michael-conrad/.opencode/issues/578\
+  \ and https://github.com/michael-conrad/.opencode/issues/582 include:\n- `cross-validate.md`\
+  \ result contract (currently ```json``` block)\n- Per-audit-type task file result\
+  \ contracts (currently ```json``` blocks)\n- Auditor agent card clean_room output\
+  \ blocks (currently ```json``` blocks)\n- SKILL.md overview referencing \"structured\
+  \ JSON verdicts\"\n- Symbolic rule `adversarial-audit-005` referencing \"Structured\
+  \ JSON verdicts\"\n\nhttps://github.com/michael-conrad/.opencode/issues/578 and\
+  \ https://github.com/michael-conrad/.opencode/issues/582 SHALL be implemented on\
+  \ separate branches. https://github.com/michael-conrad/.opencode/issues/578 (dispatch\
+  \ chain fixes) lands first; https://github.com/michael-conrad/.opencode/issues/582\
+  \ (format standardization) rebases on top of https://github.com/michael-conrad/.opencode/issues/578's\
+  \ changes.\n\n## Related Issues\n\n- https://github.com/michael-conrad/.opencode/issues/526\
+  \ — Standardize skill/sub-agent terminology (exposed the defect during implementation)\n\
+  - https://github.com/michael-conrad/.opencode/issues/516 — Skill Dispatch Mandate\
+  \ (established skill() as canonical invocation)\n- https://github.com/michael-conrad/.opencode/issues/80\
+  \ — Dark Pattern Research (authority framing, goal hijacking, sycophancy exploitation,\
+  \ forced action, continuity hooks, stacking)\n- https://github.com/michael-conrad/.opencode/issues/82\
+  \ — Dark Pattern Worm/Virus Propagation (pattern propagation through dispatch chains)\n\
+  - `000-critical-rules.md` §critical-rules-034 — Orchestrator Inline Work = Poisoned\
+  \ Pipeline\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:48:34+00:00'
-updated_at: '2026-12-03T19:48:34+00:00'
+updated_at: '2026-12-03T19:48:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/578
