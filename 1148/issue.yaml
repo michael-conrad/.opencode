@@ -1,7 +1,45 @@
 title: '[SPEC] Bump viewport-editor MCP tool to v0.3.2'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Objective
+
+
+  Update the viewport-editor MCP tool version pin from v0.2.0 → v0.3.2 in `opencode.jsonc`.
+
+
+  ## Background
+
+
+  viewport-editor v0.3.2 was released 2026-06-12. The current pin at `@v0.2.0` in
+  `opencode.jsonc` needs updating to the latest release.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `opencode.jsonc` | Update `@v0.2.0` → `@v0.3.2` in the viewport-editor MCP command
+  |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | opencode.jsonc viewport-editor MCP command references `@v0.3.2` | `string`
+  | grep for `@v0.3.2` in opencode.jsonc |
+
+
+  ---
+
+
+  *Co-authored with AI: OpenCode (deepseek-v4-flash)*'
 created_at: '2026-12-03T20:19:51+00:00'
-updated_at: '2026-12-03T20:19:51+00:00'
+updated_at: '2026-12-03T20:19:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1148
