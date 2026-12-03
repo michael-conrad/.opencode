@@ -3,7 +3,6 @@ title: '[SPEC] Discussion-First Protocol — Replace pidgeon-hole question tool 
   with open-ended discussion'
 status: closed
 labels:
-- needs-approval
 - spec
 - brainstorming
 - discussion-reform
@@ -236,7 +235,7 @@ body: '## Summary
 
   🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-05-29T15:27:50Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:39+00:00'
 remote_issue: 947
 remote_url: https://github.com/michael-conrad/.opencode/issues/947
 promoted_at: '2026-08-27T03:25:12.397250+00:00'
