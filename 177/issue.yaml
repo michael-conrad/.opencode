@@ -1,4 +1,14 @@
 number: 177
 title: '[BUG] Remove `memory` tool — causes AI agent misbehavior and incorrect analysis'
-labels: '[[]""'
+labels:
+- superseded
 status: closed
+body: 'Create the behavioral enforcement tests for the new anti-research-spiral rules.
+  Tests should verify that: (1) the agent halts if more than 3 tool calls occur post-auth
+  without starting implementation, (2) read-only research is forbidden after authorization,
+  and (3) the implementation-first gate is enforced.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/177
+updated_at: '2026-12-03T18:38:31+00:00'
