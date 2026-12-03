@@ -1,8 +1,128 @@
 title: '[SPEC] Standardize dispatch fields for VbC, completeness-gate, and cross-validate
   sub-agents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The same contamination problem that exists in auditor dispatch (sending inline evidence
+  paths, expected outcomes, cached verdicts) also exists in VbC, completeness-gate,
+  and cross-validate sub-agent dispatches. These sub-agents currently receive inline
+  SC lists, inline file paths, and prior sub-agent output as context — all of which
+  trigger clean-room rejection or introduce orchestrator bias.
+
+
+  With #956 establishing `spec_local_dir` and `artifact_evidence_dir` as standard
+  dispatch fields for auditors, the same pattern should extend to the rest of the
+  pipeline.
+
+
+  ## Fix
+
+
+  Extend the standard dispatch field pattern from #956 to VbC, completeness-gate,
+  and cross-validate sub-agents.
+
+
+  ### Dispatch Fields (same contract as #956)
+
+
+  ```
+
+  spec_local_dir: <path> | [<path>, ...]     # REQUIRED — local issue directory(ies)
+
+  artifact_evidence_dir: <path> | [<path>, ...]  # OPTIONAL — behavioral evidence
+  directory(ies)
+
+  ```
+
+
+  ### Per-Sub-Agent Rules
+
+
+  **VbC `verify` sub-agent:**
+
+  - MUST receive `spec_local_dir` — reads SCs from `spec.md`
+
+  - MAY receive `artifact_evidence_dir` — reads prior verification outputs for context
+
+  - MUST NOT receive inline SC lists or expected outcomes
+
+
+  **Completeness-gate sub-agent:**
+
+  - MUST receive `spec_local_dir` — reads SCs from `spec.md`
+
+  - MAY receive `artifact_evidence_dir` — reads RED/GREEN sub-agent outputs
+
+  - MUST NOT receive inline deliverable summaries or orchestrator judgments of completeness
+
+
+  **Cross-validate sub-agent:**
+
+  - MUST receive `spec_local_dir` — reads SCs from `spec.md`
+
+  - MUST receive `artifact_evidence_dir` — reads auditor YAML verdict artifacts from
+  disk
+
+  - MUST NOT receive `auditor_artifact_paths` as a pre-determined file list (already
+  partially addressed by #932, but the list format still triggers contamination rejection)
+
+
+  ### Pre-Check (same as #956)
+
+
+  All three sub-agents gain the same mandatory pre-check: missing `spec_local_dir`
+  → BLOCKED with MISSING_INPUT_DIR. No fallback.
+
+
+  ## Dependencies
+
+
+  **Requires #956 first.** The dispatch field contract and contamination table patterns
+  are established there. This spec applies the same pattern to additional sub-agents.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `skills/verification-before-completion/tasks/verify.md` | Replace inline SC list
+  with `spec_local_dir` |
+
+  | `skills/verification-before-completion/tasks/structural-verify.md` | Same |
+
+  | `skills/completeness-gate/tasks/check.md` | Replace inline deliverable summaries
+  with `artifact_evidence_dir` |
+
+  | `skills/adversarial-audit/tasks/cross-validate.md` | Replace `auditor_artifact_paths`
+  with `artifact_evidence_dir` |
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | VbC verify sub-agent accepts `spec_local_dir` and reads SCs from spec.md
+  | `behavioral` |
+
+  | SC-2 | VbC verify sub-agent rejects MISSING_INPUT_DIR when `spec_local_dir` absent
+  | `behavioral` |
+
+  | SC-3 | Completeness-gate sub-agent accepts `artifact_evidence_dir` | `behavioral`
+  |
+
+  | SC-4 | Cross-validate sub-agent accepts `artifact_evidence_dir` instead of `auditor_artifact_paths`
+  | `behavioral` |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:11:44+00:00'
-updated_at: '2026-12-03T20:11:44+00:00'
+updated_at: '2026-12-03T20:11:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/957
