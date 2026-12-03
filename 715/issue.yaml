@@ -1,8 +1,147 @@
 title: '[SPEC-FIX] ollama-model-resolve — convert from Bash heredocs to PEP 723 Python
   script'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `ollama-model-resolve` (`tools/ollama-model-resolve`) is advertised as a model resolution
+  tool (Tier 3 in 060-tool-usage.md) but is architecturally defective:
+
+
+  1. **Not a PEP 723 script** — it''s `#!/bin/bash` with embedded `python3 -c` heredocs.
+  PEP 723 defines inline metadata (`# /// script`) for standalone Python scripts with
+  declared dependencies. This file has zero PEP 723 compliance.
+
+  2. **Shell variable interpolation into Python strings** — `''$hw_info''`, `''$models_info''`
+  passed as shell variables into `python3 -c "..."`. This is fragile and a shell injection
+  vector.
+
+  3. **Bare `python3` calls** — violates project convention (`uv run python` mandatory).
+
+  4. **Hardcoded cloud fallback** — `deepseek-v4-pro:latest` hardcoded at line 106.
+
+  5. **Deep heredoc nesting** — line 34-126: one syntax break and the tool is non-functional.
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Rewrite as proper PEP 723 Python script
+
+
+  Convert to standalone Python script with:
+
+  - `#!/usr/bin/env -S uv run --script` shebang
+
+  - `# /// script` inline metadata block with `requires-python = ">=3.12"` and `dependencies
+  = []`
+
+  - All logic in a single Python file — subprocess calls to `ollama-probe`, not shell
+  heredocs
+
+  - Type-annotated code
+
+
+  ### Phase 2: Dynamic cloud model resolution
+
+
+  - Remove hardcoded `deepseek-v4-pro:latest`
+
+  - Call `ollama-probe remote --capability enforcement`
+
+  - Output `selected.provider`: `"local"` or `"cloud"`
+
+
+  ### Phase 3: Bash guard
+
+
+  - Add the PEP 723 polyglot bash guard (`"""":"` pattern per spec #709) between shebang
+  and `# /// script` block
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification Method |
+
+  |----|------------|-------------------|
+
+  | SC-1 | `tools/ollama-model-resolve` starts with `#!/usr/bin/env -S uv run --script`
+  | `read line 1` |
+
+  | SC-2 | File contains `# /// script` block | `grep ''# /// script''` |
+
+  | SC-3 | File has bash guard between shebang and metadata block | `head -12` shows
+  `"""":"` pattern |
+
+  | SC-4 | Shell variable interpolation eliminated — all data via subprocess stdout
+  | `grep -c ''python3 -c''` returns 0 |
+
+  | SC-5 | PEP 723 `uv run --script` entry, not bare `python3` | shebang is `uv run
+  --script` |
+
+  | SC-6 | Cloud model resolved dynamically — no hardcoded name | `grep ''deepseek-v4-pro''`
+  returns 0 |
+
+  | SC-7 | Output JSON schema unchanged | Run and validate `selected`, `fallback`,
+  etc. |
+
+  | SC-8 | Output includes `selected.provider` field | Run and check `selected.provider`
+  |
+
+
+  ## Affected Files
+
+
+  - `tools/ollama-model-resolve`
+
+
+  ## Non-Goals
+
+
+  - `ollama-probe` unchanged
+
+  - `resolve-models` unchanged
+
+  - Output contract change limited to adding `provider` field
+
+
+  ## Interface Contract (Unchanged)
+
+
+  ```python
+
+  # ollama-model-resolve [--target enforcement|general|coding]
+
+  # Output:
+
+  # {
+
+  #   "selected": { "name": "...", "provider": "local"|"cloud", "size_gb": ..., "quantization":
+  "..." },
+
+  #   "fallback": { "name": "...", "provider": "cloud", ... },
+
+  #   "local_only": false,
+
+  #   "selection_reason": "...",
+
+  #   "hardware": { "vram_gb": ..., "ram_gb": ..., "gpu_count": ... },
+
+  #   "candidates_considered": 3,
+
+  #   "target": "enforcement"
+
+  # }
+
+  ```
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T19:58:34+00:00'
-updated_at: '2026-12-03T19:58:34+00:00'
+updated_at: '2026-12-03T19:58:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/715
