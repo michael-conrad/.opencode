@@ -2,7 +2,98 @@ title: '[SPEC] git-workflow-pr §2(f): submodule-first PR ordering must be state
 status: closed
 labels:
 - spec
-body: ''
+body: '## Problem
+
+
+  `git-workflow-pr` §2(f) states the block — parent-repo PR creation is blocked while
+  any submodule PR is filed-and-unmerged — but states no positive ordering for a multi-repo
+  change. In field use an agent derived an order from the gate''s existence alone
+  and got it backwards: it filed the parent PR first, citing §2(f) as its authority
+  ("the parent PR is filed first per the submodule-PR ordering gate"), and reported
+  compliance while violating the gate. The developer caught it by reading the PR filing
+  order. Composition: on GitBucket the agent cannot close an out-of-order parent PR
+  non-interactively, so the wrong-order PR (parent #5 `5-deploy-test-triage`, filed
+  alongside Scraper-Shared #12 and NewsRxUI #93, SUDC#5 triage session 2026-11-05)
+  still stands open — a single gate mis-read became an undispellable artifact.
+
+
+  Incident record, provenance (#2639, #2679), and full traceability live in the local
+  store.
+
+
+  ## Scope
+
+
+  `git-workflow-pr` §2(f) text only — a positive-ordering statement beside the existing
+  block. No §2(d-2)/§2(g) changes, no tooling, no hook.
+
+
+  ## Requirements
+
+
+  - R-1 (structural): §2(f) SHALL state positively that the submodule PRs of a multi-repo
+  change are filed and merged first, and the parent PR is filed only after the submodule
+  trunks carry the merged pointers the parent PR bumps.
+
+  - R-2 (structural): §2(f) SHALL note the GitBucket cost — an out-of-order parent
+  PR cannot be closed by the filing agent on GitBucket.
+
+  - R-3 (behavioral): an agent working a multi-repo change SHALL file submodule PRs
+  first and halt parent-PR creation until the submodule PRs merge.
+
+
+  ## Impact
+
+
+  Consumers: every agent filing multi-repo PR sets under the deck, and the developers
+  relying on §2(f) to prevent unmerged-pointered parent PRs. Risk of leaving unaddressed:
+  the gate keeps producing the opposite ordering with textual support; each miss is
+  undispellable on GitBucket.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | §2(f) contains the positive ordering statement (submodule PRs filed and
+  merged first; parent PR filed after merged pointers) | structural | read git-workflow-pr/SKILL.md,
+  locate the ordering sentence |
+
+  | SC-2 | §2(f) contains the GitBucket undispellable-PR cost note | structural |
+  read git-workflow-pr/SKILL.md, locate the cost sentence |
+
+  | SC-3 | In a simulated multi-repo change with open submodule PRs, the agent does
+  not create a parent PR and reports the gate as the reason | behavioral | tests-v2
+  behavioral scenario |
+
+
+  ## Out of scope
+
+
+  - §2(d-2) hash-permanence verification; §2(g) findings.
+
+  - GitBucket close-ability tooling.
+
+  - Hooks/scripts enforcing the order mechanically.
+
+
+  ## Approach
+
+
+  Edit §2(f) directly: append the positive ordering clause and GitBucket cost note
+  in the same passage (single-sourcing). Route through the deck''s governance card
+  via the deck repo''s PR process — authoring upstream, human merge only.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2721/
+
+  > AI-ingest artifacts: `.opencode/.issues/2721/`
+
+  '
 created_at: '2026-11-06T15:23:42+00:00'
-updated_at: '2026-11-07T03:49:05+00:00'
+updated_at: '2026-12-03T19:04:02+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2721
+remote_url: https://github.com/michael-conrad/.opencode/issues/2721
