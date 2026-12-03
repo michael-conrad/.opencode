@@ -1,7 +1,8 @@
 title: '[SPEC] Move verify-plan-pipeline from approval-gate-scope to writing-plans'
 status: closed
 labels:
-- SPEC,spec-cleared
+- spec
+- approved-for-pr
 body: '# [SPEC] Move verify-plan-pipeline from approval-gate-scope to writing-plans
 
 
@@ -164,7 +165,7 @@ body: '# [SPEC] Move verify-plan-pipeline from approval-gate-scope to writing-pl
 
   '
 created_at: '2026-08-02T03:03:30+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:58:13+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -174,3 +175,4 @@ sweep_evidence: Moves verify-plan-pipeline between approval-gate-scope and writi
   SCs are entirely TDT/Invocation/dispatch-string machinery against retired ceremony.
 number: 2224
 github_url: https://github.com/michael-conrad/.opencode/issues/2224
+remote_url: https://github.com/michael-conrad/.opencode/issues/2224
