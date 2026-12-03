@@ -1,4 +1,169 @@
 number: 86
 title: '[SPEC] Remove skilldeck-subverting content from parent AGENTS.md'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
+- approved-for-implementation
+- implemented
 status: closed
+body: "# [SPEC] Local-First Issue Architecture\n\n## STATUS: 1.1 (DRAFT — NEEDS APPROVAL)\n\
+  \n## Problem\n\nTwo regressions from the `identity_source: submodule` invention:\n\
+  \n1. **Identity model regression**: `session_context_identity.py` and `session-init`\
+  \ invented a `submodule` identity source that borrows a submodule's `owner/repo`\
+  \ to set `github.platform: github` on a parent repo that has no remote. This makes\
+  \ the parent repo appear to BE the submodule's GitHub repo, routing all `issue-operations`\
+  \ to GitHub MCP instead of the local `.issues/` platform.\n\n2. **`.issues/` layer\
+  \ regression**: `.issues/` was designed as the primary drafting/staging layer for\
+  \ ALL repos (reducing API churn and keeping internal detail away from stakeholders),\
+  \ but the `submodule` identity bypassed it entirely. Current state: `.issues/` only\
+  \ activates when `github.platform: local`, which only happens for repos with zero\
+  \ submodules. Repos with submodules route everything to GitHub API, losing the local\
+  \ staging layer entirely.\n\n## Root Cause\n\nThe `submodule` identity source conflates\
+  \ \"parent repo has no remote\" with \"borrow a submodule's remote for API routing.\"\
+  \ A repo either has its own remote or it doesn't. Being a parent of a submodule\
+  \ doesn't change the parent's identity — it's still a local-only repo.\n\nAdditionally,\
+  \ `.issues/` was positioned as a fallback for local-only repos rather than a first-class\
+  \ staging layer, causing even repos WITH GitHub access to skip local drafting and\
+  \ go straight to the remote API.\n\n## Approach\n\nThree concerns in dependency\
+  \ order:\n\n### Concern A: Identity Model Simplification\n\nEliminate `identity_source:\
+  \ submodule`. Two states only:\n\n| `identity_source` | Meaning | `github.platform`\
+  \ | Issue routing |\n|---|---|---|---|\n| `root` | Repo has its own remote | `github`\
+  \ or `gitbucket` | Remote API (GitHub/GitBucket) |\n| `local` | Repo has no remote\
+  \ | `local` | `.issues/` directory |\n\nA parent repo with no remote is `local`\
+  \ — it uses `.issues/`. When the agent works inside a submodule directory that has\
+  \ its own remote, it uses THAT submodule's remote for operations on that submodule's\
+  \ codebase. The parent repo and the submodule are separate contexts.\n\n**Confirmation\
+  \ (verified by adversarial audit):** `session-enforcement.ts` has NO identity_source-specific\
+  \ code — no `isSubmoduleMode` or `SUBMODULE_IDENTITY_MODE` variables exist in the\
+  \ plugin. SC-3 is accurate: there is nothing to remove from the plugin.\n\nFiles\
+  \ affected: `session_context_identity.py`, `session-init`, `060-tool-usage.md`,\
+  \ behavioral tests.\n\n### Concern B: `.issues/` as Primary Layer\n\n`.issues/`\
+  \ becomes the first-class drafting layer for ALL repos, regardless of remote presence:\n\
+  \n- **Local-only repos**: `.issues/` is both the drafting and review layer\n- **Repos\
+  \ with remotes**: `.issues/` is the drafting layer; remote API is the review/publication\
+  \ layer\n\nAll specs, plans, and internal artifacts are drafted in `.issues/` first.\
+  \ Promotion to remote is a separate, agent-driven action.\n\n**Current Architecture\
+  \ Gap (verified by adversarial audit):** `issue-operations/tasks/creation.md` Step\
+  \ 2 (lines 117-141) has **exclusive platform routing** — GitHub XOR GitBucket XOR\
+  \ Local. No two-stage \"create local, then promote\" workflow exists. R3 correctly\
+  \ identifies this gap; implementation will add the local-first stage.\n\nThe local\
+  \ copy is the full-fidelity working copy — extra detail for local dev and AI agent\
+  \ use that stakeholders don't need. The remote copy is an exec-summary style that\
+  \ still precisely identifies everything planned.\n\n`.issues/` format is prose-driven.\
+  \ YAML frontmatter handles machine-readable metadata (status, labels, issue linking).\
+  \ Body is free-form prose the agent writes and maintains. The spec defines reasoning\
+  \ requirements; the agent determines representation at implementation time. If a\
+  \ strictly prose-based instruction set on how to format issues is sufficient, no\
+  \ structural schema is needed.\n\n**Clean break on format**: Existing `.issues/`\
+  \ data will be remediated by the agent on encounter when format expectations no\
+  \ longer match. No backward compatibility constraint.\n\nFiles affected: `issue-operations/SKILL.md`,\
+  \ `issue-operations/platforms/local/SKILL.md`, `issue-operations/tasks/creation.md`,\
+  \ `local-issues` tool, new promotion/sync tasks.\n\n### Concern C: Intelligent Bidirectional\
+  \ Sync\n\nAgent-driven sync between local `.issues/` and remote API:\n\n- **Direction**:\
+  \ Bidirectional — agent reads both, syncs intelligently\n- **Classification**: Semantic,\
+  \ not text diff. Agent understands change intent:\n  - Correction/clarification\
+  \ → auto-sync\n  - Scope/intent change → flag for developer review\n  - Uncertain\
+  \ → flag conservative (flag rather than auto-sync wrong)\n- **Promotion timing**:\
+  \ Agent determines when a local spec is ready for remote promotion based on semantic\
+  \ readiness, not developer signalling\n- **Developer interface**: Developer reviews\
+  \ and approves via remote issue numbers (e.g., `approved #73`) — this MUST keep\
+  \ working. Developer only reads `.issues/` for extra detail or when repo is local-only\n\
+  - **Pull-from-remote**: Developer comments, approvals, and edits on GitHub are reflected\
+  \ back into `.issues/`\n\nSymbolic annotations (like the skill deck `yaml+symbolic`\
+  \ blocks) are optional enrichment for interdependency tracking and semantic conflict\
+  \ detection. The agent determines at implementation time whether prose instructions\
+  \ alone are sufficient or whether symbolic metadata is needed.\n\nFiles affected:\
+  \ new sync classification logic, `session-enforcement.ts` awareness, `issue-operations`\
+  \ tasks.\n\n## Requirements\n\n| ID | Requirement | Concern |\n|---|---|---|\n|\
+  \ R1 | `identity_source` has exactly two values: `root` and `local`. `submodule`\
+  \ eliminated. | A |\n| R2 | Parent repo with no remote gets `github.platform: local`,\
+  \ not borrowed GitHub identity. | A |\n| R3 | `.issues/` is the primary layer for\
+  \ issue creation in ALL repos. | B |\n| R4 | Remote API is the publication/review\
+  \ layer — stakeholder-readable summaries. | B |\n| R5 | Local copy has full-fidelity\
+  \ detail; remote copy is exec-summary that precisely identifies everything. | B\
+  \ |\n| R6 | Agent determines when to promote local issues to remote — semantic readiness,\
+  \ not dev signalling. | C |\n| R7 | Developer reviews/approves via remote issue\
+  \ numbers; this workflow is preserved. | C |\n| R8 | Bidirectional sync: agent semantically\
+  \ classifies changes, auto-syncs non-conflicting, flags conflicts. | C |\n| R9 |\
+  \ Sync classification is semantic, not text diff. | C |\n| R10 | Format is prose-driven;\
+  \ spec defines reasoning requirements, agent determines representation. | B |\n\
+  | R11 | Developer corrections on GitHub flow back to `.issues/` without blocking\
+  \ on trivial changes. | C |\n| R12 | Agent working in submodule directory uses that\
+  \ submodule's remote for that submodule's operations. | A |\n| R13 | Existing `.issues/`\
+  \ data remediated on encounter, not via format backward compatibility. | B |\n|\
+  \ R14 | Symbolic annotations optional for interdependency/conflict detection, per\
+  \ agent judgment. | C |\n| R15 | session-enforcement.ts has no identity_source-specific\
+  \ code | A |\n| R16 | Current creation.md has exclusive platform routing (no local-first\
+  \ stage) | B |\n\n## Constraints\n\n| ID | Constraint |\n|---|---|\n| C1 | YAML\
+  \ frontmatter preserved for machine-readable metadata |\n| C2 | `github.platform`\
+  \ routing in `issue-operations` must reflect new model |\n| C3 | `session-enforcement.ts`\
+  \ and `session_context_identity.py` both need identity_source changes |\n| C4 |\
+  \ Developer approval via GitHub issue numbers MUST remain functional |\n| C5 | Submodule\
+  \ directory git operations (push/fetch/remote) must still work when agent is IN\
+  \ the submodule |\n\n## Non-Requirements\n\n| ID | Non-Requirement |\n|---|---|\n\
+  | NR1 | Template-driven `.issues/` format |\n| NR2 | Schema-matching between local\
+  \ and remote |\n| NR3 | Backward compatibility with old `.issues/` format |\n| NR4\
+  \ | Agent signalling from developer for promotion timing |\n\n## Success Criteria\n\
+  \n| ID | Criterion | Concern | Verification |\n|---|---|---|---|\n| SC-1 | `session_context_identity.py`\
+  \ never emits `identity_source: submodule` | A | Run script; grep for `submodule`\
+  \ in identity_source line |\n| SC-2 | Parent repo with no remote gets `github.platform:\
+  \ local` | A | Run `session-init` from parent; verify `github.platform: local` |\n\
+  | SC-3 | `session-enforcement.ts` has no `isSubmoduleMode` or `SUBMODULE_IDENTITY_MODE`\
+  \ block | A | Grep plugin source (VERIFIED: zero matches exist now) |\n| SC-4 |\
+  \ `060-tool-usage.md` §9 has only `root` and `local` rows in identity_source table\
+  \ | A | Read guideline |\n| SC-5 | `issue-operations` routes to `.issues/` when\
+  \ `github.platform: local` | B | Trace routing logic |\n| SC-6 | `issue-operations`\
+  \ creates in `.issues/` FIRST for all repos, promotes to remote second | B | Trace\
+  \ creation task |\n| SC-7 | Local `.issues/` copy retains full-fidelity detail beyond\
+  \ what remote receives | B | Inspect local vs remote issue content |\n| SC-8 | Remote\
+  \ issue body is exec-summary style — precise but not exhaustive | B | Inspect promoted\
+  \ issue |\n| SC-9 | Agent promotes local issues to remote based on semantic readiness,\
+  \ not dev signalling | C | Behavioral test |\n| SC-10 | `approved #N` on GitHub\
+  \ is correctly reflected in `.issues/` local copy | C | Approval sync test |\n|\
+  \ SC-11 | Developer edit on GitHub that corrects/clarifies → auto-synced to local\
+  \ | C | Sync classification test |\n| SC-12 | Developer edit on GitHub that changes\
+  \ scope/intent → flagged, not auto-synced | C | Conflict detection test |\n| SC-13\
+  \ | Semantic classification, not text diff, drives sync decisions | C | Classification\
+  \ logic review |\n| SC-14 | Agent working in submodule directory can still push/fetch\
+  \ via submodule's remote | A | Git operations from submodule dir |\n| SC-15 | Old\
+  \ `.issues/` format files are remediated when agent encounters them | B | Encounter\
+  \ an old-format file; verify remediation |\n| SC-16 | Prose-driven format with YAML\
+  \ frontmatter; no rigid template schema | B | Inspect created `.issues/` files |\n\
+  | SC-17 | Symbolic annotations present only when agent determines they add value\
+  \ | C | Review created files |\n| SC-18 | All existing identity-source behavioral\
+  \ tests updated and passing | A | `bash .opencode/tests/behaviors/run-all.sh` |\n\
+  | SC-19 | New behavioral tests for sync classification | C | Behavioral test run\
+  \ |\n| SC-20 | `local` platform path in `issue-operations` is fully functional |\
+  \ B | Create, read, update, close via local-issues |\n| SC-21 | creation.md Step\
+  \ 2 currently has exclusive platform branches, not local-first | B | Read creation.md\
+  \ lines 117-141 (VERIFIED: exclusive routing exists) |\n| SC-22 | No identity_source-dependent\
+  \ code in session-enforcement.ts | A | Grep confirms zero matches (VERIFIED: no\
+  \ code exists) |\n\n## Phases\n\n### Phase 1: Identity Model Simplification (Concern\
+  \ A)\n\nRemove `submodule` identity source. Two states only. Update all emitting\
+  \ and consuming code.\n\nDeliverables: updated `session_context_identity.py`, `session-init`,\
+  \ `060-tool-usage.md`, updated behavioral tests.\n\n### Phase 2: `.issues/` as Primary\
+  \ Layer (Concern B)\n\nMake `.issues/` the first-class drafting layer for ALL repos.\
+  \ Update `issue-operations` routing. Implement promotion workflow. Clean break on\
+  \ format with agent-driven remediation.\n\nDeliverables: updated `issue-operations/SKILL.md`,\
+  \ `creation.md`, `local/SKILL.md`, `local-issues` tool, format remediation logic,\
+  \ new behavioral tests.\n\n### Phase 3: Intelligent Bidirectional Sync (Concern\
+  \ C)\n\nAgent-driven semantic sync. Classification of remote changes. Promotion\
+  \ timing. Approval reflection. Conflict flagging.\n\nDeliverables: sync classification\
+  \ logic, promotion criteria, pull-from-remote logic, conflict escalation, new behavioral\
+  \ tests.\n\n## Risks\n\n| Risk | Blast Radius | Mitigation |\n|---|---|---|\n| Identity\
+  \ model change breaks agents that depend on `submodule` routing | All ops using\
+  \ `github.platform` | `.issues/` becomes the primary layer; remote promotion handles\
+  \ the remote case |\n| Agent never promotes to remote — specs stuck local | Developer\
+  \ can't review via GitHub | Clear readiness criteria; not purely discretionary |\n\
+  | Sync misclassifies a change | Wrong content direction | Conservative classification\
+  \ — flag when uncertain |\n| Format clean break loses data | Existing `.issues/`\
+  \ content unreadable | Agent remediation on encounter; no silent data loss |\n\n\
+  ## Traceability\n\n| Req | Phase | SCs |\n|---|---|---|\n| R1, R2, R12, R15 | Phase\
+  \ 1 | SC-1..SC-4, SC-14, SC-18, SC-22 |\n| R3, R4, R5, R10, R13, R16 | Phase 2 |\
+  \ SC-5..SC-8, SC-15, SC-16, SC-20, SC-21 |\n| R6, R7, R8, R9, R11, R14 | Phase 3\
+  \ | SC-9..SC-13, SC-17, SC-19 |\n\n## Revision History\n\n| Version | Date | Author\
+  \ | Changes |\n|---|---|---|---|\n| 1.0 | 2026-04-26 | OpenCode (ollama-cloud/glm-5.1)\
+  \ | Initial spec from brainstorming session |\n| 1.1 | 2026-05-07 | OpenCode (ollama-cloud/glm-5)\
+  \ | Added R15, R16, SC-21, SC-22 clarifying current state verified by adversarial\
+  \ audit |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/86
+updated_at: '2026-12-03T18:37:33+00:00'
