@@ -1,7 +1,54 @@
 title: '[PLAN] Universal Skill-Dispatch Pre-Response Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Spec: #537
+
+
+  ## Phases
+
+
+  ### Phase 1: Fix assert_skill_invoked helper and add behavioral test
+
+  - Remove stdout fallback in `helpers.sh` (`assert_skill_invoked` and `assert_no_skill_invoked`)
+
+  - Create `behaviors/universal-skill-dispatch-pre-response.sh`
+
+  - Update `behaviors/template.sh` comments
+
+  - Update `tests/README.md` with dispatch verification pattern
+
+
+  ### Phase 2: Add Universal Skill Dispatch Gate to AGENTS.md
+
+  - Add Tier 1 pre-response mandate section immediately after Identity Detection
+
+  - Document intent-based matching, skill-call-before-output rule, evidence requirement,
+  non-waivable status
+
+
+  ## Success Criteria
+
+  - SC-1 through SC-6 per spec #537
+
+
+  ## Branch
+
+  feature/universal-skill-dispatch
+
+
+  ## Affected Files
+
+  - .opencode/AGENTS.md
+
+  - .opencode/tests/behaviors/helpers.sh
+
+  - .opencode/tests/behaviors/template.sh
+
+  - .opencode/tests/behaviors/universal-skill-dispatch-pre-response.sh
+
+  - .opencode/tests/README.md
+
+  '
 created_at: '2026-12-03T19:44:17+00:00'
-updated_at: '2026-12-03T19:44:17+00:00'
+updated_at: '2026-12-03T19:44:23+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/538
