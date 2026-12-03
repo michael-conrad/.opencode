@@ -1,7 +1,44 @@
 title: '[PLAN] skildeck frontmatter validation + advisory-only linters'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #1238
+
+
+  3 phases: skildeck frontmatter validation, advisory-only linters, behavioral enforcement
+  tests.
+
+
+  See `.opencode/.issues/1238/plan.md` for full plan.
+
+
+  ### Phase 1: skildeck frontmatter validation
+
+  - Add `lint_skill_frontmatter()` to `skildeck-lint`
+
+  - Validate: name matches directory, name regex, name length, description exists
+  and quoted, YAML parses, no unknown fields, license SPDX
+
+
+  ### Phase 2: All linters advisory-only
+
+  - Add critical rule to `000-critical-rules.md`
+
+  - Update `AGENTS.md` Build/Lint/Test Commands
+
+  - Update 6 skill task files: `ruff check --fix` → `ruff check`, `ruff format` →
+  `ruff format --check`
+
+  - Update structural-checks gate in pipeline-executor.md
+
+
+  ### Phase 3: Behavioral enforcement tests
+
+  - `tests/behaviors/skildeck-frontmatter-validation.sh`
+
+  - `tests/behaviors/linters-advisory-only.sh`
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:22:03+00:00'
-updated_at: '2026-12-03T20:22:03+00:00'
+updated_at: '2026-12-03T20:22:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1239
