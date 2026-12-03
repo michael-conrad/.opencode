@@ -8,4 +8,31 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: mechanism enumerates retired workflow stages'
-updated_at: '2026-12-03T17:53:10+00:00'
+updated_at: '2026-12-03T18:46:51+00:00'
+body: '## Defects
+
+
+  - D2 FAIL — description "generating operational runbooks" doesn''t enumerate TDT''s
+  generate/track/completion tasks explicitly
+
+  - D3 INCOMPLETE — omits progress tracking and completion workflow steps
+
+
+  ## Current → Proposed
+
+
+  **Current:** "Use when generating operational runbooks for infrastructure incidents
+  or procedures. SRE discipline is REQUIRED."
+
+
+  **Proposed:** "Use when generating, tracking progress of, and completing operational
+  runbooks for infrastructure incidents — always follow SRE discipline for incident
+  documentation."
+
+
+  ## Required Action
+
+
+  Update `.opencode/skills/sre-runbook/SKILL.md` frontmatter `description` field with
+  proposed text.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1528
