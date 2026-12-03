@@ -1,7 +1,50 @@
 title: '[SPEC] Fix: Auto-create `dev` branch when missing from remote'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '### Root Cause Fix Spec for #1269
+
+
+  **Parent Bug:** #1269 — `dev` branch not created/pushed on remote
+
+
+  **Systemic Gap:** The `git-workflow --task pre-work` procedure did not include a
+  verification step that checks whether the `dev` branch exists on the remote. When
+  it was missing, all feature branch PRs defaulted to `master`, violating the branching
+  model.
+
+
+  **Fix Approach:**
+
+  1. **Pre-flight check:** Before creating any feature branch worktree, query `git
+  ls-remote origin dev` to confirm `dev` exists.
+
+  2. **Auto-remediation:** If missing, create `dev` from current `master` HEAD and
+  push: `git push origin master:dev` (or equivalent via GitHub MCP).
+
+  3. **Verification:** Re-check remote refs to confirm `dev` is present before proceeding.
+
+  4. **Skill update:** Add the pre-flight check to `git-workflow --task pre-work`
+  as a mandatory gate.
+
+
+  **Success Criteria:**
+
+  - [x] Any new repository where `dev` does not exist gets `dev` created automatically
+  before any feature branch is initialized.
+
+  - [x] PR creation targeting `dev` never fails with "invalid base".
+
+
+  **Related:**
+
+  - #1264 (scope creep)
+
+
+  **Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1270 (original issue — refiled
+  here)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:05:58+00:00'
-updated_at: '2026-12-03T19:05:58+00:00'
+updated_at: '2026-12-03T19:06:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/11
