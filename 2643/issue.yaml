@@ -2,8 +2,185 @@ title: '[ENHANCEMENT] legacy-format warning fires permanently on removable open/
   residue — offer a remediation affordance'
 status: closed
 labels: []
-body: ''
+body: '## Problem
+
+
+  Every `local-issues` invocation reaches the legacy-format residue check except the
+  read-only `doctor`/`validate-yaml` (the dispatch gate, `main()` — currently at ~lines
+  2665–2669), and the check prints for a store carrying legacy residue — `open/`,
+  `closed/`, or `{N}-slug` directories — "Warning: Legacy issue directory format detected
+  in .issues/. … AI agent must inspect and remediate manually."
+
+
+  Filing evidence (hermes-ingest-pubmed, filed 2026-10-19): the warning fired on every
+  create/read/close/sync call while store `.issues/open/` held three contentless legacy
+  stub records (`003-sub-15-phase-1-ingest-stream`, `004-sub-15-phase-2-ingest-qoc`,
+  `005-sub-15-phase-3-ingest-db` — YAML metadata only, empty bodies, `github_issue:
+  null`, superseded long ago by #15''s closed current-format record) plus an empty
+  `closed/`; `doctor` reported HEALTHY throughout (its health markers cover branch/worktree
+  state, not residue). The warning was therefore permanent, non-actionable noise:
+  it repeated on every invocation while the tool offered no mechanic to act on the
+  residue it detected — remediation required a hand-rolled git operation against the
+  store''s `issues-data` worktree (git rm of `open/` contents, rmdir of `closed/`,
+  commit + push).
+
+
+  Root causes: (1) **detector without an actor** — the check detects and instructs
+  manual remediation of state the tool itself already drives (`_auto_commit` owns
+  the store''s git ops); (2) **unstructured manual path** — every repetition directs
+  an agent into bespoke git against an orphan-branch worktree.
+
+
+  Developer''s stated requirements: (1) the tool should offer a remediation affordance
+  for the residue it detects; (2) fallback floor — at minimum, the warning should
+  not repeat on every invocation for a store whose current-format records are all
+  healthy.
+
+
+  ## Scope
+
+
+  One change surface: `.opencode/tools/local-issues` — a new mutation command reusing
+  the tool''s residue predicates, `_parse_number` semantics, the sanctioned `_legacy/`
+  archive location, and the standing mutation contract. No new third-party dependencies;
+  no deck/card content, no remote-tracker API surface, no CI.
+
+
+  ## Requirements
+
+
+  - **R-1.** The tool SHALL provide a `remediate-legacy` mutation command that, in
+  the store the invocation targets (the CWD-relative `.issues/` directory), removes
+  residue items it verifies removability of — a record carrying no content beyond
+  its YAML metadata block with `github_issue: null` — and the legacy scaffolding directories
+  (`open/`, `closed/`, `{N}-slug`) once emptied. The operation is recorded by a commit
+  on the `issues-data` branch (the standing mutation contract: auto-commit + push
+  on an active worktree; fail-fatal rather than plain-file mutation when worktree
+  establishment fails).
+
+  - **R-2.** The command SHALL preserve — never remove — every residue item failing
+  removability (content-bearing or remote-referencing), by moving the item''s directory
+  intact (byte-identical) under `_legacy/`.
+
+  - **R-3.** The warning''s firing behavior SHALL be preserved: fires exactly when
+  residue exists, silent on conforming stores and `_legacy/`; no warning-suppression
+  state (sentinel/timestamp/repeat-count file) is introduced — repetition until remediated
+  is the preserved signal (#2548 C5''s muting-sentinel lesson).
+
+  - **R-4.** After a successful `remediate-legacy` run, subsequent invocations against
+  that store emit no legacy-format warning — the fallback floor, delivered through
+  removal of the residue rather than muting of the warning.
+
+  - **R-5.** The command SHALL support `--dry-run`: it reports, per residue item,
+  the action it would take (remove / preserve-by-move, with reason) and mutates nothing.
+
+  - **R-6.** The warning''s text SHALL name `remediate-legacy` as the remediation
+  path — the warning becomes actionable at every occurrence.
+
+
+  ## Impact
+
+
+  - Consumers: every agent operating a local issue store (the deck ships the tool
+  to every mount).
+
+  - Risk: the removal path is destructive on store data — mitigated by verify-first
+  routing (R-1), preserved-by-archive (R-2), preview mode (R-5), and the recorded
+  commit as rollback (SC-1).
+
+  - Blast radius: one source file; no remote/API, deck, CI, or dependency changes.
+
+
+  ## Success criteria
+
+
+  - **SC-1** (behavioral): mixed-outcome fixture (contentless unreferenced stubs under
+  `open/` + empty `closed/`, top-level contentless slug record, contentless collision
+  twin beside an existing current-format record, and a contentless-but-remote-referencing
+  record); pre-remediation `read` emits the warning, then one `remediate-legacy` run
+  routes per item — removable items and emptied scaffolding removed with the colliding
+  current-format record untouched; the remote-referencing item archived intact under
+  `_legacy/` (manifest, byte-identical); commit recorded on `issues-data`; post-run
+  invocation emits no warning. The commit is the removal''s rollback path.
+
+  - **SC-2** (behavioral): fixture with a content-bearing record under `open/` and
+  a top-level content-bearing `{N}-slug` record; both preserved intact at `_legacy/`,
+  nothing deleted, post-run silent.
+
+  - **SC-3** (behavioral): `--dry-run` itemizes per-item actions with reasons; store-tree
+  manifest unchanged; `issues-data` log shows no new commit.
+
+  - **SC-4** (structural): source inspection — firing predicates unchanged, `_legacy/`/conforming
+  stores silent, warning text names the affordance, no suppression state.
+
+  - **SC-5** (behavioral): worktree-establishment failure → non-zero exit with a remediation
+  message; store-tree manifest shows no mutation.
+
+
+  ## Success-criteria table
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | residue removal, recorded commit, post-run silence | behavioral | fixture
+  run + `issues-data` log + re-invocation stderr |
+
+  | SC-2 | preservation guard, intact `_legacy/` archive, post-run silence | behavioral
+  | fixture run + path/content comparison + re-invocation stderr |
+
+  | SC-3 | dry-run itemization, zero mutation | behavioral | fixture run + before/after
+  store-tree manifest + `issues-data` log |
+
+  | SC-4 | firing predicates preserved; warning names the affordance; no suppression
+  state | structural | source inspection |
+
+  | SC-5 | fail-fatal on worktree-establishment failure, no mutation | behavioral
+  | fixture run + exit status + before/after store-tree manifest |
+
+
+  ## Out of scope
+
+
+  - **Warning dampening / auto-suppression machinery** (the fallback clause as design
+  candidate, declined): any muting path can silence a store whose defect is live —
+  the documented failure of the once-only `.legacy-warned` sentinel removed by #2548
+  C5; the clause is delivered through R-4 instead.
+
+  - **Auto-migration into current-format records** (the other design example, declined):
+  the observed residue had nothing to migrate; content-bearing migration requires
+  explicit supersession/collision judgment (#2548 C5) — agent judgment, not a tool
+  heuristic; such records are preserved in `_legacy/`.
+
+  - **`doctor`/`validate-yaml` shape changes** (the `doctor --remediate-legacy` example
+  declined on the tool''s read-only-command discipline); deck/card content; remote-tracker
+  API behavior.
+
+
+  ## Approach
+
+
+  A standalone `remediate-legacy` command in the tool''s mutation family: detection
+  reuses `_check_legacy_formats`'' predicates (single-sourced conditions); per-item
+  removability verification (contentless + `github_issue: null`) routes each item
+  to removal or preserved-by-move under `_legacy/` (never deletion); `--dry-run` previews
+  the routing; the operation records through the standing mutation contract. This
+  deliberately supersedes #1309''s non-goals ("No automated migration command … agent
+  remediates manually; no removal of existing legacy directories — tool warns, agent
+  fixes"): that posture predated #2548''s store-safety primitives, and the filing''s
+  observed hand-rolled git repair is the friction the affordance removes. #2627''s
+  fires-only-on-genuine-deviation bound is preserved by R-3. Edge cases: multi-shape
+  residue in one run (SC-1/SC-2 combine shapes); contentless collision twins removable
+  (`_parse_number` resolves the number); dry-run on a residue-free store is a no-op;
+  non-worktree stores fail fatally without mutation (SC-5).
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2643/
+
+  > Agent-facing artifacts pointer: `.opencode/.issues/2643/`'
 created_at: '2026-11-02T15:45:22+00:00'
-updated_at: '2026-12-03T17:57:50+00:00'
+updated_at: '2026-12-03T19:02:39+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2643
 phase: spec
+remote_url: https://github.com/michael-conrad/.opencode/issues/2643
