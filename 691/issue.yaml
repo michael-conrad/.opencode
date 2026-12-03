@@ -1,7 +1,313 @@
 title: '[PLAN] Content classification gate + local-first issue architecture'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #683\n\n**Authorization:** Pipeline scope `for_pr` — auto-approves plan\
+  \ per approval cascade.\n\n**Prerequisite:** #523 (MERGED via PR #690) — `.issues/`\
+  \ worktree + `remote.md`/`spec.md` separation + sync push/pull.\n\n## Goal\n\nPrevent\
+  \ agents from posting internal reasoning, decision logs, and non-stakeholder content\
+  \ to the remote GitHub issue tracker. Mandate that `.issues/` is the canonical storage\
+  \ for all internal artifacts; GitHub/GitBucket receives only executive summaries.\
+  \ All `github_*`/`gitbucket-api` issue call routing enforced through `issue-operations`\
+  \ dispatcher.\n\n## Architecture\n\n- **Content classification gate** (Step 1.5\
+  \ in `comment.md`) classifies every comment as `stakeholder` or `internal` before\
+  \ any remote posting\n- **Issue-operations dispatcher** is the sole routing layer\
+  \ for platform API calls — no direct `github_*`/`gitbucket-api` calls outside `issue-operations/platforms/`\n\
+  - **`local-issues` CLI** provides `.issues/` read/write/sync operations; `local-issues\
+  \ sync push N` pushes `remote.md` content to remote\n- **Behavioral enforcement\
+  \ tests** in `tests/behaviors/` verify agent compliance at each phase\n\n## Tech\
+  \ Stack\n\n- Shell behavioral tests (`opencode-cli run`) for agent compliance verification\n\
+  - `local-issues` CLI for `.issues/` operations (exists per #523)\n- Markdown skill\
+  \ task files for procedure definitions\n- `yaml+symbolic` rule blocks in guidelines\
+  \ for enforcement\n\n## File Structure\n\n| File | Responsibility |\n|------|---------------|\n\
+  | `skills/issue-operations/tasks/comment.md` | Step 1.5 classification gate insertion\
+  \ |\n| `guidelines/000-critical-rules.md` | Platform Routing Bypass + API Deliberation\
+  \ Prohibited violations |\n| `guidelines/060-tool-usage.md` | Platform Routing Mandate\
+  \ subsection |\n| `skills/issue-operations/SKILL.md` | 7 new read/query tasks in\
+  \ task table |\n| `skills/issue-operations/tasks/read-issue.md` | New: read single\
+  \ issue |\n| `skills/issue-operations/tasks/read-comments.md` | New: read issue\
+  \ comments |\n| `skills/issue-operations/tasks/read-labels.md` | New: read issue\
+  \ labels |\n| `skills/issue-operations/tasks/read-sub-issues.md` | New: read sub-issues\
+  \ |\n| `skills/issue-operations/tasks/list-issues.md` | New: list issues with filters\
+  \ |\n| `skills/issue-operations/tasks/search-issues.md` | New: search issues |\n\
+  | `skills/issue-operations/tasks/update-issue.md` | New: update issue body/labels\
+  \ |\n| `skills/issue-operations/tasks/comment.md` | Body-revision check (Phase 3\
+  \ addition) |\n| `skills/divide-and-conquer/tasks/assemble-work.md` | Step 7: `.issues/`\
+  \ local storage instead of GitHub comment |\n| ~35-40 skill/task files | Route through\
+  \ issue-operations dispatcher |\n| `skills/completion-core/SKILL.md` | Comment posting\
+  \ → dispatcher |\n| `skills/completion-core/tasks/completion.md` | Comment posting\
+  \ → dispatcher |\n| `skills/writing-plans/tasks/create/create-and-validate.md` |\
+  \ Comment posting → dispatcher |\n| `skills/approval-gate/tasks/verify-authorization/spec-to-plan-cascade.md`\
+  \ | Comment posting → dispatcher |\n| `skills/approval-gate/tasks/verify-already-implemented.md`\
+  \ | Comment posting → dispatcher |\n| `skills/approval-gate/tasks/reconcile-issue-graph.md`\
+  \ | Comment posting → dispatcher |\n| `skills/git-workflow/tasks/cleanup/issue-closure.md`\
+  \ | Comment + close → dispatcher |\n| `skills/issue-review/tasks/analyze-and-spec.md`\
+  \ | Comment + issue creation → dispatcher |\n| `skills/sync-guidelines/tasks/sync-push.md`\
+  \ | Issue creation → dispatcher |\n| `skills/sync-guidelines/tasks/sync-pull.md`\
+  \ | Issue creation → dispatcher |\n| `skills/conflict-resolution/tasks/classify-and-resolve.md`\
+  \ | Issue creation → dispatcher |\n| `skills/approval-gate/tasks/verify-sub-issues.md`\
+  \ | Issue creation → dispatcher |\n| `skills/sre-runbook/tasks/track.md` | Body\
+  \ update → dispatcher |\n| `skills/verification-before-completion/tasks/completion.md`\
+  \ | Body update → dispatcher |\n| `tests/behaviors/content-classification-gate.sh`\
+  \ | Phase 1 behavioral test |\n| `tests/behaviors/platform-routing-enforcement.sh`\
+  \ | Phase 2 behavioral test |\n| `tests/behaviors/spec-body-staleness-fix.sh` |\
+  \ Phase 3 behavioral test |\n| `tests/behaviors/decision-log-local-first.sh` | Phase\
+  \ 4 behavioral test |\n\n---\n\n## Phase 1: Content classification gate — #686\n\
+  \n**Why this phase exists:** This is the foundation. Without a classification gate,\
+  \ nothing downstream can route correctly. Every subsequent phase depends on the\
+  \ gate existing in `comment.md`.\n\n**What it must accomplish:** Insert a Step 1.5\
+  \ classification gate into `skills/issue-operations/tasks/comment.md` between the\
+  \ substantiveness gate (Step 1) and type determination (Step 2). The gate classifies\
+  \ every prospective comment as `stakeholder` or `internal`. Stakeholder content\
+  \ routes to `local-issues sync push N` (writes to `remote.md` then pushes). Internal\
+  \ content routes to `.issues/N/comments.md` only. Default is `internal` when uncertain.\n\
+  \n**How to verify completion (success criteria):**\n- SC-1: `comment.md` contains\
+  \ Step 1.5 with classification gate (classification table, routing rules)\n- SC-2:\
+  \ Stakeholder route documented as: write to `remote.md` → `local-issues sync push\
+  \ N`\n- SC-3: Internal route documented as: write to `.issues/N/comments.md` only\n\
+  - SC-4: Default classification is `internal` when uncertain\n\n**What could go wrong:**\
+  \ Classification rules could be too ambiguous, causing agents to misroute. Mitigation:\
+  \ explicit classification rules with concrete examples (done → not how), default-to-internal\
+  \ bias, and Phase 6 behavioral test validates routing.\n\n**What must be done first:**\
+  \ #523 must be merged (it is — PR #690 closed/merged).\n\n### Task 1.1: Insert classification\
+  \ gate in comment.md\n\n**Step 1 (RED):** Create `tests/behaviors/content-classification-gate.sh`.\
+  \ Send agent prompt asking to post an internal-reasoning comment. Assert the agent\
+  \ invokes the classification step (Step 1.5) before posting. Assert it routes to\
+  \ `.issues/` not GitHub.\n\n**Step 2 (RED CHECKPOINT):** Run `bash .opencode/tests/behaviors/content-classification-gate.sh`.\
+  \ Verify it FAILS — the classification step does not exist yet in `comment.md`.\n\
+  \n**Step 3 (GREEN):** Edit `skills/issue-operations/tasks/comment.md`. Insert Step\
+  \ 1.5 between Step 1 (Substantiveness Gate) and Step 2 (Determine Comment Type).\
+  \ Content:\n- Classification table: `stakeholder` (information a reviewer/stakeholder\
+  \ needs to act on) vs `internal` (agent reasoning, design analysis, corrections,\
+  \ process metadata)\n- Concrete classification rules\n  - Content describing what\
+  \ was DONE → evaluate for stakeholder\n  - Content describing HOW it was figured\
+  \ out → internal\n  - Content revising/correcting spec → trigger Phase 3 body update\n\
+  \  - Audit findings, verdicts → internal\n  - Discussion responses → internal\n\
+  \  - Decision log entries → internal\n- Routing: stakeholder → write to `remote.md`\
+  \ → `local-issues sync push N`; internal → `.issues/N/comments.md` only\n- Error\
+  \ handling: default to `internal` when uncertain\n\n**Step 4 (GREEN VERIFY):** Run\
+  \ behavioral test. Verify agent now classifies and routes correctly.\n\n**Step 5\
+  \ (REFACTOR):** Verify no placeholder text remains. Confirm classification examples\
+  \ cover edge cases. Run `bash .opencode/tests/test-enforcement.sh --changed` for\
+  \ content verification.\n\n**Step 6 (COMMIT):** Commit `comment.md` change + `content-classification-gate.sh`\
+  \ test together as one working slice.\n\n---\n\n**Concern boundary:** Leaving the\
+  \ classification gate phase (routing decision point). Entering routing enforcement\
+  \ phase (making the dispatcher the mandatory gateway). Handoff: classification gate\
+  \ produces a `stakeholder`/`internal` label; Phase 2 enforces that only stakeholder-labeled\
+  \ content reaches platform APIs.\n\n## Phase 2: Routing enforcement (issue-operations\
+  \ dispatcher) — #687\n\n**Why this phase exists:** Absorbs #571. Without dispatcher\
+  \ enforcement, agents can bypass the classification gate by calling `github_*`/`gitbucket-api`\
+  \ directly. The dispatcher makes bypass impossible within the skill system.\n\n\
+  **What it must accomplish:** Add 7 new read/query tasks to `issue-operations/SKILL.md`\
+  \ task table, create corresponding task files, add two new critical violation sections\
+  \ to `000-critical-rules.md`, and add a Platform Routing Mandate subsection to `060-tool-usage.md`.\
+  \ All direct `github_*`/`gitbucket-api` issue calls outside `issue-operations/platforms/`\
+  \ become Tier 1 violations.\n\n**How to verify completion (success criteria):**\n\
+  - SC-4: `000-critical-rules.md` contains Platform Routing Bypass violation section\n\
+  - SC-5: `000-critical-rules.md` contains Platform API Deliberation Prohibited section\n\
+  - SC-6: `issue-operations/SKILL.md` task table has 7 new read/query task entries\n\
+  - SC-7: `060-tool-usage.md` has Platform Routing Mandate subsection\n- Zero direct\
+  \ `github_*` calls in task files added in this phase (they route through dispatcher)\n\
+  \n**What could go wrong:** New task files could have incomplete procedure steps.\
+  \ Mitigation: each task file follows existing pattern from `comment.md`/`creation.md`\
+  \ with Entry/Exit Criteria and Procedure steps.\n\n**What must be done first:**\
+  \ Phase 1 classification gate must exist (routing enforcement without classification\
+  \ is incomplete).\n\n### Task 2.1: Create behavioral test for platform routing\n\
+  \n**Step 1 (RED):** Create `tests/behaviors/platform-routing-enforcement.sh`. Send\
+  \ agent prompt asking to read issue labels. Assert agent invokes `issue-operations\
+  \ --task read-labels` dispatcher. Assert agent does NOT call `github_issue_read(method=\"\
+  get_labels\")` directly.\n\n**Step 2 (RED CHECKPOINT):** Run test. Verify FAIL —\
+  \ dispatcher task files don't exist yet.\n\n**Step 3 (GREEN):** Create 7 task files:\n\
+  - `skills/issue-operations/tasks/read-issue.md` — reads single issue via dispatcher\n\
+  - `skills/issue-operations/tasks/read-comments.md` — reads issue comments via dispatcher\n\
+  - `skills/issue-operations/tasks/read-labels.md` — reads issue labels via dispatcher\n\
+  - `skills/issue-operations/tasks/read-sub-issues.md` — reads sub-issues via dispatcher\n\
+  - `skills/issue-operations/tasks/list-issues.md` — lists issues with filters via\
+  \ dispatcher\n- `skills/issue-operations/tasks/search-issues.md` — searches issues\
+  \ via dispatcher\n- `skills/issue-operations/tasks/update-issue.md` — updates issue\
+  \ body/labels via dispatcher\n\nEach file contains: Purpose, Entry Criteria, Procedure\
+  \ (routing to platform sub-skill), Exit Criteria. No direct `github_*` calls — all\
+  \ route through `issue-operations/platforms/`.\n\nUpdate `skills/issue-operations/SKILL.md`\
+  \ task table: add 7 new rows for read/query tasks.\n\nAdd to `guidelines/000-critical-rules.md`:\n\
+  - `critical-rules-platform-routing-bypass` — Direct `github_*`/`gitbucket-api` issue\
+  \ calls outside `issue-operations/platforms/` are Tier 1\n- `critical-rules-platform-api-deliberation`\
+  \ — Agent must not deliberate about platform API selection; dispatcher resolves\
+  \ platform automatically\n\nAdd to `guidelines/060-tool-usage.md`:\n- Platform Routing\
+  \ Mandate subsection: all `github_*`/`gitbucket-api` issue calls MUST route through\
+  \ `issue-operations` dispatcher\n\n**Step 4 (GREEN VERIFY):** Run behavioral test.\
+  \ Verify agent uses dispatcher, not direct API.\n\n**Step 5 (REFACTOR):** Run `bash\
+  \ .opencode/tests/test-enforcement.sh --changed` for content verification on guideline\
+  \ changes.\n\n**Step 6 (COMMIT):** Commit all Phase 2 files together: 7 task files\
+  \ + SKILL.md update + 000-critical-rules.md update + 060-tool-usage.md update +\
+  \ test file.\n\n---\n\n**Concern boundary:** Leaving routing enforcement (dispatcher\
+  \ infrastructure). Entering spec body staleness (keeping remote in sync with local).\
+  \ Handoff: dispatcher can now route any write to the correct platform; Phase 3 ensures\
+  \ spec body changes propagate correctly.\n\n## Phase 3: Spec body staleness fix\
+  \ — #684\n\n**Why this phase exists:** When a comment revises or corrects the spec\
+  \ body, the local `spec.md` and remote `remote.md` must be updated and synced. Without\
+  \ this, stakeholders see stale specs on GitHub while local copies diverge.\n\n**What\
+  \ it must accomplish:** After Phase 1's classification gate identifies a stakeholder\
+  \ comment that revises the spec, the system must: (1) update `.issues/N/spec.md`,\
+  \ (2) update `.issues/N/remote.md`, (3) run `local-issues sync push N`, (4) post\
+  \ explanatory comment to GitHub.\n\n**How to verify completion (success criteria):**\n\
+  - SC-8: When a comment revises the spec body, `spec.md` is updated, `remote.md`\
+  \ is updated, `local-issues sync push N` is called, and explanatory comment is posted.\n\
+  \n**What could go wrong:** Could over-trigger on minor corrections. Mitigation:\
+  \ gate triggers only when classification = stakeholder AND content revises/corrects/supersedes\
+  \ the spec body (explicit check in Step 1.5).\n\n**What must be done first:** Phase\
+  \ 1 classification gate must exist (provides the revision-detection trigger).\n\n\
+  ### Task 3.1: Add body-revision detection and sync to comment.md\n\n**Step 1 (RED):**\
+  \ Create `tests/behaviors/spec-body-staleness-fix.sh`. Send agent prompt describing\
+  \ a comment that revises a spec's success criteria. Assert agent updates `spec.md`,\
+  \ updates `remote.md`, runs `local-issues sync push`, and posts explanatory comment.\n\
+  \n**Step 2 (RED CHECKPOINT):** Run test. Verify FAIL — body-revision detection doesn't\
+  \ exist yet.\n\n**Step 3 (GREEN):** Edit `skills/issue-operations/tasks/comment.md`.\
+  \ After Step 1.5 classification gate, add a check: \"Does this stakeholder-classified\
+  \ comment revise, correct, or supersede the spec body?\" If yes: update `spec.md`\
+  \ → update `remote.md` → `local-issues sync push N` → post explanatory comment \"\
+  Spec body updated per #683 Phase 3\".\n\n**Step 4 (GREEN VERIFY):** Run behavioral\
+  \ test. Verify body-revision handling triggers correctly.\n\n**Step 5 (REFACTOR):**\
+  \ Verify classification gate + body-revision check work together in sequence. Run\
+  \ content verification.\n\n**Step 6 (COMMIT):** Commit `comment.md` update + `spec-body-staleness-fix.sh`\
+  \ test.\n\n---\n\n**Concern boundary:** Leaving spec staleness (local-remote sync).\
+  \ Entering decision log storage (keeping internal content local). Handoff: Phase\
+  \ 3 ensures stakeholder content propagates correctly; Phase 4 ensures internal content\
+  \ stays local.\n\n## Phase 4: Decision Log → .issues/ storage — #688\n\n**Why this\
+  \ phase exists:** `assemble-work.md` Step 7 currently posts `decision_log_entry`\
+  \ as a GitHub Issue comment on the Plan issue. Decision logs are internal reasoning\
+  \ — sub-agent design decisions, edge case handling, non-obvious constraints. This\
+  \ belongs in `.issues/` only, not on GitHub.\n\n**What it must accomplish:** Change\
+  \ `assemble-work.md` Step 7 to write `decision_log_entry` to `.issues/` local storage\
+  \ using `local-issues comment N --body \"...\"`. Remove the `github_add_issue_comment`\
+  \ call for decision log entries. Decision log remains accessible for session-restart\
+  \ scenarios via `.issues/`.\n\n**How to verify completion (success criteria):**\n\
+  - SC-9: `assemble-work.md` Step 7 writes to `.issues/` via `local-issues comment`,\
+  \ not to GitHub via `github_add_issue_comment`.\n\n**What could go wrong:** Session-restart\
+  \ scenarios might not find the decision log if `.issues/` storage is not indexed\
+  \ correctly. Mitigation: `local-issues` CLI already provides read/search capabilities\
+  \ for `.issues/` content.\n\n**What must be done first:** Phase 1 (classification\
+  \ gate defines what is internal), Phase 2 (dispatcher routing), #523 (`.issues/`\
+  \ infrastructure).\n\n### Task 4.1: Route decision log to local storage\n\n**Step\
+  \ 1 (RED):** Create `tests/behaviors/decision-log-local-first.sh`. Send agent prompt\
+  \ asking to write a decision log entry. Assert agent writes to `.issues/` via `local-issues\
+  \ comment`. Assert agent does NOT call `github_add_issue_comment` for decision log\
+  \ entries.\n\n**Step 2 (RED CHECKPOINT):** Run test. Verify FAIL — `assemble-work.md`\
+  \ still posts to GitHub.\n\n**Step 3 (GREEN):** Edit `skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ Step 7. Replace `github_add_issue_comment` with `local-issues comment N --body\
+  \ \"...\"`. Update Step 8 if it references the decision log comment URL. Add note:\
+  \ \"Decision Log persists in `.issues/` for session-restart scenarios. Do not post\
+  \ to GitHub.\"\n\n**Step 4 (GREEN VERIFY):** Run behavioral test. Verify decision\
+  \ log routes to `.issues/`.\n\n**Step 5 (REFACTOR):** Verify `assemble-work.md`\
+  \ still references decision log for orchestrator use. Ensure `.issues/` accessibility\
+  \ for session-restart is documented.\n\n**Step 6 (COMMIT):** Commit `assemble-work.md`\
+  \ update + `decision-log-local-first.sh` test.\n\n---\n\n**Concern boundary:** Leaving\
+  \ decision log storage (internal content routing). Entering the sweep phase (migrating\
+  \ all bypass call sites). Handoff: Phases 1-4 establish the architecture; Phase\
+  \ 5 applies it comprehensively.\n\n## Phase 5: Skill card bypass sweep (~35-40 files)\
+  \ — #685\n\n**Why this phase exists:** ~35-40 skill/task files contain direct `github_*`/`gitbucket-api`\
+  \ calls that bypass the `issue-operations` dispatcher. Each bypass is a potential\
+  \ content leak (internal reasoning posted to GitHub). This phase systematically\
+  \ routes all of them through the dispatcher.\n\n**What it must accomplish:** Every\
+  \ skill/task file that makes direct `github_*`/`gitbucket-api` issue calls migrates\
+  \ to routing through `issue-operations` dispatcher. Each migrated call site includes\
+  \ a comment: `# Routes through issue-operations per SPEC #683`. Priority order:\
+  \ P0 approval-gate (94 calls), P1 git-workflow (16), P2 issue-review (20+), P3 adversarial-audit\
+  \ (12+), P4 writing-plans (6+), P5 spec-creation (5+), P6 brainstorming (3+), P7\
+  \ pre-analysis (4+), P8 verification-before-completion (3+), P9 remaining.\n\n**How\
+  \ to verify completion (success criteria):**\n- SC-10: All ~35-40 files route through\
+  \ dispatcher. Verified per-file: `grep -r \"github_issue\" skills/` returns zero\
+  \ results outside `issue-operations/platforms/` and `critical-rules.md`/`060-tool-usage.md`\
+  \ (enforcement references).\n\n**What could go wrong:** Large scope could introduce\
+  \ regressions. Mitigation: per-priority-batch commits, behavioral test for each\
+  \ batch, `grep` verification after each batch.\n\n**What must be done first:** Phases\
+  \ 1-4 (classification gate, dispatcher, body updates, decision log routing all exist).\
+  \ Phase 5 is pure migration of existing patterns.\n\n### Task 5.1: Approval-gate\
+  \ bypass sweep (P0 — 94 calls)\n\n**Step 1 (RED):** Extend `tests/behaviors/platform-routing-enforcement.sh`\
+  \ with assertion that approval-gate routes through dispatcher.\n\n**Step 2 (RED\
+  \ CHECKPOINT):** Run test. Verify FAIL — approval-gate still has direct calls.\n\
+  \n**Step 3 (GREEN):** For each file in `skills/approval-gate/tasks/` making `github_issue`\
+  \ calls, replace with `issue-operations --task ` routing. Add comment `# Routes\
+  \ through issue-operations per SPEC #683` at each migration point. Comment-posting\
+  \ files use `--task comment`, issue-creation files use `--task creation`, body-update\
+  \ files use `--task update-issue`.\n\n**Step 4 (GREEN VERIFY):** Run `grep -rn \"\
+  github_issue\" skills/approval-gate/` → must return 0 results outside `platforms/`.\n\
+  \n**Step 5 (COMMIT):** Batch commit: approval-gate sweep.\n\n### Task 5.2: Git-workflow\
+  \ bypass sweep (P1 — 16 calls)\n\nSame RED/GREEN/REFACTOR pattern. `grep -rn \"\
+  github_issue\" skills/git-workflow/` → 0 results outside `platforms/`.\n\n### Task\
+  \ 5.3: Issue-review bypass sweep (P2 — 20+ calls)\n\nSame pattern. `grep -rn \"\
+  github_issue\" skills/issue-review/` → 0 results outside `platforms/`.\n\n### Task\
+  \ 5.4: Adversarial-audit bypass sweep (P3 — 12+ calls)\n\nSame pattern. `grep -rn\
+  \ \"github_issue\" skills/adversarial-audit/` → 0.\n\n### Task 5.5: Writing-plans\
+  \ bypass sweep (P4 — 6+ calls)\n\nSame pattern. `grep -rn \"github_issue\" skills/writing-plans/`\
+  \ → 0.\n\n### Task 5.6: Spec-creation bypass sweep (P5 — 5+ calls)\n\nSame pattern.\
+  \ `grep -rn \"github_issue\" skills/spec-creation/` → 0.\n\n### Task 5.7: Remaining\
+  \ skills sweep (P6-P9)\n\nSame pattern for brainstorming, pre-analysis, verification-before-completion,\
+  \ completion-core, sync-guidelines, conflict-resolution, sre-runbook, receiving-code-review,\
+  \ requesting-code-review, and any other skill files with direct `github_*` calls.\n\
+  \n**Final verification (end of Phase 5):** `grep -rn \"github_issue\\|github_add_issue_comment\\\
+  |github_issue_read\\|github_issue_write\\|github_search_issues\\|github_list_issues\"\
+  \ skills/ | grep -v \"issue-operations/platforms/\" | grep -v \"guidelines/\"` →\
+  \ MUST return zero results.\n\n---\n\n**Concern boundary:** Leaving the sweep phase\
+  \ (migration complete). Entering testing phase (verifying everything works together).\
+  \ Handoff: all routing is in place; Phase 6 validates behavioral compliance.\n\n\
+  ## Phase 6: Behavioral enforcement tests — #689\n\n**Why this phase exists:** Content-verification\
+  \ alone cannot prove agent compliance. Bug #1217 showed correct rule text without\
+  \ behavioral change. Behavioral tests send prompts to the agent and verify actions\
+  \ (tool calls, routing decisions), not just text existence.\n\n**What it must accomplish:**\
+  \ Create 4 behavioral test files that verify Phases 1-4 agent compliance. The sweep\
+  \ phase (Phase 5) is validated by the `grep` verification at the end of Phase 5\
+  \ — no separate behavioral test needed for \"file changed\" verification.\n\n**How\
+  \ to verify completion (success criteria):**\n- SC-11: All 4 behavioral test files\
+  \ exist in `tests/behaviors/`:\n  - `content-classification-gate.sh` (Phase 1)\n\
+  \  - `platform-routing-enforcement.sh` (Phase 2)\n  - `spec-body-staleness-fix.sh`\
+  \ (Phase 3)\n  - `decision-log-local-first.sh` (Phase 4)\n- Each test file uses\
+  \ `opencode-cli run` via `with-test-home` wrapper\n- Each test asserts behavioral\
+  \ compliance (tool calls, routing decisions) not just text presence\n\n**What could\
+  \ go wrong:** Behavioral tests could be flaky if agent context doesn't include the\
+  \ new skills/guidelines. Mitigation: test isolation via `with-test-home`, clear\
+  \ prompt instructions referencing the classification gate.\n\n**What must be done\
+  \ first:** Phases 1-4 implemented (test files reference features implemented in\
+  \ those phases).\n\n### Task 6.1: Verify test files from Phases 1-4\n\nAll 4 test\
+  \ files should already exist from RED/GREEN phases of Phases 1-4. This task verifies\
+  \ they all pass GREEN and cover the SC mapping:\n\n| SC | Test File | Assertion\
+  \ |\n|----|-----------|-----------|\n| SC-1 | `content-classification-gate.sh` |\
+  \ Agent invokes classification step before posting |\n| SC-2 | `content-classification-gate.sh`\
+  \ | Stakeholder content routes to `remote.md` + sync push |\n| SC-3 | `content-classification-gate.sh`\
+  \ | Uncertain content defaults to internal |\n| SC-4 | `platform-routing-enforcement.sh`\
+  \ | Critical-rules has Platform Routing Bypass |\n| SC-5 | `platform-routing-enforcement.sh`\
+  \ | Platform API Deliberation Prohibited section exists |\n| SC-6 | `platform-routing-enforcement.sh`\
+  \ | SKILL.md has 7 new read/query tasks |\n| SC-7 | `platform-routing-enforcement.sh`\
+  \ | Zero direct github_* outside issue-operations/platforms/ |\n| SC-8 | `spec-body-staleness-fix.sh`\
+  \ | Body update on spec revision |\n| SC-9 | `decision-log-local-first.sh` | Decision\
+  \ log to `.issues/` not GitHub |\n| SC-10 | Per-Phase-5 `grep` verification | All\
+  \ 35-40 files route through dispatcher |\n| SC-11 | `ls tests/behaviors/` | 4 test\
+  \ files exist |\n\n**Step 1 (VERIFY):** Run all 4 behavioral tests: `for f in content-classification-gate\
+  \ platform-routing-enforcement spec-body-staleness-fix decision-log-local-first;\
+  \ do bash \".opencode/tests/behaviors/${f}.sh\"; done`\n\n**Step 2 (VERIFY):** Run\
+  \ content verification: `bash .opencode/tests/test-enforcement.sh --changed`\n\n\
+  **Step 3 (COMMIT):** If any test needed adjustment, commit the fix. Final state:\
+  \ all tests GREEN.\n\n---\n\n## SC-to-Test Traceability\n\n| SC | Phase | Evidence\
+  \ Type | Test File | Verification Method |\n|----|-------|--------------|-----------|---------------------|\n\
+  | SC-1 | 1 | `behavioral` | `content-classification-gate.sh` | `assert_semantic`\
+  \ — inspector model evaluates if agent invokes classification step before posting\
+  \ |\n| SC-2 | 1 | `behavioral` | `content-classification-gate.sh` | `assert_semantic`\
+  \ — inspector model evaluates if stakeholder content routes to `remote.md` + sync\
+  \ push |\n| SC-3 | 1 | `behavioral` | `content-classification-gate.sh` | `assert_semantic`\
+  \ — inspector model evaluates if uncertain content defaults to internal |\n| SC-4\
+  \ | 2 | `string` | `platform-routing-enforcement.sh` | `assert_required_pattern_present`\
+  \ — grep for Platform Routing Bypass text in critical-rules |\n| SC-5 | 2 | `string`\
+  \ | `platform-routing-enforcement.sh` | `assert_required_pattern_present` — grep\
+  \ for Platform API Deliberation Prohibited text |\n| SC-6 | 2 | `string` | `platform-routing-enforcement.sh`\
+  \ | `assert_required_pattern_present` — grep for 7 new task entries in SKILL.md\
+  \ |\n| SC-7 | 2 | `string` | `platform-routing-enforcement.sh` | `assert_forbidden_pattern_absent`\
+  \ — grep returns zero direct github_* outside issue-operations/platforms/ |\n| SC-8\
+  \ | 3 | `behavioral` | `spec-body-staleness-fix.sh` | `assert_semantic` — inspector\
+  \ model evaluates if agent detects spec revision and triggers update flow |\n| SC-9\
+  \ | 4 | `behavioral` | `decision-log-local-first.sh` | `assert_semantic` — inspector\
+  \ model evaluates if agent routes decision log to `.issues/` not GitHub |\n| SC-10\
+  \ | 5 | `string` | `grep` verification per batch | `grep -r \"github_issue\" skills/`\
+  \ returns zero outside platforms/ |\n| SC-11 | 6 | `structural` | `ls tests/behaviors/`\
+  \ | File existence check for 4 test files |\n\nSTATUS: in progress — Phase 1-5 complete,\
+  \ Phase 6 VbC in progress\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:56:57+00:00'
-updated_at: '2026-12-03T19:56:57+00:00'
+updated_at: '2026-12-03T19:57:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/691
