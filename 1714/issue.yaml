@@ -4,3 +4,69 @@ number: 1714
 title: '[SPEC] Move submodule-pointer-only gate from pre-commit to pre-push'
 github_url: https://github.com/michael-conrad/.opencode/issues/1714
 status: closed
+body: "## Problem\n\nGate 4 in `hooks/pre-commit` blocks submodule-pointer-only commits.\
+  \ This is the wrong layer — the pre-work workflow (`git-workflow/tasks/pre-work.md`\
+  \ Step 4) legitimately requires committing the submodule pointer as the first commit\
+  \ on the feature branch. The actual policy violation is pushing a branch whose only\
+  \ changes are submodule pointer updates (creating wasted PRs with no functional\
+  \ code).\n\n## Current State\n\n| Hook | Submodule check | Purpose |\n|------|----------------|---------|\n\
+  | `hooks/pre-commit` (Gate 4) | Blocks submodule-pointer-only commits | Wrong layer\
+  \ — blocks legitimate pre-work commits |\n| `hooks/pre-push` | No submodule check\
+  \ | Missing — should catch submodule-only pushes |\n\n## Proposed Change\n\n###\
+  \ 1. Remove Gate 4 from `hooks/pre-commit`\n\nDelete lines 83-155 (Gate 4: Submodule-pointer-only\
+  \ commit blocker) and the corresponding `GATE_EXIT_CODES` entry. Update gate names\
+  \ array and count.\n\n### 2. Add submodule-pointer-only push gate to `hooks/pre-push`\n\
+  \nAdd a new gate inside the existing `while read` loop that:\n\n1. After the existing\
+  \ Gate 1 check, computes the diff between remote SHA and local SHA:\n   ```bash\n\
+  \   CHANGED_FILES=$(git diff --name-only \"$REMOTE_SHA\"..\"$LOCAL_SHA\" 2>/dev/null)\n\
+  \   ```\n\n2. Gets submodule paths:\n   ```bash\n   SUBMODULE_PATHS=$(git submodule\
+  \ status | awk '{print $2}')\n   ```\n\n3. Checks if ALL changed files are submodule\
+  \ pointers (gitlinks):\n   - For each file in `CHANGED_FILES`, check if it matches\
+  \ a submodule path\n   - If all files match → submodule-only push\n\n4. If submodule-only,\
+  \ extracts issue number from branch name (`feature/<N>-<slug>` → `N`) and checks\
+  \ for existing tag on the submodule:\n   ```bash\n   ISSUE_NUM=$(echo \"$LOCAL_BRANCH\"\
+  \ | grep -oP '^\\w+/\\K\\d+')\n   TAG=$(cd \"$SUBMODULE_PATH\" && git tag -l \"\
+  */$ISSUE_NUM\" --sort=-version:refname 2>/dev/null | head -1)\n   ```\n\n5. If tag\
+  \ exists: reference it in the error message\n6. If tag is missing: instruct the\
+  \ agent to create one:\n   ```bash\n   cd <submodule-path>\n   git tag -a \"<parent-repo>/<issue-number>\"\
+  \ -m \"Track submodule SHA for issue <N>\"\n   git push origin \"<parent-repo>/<issue-number>\"\
+  \n   ```\n\n7. Block the push with error message\n\n### 3. Error Message\n\n```\n\
+  BLOCKED: Submodule-pointer-only push prevented.\n\nThe branch '<branch>' contains\
+  \ only submodule pointer changes with no\nparent-repo source code modifications.\
+  \ Submodule-only bump PRs are\nagainst policy — they create review overhead with\
+  \ no functional change.\n\nLocal submodule pointer commits are fine — keep them.\n\
+  \n<IF TAG EXISTS>\nThe submodule SHA is already tracked via tag '<tag>' on the submodule\n\
+  remote. Nothing is lost.\n<ELSE>\n⚠ Submodule tag missing. Create one before continuing:\n\
+  \  cd <submodule-path>\n  git tag -a \"<parent-repo>/<issue-number>\" -m \"Track\
+  \ submodule SHA for issue <number>\"\n  git push origin \"<parent-repo>/<issue-number>\"\
+  \n</IF>\n\nTo proceed:\n  1. Continue implementation on this branch (edit source\
+  \ files)\n  2. Commit your code changes\n  3. Push again — the submodule pointer\
+  \ will accompany your code\n\nThe submodule pointer update will be included in your\
+  \ PR alongside the\nreal implementation. No need to redo the pointer commit or tag.\n\
+  ```\n\n### 4. Branch Exemptions\n\n**None.** The check applies to all branches.\
+  \ If a branch diff is entirely submodule pointer updates, it should be blocked regardless\
+  \ of branch name. Legitimate feature branches will have non-submodule implementation\
+  \ commits alongside the pointer commit, so the check won't fire.\n\n## Success Criteria\n\
+  \n| ID | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | Gate 4 no longer exists in pre-commit hook | `string` | grep for \"Submodule-pointer-only\
+  \ commit\" in `hooks/pre-commit` — must return empty |\n| SC-2 | Submodule-pointer-only\
+  \ push is blocked by pre-push hook | `behavioral` | `opencode-cli run` on branch\
+  \ with submodule-only commit → push blocked with error message |\n| SC-3 | Submodule-pointer\
+  \ push with accompanying code changes is allowed | `behavioral` | `opencode-cli\
+  \ run` on branch with submodule + code commits → push succeeds |\n| SC-4 | Error\
+  \ message references tag when tag exists | `string` | Error output contains \"tag\"\
+  \ reference when tag is present |\n| SC-5 | Error message instructs tag creation\
+  \ when tag is missing | `string` | Error output contains tag creation instructions\
+  \ when tag is absent |\n| SC-6 | No branch exemptions — check applies universally\
+  \ | `string` | grep for branch case statement in push gate — must not exempt feature/*,\
+  \ hotfix/*, pair-* |\n\n## Files Affected\n\n| File | Change |\n|------|--------|\n\
+  | `hooks/pre-commit` | Remove Gate 4 (lines 83-155) |\n| `hooks/pre-push` | Add\
+  \ submodule-pointer-only push gate |\n\n## Out of Scope\n\n- Modifying Gate 3 (submodule\
+  \ code changes in `.opencode/`) — separate concern\n- Changing the `git-workflow/tasks/pre-work.md`\
+  \ workflow — it's correct as-is\n- PR creation time checks — pre-push is the right\
+  \ layer for this\n\n## Cross-References\n\n- `git-workflow/tasks/pre-work.md` Step\
+  \ 4 — legitimate submodule pointer commit workflow\n- `000-critical-rules.md` §critical-rules-049\
+  \ — standalone submodule-only PR prohibition\n\n\U0001F916 Co-authored with AI:\
+  \ opencode (opencode/mimo-v2.5-free)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1714
+updated_at: '2026-12-03T18:50:04+00:00'
