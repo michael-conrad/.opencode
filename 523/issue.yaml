@@ -1,8 +1,274 @@
 title: '[SPEC] .issues/ git worktree + remote.md sync + texted-based body-edit task
   for issue-operations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nMake `.issues/` the primary source of truth for local issue tracking\
+  \ by converting it into a git worktree on an independent `issues-data` branch. Add\
+  \ a `remote.md` file alongside `spec.md` and `state.md` in each `.issues/N/` directory\
+  \ to decouple the canonical local spec from the remote-facing GitHub/GitBucket body.\
+  \ Add a texted-based `body-edit` task to the `issue-operations` skill that edits\
+  \ `remote.md` via discrete sub-agents with unidirectional sync to GitHub.\n\nThe\
+  \ parent repo (`opencode-config`) will auto-configure its `.issues/` worktree when\
+  \ the tooling is invoked — no manual setup, no `AGENTS.md` or `README` changes needed\
+  \ there.\n\n## Concern Scope\n\nSingle concern: **`.issues/` worktree architecture\
+  \ + `remote.md` file layout + `body-edit` task for the `issue-operations` skill.**\
+  \ All implementation lives in `michael-conrad/.opencode`.\n\nOut of scope:\n- Parent\
+  \ repo configuration (tooling auto-handles it)\n- Multi-remote sync daemons\n- Full\
+  \ rewrite of issue-operations skill\n\n## File Layout\n\nEach `.issues/N/` directory\
+  \ has three files:\n\n```\n.issues/N/spec.md    # Canonical full spec — agent's\
+  \ working copy, never synced to remote\n.issues/N/state.md   # Workflow phase tracking\n\
+  .issues/N/remote.md  # Pure markdown body — sync push reads this verbatim, no frontmatter\n\
+  ```\n\n`spec.md` holds the full canonical detail. `remote.md` holds the stakeholder-facing\
+  \ summary that gets pushed to GitHub/GitBucket. This decouples editing: the agent\
+  \ edits `spec.md` when spec detail changes, edits `remote.md` when the remote body\
+  \ needs updating. Sync push reads `remote.md` content verbatim — no frontmatter\
+  \ stripping, no composition logic. Sync metadata (timestamps, sync status) lives\
+  \ in `state.md`, not `remote.md`.\n\n## Architecture\n\n```mermaid\nflowchart LR\n\
+  \    subgraph local [\"Local Filesystem\"]\n        ISSUES[\".issues/ worktree\\\
+  n(issues-data branch)\"]\n    end\n    subgraph files [\"Per-Issue Files\"]\n  \
+  \      SPEC[\"spec.md (canonical)\"]\n        REMOTE[\"remote.md (sync body)\"]\n\
+  \        STATE[\"state.md (tracking)\"]\n    end\n    subgraph skill [\"Body-Edit\
+  \ Dispatch\"]\n        FETCH[fetch sub-agent\\nread remote.md]\n        TRANSFORM[transform\
+  \ sub-agent\\ntexted edit remote.md]\n        VERIFY[verify sub-agent\\ncheck structural\
+  \ integrity]\n        POST[post sub-agent\\ncommit + sync push]\n    end\n    subgraph\
+  \ remote [\"GitHub / GitBucket\"]\n        GH[GitHub Issue]\n        GB[GitBucket\
+  \ Issue]\n    end\n    ISSUES --> SPEC\n    ISSUES --> REMOTE\n    ISSUES --> STATE\n\
+  \    FETCH -->|read| REMOTE\n    TRANSFORM -->|texted_edit_file| REMOTE\n    VERIFY\
+  \ -->|verify| REMOTE\n    POST -->|git commit| ISSUES\n    POST -->|local-issues\
+  \ sync push| GH\n    POST -->|comment audit trail| GB\n```\n\n## Design Decisions\n\
+  \n| Decision | Resolution |\n|----------|-----------|\n| Storage model | `.issues/`\
+  \ = git worktree on orphan `issues-data` branch (files on disk for texted compatibility,\
+  \ branch-independent, piggybacks on existing remotes) |\n| Mirror direction | Local-to-remote\
+  \ for bodies; remote-to-local for comments/metadata only |\n| `remote.md` format\
+  \ | Pure markdown body — no YAML frontmatter. Sync metadata (timestamps, sync status)\
+  \ lives in `state.md`. This ensures sync-push reads `remote.md` verbatim with zero\
+  \ composition logic. |\n| Sub-agent pattern | 4 discrete single-concern dispatches\
+  \ (fetch, transform, verify, post) — prevents context pollution and scope creep\
+  \ |\n| Transform agent | Gets concern-scoped context (what to change, not why) —\
+  \ exercises judgment on how to locate and edit |\n| GitBucket body updates | Not\
+  \ possible via API (PATCH 404) — post comment with executive summary for substantive\
+  \ changes; status changes = noise, skip |\n| `.issues/` in `.gitignore` | Yes —\
+  \ parent repo ignores it since it's a linked worktree |\n| Data migration | Migrate\
+  \ existing tracked `.issues/` content from `dev` branch onto `issues-data` branch\
+  \ (preserve history) |\n| `local-issues` CLI | Manages all `.issues/` git ops —\
+  \ agent never runs raw git commands for `.issues/` |\n| `create` produces `remote.md`\
+  \ | `local-issues create` initializes `remote.md` with the same content as `spec.md`\
+  \ body, so body-edit has a file to target immediately |\n| Counter mechanism | `_next_number()`\
+  \ uses file-level locking (`fcntl.flock`) on `.counter` to prevent race conditions.\
+  \ Counter values are tracked per-directory — no duplicate numbers across open/closed\
+  \ directories. |\n\n## Key Constraints\n\n- **critical-rules-034**: orchestrator\
+  \ is pure router — must dispatch sub-agents, never edit inline\n- **critical-rules-022\
+  \ not applicable to remote.md**: the canonical detail lives in spec.md; remote.md\
+  \ is intentionally shorter as an exec summary — no body erasure safeguard needed\n\
+  - **Submodule awareness**: `.opencode/` is itself a git submodule — both parent\
+  \ and submodule need `.issues/` worktree, but tooling handles parent automatically\n\
+  - **Submodule `.git` is a file**: `gitdir: ../.git/modules/.opencode` — not a directory;\
+  \ `local-issues setup` must use `--git-dir` / `--work-tree` flags for submodule\
+  \ git commands\n- **Worktree setup order**: submodule worktree BEFORE parent orphan\
+  \ checkout — avoids `fatal: relocate_gitdir for submodule with more than one worktree`\n\
+  - **Branch naming**: The orphan branch is `issues-data` (not `.issues-data`) — git\
+  \ rejects branch names starting with `.` on most platforms (`exit status 128`)\n\
+  \n## Test Architecture\n\nAll tests use a **real temp git repository** (`git init`\
+  \ + initial commit) as the test fixture. Tests invoke `local-issues` as a subprocess\
+  \ — the same path the agent uses — and verify behavioral outcomes by inspecting\
+  \ the filesystem, git state, and subprocess exit codes.\n\nExternal API calls (GitHub\
+  \ `gh`, GitBucket) are **mocked at the subprocess level** using `unittest.mock.patch(\"\
+  subprocess.run\")` to intercept `gh issue edit`, `gh issue view`, and `gitbucket-api`\
+  \ invocations. All git operations (`git worktree add`, `git checkout`, `git commit`)\
+  \ run against the real temp repo — no mocking of git.\n\n```python\n@pytest.fixture\n\
+  def git_repo(tmp_path):\n    \"\"\"Real temp git repo with initial commit for functional\
+  \ tests.\"\"\"\n    subprocess.run([\"git\", \"init\"], cwd=tmp_path, check=True,\
+  \ capture_output=True)\n    subprocess.run([\"git\", \"config\", \"user.email\"\
+  , \"test@test.com\"], cwd=tmp_path, check=True, capture_output=True)\n    subprocess.run([\"\
+  git\", \"config\", \"user.name\", \"Test\"], cwd=tmp_path, check=True, capture_output=True)\n\
+  \    (tmp_path / \"README.md\").write_text(\"test\\n\")\n    subprocess.run([\"\
+  git\", \"add\", \"README.md\"], cwd=tmp_path, check=True, capture_output=True)\n\
+  \    subprocess.run([\"git\", \"commit\", \"-m\", \"init\"], cwd=tmp_path, check=True,\
+  \ capture_output=True)\n    yield tmp_path\n```\n\n## Items\n\n### Item 1: `local-issues\
+  \ setup` — worktree initialization\n\nAdd `cmd_setup` to `.opencode/tools/local-issues`:\n\
+  \n- Check if `.issues/` is already a git worktree on `issues-data` branch → skip\
+  \ if yes\n- Create orphan `issues-data` branch if it doesn't exist\n- Initialize\
+  \ `.issues/` as a linked worktree pointed at `issues-data`\n- Handle submodule `.git`\
+  \ file format (use `--git-dir` / `--work-tree` flags)\n- Add `.issues/` to `.gitignore`\
+  \ if not present\n- Parent repo submodule: setup submodule worktree, then if `is_parent`,\
+  \ setup parent worktree\n- Return exit code and readable status line\n\n**Files\
+  \ edited:**\n- `.opencode/tools/local-issues` — add `cmd_setup` (~150 lines)\n\n\
+  **Success criteria:**\n\n- **SC-1**: In a real temp git repo, run `local-issues\
+  \ setup`, then verify `git worktree list` output contains both the main worktree\
+  \ AND the `.issues/` worktree on the `issues-data` branch. Test: `git worktree list\
+  \ | grep \"issues-data\"` returns a line containing the path and branch name.\n\
+  - **SC-2**: In a real temp git repo with `.issues/` already set up (run `setup`\
+  \ once), run `local-issues setup` again. Verify it exits with code 0 and stderr/stdout\
+  \ contains \"already setup\" (or equivalent idempotent message). Verify `git worktree\
+  \ list` still shows exactly one `.issues/` entry (no duplicates).\n- **SC-3**: In\
+  \ a real temp git repo with setup complete and at least one issue directory created,\
+  \ run `git checkout -b test-branch`, then `ls .issues/*/spec.md` → file still readable.\
+  \ Run `git checkout -` → `ls .issues/*/spec.md` → file still readable. This tests\
+  \ that the worktree survives branch switches.\n- **SC-4**: `local-issues setup`\
+  \ creates `.gitignore` entry for `.issues/` if not present. Test: after `setup`,\
+  \ `grep '^\\.issues' .gitignore` returns a match. If `.gitignore` already contained\
+  \ `.issues/`, the file is unchanged (verify byte-for-byte match with pre-setup content).\n\
+  - **SC-23**: `local-issues setup` uses branch name `issues-data` (not `.issues-data`).\
+  \ Test: after `setup`, run `git worktree list` and verify the branch column shows\
+  \ `issues-data`, not `.issues-data`. Additionally, assert `git branch --list '.issues-data'`\
+  \ returns empty (no such branch exists).\n\n### Item 2: `local-issues sync push`\
+  \ — mirror remote.md to remote\n\nAdd `cmd_sync_push` to `.opencode/tools/local-issues`:\n\
+  \n- Read `.issues/N/remote.md` content verbatim (pure markdown, no frontmatter stripping\
+  \ needed)\n- For GitHub: call `gh issue edit N --body-file <(echo \"$body\")` via\
+  \ subprocess\n- For GitBucket: not possible via API — skip (body update is not supported)\n\
+  - Verify the mirror via API read-back (optional flag)\n- Update `.issues/N/state.md`\
+  \ with `last_sync` timestamp\n\n**Files edited:**\n- `.opencode/tools/local-issues`\
+  \ — add sync push logic (~60 lines, simpler since remote.md has no frontmatter)\n\
+  \n**Success criteria:**\n\n- **SC-6**: In a real temp git repo with `setup` complete\
+  \ and an issue with `remote.md` containing `\"# Test Body\\n\\nSome paragraph.\\\
+  n\"`, run `local-issues sync-push N` with `subprocess.run` mocked to intercept `gh\
+  \ issue edit`. Assert the intercepted subprocess call receives `remote.md` content\
+  \ verbatim (the exact bytes from the file, no frontmatter stripping, no reformatting).\
+  \ Assert exit code is 0.\n- **SC-7**: Run `local-issues sync-push N` with platform\
+  \ detected as `gitbucket`. Mock `subprocess.run` to verify no `gitbucket-api` body-update\
+  \ call is made. Assert exit code is 0 and stderr contains `\"API does not support\
+  \ body update\"`.\n- **SC-8**: After a successful `sync-push` (mocked API), read\
+  \ `.issues/N/state.md` and verify it contains `last_sync:` with an ISO 8601 timestamp.\
+  \ Test: `grep -E \"^last_sync:\" state.md` returns a match, and the timestamp parses\
+  \ as valid datetime.\n- **SC-24**: Create `remote.md` with pure markdown content\
+  \ `(\"# Heading\\n\\n- bullet 1\\n- bullet 2\\n\")` — no YAML frontmatter, no `---`\
+  \ delimiters. Run `sync-push` with mocked API. Assert the intercepted push body\
+  \ equals the file content exactly (byte-for-byte match with `open(\"remote.md\"\
+  ).read().strip()`), proving no frontmatter stripping or composition logic was applied.\n\
+  \n### Item 3: `local-issues sync pull` — fetch remote changes to remote.md\n\nAdd\
+  \ `cmd_sync_pull`:\n\n- For GitHub: `gh issue view N --json body -q .body`, write\
+  \ body to `.issues/N/remote.md` as pure markdown (no frontmatter)\n- For GitBucket:\
+  \ `gitbucket-api` read, write body to `.issues/N/remote.md` as pure markdown\n-\
+  \ Conflict detection: if local `.issues/` has uncommitted changes → warn, do NOT\
+  \ overwrite\n- Does NOT touch `.issues/N/spec.md` — the canonical spec remains local-only\n\
+  - Sync metadata (timestamps, status) goes to `state.md`, not `remote.md`\n\n**Files\
+  \ edited:**\n- `.opencode/tools/local-issues` — add sync pull logic (~60 lines)\n\
+  \n**Success criteria:**\n\n- **SC-9**: In a real temp git repo with `setup` complete\
+  \ and an issue, mock `gh issue view` to return `\"# Remote Title\\n\\nRemote paragraph.\"\
+  `. Run `sync-pull N`. Read `remote.md` and assert its content equals `\"# Remote\
+  \ Title\\n\\nRemote paragraph.\"` — pure markdown, no `---` frontmatter delimiters.\n\
+  - **SC-10**: In a real temp git repo with `setup` complete, create an issue, then\
+  \ `touch .issues/open/001-test/remote.md` and make a dirty git state (modify the\
+  \ file without committing). Run `sync-pull N`. Assert exit code is 1 and stderr\
+  \ contains `\"local changes\"` (or equivalent conflict warning). Assert `remote.md`\
+  \ was NOT overwritten (content unchanged from the dirty edit).\n- **SC-11**: After\
+  \ a successful `sync-pull` (mocked API), run `git diff .issues/*/spec.md` in the\
+  \ worktree. Assert the diff is empty — `spec.md` was not touched.\n- **SC-25**:\
+  \ After `sync-pull` (mocked API returning markdown body), read `remote.md` and assert\
+  \ `open(\"remote.md\").read()` does NOT start with `\"---\"`. The file contains\
+  \ pure markdown — no YAML frontmatter block.\n\n### Item 4: `body-edit` task in\
+  \ issue-operations skill\n\nAdd task file `.opencode/skills/issue-operations/tasks/body-edit.md`\
+  \ with 4-agent dispatch:\n\n1. **fetch agent**: Read current `.issues/N/remote.md`\
+  \ body via `read` tool, return `{ current_body, issue_number, platform, remote_md_path\
+  \ }`\n2. **transform agent**: Apply texted script to `.issues/N/remote.md` using\
+  \ `texted_edit_file`, return `{ success, summary_of_changes }`\n3. **verify agent**:\
+  \ Post-edit structural check only — verify valid markdown, no corruption. Does NOT\
+  \ check body length (remote.md is intentionally shorter than spec.md). Does NOT\
+  \ check frontmatter integrity (remote.md has no frontmatter). Return `{ pass, issues\
+  \ }`\n4. **post agent**: Commit `.issues/` changes, run `local-issues sync push\
+  \ N`, return `{ sync_status, url }`\n\n**Files created:**\n- `.opencode/skills/issue-operations/tasks/body-edit.md`\
+  \ (~200 lines, < 3000 word limit)\n  - Frontmatter: `name: body-edit`, `triggers_on:\
+  \ body edit, edit body, edit issue body, update issue body`\n\n**Files edited:**\n\
+  - `.opencode/skills/issue-operations/SKILL.md` — add `body-edit` to task table (single\
+  \ entry, no duplicates)\n\n**Success criteria:**\n\n- **SC-12**: Read `body-edit.md`\
+  \ task file. Assert it contains exactly 4 sub-agent dispatch sections (fetch, transform,\
+  \ verify, post) with clearly delineated input/output contracts. Assert the fetch\
+  \ section reads `remote.md` (not `spec.md`). Assert the transform section specifies\
+  \ `texted_edit_file` as the editing tool.\n- **SC-13**: Read `body-edit.md` task\
+  \ file. Search for `spec.md` references in the **transform agent section only**.\
+  \ Assert zero matches — the transform agent targets `remote.md` exclusively. (`spec.md`\
+  \ may appear in other sections for context, but never as the transform target.)\n\
+  - **SC-14**: Read `body-edit.md` task file. Assert the transform section explicitly\
+  \ references `texted_edit_file` (not `edit`, not `write`, not any other file-editing\
+  \ tool). This is verified by searching for the string `texted_edit_file` within\
+  \ the transform agent section.\n- **SC-15**: Read `body-edit.md` task file. Assert\
+  \ the **verify agent section** does NOT contain `0.8 * len` or any body-length ratio\
+  \ check. Assert it does NOT contain `frontmatter` integrity verification. Assert\
+  \ it DOES contain structural checks (valid markdown, no corruption indicators like\
+  \ truncated lines or missing closing markers).\n- **SC-16**: In a real temp git\
+  \ repo with `setup` complete, create an issue, write `remote.md` with content, mock\
+  \ the GitHub API (`gh issue edit`), then run `local-issues sync-push N`. Assert\
+  \ the mock received the exact `remote.md` content (byte-for-byte match). This end-to-end\
+  \ test verifies the full push pipeline from file to API.\n- **SC-26**: Parse `SKILL.md`\
+  \ task routing table (the markdown table in the file). Count rows where the first\
+  \ column (Task column) is `body-edit`. Assert count equals 1. This is a structural\
+  \ test because routing tables are declarative configuration, not behavioral code\
+  \ — duplicate routing entries cause dispatch ambiguity, which is a structural defect.\n\
+  \n### Item 5: Update `platforms/github-mcp/SKILL.md` mirror protocol\n\nCurrent\
+  \ protocol says \"agent NEVER edits spec.md directly\" — update to reflect the `remote.md`\
+  \ architecture:\n\n- Change \"NEVER edits spec.md\" to \"edits remote.md for remote\
+  \ body changes; spec.md is the canonical full spec\"\n- Document the three-file\
+  \ layout (spec.md, state.md, remote.md) with format notes:\n  - `spec.md` — YAML\
+  \ frontmatter + full spec body, edited when spec detail changes\n  - `state.md`\
+  \ — YAML frontmatter + workflow phase + sync timestamps\n  - `remote.md` — pure\
+  \ markdown body (no frontmatter), edited via body-edit task, read verbatim for sync\
+  \ push\n- Document mirror flow: local edit to remote.md → verify → sync push to\
+  \ GitHub\n\n**Files edited:**\n- `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md`\
+  \ — update mirror protocol section (~20 lines)\n\n**Success criteria:**\n\n- **SC-17**:\
+  \ In a real `.opencode` checkout, `grep -c \"NEVER edits spec\" platforms/github-mcp/SKILL.md`\
+  \ returns 0. The old prohibition is removed.\n- **SC-18**: `grep \"remote.md\" platforms/github-mcp/SKILL.md`\
+  \ returns at least one match. The new file is documented.\n- **SC-19**: `grep \"\
+  body-edit\" platforms/github-mcp/SKILL.md` returns at least one match. The task\
+  \ is referenced as the mechanism for remote body edits.\n- **SC-27**: `grep -E \"\
+  pure markdown|no frontmatter|verbatim\" platforms/github-mcp/SKILL.md` returns at\
+  \ least one match in the section describing `remote.md` format. This verifies the\
+  \ format is documented.\n\n### Item 6: Data migration of existing tracked `.issues/`\
+  \ content\n\nMigrate tracked `.issues/` files from `dev` branch onto the new `issues-data`\
+  \ branch:\n\n- Parent repo: 16 tracked files across `.issues/`\n- Submodule: 20\
+  \ tracked files across `.opencode/.issues/`\n\n`local-issues setup --migrate` handles\
+  \ this: reads tracked `.issues/` from `dev`, creates `issues-data` branch, writes\
+  \ files there, removes from `dev` tracking\n\n**Files edited:**\n- `.opencode/tools/local-issues`\
+  \ — add `--migrate` flag to `setup` command (~80 lines)\n\n**Success criteria:**\n\
+  \n- **SC-20**: In a real temp git repo with `.issues/` files tracked on the current\
+  \ branch, run `local-issues setup --migrate`. After completion, verify: (1) `git\
+  \ ls-tree HEAD -- .issues` returns empty (files removed from current branch tracking),\
+  \ (2) `git ls-tree issues-data -- .issues` lists the migrated files, (3) `git worktree\
+  \ list` shows `.issues/` on `issues-data` branch.\n- **SC-21**: After `setup --migrate`,\
+  \ verify `.gitignore` contains `.issues/` entry. Test: `grep '^\\.issues' .gitignore`\
+  \ returns a match.\n- **SC-22**: After `setup --migrate`, run `local-issues setup\
+  \ --rollback-migration`. Verify: (1) `.issues/` files are restored to the current\
+  \ branch (`git ls-tree HEAD -- .issues` lists files again), (2) `.gitignore` no\
+  \ longer contains `.issues/` entry (`grep` returns no match), (3) `git worktree\
+  \ list` no longer shows `.issues/` as a worktree.\n\n### Item 7: `local-issues create`\
+  \ initializes `remote.md`\n\nUpdate `cmd_create` in `.opencode/tools/local-issues`\
+  \ to write `remote.md` alongside `spec.md` and `state.md` when a new issue is created.\
+  \ The `remote.md` content is initialized as pure markdown containing the same body\
+  \ text as `spec.md` (extracted via `_extract_exec_summary`).\n\nThis ensures the\
+  \ `body-edit` task always has a `remote.md` file to target — no prerequisite `sync-pull`\
+  \ required before first edit.\n\n**Files edited:**\n- `.opencode/tools/local-issues`\
+  \ — update `cmd_create` to write `remote.md` (~10 lines)\n\n**Success criteria:**\n\
+  \n- **SC-28**: In a real temp git repo with `setup` complete, run `local-issues\
+  \ create --title \"test\" --labels \"test\"`. Then `ls .issues/open/001-*/remote.md`\
+  \ returns the file path. This is a real filesystem check on a real git repo — no\
+  \ mocking.\n- **SC-29**: After SC-28, run `head -1 .issues/open/001-*/remote.md`.\
+  \ Assert the first line does NOT start with `---` (no YAML frontmatter). The file\
+  \ is pure markdown.\n- **SC-30**: In a real temp git repo with `setup` complete,\
+  \ run `local-issues create --title \"first\"`, then run `local-issues create --title\
+  \ \"second\"`. Assert the second issue's directory name starts with `002-` (number\
+  \ is `2`, no duplicate). Also verify no two directories under `.issues/open/` have\
+  \ the same number prefix by listing all directories and checking the numeric prefixes\
+  \ are unique.\n\n## Files Changed\n\n| File | Action | Item |\n|------|--------|------|\n\
+  | `.opencode/tools/local-issues` | Edit (add ~300 lines total) | 1, 2, 3, 6, 7 |\n\
+  | `.opencode/skills/issue-operations/tasks/body-edit.md` | Create (~200 lines) |\
+  \ 4 |\n| `.opencode/skills/issue-operations/SKILL.md` | Edit (~5 lines) | 4 |\n\
+  | `.opencode/skills/issue-operations/platforms/github-mcp/SKILL.md` | Edit (~20\
+  \ lines) | 5 |\n\n## Risks\n\n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Worktree setup order causes submodule errors | Medium | High | Setup order: submodule\
+  \ first, parent second |\n| `git submodule update` wipes worktree | Low | High |\
+  \ `--no-checkout` flag when `issues-data` worktree present on submodule |\n| Parent\
+  \ auto-configuration fails silently | Medium | Medium | Add `--dry-run` flag for\
+  \ debugging |\n| GitBucket API 404 unchanged (no body update) | Certain | Medium\
+  \ | Comment audit trail for substantive changes; skip status changes |\n| spec.md\
+  \ and remote.md diverge without flagging | Low | Medium | state.md tracks sync status;\
+  \ body-edit only edits remote.md |\n| Branch name `.issues-data` rejected by git\
+  \ | High | Critical | Use `issues-data` (no leading dot) — git rejects branch names\
+  \ starting with `.` on most platforms |\n| remote.md frontmatter causes composition\
+  \ logic in sync-push | Medium | Medium | remote.md is pure markdown with no frontmatter;\
+  \ sync metadata lives in state.md only |\n| Duplicate `body-edit` entry in SKILL.md\
+  \ routing table | Low | Low | Ensure exactly one entry in task table |\n| `create`\
+  \ doesn't initialize remote.md | Medium | Medium | `cmd_create` writes `remote.md`\
+  \ with extracted exec summary body |\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:43:16+00:00'
-updated_at: '2026-12-03T19:43:16+00:00'
+updated_at: '2026-12-03T19:43:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/523
