@@ -81,7 +81,7 @@ labels:
 status: closed
 title: '[SPEC] Fix remaining ~28 standalone skill cards — per-step dispatch, pre-flight
   gate'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:29+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2056
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -91,3 +91,4 @@ sweep_evidence: Spec-fix adding Pre-Flight Gate, per-step dispatch, and TDT voca
   gates, dispatch-string tables) no longer exists in the live deck — the old cards
   live only under attic/skills/ and live cards use plain skill descriptions.
 number: 2056
+remote_url: https://github.com/michael-conrad/.opencode/issues/2056
