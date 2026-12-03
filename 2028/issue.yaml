@@ -1,8 +1,92 @@
 title: '[BUG] Missing task files: research-card-consultation.md, interdependency-check.md,
   pipeline-readiness-gate.md referenced by spec-creation pipeline but do not exist'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Missing Task Files
+
+
+  Three task files referenced by the spec-creation pipeline (SKILL.md) do not exist
+  in the expected locations:
+
+
+  ### 1. `research-card-consultation.md`
+
+
+  - **Referenced by**: spec-creation pipeline step 4
+
+  - **Expected location**: `spec-creation-decomposition/tasks/research-card-consultation.md`
+
+  - **Status**: File does not exist in any task directory
+
+  - **Impact**: Step 4 of the spec-creation pipeline cannot execute. Sub-agents dispatched
+  for this step receive FILE_NOT_FOUND.
+
+
+  ### 2. `interdependency-check.md`
+
+
+  - **Referenced by**: spec-creation pipeline step 20
+
+  - **Expected location**: `spec-creation-decomposition/tasks/interdependency-check.md`
+
+  - **Status**: File does not exist in any task directory
+
+  - **Impact**: Step 20 of the spec-creation pipeline cannot execute. Sub-agents dispatched
+  for this step receive FILE_NOT_FOUND.
+
+
+  ### 3. `pipeline-readiness-gate.md`
+
+
+  - **Referenced by**: spec-creation pipeline step 14
+
+  - **Expected location**: `spec-creation-decomposition/tasks/pipeline-readiness-gate.md`
+
+  - **Actual location**: `spec-creation-validation/tasks/pipeline-readiness-gate.md`
+
+  - **Status**: File exists but in the wrong directory
+
+  - **Impact**: Sub-agents dispatched to `spec-creation-decomposition/tasks/` cannot
+  find it. The pipeline step fails with FILE_NOT_FOUND.
+
+
+  ## Root Cause
+
+
+  The spec-creation SKILL.md pipeline references task files that were never created
+  (research-card-consultation, interdependency-check) or were placed in the wrong
+  sub-skill directory (pipeline-readiness-gate). This is a skill deck authoring defect
+  — the pipeline was designed with steps that have no corresponding task files.
+
+
+  ## Impact
+
+
+  Every agent that follows the spec-creation pipeline literally will encounter FILE_NOT_FOUND
+  errors on steps 4, 14, and 20. The agent must either skip these steps (producing
+  an incomplete spec) or inline the work (bypassing the pipeline discipline).
+
+
+  ## Suggested Fix
+
+
+  1. Create `spec-creation-decomposition/tasks/research-card-consultation.md` with
+  the procedure for consulting research cards
+
+  2. Create `spec-creation-decomposition/tasks/interdependency-check.md` with the
+  procedure for checking conflicting open specs
+
+  3. Move or symlink `pipeline-readiness-gate.md` from `spec-creation-validation/tasks/`
+  to `spec-creation-decomposition/tasks/`, or update the pipeline reference
+
+
+  ## Discovered During
+
+
+  Session 2026-07-20, spec #7 creation for hermes-ingest-pubmed. The agent dispatched
+  sub-agents for these steps and received FILE_NOT_FOUND errors.
+
+  '
 created_at: '2026-12-03T20:27:34+00:00'
-updated_at: '2026-12-03T20:27:34+00:00'
+updated_at: '2026-12-03T20:27:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2028
