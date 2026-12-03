@@ -1,0 +1,8 @@
+title: '[SPEC] Comprehensive terminology standardization Phase 2: purge all "dispatch",
+  "invoke", "load" — only "call" for skill(), only "task()" for sub-agents'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:48:43+00:00'
+updated_at: '2026-12-03T19:48:43+00:00'
