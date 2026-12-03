@@ -1,8 +1,36 @@
 title: '[BUG] local-issues create --number .opencode#N creates issue under opencode-config
   instead of .opencode'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\n`local-issues create --number .opencode#1125 --title \"test\"\
+  ` parses the qualified form `.opencode#1125`, resolves the `.opencode` submodule\
+  \ path, and chdir's into it correctly — but then `_resolve_repo_name()` returns\
+  \ the wrong name, causing the issue to be created under `opencode-config#1125` instead\
+  \ of `.opencode#1125`.\n\n## Root Cause\n\n`_resolve_repo_name()` at `local-issues:1167-1180`\
+  \ walks up parent directories from the tool script looking for `.gitmodules`:\n\n\
+  ```python\ndef _resolve_repo_name() -> str:\n    tool_script = Path(__file__).resolve()\n\
+  \    for parent in tool_script.parents:\n        if (parent / \".gitmodules\").exists():\n\
+  \            return parent.name\n```\n\n`.gitmodules` only exists in the root repo\
+  \ (`opencode-config`). When `_ensure_repo()` chdir's into `.opencode` (a submodule),\
+  \ `_resolve_repo_name()` still climbs past the submodule boundary to `opencode-config`\
+  \ and returns that name instead of `.opencode`.\n\n## Reproduction\n\nGiven a repo\
+  \ structure where `opencode-config` has `.opencode` as a submodule with `.gitmodules`\
+  \ entry:\n\n```\ncd opencode-config\n.opencode/tools/local-issues create --number\
+  \ .opencode#1125 --title \"test\" --labels SPEC-FIX\n```\n\nExpected: `.opencode#1125`\
+  \ created in `.opencode/.issues/`\nActual: `opencode-config#1125` created in `.issues/`\n\
+  \n## Evidence\n\n- `list` output correctly shows existing `.opencode#1120` with\
+  \ `spec_path=.opencode/.issues`\n- But `create --number .opencode#NNN` creates under\
+  \ `opencode-config#NNN` in `.issues/`\n- The `_ensure_repo(\".opencode\")` call\
+  \ at line 719 does `chdir` into the repo correctly\n- But `current_repo_name = _resolve_repo_name()`\
+  \ at line 720 always returns the root name\n\n## Suggested Fix\n\n`_resolve_repo_name()`\
+  \ should resolve the repo name from the actual git remote or the directory name\
+  \ when inside a submodule, not by walking up to `.gitmodules`. For example, it could\
+  \ check the basename of the current directory if it has its own `.git` ref.\n\n\
+  ## Labels\n\nbug\n\n## AI Agent Instructions\n\nThis issue is an executive summary\
+  \ for human stakeholders. The authoritative fix spec should read the local source\
+  \ code in `tools/local-issues` for implementation details. AI agents MUST NOT base\
+  \ implementation on this summary alone.\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T20:18:29+00:00'
-updated_at: '2026-12-03T20:18:29+00:00'
+updated_at: '2026-12-03T20:18:35+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1127
