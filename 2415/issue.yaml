@@ -1,8 +1,20 @@
 title: '[BUG] Release/build verification gate satisfiable with -xtest — green build
   with zero tests run produces untested releases'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "> **Full spec and artifacts: [`.opencode/.issues/2416/`](https://github.com/michael-conrad/.opencode/tree/issues-data/.opencode/.issues/2416/)**\
+  \ — this issue is a condensed exec summary; the authoritative spec lives in the\
+  \ `issues-data` branch.\n>\n> **Local artifacts:** `.opencode/.issues/2416/` — implementation\
+  \ plan, card catalogue, dependency contracts, research, designs, audit findings\n\
+  \n## Problem\n\nThe build-verification discipline in `Butter/AGENTS.md` can be satisfied\
+  \ with `-xtest`, which silently skips all test execution while still reporting `BUILD\
+  \ SUCCESSFUL`. An agent can pass the \"build passes\" gate, report release-ready,\
+  \ and produce a release with zero tests run — an untested/unusable release. This\
+  \ is a systemic gap distinct from #2340 (which assumes the canonical build/test\
+  \ command actually runs tests).\n\n## Impact\n\n- Release/build verification runs\
+  \ actual tests — no more false green with zero tests\n- Dev builds retain `-xtest`\
+  \ for iteration speed  \n- Known broken test fixed so the gate is usable\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)"
 created_at: '2026-12-03T20:33:45+00:00'
-updated_at: '2026-12-03T20:33:45+00:00'
+updated_at: '2026-12-03T20:33:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2415
