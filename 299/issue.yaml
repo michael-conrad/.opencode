@@ -1,7 +1,214 @@
 title: '[PLAN] Behavioral Test Assertions — Dispatch-Failure Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #296
+
+
+  ## Goal
+
+
+  Add dispatch-failure detection to the behavioral test harness so empty dispatch
+  output is never evaluated by assertion functions. Guard all 5 assertion functions
+  to return INCONCLUSIVE (exit code 2) when dispatch failed, and update the test runner
+  to distinguish exit code 2 from exit code 1.
+
+
+  ## Architecture
+
+
+  Two files modified in-place. `helpers.sh` gains a dispatch-success gate in `behavior_run`
+  that detects empty stdout + model-not-found in stderr, sets `BEHAVIOR_DISPATCH_FAILED=1`.
+  All 5 assertion functions check this flag and return exit code 2 with INCONCLUSIVE
+  message before evaluating. `run-all.sh` updated to count and report INCONCLUSIVE
+  results separately from FAILED results.
+
+
+  ## Tech Stack
+
+
+  - Bash (test harness)
+
+  - `opencode-cli run` (model dispatch, v1.14.31)
+
+  - `timeout` (circuit breaker)
+
+  - Exit code convention: 0 = PASS, 1 = FAIL, 2 = INCONCLUSIVE
+
+
+  ## File Structure
+
+
+  | File | Action | Responsibility |
+
+  | -- | -- | -- |
+
+  | `.opencode/tests/behaviors/helpers.sh` | Modify | `behavior_run`: add dispatch-failure
+  gate; all 5 assertion functions: add `BEHAVIOR_DISPATCH_FAILED` guard |
+
+  | `.opencode/tests/behaviors/run-all.sh` | Modify | Count and report exit code 2
+  as INCONCLUSIVE separate from exit code 1 FAILED |
+
+
+  STATUS: in progress — assertion guards, Step 1
+
+
+  ### Phase 1: Update helpers.sh — Dispatch-Failure Gate + Assertion Guards
+
+
+  **Why this phase exists:** The fundamental defect is in `behavior_run` silently
+  discarding the CLI exit code and all assertions evaluating empty stdout. This phase
+  fixes the root cause at both the dispatch and assertion level.
+
+
+  **What it must accomplish:**
+
+  - `behavior_run` detects empty stdout + `ProviderModelNotFoundError`/`Model not
+  found` in stderr
+
+  - Sets `BEHAVIOR_DISPATCH_FAILED=1` and writes HARNESS_FAILURE message before returning
+
+  - All 5 assertion functions check `BEHAVIOR_DISPATCH_FAILED` and return exit code
+  2 with INCONCLUSIVE message
+
+
+  **How to verify completion:**
+
+  - Behavioral test with intentionally broken model name → all assertions return INCONCLUSIVE
+  (exit code 2), no false PASS/FAIL
+
+  - Behavioral test with valid model name → assertions return PASS/FAIL as before
+
+  - Grep for `BEHAVIOR_DISPATCH_FAILED` in helpers.sh confirms 6 guarded locations
+  (1 setter + 5 checkers)
+
+
+  **What could go wrong:**
+
+  - Exit code 2 already used by something else in the shell pipeline → verify no other
+  exit code 2 usage
+
+  - `behavior_run` called from multiple entry points → verify all callers handled
+
+
+  **Dependencies:** None — standalone fix. #294 (model config) is a prerequisite only
+  for the integration test in Phase 3.
+
+
+  #### Task 1: Gate behavior_run + Guard Assertions
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Write behavioral test | Dispatch clean-room `opencode-cli run` with intentionally
+  broken model name. RED: assertions return false PASS on empty stdout (current behavior).
+  |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL (exit code 1) — false PASS detected.
+  INCONCLUSIVE (exit code 2) → escalate. |
+
+  | Step 3 | Modify helpers.sh | Add dispatch-failure gate in `behavior_run`: `grep
+  -q "ProviderModelNotFoundError\|Model not found" stderr.log && set BEHAVIOR_DISPATCH_FAILED=1`.
+  Guard all 5 assertions with `if [ "${BEHAVIOR_DISPATCH_FAILED:-0}" = "1" ]; then
+  echo "INCONCLUSIVE"; return 2; fi`. |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — assertions now return INCONCLUSIVE
+  on broken model. INCONCLUSIVE → escalate. |
+
+  | Step 5 | Commit | `fix: gate behavior_run against empty dispatch output, guard
+  all assertions` |
+
+
+  ---
+
+
+  ### Phase 2: Update run-all.sh — INCONCLUSIVE Reporting
+
+
+  **Why this phase exists:** The test runner currently treats all non-zero exits as
+  FAILED. After Phase 1, exit code 2 means INCONCLUSIVE — the runner must distinguish
+  this to avoid reporting dispatch failures as behavioral violations.
+
+
+  **Dependencies:** Phase 1 (exit code 2 now returned by guarded assertions)
+
+
+  #### Task 2: Distinguish Exit Code 2 in run-all.sh
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Write behavioral test | RED: run-all.sh reports exit code 2 as FAILED
+  |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL (exit code 1), not INCONCLUSIVE
+  |
+
+  | Step 3 | Modify run-all.sh | Add: `if [ $exit_code -eq 2 ]; then INCONCLUSIVE=$((INCONCLUSIVE
+  + 1)); elif [ $exit_code -ne 0 ]; then FAILED=$((FAILED + 1)); fi`. Update results
+  summary to show INCONCLUSIVE count separately. |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS; INCONCLUSIVE → escalate |
+
+  | Step 5 | Commit | `fix: distinguish exit code 2 INCONCLUSIVE from exit code 1
+  FAILED in test runner` |
+
+
+  ---
+
+
+  ### Phase 3: Integration Test
+
+
+  **Why this phase exists:** Verification that the full pipeline works end-to-end:
+  dispatch failure → INCONCLUSIVE → correct reporting. Phases 1-2 could pass in isolation
+  but fail together.
+
+
+  **Dependencies:** Phases 1-2, #294 (model config seeding for valid dispatch path)
+
+
+  #### Task 3: End-to-End Integration Test
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Run with broken model | `behavior_run` with nonexistent model name →
+  verify all assertions INCONCLUSIVE |
+
+  | Step 2 | Run with valid model | `behavior_run` with installed model → verify assertions
+  PASS/FAIL normally |
+
+  | Step 3 | Verify run-all.sh output | INCONCLUSIVE and FAILED counted separately
+  in summary |
+
+  | Step 4 | Commit (if changes needed) | Any integration fixes |
+
+
+  ## Related Skills
+
+
+  - `verification-before-completion` — Phase exit verification
+
+  - `test-driven-development` — Behavioral RED/GREEN pattern
+
+
+  ## Cross-References
+
+
+  - #294 (prerequisite: model config seeding)
+
+  - #295 (sibling: TDD instructions acknowledge INCONCLUSIVE)
+
+  - #91 (same class: metadata-as-evidence prohibition)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:24:58+00:00'
-updated_at: '2026-12-03T19:24:58+00:00'
+updated_at: '2026-12-03T19:25:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/299
