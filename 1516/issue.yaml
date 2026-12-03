@@ -7,4 +7,15 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: '"local" skill nonexistent; issues skill covers it'
 closed_at: '2026-10-05T00:00:00+00:00'
-updated_at: '2026-12-03T17:52:46+00:00'
+updated_at: '2026-12-03T18:46:28+00:00'
+body: '**Defects:** D3=NO_TDT, D4=FAIL
+
+
+  Two narrative sentences add zero dispatch info: "Untracked work is work that can
+  be lost. Even local issues deserve structured tracking." = value judgments.
+
+
+  **Fix:** Replace with: "Use when local .issues/ directory tracking is needed for
+  GitHub Issues. Routes to YAML frontmatter and markdown files. REQUIRED before any
+  local issue operation."'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1516
