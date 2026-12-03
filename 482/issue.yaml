@@ -1,7 +1,136 @@
 title: '[SPEC-FIX] Skill deck lacks enforcement gates for audit chain compliance'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The skill deck enables systematic bypass of the adversarial audit chain. During
+  PR #478 closure verification, every mandatory gate was bypassed without any deck-level
+  enforcement stopping it:
+
+
+  1. `verify-merge.md` Step 2 dispatches via `task(subagent_type="general")` with
+  inline prompt instead of routing through `adversarial-audit --task closure-verification`
+  — the deck literally instructs bypass
+
+  2. No rule says "audit result must contain `cross_validation` with 2+ different-family
+  entries or HALT"
+
+  3. No rule says "audit chain task files require spec→plan→approval before modification"
+
+  4. No rule says "orchestrator overrides auditor FAIL verdict = CRITICAL VIOLATION"
+
+  5. No rule says "creating a spec via raw API call bypassing brainstorming→spec-creation→spec-audit
+  = CRITICAL VIOLATION"
+
+
+  ## Root Cause
+
+
+  The adversarial audit infrastructure exists but the skill deck has no enforcement
+  rules that make bypass structurally impossible. The chain is "recommended" but not
+  enforced — every step can be skipped with no consequence.
+
+
+  ## Fixes
+
+
+  ### Fix 1: `skills/verify-merge.md` Step 2 — remove `task(general)` bypass path
+
+
+  Replace the `task(subagent_type="general", prompt=...)` pattern with a direct skill
+  invocation:
+
+  ```
+
+  adversarial-audit --task closure-verification --pr <N>
+
+  ```
+
+  Add a yaml+symbolic rule: "closure-verification MUST route through adversarial-audit
+  skill, not task(general)"
+
+
+  ### Fix 2: Add procedural compliance gate to `verify-merge.md`
+
+
+  After audit returns, verify:
+
+  - `cross_validation` has exactly 2 entries from different model families
+
+  - `overall_consensus` is PASS or FAIL (never null)
+
+  - If FAIL → HALT, present bidirectional findings, do NOT close issues or modify
+  state
+
+
+  ### Fix 3: Add deck-level rule: "audit chain files require spec→plan→approval before
+  modification"
+
+
+  New rule in `000-critical-rules.md` or the adversarial-audit SKILL.md:
+
+  "Any modification to `skills/adversarial-audit/tasks/*.md` or `skills/git-workflow/tasks/cleanup/verify-merge.md`
+  requires spec creation → approval → plan → implementation. Direct edits to audit
+  chain files are CRITICAL VIOLATIONS."
+
+
+  ### Fix 4: Add deck-level rule: "orchestrator override of auditor FAIL = CRITICAL
+  VIOLATION"
+
+
+  New rule: "When dual cross-family auditors return FAIL for any criterion, the orchestrator
+  MUST NOT close issues, modify issue state, or declare PASS. The correct action is
+  HALT with bidirectional findings presented."
+
+
+  ### Fix 5: Add deck-level rule: "Issues created via API without workflow = CRITICAL
+  VIOLATION"
+
+
+  New rule: "Creating GitHub Issues via raw API (github_issue_write) without going
+  through brainstorming → spec-creation → adversarial-audit --task spec-audit → approval-gate
+  → writing-plans is prohibited."
+
+
+  ## Context
+
+
+  - Reproducible: every time in this session
+
+  - Affected files: `skills/git-workflow/tasks/cleanup/verify-merge.md`, `skills/adversarial-audit/tasks/closure-verification.md`,
+  `000-critical-rules.md` (or adversarial-audit SKILL.md)
+
+  - Dependencies: #480 (addresses the criteria contradiction — this spec is complementary,
+  not duplicative)
+
+
+  ## Verification
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|-------------|
+
+  | SC-1 | `verify-merge.md` Step 2 dispatches via skill, not `task(general)` | grep
+  for `task.*subagent.*general` in Step 2 — absent |
+
+  | SC-2 | Procedural compliance gate exists after audit | grep for `cross_validation`
+  in verify-merge.md |
+
+  | SC-3 | Rule exists: audit chain files locked behind spec→plan→approval | grep
+  for rule title containing "audit chain" |
+
+  | SC-4 | Rule exists: orchestrator cannot override auditor FAIL | grep for "override"
+  in adversarial-audit symbolic rules |
+
+  | SC-5 | Rule exists: issue creation requires workflow | grep for "raw API" or "bypass"
+  in critical rules |
+
+  | SC-6 | Behavioral tests pass | `bash .opencode/tests/behaviors/run-all.sh` |
+
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash) 🔄 working'
 created_at: '2026-12-03T19:39:51+00:00'
-updated_at: '2026-12-03T19:39:51+00:00'
+updated_at: '2026-12-03T19:39:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/482
