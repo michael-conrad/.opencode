@@ -4,9 +4,91 @@ status: closed
 labels:
 - bug
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2575/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2575/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2575/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  The pre-rip audit discipline made FAIL the default verdict at every spec-audit level.
+  The old evaluator''s rule, verbatim (attic `skills/audit/tasks/spec-audit-evaluator.md`):
+  *"Default assumption: FAIL. The default verdict for every criterion is FAIL unless
+  the evidence 100% supports a clean PASS with no caveats, concerns, or notes. Any
+  hedging, partial evidence, or uncertainty results in FAIL."* — with "no INCONCLUSIVE,
+  no ''PASS with concerns''", any check failure failing the aggregate, and the FAIL
+  path looping diagnose → remediate → re-audit until every previously failing item
+  passed, escalating only when unremediable (attic `skills/audit/SKILL.md`).
+
+
+  The #2490 rip-and-replace retired this discipline with the rest of the old deck,
+  and #2550''s rebuilt validation path never re-admitted it: the new `validation-standards.md`
+  passes a spec when none of seven enumerated defect classes is present, binds the
+  reviewer to an anti-churn filter, and caps the loop at one revision round ("One
+  bounded loop ... not retried indefinitely"); the spec card''s validate step halts
+  after one persistent FAIL.
+
+
+  Observed failure (2026-10-10): the on-demand spec audit of .opencode#2563 returned
+  PASS while its reviewer disclosed a substantive factual imprecision in the spec
+  — Item 1''s RED narrative claims element (a) "verified absent" while `git-workflow-branch`
+  item 2 already carries parent-trunk freshness — as a "non-finding observation".
+  Under the restored discipline that is an automatic FAIL: a spec shipping with a
+  disclosed-but-unfixed imprecision ships an unverified claim, and the PASS verdict
+  asserted a cleanliness the artifact did not have.
+
+
+  ## Final what
+
+
+  Amend `.opencode/skills/spec/references/validation-standards.md` (the deck''s single
+  validation criteria source) and the `spec` card''s validate step to restore the
+  automatic-fail discipline:
+
+
+  1. **Verdict contract** — PASS is returned only when the reviewer reports zero findings,
+  with no caveats, concerns, or notes attached to any criterion''s verdict; any reported
+  finding — an enumerated defect class or any other correction, imprecision, factual
+  error, or gap affecting correctness or the stated requirements — produces FAIL naming
+  each finding and its ground; substantive observations are always reported as findings,
+  never passed off as non-finding notes.
+
+  2. **Loop** — the revise → re-audit cycle repeats until a zero-finding verdict;
+  each iteration revises the named findings in the artifact in place; escalation to
+  the developer fires only when the audit cannot reach a zero-finding verdict by revision
+  (a persistent finding or non-convergence), carrying the specific findings, their
+  root cause, and what is needed; findings are never negotiated away.
+
+  3. **Ledger** — the deck-debt ledger records the restoration''s provenance (old
+  rule text, #2490 retirement, observed failure).
+
+
+  The seven defect classes remain the criterion-defect taxonomy; the PASS bar is no
+  longer "no enumerated defect" but zero findings of any kind.
+
+
+  Evidence base: attic `skills/audit/tasks/spec-audit-evaluator.md` and `skills/audit/SKILL.md`
+  (old rule text, preserved under tag `pre-rip`); attic `skills/spec-creation/tasks/validate.md`
+  (aggregate verdict: FAIL = one or more checks fail); observed failure: 2026-10-10
+  on-demand audit of .opencode#2563 (PASS with disclosed imprecision, session record);
+  .opencode#2332 session evidence of the old DiMo spec-audit chain; developer directive
+  2026-10-10 ("any finding is an automatic fail requiring revision and re-auditing
+  — re-audit and revise until 100% clean").
+
+
+  Full success criteria, requirements, per-SC items, and edge cases live in the spec
+  under **Local artifacts** above.
+
+  '
 created_at: '2026-10-11T01:28:15+00:00'
-updated_at: '2026-12-03T17:57:05+00:00'
+updated_at: '2026-12-03T19:01:46+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2575
 closed_at: '2026-10-11T01:52:30+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2575
