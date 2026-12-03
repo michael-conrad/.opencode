@@ -1,7 +1,8 @@
 title: '[SPEC] Remove outdated GitBucket API deficiency documentation'
 status: closed
 labels:
-- SPEC,needs-approval
+- spec
+- approved-for-pr
 body: "---\ntitle: \"[SPEC] Remove outdated GitBucket API deficiency documentation\"\
   \nstatus: draft\ncreated: 2026-07-13\nlicense: MIT\nprovenance: AI-generated\nissue:\
   \ .opencode#1922\nauthors:\n  - OpenCode (ollama-cloud/deepseek-v4-flash)\n---\n\
@@ -103,7 +104,7 @@ body: "---\ntitle: \"[SPEC] Remove outdated GitBucket API deficiency documentati
   \ |\n| single-task | 1 | Single `plan.md` file | single PR |\n\n---\nCo-authored\
   \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-07-14T00:31:03+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:53:19+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -113,3 +114,4 @@ sweep_evidence: All targeted paths (.opencode/skills/issue-operations/platforms/
   files inside retired attic content is moot.
 number: 1922
 github_url: https://github.com/michael-conrad/.opencode/issues/1922
+remote_url: https://github.com/michael-conrad/.opencode/issues/1922
