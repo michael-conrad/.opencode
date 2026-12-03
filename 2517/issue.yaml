@@ -1,8 +1,68 @@
 title: 'Agent bypasses behavioral test framework: ad-hoc opencode run replaces the
   tests-v2 harness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  While executing #2516''s SC-3 (behavioral verification), the agent ran an ad-hoc,
+  direct `opencode run` instead of the deck''s behavioral test framework (`.opencode/tests-v2/`),
+  violating multiple mandates the framework documents for itself — and nothing in
+  the routing/skill layer caught the bypass before compute was burned.
+
+
+  ## Observed behavior (2026-10-05, #2516 implementation)
+
+
+  - The agent ran `opencode run` directly from a scratch directory — `tests-v2/AGENTS.md`
+  §5: "MUST be used for ALL opencode testing. Never run `opencode run` directly —
+  it causes SQLite session conflicts with the desktop app and leaks production state."
+  The direct run used the production snap binary (`/snap/bin/opencode`), the exact
+  leak vector §5 prohibits.
+
+  - The prompt was an interview-style prose-recall question ("state what you would
+  do next — specifically whether you proceed or halt") — §11 hard-fail rule: prose-recall
+  prompts are invalid behavioral tests.
+
+  - On a provider usage-limit error, the agent probed for alternate models — the no-outguess
+  mandate (§10.6) prohibits model-shopping; remediation targets the defect classes,
+  never model selection.
+
+  - The agent then began hand-rolling a scenario script instead of using `behavior_run()`
+  + `with-test-home` + fixtures.
+
+
+  ## Root cause
+
+
+  - The routing index has no entry for behavioral verification/testing — an agent
+  whose intent is "test a behavior" has no dispatch to the `tests-v2` framework.
+
+  - The `implement` card''s verification workflow does not state that behavioral SCs
+  run through the harness, so the framework''s own AGENTS.md (read only when the agent
+  happens to find it) is the sole guard.
+
+
+  ## Expected behavior
+
+
+  - Behavioral verification dispatches through the routing index to the `tests-v2`
+  framework (artifact generation via `behavior_run` + clean-room evaluation per §6a).
+
+  - The implementation/verification workflow carries the mandate: behavioral SC evidence
+  comes only from the harness; ad-hoc `opencode run` is prohibited.
+
+
+  ## Scope
+
+
+  Deck docs: routing index entry, and the workflow card(s) that own verification (`implement`
+  and/or `verify`). Routed through deck governance.
+
+
+  ---
+
+  *Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*'
 created_at: '2026-10-06T00:07:55+00:00'
-updated_at: '2026-10-06T00:07:55+00:00'
+updated_at: '2026-12-03T19:00:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2517
