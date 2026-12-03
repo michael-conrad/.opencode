@@ -1,7 +1,107 @@
 title: '[SPEC-FIX] Remove CHANGELOG.md auto-creation from session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Plan: #263
+
+
+  ## Root Cause
+
+
+  The `session-init` tool (`.opencode/tools/session-init`) contains two functions
+  that auto-create CHANGELOG files every session:
+
+
+  1. `_ensure_changelog_md()` at line 446 — creates `CHANGELOG.md` in project root
+  (`os.getcwd()`) if missing
+
+  2. `_ensure_opencode_changelog_md()` at line 471 — creates `.opencode/CHANGELOG.md`
+  if missing
+
+
+  Both are called from `run_guard_checks()` at line 710.
+
+  The root `CHANGELOG.md` is unwanted — this is a submodule parent repo with no application
+  source code, and the file keeps reappearing after deletion. The `.opencode/CHANGELOG.md`
+  is maintained manually and does not need auto-creation either.
+
+
+  However, the `changelog-generator` skill relies on `session-init` for this bootstrap
+  — none of its tasks (`since-last-release`, `date-range`, `backfill`) include create-if-missing
+  logic. Each task&#39;s Step 1 runs `git log --oneline --max-count=1 CHANGELOG.md`,
+  which produces nothing when the file is absent. Removing the auto-create from session-init
+  without adding creation logic to the skill would break the changelog workflow on
+  fresh repos.
+
+
+  ## Fix Approach
+
+
+  **Part A: Remove from session-init** — Remove `_ensure_changelog_md()`, `_ensure_opencode_changelog_md()`,
+  their call sites in `run_guard_checks()`, and the docstring references on lines
+  42-43.
+
+
+  **Part B: Add create-if-missing to changelog skill** — Add a Step 0 to both `since-last-release.md`
+  and `backfill.md` that creates a minimal CHANGELOG.md header if the file does not
+  exist, using the same header format currently in `_ensure_changelog_md()`:
+
+
+  ```
+
+  # Changelog
+
+
+  All notable changes to this project will be documented in this file.
+
+
+  The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+
+  ## [{version}] - Unreleased
+
+  ```
+
+
+  The `date-range.md` task delegates to `since-last-release` steps and is implicitly
+  covered.
+
+
+  ## Files Modified
+
+
+  1. `.opencode/tools/session-init` — remove both `_ensure_*` functions, their call
+  sites, and docstring references
+
+  2. `.opencode/skills/changelog-generator/tasks/since-last-release.md` — add Step
+  0: create CHANGELOG.md with minimal Keep a Changelog header if file does not exist
+
+  3. `.opencode/skills/changelog-generator/tasks/backfill.md` — add Step 0: create
+  CHANGELOG.md with minimal Keep a Changelog header if file does not exist
+
+
+  ## Success Criteria
+
+
+  - SC1: Root `CHANGELOG.md` is never auto-created by session-init
+
+  - SC2: `.opencode/CHANGELOG.md` is never auto-created by session-init
+
+  - SC3: No reference to `_ensure_changelog_md` or `_ensure_opencode_changelog_md`
+  remains in session-init
+
+  - SC4: `run_guard_checks()` no longer calls either function
+
+  - SC5: `since-last-release` creates a minimal CHANGELOG.md header when the file
+  does not exist, before proceeding with git log analysis
+
+  - SC6: `backfill` creates a minimal CHANGELOG.md header when the file does not exist,
+  before proceeding with git log analysis
+
+  - SC7: `date-range` inherits create-if-missing behavior via its delegation to `since-last-release`
+  steps
+
+
+  🤖 Co-authored with AI: OpenCode (unknown)'
 created_at: '2026-12-03T19:21:11+00:00'
-updated_at: '2026-12-03T19:21:11+00:00'
+updated_at: '2026-12-03T19:21:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/259
