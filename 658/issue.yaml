@@ -1,7 +1,75 @@
 title: '[SPEC] Revert SSE timeout auto-retry plugin (#611, #612)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The SSE/HTTP session timeout auto-retry plugin (introduced via PR #611, fixed via
+  PR #612) is not working correctly and needs to be backed out.
+
+
+  The plugin''s retry logic has behavioral defects — race conditions, incorrect error
+  classification, and the auto-retry mechanism does not function as intended in practice.
+  A full revert is the cleanest path.
+
+
+  ## Scope
+
+
+  Single concern: Remove the `opencode-retry-timeout` plugin and its configuration
+  file. No existing files require modification.
+
+
+  ## Affected Files
+
+
+  | Action | Path | Reason |
+
+  |--------|------|--------|
+
+  | DELETE | `plugins/opencode-retry-timeout.ts` | Main plugin (484 lines) added by
+  #611, modified by #612 |
+
+  | DELETE | `opencode-retry-timeout.json` | Plugin configuration (21 lines) added
+  by #611 |
+
+
+  ## Success Criteria
+
+
+  - SC-1: File `plugins/opencode-retry-timeout.ts` no longer exists on `dev`
+
+  - SC-2: File `opencode-retry-timeout.json` no longer exists on `dev`
+
+  - SC-3: No file in the repo references `opencode-retry-timeout` or `retry-timeout`
+  (verified via grep — zero matches expected)
+
+  - SC-4: `opencode.jsonc` and `tsconfig.json` are unmodified (they never referenced
+  the plugin)
+
+  - SC-5: Stale work state file `tmp/work-feature-58-sse-timeout-auto-retry.md` (if
+  present) cleaned up
+
+
+  ## Implementation Notes
+
+
+  - Pure file deletion — no code changes to existing files
+
+  - Plugin was auto-discovered from `plugins/` directory, never registered in `opencode.jsonc`,
+  so no config changes needed
+
+  - Revert consumes both #611 (initial implementation) and #612 (fix) — the fix has
+  no purpose without the feature
+
+
+  ## Risk
+
+
+  Low. Zero cross-references from any other file in the repo. Auto-discovery means
+  runtime simply stops discovering the deleted plugin.
+
+  '
 created_at: '2026-12-03T19:54:13+00:00'
-updated_at: '2026-12-03T19:54:13+00:00'
+updated_at: '2026-12-03T19:54:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/658
