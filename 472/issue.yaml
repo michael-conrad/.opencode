@@ -1,7 +1,138 @@
 title: 'Phase 3: Pipeline Integration'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Phase 3: Pipeline Integration
+
+
+  Parent: #469 ([PLAN] Consolidate Auditor Skills)
+
+
+  ## STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  ## Why this phase exists
+
+
+  Automation. With unified infrastructure in place, 7 pipeline skills must invoke
+  adversarial-audit at designated touchpoints with proper `audit_phase` context.
+
+
+  ## What it must accomplish
+
+
+  - Add adversarial-audit to Cross-References in: `spec-creation`, `writing-plans`,
+  `issue-operations`, `divide-and-conquer`, `verification-before-completion`, `pr-creation-workflow`,
+  `git-workflow`
+
+  - Add invocation steps with `audit_phase` context (spec_creation, plan_creation,
+  sub_issue_creation, coherence_gate, implementation_verification, pr_creation, post_merge)
+
+  - Handle PASS/FAIL/DISAGREE results with bidirectional finding flow
+
+
+  ## How to verify completion
+
+
+  - **SC-3-1:** Grep for `adversarial-audit --task` in 7 pipeline skills returns ≥7
+  matches
+
+  - **SC-3-2:** Behavioral tests: touchpoint invocations run automatically at expected
+  pipeline stages (7 integration tests)
+
+  - **SC-3-3:** Content check: each pipeline skill has `adversarial-audit` in Cross-References
+  section
+
+  - **SC-3-4:** Dispatch context check: all invocations include `audit_phase` parameter
+
+
+  ## What could go wrong
+
+
+  - **Risk-3-1:** Missing touchpoint → verify all 8 touchpoints covered (touchpoint
+  8 is CI/Hook, separate concern)
+
+  - **Risk-3-2:** Audit_phase context not passed → check dispatch context in each
+  invocation
+
+  - **Risk-3-3:** Cascading failures from failed audits → developers can choose revision
+  path after bidirectional finding
+
+
+  ## Dependencies
+
+
+  Phases 1-2 (infrastructure must exist and deprecated skills removed).
+
+
+  ## Concern Boundary
+
+
+  **Leaving:** Cleanup (deprecation complete)
+
+  **Entering:** Automation (plumbing new audits into existing workflows)
+
+  **Handoff:** Each pipeline skill receives clear audit_phase context for result handling
+
+
+  ## Files Affected
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/skills/spec-creation/SKILL.md` | Modify (add Cross-References, invocation)
+  |
+
+  | `.opencode/skills/writing-plans/SKILL.md` | Modify (add Cross-References, invocation)
+  |
+
+  | `.opencode/skills/issue-operations/SKILL.md` | Modify (add Cross-References, invocation)
+  |
+
+  | `.opencode/skills/divide-and-conquer/SKILL.md` | Modify (add Cross-References,
+  invocation) |
+
+  | `.opencode/skills/verification-before-completion/SKILL.md` | Modify (add Cross-References,
+  invocation) |
+
+  | `.opencode/skills/pr-creation-workflow/SKILL.md` | Modify (add Cross-References,
+  invocation) |
+
+  | `.opencode/skills/git-workflow/SKILL.md` | Modify (add Cross-References, invocation)
+  |
+
+
+  ## Touchpoint Mapping
+
+
+  | # | Touchpoint | Skill | Audit Invoked | Phase Context |
+
+  |---|------------|-------|---------------|---------------|
+
+  | 1 | Post-spec-creation | spec-creation | `--task spec-audit` | `audit_phase: spec_creation`
+  |
+
+  | 2 | Post-plan-creation | writing-plans | `--task audit --type plan-fidelity,concern-separation`
+  | `audit_phase: plan_creation` |
+
+  | 3 | Post-sub-issue-creation | issue-operations | `--task concern-separation` |
+  `audit_phase: sub_issue_creation` |
+
+  | 4 | Pre-RED coherence gate | divide-and-conquer | `--task coherence` | `audit_phase:
+  coherence_gate` |
+
+  | 5 | Post-GREEN verification | verification-before-completion | `--task cross-validate`
+  | `audit_phase: implementation_verification` |
+
+  | 6 | Pre-PR-creation | pr-creation-workflow | `--task spec-summary` | `audit_phase:
+  pr_creation` |
+
+  | 7 | Post-merge cleanup | git-workflow | `--task closure-verification` | `audit_phase:
+  post_merge` |
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:39:04+00:00'
-updated_at: '2026-12-03T19:39:04+00:00'
+updated_at: '2026-12-03T19:39:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/472
