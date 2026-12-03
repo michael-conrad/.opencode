@@ -1,8 +1,8 @@
 labels:
-- needs-approval
 - spec
 number: 1428
 title: '[SPEC] Mandatory spec-provenance gate — specs not from spec-creation"  pipeline
   are 86''ed'
 github_url: https://github.com/michael-conrad/.opencode/issues/1428
 status: closed
+updated_at: '2026-12-03T17:52:23+00:00'
