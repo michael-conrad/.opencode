@@ -1,8 +1,155 @@
 title: '[SPEC] Fix all local-issues tool defects — restore broken commands, correct
   data corruption, add TDD test harness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nFix all known defects in the `local-issues` CLI tool, restore\
+  \ it to full working order, and establish a test harness that prevents regression\
+  \ of the crash-level bugs found in the audit.\n\n## Problem\n\nA comprehensive code\
+  \ audit of `.opencode/tools/local-issues` (769 lines) found **22 defects** across\
+  \ six severity levels.\n\n### Critical Defects\n\n| # | Symptom | Impact |\n|---|---------|--------|\n\
+  | C1 | `cmd_search` called but never defined | `list` and `search` commands crash\
+  \ with `NameError` |\n| C2 | `cmd_review` called but never defined | `review` command\
+  \ crashes with `NameError` |\n| C3 | `cmd_link` delegates to `cmd_record_remote`\
+  \ which writes `remote_issue` instead of `github_issue` | Linked issues get wrong\
+  \ frontmatter field — silent data corruption |\n\n### High-Severity Defects\n\n\
+  | # | Symptom | Impact |\n|---|---------|--------|\n| H1 | `cmd_record_remote` uses\
+  \ `yaml.dump` instead of `_format_frontmatter` | Different serialization, inconsistent\
+  \ file format across writes |\n| H2 | `cmd_comment` appends to `comments.md` but\
+  \ never updates `updated` field in `spec.md` frontmatter | Stale timestamps on issues\
+  \ with activity |\n| H3 | Corrupted `.counter` file (non-numeric content) causes\
+  \ unhandled `ValueError` on `int()` | Tool crashes on counter read |\n| H4 | `shutil.move`\
+  \ in `cmd_close` has no try/except wrapper | Permissions errors or cross-filesystem\
+  \ moves crash the tool (destination directory IS created via `os.makedirs` — the\
+  \ defect is the unhandled move, not missing directory) |\n| H5 | `cmd_promote --record-remote`\
+  \ with insufficient args silently does nothing (falls through at line 727) | User\
+  \ believes record was saved but it was not |\n| H6 | `cmd_close` on already-closed\
+  \ issue returns exit code 0 instead of a distinguishable non-zero code (currently\
+  \ line 335) | Scripts cannot distinguish \"successfully closed\" from \"already\
+  \ closed\" |\n\n### Lower-Severity Defects\n\n- Help text (lines 539-541) omits\
+  \ `promote` and `sync` from the listed commands\n- No `--help` flag handler — invoking\
+  \ with `--help` prints \"Unknown command.\" instead of usage\n- TOCTOU race between\
+  \ state check and filesystem move in `cmd_close`\n- State inconsistency: filesystem\
+  \ location (open/ vs closed/) may diverge from frontmatter `status` field\n- No\
+  \ input validation on empty title in `cmd_create`\n- Several minor edge cases in\
+  \ path resolution and argument parsing\n\n### What Breaks\n\n- `local-issues list`\
+  \ — crashes\n- `local-issues search` — crashes\n- `local-issues review` — crashes\n\
+  - `local-issues link` — silently corrupts data (writes `remote_issue` instead of\
+  \ `github_issue`)\n- Comments don't update the `updated` timestamp in frontmatter\n\
+  - `cmd_record_remote` uses `yaml.dump` instead of the project's `_format_frontmatter`\
+  \ — different serialization, inconsistent file format\n- Several unhandled edge\
+  \ cases (corrupted counter, `shutil.move` errors, double-close exit code)\n\n##\
+  \ Fix Approach\n\nSingle concern: **restore `local-issues` to correct, reliable\
+  \ operation.** The fixes all touch the same script and should be implemented as\
+  \ a single unit of work.\n\n### What to Fix (Outcome Descriptions, Not Instructions)\n\
+  \n1. **Complete the two missing functions** (`cmd_search`, `cmd_review`) so `list`,\
+  \ `search`, and `review` commands work correctly. `cmd_search` should scan `.issues/open/`\
+  \ and `.issues/closed/`, read frontmatter, and filter by status/labels/query. `cmd_review`\
+  \ should pretty-print a local issue spec to stdout with a metadata table (title,\
+  \ status, labels, created/updated timestamps), issue body, and comment list. `cmd_list`\
+  \ should continue to delegate to `cmd_search`.\n\n2. **Fix the field name mismatch**\
+  \ in `cmd_link`/`cmd_record_remote`. The delegation writes `remote_issue` but the\
+  \ rest of the tool uses `github_issue`. The link operation must produce correct\
+  \ frontmatter consistent with the rest of the codebase.\n\n3. **Normalize serialization**\
+  \ so all writes to `spec.md` use the same serialization path. Currently `cmd_record_remote`\
+  \ uses `yaml.dump` directly while every other command uses `_format_frontmatter`.\
+  \ Switch `cmd_record_remote` to use `_format_frontmatter` (the project's established\
+  \ serialization). Verify that re-serializing an existing issue via `cmd_record_remote`\
+  \ produces frontmatter identical in structure to a file written by `cmd_create`.\n\
+  \n4. **Fix comment timestamp tracking** so `cmd_comment` updates the `updated` field\
+  \ in `spec.md` frontmatter. A comment changes issue state — the timestamp should\
+  \ reflect that.\n\n5. **Add error handling for known crash vectors**: corrupted\
+  \ `.counter` file (unhandled `ValueError` on `int()`), unhandled `shutil.move` failures\
+  \ in `cmd_close` (no try/except wrapper — must return non-zero exit with error message),\
+  \ state inconsistency between filesystem location and frontmatter status field (verify\
+  \ after every mutating operation that directory and frontmatter are in agreement),\
+  \ and double-close returning a distinguishable exit code (exit code 2 per SC-5).\n\
+  \n6. **Address the `cmd_promote --record-remote` silent-skip bug** where omitting\
+  \ one of the two required args silently does nothing instead of reporting an error.\n\
+  \n7. **Add `--help` flag support** so the tool responds to standard help conventions\
+  \ instead of printing \"Unknown command.\"\n\n8. **Fix the help text** to include\
+  \ all actual commands (currently omits `promote` and `sync` from the runtime usage\
+  \ banner at lines 539-541).\n\n### What NOT to Do\n\n- Do not restructure the tool's\
+  \ architecture or rewrite the entire script. These are targeted fixes to existing\
+  \ code.\n- Do not add new features beyond the two missing functions that already\
+  \ exist in the documented command set.\n- Do not replace the hand-rolled frontmatter\
+  \ parser with `yaml.load` — that would change the tool's dependency footprint and\
+  \ behavior scope. Fix only what's broken.\n- Do not add full file-level locking\
+  \ to solve TOCTOU races — that's a separate concern for a future spec if the tool\
+  \ needs concurrent access support.\n\n## TDD Mandate\n\n**Every defect fix must\
+  \ have a RED-phase test before implementation.** This is non-negotiable.\n\n###\
+  \ Test Levels\n\n1. **Unit tests** — each `cmd_*` function gets a focused unit test\
+  \ covering:\n   - Happy path (function produces correct output)\n   - Error path\
+  \ (function handles bad input gracefully with non-zero exit)\n   - Edge cases (empty\
+  \ results, missing files, corrupted data)\n\n2. **Integration tests** — full CLI\
+  \ invocation tests covering:\n   - Each command runs without crashing (this would\
+  \ have caught all three critical defects)\n   - The `list` → `search` delegation\
+  \ works end-to-end\n   - `link` → reads back correct `github_issue` field\n   -\
+  \ `close` handles already-closed (exit code 2) and concurrent-close gracefully\n\
+  \   - `close` handles `shutil.move` failures with non-zero exit and error message\n\
+  \   - `comment` updates the `updated` timestamp\n   - `create` with empty title\
+  \ produces sensible error, not broken directory\n   - Re-serialization via `cmd_record_remote`\
+  \ produces frontmatter consistent with `_format_frontmatter`\n   - Filesystem directory\
+  \ (open/ vs closed/) matches frontmatter `status` field after every mutating operation\n\
+  \n3. **Idempotency tests** — running the same command twice produces equivalent\
+  \ state:\n   - `close` on already-closed issue returns exit code 2\n   - `link`\
+  \ on already-linked issue\n\n### RED/GREEN Cycle\n\n```\nFor each defect:\n  1.\
+  \ Write a test that FAILS because the defect exists   → RED\n  2. Fix the defect\
+  \                                       → GREEN\n  3. Verify the same test PASSes\
+  \                          → CONFIRM\n  4. Run all existing tests to confirm no\
+  \ regression      → VERIFY\n```\n\n### Test Tooling\n\nUse `pytest` with `uv run\
+  \ pytest` for unit tests. Tests live at `.opencode/tests/test_local_issues.py`.\
+  \ Tests should create a temporary `.issues/` structure in `./tmp/` so they don't\
+  \ pollute the working directory.\n\n## Success Criteria\n\n| SC | Criterion | How\
+  \ to Verify |\n|----|-----------|---------------|\n| SC-1 | `local-issues list`\
+  \ and `local-issues search --query X` return correct results without crashing |\
+  \ Run both commands on a directory with known issues; verify non-zero output and\
+  \ exit code 0 |\n| SC-2 | `local-issues review NNN` outputs readable spec content\
+  \ without crashing | Run on an existing issue; verify metadata table + body + comments\
+  \ visible |\n| SC-3 | `local-issues link NNN --github 42` produces frontmatter with\
+  \ `github_issue: 42` (not `remote_issue: 42`) | `grep \"github_issue: 42\" .issues/open/*/spec.md`\
+  \ returns match |\n| SC-4 | `local-issues comment NNN --body \"test\"` updates `updated`\
+  \ timestamp in spec.md frontmatter | Verify `updated` field changes after comment\
+  \ (parse frontmatter before and after) |\n| SC-5 | `local-issues close NNN` on an\
+  \ already-closed issue returns exit code 2 (not 0) | Run close twice; verify distinguishable\
+  \ exit code |\n| SC-6 | `local-issues create --title \"\"` returns non-zero exit\
+  \ with error message | Run with empty title; verify exit code 1 and stderr message\
+  \ |\n| SC-7 | `local-issues --help` prints usage information including `promote`\
+  \ and `sync` in the command list | Run with `--help` flag; verify output contains\
+  \ list of available commands and includes `promote` and `sync` |\n| SC-8 | `local-issues\
+  \ promote NNN --record-remote` with insufficient args returns error (does not silently\
+  \ skip) | Run with only `--record-remote` and no URL/number; verify non-zero exit\
+  \ |\n| SC-9 | All unit tests pass | `uv run pytest .opencode/tests/test_local_issues.py`\
+  \ returns exit code 0 |\n| SC-10 | All integration tests pass | Run each CLI command\
+  \ through expected workflows; verify exit codes and output |\n| SC-11 | Corrupted\
+  \ `.counter` file does not crash the tool | Create `.counter` with non-numeric content;\
+  \ run `create`; verify exit code 1 and error message |\n| SC-12 | Re-serialize an\
+  \ existing issue via `cmd_record_remote` and verify frontmatter format matches `_format_frontmatter`\
+  \ output | Create two issues identically; write one via `cmd_record_remote` and\
+  \ the other via `cmd_create`; diff the frontmatter sections; verify identical structure\
+  \ |\n| SC-13 | `local-issues close NNN` when `shutil.move` would fail (e.g., permission\
+  \ error on target) returns a non-zero exit with an error message | Simulate a move\
+  \ failure (e.g., make target directory non-writable or use a path that triggers\
+  \ an error); verify exit code 1 and stderr error message. At minimum, verify the\
+  \ function wraps `shutil.move` in a try/except and does not propagate the raw exception.\
+  \ |\n| SC-14 | After every mutating operation (close, reopen, create), filesystem\
+  \ directory path (open/ vs closed/) matches frontmatter `status` field | Close an\
+  \ issue → verify directory is under closed/ and frontmatter says \"closed\". Reopen\
+  \ → verify under open/ and frontmatter says \"open\". Verify mismatch is corrected\
+  \ or prevented. |\n\n## Risks\n\n| Risk | Mitigation |\n|------|------------|\n\
+  | Fixing serialization inconsistency could change file format on re-save of existing\
+  \ issues | Acceptable — the format is already inconsistent; unifying is the correct\
+  \ behavior. Existing issues get re-serialized on next write, which is fine. |\n\
+  | Adding too many tests could slow iteration | Tests are cheap to run (`uv run pytest`);\
+  \ the RED/GREEN cycle ensures they're written before fixes, not after. |\n| Over-fixing\
+  \ (scope creep beyond the defects found) | The \"What NOT to Do\" section establishes\
+  \ clear boundaries. Tests define the required behavior — anything beyond is out\
+  \ of scope. |\n| `cmd_review` output format not precisely specified | Mitigated\
+  \ by the spec's description: metadata table (title, status, labels, timestamps),\
+  \ body, comments. This is sufficient for a pretty-print function and can be refined\
+  \ during RED-phase test writing. |\n| Test directory could conflict with other test\
+  \ suites | Tests are at `.opencode/tests/test_local_issues.py` — no collision risk.\
+  \ Isolation via `./tmp/` temp directories. |\n\n\U0001F916 Co-authored with AI:\
+  \ OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T19:49:13+00:00'
-updated_at: '2026-12-03T19:49:13+00:00'
+updated_at: '2026-12-03T19:49:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/586
