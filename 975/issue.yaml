@@ -2,7 +2,6 @@ number: 975
 title: '[SPEC] Auditor Agent Card Documentation and Parameter Optimization'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '## Summary
 
@@ -163,7 +162,7 @@ body: '## Summary
 
   *Originally filed in michael-conrad/opencode-config#164. Moved to correct repo.*'
 created_at: '2026-06-01T15:42:09Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:53+00:00'
 remote_issue: 975
 remote_url: https://github.com/michael-conrad/.opencode/issues/975
 promoted_at: '2026-08-27T03:25:12.438767+00:00'
