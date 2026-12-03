@@ -1,8 +1,85 @@
 title: '[BUG] Spec and plan writers write SCs as current-state assertions instead
   of spec requirements'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Bug Report\n\n**What went wrong:** Adversarial auditors evaluating spec\
+  \ #632 correctly FAILed success criteria (SCs) because implementations didn't exist\
+  \ yet. The SCs were written as current-state assertions (\"outputs YAML\", \"returns\
+  \ matches ONLY\") rather than spec requirements (\"MUST output YAML\", \"MUST return\
+  \ matches ONLY\"). This caused 5 cycles of remediation before a human caught the\
+  \ root cause: **the SC writing convention is wrong**, not the individual spec.\n\
+  \n**Root cause:** The spec/plan writer skills and templates do not mandate MUST/SHALL\
+  \ requirement language with verification-phase annotations. SCs default to present-tense\
+  \ descriptive assertions that auditors interpret as current-state checks rather\
+  \ than future-state requirements. This forces auditors into a false choice: PASS\
+  \ a requirement that isn't implemented yet (dishonest), or FAIL a well-written requirement\
+  \ because the implementation doesn't exist (also wrong — the SC isn't about current\
+  \ state).\n\n**Impact:** Every spec that goes through adversarial audit risks multiple\
+  \ remediation cycles before a human catches that the SC wording convention is the\
+  \ problem, not the individual SCs. This wastes audit cycles and delays implementation.\n\
+  \n**Evidence:**\n- Spec #632 went through 5 audit cycles (10 auditor runs total)\
+  \ before the root cause was identified\n- Cycle 5 Kimi auditor correctly FAILed\
+  \ 13/18 SCs solely because \"implementation doesn't exist\"\n- DeepSeek auditor\
+  \ in cycle 5 PASSED the same SCs by evaluating spec clarity instead of current state\
+  \ — a methodology disagreement caused by ambiguous SC wording\n- The fix was to\
+  \ rewrite all SCs with MUST/SHALL language and add a \"Verification\" column indicating\
+  \ WHEN each SC is verified (GREEN-phase vs pre-implementation)\n\n**Proposed fix\
+  \ (for future research):**\n\n1. **SC template convention:** All SCs MUST use requirement\
+  \ language (MUST, SHALL, MUST NOT) rather than descriptive language (outputs, returns,\
+  \ is). Each SC MUST include:\n   - **Requirement column:** What the implementation\
+  \ MUST provide (MUST/SHALL language)\n   - **Verification column:** WHEN the SC\
+  \ is verified and HOW (GREEN-phase functional test, GREEN-phase content check, GREEN-phase\
+  \ behavioral test)\n   - **Type column:** Functional / Content / Behavioral / Infrastructure\
+  \ (unchanged)\n\n2. **Auditor evaluation criteria change:** Auditors MUST evaluate\
+  \ SCs for clarity, completeness, unambiguousness, and verifiability — NOT for current-state\
+  \ satisfaction. A well-written SC that describes a GREEN-phase requirement PASSES\
+  \ the audit even if the implementation doesn't exist yet.\n\n3. **Skill/template\
+  \ update needed:** The `spec-creation` and `writing-plans` skills should enforce\
+  \ the MUST/SHALL + verification-phase convention in their SC templates and examples.\n\
+  \n## Files Involved\n\n- `.opencode/skills/spec-creation/` — SC template should\
+  \ mandate MUST/SHALL language\n- `.opencode/skills/writing-plans/` — Plan SCs should\
+  \ follow same convention\n- `.opencode/skills/adversarial-audit/` — Auditor evaluation\
+  \ criteria should clarify: evaluate SC quality, not current-state satisfaction\n\
+  \n## Success Criteria\n\n| SC | Requirement | Verification | Type |\n|----|-------------|-------------|------|\n\
+  | SC-1 | The spec-creation skill template MUST include an SC format convention that\
+  \ mandates MUST/SHALL requirement language and a verification-phase column | GREEN-phase:\
+  \ grep for MUST/SHALL pattern in spec-creation task template | Content |\n| SC-2\
+  \ | The writing-plans skill template MUST include the same SC format convention\
+  \ | GREEN-phase: grep for MUST/SHALL pattern in writing-plans task template | Content\
+  \ |\n| SC-3 | The adversarial-audit skill MUST include evaluation criteria that\
+  \ distinguish SC quality (clarity, completeness, verifiability) from current-state\
+  \ satisfaction | GREEN-phase: grep for evaluation criteria in adversarial-audit\
+  \ SKILL.md or task files | Content |\n| SC-4 | Existing spec SC convention docs\
+  \ (if any) MUST be updated to reflect the new MUST/SHALL + verification-phase format\
+  \ | GREEN-phase: grep for SC format convention in guideline files | Content |\n\n\
+  ## Risks\n\n| Risk | Mitigation |\n|------|-----------|\n| Retroactive SC rewrites\
+  \ are tedious | Template enforcement prevents future specs from having this problem;\
+  \ existing specs can be updated incrementally |\n| Overly rigid MUST/SHALL language\
+  \ reduces readability | Balance: use MUST for hard requirements, \"should\" for\
+  \ recommendations; verification column provides the \"how\" |\n| Verification-phase\
+  \ column adds spec verbosity | The column replaces ambiguous present-tense descriptions\
+  \ that cause audit failures — net reduction in remediation cycles |\n\n## Accountability\
+  \ Model Alignment (per #763)\n\nThis bug report intersects with #763 (Accountability/Remediation\
+  \ Ownership Model) Principle 3: \"Defective spec/plan is on the agent — agent owns\
+  \ defects, remediates.\"\n\n**Principle P3 alignment (defective spec/plan is on\
+  \ the agent):**\n\nThis bug identifies that spec/plan writers produce SCs as current-state\
+  \ assertions instead of spec requirements. Under #763's ownership model, this defect\
+  \ is **agent-owned** — the agent that produced the defective SCs must autonomously\
+  \ remediate them, not flag them for developer review.\n\n**Required amendment to\
+  \ the bug's resolution approach:**\n\nCurrent proposed fix: Template and auditor\
+  \ changes to enforce MUST/SHALL language.\n\nUnder #763: The fix remains the same\
+  \ (template and auditor changes), but the **ownership model changes**. When an auditor\
+  \ detects SCs written as current-state assertions, the producing agent is responsible\
+  \ for remediating them — rewriting the SCs with MUST/SHALL language — not escalating\
+  \ to the developer for re-approval.\n\n**Impact on Success Criteria:**\n- SC-1 through\
+  \ SC-4: No structural changes to the SC template/auditor requirements\n- Add implicit\
+  \ requirement: When an auditor flags SCs written as assertions, the producing agent\
+  \ must autonomously rewrite them with MUST/SHALL language before re-submitting for\
+  \ audit\n\n**Note on bug classification:** This bug is currently labeled `bug` and\
+  \ `for_analysis`. Under #763, the \"defective spec is agent-owned\" principle means\
+  \ bugs of this class (production defects in agent output) are agent-resolvable through\
+  \ remediation, not just flag-for-developer issues.\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:52:10+00:00'
-updated_at: '2026-12-03T19:52:10+00:00'
+updated_at: '2026-12-03T19:52:15+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/639
