@@ -3,9 +3,91 @@ title: '[SPEC] Spec-validation discipline restoration: card-level validate step,
 status: closed
 labels:
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2550/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2550)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2550/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Why
+
+
+  The #2490 deck rip (stage 4a, landed 2026-10-04) removed spec-creation''s validate
+  step and the audit skill''s pre-implementation spec-audit; the replacement slim
+  cards carry authoring instructions but no verification of what they author. In the
+  2026-10-04 → 10-07 window roughly twenty specs were produced under the no-validation
+  regime (#2494, #2496, #2499, #2500, #2504, #2509, #2516, #2517, #2518, #2527, #2528,
+  #2531, #2532, #2541, #2543, #2548, #2549, #811, #601, #1011, plus opencode-config#374),
+  and a large share already reached merged PRs (#2543, #1011, #2538, #811, #601, #582,
+  #2532, #169, #2527) — defective-criteria risk is in shipped deck behavior, not hypothetical.
+
+
+  Developer-reported defect classes: specs are defective (no validation step exists);
+  either/or logic survives in criteria (the retired determinism/disjunctive-pattern
+  checks were dropped wholesale); and audits are not happening (pre-implementation
+  spec-audit is gone, and the single verify reviewer''s churn rule suppresses the
+  breadth that used to surface these defects).
+
+
+  Developer constraints governing the repair shape, stated this session: the discipline
+  lives in skill cards and detail cards — not globally, zero floor growth (no repeat
+  of floor fattening); no static/scripted checks anywhere — lexical pattern checks
+  are gamed, agents route around trigger words and the check passes while the defect
+  survives, so enforcement is judgment in fresh context; and forward-only scope —
+  the window specs are not swept, the developer will request on-demand audits when
+  reviewing prior specs for approval, which the design supports via a stable, restatable
+  criteria set.
+
+
+  ## What
+
+
+  1. **spec card — validate step in the definition of done.** After a spec is written,
+  one fresh-context sub-agent judges every criterion against defect descriptions:
+  a criterion presenting alternatives as one requirement; compound criteria bundling
+  multiple verifiable claims; hedged or unbounded claims; criteria whose declared
+  evidence cannot actually verify them. FAIL → targeted revision → re-validate; still
+  failing → halt to the developer with the specific failing criteria. The human approval
+  gate is unchanged and sits after validation.
+
+  2. **Detail card carries the criteria.** `skills/spec/references/validation-standards.md`
+  (new) holds the defect descriptions, the bounded loop discipline, and the anti-churn
+  binding (the validator reports only gaps affecting correctness or stated requirements)
+  — descriptions of failure modes for a reviewer to judge against, no keyword lists,
+  no scripted patterns. Future on-demand audits restate it verbatim (criteria invariance,
+  #2518 semantics).
+
+  3. **plan card — consume only validated specs.** Plan items trace to SCs; a plan
+  that detects a defective or ambiguous criterion returns BLOCKED naming the defect
+  rather than improvising around it.
+
+  4. **implement card — SC fidelity.** No weakening, skipping, deferring, or reinterpreting
+  a criterion to make it passable; an unimplementable SC is answered with BLOCKED
+  and the root cause.
+
+  5. **Untouched:** `floor.md`, `routing.md`, the verify card (it already mandates
+  one fresh-context reviewer with an invariant bar), and the work/explore/behavioral-testing
+  cards (the validate step lives inside the spec card''s own done, so no stage gate
+  is needed elsewhere).
+
+  6. **Admission-gate compliance (skill-creator):** observed failure = this regression;
+  consumers = spec/plan/implement executors and the dispatched reviewers; mechanism
+  = card mandates + the detail card; predicate classification = intent-decidable,
+  judgment-only (scripts forbidden); what-it-replaces = the validation gap left by
+  the #2490 attic retirement — the trimmed judgment core of the retired machinery
+  restored in card form; deck-debt ledger records the decision.
+
+
+  Nine success criteria with behavioral/structural instruments in the spec.
+
+  '
 created_at: '2026-10-07T18:45:08+00:00'
-updated_at: '2026-12-03T17:56:47+00:00'
+updated_at: '2026-12-03T19:01:17+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2550
 closed_at: '2026-10-07T22:17:10+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2550
