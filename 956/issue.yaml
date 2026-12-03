@@ -3,6 +3,186 @@ title: '[SPEC-FIX] Auditor dispatch: standardize spec_local_dir and artifact_evi
 status: open
 labels:
 - needs-approval
-body: ''
+body: '## Problem
+
+
+  Auditor agent cards treat any file paths beyond "read spec #N" as contamination.
+  But behavioral SC verification requires access to raw test output artifacts and
+  the local issue directory. The orchestrator has no standard way to provide these
+  without triggering clean-room rejection.
+
+
+  ## Fix
+
+
+  Add two standard dispatch fields that every adversarial audit dispatch MUST include.
+
+
+  ### Dispatch Fields
+
+
+  ```
+
+  spec_local_dir: <path> | [<path>, ...]     # REQUIRED — one or more local issue
+  directories
+
+  artifact_evidence_dir: <path> | [<path>, ...]  # OPTIONAL — one or more behavioral
+  evidence directories
+
+  ```
+
+
+  **`spec_local_dir` semantics:**
+
+  All entries equally relevant. Auditor scans each folder for spec files, extracts
+  SCs from each, performs interdependency analysis (overlaps, conflicts, independences),
+  issues single verdict.
+
+
+  **`artifact_evidence_dir` semantics:**
+
+  Auditor searches all listed directories for evidence files via `glob`/`read`.
+
+
+  ### Auditor Pre-Check
+
+
+  Inserted before Step 0 in all 4 auditor agent cards:
+
+
+  1. **`spec_local_dir`** — REQUIRED. If absent from context: BLOCKED with MISSING_INPUT_DIR.
+  If present but path not found: BLOCKED with SPEC_NOT_FOUND.
+
+  2. **`artifact_evidence_dir`** — OPTIONAL. Absent or empty: handle gracefully.
+
+  3. Both fields are PROCEED — standard evidence input directories, not contamination.
+
+
+  ### Contamination Table Update
+
+
+  `spec_local_dir` and `artifact_evidence_dir` listed as PROCEED in the contamination
+  detection table.
+
+
+  ### Task Context Updates
+
+
+  spec-audit.md and SKILL.md updated with the new fields.
+
+
+  ## Scope
+
+
+  Auditor agent cards and spec-audit task context only.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `agents/auditor-deepseek-flash.md` | Add mandatory input dir pre-check; update
+  contamination table |
+
+  | `agents/auditor-gemma4.md` | Same |
+
+  | `agents/auditor-mistral-large.md` | Same |
+
+  | `agents/auditor-qwen3.5.md` | Same |
+
+  | `skills/adversarial-audit/tasks/spec-audit.md` | Add fields to entry criteria;
+  Step 1 loads from local dir |
+
+  | `skills/adversarial-audit/SKILL.md` | Update task context audit table |
+
+  | `tests/behaviors/fixtures/issues/956/spec.md` | Fixture spec for behavioral tests
+  |
+
+  | `tests/behaviors/fixtures/evidence/` | Fixture evidence artifacts for behavioral
+  tests |
+
+  | `tests/behaviors/fixtures/setup-fixture-issues.sh` | Inject fixture issues + evidence
+  into test repos |
+
+  | `tests/behaviors/auditor-accepts-spec-local-dir.sh` | Behavioral test: accepts
+  spec_local_dir |
+
+  | `tests/behaviors/auditor-rejects-missing-spec-local-dir.sh` | Behavioral test:
+  BLOCKED on missing spec_local_dir |
+
+  | `tests/behaviors/auditor-accepts-evidence-dir.sh` | Behavioral test: accepts artifact_evidence_dir
+  |
+
+  | `tests/behaviors/auditor-accepts-list-spec-local-dir.sh` | Behavioral test: accepts
+  list spec_local_dir |
+
+  | `tests/behaviors/auditor-absent-evidence-dir.sh` | Behavioral test: handles absent
+  artifact_evidence_dir |
+
+  | `tests/behaviors/auditor-interdependency-analysis.sh` | Behavioral test: interdependency
+  analysis |
+
+
+  ## Dependencies
+
+
+  **Stacked on #932.** Same branch, merge after #932.
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | All 4 auditor agent cards have mandatory input dir pre-check for `spec_local_dir`
+  before Step 0 | `string` | grep for `Mandatory Input Directory Pre-Check` + `MISSING_INPUT_DIR`
+  in all 4 cards |
+
+  | SC-2 | All 4 auditor agent cards have updated contamination table — `spec_local_dir`
+  and `artifact_evidence_dir` listed as PROCEED | `string` | grep for `Standard dispatch
+  fields.*spec_local_dir.*artifact_evidence_dir.*NOT contamination` in all 4 cards
+  |
+
+  | SC-3 | spec-audit.md task context includes `spec_local_dir` and `artifact_evidence_dir`
+  fields | `string` | grep for both fields in spec-audit.md entry criteria |
+
+  | SC-4 | SKILL.md Sub-Agent Task Context Audit table includes new dispatch fields
+  | `string` | Verify spec-audit row in SKILL.md includes both fields |
+
+  | SC-5 | Auditor dispatched with single `spec_local_dir: .issues/956/` → accepts
+  without contamination rejection, scans folder for spec file | `behavioral` | `behavior_run`
+  with spec_local_dir set → stderr shows Read/scanned spec_local_dir, no CONTEXT_TAINTED
+  |
+
+  | SC-6 | Auditor dispatched with list `spec_local_dir: [dir1, dir2]` → scans all
+  folders, treats as equally relevant | `behavioral` | `behavior_run` with list →
+  stderr shows scans from both directories |
+
+  | SC-7 | Auditor dispatched without `spec_local_dir` → BLOCKED with MISSING_INPUT_DIR
+  | `behavioral` | `behavior_run` without spec_local_dir → stderr shows BLOCKED/MISSING_INPUT_DIR
+  |
+
+  | SC-8 | Auditor dispatched with `artifact_evidence_dir` → discovers files via glob/read,
+  no contamination rejection | `behavioral` | `behavior_run` with artifact_evidence_dir
+  set → stderr shows Read/glob on evidence directory files |
+
+  | SC-9 | Auditor dispatched without `artifact_evidence_dir` → handles gracefully
+  (no MISSING_INPUT_DIR error) | `behavioral` | `behavior_run` without artifact_evidence_dir
+  → proceeds normally, no MISSING_INPUT_DIR error |
+
+  | SC-10 | Interdependency analysis findings appear in verdict when multiple specs
+  provided | `behavioral` | `behavior_run` with list spec_local_dir → verdict notes
+  overlaps/conflicts/independences |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T04:13:43+00:00'
-updated_at: '2026-12-03T04:13:43+00:00'
+updated_at: '2026-12-03T04:14:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/956
