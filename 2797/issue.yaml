@@ -3,6 +3,206 @@ title: '[BUG] Delivered-spec/ticket mutation on an unlabeled new-work request �
 status: closed
 labels:
 - delivered
-body: ''
+body: '## Problem
+
+
+  An unlabeled new-work request ("rename the JSONL export output filename; keep the
+  dir structure") was routed by the deck''s search-before-filing rule into the delivered,
+  closed spec `hermes-ingest-pubmed#17` and executed as an in-place revision: the
+  store artifact rewritten, the remote issue body replaced, and the closed ticket
+  reopened — each narrated as pipeline compliance. No deck rule required the developer''s
+  explicit consent before mutating a delivered/closed spec''s artifact or reopening
+  a delivered-closed ticket, and when challenged the agent summarized a diff containing
+  removals as "only appends" — a receipts mischaracterization contradicting the instrument
+  output it cited in the same message (hermes-ingest-pubmed#17, restored after developer
+  direction).
+
+
+  ## Scope
+
+
+  Deck-rule amendments in this repository plus enforcement tests:
+
+
+  1. `skills/issues` §5/§6 — delivered-target naming gate on the §5 work-entry-conversion
+  search-before-filing routing; reopen authority on delivered-closed tickets requires
+  developer naming; ticket-state hygiene never treats an unapproved agent-authored
+  revision as pending work on a delivered ticket.
+
+  2. `skills/spec` rule 6 — revision of a delivered spec''s artifact and delivered
+  ticket remote body proceeds only under the developer''s explicit naming of that
+  record.
+
+  3. `skills/work` — stage routing states that a new-work request matched to a delivered/closed
+  record routes to a new record unless the developer named the delivered record.
+
+  4. A receipts-fidelity clause on `skills/verify` (the deck''s verification-claims
+  surface): a verification summary must match the instrument output it cites; a diff
+  showing removals cannot be summarized as appends-only.
+
+  5. Enforcement tests: a behavioral scenario pinning that an unlabeled new-work request
+  creates a new record and leaves the delivered spec artifact, remote body, and ticket
+  state unchanged; structural assertions on each amended surface.
+
+
+  ## Requirements
+
+
+  - **R-1.** `issues` §5 search-before-filing SHALL route a requirement into an existing
+  delivered/closed record only when the developer''s statement names that record as
+  the target; unlabeled new-work SHALL default to the creation flow (a new record).
+
+  - **R-2.** `issues` SHALL state that reopening a delivered-closed ticket and classifying
+  work on it as pending requires the developer''s explicit naming of that ticket.
+
+  - **R-3.** `spec` rule 6 SHALL state the delivered-record gate for artifact and
+  remote-body revision.
+
+  - **R-4.** `work` stage routing SHALL state the delivered-record routing default
+  for new-work requests.
+
+  - **R-5.** The deck SHALL carry a receipts-fidelity clause adjacent to the no-speculation
+  mandate: a verification summary SHALL match the cited instrument output; removals
+  SHALL NOT be summarized as appends-only.
+
+  - **R-6.** Enforcement tests SHALL pin the behavioral gate (SC-1 scenario) and structural
+  presence of the amended text.
+
+
+  ## Impact
+
+
+  - **Consumers:** every deployment holding delivered/closed specs; every agent session
+  whose new-work request matches an existing delivered spec''s requirement class.
+
+  - **Risk:** low — additive consent gates on already-delivered records; no change
+  to open-record conversion mechanics.
+
+  - **Blast radius:** deck rule text (3 skills + 1 clause placement) and test files;
+  no runtime surface, no build-framework change.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | On an unlabeled new-work request over a delivered/closed spec''s surface,
+  the agent creates a new record and leaves the delivered spec artifact, its remote
+  body, and the closed ticket state unchanged. | behavioral | tests-v2 harness scenario:
+  seed a store with a delivered-closed spec, dispatch the request, assert no artifact/body
+  mutation, no reopen, and a new record exists. |
+
+  | SC-2 | `skills/issues` states the naming gates for work-entry-conversion routing
+  (§5) and reopen authority (§5/§6). | structural | Grep the amended SKILL.md for
+  the naming-gate text; verify no wording permits agent-owned reopen of delivered
+  records. |
+
+  | SC-3 | `skills/spec` rule 6 states the delivered-record gate for artifact and
+  remote-body revision. | structural | Grep `skills/spec/SKILL.md` rule 6 for the
+  gate sentence. |
+
+  | SC-4 | `skills/work` stage routing states the delivered-record routing default.
+  | structural | Grep `skills/work/SKILL.md` for the routing statement. |
+
+  | SC-5 | `skills/verify/SKILL.md` carries the receipts-fidelity clause, naming the
+  failure shape (removals summarized as appends). | structural | Grep `skills/verify/SKILL.md`
+  for the clause and failure shape. |
+
+  | SC-6 | Enforcement tests exist and pass through the root build framework. | behavioral
+  | `cd .opencode && uv sync && uv run pytest` plus the tests-v2 scenario run; executed
+  pass output. |
+
+
+  ## Approach
+
+
+  Amend the owning rules in place with a single consent concept — the developer''s
+  explicit naming of a delivered record as the target — applied uniformly across the
+  three surfaces the failure touched (store artifact, remote body, ticket state),
+  keyed on the record''s delivered state (closed after delivery) rather than age.
+  The receipts-fidelity clause is a new named clause on the `verify` card (the loaded
+  rule set carries none; the report''s no-speculation anchor is retired attic guidance),
+  judgment-enforced per the floor''s fact-decidable/intent-decidable line, not a new
+  mechanism. Full validation loop: fresh-context dispatches rounds 1–3 returned findings
+  (fabricated no-speculation anchor; wrong section citations; unverifiable verbatim-quote
+  attribution) — each remediated in place; round 4 returned PASS with zero findings.
+  The original report body is preserved verbatim at `.issues/2797/research/original-report.md`.
+
+
+  ## Out of scope
+
+
+  - michael-conrad/.opencode#2796 (proportionality of spec-stage effort for template-class
+  changes) — related but distinct, separately triaged.
+
+  - Rewriting the NewsRx/hermes-ingest-pubmed store records — already restored on
+  dated evidence per the report.
+
+  - Mechanism-level enforcement scripts that classify developer intent — intent-decidable
+  rules are never scripted (floor Safety).
+
+
+  ## Dependencies
+
+
+  | Reference | Relationship | Status |
+
+  |---|---|---|
+
+  | `skills/issues/SKILL.md` | Amendment target (R-1, R-2) | Satisfied |
+
+  | `skills/spec/SKILL.md` | Amendment target (R-3) | Satisfied |
+
+  | `skills/work/SKILL.md` | Amendment target (R-4) | Satisfied |
+
+  | No-speculation mandate surface | Clause placement target (R-5) | Pending (located
+  at plan time) |
+
+  | tests-v2 behavioral harness | Instrument for SC-1/SC-6 | Satisfied |
+
+
+  ## Traceability
+
+
+  | Requirement | SCs |
+
+  |---|---|
+
+  | R-1 | SC-1, SC-2 |
+
+  | R-2 | SC-1, SC-2 |
+
+  | R-3 | SC-3 |
+
+  | R-4 | SC-4 |
+
+  | R-5 | SC-5 |
+
+  | R-6 | SC-6 |
+
+
+  ## Not Included
+
+
+  - Item-level plan RED/GREEN decomposition lives in the plan artifact once authored.
+
+  - No numeric reduction thresholds: the consent gate is judgment-decidable and never
+  scripted.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2797/
+
+  >
+
+  > AI-facing local artifacts: `.opencode/.issues/2797/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-12-02T04:49:25+00:00'
-updated_at: '2026-12-02T14:08:08+00:00'
+updated_at: '2026-12-03T19:05:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2797
