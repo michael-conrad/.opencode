@@ -1,7 +1,21 @@
 title: 'BUG: verify-authorization does not update Status field to Approved'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Bug: verify-authorization does not update Status field to Approved\n\n###\
+  \ Problem\nWhen  is called with scope , it applies the  label but does NOT update\
+  \ the issue body's  field from \"Draft\" to \"Approved\".\n\nThe gap-fill cascade\
+  \ requires the Status field to be \"Approved\" to trigger. Since verify-authorization\
+  \ only applies labels without updating the Status field, the cascade never triggers.\n\
+  \n### Root Cause\nThe verify-authorization task workflow:\n1. Resolve scope\n2.\
+  \ Record authorization (writes to persistent state only)\n3. Verify recording\n\
+  4. Apply label\n5. Auto-dispatch\n\nNone of these steps update the  field in the\
+  \ issue body.\n\n### Reproduction\n1. Issue is in Draft status\n2. User says: \n\
+  3. System applies  label\n4. Status field remains \"Draft\"\n5. Cascade checks Status\
+  \ field → sees \"Draft\" → does not trigger\n\n### Expected Behavior\nWhen authorization\
+  \ scope is  or higher, verify-authorization should update the issue body's  field\
+  \ to \"Approved\" to sync body state with label state.\n\n### Proposed Fix\nAdd\
+  \ a sub-step to Step 2 (Record authorization) that updates the issue body's  field\
+  \ to \"Approved\" when authorization scope is  or higher."
 created_at: '2026-12-03T20:28:33+00:00'
-updated_at: '2026-12-03T20:28:33+00:00'
+updated_at: '2026-12-03T20:28:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2158
