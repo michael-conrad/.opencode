@@ -1,8 +1,112 @@
 title: '[SPEC] Merge Group A: Rename divide-and-conquer → implementation-pipeline
   + YAML contract infrastructure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "STATUS: 0.5\n\n## Parent\n\n#909 (implementation-pipeline tracking spec)\n\n\
+  ## Z3-Verified Placement\n\nThis spec is in **Phase 1** of the 909 cluster ordering\
+  \ — parallel with #913 and #932. No dependencies on any other issue.\n\n### Dependency\
+  \ Graph (encoded in `.issues/909/909-phase-contract.yaml`)\n\n```\n#915 (Phase 1)\
+  \ ──> #912 (Phase 2)\n               ──> #951 (Phase 2) ──> #952 (Phase 3)\n   \
+  \                                ──> #954 (Phase 3, also > #932 Phase 1)\n```\n\n\
+  Verified SAT by Z3. 915/913/932 parallel is confirmed SAT. The rename and dispatch\
+  \ routing table must exist before Phase 2 issues (912, 951) can land.\n\nState file\
+  \ `.issues/909/state-3-phase.yaml`.\n\n## Phases\n\n### Phase 1: Rename + cross-reference\
+  \ sweep\n\n**Entry criteria:** None — foundational change.\n\n**Changes:**\n1. Rename\
+  \ `skills/divide-and-conquer/` directory to `skills/implementation-pipeline/`\n\
+  2. Rename `skills/divide-and-conquer/enforcement/` to `skills/implementation-pipeline/enforcement/`\n\
+  3. Rename `tasks/assemble-work.md` to `tasks/pipeline-executor.md` — rewritten as\
+  \ dispatch routing table\n4. Rewrite `implementation-pipeline/SKILL.md` — pure orchestrator\
+  \ routing table with 14-step dispatch table (see below). SKILL.md contains only:\
+  \ dispatch table, pre/post solve check gates, state management, remediation routing.\n\
+  5. Update all cross-references across guidelines, skills, enforcement tests:\n \
+  \  - `.opencode/guidelines/000-critical-rules.md`\n   - `.opencode/guidelines/020-go-prohibitions.md`\n\
+  \   - `.opencode/skills/approval-gate/enforcement/auto-dispatch-table.md`\n   -\
+  \ `.opencode/skills/adversarial-audit/SKILL.md`\n   - `.opencode/skills/approval-gate/SKILL.md`\n\
+  \   - `.opencode/skills/executing-plans/SKILL.md`\n   - `.opencode/skills/finishing-a-development-branch/SKILL.md`\n\
+  \   - `.opencode/skills/writing-plans/SKILL.md`\n   - `.opencode/skills/verification-before-completion/SKILL.md`\n\
+  \   - `.opencode/tests/test-enforcement.sh`\n   - `.opencode/tests/behaviors/*`\n\
+  6. Update `approval-gate/enforcement/auto-dispatch-table.md` — remove Dispatch Order\
+  \ table, replace with single routing target to `implementation-pipeline`\n\n**Verification:**\
+  \ `grep -r \"divide-and-conquer\" .opencode/` returns 0 matches in non-legacy files.\n\
+  \n### Phase 2: YAML contract artifact infrastructure + Z3 state tracking\n\n**Entry\
+  \ criteria:** Phase 1 complete (new directory exists).\n\n**Changes:**\n\n**YAML\
+  \ contract schema:**\n1. Write `tasks/pipeline-executor.md` with the 14-step dispatch\
+  \ table. Each step defines:\n   - Stable label and dispatch target (skill + task\
+  \ file)\n   - YAML contract schema for input/output — unified `per_criterion[]`\
+  \ format based on #932\n   - Evidence path format\n   - `pipeline_state` cumulative\
+  \ tracking\n   - Status-in-filename convention: follows #932's naming convention\
+  \ `./tmp/artifacts/pipeline-{issue}-{step_label}-{STATUS}-{timestamp}.yaml`. The\
+  \ step_label values are defined in the Dispatch Table.\n2. Orchestrator dispatch\
+  \ model: dispatches each step via `task()`, receives brief YAML result contract\
+  \ `{status, artifact_path, summary}`, reads YAML from disk only on FAIL\n3. All\
+  \ steps use the same `per_criterion[]` schema from #932. Simple steps (e.g., `checkpoint-commit`)\
+  \ use a single-criterion list. Complex steps (e.g., `adversarial-audit`) have per-SC\
+  \ entries.\n4. Frugal result contracts use YAML, not JSON\n\n**Z3 state tracking:**\n\
+  5. Create `pipeline-state-machine.yaml` contract file at `skills/implementation-pipeline/`\
+  \ defining legal step transitions for Z3 validation. Uses the #872 contract schema\
+  \ (preconditions, postconditions, variables). Variables include `current_step` (string\
+  \ with step-label domain), `previous_step` (string, nullable), and `pipeline_state`\
+  \ (string, domain: [init, running, complete, failed]). Preconditions express legal\
+  \ transitions: each step asserts `current_step` is the expected next step given\
+  \ `previous_step`.\n6. `pre-red-baseline` step calls `solve state init ./tmp/state/ISSUE_NUM/pipeline/`\
+  \ to create a Z3-verifiable state file with initial step `current_step: pre-red-baseline`,\
+  \ `pipeline_state: init`. (ISSUE_NUM is the issue number being processed by the\
+  \ pipeline.)\n7. Each step after writing its YAML artifact records pipeline position\
+  \ via sequential per-variable calls — `solve state update` accepts one `--var-name`/`--var-value`\
+  \ pair per invocation. Three calls, in order:\n   - `solve state update ./tmp/state/ISSUE_NUM/pipeline/\
+  \ --var-name previous_step --var-value <current_step> --contract-path skills/implementation-pipeline/pipeline-state-machine.yaml`\n\
+  \   - `solve state update ./tmp/state/ISSUE_NUM/pipeline/ --var-name current_step\
+  \ --var-value <next_step_label> --contract-path skills/implementation-pipeline/pipeline-state-machine.yaml`\n\
+  \   - `solve state update ./tmp/state/ISSUE_NUM/pipeline/ --var-name pipeline_state\
+  \ --var-value running --contract-path skills/implementation-pipeline/pipeline-state-machine.yaml`\n\
+  \   Step results (PASS/FAIL, evidence paths) are written to the YAML disk artifact\
+  \ — never into solve state. Solve state tracks pipeline **position** only.\n8. The\
+  \ solve tool at `.opencode/tools/solve` is referenced explicitly in task cards for\
+  \ all Z3-using steps.\n\n**Entry criteria for Phase 2 completion:**\n- `solve state\
+  \ init` runs successfully at pipeline start\n- `solve state update` records each\
+  \ step transition\n- `solve check` against pipeline-state-machine.yaml PASSES for\
+  \ valid step sequences\n- `solve check` returns UNSAT for invalid step sequences\
+  \ (e.g., skipping `pre-red-baseline`)\n\n## Dispatch Routing Table\n\n| Step Label\
+  \ | Dispatches To | Artifact Produced |\n|------------|---------------|-------------------|\n\
+  | `sc-coherence-gate` | `adversarial-audit --task coherence-extraction` | coherence\
+  \ check results |\n| `pre-red-baseline` | `implementation-pipeline --task pre-red-baseline`\
+  \ (simple bash) | solution state file |\n| `red-phase` | `test-driven-development\
+  \ --task red` | test code + execution result |\n| `red-doublecheck` | `verification-before-completion\
+  \ --task verify` | RED-side SC evidence |\n| `green-phase` | `test-driven-development\
+  \ --task green` | implementation code + test pass |\n| `checkpoint-commit` | `git-workflow\
+  \ --task commit-prep` | commit status |\n| `structural-checks` | `finishing-a-development-branch\
+  \ --task checklist` | lint/typecheck/format results |\n| `green-doublecheck` | `verification-before-completion\
+  \ --task verify` | GREEN-side SC evidence |\n| `green-vbc` | `verification-before-completion\
+  \ --task completion` | VbC completion artifact |\n| `adversarial-audit` | `adversarial-audit\
+  \ --task spec-audit` | dual-auditor YAML verdicts |\n| `cross-validate` | `adversarial-audit\
+  \ --task cross-validate` | cross-validate findings YAML |\n| `regression-check`\
+  \ | `test-driven-development --task patterns` (regression) | regression test results\
+  \ |\n| `review-prep` | `git-workflow --task review-prep` | review-prep status |\n\
+  | `exec-summary` | `completion-core --task completion` | push status + issue comment\
+  \ |\n\n## Step Labels (for #932 naming convention)\n\n`sc-coherence-gate`, `pre-red-baseline`,\
+  \ `red-phase`, `red-doublecheck`, `green-phase`, `checkpoint-commit`, `structural-checks`,\
+  \ `green-doublecheck`, `green-vbc`, `adversarial-audit`, `cross-validate`, `regression-check`,\
+  \ `review-prep`, `exec-summary`\n\nThese step_label values are used in the #932\
+  \ naming convention as the `{step_label}` component.\n\n## Success Criteria\n\n\
+  | ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 |\
+  \ Phase 1: `grep -r \"divide-and-conquer\" .opencode/` returns 0 in non-legacy files\
+  \ | `structural` |\n| SC-2 | Phase 1: `implementation-pipeline/` directory exists\
+  \ with SKILL.md containing dispatch routing table | `structural` |\n| SC-3 | Phase\
+  \ 2: `pipeline-executor.md` defines 14-step dispatch routing table with per-step\
+  \ dispatch targets and #932 naming convention | `structural` |\n| SC-4 | Phase 2:\
+  \ `pipeline-state-machine.yaml` exists with legal transition definitions | `structural`\
+  \ |\n| SC-5 | Phase 2: `solve state init` at pre-red-baseline creates valid state\
+  \ file | `behavioral` |\n| SC-6 | Phase 2: `solve state update` records each step\
+  \ transition (3 per-variable calls per step) | `behavioral` |\n| SC-7 | Phase 2:\
+  \ `solve check` against pipeline-state-machine PASSES for valid step sequence |\
+  \ `behavioral` |\n| SC-8 | Phase 2: `solve check` returns UNSAT for invalid step\
+  \ sequence (e.g., skipping pre-red-baseline) | `behavioral` |\n\n## Dependencies\n\
+  \nPhases 1+2 MUST merge together in one PR — rename alone breaks all `skill({name:\
+  \ \"divide-and-conquer\"})` calls. No backwards compatibility shim.\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n\n---\n\n### Z3\
+  \ Model Reference\n\nOrdering model: `.issues/909/909-phase-contract.yaml`\nState\
+  \ assignment: `.issues/909/state-3-phase.yaml`\nVerification: `solve check --state-path\
+  \ .issues/909/state-3-phase.yaml --contract-path .issues/909/909-phase-contract.yaml`"
 created_at: '2026-12-03T20:10:16+00:00'
-updated_at: '2026-12-03T20:10:16+00:00'
+updated_at: '2026-12-03T20:10:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/915
