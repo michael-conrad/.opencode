@@ -1,10 +1,48 @@
 title: 'Deck defect: implement #9 and verify #49 cite tests-v2/AGENTS.md directly,
   bypassing the behavioral-testing card dispatch'
-status: open
+status: closed
 labels:
-- needs-approval
 - governance
 - deck-defect-external
-body: ''
+body: '## Deck defect report
+
+
+  **Observed:** 2026-10-11 session (during .opencode#2563 implementation).
+
+
+  **Defect:** `skills/implement/SKILL.md` rule 9 and `skills/verify/SKILL.md` rule
+  at line ~49 instruct the agent to produce/accept behavioral evidence per `tests-v2/AGENTS.md`
+  directly. Neither dispatches the `behavioral-testing` skill card. The routing index
+  row ("producing or checking behavioral evidence for a success criterion" → `behavioral-testing`)
+  is therefore bypassed whenever the agent reaches behavioral work through `implement`
+  or `verify` — the two normal entry points.
+
+
+  **Consequence (observed live this session):** the agent followed `implement` #9,
+  read `tests-v2/AGENTS.md` as the complete harness contract, and ran plus supervised
+  behavioral runs without loading `behavioral-testing` — missing its 60-second poll
+  cycle with in-chat text updates (§9, #2557/#2570/#2561 corrections), the clean-room
+  evaluator YAML contract, and the isolation rules. The harness spec and the card
+  overlap on content but the card carries the supervision/evaluator mandates; the
+  bypass silently drops them.
+
+
+  **Requested remediation:** amend `implement` #9 and `verify`''s evidence rule to
+  dispatch the `behavioral-testing` card (routing through the card, with `tests-v2/AGENTS.md`
+  read as the card''s step 1 requires) rather than citing the harness spec as the
+  direct authority. Deck-governance path per the skill-creator card.
+
+
+  > **Full spec and artifacts:** [`.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})
+  — this issue is a condensed exec summary; the authoritative record lives in the
+  `issues-data` branch.
+
+  >
+
+  > **Local artifacts:** `.issues/{N}/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-11T03:50:35+00:00'
-updated_at: '2026-10-11T03:50:35+00:00'
+updated_at: '2026-12-03T19:01:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2578
