@@ -1,7 +1,41 @@
 title: '[SPEC-FIX] Pre-push hook must block main/dev pushes — whitelist is a regression'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Fix Spec: Pre-push Hook Must Block main/dev Pushes\n\n## Root Cause\n\nThe\
+  \ pre-push hook at `.opencode/hooks/pre-push` explicitly whitelists `main` and `dev`\
+  \ branches at lines 11-13:\n\n```bash\nif [ \"$CURRENT_BRANCH\" = \"main\" ] ||\
+  \ [ \"$CURRENT_BRANCH\" = \"dev\" ]; then\n    exit 0\nfi\n```\n\nThis was intended\
+  \ to allow legitimate pushes to integration branches, but it directly violates the\
+  \ Tier 1 critical rule that agents must **never** commit or push to `main` or `dev`.\
+  \ The whitelist removes all enforcement — any agent or human can push directly to\
+  \ protected branches without the hook raising any warning.\n\nThe same whitelist\
+  \ appears again at line 51 in the Gate 2 case statement, providing a second bypass\
+  \ path for the commit-per-issue invariant on `dev`/`main`.\n\n## Fix Approach\n\n\
+  Remove the `main`/`dev` whitelist from the pre-push hook entirely. Both branches\
+  \ must be blocked from direct pushes by the hook. If a legitimate push to `dev`\
+  \ is needed (e.g., post-merge cleanup syncing the submodule pointer), it should\
+  \ be done via PR or a deliberately explicit override mechanism (like `SKIP_BRANCH_PROTECTION=1`\
+  \ env var) — not a blanket whitelist.\n\n### Changes Required\n\n| File | Change\
+  \ |\n|------|--------|\n| `.opencode/hooks/pre-push` | Remove lines 10-13 (the `main`/`dev`\
+  \ whitelist block); remove `main\\|dev` from the Gate 2 case statement at line 51\
+  \ |\n\n### Files NOT Changed\n\n| File | Reason |\n|------|--------|\n| `.git/hooks/pre-push`\
+  \ (installed copies) | Installed from the source file above; will auto-correct on\
+  \ reinstall |\n\n## Success Criteria\n\n| ID | Criterion | Verification Method |\n\
+  |----|-----------|-------------------|\n| SC-1 | `git push origin dev` from a feature\
+  \ branch context is blocked by the hook | `echo \"BLOCKED: Direct pushes to dev\
+  \ and main are prohibited\"` appears on push attempt |\n| SC-2 | `git push origin\
+  \ main` is similarly blocked | Same error message on push attempt |\n| SC-3 | Feature\
+  \ branch pushes to ``origin`` still succeed for non-merged, single-commit branches\
+  \ | Normal push behavior unchanged |\n| SC-4 | No `main` or `dev` references remain\
+  \ in branch-check logic for Gate 1 or Gate 2 | `grep -c 'main\\|dev' .opencode/hooks/pre-push`\
+  \ returns 0 results for branch-name pattern matches |\n| SC-5 | `SKIP_BRANCH_PROTECTION=1\
+  \ git push origin dev` bypasses the gate (intentional override) | Push succeeds\
+  \ with override env var |\n\n## Impact\n\n- **Branch protection**: Direct pushes\
+  \ to `main`/`dev` are now blocked by the hook — enforcement matches the critical\
+  \ rule.\n- **Intentional override**: `SKIP_BRANCH_PROTECTION=1` provides a deliberate\
+  \ escape hatch for ops scenarios.\n- **Post-merge cleanup**: Sync operations after\
+  \ merge must use the override or work through a feature branch.\n\n## PR Merge Boundaries\n\
+  \nNone.\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
 created_at: '2026-12-03T19:34:58+00:00'
-updated_at: '2026-12-03T19:34:58+00:00'
+updated_at: '2026-12-03T19:35:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/409
