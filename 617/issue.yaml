@@ -1,7 +1,165 @@
 title: '[SPEC] P3: Restore correctness-over-speed line to all surviving SKILL.md files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  PR #372 added a "Correctness over speed" line to the Operating Protocol section
+  of 33 SKILL.md files. PR #484 (#242 compression or subsequent merges) destroyed
+  32 of 33. Only `skills/divide-and-conquer/SKILL.md` retains it. This was approved
+  as issue #361.
+
+
+  ## Fix Approach
+
+
+  Add the following line to the Operating Protocol section of all 32 surviving SKILL.md
+  files that lack it:
+
+
+  ```
+
+  1. **Correctness over speed.** Every result will be independently audited by two
+  different cloud models. A slow correct answer is strictly better than a fast incorrect
+  one. Fabrication wastes time — the work will be re-dispatched. Static grep is NOT
+  acceptable verification — behavioral compliance requires actual model execution
+  with cross-validated PASS verdict.
+
+  ```
+
+
+  Line number within each Operating Protocol table depends on current table entry
+  count. Insert as entry N+1 after the last existing entry.
+
+
+  ### Files to update (32)
+
+
+  | # | File | Status |
+
+  |---|------|--------|
+
+  | 1 | `skills/approval-gate/SKILL.md` | LOST |
+
+  | 2 | `skills/brainstorming/SKILL.md` | LOST |
+
+  | 3 | `skills/changelog-generator/SKILL.md` | LOST |
+
+  | 4 | `skills/conflict-resolution/SKILL.md` | LOST |
+
+  | 5 | `skills/correspondence/SKILL.md` | LOST |
+
+  | 6 | `skills/engineering-approach/SKILL.md` | LOST |
+
+  | 7 | `skills/executing-plans/SKILL.md` | LOST |
+
+  | 8 | `skills/finishing-a-development-branch/SKILL.md` | LOST |
+
+  | 9 | `skills/git-workflow/SKILL.md` | LOST |
+
+  | 10 | `skills/issue-operations/SKILL.md` | LOST |
+
+  | 11 | `skills/issue-operations/platforms/gitbucket-api/SKILL.md` | LOST |
+
+  | 12 | `skills/issue-operations/platforms/github-mcp/SKILL.md` | LOST |
+
+  | 13 | `skills/issue-operations/platforms/local/SKILL.md` | LOST |
+
+  | 14 | `skills/issue-review/SKILL.md` | LOST |
+
+  | 15 | `skills/mcp-tool-usage/SKILL.md` | LOST |
+
+  | 16 | `skills/multimodal-dispatch/SKILL.md` | LOST |
+
+  | 17 | `skills/pr-creation-workflow/SKILL.md` | LOST |
+
+  | 18 | `skills/pre-analysis/SKILL.md` | LOST |
+
+  | 19 | `skills/programming-principles/SKILL.md` | LOST |
+
+  | 20 | `skills/receiving-code-review/SKILL.md` | LOST |
+
+  | 21 | `skills/requesting-code-review/SKILL.md` | LOST |
+
+  | 22 | `skills/research/SKILL.md` | LOST |
+
+  | 23 | `skills/skill-creator/SKILL.md` | LOST |
+
+  | 24 | `skills/spec-creation/SKILL.md` | LOST |
+
+  | 25 | `skills/sre-runbook/SKILL.md` | LOST |
+
+  | 26 | `skills/sync-guidelines/SKILL.md` | LOST |
+
+  | 27 | `skills/systematic-debugging/SKILL.md` | LOST |
+
+  | 28 | `skills/test-driven-development/SKILL.md` | LOST |
+
+  | 29 | `skills/ui-design/SKILL.md` | LOST |
+
+  | 30 | `skills/ui-engineer/SKILL.md` | LOST |
+
+  | 31 | `skills/using-git-worktrees/SKILL.md` | LOST |
+
+  | 32 | `skills/verification/SKILL.md` | LOST |
+
+  | 33 | `skills/verification-before-completion/SKILL.md` | LOST |
+
+  | 34 | `skills/verification-enforcement/SKILL.md` | LOST |
+
+  | 35 | `skills/writing-plans/SKILL.md` | LOST |
+
+
+  Notes:
+
+  - `skills/divide-and-conquer/SKILL.md` is not listed — it retained the line
+
+  - `skills/code-size-enforcement/SKILL.md`, `skills/fragment-manager/SKILL.md`, `skills/notebook-operations/SKILL.md`
+  were permanently deleted by #242 — out of scope
+
+
+  ## Success Criteria
+
+
+  1. All 35 listed SKILL.md files contain the exact correctness-over-speed line
+
+  2. The line is inserted as a numbered entry in the Operating Protocol table (not
+  inline prose)
+
+  3. Content-verification grep across all 35 files PASSES
+
+
+  ## Files Affected
+
+
+  35 SKILL.md files across `skills/*/` and platforms subdirectories (one line each)
+
+
+  ## Out of Scope
+
+
+  - Adding the line to deleted skills (code-size-enforcement, fragment-manager, notebook-operations)
+
+  - Guidelines changes (P1)
+
+  - Enforcement file changes (P2)
+
+  - Behavioral tests (P4)
+
+
+  ## Related Issues
+
+
+  | Issue | Relationship |
+
+  |-------|-------------|
+
+  | #614 | Parent recovery spec |
+
+  | #361 | Original spec (uniform SKILL.md correctness line) |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T19:50:14+00:00'
-updated_at: '2026-12-03T19:50:14+00:00'
+updated_at: '2026-12-03T19:50:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/617
