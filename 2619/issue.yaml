@@ -3,8 +3,44 @@ title: 'Fix spec: supervision poll discipline regression — 60s cycle drifts an
 status: closed
 labels:
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — spec
+
+
+  ## Why
+
+
+  Recurring behavioral regression in agent supervision (observed again 2026-10-15
+  during .opencode#2617): the mandated 60-second poll cycle drifted to 90/120/150/180/240/270s
+  intervals across consecutive polls of a long-running supervised operation, and status
+  updates rode in tool outputs (or were omitted) instead of substantive in-chat text
+  — the developer cannot read tool outputs or agent reasoning, so unreported intervals
+  are invisible work. Prior corrections (#2557 240s/300s sleeps, #2561 mid-cycle yield,
+  #2570 filtered poll output, #2594 polling past confirmation) each fixed one surface;
+  the cadence-drift class itself keeps recurring, now also on non-model background
+  jobs under active supervision.
+
+
+  ## Final what
+
+
+  Amend the behavioral-testing card''s Agent-Supervisor Mandate (§9 mirror in tests-v2/AGENTS.md):
+  the fixed 60-second cycle and per-poll in-chat text update bind ANY actively supervised
+  long-running operation — model runs AND background jobs (reindex, exports, migrations)
+  — the interval never escalates while waiting, and a poll with no new evidence still
+  delivers its update ("no change" is the update). Record the 2026-10-15 correction
+  in lessons-learned. Developer-directed (skill-creator carve-out; content standards
+  bind).
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-15T14:48:51+00:00'
-updated_at: '2026-12-03T17:57:31+00:00'
+updated_at: '2026-12-03T19:02:19+00:00'
 closed_at: '2026-10-16T16:14:49+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2619
