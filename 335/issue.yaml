@@ -1,7 +1,78 @@
 title: '[PHASE] Dispatch Gate + Assertion Guards in helpers.sh'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent plan: #299
+
+
+  ## Phase 1: Update helpers.sh — Dispatch-Failure Gate + Assertion Guards
+
+
+  **Why this phase exists:** The fundamental defect is in `behavior_run` silently
+  discarding the CLI exit code and all assertions evaluating empty stdout. This phase
+  fixes the root cause at both the dispatch and assertion level.
+
+
+  **What it must accomplish:**
+
+  - `behavior_run` detects empty stdout + `ProviderModelNotFoundError`/`Model not
+  found` in stderr
+
+  - Sets `BEHAVIOR_DISPATCH_FAILED=1` and writes HARNESS_FAILURE message before returning
+
+  - All 5 assertion functions check `BEHAVIOR_DISPATCH_FAILED` and return exit code
+  2 with INCONCLUSIVE message
+
+
+  **How to verify completion:**
+
+  - Behavioral test with intentionally broken model name → all assertions return INCONCLUSIVE
+  (exit code 2), no false PASS/FAIL
+
+  - Behavioral test with valid model name → assertions return PASS/FAIL as before
+
+  - Grep for `BEHAVIOR_DISPATCH_FAILED` in helpers.sh confirms 6 guarded locations
+  (1 setter + 5 checkers)
+
+
+  **What could go wrong:**
+
+  - Exit code 2 already used by something else in the shell pipeline → verify no other
+  exit code 2 usage
+
+  - `behavior_run` called from multiple entry points → verify all callers handled
+
+
+  **Dependencies:** None — standalone fix. #294 (model config) is a prerequisite only
+  for the integration test in Phase 3.
+
+
+  #### Task 1: Gate behavior_run + Guard Assertions
+
+
+  | Step | Action | Detail |
+
+  | -- | -- | -- |
+
+  | Step 1 | Write behavioral test | Dispatch clean-room `opencode-cli run` with intentionally
+  broken model name. RED: assertions return false PASS on empty stdout (current behavior).
+  |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL (exit code 1) — false PASS detected.
+  INCONCLUSIVE (exit code 2) → escalate. |
+
+  | Step 3 | Modify helpers.sh | Add dispatch-failure gate in `behavior_run`: grep
+  stderr for `ProviderModelNotFoundError` or `Model not found`, set `BEHAVIOR_DISPATCH_FAILED=1`.
+  Guard all 5 assertions with check for `BEHAVIOR_DISPATCH_FAILED` returning exit
+  code 2 with INCONCLUSIVE message. |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — assertions now return INCONCLUSIVE
+  on broken model. INCONCLUSIVE → escalate. |
+
+  | Step 5 | Commit | `fix: gate behavior_run against empty dispatch output, guard
+  all assertions` |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:00+00:00'
-updated_at: '2026-12-03T19:28:00+00:00'
+updated_at: '2026-12-03T19:28:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/335
