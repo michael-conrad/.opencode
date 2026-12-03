@@ -1,7 +1,35 @@
 title: Phase 10 — Enforcement tests (behavioral + content-verification)
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent plan**: #557
+
+  **Spec**: #215
+
+  **Phase**: 10 of 11
+
+
+  Create 8 behavioral tests and 2 content-verification tests:
+
+  - Behavioral: submodule-tag-prework, submodule-verify-reachability, submodule-squash-merge-safety,
+  submodule-no-mid-implementation-resync, submodule-feature-branch-push, submodule-cleanup-no-depsync-pr,
+  submodule-sub-agent-dispatch, submodule-sub-agent-clean-room
+
+  - Content-verification: submodule-sync-discipline, submodule-sub-agent-architecture
+
+
+  **PRIMARY**: Behavioral RED/GREEN TDD
+
+  **SECONDARY**: Content-verification sanity checks
+
+
+  **SC coverage**: All 20 SCs
+
+  **Dependencies**: Phases 5, 6 (tests verify SKILL.md + AGENTS.md content)
+
+  **Estimate**: ~2000 words
+
+
+  Status: pending'
 created_at: '2026-12-03T19:47:32+00:00'
-updated_at: '2026-12-03T19:47:32+00:00'
+updated_at: '2026-12-03T19:47:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/568
