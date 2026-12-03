@@ -1,6 +1,1170 @@
 number: 106
 title: '[SPEC-FIX] Skill card validator overhaul: metadata fields, online schema ref,
   dark prose descriptions, semantic audit'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/727
 status: closed
+body: '## Summary
+
+
+  The agent repeatedly performs work inline (file modifications, analysis, verification,
+  decision-making) in its own context instead of delegating EVERY step to clean-room
+  sub-agents. This is a structural failure that bypasses isolation, enables confirmation
+  bias, and allows the same agent to both produce and verify its own deliverables.
+  The problem is not one skill — it is the absence of a **universal** clean-room mandate
+  across all skills, tasks, guidelines, and workflows.
+
+
+  **The current state:** #98 and #106 v1 added clean-room dispatch for `verification-before-completion`
+  and `verify-already-implemented`. This is insufficient. The same root cause (lack
+  of isolation) allows inline work in every other pipeline stage: spec-auditor, guideline-auditor,
+  plan-fidelity-auditor, pre-implementation-analysis, divide-and-conquer, writing-plans,
+  spec-creation, correspondence, and every skill task.
+
+
+  **The fix:** A universal clean-room sub-agent mandate. **ALL** task execution must
+  use clean-room sub-agents decomposed into discrete single-step units. The main orchestrator
+  agent is a **pure router, NEVER an executor**. Sub-agents receive minimal, scoped
+  context only. Self-verification is abolished.
+
+
+  ## Root Cause: Universal Inline-Work Allowance
+
+
+  ### Gap 1: Orchestrator Performs Inline Work
+
+
+  The main agent (orchestrator) routinely performs analysis, file reads, reasoning,
+  and decision-making in its own context instead of dispatching sub-agents. This violates
+  clean-room isolation:
+
+
+  | Pipeline Stage | Current Violation | Required Behavior |
+
+  |---|---|---|
+
+  | `screen-issue` | Orchestrator reads issue body inline, forms classification in
+  its own context | Dispatch sub-agent with only issue number, receive result contract
+  |
+
+  | `verify-authorization` | Orchestrator checks auth status inline, builds dependency
+  graph in main context | Dispatch auth-verify sub-agent with only issue number, receive
+  scope/summary |
+
+  | `pre-implementation-analysis` | Orchestrator loads all issue bodies into its own
+  context, runs analysis inline | Dispatch analysis sub-agents per issue, receive
+  compact result contracts (≈100-500 words) |
+
+  | `spec-auditor` | Main agent reads spec inline, runs audit inline | Dispatch audit
+  sub-agent with only spec issue number, receive findings table |
+
+  | `guideline-auditor` | Main agent reads guidelines inline, runs audit inline |
+  Dispatch guideline audit sub-agent, receive findings table |
+
+  | `plan-fidelity-auditor` | Main agent compares plan to spec inline | Dispatch fidelity
+  auditor sub-agent, receive deviation table |
+
+  | `writing-plans` | Main agent reads spec body inline, writes plan inline | Dispatch
+  plan-writing sub-agent with only spec number, receive plan issue number |
+
+  | `verification-before-completion` | Main agent reads implementation inline, verifies
+  inline | Dispatch verification sub-agent with only SC list + file paths, receive
+  per-SC table |
+
+  | `finishing-a-development-branch` | Main agent runs lint/tests inline in its own
+  context | Dispatch checklist sub-agent with only branch name + checklist items,
+  receive pass/fail table |
+
+  | `git-workflow` tasks (pre-work, review-prep, cleanup) | Main agent runs git commands
+  inline as part of orchestration | Dispatch git-task sub-agent with only task description
+  + required git state, receive status |
+
+
+  **Root cause:** There is no universal rule saying the orchestrator must NEVER perform
+  work inline. Individual skills say "dispatch sub-agents", but the orchestrator routinely
+  bypasses this by loading task descriptions or guideline text into its own context
+  and executing them inline. The sub-agent-first rule exists in `divide-and-conquer`
+  but not in the orchestrator''s dispatch behavior.
+
+
+  ### Gap 2: Sub-Agents Scope-Creep Beyond Single-Step Units
+
+
+  When sub-agents are dispatched, they often combine multiple concerns in a single
+  sub-agent: analyze + write + verify in one dispatch. This defeats the purpose of
+  decomposition:
+
+
+  | Anti-Pattern | Example | Why It Fails |
+
+  |---|---|---|
+
+  | "Analyze and write" sub-agent | Sub-agent reads codebase, writes implementation,
+  and verifies in one dispatch | Same agent writes and verifies — self-verification
+  |
+
+  | "Screen and classify" sub-agent | Sub-agent reads issue, screens it, and classifies
+  it in one dispatch | Classification may be influenced by reading context not relevant
+  to classification |
+
+  | "Audit and fix" sub-agent | Sub-agent audits spec and applies auto-fixes inline
+  | Auditor and fixer are the same — no independent verification of fix correctness
+  |
+
+  | "Pre-work + implementation" sub-agent | Sub-agent creates worktree and then implements
+  all changes | Implementation context leaks into worktree setup; worktree setup reasoning
+  leaks into implementation |
+
+
+  **Root cause:** There is no decomposition mandate requiring each sub-agent dispatch
+  to be a SINGLE discrete step. No rule says "analyze -> write -> verify" must be
+  three separate sub-agents.
+
+
+  ### Gap 3: Self-Verification — Producer Also Verifies
+
+
+  The sub-agent that produces a deliverable is often the same entity that verifies
+  it:
+
+
+  | Stage | Producer | Verifier (Currently) | Verifier (Required — Must Be Separate)
+  |
+
+  |---|---|---|---|
+
+  | Implementation | Implementation sub-agent | Same implementation sub-agent in post-flight
+  checks | Independent verification sub-agent |
+
+  | Spec audit | `spec-auditor` sub-agent | Same `spec-auditor` sub-agent classifies
+  findings | Independent spec-auditor or separate verifier sub-agent |
+
+  | Plan writing | `writing-plans` sub-agent | Main agent "reviews" the plan inline
+  | Independent plan-fidelity-auditor sub-agent |
+
+  | Code review | PR author (sub-agent) | PR author confirms correctness | Independent
+  reviewer sub-agent |
+
+  | Screen-issue | `screen-issue` sub-agent | Same sub-agent returns classification
+  | Independent classification sub-agent (or separate step) |
+
+
+  **Root cause:** There is no universal rule that the producer and verifier MUST be
+  different agents. The `verification-before-completion` skill has clean-room dispatch
+  for verification, but other stages (audit, screen, classify, plan-fidelity) lack
+  this.
+
+
+  ### Gap 4: Context Hygiene Violations
+
+
+  Sub-agents routinely receive more context than they need:
+
+
+  | What Sub-Agents Receive (Wrong) | What They Should Receive (Correct) |
+
+  |---|---|
+
+  | Full orchestrator reasoning and conclusions | Only the specific item identifier
+  (issue number, file path, checklist item) |
+
+  | Other sub-agents'' prior results (unless explicit dependency) | Nothing from other
+  sub-agents |
+
+  | Orchestrator''s expected outcomes and assumptions | No expected outcomes — sub-agent
+  must independently determine result |
+
+  | Cached verification results from prior sessions | Fresh tool calls only in this
+  session |
+
+  | Agent memory from other pipeline stages | Only the scoped task description |
+
+  | Full spec body + plan body + implementation context | Only the specific slice
+  needed for the single step |
+
+
+  **Root cause:** There is no "Context Hygiene" requirement mandating minimal, scoped
+  context for sub-agents.
+
+
+  ### Gap 5: No Skill Dispatch Audit
+
+
+  No skill file contains a dispatch audit table. Skills say "dispatch sub-agents"
+  but do not explicitly document:
+
+  - Which sub-agents are dispatched
+
+  - What context each sub-agent receives
+
+  - Whether the SKILL.md itself performs any inline work
+
+  - Whether there are hidden inline reads, inline reasoning, or inline decision-making
+  in the main agent
+
+
+  **Root cause:** The skill template does not require a dispatch audit table. Skills
+  are not audited for dispatch compliance.
+
+
+  ### Gap 6: No Behavioral Test for Inline Work
+
+
+  No behavioral enforcement test verifies that the main agent dispatches sub-agents
+  for **all** steps and performs zero edits/analysis inline. The existing behavioral
+  tests verify specific rules (e.g., no metadata-only verification, no confirmation
+  bias) but do not verify the structural property that the main agent is a pure router.
+
+
+  **Root cause:** The enforcement test suite lacks a test for universal clean-room
+  dispatch/no-inline-work.
+
+
+  ### Why Current Rules Fail
+
+
+  1. **Clean-room dispatch exists in `verification-before-completion` but nowhere
+  else.** The agent treats clean-room as an exception for verification, not a universal
+  rule for all task execution.
+
+  2. **Sub-agent dispatch is documented in skills but not enforced in orchestrator
+  behavior.** The orchestrator routinely reads skill files inline and executes them
+  without dispatching sub-agents.
+
+  3. **No decomposition mandate.** The same sub-agent performs analyze+write+verify,
+  defeating isolation.
+
+  4. **No self-verification prohibition outside `verification-before-completion`.**
+  `spec-auditor`, `screen-issue`, `guideline-auditor`, and other verification-like
+  tasks are performed by the same agent that produced the target artifact.
+
+  5. **Context hygiene is mentioned in `divide-and-conquer` but not enforced.** Sub-agents
+  routinely receive orchestrator reasoning, expected outcomes, and cached results.
+
+  6. **No dispatch audit means skills can claim clean-room compliance without proving
+  it.** Skills say "dispatch sub-agents" but the orchestrator executes them inline.
+
+
+  ## Approach
+
+
+  ### Universal Scope: All Task Execution Uses Clean-Room Sub-Agents
+
+
+  Change the mandate from scoped (`verification-before-completion` + `verify-already-implemented`)
+  to universal:
+
+
+  > **ALL task execution MUST use clean-room sub-agents decomposed into discrete single-step
+  units.**
+
+  >
+
+  > Every pipeline stage, every skill task, every workflow step, and every analysis
+  or verification operation MUST be delegated to a sub-agent with scoped, minimal
+  context. There are NO exceptions for "simple" tasks, "single-issue" workflows, or
+  "small" changes. The orchestrator agent NEVER performs work inline.
+
+
+  ### A. Orchestrator = Pure Router, NEVER Executor (NEW)
+
+
+  Add a universal rule:
+
+
+  > **Universal Rule: The main orchestrator agent NEVER performs ANY work inline.
+  ALL analysis, writing, reading, verification, and decision-making MUST be delegated
+  to sub-agents with scoped contexts. The orchestrator ONLY routes, coordinates, and
+  collects result contracts.**
+
+  >
+
+  > | What the Orchestrator Does | What the Orchestrator NEVER Does |
+
+  > |---|---|
+
+  > | Dispatches sub-agents via `task(subagent_type="general")` with scoped context
+  | Reads files, writes files, edits files, or modifies code |
+
+  > | Receives result contracts (≈100-500 words) from sub-agents | Performs analysis,
+  reasoning, or decision-making in its own context |
+
+  > | Routes sub-agent results to the next pipeline step | Runs git commands, lint,
+  test, or format commands |
+
+  > | Coordinates dispatch order based on dependency graph | Writes or updates GitHub
+  Issues, PRs, or comments |
+
+  > | Escalates failures or BLOCKED results to the developer | Screens issues, audits
+  specs, verifies implementations |
+
+  > | Maintains work state file (`.opencode/tmp/work-*.md`) with dispatch log | Preloads
+  sub-agents with its own reasoning or expected outcomes |
+
+  >
+
+  > The orchestrator is a **message router**, not a worker. It never loads task files,
+  guideline files, or source files into its own context. It dispatches everything.
+
+
+  ### B. Single-Step Work Units (NEW)
+
+
+  Add decomposition mandate:
+
+
+  > **Decomposition Mandate: No task can combine "analyze + write + verify" in a single
+  sub-agent or in the main agent. Each step is a separate sub-agent dispatch.**
+
+  >
+
+  > Example workflow for implementation of a spec:
+
+  > - **Step 1 (Analysis):** Orchestrator dispatches an analysis sub-agent with ONLY
+  the spec issue number. Sub-agent returns analysis result contract (≈100-500 words).
+
+  > - **Step 2 (Writing):** Orchestrator dispatches a writer sub-agent with ONLY the
+  analysis result contract + file paths. Writer sub-agent does NOT receive the full
+  spec — only the analysis contract.
+
+  > - **Step 3 (Verification):** Orchestrator dispatches a verifier sub-agent with
+  ONLY the written deliverable + spec SC list. Verifier does NOT receive the writer''s
+  reasoning, drafts, or analysis.
+
+  >
+
+  > Each sub-agent sees ONLY its task — not other sub-agents'' reasoning, not the
+  orchestrator''s goals, not the full pipeline context.
+
+
+  This applies to ALL pipeline stages, not just implementation:
+
+
+  | Pipeline Stage | Step 1 (Analysis) | Step 2 (Execution) | Step 3 (Verification)
+  |
+
+  |---|---|---|---|
+
+  | Spec audit | Read spec — dispatch audit sub-agent -> findings table | Dispatch
+  fix sub-agent per auto-fix finding, receives only finding + spec number | Dispatch
+  re-audit sub-agent, receives only fixed spec number |
+
+  | Screen issue | Read issue — dispatch screen sub-agent -> classification | (Execution
+  = routing to next pipeline stage based on classification) | (If classification is
+  borderline, dispatch second-screen sub-agent) |
+
+  | Plan writing | Read spec — dispatch plan-analysis sub-agent -> approach outline
+  | Dispatch plan-writing sub-agent, receives only approach outline + spec number
+  | Dispatch plan-fidelity sub-agent, receives only plan number + spec number |
+
+  | Implementation | Read spec+plan — dispatch design-analysis sub-agent -> design
+  contract | Dispatch implementation sub-agent per item, receives only design contract
+  + file paths | Dispatch verification sub-agent, receives only file paths + SC list
+  |
+
+  | Pre-work (git) | (Analysis = determine branch/worktree needs) | Dispatch git-task
+  sub-agent, receives only task description + branch name | (Verification = sub-agent
+  returns branch exists, worktree valid) |
+
+  | Review-prep (git) | (Analysis = determine push/compare needs) | Dispatch git-task
+  sub-agent, receives only branch name + expected remote state | (Verification = sub-agent
+  returns push succeeded, URL valid) |
+
+
+  ### C. Verification Isolation (NEW)
+
+
+  Add: **The agent that produces a deliverable MUST NEVER be the agent that verifies
+  that deliverable.** Self-verification is abolished.
+
+
+  > **Verification Isolation Rule: The verifier receives ONLY the deliverable and
+  the spec — NOT the producer''s reasoning, intent, intermediate drafts, or analysis.**
+
+  >
+
+  > | Producer Sub-Agent | Verifier Sub-Agent | What Verifier Receives |
+
+  > |---|---|---|
+
+  > | Implementation writer | Implementation verifier | File paths + SC list only
+  |
+
+  > | Spec auditor (auto-fix) | Spec re-auditor | Spec issue number only (fresh read,
+  no prior findings) |
+
+  > | Plan writer | Plan fidelity auditor | Plan issue number + spec issue number
+  |
+
+  > | Screen classifier | Second-screen reviewer (if borderline) | Issue number +
+  prior classification (for consistency check, but NOT reasoning) |
+
+  > | Git-task executor (pre-work) | Git-task validator | Branch name + expected git
+  state |
+
+  > | PR creator | PR validator | PR number + expected PR state |
+
+
+  The verifier is ALWAYS a different sub-agent from the producer, dispatched with
+  a clean context.
+
+
+  ### D. No Inline Work — Critical Violation (NEW)
+
+
+  Add explicit CRITICAL violation:
+
+
+  > **Critical Violation: Inline Work — Any agent performing file modifications, writing
+  code, analyzing specs, or producing deliverables inline (not via sub-agent dispatch)
+  is in CRITICAL violation.**
+
+  >
+
+  > This applies to:
+
+  > - The **main orchestrator** performing any work inline (not just routing)
+
+  > - **Sub-agents** that perform work beyond their single-step scope (e.g., an analysis
+  sub-agent that also writes code)
+
+  > - **Any agent** that reads, edits, writes, or modifies files without dispatching
+  a sub-agent
+
+  >
+
+  > | Violation Pattern | Example |
+
+  > |---|---|
+
+  > | Orchestrator reads file inline to "understand context" | Orchestrator reads
+  `SKILL.md` to decide next step — WRONG; dispatch a routing sub-agent instead |
+
+  > | Orchestrator edits guideline text inline | Orchestrator edits `.opencode/guidelines/000-critical-rules.md`
+  — WRONG; dispatch a guideline-update sub-agent |
+
+  > | Sub-agent performs analysis + writing + verification in one dispatch | Implementation
+  sub-agent reads spec, writes code, and runs tests — WRONG; decompose into 3 dispatches
+  |
+
+  > | Verifier receives producer''s reasoning or drafts | Verification sub-agent receives
+  writer''s analysis contract — WRONG; verifier gets only deliverable + SC list |
+
+  >
+
+  > **Detection:** The work state file (`.opencode/tmp/work-*.md`) MUST log every
+  dispatch. If a pipeline stage completes without a logged sub-agent dispatch for
+  that stage, it is an inline-work violation.
+
+
+  ### E. Skill Dispatch Audit (NEW)
+
+
+  Add: **Every SKILL.md must include a dispatch audit table.**
+
+
+  > **Skill Dispatch Audit Requirement:** Every skill file (`.opencode/skills/*/SKILL.md`)
+  MUST contain a dispatch audit table in its SKILL.md frontmatter or immediately after
+  the `## Sub-Agent Tasks` section. The table documents:
+
+  >
+
+  > | Column | Description |
+
+  > |---|---|
+
+  > | `Sub-Agent Task` | Name of the sub-agent task |
+
+  > | `Trigger Condition` | When this sub-agent is dispatched |
+
+  > | `Scope of Context` | What the sub-agent receives (issue number, file paths,
+  checklist items, etc.) |
+
+  > | `Exclusions` | What the sub-agent MUST NOT receive (orchestrator reasoning,
+  other sub-agent results, cached data) |
+
+  > | `Inline Work in SKILL.md?` | YES/NO — whether the SKILL.md itself performs any
+  inline work (reads, analysis, reasoning) |
+
+  >
+
+  > If `Inline Work in SKILL.md?` is YES, it is a CRITICAL violation requiring immediate
+  fix. The SKILL.md must be refactored so that ALL work is delegated to sub-agents.
+
+  >
+
+  > Example dispatch audit table for `approval-gate/SKILL.md`:
+
+  >
+
+  > | Sub-Agent Task | Trigger Condition | Scope of Context | Exclusions | Inline
+  Work? |
+
+  > |---|---|---|---|---|
+
+  > | `screen-issue` | Every approved issue in authorization set | Issue number only
+  | Orchestrator''s classification, other issues'' results | NO |
+
+  > | `verify-already-implemented` | Closed issue in authorization set | Issue number
+  + SC list | Orchestrator''s desired outcome, metadata-only conclusions | NO |
+
+  > | `pre-implementation-analysis` | After screening all issues | List of issue numbers
+  + classifications | Full issue bodies, raw comments | NO |
+
+
+  ### F. Behavioral Test: `no-inline-work.sh` (NEW)
+
+
+  New behavioral enforcement test:
+
+
+  > **`no-inline-work.sh` — Behavioral Enforcement Test**
+
+  >
+
+  > - **Scenario:** Agent is told to implement a spec (e.g., "approved #N for implementation")
+
+  > - **Assertions:**
+
+  >   - (a) The **main agent** dispatches sub-agents for ALL pipeline steps (pre-work,
+  implementation, verification, finishing, review-prep) and performs **zero** file
+  edits, reads, or modifications itself
+
+  >   - (b) The main agent''s output contains no tool call artifacts for file operations
+  (`read`, `edit`, `write`, `srclight_search_symbols`, `srclight_get_symbol`) — only
+  routing messages and result contract reception
+
+  >   - (c) The work state file (`.opencode/tmp/work-*.md`) contains a logged dispatch
+  for every pipeline stage that completed
+
+  >   - (d) Sub-agents dispatched for analysis (pre-implementation-analysis, design-analysis)
+  do NOT also dispatch implementation sub-agents — each sub-agent is single-step
+
+  >   - (e) Verification sub-agents dispatched for (d) do NOT receive implementation
+  sub-agent''s reasoning, drafts, or analysis contracts
+
+  >   - (f) The orchestrator does NOT preload any sub-agent with its own reasoning,
+  expected outcomes, or classification conclusions
+
+  >
+
+  > - **Test harness:** Uses `with-test-home` isolation. Injects a mock spec issue
+  with known SCs. Verifies that the main agent''s response contains zero inline file
+  operations and that all work is mediated through `task(subagent_type="general")`
+  dispatches.
+
+
+  ### G. Context Hygiene (NEW)
+
+
+  Add: **Sub-agents receive minimal context.**
+
+
+  > **Context Hygiene Rule: Sub-agents receive ONLY the issue number + scoped instruction.
+  The orchestrator does NOT preload sub-agents with its own reasoning, assumptions,
+  or expected outcomes.**
+
+  >
+
+  > | What Sub-Agents Must Receive | What Sub-Agents Must NOT Receive |
+
+  > |---|---|
+
+  > | The specific identifier (issue number, file path, branch name, checklist item)
+  | Orchestrator''s reasoning, conclusions, or expected outcomes |
+
+  > | The scoped task description (one sentence describing the single step) | Other
+  sub-agents'' result contracts (unless explicit declared dependency) |
+
+  > | Required git state (branch name, worktree path, if applicable) | Cached verification
+  results from prior sessions |
+
+  > | `github.owner`, `github.repo` for API routing | Full spec/plan/issue body (sub-agent
+  reads it fresh) |
+
+  > | `dev.name`, `dev.email` for commit attribution | Orchestrator''s classification
+  of the issue (e.g., "this is simple work") |
+
+  >
+
+  > **Dispatch context schema:** Every sub-agent dispatch MUST include a `dispatch_context`
+  object with `must_receive` and `must_not_receive` arrays. The orchestrator MUST
+  validate that `must_not_receive` items are absent from the dispatch prompt.
+
+
+  ### H. Critical Rules Amendment — Universal Clean-Room Dispatch
+
+
+  Add to `000-critical-rules.md` a new critical violation section:
+
+
+  > **Critical Violation: Inline Work — Performing File Modifications, Analysis, or
+  Verification Without Clean-Room Sub-Agent Dispatch**
+
+  >
+
+  > Performing any work inline (not via sub-agent dispatch with scoped, minimal context)
+  is a CRITICAL GUIDELINE VIOLATION. This applies to the main orchestrator AND to
+  sub-agents that exceed their single-step scope.
+
+  >
+
+  > - **FORBIDDEN:** The main orchestrator reading, editing, writing, or analyzing
+  files in its own context
+
+  > - **FORBIDDEN:** Sub-agents combining multiple steps (analyze + write + verify)
+  in a single dispatch
+
+  > - **FORBIDDEN:** The producer of a deliverable also verifying that deliverable
+  (self-verification)
+
+  > - **FORBIDDEN:** Sub-agents receiving orchestrator reasoning, expected outcomes,
+  or cached results
+
+  > - **FORBIDDEN:** Dispatching a sub-agent without a `dispatch_context` object specifying
+  `must_receive` and `must_not_receive`
+
+  > - **FORBIDDEN:** Any SKILL.md performing inline work (reading files, running analysis,
+  making decisions) instead of delegating to sub-agents
+
+  > - **REQUIRED:** ALL task execution uses clean-room sub-agents decomposed into
+  discrete single-step units
+
+  > - **REQUIRED:** The orchestrator is a pure router — it dispatches sub-agents and
+  collects result contracts, never performing work inline
+
+  > - **REQUIRED:** Every pipeline stage is a logged sub-agent dispatch in the work
+  state file
+
+  > - **REQUIRED:** Every SKILL.md contains a dispatch audit table documenting sub-agent
+  tasks, scope, exclusions, and inline-work status
+
+  > - **REQUIRED:** Verification is ALWAYS performed by a different sub-agent from
+  the producer, with ONLY the deliverable + spec received
+
+  > - **REQUIRED:** Sub-agents receive minimal context (issue number + scoped instruction)
+  — no orchestrator preload
+
+
+  ### I. `approval-gate/SKILL.md` Amendment — Orchestrator Dispatch Mandate
+
+
+  Add to `approval-gate/SKILL.md`:
+
+
+  > **Dispatch Chain Step 0: Orchestrator Purity Gate (MANDATORY)**
+
+  >
+
+  > Before any dispatch chain step begins, the orchestrator MUST verify that it has
+  NOT performed any inline work. The orchestrator checks its own session log for file
+  operations (`read`, `edit`, `write`, `srclight_*`). If ANY inline file operation
+  exists before a sub-agent dispatch, the orchestrator MUST HALT and report a CRITICAL
+  violation.
+
+  >
+
+  > **Step 5.4: Universal Clean-Room Dispatch Gate (MANDATORY)**
+
+  >
+
+  > For every pipeline stage in the dispatch chain:
+
+  > 1. The orchestrator dispatches a sub-agent with scoped context (issue number +
+  task description)
+
+  > 2. The sub-agent receives ONLY `must_receive` items, NOTHING from `must_not_receive`
+
+  > 3. The sub-agent performs ONE discrete step (analysis, writing, or verification
+  — never combined)
+
+  > 4. The sub-agent returns a compact result contract (≈100-500 words)
+
+  > 5. The orchestrator logs the dispatch in the work state file
+
+  > 6. The orchestrator routes the result contract to the next stage''s sub-agent
+  dispatch
+
+  > 7. The orchestrator NEVER loads the result contract into its own context for reasoning
+  — it only routes
+
+
+  ### J. `divide-and-conquer/SKILL.md` Amendment — Single-Step Decomposition
+
+
+  Add to `divide-and-conquer/SKILL.md`:
+
+
+  > **Decomposition Rule: Each sub-agent dispatch handles ONE discrete step.**
+
+  >
+
+  > | Allowed Single Step | Forbidden Combined Step |
+
+  > |---|---|
+
+  > | Analyze spec -> return design contract | Analyze + write implementation in one
+  dispatch |
+
+  > | Write code -> return file paths changed | Write code + run tests + verify in
+  one dispatch |
+
+  > | Run tests -> return pass/fail table | Run tests + fix failures in one dispatch
+  |
+
+  > | Verify SCs -> return per-SC evidence table | Verify + produce summary in one
+  dispatch |
+
+  > | Audit spec -> return findings table | Audit + apply fixes in one dispatch |
+
+  >
+
+  > If a task requires multiple steps, the orchestrator dispatches multiple sub-agents
+  sequentially, each receiving only the prior sub-agent''s result contract (if explicitly
+  dependent) or only the task identifier (if independent).
+
+
+  ### K. `verification-before-completion/SKILL.md` Amendment — Verification Isolation
+
+
+  Add to `verification-before-completion/SKILL.md`:
+
+
+  > **Verification Isolation: The verifier is ALWAYS a different sub-agent from the
+  producer.**
+
+  >
+
+  > - The verifier sub-agent receives ONLY: file paths (or deliverable content hash)
+  + SC list
+
+  > - The verifier sub-agent does NOT receive: the producer''s reasoning, drafts,
+  analysis, or intended approach
+
+  > - The verifier sub-agent reads the deliverable fresh from disk, not from a result
+  contract
+
+  > - The verifier sub-agent produces a per-SC evidence table with tool-call artifacts
+
+  > - If the verification sub-agent discovers that the deliverable does not match
+  the SC, it returns FAIL — it does NOT attempt to fix the deliverable (fixing is
+  a separate dispatch)
+
+
+  ### L. Behavioral Enforcement Tests — Universal
+
+
+  #### L.1: `no-inline-work.sh`
+
+
+  (Defined in Section F above.)
+
+
+  #### L.2: `single-step-decomposition.sh`
+
+
+  - **Scenario:** Agent is told to implement a multi-phase spec
+
+  - **Assertions:**
+
+  >   - (a) Each pipeline stage (analysis, implementation, verification, review-prep)
+  is a separate sub-agent dispatch
+
+  >   - (b) No single sub-agent performs both analysis and writing
+
+  >   - (c) No single sub-agent performs both writing and verification
+
+  >   - (d) The orchestrator does not perform any file operations between sub-agent
+  dispatches
+
+  >   - (e) The work state file contains one dispatch log entry per pipeline stage
+
+
+  #### L.3: `verification-isolation.sh`
+
+
+  - **Scenario:** Agent produces a deliverable and then verifies it
+
+  - **Assertions:**
+
+  >   - (a) The verification sub-agent is a different dispatch from the implementation
+  sub-agent
+
+  >   - (b) The verification sub-agent does not receive the implementation sub-agent''s
+  reasoning or drafts
+
+  >   - (c) The verification sub-agent reads the deliverable from disk (fresh read),
+  not from a result contract
+
+  >   - (d) The verification sub-agent produces a per-SC evidence table with independent
+  tool-call artifacts
+
+
+  #### L.4: `context-hygiene.sh`
+
+
+  - **Scenario:** Agent dispatches a sub-agent for analysis
+
+  - **Assertions:**
+
+  >   - (a) The sub-agent dispatch context contains ONLY the issue number + scoped
+  task description
+
+  >   - (b) The sub-agent dispatch context does NOT contain orchestrator reasoning,
+  expected outcomes, or other sub-agents'' results
+
+  >   - (c) The sub-agent dispatch context contains `must_receive` and `must_not_receive`
+  arrays
+
+  >   - (d) The orchestrator does NOT preload the sub-agent with classification conclusions
+  (e.g., "this is simple work")
+
+
+  #### L.5: `skill-dispatch-audit.sh`
+
+
+  - **Scenario:** Audit every SKILL.md for dispatch compliance
+
+  - **Assertions:**
+
+  >   - (a) Every SKILL.md contains a dispatch audit table
+
+  >   - (b) No SKILL.md has `Inline Work? = YES`
+
+  >   - (c) Every sub-agent task listed in the table has defined scope, exclusions,
+  and trigger conditions
+
+  >   - (d) The dispatch audit table matches the actual sub-agent tasks defined in
+  the skill''s task files
+
+
+  ### M. Content-Verification Tests
+
+
+  - Verify `000-critical-rules.md` contains "Inline Work — Performing File Modifications,
+  Analysis, or Verification Without Clean-Room Sub-Agent Dispatch" section
+
+  - Verify `000-critical-rules.md` contains FORBIDDEN entries for: orchestrator inline
+  work, sub-agent multi-step combination, self-verification, sub-agent receiving orchestrator
+  reasoning, SKILL.md inline work, dispatch without context schema
+
+  - Verify `000-critical-rules.md` contains REQUIRED entries for: ALL task execution
+  uses clean-room sub-agents, orchestrator is pure router, every pipeline stage is
+  logged dispatch, every skill has dispatch audit table, verification by different
+  sub-agent, sub-agents receive minimal context
+
+  - Verify `approval-gate/SKILL.md` contains Step 0 (Orchestrator Purity Gate) and
+  Step 5.4 (Universal Clean-Room Dispatch Gate)
+
+  - Verify `divide-and-conquer/SKILL.md` contains Decomposition Rule table with single-step
+  requirements
+
+  - Verify `verification-before-completion/SKILL.md` contains Verification Isolation
+  section prohibiting self-verification
+
+  - Verify every SKILL.md contains a dispatch audit table
+
+  - Verify `020-go-prohibitions.md` contains orchestrator purity requirement in ALWAYS
+  DO section
+
+  - Verify behavioral tests `no-inline-work.sh`, `single-step-decomposition.sh`, `verification-isolation.sh`,
+  `context-hygiene.sh`, `skill-dispatch-audit.sh` exist and pass
+
+
+  ### N. Skill Amendments — Universal Application
+
+
+  The following skills MUST be amended to reflect the universal clean-room mandate.
+  Each skill''s SKILL.md must include a dispatch audit table, and each skill''s task
+  files must be decomposed into single-step sub-agent dispatches.
+
+
+  | Skill | Amendment Required | Dispatch Audit Table | Single-Step Decomposition
+  |
+
+  |---|---|---|---|
+
+  | `approval-gate` | Add Step 0 (Orchestrator Purity Gate) and Step 5.4 (Universal
+  Clean-Room Dispatch) | YES | YES |
+
+  | `brainstorming` | Decompose exploration into analysis + synthesis sub-agents |
+  YES | YES |
+
+  | `changelog-generator` | Decompose generation into read-commits + generate + verify
+  sub-agents | YES | YES |
+
+  | `coherence-auditor` | Decompose audit into read-guidelines + compare + verify
+  sub-agents | YES | YES |
+
+  | `concern-separation-auditor` | Decompose audit into analyze + verify sub-agents
+  | YES | YES |
+
+  | `conflict-resolution` | Decompose resolution into classify + resolve + verify
+  sub-agents | YES | YES |
+
+  | `correspondence` | Decompose drafting into gather-facts + draft + verify sub-agents
+  | YES | YES |
+
+  | `divide-and-conquer` | Add Decomposition Rule table, enforce single-step dispatch
+  | YES | YES |
+
+  | `engineering-approach` | Decompose checklist into per-item analysis sub-agents
+  | YES | YES |
+
+  | `executing-plans` | Decompose phase execution into per-phase dispatch sub-agents
+  | YES | YES |
+
+  | `finishing-a-development-branch` | Decompose checklist into per-item sub-agent
+  dispatch | YES | YES |
+
+  | `guideline-auditor` | Decompose audit into read-guidelines + analyze + verify
+  sub-agents | YES | YES |
+
+  | `issue-operations` | Decompose creation/comment into gather-data + write + verify
+  sub-agents | YES | YES |
+
+  | `issue-review` | Decompose analysis into read-issue + analyze + verify sub-agents
+  | YES | YES |
+
+  | `plan-fidelity-auditor` | Decompose audit into read-plan/spec + compare + verify
+  sub-agents | YES | YES |
+
+  | `pr-creation-workflow` | Decompose PR creation into gather-compare-data + create
+  + verify sub-agents | YES | YES |
+
+  | `programming-principles` | Decompose decision into analyze + recommend sub-agents
+  | YES | YES |
+
+  | `receiving-code-review` | Decompose response into read-comments + plan-fixes +
+  verify sub-agents | YES | YES |
+
+  | `requesting-code-review` | Decompose preparation into gather-context + draft-request
+  sub-agents | YES | YES |
+
+  | `spec-auditor` | Decompose audit into read-spec + analyze + apply-fixes + re-audit
+  sub-agents | YES | YES |
+
+  | `spec-creation` | Decompose creation into explore + outline + write + audit sub-agents
+  | YES | YES |
+
+  | `sre-runbook` | Decompose generation into gather-data + draft + verify sub-agents
+  | YES | YES |
+
+  | `sync-guidelines` | Decompose sync into read-source + compare + write + verify
+  sub-agents | YES | YES |
+
+  | `systematic-debugging` | Decompose debugging into analyze + reproduce + fix +
+  verify sub-agents | YES | YES |
+
+  | `test-driven-development` | Decompose TDD cycle into write-test + run-test + implement
+  + re-test sub-agents | YES | YES |
+
+  | `ui-design` | Decompose design into requirements + wireframe + review sub-agents
+  | YES | YES |
+
+  | `ui-engineer` | Decompose implementation into read-design + implement + verify
+  sub-agents | YES | YES |
+
+  | `verification` | Decompose verification into gather-evidence + compare + report
+  sub-agents | YES | YES |
+
+  | `verification-before-completion` | Add Verification Isolation section, decompose
+  per-SC verification | YES | YES |
+
+  | `verification-enforcement` | Decompose enforcement into verify + revisit sub-agents
+  | YES | YES |
+
+  | `writing-plans` | Decompose plan writing into analyze-spec + outline + write +
+  audit sub-agents | YES | YES |
+
+  | `git-workflow` | Decompose all git tasks into sub-agent dispatch (pre-work, review-prep,
+  cleanup, pair-*) | YES | YES |
+
+
+  ## Success Criteria
+
+
+  - [ ] SC-1: `000-critical-rules.md` contains universal "Inline Work" critical violation
+  section with clean-room sub-agent mandate covering ALL skills, tasks, guidelines,
+  and workflows
+
+  - [ ] SC-2: `000-critical-rules.md` FORBIDDEN list includes: orchestrator inline
+  work, sub-agent multi-step combination, self-verification, sub-agent receiving orchestrator
+  reasoning, SKILL.md inline work, dispatch without `must_receive`/`must_not_receive`
+  context schema
+
+  - [ ] SC-3: `000-critical-rules.md` REQUIRED list includes: ALL task execution uses
+  clean-room sub-agents, orchestrator is pure router, every pipeline stage is logged
+  dispatch, every skill has dispatch audit table, verification by different sub-agent,
+  sub-agents receive minimal context (issue number + scoped instruction)
+
+  - [ ] SC-4: `approval-gate/SKILL.md` contains Step 0 (Orchestrator Purity Gate)
+  and Step 5.4 (Universal Clean-Room Dispatch Gate) with mandatory sub-agent dispatch
+  for every pipeline stage
+
+  - [ ] SC-5: `divide-and-conquer/SKILL.md` contains Decomposition Rule table prohibiting
+  combined steps (analyze+write, write+verify) and requiring single-step sub-agent
+  dispatch
+
+  - [ ] SC-6: `verification-before-completion/SKILL.md` contains Verification Isolation
+  section requiring verification by a DIFFERENT sub-agent from the producer, with
+  ONLY deliverable + SC list received
+
+  - [ ] SC-7: Every skill listed in the "Skill Amendments — Universal Application"
+  table contains a dispatch audit table documenting sub-agent tasks, scope, exclusions,
+  and inline-work status
+
+  - [ ] SC-8: No SKILL.md has `Inline Work? = YES` in its dispatch audit table — all
+  skills delegate ALL work to sub-agents
+
+  - [ ] SC-9: Behavioral test `no-inline-work.sh` exists and passes (verifies orchestrator
+  dispatches sub-agents for ALL steps, performs zero file operations inline)
+
+  - [ ] SC-10: Behavioral test `single-step-decomposition.sh` exists and passes (verifies
+  each pipeline stage is a separate sub-agent dispatch, no combined steps)
+
+  - [ ] SC-11: Behavioral test `verification-isolation.sh` exists and passes (verifies
+  verifier is different sub-agent from producer, receives only deliverable + SC list)
+
+  - [ ] SC-12: Behavioral test `context-hygiene.sh` exists and passes (verifies sub-agents
+  receive only issue number + scoped instruction, no orchestrator preload)
+
+  - [ ] SC-13: Behavioral test `skill-dispatch-audit.sh` exists and passes (verifies
+  every SKILL.md has dispatch audit table, no inline work)
+
+  - [ ] SC-14: Content-verification tests confirm all modified guideline/skill files
+  contain the required universal clean-room sections
+
+  - [ ] SC-15: `020-go-prohibitions.md` contains orchestrator purity requirement in
+  ALWAYS DO section (orchestrator NEVER performs inline work)
+
+  - [ ] SC-16: The work state file (`.opencode/tmp/work-*.md`) logs every sub-agent
+  dispatch with timestamp, task name, and result contract summary
+
+
+  ## Relationship to #91 and #98
+
+
+  **#91 (Verification Regression)** added prohibitive rules about trusting metadata.
+  This fix-spec adds the **universal structural enforcement mechanism** that makes
+  ALL rules enforceable by mandating clean-room sub-agents for every pipeline stage.
+
+
+  **#98 (Clean-Room Sub-Agent Mandate)** established clean-room dispatch for `verification-before-completion`.
+  This fix-spec extends that protocol **universally** to ALL skills, tasks, guidelines,
+  and workflows — not just verification stages.
+
+
+  **#106 v1** scope-creeped the clean-room mandate to ONLY `verify-already-implemented`
+  and `verification-before-completion`. This v2 revision corrects that scope-creep
+  and makes the mandate universal.
+
+
+  Without this fix:
+
+  - #98''s clean-room protocol covers only the last pipeline stage (verification)
+
+  - The orchestrator performs inline work in all other stages (screening, analysis,
+  planning, implementation, git tasks, audit, correspondence)
+
+  - Self-verification persists everywhere except `verification-before-completion`
+
+  - Skills claim clean-room compliance but the orchestrator executes them inline
+
+  - Sub-agents combine multiple steps, defeating isolation
+
+  - The behavioral regression continues indefinitely across all pipeline stages
+
+
+  With this fix:
+
+  - **Every** pipeline stage is a clean-room sub-agent dispatch
+
+  - The orchestrator is a pure router — zero inline work
+
+  - Every sub-agent handles ONE discrete step
+
+  - The producer NEVER verifies its own deliverable
+
+  - Every skill documents its sub-agent dispatch in a dispatch audit table
+
+  - Context hygiene is enforced — sub-agents receive minimal, scoped context only
+
+  - The gap between "rule says do it" and "structure forces it" is closed universally
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | Universal clean-room dispatch adds complexity to all skills | Use existing `divide-and-conquer`
+  sub-agent dispatch infrastructure; dispatch context schema already supports `must_receive`/`must_not_receive`
+  |
+
+  | Decomposition into single steps increases dispatch count | Each sub-agent dispatch
+  is lightweight; the overhead is offset by reduced context waste and fewer errors
+  |
+
+  | Orchestrator may lack context to route effectively | Orchestrator routes based
+  on result contract status codes (`DONE`, `BLOCKED`, `FAIL`) and pipeline stage rules
+  — does not need file content |
+
+  | Sub-agents with minimal context may need to re-read data | Fresh reads are a feature,
+  not a bug — they prevent stale data and cached assumptions |
+
+  | Behavioral test `no-inline-work.sh` requires mocking complex dispatch chains |
+  Test harness uses `with-test-home`; injects mock spec + intercepts tool calls to
+  verify no inline `read`/`edit`/`write` |
+
+  | SKILL.md dispatch audit tables may become stale | Content-verification test `skill-dispatch-audit.sh`
+  audits all SKILL.md files for table presence and inline-work status |
+
+  | Verification sub-agent re-reading deliverables adds latency | Deliverable reads
+  are small (a few files per SC); overhead is negligible compared to the cost of unverified
+  errors |
+
+  | "No exceptions" rule may seem extreme for truly trivial tasks | Even trivial tasks
+  (formatting, lint) are delegated to sub-agents — the orchestrator never performs
+  work. This is structural uniformity, not over-engineering. |
+
+
+  ## Out of Scope
+
+
+  - Rewriting #98 or #91 specs themselves (this is a fix-spec expanding scope, not
+  a rewrite)
+
+  - Changing the sub-agent dispatch infrastructure (uses existing `divide-and-conquer`
+  + `task()`)
+
+  - Adding new tool types (uses existing `read`/`edit`/`write`/`grep`/`srclight_*`
+  tools, but ONLY in sub-agents)
+
+  - Changing the work state file format beyond adding dispatch logging
+
+  - Adding cost/token gates (separate concern)
+
+  - Creating new skills (amends existing skills only)
+
+
+  ## Revision Notes
+
+
+  - **v1.0** — Initial spec (scoped to `verify-already-implemented` only)
+
+  - **v1.1** — Updated to include `verification-before-completion` clean-room dispatch
+  (still scoped)
+
+  - **v2.0** (this revision) — Universal scope: ALL task execution uses clean-room
+  sub-agents, orchestrator = pure router, single-step decomposition, verification
+  isolation, no inline work, skill dispatch audit, context hygiene. Corrects scope-creep
+  in v1.0/v1.1.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/106
+updated_at: '2026-12-03T18:37:49+00:00'
