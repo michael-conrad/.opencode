@@ -1,7 +1,10 @@
 title: '[BUG] Agent Created Issues Without Mandatory Dedup Search'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: This bug is already fixed. The `issue-operations` skill `pre-creation`
+  task now requires dedup search before issue creation. The enforcement architecture
+  (critical violations, skill dispatch gates, behavioral tests) ensures this is structurally
+  enforced. No residual bug remains.'
 created_at: '2026-12-03T19:25:06+00:00'
-updated_at: '2026-12-03T19:25:06+00:00'
+updated_at: '2026-12-03T19:25:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/304
