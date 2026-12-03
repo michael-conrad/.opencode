@@ -8,4 +8,37 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: 'researcher stub retired (live: research)'
 closed_at: '2026-10-05T00:00:00+00:00'
-updated_at: '2026-12-03T17:53:00+00:00'
+updated_at: '2026-12-03T18:46:42+00:00'
+body: '## Defects
+
+
+  - D2 FAIL — no TDT; description doesn''t enumerate research modalities or discovery
+  steps
+
+  - D3 INCOMPLETE — lacks dispatch requirement clarity
+
+  - D4 FAIL — "MUST verified against live sources" is about findings quality not dispatch
+  requirement
+
+  - D5 FAIL — "every unverified finding is a liability, not evidence" is narrative-only
+
+
+  ## Current → Proposed
+
+
+  **Current:** "Use when discovering information using appropriate modalities, producing
+  findings with source attribution and explicit gap reporting. All findings MUST be
+  verified against live sources."
+
+
+  **Proposed:** "Use when researching topics via multiple modalities to produce findings
+  with source attribution and explicit gap reporting. Dispatch is REQUIRED before
+  any investigation — always use the correct modality for each content type."
+
+
+  ## Required Action
+
+
+  Update `.opencode/skills/researcher/SKILL.md` frontmatter `description` field with
+  proposed text.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1523
