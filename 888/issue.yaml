@@ -1,8 +1,56 @@
 title: '[SPEC-FIX] Submodule-only PR prohibition in 020-go-prohibitions.md — Tier
   1 CRITICAL VIOLATION'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  Agents repeatedly create submodule-only bump PRs during cleanup (`changed_files
+  == 1`, `diff == .opencode`) despite rules in `git-workflow` task files and `000-critical-rules.md`
+  §critical-rules-049 explicitly prohibiting it. The prohibition lives in a skill
+  task file (loaded on-demand by sub-agents) and a YAML symbolic rule — not in a guideline
+  file loaded by every agent at session start. When the agent encounters the dirty
+  submodule pointer during cleanup, it rationalizes around the rule: "this is just
+  a pointer update, not real code."
+
+
+  ## Fix
+
+
+  Add the prohibition to `020-go-prohibitions.md` as a Tier 1 mandate with:
+
+  - 🚫 FORBIDDEN: `git checkout -b feature/submodule-pointer-*` and opening a PR
+
+  - 🚫 FORBIDDEN: Any PR whose `changed_files == 1` and `diff == .opencode`
+
+  - 🚫 FORBIDDEN: Rationalizing "this is just a pointer update, not real code"
+
+  - ✅ CORRECT: Commit dirty pointer directly to dev or leave it
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `guidelines/020-go-prohibitions.md` | Add submodule-only PR prohibition section
+  |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | 020-go-prohibitions.md contains the submodule-only PR prohibition with
+  all 3 forbidden patterns and 2 correct behaviors | `string` |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:08:15+00:00'
-updated_at: '2026-12-03T20:08:15+00:00'
+updated_at: '2026-12-03T20:08:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/888
