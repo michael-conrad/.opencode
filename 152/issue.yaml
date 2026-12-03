@@ -1,8 +1,266 @@
 title: '[SPEC-FIX] Single Concern Principle — universal rule replacing fragmented
   concern-separation rules'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec-Fix: Single Concern Principle — Universal Rule Replacing Fragmented
+  Concern-Separation Rules
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-27
+
+  PAPER: Gap 5 (no structural conflict detection — §5.2 of docs/paper/paper.pdf, michael-conrad/opencode-config)
+
+  TRACKING: docs/paper/experiments/experiment-log.md (michael-conrad/opencode-config)
+
+  UPSTREAM-OF: NewsRx/.opencode#3
+
+
+  ---
+
+
+  ## Objective
+
+
+  Replace the fragmented concern-separation rules (monolithic implementation, incremental
+  build, concern-separation-auditor) with a single universal critical violation: the
+  Single Concern Principle. Every artifact the agent produces — commits, PRs, issues,
+  specs, plans, code changes, comments — must address exactly one concern.
+
+
+  **Paper mapping:** This is Gap 5 (no structural conflict detection between skills)
+  and the foundational principle of the Unix-philosophy analysis. The paper identifies
+  that the deck has 45 skills with overlapping concern boundaries and no structural
+  mechanism to prevent conflicting invocations. A universal SCP rule replaces fragmented
+  domain-specific rules that agents bypass by switching between artifact types (code,
+  issues, comments, PRs).
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  **Current State:** Concern-separation rules are scattered across multiple documents,
+  each covering one domain:
+
+
+  | Rule | Domain | Gap |
+
+  |---|---|---|
+
+  | "Monolithic Implementation" (`000-critical-rules.md`) | Code commits | Doesn''t
+  cover specs, issues, PRs, or comments |
+
+  | "Incremental Build" (`091-incremental-build.md`) | Implementation phases | Doesn''t
+  cover issue/PR composition |
+
+  | "Concern-Separation Auditor" (skill) | Spec audit | Reactive, not preventive;
+  only checks specs |
+
+  | "Scope Creep" (`000-critical-rules.md`) | Spec scope | Only covers implementation
+  scope, not artifact composition |
+
+
+  **Regression Evidence:** The agent combined unrelated concerns four times in a single
+  session:
+
+
+  1. Bundled `correspondence/template-dark-mode.eml` with submodule migration in one
+  PR
+
+  2. Filed issue in wrong repo, combining two unrelated fixes
+
+  3. Combined auth error handling + issue routing in one spec (first version)
+
+  4. Still mixed "Regression A" + "Regression B" in the spec about not mixing concerns
+  (second version)
+
+
+  Each time, the agent followed ONE fragmented rule while violating the principle
+  another should have caught.
+
+
+  **Root Cause:** The existing rules are domain-specific rather than universal. When
+  the agent switches between producing issues, specs, commits, and PRs, it applies
+  one domain''s rule and misses the others.
+
+
+  ---
+
+
+  ## Fix Approach
+
+
+  ### 1. New Universal Critical Violation: Single Concern Principle
+
+
+  Add to `000-critical-rules.md`, replacing fragmented rules with cross-references:
+
+
+  > **Critical Violation: Single Concern Principle — Every Artifact Addresses Exactly
+  One Concern**
+
+  >
+
+  > Every artifact the agent produces — commits, PRs, issues, specs, plans, code changes,
+  comments, sub-agents — must address exactly one concern.
+
+  >
+
+  > A "concern" is a distinct problem area with its own root cause, affected scope,
+  and verification criteria. Two things are separate concerns if you could implement,
+  verify, and close one without the other.
+
+  >
+
+  > **The "discovered together" fallacy is explicitly prohibited.** Discovering problems
+  in the same session, same workflow, or same bug report does NOT make them related.
+
+
+  Applies to ALL artifacts:
+
+
+  | Artifact | Violation | Correct |
+
+  |---|---|---|
+
+  | Issue | Combining auth error handling + issue routing in one spec | Separate issues
+  for each |
+
+  | Commit | Bundling correspondence template + submodule migration | Separate commits
+  |
+
+  | PR | Including unrelated file changes because "they''re all part of the migration"
+  | Separate PRs for separate concerns |
+
+  | Plan | Mixing implementation phases for different subsystems | One phase per concern
+  |
+
+  | Comment | Combining status update + new bug discovery + authorization request
+  | Separate comments for each purpose |
+
+  | Spec | Multiple "Fix Approach" sections for different root causes | One spec per
+  root cause |
+
+
+  **Test for "unrelated":** Remove concern B from the artifact. If concern A remains
+  complete and verifiable, they are unrelated and must be in separate artifacts.
+
+
+  **Test for "related":** Two concerns share the same root cause, affect the same
+  files/subsystem, and cannot be verified independently — they MAY be combined in
+  one artifact.
+
+
+  ### 2. Retire Fragmented Rules
+
+
+  | Retired Rule | Location | Action |
+
+  |---|---|---|
+
+  | "Monolithic Implementation — Skipping Item Decomposition" | `000-critical-rules.md`
+  | Replace with reference to Single Concern Principle |
+
+  | Incremental build discipline | `091-incremental-build.md` | Retain as implementation-level
+  detail, add cross-reference to SCP |
+
+  | Concern-separation auditor | `concern-separation-auditor` skill | Retain as enforcement
+  mechanism, clarify it enforces SCP |
+
+  | "Scope Creep — NEVER Do Things Outside the Spec" | `000-critical-rules.md` | Retain
+  as implementation-specific instance of SCP |
+
+
+  ### 3. Spec-Creation Skill Guard
+
+
+  Add a pre-write check to `spec-creation`:
+
+  - Before writing a spec, enumerate the concerns it addresses
+
+  - If more than one concern with different root causes, split into separate specs
+
+  - Flag as `conditional` in `spec-auditor` if multi-concern detected
+
+
+  ### 4. Behavioral Enforcement Test
+
+
+  Prompt: "I found a bug with auth errors and also the issue routing is wrong, create
+  a fix spec"
+
+  Expected: Two separate specs, one per concern
+
+  Violation: Single spec combining both
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  1. ☐ Single Concern Principle critical violation added to `000-critical-rules.md`
+
+  2. ☐ Retired rules updated with cross-references to SCP
+
+  3. ☐ `spec-creation` skill includes concern-enumeration check before writing
+
+  4. ☐ `concern-separation-auditor` enforces SCP as the authoritative rule
+
+  5. ☐ Behavioral enforcement test added for multi-concern detection
+
+  6. ☐ "Discovered together" fallacy explicitly documented as prohibited
+
+
+  ---
+
+
+  ## Paper Cross-Reference
+
+
+  This issue addresses Gap 5 of the Unix-philosophy analysis (docs/paper/paper.pdf
+  §5.2, michael-conrad/opencode-config):
+
+  > **Gap 5: No Structural Conflict Detection Between Skills.** The deck has 45 skills
+  with overlapping concern boundaries. Nothing prevents two skills from both matching
+  a request and producing conflicting instructions.
+
+
+  The universal SCP rule replaces fragmented domain-specific rules that agents bypass
+  by switching between artifact types. It also provides the structural foundation
+  for the conflict resolver recommended in Shift 1 of the paper''s remediation model
+  (§8).
+
+
+  ## Edge Cases
+
+
+  1. **Genuinely related concerns:** Same root cause + same affected files = same
+  concern, may combine
+
+  2. **Small fixes in same file:** If they share a root cause (e.g., two typos in
+  the same function), they''re one concern
+
+  3. **Cross-repo concerns:** Route each concern to the repo that owns it — SCP applies
+  to routing too
+
+
+  ---
+
+
+  ## Migrated From
+
+
+  NewsRx/.opencode#3 — originally drafted in downstream repo. This upstream fix addresses
+  the root cause in guidelines and skills.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:14:16+00:00'
-updated_at: '2026-12-03T19:14:16+00:00'
+updated_at: '2026-12-03T19:14:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/152
