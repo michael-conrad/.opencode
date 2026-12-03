@@ -5,3 +5,19 @@ number: 1500
 title: '[SPEC] Fix: pre-analysis Skill Description Compliance'
 github_url: https://github.com/michael-conrad/.opencode/issues/1500
 status: closed
+body: '**Defects:** D2 FAIL (description doesn''t enumerate TDT''s analyze/completion)
+  | D3 INCOMPLETE
+
+
+  **Current:** "Use when task()ing any execution sub-agent to independently determine
+  scope. Pre-analysis MUST be performed before dispatch — always required."
+
+
+  **Proposed:** "Use when performing pre-analysis via independent investigation before
+  dispatching an execution sub-agent — discover the actual scope, don''t accept orchestrator-provided
+  context. Dispatch is REQUIRED before every task()."
+
+
+  **Required action:** Update SKILL.md frontmatter description field.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1500
+updated_at: '2026-12-03T18:45:56+00:00'
