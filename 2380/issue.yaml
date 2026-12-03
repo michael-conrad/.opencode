@@ -1,8 +1,52 @@
 title: '[BUG] spec-creation create.md Step 4 checklist items all use ''- [ ] 1.''
   — five mandatory sections render as a single item'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  `.opencode/skills/spec-creation/tasks/create.md` Step 4 ("Write full spec to remote
+  issue body") lists the five mandatory body sections, but every checklist item uses
+  the literal text `- [ ] 1.`. Markdown renders these as a single numbered item, so
+  a sub-agent following the checklist only sees one item instead of five.
+
+
+  ## Evidence
+
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 102: `- [ ] 1. **Spec Reference
+  Blockquote** (mandatory ...)`
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 114: `- [ ] 1. **Problem**
+  (mandatory) ...`
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 115: `- [ ] 1. **Scope**
+  (mandatory) ...`
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 116: `- [ ] 1. **Approach**
+  (mandatory) ...`
+
+  - `.opencode/skills/spec-creation/tasks/create.md` line 117: `- [ ] 1. **Impact**
+  (mandatory) ...`
+
+
+  ## Severity
+
+
+  LOW — checklist rendering defect. The five mandatory body sections (Spec Reference
+  Blockquote, Problem, Scope, Approach, Impact) collapse into a single checkbox, undermining
+  the "Post-creation enforcement" gate at lines 119 that verifies all 5 sections are
+  present.
+
+
+  ## Suggested Fix
+
+
+  Number the checklist items sequentially (1., 2., 3., 4., 5.) across lines 102 and
+  114-117.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:30:39+00:00'
-updated_at: '2026-12-03T20:30:39+00:00'
+updated_at: '2026-12-03T20:30:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2380
