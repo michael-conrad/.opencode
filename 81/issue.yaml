@@ -1,7 +1,68 @@
 title: '[Bug] Agent Solicits Authorization Confirmation for Already-Parsed Scope'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug Report
+
+
+  **What happened:** When user said `"#80 approved for PR"`, the agent correctly parsed
+  the authorization scope as `for_pr` but then asked for confirmation via the `question`
+  tool before proceeding with the dispatch chain. The question offered "Proceed" and
+  "Different scope" options, essentially re-soliciting authorization that was already
+  unambiguously given.
+
+
+  **Expected behavior:** The agent should parse the scope from the verb-prefix table
+  and proceed immediately without asking for confirmation. Per `020-go-prohibitions.md`
+  §1.5: "Asking for confirmation or clarification after receiving a pipeline-scoped
+  authorization phrase is a CRITICAL GUIDELINE VIOLATION."
+
+
+  **Root cause:** The `approval-gate` skill''s `verify-authorization` dispatch was
+  interrupted by a confirmation question that treated the already-determined scope
+  as ambiguous. The verb-prefix parsing table is the single source of truth — `"approved
+  #N for PR"` maps deterministically to `for_pr` scope. No clarification is needed,
+  no agent judgment is required.
+
+
+  **Reproduction:**
+
+  1. User sends: `#80 approved for PR`
+
+  2. Agent parses scope correctly as `for_pr`
+
+  3. Agent then asks: "Proceed?" / "Different scope?" — **CRITICAL VIOLATION**
+
+
+  **Fix approach — update the `approval-gate` skill''s scope-auto-resolve and verify-authorization
+  tasks to:**
+
+
+  1. After scope auto-resolve completes, NEVER invoke `question` tool to confirm the
+  parsed scope
+
+  2. Proceed directly to the next dispatch chain step (pre-implementation-analysis)
+
+  3. Add an explicit prohibition in `verify-authorization` and `scope-auto-resolve`
+  task files: "Do NOT ask for confirmation of a parsed scope — the verb-prefix table
+  is deterministic"
+
+
+  **Violated guidelines:**
+
+  - `020-go-prohibitions.md` §1.5: "Soliciting Authorization for Already-Authorized
+  Phrases — CRITICAL VIOLATION"
+
+  - `020-go-prohibitions.md` §1 "NEVER DO": "No leading or pushy authorization questions"
+
+  - `000-critical-rules.md` §Critical Violation: Pushing Agent Intelligence Decisions
+  to the User
+
+
+  **Evidence:** The `question` tool was invoked with `header: "Authorization Parse"`
+  offering confirmation options for a scope that the verb-prefix table resolves deterministically.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:10:50+00:00'
-updated_at: '2026-12-03T19:10:50+00:00'
+updated_at: '2026-12-03T19:10:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/81
