@@ -1,8 +1,65 @@
 title: '[FEATURE] Enforce mandatory copyright/provenance/byline headers on new source
   files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe guidelines in `080-code-standards.md` already define the\
+  \ correct provenance + byline header format for multiple file types (Python, Scala,\
+  \ Markdown, SKILL.md, etc.), including the `SPDX-FileCopyrightText`, `SPDX-License-Identifier`,\
+  \ and `Provenance` lines plus the `Co-authored with AI` doc comment. However, there\
+  \ is **no enforcement mechanism** requiring agents to add these headers when creating\
+  \ new source files, and **no post-implementation verification gate** checking that\
+  \ they are present.\n\nThis gap was discovered in michael-conrad/gitbucket where\
+  \ two new Scala files (`GitBucketSwagger.scala`, `SwaggerResourcesApp.scala`) were\
+  \ committed without any copyright header — the agent had the format defined in guidelines\
+  \ but no mandatory step forcing it to apply headers before completing implementation.\n\
+  \n## Proposed Solution\n\n### 1. Mandatory New-File Header Rule in `080-code-standards.md`\n\
+  \nAdd a critical rule section requiring that **every new source file** (`.scala`,\
+  \ `.py`, `.java`, `.md` in guidelines/skills, etc.) created during implementation\
+  \ MUST include the appropriate provenance + byline headers before the first non-header\
+  \ line. This applies to files where the agent is the original author or co-author.\n\
+  \n- The rule should be classified as a **Tier 1 mandate** (safety-critical — copyright/attribution\
+  \ is a legal requirement)\n- Scope: **new files only** — legacy files without headers\
+  \ are explicitly grandfathered\n- The agent MUST add headers as part of file creation,\
+  \ not as a separate post-hoc step\n\n### 2. Post-Implementation Verification Gate\
+  \ in `verification-before-completion`\n\nAdd a checklist item to `verification-before-completion`\
+  \ skill that checks:\n\n- For every new file created during implementation, verify\
+  \ the file contains:\n  - `SPDX-FileCopyrightText:` line\n  - `SPDX-License-Identifier:`\
+  \ line (matching the project's license)\n  - `Provenance:` line (if AI-authored:\
+  \ `AI-generated` or `AI-assisted`)\n  - `Co-authored with AI:` in doc comment (if\
+  \ AI-authored and provenance is AI-generated/AI-assisted)\n- Evidence artifact:\
+  \ `grep` or `read` tool call confirming header presence in each new file\n\n###\
+  \ 3. Pre-Commit / Lint Rule for New Files\n\nAdd a pre-commit hook or lint rule\
+  \ that detects missing SPDX headers on **newly added** files (files not present\
+  \ in the commit's base tree). This catches header omissions before they land in\
+  \ the repository:\n\n- Scan staged files with `git diff --cached --name-only --diff-filter=A`\n\
+  - For each new source file, check for `SPDX-FileCopyrightText` and `SPDX-License-Identifier`\n\
+  - Reject commit if headers are missing\n- Exempt: auto-generated files, lock files,\
+  \ binary assets, standard license files\n\n### 4. Scope Exemption for Legacy Files\n\
+  \nExplicitly document that the rule applies **only to new files and newly authored\
+  \ portions of modified files**. Legacy files without headers are grandfathered —\
+  \ no retroactive header addition is required or desired.\n\n## Success Criteria\n\
+  \n| # | Criterion | Verification |\n|---|-----------|--------------|\n| SC-1 | New-file\
+  \ header rule added to `080-code-standards.md` as Tier 1 mandate | Guideline text\
+  \ contains the rule with critical violation classification |\n| SC-2 | `verification-before-completion`\
+  \ skill includes new-file header verification checklist item | Skill task file contains\
+  \ the check step |\n| SC-3 | Pre-commit hook or lint detects missing headers on\
+  \ new files | `git commit` with a new `.scala` or `.py` file missing headers is\
+  \ rejected |\n| SC-4 | Legacy file exemption documented | Rule text explicitly exempts\
+  \ pre-existing files |\n| SC-5 | Behavioral enforcement test added | Test sends\
+  \ a prompt that creates a new file and verifies the agent includes headers |\n\n\
+  ## Affected Files\n\n| File | Change Type |\n|------|-------------|\n| `.opencode/guidelines/080-code-standards.md`\
+  \ | Add new-file header mandate |\n| `.opencode/skills/verification-before-completion/tasks/verify.md`\
+  \ | Add header verification step |\n| `.opencode/hooks/pre-commit` (or equivalent)\
+  \ | Add new-file SPDX header check |\n| `.opencode/tests/behaviors/` | Add behavioral\
+  \ enforcement test |\n\n## Context\n\nDiscovered in michael-conrad/gitbucket when\
+  \ two AI-generated Scala files were committed without any copyright or provenance\
+  \ headers. The approved format for those files was:\n\n```scala\n// SPDX-FileCopyrightText:\
+  \ 2026 Michael Conrad\n// SPDX-License-Identifier: Apache-2.0\n// Provenance: AI-generated\n\
+  \n/** Swagger configuration singleton for GitBucket REST API.\n  *\n  * Co-authored\
+  \ with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)\n  */\npackage gitbucket.core.controller.api\n\
+  ```\n\nThe format already exists in `080-code-standards.md` §Provenance Headers\
+  \ → Scala Files, but no enforcement step requires the agent to apply it.\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)"
 created_at: '2026-12-03T19:17:29+00:00'
-updated_at: '2026-12-03T19:17:29+00:00'
+updated_at: '2026-12-03T19:17:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/203
