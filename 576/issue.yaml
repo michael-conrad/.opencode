@@ -1,7 +1,51 @@
 title: 'Phase 3: Supporting Infrastructure Fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent plan: #572
+
+
+  ## Phase 3: Supporting Infrastructure Fix
+
+
+  **Concern:** Test helpers, enforcement schema, and YAML symbolic rules need renaming
+  to match new terminology.
+
+
+  ### Files to Modify
+
+  - `tests/behaviors/helpers.sh`
+
+  - `tests/behaviors/*.sh` (callers of assert_skill_invoked)
+
+  - `skills/approval-gate/enforcement/work-state-schema.md`
+
+  - `guidelines/*.md` (YAML+symbolic rules — `skill_dispatched`)
+
+
+  ### Dependencies
+
+  Phase 2 must be complete first (task files may reference these helpers).
+
+
+  ### Key Changes
+
+  1. Rename `assert_skill_invoked` → `assert_skill_called` with backward-compat alias
+
+  2. Rename `skill_files_loaded` → correct term in work-state-schema.md
+
+  3. Fix all YAML symbolic rules: `skill_dispatched` → `skill_called`
+
+
+  ### SC Coverage
+
+  SC-4, SC-5
+
+
+  ### Verification
+
+  Content-verification grep per task.
+
+  '
 created_at: '2026-12-03T19:48:27+00:00'
-updated_at: '2026-12-03T19:48:27+00:00'
+updated_at: '2026-12-03T19:48:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/576
