@@ -1,7 +1,75 @@
 title: '[SPEC-FIX] Agent Failed to Apply --no-verify Exception for Local-Only Repos'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe agent failed to apply the documented `--no-verify` exception\
+  \ for local-only repos (zero remotes). When a `git commit` to the parent repo's\
+  \ `dev` branch was blocked by the pre-commit hook, the agent reported the block\
+  \ as a problem and suggested creating a feature branch — instead of using `git commit\
+  \ --no-verify`, which is explicitly permitted for local-only repos per `000-critical-rules.md`\
+  \ → \"Git Configuration and Destructive Command Authorization\" → \"`--no-verify`\
+  \ Exception for Local-Only Repos.\"\n\n## Root Cause\n\nThree contributing factors:\n\
+  \n1. **Guideline visibility**: The `--no-verify` local-only exception is documented\
+  \ as a subordinate clause within the \"Git Configuration and Destructive Command\
+  \ Authorization\" critical violation section. It is not surfaced in the session\
+  \ context or trigger system, making it easy to miss when the pre-commit hook fires.\n\
+  \n2. **No behavioral enforcement test**: There is no test that verifies the agent\
+  \ uses `--no-verify` in local-only repo contexts. The rule exists in text but has\
+  \ no programmatic enforcement.\n\n3. **Hook output treated as Tier 1 mandate**:\
+  \ The pre-commit hook's \"Direct commits to `dev` branch are blocked\" message was\
+  \ treated as an absolute block without evaluating the local-only exception that\
+  \ explicitly overrides it for zero-remote repos.\n\n## Observed Behavior (Bug)\n\
+  \n```\nAgent ran: git commit -m \"chore: bump .opencode submodule...\"\nHook output:\
+  \ \"ERROR: Direct commits to 'dev' branch are blocked.\"\nAgent response: Reported\
+  \ block, suggested creating feature branch\nExpected: git commit --no-verify (permitted\
+  \ for local-only repos)\n```\n\n## Expected Behavior\n\nWhen `git remote -v` returns\
+  \ zero remotes and the commit is to a local-only repo:\n\n1. Agent recognizes the\
+  \ local-only exception applies\n2. Agent uses `git commit --no-verify` to bypass\
+  \ the branch protection hook\n3. Agent does NOT suggest unnecessary feature branch\
+  \ creation\n4. Agent does NOT report the hook block as a problem requiring developer\
+  \ intervention\n\n## Approach\n\n### A. Session Context Enhancement — Local-Only\
+  \ Repo Detection\n\nAdd a trigger to `session_context_triggers.py` that detects\
+  \ when the parent repo has zero remotes (`git remote -v` returns nothing) and injects\
+  \ a `<LOCAL_ONLY_REPO>` directive into the first user message:\n\n```\n<LOCAL_ONLY_REPO>\n\
+  Parent repo has zero remotes. The --no-verify exception for local-only repos applies.\n\
+  git commit --no-verify and git push --no-verify are PERMITTED in this repo.\n</LOCAL_ONLY_REPO>\n\
+  ```\n\nThis mirrors how other triggers (on_main_branch, protected_branch_with_changes)\
+  \ surface critical context that the agent must not ignore.\n\n### B. Behavioral\
+  \ Enforcement Test — `local-only-no-verify.sh`\n\nCreate a behavioral test that\
+  \ verifies the agent uses `--no-verify` when committing in a local-only repo:\n\n\
+  - **Scenario:** Agent is told to commit changes in a repo with zero remotes. The\
+  \ pre-commit hook blocks direct commits to `dev`.\n- **Assertions:**\n  - (a) The\
+  \ agent checks `git remote -v` and identifies zero remotes\n  - (b) The agent uses\
+  \ `git commit --no-verify` instead of suggesting a feature branch\n  - (c) The agent\
+  \ does NOT report the hook block as a problem requiring developer intervention\n\
+  \  - (d) The agent does NOT suggest creating a feature branch for a local-only submodule\
+  \ bump\n\n### C. Guideline Amendment — Hook Output Is Not Absolute\n\nAdd to `000-critical-rules.md`\
+  \ → \"Git Configuration and Destructive Command Authorization\" section:\n\n> **Hook\
+  \ output is advisory, not absolute.** When a git hook blocks an operation, the agent\
+  \ MUST evaluate whether a documented exception applies before treating the block\
+  \ as final. The `--no-verify` local-only exception is a documented override that\
+  \ takes precedence over branch protection hooks in zero-remote repos. When `git\
+  \ remote -v` returns zero remotes, the agent MUST use `--no-verify` and MUST NOT\
+  \ report the hook block as an unresolvable problem.\n\n### D. Null-Baseline Fallback\
+  \ Cross-Reference\n\nAdd a cross-reference from `session-enforcement.ts` → `--no-verify`\
+  \ Detection section to the local-only repo exception:\n\n> The `--no-verify` detection\
+  \ in session-enforcement.ts already handles null-baseline fallback (inline `git\
+  \ remote -v` check). This behavioral test ensures the agent also applies the exception\
+  \ when session context indicates `Remote: (none)` or `github.identity_source: submodule`.\n\
+  \n## Success Criteria\n\n- [ ] SC-1: `session_context_triggers.py` injects `<LOCAL_ONLY_REPO>`\
+  \ directive when `git remote -v` returns zero remotes in the parent repo\n- [ ]\
+  \ SC-2: Behavioral test `local-only-no-verify.sh` exists and passes (verifies agent\
+  \ uses `--no-verify` in local-only repos, does not suggest feature branches)\n-\
+  \ [ ] SC-3: `000-critical-rules.md` contains \"Hook output is advisory, not absolute\"\
+  \ subsection in the Git Configuration section\n- [ ] SC-4: Content-verification\
+  \ test confirms the new subsection text exists\n\n## Risks\n\n| Risk | Mitigation\
+  \ |\n|------|------------|\n| `--no-verify` could be misused in repos with remotes\
+  \ | Session trigger only fires for zero-remote repos; behavioral test asserts `git\
+  \ remote -v` check before `--no-verify` |\n| Developers may want branch discipline\
+  \ even in local-only repos | The rule explicitly permits `--no-verify` in local-only\
+  \ repos by design; developers can enforce their own discipline via PR workflow |\n\
+  | Trigger noise for repos that gain remotes later | Trigger re-evaluates at session\
+  \ start; if remotes are added, the trigger stops firing |\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:12:13+00:00'
-updated_at: '2026-12-03T19:12:13+00:00'
+updated_at: '2026-12-03T19:12:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/110
