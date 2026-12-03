@@ -1,8 +1,9 @@
 title: "[SPEC] Self-describing tool contract: --description flag for all tools/"
-status: "closed"
-labels: - "spec"
+status: closed
+labels:
+- "spec"
 - "approved-for-pr"
 body: "> **Full spec and artifacts: [`.issues/1097/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1097)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n>\n> **Local artifacts:** `.issues/1097/spec-artifacts/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings\n\n## Intent\n\nFix the broken `help` tool description extraction and establish a self-describing `--description` contract for every executable in `tools/`, then anchor that contract in the PEP 723 tool conventions documentation and enforcement tests.\n\n## Background\n\n`tools/help` uses `ast.get_docstring()` to extract descriptions from tool files. The polyglot bash guard (`\"exec\" \"uv\" \"run\" --script \"$0\" \"$@\"`) is a bare string expression that Python treats as the module docstring, so the parser never reaches the real `__doc__` with `DESCRIPTION:`. Every tool shows \"(no description)\".\n\nThe fix replaces AST parsing with each tool self-describing via `--description` flag, called as subprocess by `help`. This contract must be documented and enforced.\n\n## Scope\n\nSix items, no sub-issues:\n\n| # | Item |\n|---|------|\n| 1 | Fix `tools/help` — replace AST parsing with subprocess `--description` calls |\n| 2 | Add `--description` to PEP 723 Python tools that already have `DESCRIPTION:` (11 tools) |\n| 3 | Add `--description` + `DESCRIPTION:` to tools missing it (4 Python, 4 bash) |\n| 4 | Convert `session-to-timeline` to PEP 723 standard |\n| 5 | Update `guidelines/070-environment.md` — add `--description` Flag (MANDATORY) |\n| 6 | Update `tests/test-pep723-tools.sh` — add `check_description_flag` |\n\n## Status\n\nDRAFT\n\n🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1097"

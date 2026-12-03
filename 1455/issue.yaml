@@ -1,9 +1,10 @@
 title: "[SPEC-FIX] Fix F: verification-before-completion description format (D1)"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-implementation"
 - "approved-for-plan"
 body: "## Parent\n\nhttps://github.com/michael-conrad/.opencode/issues/1384 — Audit: Skill Card \"Use When\" Description Compliance\n\n## Problem\n\nThe `verification-before-completion` SKILL.md description does not start with \"Use when\" — it starts with \"Verification is REQUIRED and not optional.\" This violates D1 (Format) and makes the skill invisible to CSO trigger discovery, as noted in the Frontmatter Validation warning in INDEX.md.\n\n## Current Description\n\n```\nVerification is REQUIRED and not optional. MUST use when claiming a task is complete, marking a step done, or closing an issue. A completion claim without verification is not a completion — it is a placeholder for undiscovered defects.\n```\n\n## Requirements\n\nRewrite the description to:\n1. Start with \"Use when\"\n2. Preserve all dispatch conditions (claiming task complete, marking step done, closing issue)\n3. Retain mandatory language (REQUIRED, MUST)\n4. Remove the narrative-only sentence (\"A completion claim without verification is not a completion — it is a placeholder for undiscovered defects.\")\n\n## Proposed Description\n\n```\nUse when claiming a task is complete, marking a step done, or closing an issue. Verification is REQUIRED and not optional — MUST use before any completion claim.\n```\n\n## File\n\n`.opencode/skills/verification-before-completion/SKILL.md` — `description` field in YAML frontmatter\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | Description starts with \"Use when\" | `string` |\n| SC-2 | Description retains all dispatch conditions (complete, step done, close issue) | `string` |\n| SC-3 | Description retains mandatory language (REQUIRED, MUST) | `string` |\n| SC-4 | Narrative-only sentence removed | `string` |\n| SC-5 | Description matches proposed text exactly | `string` |\n\n---\n\n🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1455"

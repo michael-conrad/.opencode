@@ -1,9 +1,10 @@
 title: "SPEC-FIX: Remediate audit findings from #2020/#2032 — task card section headers, pipeline documents, missing behavioral-sc-evaluator.md"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-pr"
 - "pr-created"
 body: "> **Full spec and artifacts: [`.opencode/.issues/2064/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2064)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n>\n> **Local artifacts:** `.opencode/.issues/2064/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings\n\n**STATUS:** DRAFT\n\n## Problem\n\nImplementation audit of #2020 and #2032 revealed 4 categories of defects:\n\n1. **Missing Result Contract sections** — 15 writing-plans-creation + 4 spec-creation-validation task cards lack `## Result Contract`\n2. **Pipeline document in task card** — `retroactive.md` is a 21-step pipeline with `(**sub-agent**)` markers and `task()` calls\n3. **Dispatch markers in task cards** — `completion.md`, `write.md`, `update.md`, `audit-concern.md`, `audit-fidelity.md`, `solve.md` contain dispatch-level content\n4. **Missing task card** — `behavioral-sc-evaluator.md` (file #19 in #2032 scope) does not exist\n\n## Approach\n\n5 sequential phases:\n- **Phase 1**: Add Result Contract sections to 19 task cards\n- **Phase 2**: Fix retroactive.md — strip pipeline structure\n- **Phase 3**: Fix dispatch markers in 6 task cards\n- **Phase 4**: Create behavioral-sc-evaluator.md\n- **Phase 5**: Verify Pipeline section absence (TDT + Invocation are the correct entry points)\n\n## Success Criteria\n\n15 SCs covering: section header completeness, dispatch marker removal, pipeline document remediation, new task card creation, and Pipeline section verification."
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/2064"

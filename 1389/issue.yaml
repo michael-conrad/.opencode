@@ -1,9 +1,10 @@
 title: "[SPEC-FIX] Fix A: playwright-cli description format (D1)"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-pr"
 - "skill-card"
 body: "## Parent\n\nhttps://github.com/michael-conrad/.opencode/issues/1384 — Audit: Skill Card \"Use When\" Description Compliance\n\n## Problem\n\n`playwright-cli` is the only skill whose description does not start with \"Use when\". Current description:\n\n> Automate browser interactions, test web pages and work with Playwright tests using @playwright/cli from microsoft/playwright-cli.\n\nThis reads as a README summary, not a dispatch condition. It also lacks mandatory language and uses a different license (`Apache-2.0`) and has `provenance`/`upstream` fields no other skill has.\n\n## Requirements\n\n1. Rewrite description to start with \"Use when\" and follow the standard dispatch format\n2. Add mandatory language signaling dispatch is required\n3. Ensure description reflects the Trigger Dispatch Table's conditions (open, navigate, interact, input, capture, eval, network, storage, tabs, tracing, video, test, spec-driven, session, install)\n4. Remove narrative-only content\n5. Preserve the `Apache-2.0` license, `provenance`, `upstream`, and `upstream_license` fields — these are structural metadata, not dispatch text\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | Description starts with \"Use when\" | `string` |\n| SC-2 | Description contains mandatory language (MUST, REQUIRED, always, not optional, mandatory) | `string` |\n| SC-3 | Description reflects all trigger conditions from the dispatch table | `semantic` |\n| SC-4 | Description contains no narrative-only sentences | `semantic` |\n| SC-5 | Non-description fields (license, provenance, upstream) preserved unchanged | `structural` |\n\n## References\n\n- `skills/playwright-cli/SKILL.md`\n- Audit spec #1384 §D1, §D4, §D5\n\n---\n\n🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1389"

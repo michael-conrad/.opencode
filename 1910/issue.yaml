@@ -1,8 +1,9 @@
 title: "[SPEC] Replace Research-First Mandate with Pre-Response Factual Claim Gate in 065-verification-honesty.md"
-status: "closed"
-labels: - "spec"
+status: closed
+labels:
+- "spec"
 - "approved-for-pr"
 body: "> **Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/1910/**\n\n## Problem\nThe Research-First Mandate and Proactive Verification sections in `065-verification-honesty.md` are prose-heavy mandates that describe *what* to do but not *how* to do it. They lack a numbered procedure with binary checks and a halt condition. The agent made factual claims about `.issues/` worktree behavior with zero preceding tool calls — the existing prose did not prevent this.\n\n## Goals\n- Replace two prose-heavy sections with a single numbered Pre-Response Factual Claim Gate procedure\n- Add a halt condition: response with factual claims and zero preceding tool calls is a CRITICAL VIOLATION\n- Add session-scoped verification: verify once per fact per session, not per exchange\n\n## Non-Goals\n- No code changes, no plugins, no behavioral tests, no enforcement scripts — guideline text only\n- No changes to other sections of 065-verification-honesty.md (Zero Tolerance, Core Principle, Evidence Hierarchy, Metadata, Hard Failure, Anti-Evasion)\n\n## Scope\n- Replace Research-First Mandate section (lines 119-162) with numbered Pre-Response Factual Claim Gate procedure\n- Replace Proactive Verification section (lines 223-276) with short cross-reference to new procedure\n- Update `000-critical-rules.md` line 251 anchor reference\n- Update content-verification test patterns in `test-verification-honesty.sh`\n\n## Approach\nReplace two prose-heavy sections with a single numbered procedure that has binary checks, a halt condition, and session-scoped verification semantics. The Proactive Verification section becomes a short cross-reference to the new gate.\n\n## Impact\n- Risk: Content-verification tests need pattern updates — low risk, grep-only changes\n- Risk: Cross-references in 20+ skill files reference 065 by filename only — no change needed\n- Key dependency: None — independent scope"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1910"

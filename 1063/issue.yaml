@@ -1,7 +1,8 @@
 title: "[SPEC] Pipeline Enforcement — Evidence Uplift, Doc-Source Check, SC Traceability, Anti-Merge, SC-ID Format"
-status: "closed"
-labels: - "approved-for-pr"
+status: closed
+labels:
+- "approved-for-pr"
 body: "> **Full spec and artifacts: [`.issues/1063/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1063)** — this issue is a condensed exec summary; the authoritative spec lives in the `.issues/` workspace.\n>\n> **Local artifacts:** `.issues/1063/spec-artifacts/` — card catalogue, dependency contracts, research, audit findings\n\n## Summary\n\nAdds 6 enforcement gates to the 14-step implementation pipeline and TDD task definitions. Structural checks — no model calls beyond the existing pipeline dispatchers.\n\n### New Pipeline Steps\n- **Evidence-Type Uplift Scan** (item 2) — sc-coherence-gate (step 1) validates SC evidence type vs substrate classification\n- **Doc-Source-Currency Check** (item 4) — pre-red-baseline (step 2) re-verifies spec documentation sources before RED-phase\n- **SC-ID Traceability** (item 7) — pre-red-baseline verifies all spec SC-IDs have plan references\n\n### Enhanced Verification Steps\n- **Semantic-Intent Verification** (item 9) — green-doublecheck (step 8) confirms PASS satisfies semantic intent\n- **RED/GREEN Anti-Merge** (item 36) — post-red-enforcement: `git diff -- src/` FAIL if RED touched implementation; post-green-enforcement: `git diff -- test/` FAIL if GREEN touched tests\n\n### TDD Task Format\n- **SC-ID Referencing Format** (item 39) — mandatory `(SC-1, SC-2)` format in TDD task headings, regex-parsed by downstream gates\n\n🤖 OpenCode (deepseek-v4-flash) created"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1063"

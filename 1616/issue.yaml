@@ -1,8 +1,9 @@
 title: "[SPEC-FIX] Centralize prose-recall prompt prohibition in behavioral test framework documentation"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-pr"
 body: "> Full spec and artifacts: [`.issues/1616/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1616/)\n\n## Problem\n\nBehavioral test prompts that interview the agent about what it *would* do (prose-recall) instead of triggering natural agent behavior produce false PASS results. The prohibition exists in scattered locations but has no centralized, enforceable mandate in the test framework documentation.\n\n## Scope\n\n- Add §Prompt Construction Mandate to `.opencode/tests/AGENTS.md`\n- Add prompt construction guidance comment block to `.opencode/tests/behaviors/template.sh`\n- Add cross-references in `080-code-standards.md` and `091-incremental-build.md`\n\n## Approach\n\nCentralize the prose-recall prohibition into a single authoritative section in the test harness documentation, with cross-references from the existing scattered locations. Define the interview/natural-behavior spectrum, valid vs invalid prompt types, and a hard-fail rule for prose-recall prompts.\n\n## Impact\n\n- Eliminates false PASS from interview-style behavioral tests\n- Single source of truth for prompt construction rules\n- Behavioral enforcement test verifies the framework rejects prose-recall prompts\n\n## AI Agent Instructions\n\nThis issue is an executive summary for human stakeholders.\nThe authoritative spec and plan artifacts are at `https://github.com/michael-conrad/.opencode/tree/issues-data/1616/`.\nAfter creation, `local-issues sync 1616` MUST be run and the result committed to create the local `.issues/1616/` entry.\nThe implementation plan will be created in `.issues/1616/plan.md` after approval.\nAI agents MUST read the local spec/plan files for implementation and MUST NOT base implementation on this summary."
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1616"

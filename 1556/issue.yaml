@@ -1,8 +1,9 @@
 title: "[SPEC-FIX] Remove silent provenance degradation escape hatch in git-workflow"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-pr"
 body: "## Executive Summary\n\n**Finding:** C17/C18 — `git-workflow/tasks/provenance/trunk-push-provenance.md` (formerly `dev-push-provenance.md`) had a three-tier silent fallback with \"no HALT, no blocking\" policy. The `promotion-provenance.md` task file is eliminated under trunk-based development (no dev→main promotion).\n\n**Fix (3 changes):**\n\n1. **Deleted `promotion-provenance.md`** — No dev→main promotion under trunk-based development.\n2. **Renamed `dev-push-provenance.md` → `trunk-push-provenance.md`** — Updated all internal references from \"dev\" to \"trunk\".\n3. **Removed \"no HALT, no blocking\" policy** from `trunk-push-provenance.md` and `provenance.md`. Replaced with: any fallback from primary path causes HALT with degradation report.\n\n**Files affected:**\n- `git-workflow/tasks/provenance/promotion-provenance.md` — DELETED\n- `git-workflow/tasks/provenance/dev-push-provenance.md` — RENAMED to `trunk-push-provenance.md`, escape hatch removed\n- `git-workflow/SKILL.md` — description updated, release PR routing removed\n- `git-workflow/tasks/provenance.md` — references updated, promotion section removed\n- `git-workflow/tasks/provenance/platform-detection.md` — references updated\n- `git-workflow/tasks/review-prep/push-and-cleanup.md` — mode reference updated\n- `tests/behaviors/provenance-task-decomposition.sh` — assertion pattern updated\n\n**PR:** https://github.com/michael-conrad/.opencode/pull/1668\n\n**Dependencies:** None\n\n---\n\n🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1556"

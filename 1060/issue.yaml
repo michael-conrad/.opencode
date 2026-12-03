@@ -1,8 +1,9 @@
 title: "[SPEC] Spec Structure Expansion — SC Table Columns, Preamble Sections, Self-Review Checks"
-status: "closed"
-labels: - "plan"
+status: closed
+labels:
+- "plan"
 - "approved-for-plan"
 body: "&gt; **Full spec and artifacts: [`.issues/1060/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1060)** — this issue is a condensed exec summary; the authoritative spec lives in the `.issues/` workspace.\n&gt;\n&gt; **Local artifacts:** `.issues/1060/spec-artifacts/` — card catalogue, dependency contracts, research, audit findings\n\n## Summary\n\nExpands the spec-creation `write.md` skill with the SC table columns, preamble sections, mandatory content areas, and self-review checks identified during the spec-output-requirements analysis.\n\n### New SC Table Columns (8 columns)\n- Pipeline Step Binding (item 11)\n- Artifact Path (item 12)\n- Requirement Traceability (item 13, mandatory all tiers)\n- Phase Binding (item 19, multi-phase only)\n- Verification Gate (item 20, 3 tiers)\n- Integration Mode (item 31, required when Gate=ci)\n- Affinity Group (item 40, optional)\n- Re-Entry Step (item 42, all tiers)\n\n### New Preamble Sections\n- Decision Ledger (item 14) — stable DEC-IDs with RFC 2119 keys\n- Risk Traceability Table (item 15) — RISK-IDs with Verifying SC binding\n- Revision Policy (item 17) — artifact cascade declarations\n- Decomposition Classification (item 18) — single-task/multi-phase\n- Spec Family Annotation (item 32) — optional punch list selector\n\n### New Mandatory Areas\n- Explicit Non-Goals section (item 3)\n- Regression Invariants subsection (item 8)\n- Common/Cross-Cutting SC designation (item 34)\n\n### New Self-Review Substeps\n- SC-to-SC coherence check (item 16)\n- Mean-vs-Expert enforcement text check (item 6)\n- Verification-Method-to-Artifact-Path consistency (item 41)\n\n🤖 OpenCode (deepseek-v4-flash) created"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1060"

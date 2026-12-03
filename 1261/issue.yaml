@@ -1,8 +1,9 @@
 title: "[SPEC-FIX] Spec writer must embed compliance requirement notice in all generated specs"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 - "approved-for-pr"
 body: "> **Full spec and artifacts: [`.issues/1261/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1261)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n>\n> **Local artifacts:** `.issues/1261/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings\n\n## Exec Summary\n\nThe spec-creation `write.md` task already has the compliance requirement blockquote in its procedure steps (Step 1 and Step 2), but the generated spec body does not include it. The spec writer must embed the compliance requirement notice in every spec it generates — at the top (after STATUS/CREATED header) and before the success criteria table.\n\n### Cards (dependency order)\n1. **Update spec body template** — Add compliance requirement blockquote at two positions in the generated spec body\n\n### Key Decisions\n- **Two positions**: Top of spec (after STATUS/CREATED) and before success criteria table — matches the pattern already used in `write.md` procedure steps\n\n### Risk Callouts\n- **Existing specs not affected**: This only applies to newly generated specs. Existing specs are grandfathered.\n\n🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1261"

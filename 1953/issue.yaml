@@ -1,7 +1,8 @@
 title: "[SPEC] Replace bare §N cross-reference links with descriptive text"
-status: "closed"
-labels: - "spec"
+status: closed
+labels:
+- "spec"
 body: "> **Full spec and artifacts: [`.opencode/.issues/1953/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1953/)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n\n## Problem\n\n`Read [§1](guidelines/020-go-prohibitions.md)` — bare section numbers as link text provide zero semantic signal to an AI agent about what the link points to. The agent sees \"§1\" and must follow the link to discover the content, wasting context and routing bandwidth.\n\n## Goals\n\n- Every `Read [§N](...)` link in `.opencode/` uses descriptive link text naming the target section\n- No functional changes to any file — only link text modified\n\n## Non-Goals\n\n- Changing non-`Read` cross-reference patterns (e.g., `See file.md §N`) — only `Read [§N]` patterns are in scope\n- Updating the root `AGENTS.md` in opencode-config — already has descriptive links\n\n## Scope\n\nSingle file: `.opencode/guidelines/000-critical-rules.md` — 7 link text replacements.\n\n## Approach\n\nOne-shot find-and-replace across 7 instances in a single file. Each replacement substitutes the bare `§N` link text with a descriptive section name.\n\n## Impact\n\n- Risk: None — link text changes only, no structural or semantic content changes\n- Dependency: None\n- Call to action: Review and approve the spec"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1953"

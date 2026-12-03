@@ -1,7 +1,8 @@
 title: "[SPEC-FIX] Change default test model from gpt-oss:20b-cloud to qwen3.6:35b-256k"
-status: "closed"
-labels: - "spec-fix"
+status: closed
+labels:
+- "spec-fix"
 body: "> **Full spec and plan artifacts: [https://github.com/michael-conrad/.opencode/tree/issues-data/1956](https://github.com/michael-conrad/.opencode/tree/issues-data/1956)**\n\n## Problem\n\nThe default test model in `.opencode/tests-v2/default-model.sh` is `ollama/gpt-oss:20b-cloud`, a cloud model that hits rate limits during behavioral test runs. `ollama/qwen3.6:35b-256k` is a local model that is faster and more reliable.\n\n## Goals\n\nChange the default test model from `ollama/gpt-oss:20b-cloud` to `ollama/qwen3.6:35b-256k` in `.opencode/tests-v2/default-model.sh`.\n\n## Non-Goals\n\n- No changes to any other file\n- No changes to the v2 test framework\n- No migration of behavioral tests\n\n## Scope\n\nSingle-line change to `.opencode/tests-v2/default-model.sh`: replace `ollama/gpt-oss:20b-cloud` with `ollama/qwen3.6:35b-256k`.\n\n## Approach\n\nReplace the model string on line 4 of `default-model.sh`. The file is the single source of truth for the default test model. The new model `qwen3.6:35b-256k` is a local model verified present in the environment and was more thorough in behavioral testing (dispatched approval-gate-scope skill) compared to alternatives.\n\n## Impact\n\n- **Risk:** qwen3.6:35b-256k not available on all systems — mitigated by `DEFAULT_TEST_MODEL` override env var\n- **Dependency:** None — single-file, single-line change\n- **Call to action:** Review and approve the spec on this issue\n\n🤖 OpenCode (deepseek-v4-flash) created"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1956"

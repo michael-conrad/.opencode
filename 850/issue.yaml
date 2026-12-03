@@ -1,7 +1,8 @@
 title: "[SPEC-COORD] Spec/Plan Writer Enforcement Style and Output Structure — Parent Coordination"
-status: "closed"
-labels: - "spec"
+status: closed
+labels:
+- "spec"
 body: "> **Full spec and artifacts: `.issues/850/`** — this issue is a condensed exec summary; the authoritative spec lives in the `.issues/` workspace.\n>\n> **Local artifacts:** `.issues/850/spec-artifacts/` — card catalogue, dependency contracts, research, audit findings\n\n## Scope\n\n**This is now a coordination parent issue.** The original spec (enforcement-text-style injection) has been narrowed; sibling specs cover the remaining output structure expansion.\n\n### Enforcement Text Style Injection (narrowed scope)\n- Pre-pipeline enforcement text style gate (gate between approval-gate and sc-coherence-gate)\n- Enforcement-text-style scan in spec-auditor (per-section pattern compliance)\n- Distribution-shifting reference card integration (#848)\n- Procedural discipline reference card integration (#853)\n- Co-application policy (#849) for spec-creation and writing-plans\n\n### Sibling Specs (coordination links)\n- #1060 — Spec Structure Expansion (SC columns, preamble, self-review)\n- #1061 — Artifact Infrastructure (coverage YAML, solve contracts, lifecycle manifest)\n- #1062 — Handoff Gates (spec-to-plan, plan-to-pipeline, SC close-out)\n- #1063 — Pipeline Enforcement (evidence uplift, anti-merge, SC-ID format)\n- #1064 — Writing-Plans Consumer Awareness\n\n### Dependency Order\n#848 → #853 → #849 → #850 → #1060 → #1061 → #1062 → #1063 → #1064\n\n🤖 OpenCode (deepseek-v4-flash) updated"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/850"

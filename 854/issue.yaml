@@ -1,7 +1,8 @@
 title: "[PLAN] Reference Card Architecture + Spec Output Structure — Updated Coordination"
-status: "closed"
-labels: - "plan"
+status: closed
+labels:
+- "plan"
 body: "> **Full spec and artifacts: `.issues/854/`** — this issue is a condensed exec summary; the authoritative spec lives in the `.issues/` workspace.\n>\n> **Local artifacts:** `.issues/854/spec-artifacts/` — card catalogue, dependency contracts, research, audit findings\n\n## Updated Coordination\n\nThe three-card co-implementation is now the foundation layer of a broader 8-spec architecture. Card catalogue at `.issues/854/spec-artifacts/cards.md`.\n\n### Layer 0: Reference Cards (prerequisites)\n- [#848](https://github.com/michael-conrad/.opencode/issues/848) — 255-distribution-shifting reference card\n- [#853](https://github.com/michael-conrad/.opencode/issues/853) — 257-procedural-discipline reference card\n\n### Layer 1: Policy\n- [#849](https://github.com/michael-conrad/.opencode/issues/849) — mandatory co-application policy (depends on #848, #853)\n\n### Layer 2: Enforcement Style + Spec Output Structure\n- [#850](https://github.com/michael-conrad/.opencode/issues/850) — coordination parent, narrowed to enforcement-text-style injection\n- [#1060](https://github.com/michael-conrad/.opencode/issues/1060) — spec structure expansion (SC columns, preamble, self-review)\n\n### Layer 3: Artifact Infrastructure\n- [#1061](https://github.com/michael-conrad/.opencode/issues/1061) — SC coverage YAML, solve contracts, lifecycle manifest, retention\n\n### Layer 4: Boundary Gates\n- [#1062](https://github.com/michael-conrad/.opencode/issues/1062) — handoff gates (spec-to-plan, plan-to-pipeline, SC close-out)\n\n### Layer 5: Pipeline + Plan Enforcement\n- [#1063](https://github.com/michael-conrad/.opencode/issues/1063) — pipeline enforcement gates\n- [#1064](https://github.com/michael-conrad/.opencode/issues/1064) — writing-plans consumer awareness\n\nFull dependency graph in card catalogue.\n\n🤖 OpenCode (deepseek-v4-flash) updated"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/854"

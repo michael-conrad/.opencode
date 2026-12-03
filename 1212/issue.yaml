@@ -1,8 +1,9 @@
 title: "[SPEC] Workstream D — New submodule-sync task for git-workflow"
-status: "closed"
-labels: - "approved-for-spec"
+status: closed
+labels:
+- "approved-for-spec"
 - "approved-for-plan"
 body: "> **Full spec and artifacts: [`.issues/1212/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1212)** — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data` branch.\n>\n> **Local artifacts:** `.issues/1212/` — implementation plan, card catalogue, dependency contracts, research, designs, audit findings\n\n## Workstream D — New submodule-sync Task\n\n**Parent:** #1208\n**Depends on:** #1210 (Workstream B, completed)\n\n### Scope\nOne new task file in git-workflow skill that syncs dirty submodule pointers to latest dev tip.\n\n### Changes\n- **New file:** `.opencode/skills/git-workflow/tasks/submodule-sync.md` — procedure for detecting dirty submodules, checking out dev, pulling `--ff-only`, returning to parent, and reporting results\n- **SKILL.md update:** Adds dispatch table row for `\"sync submodules\" / \"update submodules\"` triggers\n\n### SCs\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-D1 | `submodule-sync.md` exists at expected path | structural |\n| SC-D2 | Dispatch table has row referencing submodule-sync for sync triggers | string |\n| SC-D3 | Task procedure covers all submodule sync operations | semantic |\n\n### Approval\n- Approved for spec + plan: 2026-06-15\n- Plan: `.issues/1212/plan.md` — 2 phases\n\n🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1212"

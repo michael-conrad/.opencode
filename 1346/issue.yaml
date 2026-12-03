@@ -1,9 +1,10 @@
 title: "[SPEC] Plan file format: master ToC + per-phase sub-plans with dispatch contracts"
-status: "closed"
-labels: - "approved-for-implementation"
+status: closed
+labels:
+- "approved-for-implementation"
 - "approved-for-plan"
 - "plan-format"
 body: "## Plan Created — Exec Summary\n\n**Plan:** `.opencode/.issues/1346/plan.md` (local `issues-data` branch)\n**Scope:** `for_plan` — plan is auto-approved per cascade matrix\n\n### Structure\n\n5 phases, 21 SCs, acyclic dependency graph:\n\n| Phase | Concern | SCs | Depends On |\n|-------|---------|-----|------------|\n| 1 | Master ToC Format | SC-1–SC-4 | None |\n| 2 | Sub-Plan File Format | SC-5–SC-8, SC-16–SC-18 | Phase 1 |\n| 3 | Work State File | SC-9–SC-11 | Phase 1 |\n| 4 | implementation-pipeline Skill Update | SC-19–SC-21 | Phase 2 |\n| 5 | writing-plans Skill Changes | SC-12–SC-15 | Phase 2 |\n\n### Key Design Decisions\n\n- **Current format for this plan:** This plan uses the existing single-file format. The new multi-file format (master ToC + per-phase sub-plans) is the **output** of this spec's implementation.\n- **All artifacts local:** Spec, plan, and all working artifacts stored in `.opencode/.issues/1346/`. GitHub issue is exec summary only.\n- **Per-phase TDD:** Each phase has Pre-RED Common → Per-Item RED/GREEN Chains → Post-RED/green (completeness gate + adversarial audit + completion).\n\n### Next Step\n\nAwaiting `for_implementation` authorization to begin Phase 1 execution.\n\n🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
-created_at: "2026-12-03T20:42:13+00:00"
-updated_at: "2026-12-03T20:42:13+00:00"
+created_at: "2026-12-03T20:43:57+00:00"
+updated_at: "2026-12-03T20:43:57+00:00"
 remote_url: "https://github.com/michael-conrad/.opencode/issues/1346"
