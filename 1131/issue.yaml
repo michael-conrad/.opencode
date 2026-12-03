@@ -1,7 +1,56 @@
 title: '[SPEC] Fix _resolve_repo_name to resolve from CWD instead of script path (#1127)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  `_resolve_repo_name()` at `tools/local-issues:1167` resolves the repo name by walking
+  up the **script''s** parent directories looking for `.gitmodules`. This fails when
+  operating inside a submodule (`.opencode`): `.gitmodules` only exists in the root
+  repo, so it returns `opencode-config` instead of `.opencode`.
+
+
+  ## Fix
+
+
+  Change `_resolve_repo_name()` to resolve from the **current working directory**
+  (CWD) instead of the script path. Walk up from CWD looking for `.git` (file or directory).
+  This correctly identifies `.opencode` as the current repo when chdir''d into the
+  submodule, and `opencode-config` when at the root.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `_resolve_repo_name()` returns `.opencode` when CWD is inside `.opencode/`
+  submodule | `behavioral` | Create issue with `--number .opencode#N` and verify spec_path
+  shows `.opencode/.issues/` |
+
+  | SC-2 | `_resolve_repo_name()` returns `opencode-config` when CWD is the root repo
+  | `behavioral` | Create issue with `--number N` (no qualifier) and verify it goes
+  to `.issues/` |
+
+  | SC-3 | All existing call sites of `_resolve_repo_name()` continue to work | `structural`
+  | Grep for all call sites and verify no breakage |
+
+
+  ## Implementation
+
+
+  Single function change in `tools/local-issues:1167-1180`.
+
+
+  ## Labels
+
+
+  `spec`, `fix`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:18:54+00:00'
-updated_at: '2026-12-03T20:18:54+00:00'
+updated_at: '2026-12-03T20:19:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1131
