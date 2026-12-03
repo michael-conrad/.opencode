@@ -1,4 +1,40 @@
 number: 103
 title: '[SPEC] Skill cards must specify correct invocation for PEP 723 scripts'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- bug
 status: closed
+body: "## Problem\n\nThe `.gitignore` file has several issues causing unwanted files\
+  \ to appear in git status and tracked in the repository:\n\n1. **`.gitignore` ignores\
+  \ itself** — `.gitignore` is listed as an entry in `.gitignore` AND is tracked by\
+  \ git. This is contradictory: tracked files are never ignored, so the entry is misleading\
+  \ and suggests the file shouldn't be tracked when it is.\n\n2. **`.idea/` directory\
+  \ is partially tracked** — Three `.idea/` files are tracked (`workspace.xml`, `vcs.xml`,\
+  \ `Project_Default.xml`), while others (`opencode-config.iml`, `profiles_settings.xml`)\
+  \ show as untracked. IDE-specific files should not be in version control.\n\n3.\
+  \ **Missing common ignore patterns** — No entries for Python bytecode (`__pycache__/`,\
+  \ `*.pyc`), OS files (`.DS_Store`), or other standard ignores.\n\n4. **`opencode-config.iml`\
+  \ untracked** — IntelliJ module file appears in `git status` but is not ignored.\n\
+  \n## Root Cause\n\nThe `.gitignore` was created with a minimal set of entries focused\
+  \ on the submodule context, without covering IDE artifacts and Python project standards.\
+  \ Additionally, `.idea/` files were committed in a prior commit and are now tracked\
+  \ despite being IDE-specific.\n\n## Fix Approach\n\n1. Remove `.gitignore` from\
+  \ its own ignore list (it should remain tracked)\n2. Add `.idea/` to `.gitignore`\
+  \ to prevent new IDE artifacts from appearing\n3. Add Python-standard ignore patterns\
+  \ (`__pycache__/`, `*.pyc`, `*.pyo`, `.pytest_cache/`, `*.egg-info/`, `dist/`, `build/`)\n\
+  4. Add OS-standard ignore patterns (`.DS_Store`, `Thumbs.db`)\n5. Add coverage output\
+  \ patterns (`.coverage`, `htmlcov/`)\n6. After updating `.gitignore`, remove tracked\
+  \ `.idea/` files from git tracking:\n   - `git rm --cached .idea/workspace.xml .idea/vcs.xml\
+  \ .idea/inspectionProfiles/Project_Default.xml`\n   - Do NOT delete the files from\
+  \ disk — only untrack them\n\n## Success Criteria\n\n- [ ] `.gitignore` does not\
+  \ list itself as an ignored pattern\n- [ ] `.gitignore` includes `.idea/` pattern\n\
+  - [ ] `.gitignore` includes Python-standard ignore patterns (`__pycache__/`, `*.pyc`,\
+  \ `*.pyo`, `.pytest_cache/`, `*.egg-info/`, `dist/`, `build/`)\n- [ ] `.gitignore`\
+  \ includes OS-standard ignore patterns (`.DS_Store`, `Thumbs.db`)\n- [ ] `.gitignore`\
+  \ includes coverage output patterns (`.coverage`, `htmlcov/`)\n- [ ] `git ls-files\
+  \ -c -- .idea/` returns empty (`.idea/` files no longer tracked)\n- [ ] `git status\
+  \ --short` shows no untracked `.idea/` files\n- [ ] `.gitignore` itself remains\
+  \ tracked (`git ls-files -c -- .gitignore` returns `.gitignore`)\n\n## Trace\n\n\
+  - Discovered during session review of `git status` output showing `.idea/` artifacts\n\
+  - Root cause: minimal `.gitignore` + prior commit of `.idea/` files"
+remote_url: https://github.com/michael-conrad/.opencode/issues/103
+updated_at: '2026-12-03T18:37:47+00:00'

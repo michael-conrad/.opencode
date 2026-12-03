@@ -48,17 +48,21 @@ items act on.
 
 **Item 2 — zero constants across the live tree (SC-1).**
 
-- **Deliverable:** every remaining live occurrence of the token removed or
-  rewritten by surface class: (a) stamped attribution footers /
-  trailer-shaped lines → `🤖 Co-authored with AI` (static
-  model-id-free static form, agent name removed per the 2026-12-03 revision;
-  code comment, fixture narrative quoting, yaml fixture comment); (b)
+- **Deliverable:** every remaining live occurrence of an identity constant
+  removed or rewritten by surface class: (a) stamped attribution footers /
+  trailer-shaped lines → `🤖 Co-authored with AI` — the constant-free static
+  form (agent name and model id removed per the 2026-12-03 revision);
+  (b)
   `tests-v2/behaviors/fixtures/issues/4299-sc3-analyze-target/spec.md`'s
-  `- **Model**: huggingface/zai-org/GLM-5.3-Flash` line → a runtime-derived
-  phrasing (model id supplied per session from runtime context, never a deck
+  `- **Model**:` and `- **AI Agent**:` lines → runtime-derived phrasing
+  (identity supplied per session from runtime context, never a deck
   constant); (c) `tests-v2/behaviors/fixtures/issues/2432-sc9-fixture/issue.yaml`'s
-  quoted comment → the constant-free form (agent name included); (d) `docs/ragsync-service.md`'s
-  footer → the constant-free form. Excluded by surface class: none beyond
+  quoted comment → the constant-free form; (d) `docs/ragsync-service.md`'s
+  footer → the constant-free form. Agent-name instrument (R-1/SC-1): an
+  executed census of static stamp lines in the tracked non-attic tree —
+  `git grep -i "co-authored with ai" -- ':!attic'` — where no matching line
+  carries an agent-name suffix (`: OpenCode` or equivalent). Excluded by
+  surface class: none beyond
   `attic/`; commit history untouched.
 - **RED:** SC-1's census — `git grep -i -I "glm-5.3-flash" -- ':!attic'`
   returns 114+ lines across 114 live tracked files at the branch's base tip.
