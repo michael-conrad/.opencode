@@ -3,8 +3,67 @@ title: '[BUG] local-issues create triggers _ensure_all_worktrees() across all ch
 status: closed
 labels:
 - BUG
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/N/
+
+
+  ## Problem
+
+
+  `local-issues create` calls `_ensure_all_worktrees()` which attempts worktree setup
+  + push for ALL child/submodule repos, not just the target repo. This produces `issues-data`
+  push rejections (fetch first / non-fast-forward) and noise for every unrelated submodule
+  repo, even though the issue is still created successfully (exit 0).
+
+
+  ## Scope
+
+
+  - Restrict `local-issues create` worktree setup to the target repo only.
+
+  - Eliminate `issues-data` push rejections and worktree setup noise for unrelated
+  submodule repos during a single-issue create.
+
+  - Preserve existing `cmd_init()` behavior (which legitimately ensures all worktrees).
+
+
+  **Out of scope:**
+
+  - Changes to `cmd_init()` multi-repo worktree setup.
+
+  - Changes to `_ensure_worktree()` plain-file fallback behavior.
+
+  - Remote `issues-data` branch reconciliation for already-rejected pushes.
+
+
+  ## Approach
+
+
+  `cmd_create()` currently calls `_ensure_all_worktrees()` (line 964), which iterates
+  over all child repos and pushes `issues-data` for each. A single-issue create should
+  only ensure the worktree for the repo the issue is being created in. The fix routes
+  `cmd_create()` to `_ensure_worktree()` for the target repo instead of `_ensure_all_worktrees()`,
+  leaving `cmd_init()` (line 1599) unchanged since it legitimately initializes all
+  repos.
+
+
+  ## Impact
+
+
+  - **Risk:** Regression in multi-repo create flows that rely on all worktrees being
+  present. *Mitigation:* `create` only needs the target repo''s worktree; other repos''
+  worktrees are set up by `init`/`sync`.
+
+  - **Risk:** Push rejection noise masking real errors. *Mitigation:* Removing the
+  all-repos push from `create` eliminates the noise source.
+
+  - **Dependency:** None beyond the `local-issues` tool itself.
+
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash) created
+
+  '
 created_at: '2026-10-07T12:51:53+00:00'
-updated_at: '2026-12-03T17:55:49+00:00'
+updated_at: '2026-12-03T18:59:50+00:00'
 closed_at: '2026-10-17T15:58:53+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2422
