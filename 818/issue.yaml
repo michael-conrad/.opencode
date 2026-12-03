@@ -1,0 +1,8 @@
+title: '[SPEC] Remove commit-per-issue enforcement from pre-push hook — defer to PR-time
+  enforcement'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:05:57+00:00'
+updated_at: '2026-12-03T20:05:57+00:00'
