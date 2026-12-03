@@ -93,6 +93,12 @@ not distributed through every tracked file.
    the developer's same-day directive names it defective. It remains on the
    branch as the prior revision's work; this revision removes the stamps it
    introduced.
+3. Generated-trailer substitution as a publishing step — rejected: a
+   publish-time stamp is still a write-time constant (the recurrence
+   survives until re-stamping runs), and the machinery is unnecessary
+   because the runtime-emitted byline already satisfies the provenance
+   requirement; the report recorded this alternative as its co-equal branch
+   and the deck's own drift proves the constant class survives re-stamping.
 4. Removing file-footer attribution from ALL repositories including
    consuming ones — rejected: the developer named stamps as required in
    consuming repos ("byline stamping must happen in all non-.opencode

@@ -1,8 +1,250 @@
 title: '[SPEC] Evidence Type Classification: Auditors and VbC must require execution
   evidence for behavioral SCs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Intent and Executive Summary\n\n**Problem Statement:** Adversarial auditors\
+  \ and VbC sub-agents routinely verify behavioral success criteria using structural\
+  \ evidence (file existence, grep patterns) instead of behavioral evidence (test\
+  \ execution output). PR #803/PR #121 for spec #794 exposed this: SC-14 (behavioral\
+  \ test) was verified by both cross-family auditors as PASS based on file existence\
+  \ — \"the test script exists and contains assertions\" — without ever running the\
+  \ test. The `adversarial-audit` SKILL.md has an `SC-STRUCTURAL-FAIL` classification\
+  \ in `spec-audit.md`, and `verification-before-completion/tasks/verify.md` has strong\
+  \ language about behavioral vs. structural evidence, but **neither propagates to\
+  \ the auditor dispatch context**. The orchestrator dispatches auditors with generic\
+  \ \"verify every claim with tool calls\" instructions that don't classify evidence\
+  \ types or require execution evidence for behavioral SCs.\n\n**Root Cause:** Three\
+  \ linked gaps:\n1. **Auditor dispatch lacks evidence type classification**: Auditors\
+  \ receive SCs as a flat list without being told which require execution evidence\
+  \ vs. structural evidence. They default to the cheapest check (file existence) and\
+  \ report PASS.\n2. **SC wording admits structural ambiguity**: SC-14 said \"Behavioral\
+  \ test SC-14 exists and exercises the orchestration pipeline\" — \"exercises\" can\
+  \ mean \"contains test logic\" (structural) or \"has been executed and demonstrated\"\
+  \ (behavioral). Both auditors read it as structural.\n3. **Cross-validate has no\
+  \ evidence type gate**: `cross-validate.md` computes consensus from auditor verdicts\
+  \ without checking whether auditors used the correct evidence type for each SC.\
+  \ A structural PASS on a behavioral SC receives no downgrade.\n\n**Approach Chosen:**\
+  \ Introduce a mandatory evidence type classification system that propagates from\
+  \ SC definitions through VbC, auditor dispatch, and cross-validation. Evidence type\
+  \ is not an auditor judgment — it's a property of the SC itself that must be declared\
+  \ in the spec and enforced throughout the pipeline.\n\n**Alternatives Considered\
+  \ & Why Discarded:**\n- **Add \"run behavioral tests\" to auditor prompt only**:\
+  \ Fragile — depends on orchestrator remembering to add it. The next orchestrator\
+  \ will skip it just like this one did.\n- **Trust auditor judgment to pick the right\
+  \ evidence type**: Already proven to fail. Auditors optimize for speed and structural\
+  \ checks are faster than running tests.\n- **Require all SCs to use structural evidence\
+  \ only**: Discarded — behavioral SCs exist because some properties can only be verified\
+  \ by execution, not by text inspection.\n\n**Key Design Decisions:**\n1. Evidence\
+  \ type is a **spec-level declaration**, not an auditor judgment — it's written in\
+  \ the SC definition\n2. Four evidence types: `structural`, `string`, `semantic`,\
+  \ `behavioral` — matching the existing VbC tier architecture\n3. Auditor dispatch\
+  \ context MUST include evidence type classification per SC\n4. Cross-validate MUST\
+  \ reject structural evidence for behavioral SCs (automatic downgrade to FAIL)\n\
+  5. VbC `verify.md` enforcement table MUST include evidence type column\n6. The `spec-audit.md`\
+  \ `SC-STRUCTURAL-FAIL` classification already exists but is not propagated to auditor\
+  \ dispatch — this spec closes that gap\n\n## Objective\n\nAdd an evidence type classification\
+  \ system to the verification pipeline that prevents auditors and VbC sub-agents\
+  \ from verifying behavioral success criteria with structural evidence. Every SC\
+  \ must declare its evidence type, and every verification gate must enforce that\
+  \ the evidence matches the declared type.\n\n## Problem\n\n### Current State (No\
+  \ Evidence Type Propagation)\n\n| Pipeline Stage | Evidence Type Awareness | Result\
+  \ |\n|---|---|---|\n| Spec SC definition | None — SCs don't declare evidence type\
+  \ | Ambiguous wording admitted |\n| VbC `verify.md` | Strong language about behavioral\
+  \ vs. structural, but no per-SC classification | Agent decides ad-hoc, defaults\
+  \ to structural |\n| Auditor dispatch | Generic \"verify every claim with tool calls\"\
+  \ | Auditors pick cheapest check, report PASS |\n| Cross-validate | Computes consensus\
+  \ from verdicts | No evidence type gate — structural PASS on behavioral SC passes\
+  \ through |\n| PR body | Per-SC evidence table with \"Command\" column | Command\
+  \ column shows `ls` or `grep` for behavioral SCs |\n\n### Structural Defects\n\n\
+  1. **Spec SCs don't declare evidence type**: Success criteria list verification\
+  \ method descriptions (e.g., \"Structural: `wc -w`\", \"String + Semantic: grep\
+  \ + sub-agent\"), but these are documentation, not enforceable declarations. The\
+  \ auditor doesn't receive them in the dispatch context.\n\n2. **Auditor prompts\
+  \ have no evidence type classification**: The `spec-audit.md` SC-STRUCTURAL-FAIL\
+  \ rule exists but is a single row in a table — it's not an enforced gate that auditors\
+  \ must apply to every SC. Auditors receive the SC list and a generic \"use tool\
+  \ calls to verify\" instruction.\n\n3. **Cross-validate treats all PASS verdicts\
+  \ identically**: A structural PASS on a behavioral SC and a behavioral PASS on a\
+  \ behavioral SC look identical in the consensus table — both are \"PASS\". The consensus\
+  \ gate has no way to downgrade a structural-only PASS.\n\n4. **PR body evidence\
+  \ tables don't distinguish evidence types**: The \"Command\" column shows whatever\
+  \ tool was used, but there's no \"Evidence Type\" column that would flag `ls` being\
+  \ used for a behavioral SC.\n\n5. **`080-code-standards.md` has the rule but no\
+  \ enforcement mechanism**: Section \"Functional/Behavioral Test Substitution Prohibition\"\
+  \ says FAIL is the only valid outcome when a behavioral test cannot execute, but\
+  \ there's no pipeline gate that checks whether the evidence type matches the SC\
+  \ type.\n\n## Context\n\n### Who Is Affected\n\nEvery spec, plan, and implementation\
+  \ that has behavioral success criteria verified through the VbC → adversarial-audit\
+  \ pipeline. This is not a niche case — any SC that tests agent behavior, test execution,\
+  \ CLI output, or runtime correctness is behavioral and currently risks being verified\
+  \ with file existence.\n\n### Where the Defect Manifested\n\n- **PR #803 / PR #121\
+  \ (spec #794)**: SC-14 (behavioral test) verified by file existence by two cross-family\
+  \ auditors\n- **VbC sub-agents**: Verified behavioral SCs with grep and read instead\
+  \ of `opencode-cli run`\n- **Cross-validate**: Computed consensus PASS without checking\
+  \ evidence type\n\n### Evidence Type Taxonomy\n\n| Evidence Type | Method | Verifies\
+  \ | Example |\n|---|---|---|---|\n| `structural` | `ls`, `wc`, file existence |\
+  \ File exists, file is non-empty, file has correct name | \"Deleted task files don't\
+  \ exist\" |\n| `string` | `grep`, pattern matching | Content pattern present or\
+  \ absent | \"SKILL.md has no Persona section\" |\n| `semantic` | AI agent read +\
+  \ analytical judgment | Intent and meaning, not just pattern | \"Dark prose 003\
+  \ consequence-assertion is genuinely used\" |\n| `behavioral` | Test execution (`opencode-cli\
+  \ run`, `pytest`, `bash test.sh`) | Agent behavior, runtime output, functional correctness\
+  \ | \"Agent dispatches sub-agents, does not edit files inline\" |\n\n### Evidence\
+  \ Type Enforcement Matrix\n\n| SC Evidence Type | Structural Evidence | String Evidence\
+  \ | Semantic Evidence | Behavioral Evidence |\n|---|---|---|---|---|\n| `structural`\
+  \ | ✅ Sufficient | ✅ Sufficient | ✅ Sufficient but unnecessary | ⚠️ Overkill |\n\
+  | `string` | ❌ Insufficient | ✅ Sufficient | ✅ Sufficient | ⚠️ Overkill |\n| `semantic`\
+  \ | ❌ Insufficient | ❌ Insufficient | ✅ Sufficient | ✅ Sufficient |\n| `behavioral`\
+  \ | ❌ **CRITICAL VIOLATION** | ❌ **CRITICAL VIOLATION** | ❌ **CRITICAL VIOLATION**\
+  \ | ✅ Only sufficient type |\n\n## Fix Approach\n\n### Change 1: SC Evidence Type\
+  \ Declaration (Mandatory)\n\n**Where:** Specs, `080-code-standards.md` SC-to-test\
+  \ traceability, `verification-before-completion/tasks/verify.md`\n\n**What:** Every\
+  \ SC must declare its evidence type using the four-type taxonomy. This is a spec-level\
+  \ property, not an auditor judgment.\n\n**Format in spec Success Criteria table:**\n\
+  \n```\n| ID | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | SKILL.md routes only to assemble-work | `string + semantic` | grep + sub-agent\
+  \ read |\n| SC-14 | Agent dispatches sub-agents, no inline work | `behavioral` |\
+  \ `opencode-cli run` → stderr assertions |\n```\n\n**Enforcement:** `080-code-standards.md`\
+  \ adds requirement that SC tables include an \"Evidence Type\" column. Specs without\
+  \ evidence type declarations fail the spec-audit SC-DET (determinism) check.\n\n\
+  ### Change 2: Auditor Dispatch Context Must Include Evidence Type Per SC\n\n**Where:**\
+  \ `adversarial-audit/SKILL.md` dispatch context, `adversarial-audit/tasks/spec-audit.md`\n\
+  \n**What:** When the orchestrator dispatches auditors, the `evaluation_criteria`\
+  \ MUST include each SC's evidence type. Auditors MUST use the declared evidence\
+  \ type to determine their verification method. For `behavioral` SCs, auditors MUST\
+  \ require execution evidence (test output, stderr) — not file existence.\n\n**Add\
+  \ to auditor dispatch context:**\n\n```yaml\nevaluation_criteria:\n  - sc_id: SC-14\n\
+  \    criterion: \"Agent dispatches sub-agents, no inline work\"\n    evidence_type:\
+  \ behavioral\n    required_method: \"Execute behavioral test and inspect stderr\
+  \ for assertions\"\n```\n\n**Enforcement:** Auditors that provide structural evidence\
+  \ for a behavioral SC MUST report `FAIL` with `EVIDENCE_TYPE_MISMATCH` classification.\
+  \ This is not a soft-pass — it's a hard FAIL.\n\n### Change 3: Cross-Validate Evidence\
+  \ Type Gate\n\n**Where:** `adversarial-audit/tasks/cross-validate.md`\n\n**What:**\
+  \ Cross-validate MUST check each verdict's evidence type against the SC's declared\
+  \ type. If an auditor provides structural evidence for a behavioral SC, cross-validate\
+  \ MUST downgrade the verdict to FAIL regardless of the content.\n\n**Add to cross-validate\
+  \ procedure:**\n1. For each SC, check the declared evidence type\n2. For `behavioral`\
+  \ SCs: verify the auditor's evidence includes execution output (not just file existence\
+  \ or grep patterns)\n3. If evidence type mismatch: downgrade verdict to FAIL with\
+  \ `EVIDENCE_TYPE_MISMATCH` classification\n4. Report the mismatch in the consensus\
+  \ table\n\n**Consensus rule change:**\n\n| Current Rule | New Rule |\n|---|---|\n\
+  | Both auditors PASS → consensus PASS | Both auditors PASS with correct evidence\
+  \ type → consensus PASS |\n| Any auditor FAIL → consensus FAIL (existing) | Any\
+  \ auditor PASS with wrong evidence type for behavioral SC → downgrade to FAIL with\
+  \ EVIDENCE_TYPE_MISMATCH |\n| Any auditor FAIL → consensus FAIL (existing) | Any\
+  \ auditor PASS with wrong evidence type + other auditor also wrong → consensus FAIL\
+  \ with EVIDENCE_TYPE_MISMATCH |\n| Any auditor FAIL → consensus FAIL (existing)\
+  \ | One auditor PASS with correct evidence type + other auditor PASS with wrong\
+  \ type → consensus DISAGREE (resolve by re-dispatch) |\n\n### Change 4: VbC Verify\
+  \ Task Evidence Type Column\n\n**Where:** `verification-before-completion/tasks/verify.md`\n\
+  \n**What:** The per-SC evidence table in VbC reports MUST include an \"Evidence\
+  \ Type\" column. This makes evidence type visible at every pipeline stage.\n\n**Current\
+  \ format:**\n\n```\n| SC ID | Success Criterion | Command | Result |\n```\n\n**New\
+  \ format:**\n\n```\n| SC ID | Success Criterion | Evidence Type | Command | Result\
+  \ |\n```\n\n### Change 5: PR Body Evidence Type Column\n\n**Where:** `git-workflow/tasks/pr-creation/create-pr.md`\n\
+  \n**What:** PR body per-SC evidence tables MUST include the Evidence Type column.\
+  \ Reviewers must be able to see at a glance whether a behavioral SC was verified\
+  \ with behavioral evidence.\n\n**Current format:**\n\n```\n| SC ID | Success Criterion\
+  \ | Command | Result |\n```\n\n**New format:**\n\n```\n| SC ID | Success Criterion\
+  \ | Evidence Type | Command | Result |\n```\n\n### Change 6: Behavioral Test Execution\
+  \ Requirement in VbC\n\n**Where:** `verification-before-completion/tasks/verify.md`\n\
+  \n**What:** When any SC has evidence type `behavioral`, the VbC sub-agent MUST execute\
+  \ the behavioral test and include the execution output in its evidence. File existence\
+  \ is NEVER sufficient for a behavioral SC.\n\n**Add to verify.md enforcement section:**\n\
+  \n```\n**BEHAVIORAL SC ENFORCEMENT:**\n\nWhen an SC declares evidence type `behavioral`:\n\
+  1. The VbC sub-agent MUST execute the behavioral test (e.g., `bash test/script.sh`)\
+  \ and include stderr output\n2. The VbC sub-agent MUST NOT accept `ls test/script.sh`\
+  \ or `grep assertion test/script.sh` as evidence\n3. If the test cannot execute\
+  \ (infrastructure failure, model unavailable), the SC verdict is FAIL — never PASS\
+  \ or UNVERIFIED with structural substitute\n4. The evidence table MUST show the\
+  \ test execution command and its result, not just the file path\n```\n\n### Change\
+  \ 7: Spec-Audit SC-STRUCTURAL-FAIL Enforcement\n\n**Where:** `adversarial-audit/tasks/spec-audit.md`\n\
+  \n**What:** The existing `SC-STRUCTURAL-FAIL` classification in the spec-audit discovery\
+  \ criteria table must become an enforced gate, not just a table row. When an auditor\
+  \ discovers an SC with evidence type `behavioral` but only has structural evidence,\
+  \ the auditor MUST report `SC-STRUCTURAL-FAIL` for that criterion, not SC-PASS.\n\
+  \n**Current:** `SC-STRUCTURAL-FAIL` exists as a row in the discovery criteria table\
+  \ but is not enforced as a mandatory check per SC.\n\n**New:** Add a mandatory per-SC\
+  \ evidence type check to the auditor procedure:\n\n```\nFor each SC:\n1. Read the\
+  \ SC's declared evidence type\n2. Verify evidence matches the declared type\n3.\
+  \ If evidence type is `behavioral` and evidence is structural → report SC-STRUCTURAL-FAIL\n\
+  4. If evidence type is `semantic` and evidence is structural/string-only → report\
+  \ SC-STRUCTURAL-FAIL\n5. If evidence type is `string` and evidence is structural-only\
+  \ → report SC-STRUCTURAL-FAIL\n```\n\n### Change 8: `080-code-standards.md` Evidence\
+  \ Type Requirement\n\n**Where:** `080-code-standards.md` — SC-to-Test Traceability\
+  \ section\n\n**What:** Add requirement that specs declare evidence type per SC and\
+  \ that the evidence type column appears in all verification reports.\n\n**Add to\
+  \ SC-to-Test Traceability:**\n\n```\nEvery spec success criteria MUST declare an\
+  \ evidence type from the four-type taxonomy:\n- `structural`: File existence, word\
+  \ count, path checks\n- `string`: Pattern presence/absence via grep\n- `semantic`:\
+  \ AI agent analytical judgment of intent and meaning\n- `behavioral`: Test execution\
+  \ output (opencode-cli run, pytest, bash test.sh)\n\nThe evidence type determines\
+  \ the minimum acceptable verification method:\n- `structural` SC → minimum: ls/wc\
+  \ (structural)\n- `string` SC → minimum: grep (string)\n- `semantic` SC → minimum:\
+  \ sub-agent read + judgment (semantic)\n- `behavioral` SC → minimum: test execution\
+  \ with output inspection (behavioral)\n\nEvidence below the minimum type for an\
+  \ SC's declared type is a CRITICAL VIOLATION — it is not a soft-pass or an acceptable\
+  \ substitute.\n```\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\
+  \ Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `080-code-standards.md` includes evidence type taxonomy and requirement\
+  \ that specs declare evidence type per SC | `string + semantic` | grep for four-type\
+  \ taxonomy table + sub-agent reads and confirms the requirement is enforceable |\n\
+  | SC-2 | `verification-before-completion/tasks/verify.md` includes per-SC evidence\
+  \ type column in evidence table template and behavioral SC enforcement section |\
+  \ `string + semantic` | grep for \"Evidence Type\" column header + sub-agent reads\
+  \ and confirms behavioral enforcement language |\n| SC-3 | `adversarial-audit/tasks/cross-validate.md`\
+  \ includes evidence type gate that downgrades structural PASS on behavioral SC to\
+  \ FAIL | `string + semantic` | grep for EVIDENCE_TYPE_MISMATCH in cross-validate.md\
+  \ + sub-agent reads and confirms the downgrade procedure |\n| SC-4 | `adversarial-audit/tasks/spec-audit.md`\
+  \ includes mandatory per-SC evidence type check in auditor procedure (not just a\
+  \ table row) | `string + semantic` | grep for evidence type check in spec-audit.md\
+  \ + sub-agent reads and confirms procedural enforcement |\n| SC-5 | `git-workflow/tasks/pr-creation/create-pr.md`\
+  \ includes Evidence Type column in PR body template | `string` | grep for \"Evidence\
+  \ Type\" in PR body template |\n| SC-6 | `080-code-standards.md` behavioral test\
+  \ substitution prohibition section adds evidence type mismatch as critical violation\
+  \ | `string + semantic` | grep for \"EVIDENCE_TYPE_MISMATCH\" or \"evidence type\
+  \ mismatch\" + sub-agent confirms the violation classification |\n| SC-7 | Behavioral\
+  \ enforcement test for evidence type mismatch exists and can detect a structural\
+  \ PASS on a behavioral SC | `behavioral` | `opencode-cli run` with prompt that verifies\
+  \ structural evidence for a behavioral SC → stderr shows evidence type mismatch\
+  \ detection |\n| SC-8 | `080-code-standards.md` SC-to-Test Traceability section\
+  \ includes evidence type column requirement | `string + semantic` | grep for \"\
+  evidence type\" in SC-to-Test Traceability section + sub-agent confirms the column\
+  \ requirement |\n\n## Edge Cases\n\n1. **Specs written before this change**: Existing\
+  \ specs without evidence type columns should be treated as having `string` evidence\
+  \ type by default (the current default behavior). The spec-audit SC-DET check should\
+  \ flag specs missing evidence type declarations but not block them — only downgrade\
+  \ to a warning until the spec is updated.\n2. **Mixed-evidence SCs**: An SC that\
+  \ requires both string and behavioral evidence (e.g., \"file exists AND test passes\"\
+  ) declares `string + behavioral`. Both types must be present in the evidence.\n\
+  3. **Infrastructure failure**: If a behavioral test cannot execute, the SC is FAIL\
+  \ — never PASS or UNVERIFIED with structural substitute. This is already stated\
+  \ in `080-code-standards.md` and `verification-before-completion/tasks/verify.md`\
+  \ but must be repeated in the auditor context.\n4. **Semantic-only SCs**: SCs that\
+  \ can only be verified by AI agent judgment (e.g., \"dark prose pattern is genuinely\
+  \ used\") declare `semantic`. Structural evidence is insufficient for these — they\
+  \ require sub-agent reads, not grep.\n5. **Cross-validate re-dispatch**: If one\
+  \ auditor provides correct evidence type and the other provides wrong evidence type,\
+  \ consensus is DISAGREREE (not FAIL). Re-dispatch the wrong-evidence-type auditor\
+  \ with explicit evidence type classification.\n\n## Dependencies\n\n- `080-code-standards.md`:\
+  \ Evidence type taxonomy and SC-to-Test traceability requirements\n- `verification-before-completion/tasks/verify.md`:\
+  \ Per-SC evidence type column and behavioral enforcement\n- `adversarial-audit/tasks/spec-audit.md`:\
+  \ Per-SC evidence type check in auditor procedure\n- `adversarial-audit/tasks/cross-validate.md`:\
+  \ Evidence type gate with downgrade rule\n- `git-workflow/tasks/pr-creation/create-pr.md`:\
+  \ PR body Evidence Type column\n- Behavioral enforcement test infrastructure (`.opencode/tests/behaviors/`)\n\
+  \n## Decision Rationale\n\n- **Four-type taxonomy over three-type**: The existing\
+  \ VbC uses three tiers (structural, string, semantic). Adding `behavioral` as a\
+  \ fourth type makes the taxonomy complete — it covers all verification methods from\
+  \ cheapest (file existence) to most expensive (test execution). The three-tier model\
+  \ never accounted for test execution.\n- **Spec-level declaration over auditor judgment**:\
+  \ Making evidence type a spec-level property means it travels with the SC from definition\
+  \ through VbC to audit to PR. If it were an auditor judgment, it would be reinvented\
+  \ at each stage and inconsistent.\n- **Hard downgrade over soft-flag**: Cross-validate\
+  \ downgrading structural PASS to FAIL on behavioral SCs is hard enforcement, not\
+  \ a warning. Soft flags get ignored — #794 proved this.\n- **EVIDENCE_TYPE_MISMATCH\
+  \ over just FAIL**: Using a specific classification lets the pipeline distinguish\
+  \ between \"the SC is wrong\" and \"the evidence type is wrong\" — different problems\
+  \ with different remediations.\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T20:05:15+00:00'
-updated_at: '2026-12-03T20:05:15+00:00'
+updated_at: '2026-12-03T20:05:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/804
