@@ -1,0 +1,8 @@
+title: '[BUG] session-enforcement.ts plugin does not handle SSE read timed out — unhandled
+  rejection crashes plugin'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:51:00+00:00'
+updated_at: '2026-12-03T19:51:00+00:00'
