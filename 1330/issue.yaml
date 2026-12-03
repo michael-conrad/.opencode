@@ -1,7 +1,14 @@
 title: '[Task: #1324] Phase 5 — Fix local platform sub-skill'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #1324
+
+
+  Fix `issue-operations/platforms/local/tasks/` files to use correct `gb` commands:
+
+  - `push-body.md` — `update-issue` → `gb issue edit`
+
+  - `pull-body.md` — `get-issue` → `gb issue view`'
 created_at: '2026-12-03T20:26:19+00:00'
-updated_at: '2026-12-03T20:26:19+00:00'
+updated_at: '2026-12-03T20:26:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1330
