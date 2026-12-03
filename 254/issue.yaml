@@ -1,7 +1,53 @@
 title: '[Task: #251] Phase 2: GREEN — Shell Standard Scripts (25 files)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #251\n\n## Phase 2: GREEN — Shell Standard Scripts (25 files)\n\
+  \n**Why this phase exists:** Twenty-five behavioral test scripts share the identical\
+  \ `../..` depth-counting pattern. Each needs the same mechanical replacement — replace\
+  \ the hardcoded traversal with the inlined walk-up loop, then verify the script's\
+  \ PROJECT_DIR variable resolves correctly.\n\n**What it must accomplish:** Replace\
+  \ every `../..` (or similar depth-based) root detection pattern in the 25 files\
+  \ with the canonical shell walk-up loop. Verify zero `../..` traversals remain.\n\
+  \n**How to verify completion:** SC-3 — `rg '\\.\\./\\.\\.' tests/` returns empty.\
+  \ Each script's PROJECT_DIR resolves to the correct parent repository root.\n\n\
+  **What could go wrong:** Scripts that use `../..` for purposes other than root detection\
+  \ (e.g., constructing relative paths to other test files) could break if blindly\
+  \ replaced. Each replacement must target the PROJECT_DIR/SCRIPT_DIR variable specifically,\
+  \ not every occurrence of `../..`.\n\n**What must be done first:** Phase 1 must\
+  \ complete — both `guidelines/210-scripting.md` and `tests/test-pep723-tools.sh`\
+  \ define what correct looks like.\n\n### Task 3: Replace ../.. in 25 standard shell\
+  \ scripts\n\n**Deliverable:** 25 files rewritten with walk-up loop.\n\n**TDD Steps:**\n\
+  \n- **Step 1:** Identify root detection lines. Run grep to locate all `../..` and\
+  \ `SCRIPT_DIR` patterns in the 25 files.\n\n  Search: `rg -n '\\.\\./\\.\\.' tests/behaviors/\
+  \ tests/test-enforcement*.sh tests/test-verification-honesty.sh`\n\n- **Step 2:**\
+  \ Run enforcement test, verify RED. ← RED CHECKPOINT: `test-pep723-tools.sh` must\
+  \ flag these 25 files for prohibited `../..` patterns.\n\n  Run: `bash tests/with-test-home\
+  \ tests/test-pep723-tools.sh`\n\n- **Step 3:** Replace root detection in each of\
+  \ the 25 files. For each file, replace the PROJECT_DIR assignment with the canonical\
+  \ shell walk-up pattern. Remove the trailing `/../..` depth traversal. Insert the\
+  \ while loop.\n\n  Canonical shell pattern:\n  ```bash\n  SCRIPT_DIR=\"$(cd \"$(dirname\
+  \ \"${BASH_SOURCE[0]}\")\" && pwd)\"\n  PROJECT_DIR=\"$SCRIPT_DIR\"\n  while [ \"\
+  $(basename \"$PROJECT_DIR\")\" != \".opencode\" ]; do\n      PROJECT_DIR=\"$(dirname\
+  \ \"$PROJECT_DIR\")\"\n  done\n  PROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\n \
+  \ ```\n\n- **Step 4:** Verify SC-3. ← GREEN CHECKPOINT.\n\n  Run: `rg '\\.\\./\\\
+  .\\.' tests/` --> must return empty (zero `../..` in test directory)\n\n- **Step\
+  \ 5:** Commit all 25 files with message: `replace ../.. root detection in 25 shell\
+  \ behavioral tests with walk-up-to-.opencode loop`\n\n### Files Modified (25 files)\n\
+  \n`tests/behaviors/helpers.sh`, `tests/test-enforcement.sh`, `tests/test-enforcement-phase1-scoped.sh`,\
+  \ `tests/test-enforcement-phase2-scoped.sh`, `tests/test-enforcement-phase3-scoped.sh`,\
+  \ `tests/test-enforcement-phase4-scoped.sh`, `tests/test-verification-honesty.sh`,\
+  \ `tests/behaviors/identity-source-submodule-no-remote.sh`, `tests/behaviors/degraded-mode-session-identity.sh`,\
+  \ `tests/behaviors/local-issue-routing.sh`, `tests/behaviors/issue-operations-submodule-routing.sh`,\
+  \ `tests/behaviors/wrong-api-routing-submodule.sh`, `tests/behaviors/multimodal-dispatch-cache.sh`,\
+  \ `tests/behaviors/multimodal-verification-research.sh`, `tests/behaviors/multimodal-dispatch-schema.sh`,\
+  \ `tests/behaviors/spec-creation-red-gate-removal.sh`, `tests/behaviors/spec-auditor-tdd-discipline.sh`,\
+  \ `tests/behaviors/issue-closure-phase-completion.sh`, `tests/behaviors/session-enforcement-no-1pct.sh`,\
+  \ `tests/behaviors/plan-issue-closure-after-sub-issues.sh`, `tests/behaviors/post-dispatch-output-guarantee.sh`,\
+  \ `tests/behaviors/halt-blockers-section.sh`, `tests/behaviors/header-verification-checkpoint.sh`,\
+  \ `tests/behaviors/git-no-verify-local-allowed.sh`, `tests/behaviors/git-config-watchdog-detection.sh`\n\
+  \n### Success Criteria\n\n| SC | Verification |\n|----|-------------|\n| SC-3 |\
+  \ `rg '\\.\\./\\.\\.' tests/` --> empty |\n\n---\n\nCo-authored with AI: OpenCode\
+  \ (unknown)"
 created_at: '2026-12-03T19:20:35+00:00'
-updated_at: '2026-12-03T19:20:35+00:00'
+updated_at: '2026-12-03T19:20:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/254
