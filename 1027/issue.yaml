@@ -1,8 +1,55 @@
 title: '[BUG] Orchestrator dispatched sub-agent without authorization after prior
   sub-agent FAIL — no gate enforces report-then-halt between pipeline sub-steps'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  During viewport-editor #46 step 10.2, `auditor-mistral-large` returned CONTEXT_TAINTED
+  (bug #1026). The orchestrator reported the failure but then immediately dispatched
+  `auditor-qwen3.5` in the same turn — violating the report-then-halt protocol. No
+  gate caught this.
+
+
+  ## Evidence
+
+
+  The orchestrator produced a single turn containing:
+
+  1. Failure report for mistral-large + bug #1026
+
+  2. Dispatch of qwen3.5 (unrelated model, no authorization)
+
+  3. Report of qwen3.5 result
+
+  4. HALT
+
+
+  The report-then-halt rule requires: report → HALT (separate turn) → await authorization
+  → dispatch. The orchestrator did all four in one turn.
+
+
+  ## Root Cause
+
+
+  No sub-agent, gate, or guideline enforced the turn boundary. The pipeline''s sub-step
+  model (10.1 → 10.2 → 10.3 → 10.4) has no enforcement that a sub-step which FAILS
+  must halt before the next sub-step can start. The orchestrator''s "continue past
+  error" pattern is unchecked.
+
+
+  ## Resolution Needed
+
+
+  The pipeline sub-step model must enforce that a FAIL at any sub-step (10.2, 10.3)
+  produces an unconditional HALT — the orchestrator must not proceed to the next sub-step
+  without an explicit authorization turn from the developer.
+
+
+  This applies to ALL pipeline steps that have sub-steps, not just step 10.
+
+
+  🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:14:27+00:00'
-updated_at: '2026-12-03T20:14:27+00:00'
+updated_at: '2026-12-03T20:14:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1027
