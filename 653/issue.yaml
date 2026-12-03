@@ -1,7 +1,44 @@
 title: 'Phase 4: Content References — task files + SKILL.md rules (Spec #632)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4: Content References
+
+
+  **Parent Plan:** [#650](https://github.com/michael-conrad/.opencode/issues/650)
+
+  **Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### SCs Covered
+
+  - **SC-10a**: All 12 task files reference `resolve-models`
+
+  - **SC-10b**: No direct tool path in task files
+
+  - **SC-11a**: adversarial-audit-013 rule (title contains resolve-models, actions
+  contain "task")
+
+  - **SC-11b**: adversarial-audit-022 rule (title contains resolve-models, conditions
+  reference resolve_models_called)
+
+  - **SC-4a**: `.opencode/commands/resolve-models.md` does not exist
+
+
+  ### Files
+
+  - EDIT 12 task files in `adversarial-audit/tasks/`
+
+  - `.opencode/commands/resolve-models.md` — verify absent (SC-4a)
+
+
+  ### Prerequisite
+
+  Phase 2 complete
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:42+00:00'
-updated_at: '2026-12-03T19:53:42+00:00'
+updated_at: '2026-12-03T19:53:47+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/653
