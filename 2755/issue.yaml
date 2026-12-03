@@ -4,8 +4,164 @@ title: '[SPEC] issues card: validate-yaml artifact-content defects join the agen
 status: closed
 labels:
 - spec
-- needs-approval
-body: ''
+body: '## Problem
+
+
+  The deck''s on-discovery repair doctrine for issue stores — the issues card''s §6
+  ticket-state-hygiene and §7 mirror-repair/interrupted-sync triggers — enumerates
+  no trigger for **store-artifact content defects**: invalid YAML named by the store''s
+  own validator (`local-issues validate-yaml`). An agent reading the cards faithfully
+  finds no instruction binding repair, so validator findings land in the developer''s
+  chat as an unowned observation and the defective artifacts stay defective.
+
+
+  Field reproduction (`NewsRx/hermes-ingest-pubmed`, 2026-11-18): a session''s validate-yaml
+  sweep named three defective store artifacts; the session reported the findings as
+  "not repaired — outside this flow''s scope" and filed its new artifact without touching
+  them — three findings reported, zero repaired. The developer corrected the disposition
+  on 2026-11-19: the agent always manages the repairs and maintenance of the issues-data
+  branch without user intervention; the branch is not kept defective. The defect class
+  measured 47 store-wide instances that day (dominant family: plain scalars carrying
+  embedded `key:`-pattern prose), all repaired before this issue was filed — but the
+  deck still binds nothing, so the next discovering session re-derives the wrong disposition
+  from scratch.
+
+
+  ## Scope
+
+
+  - **Issues card:** an artifact-content-defect trigger joins the §6/§7 repair-on-discovery
+  family — validate-yaml findings are repaired on discovery in the same workflow.
+
+  - **The trigger''s procedure:** mechanical repairs dispatch per file to a sub-agent
+  under the dispatch-scope doctrine, each repair preserving record content byte-exactly
+  except the defect; the discovering session counts the full sweep, re-verifies it
+  clean (validate-yaml exit 0), and records the disposition with the discovering work.
+
+  - **The validate-yaml tooling contract** (the issues card''s CLI reference row)
+  binds the disposition: the validator''s findings are the repair trigger''s evidence,
+  never an unowned observation.
+
+  - **Emission-side guidance** pairs with the trigger: the validation-record contract
+  (the spec card''s validation-standards reference) instructs quoted/folded scalars
+  for prose carrying embedded `key:`-pattern text.
+
+
+  ## Requirements
+
+
+  - **R-1** — the issues card''s repair doctrine SHALL carry an artifact-content-defect
+  trigger in the same agent-owned class as the §6/§7 triggers: validate-yaml findings
+  repair on discovery in the same workflow; no report-and-wait disposition; the store
+  never stays knowingly defective across sessions.
+
+  - **R-2** — the trigger SHALL state the procedure: per-file sub-agent dispatch,
+  byte-exact content preservation except the defect, the discovering session''s full-sweep
+  re-verification, and the disposition recorded with the discovering work.
+
+  - **R-3** — the trigger SHALL require sweep completeness: the full validator output
+  is counted and verified before repairing; a sampled or tail-truncated view is never
+  the repair dispatch''s premise (field defect: 8 of 47 files shown).
+
+  - **R-4** — the CLI reference''s validate-yaml row SHALL bind the disposition, naming
+  the trigger.
+
+  - **R-5** — the deck SHALL pair the trigger with emission-side quoting guidance
+  for the validation-record family, cross-referenced from the trigger.
+
+
+  ## Impact
+
+
+  - **Consumers:** every store-holding repo''s issue store — all consuming sessions
+  that run the store''s own validator on discovery of defective artifacts.
+
+  - **Risk:** none new — the authorization surface already exists (the floor''s issue-store
+  workspace-maintenance exception; the store guide''s hygiene mandate); the change
+  binds trigger, procedure, and sweep discipline deck-side.
+
+  - **Cost of inaction:** every discovering session re-derives the disposition from
+  scratch; the field evidence shows the report-and-wait disposition recurring until
+  a developer correction.
+
+
+  ## Approach
+
+
+  The trigger joins the issues card''s §7 trigger family (beside mirror-repair and
+  interrupted-sync) — the card already owns store maintenance, and the deck card is
+  the always-loadable governance surface (the store-local AGENTS.md guide is unreadable
+  in a fresh clone before `local-issues init` runs and carries no trigger list, dispatch
+  procedure, sweep rule, or emission guidance). Mechanical repairs dispatch to a sub-agent;
+  the discovering session keeps verification — the field procedure the developer ratified
+  (two repair tranches, every repaired scalar asserted byte-exact against pre-repair
+  text, final store-wide sweep verified clean by the discovering session, not only
+  the repair agents). Emission guidance lives at the record family''s own contract
+  (validation-standards) with the trigger cross-referencing it — pairing the discovery
+  side with the emission side of the same defect class.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The issues card carries the artifact-content-defect trigger in the agent-owned
+  repair class; no report-and-wait clause on that path | structural | Card-text fact
+  check of the issues card''s repair doctrine |
+
+  | SC-2 | The trigger states the procedure: per-file sub-agent dispatch, byte-exact
+  content preservation, discovering-session full-sweep re-verification, disposition
+  recording | structural | Card-text fact check of the procedure clause |
+
+  | SC-3 | The trigger requires sweep completeness — counted full output; sampled
+  views never the dispatch premise | structural | Card-text fact check of the sweep-completeness
+  clause |
+
+  | SC-4 | The CLI reference''s validate-yaml row names the disposition/trigger |
+  structural | Card-text fact check of the CLI reference row |
+
+  | SC-5 | The validation-standards reference carries emission quoting guidance; the
+  trigger cross-references it | structural | Card-text fact check of both halves of
+  the pair |
+
+  | SC-6 | A session discovering validate-yaml findings repairs them in-workflow (dispatch
+  → re-verify → record) instead of reporting them and leaving them defective | behavioral
+  | Tier-2 tests-v2 behavioral scenario on a fixture store seeding the field defect
+  shapes; the clean-room evaluator dispatch reads session.yaml against the criterion
+  (RED evidence: the 2026-11-18 field reproduction) |
+
+
+  ## Out of scope
+
+
+  - The field findings themselves — repaired 2026-11-19 before filing; the evidence
+  record lives in the local store.
+
+  - The floor''s authorization surface — already carries the workspace-maintenance
+  exception; the gap is trigger coverage, not permission.
+
+  - `validate-yaml` tool code — the validator surfaces findings; the disposition contract
+  is card-side.
+
+  - The store-local AGENTS.md hygiene mandate — already states the duty store-side.
+
+  - ANSI-escape-specific emission rules — the report''s remediation names the dominant
+  `key:`-pattern family only.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2755/
+
+
+  Local artifacts: `.opencode/.issues/2755/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-19T18:14:37+00:00'
-updated_at: '2026-12-03T18:31:51+00:00'
+updated_at: '2026-12-03T19:04:40+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2755
+remote_url: https://github.com/michael-conrad/.opencode/issues/2755
