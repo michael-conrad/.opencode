@@ -3,9 +3,118 @@ status: closed
 labels:
 - approved-for-pr
 - spec
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2205/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2205)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2205/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  40 files across `.opencode/` contain stale references to the deleted `implementation-pipeline`
+  skill and its vestigial forwarding layer `executing-plans`. The skill was deleted
+  and replaced with a static reference card, but live dispatch targets, document references,
+  cross-reference lists, and behavioral tests still point to the non-existent skill.
+  The orchestrator reads the plan directly — no intermediate routing skill is needed.
+
+
+  ## Scope
+
+
+  - Delete `executing-plans/` skill directory
+
+  - Remove 5 `dispatch-table.yaml` entries routing to `implementation-pipeline`
+
+  - Remove `implementation-pipeline` from cross-reference lists and README
+
+  - Remove `rationalization-check-remediation.sh` behavioral test
+
+  - Update 30+ files with stale references (live dispatch targets, document references,
+  behavioral tests, non-skill files)
+
+  - Preserve `CHANGELOG.md` historical entries
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `executing-plans/` skill directory deleted | structural |
+
+  | SC-2 | No `dispatch-table.yaml` entries reference `implementation-pipeline` |
+  string |
+
+  | SC-3 | No `implementation-pipeline` references in `.md` files outside CHANGELOG.md
+  | string |
+
+  | SC-4 | No `implementation-pipeline` references in non-md files | string |
+
+  | SC-5 | `rationalization-check-remediation.sh` removed | structural |
+
+  | SC-6 | `rationalization-check-pipeline.sh` updated to check reference card | string
+  |
+
+  | SC-7 | `writing-plans-create.sh` grep patterns updated | string |
+
+  | SC-8 | `writing-plans-structure.sh` grep patterns updated | string |
+
+  | SC-9 | `1246-sc3-resolve-models-preflight.sh` prompt updated to real-domain task
+  | string |
+
+  | SC-10 | `2009-sc4-plan-fidelity-pipeline.sh` prompt updated to real-domain task
+  | string |
+
+  | SC-11 | `prompts/default.txt` no longer references `implementation-pipeline` |
+  string |
+
+  | SC-12 | `README.md` no longer lists `implementation-pipeline` | string |
+
+  | SC-13 | `session_context_triggers.py` no longer references `implementation-pipeline`
+  | string |
+
+  | SC-14 | `065-verification-honesty.md` no longer references `implementation-pipeline`
+  | string |
+
+  | SC-15 | `plan-artifact-format.md` no longer lists `implementation-pipeline` as
+  consumer | string |
+
+  | SC-16 | `implementation-workflow.md` no longer references `skill({name: "implementation-pipeline"})`
+  | string |
+
+  | SC-17 | `implementation-workflow.md` no longer has Trigger Dispatch Table | string
+  |
+
+  | SC-18 | `implementation-workflow.md` no longer references `implementation-pipeline`
+  in OVERFLOW section | string |
+
+
+  ## Files Affected
+
+
+  40 files across skills, guidelines, tests, prompts, and config. See full spec at
+  `.opencode/.issues/2205/spec.md`.
+
+
+  ## Dependencies
+
+
+  None.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-07-31T03:36:31+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:57:55+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -18,3 +127,4 @@ sweep_evidence: 'Every targeted path is gone from the live tree: skills/executin
   scoped SCs.'
 number: 2205
 github_url: https://github.com/michael-conrad/.opencode/issues/2205
+remote_url: https://github.com/michael-conrad/.opencode/issues/2205
