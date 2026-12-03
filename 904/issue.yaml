@@ -1,7 +1,52 @@
 title: 'Phase 3: Implement Gate 4 in hooks/pre-commit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Implement Gate 4 in hooks/pre-commit
+
+
+  **Parent Plan:** #902 — Gate 4: content-based submodule-pointer-only commit blocker
+
+
+  **Purpose:** Add Gate 4 to `hooks/pre-commit` after Gate 3. Content-based detection,
+  dynamic submodule paths, no branch exemptions.
+
+
+  ### Design
+
+  - Read submodule paths dynamically: `git submodule status | awk ''{print $2}''`
+
+  - Get staged files: `git diff --cached --name-only`
+
+  - Check if ALL staged files are exact matches to submodule paths
+
+  - If ALL are submodule pointers → BLOCK with error message listing actual paths
+
+  - No branch exemptions (fires on ALL branches)
+
+  - No author exemptions
+
+  - Skip if `.gitmodules` not present
+
+
+  ### Tasks
+
+  1. Read `hooks/pre-commit` to understand existing structure
+
+  2. Add Gate 4 after Gate 3 (after line 82, before GATE_NAMES report)
+
+  3. Update GATE_NAMES to include `"Gate 4 (submodule pointer)"` as third entry
+
+  4. Update GATE_EXIT_CODES to capture Gate 4 result
+
+  5. Commit
+
+
+  ### Verification
+
+  Source inspection + behavioral tests in Phase 4
+
+
+  🤖 Co-authored with AI: deepseek-v4-flash (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:09:11+00:00'
-updated_at: '2026-12-03T20:09:11+00:00'
+updated_at: '2026-12-03T20:09:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/904
