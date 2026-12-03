@@ -1,8 +1,205 @@
 title: '[SPEC] Sub-agent Runtime Weave — dark prose injection into dispatch prompts
   and result contracts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Sub-agent Runtime Weave — dark prose injection into dispatch prompts
+  and result contracts
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card
+
+  - **#626** — Goal hijacking (verify = completion)
+
+  - **#625** — Skill body confirmshaming
+
+
+  ## Problem
+
+
+  Sub-agent task prompts and result contracts are the execution layer of every implementation
+  pipeline. Currently neutral-procedural, carrying no identity-framing.
+
+
+  ## Solution
+
+
+  Inject identity-framing dark prose into the divide-and-conquer orchestration layer.
+
+
+  ### Change 1: orchestrate.md — Step 5
+
+
+  **Insert as first paragraph under Step 5 header:**
+
+
+  > An implementation that has not passed verification is not an implementation —
+  it is unverified code with undiscovered defects. Verification is not a separate
+  phase after completion. Verification IS completion.
+
+
+  ### Change 2: orchestrate.md — Step 7
+
+
+  **Insert immediately before "Chat output (MANDATORY format)" block:**
+
+
+  > A DONE claim without verification evidence is not DONE — it is a request for someone
+  else to find your defects. Every halt must include the verification evidence that
+  confirms completion.
+
+
+  ### Change 3: implementer-prompt.md — Self-Review
+
+
+  **Insert after "## Before Reporting Back: Self-Review" header (retains header):**
+
+
+  > Self-review is not optional polish — it is the last checkpoint before your work
+  enters the codebase. Skipping self-review means delivering defects you could have
+  caught. Professional agents verify before reporting DONE.
+
+
+  ### Change 4: implementer-prompt.md — Report Format
+
+
+  **Insert before "## Report Format" section:**
+
+
+  > A DONE without verification evidence is not DONE. A DONE_WITH_CONCERNS without
+  specific evidence about what concerns you is not transparent — it is a handoff that
+  leaves the next agent guessing.
+
+
+  ### Change 5: spec-reviewer-prompt.md — "Do Not Trust"
+
+
+  **Insert as second paragraph after warning header:**
+
+
+  > The implementer finished quickly — but fast execution without independent verification
+  is risk acceleration, not efficiency. Trusting an unverified report means accepting
+  the implementer''s defects as your baseline.
+
+
+  ### Change 6: code-quality-reviewer-prompt.md — Test Audit
+
+
+  **Insert at end of Test Audit, after item 4:**
+
+
+  > Tests that were never executed are not tests — they are untested assertions that
+  passed review without evidence. Every test file without execution output is a verification
+  gap.
+
+
+  ### Change 7: context-passing.md — Phase Progress
+
+
+  **Insert immediately before "When the orchestrator task()s a sub-agent..." at start
+  of Phase Progress section:**
+
+
+  > Context without phase progress is a handoff that leaves the next agent guessing
+  — and a guessing agent produces inconsistent work. Professional handoffs include
+  state.
+
+
+  ## Files Changed
+
+
+  - `.opencode/skills/divide-and-conquer/tasks/orchestrate.md` — Changes 1, 2
+
+  - `.opencode/skills/divide-and-conquer/tasks/implementer-prompt.md` — Changes 3,
+  4
+
+  - `.opencode/skills/divide-and-conquer/tasks/spec-reviewer-prompt.md` — Change 5
+
+  - `.opencode/skills/divide-and-conquer/tasks/code-quality-reviewer-prompt.md` —
+  Change 6
+
+  - `.opencode/skills/divide-and-conquer/tasks/context-passing.md` — Change 7
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | orchestrate.md Step 5 includes "Verification IS completion" fusion | Read
+  Step 5 first paragraph |
+
+  | SC-2 | orchestrate.md Step 7 includes DONE-without-evidence assertion | Read text
+  before output format block |
+
+  | SC-3 | implementer-prompt.md Self-Review has confirmshaming paragraph after header
+  | Read Self-Review section |
+
+  | SC-4 | implementer-prompt.md Report Format has consequence-assertion preface |
+  Read Report Format section preface |
+
+  | SC-5 | spec-reviewer-prompt.md "Do Not Trust" has confirmshaming strengthener
+  | Read second paragraph after warning header |
+
+  | SC-6 | code-quality-reviewer-prompt.md Test Audit has consequence-assertion |
+  Read last item in Test Audit |
+
+  | SC-7 | context-passing.md Phase Progress opens with confirmshaming paragraph |
+  Read Phase Progress first paragraph |
+
+  | SC-8 | No blame-adjacent patterns — zero matches for `you chose to skip\|could
+  not be bothered\|cutting corners\|you are lazy\|you trust your memory\|you fail`
+  across all 5 target files | grep for specified patterns returns 0 |
+
+  | SC-9 | No competing standards — each injection uses exactly one pattern family
+  (confirmshaming vs goal-hijacking vs authority frame, never mixed at same location)
+  | Read each injection point; verify single-family compliance per #627 Anti-Patterns
+  section (Competing Standards table) |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Dispatch prompts become too long | Medium | Low | Each injection 2-4 sentences,
+  <50 words per file |
+
+  | Sub-agent ignores identity-framing | Low | Medium | Additive to full weave across
+  all layers |
+
+  | orchestrator.md already dense | Medium | Medium | Injections at Steps 5 and 7
+  only |
+
+  | Code quality reviewer prompt already verbose | Low | Low | Change 6 adds one sentence
+  |
+
+  | File drift — Change 6 says "after item 4" but live file may have different item
+  count at implementation time | Medium | Medium | Implementer verifies Test Audit
+  item count before inserting; if item count differs, anchor to "after the last item
+  in the numbered list" as fallback |
+
+  | Cross-spec interaction — #625/#627 may change before #634 implementation | Low
+  | Medium | All patterns sourced from #627 taxonomy; implementer verifies #625 Persona
+  sections exist before confirming Change 3 prose alignment |
+
+
+  ## Out of Scope
+
+
+  - Spec/plan output weave (#633)
+
+  - Peripheral output weave (#635)
+
+  - Changes to orchestrate.md Step 1-4 or Step 6
+
+  - Sub-agent type definitions or role descriptions'
 created_at: '2026-12-03T19:51:39+00:00'
-updated_at: '2026-12-03T19:51:39+00:00'
+updated_at: '2026-12-03T19:51:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/634
