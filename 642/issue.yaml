@@ -3,7 +3,6 @@ title: '[SPEC] Dark Prose Effectiveness Measurement — behavioral test suite an
   analytics'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '# [SPEC] Dark Prose Effectiveness Measurement — behavioral test suite and session
   analytics
@@ -378,7 +377,7 @@ body: '# [SPEC] Dark Prose Effectiveness Measurement — behavioral test suite a
 
   - Automated fix of detected violations — the suite detects; humans fix'
 created_at: '2026-05-17T00:56:20Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:07+00:00'
 remote_issue: 642
 remote_url: https://github.com/michael-conrad/.opencode/issues/642
 promoted_at: '2026-08-27T03:25:11.881771+00:00'
