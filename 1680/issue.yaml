@@ -5,4 +5,8 @@ title: '[SPEC-FIX] Orchestrator MUST use canonical dispatch string — no custom
   with preloaded context'
 github_url: https://github.com/michael-conrad/.opencode/issues/1680
 status: closed
-updated_at: '2026-12-03T17:53:37+00:00'
+updated_at: '2026-12-03T18:49:22+00:00'
+body: 'Superseded by #1673 (SC-6: rename canonical dispatch from "create" to "write")
+  and #864/#865 (DISPATCH_GATE protocol across all skills). The problem identified
+  in this session is already tracked by those issues.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1680
