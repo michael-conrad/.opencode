@@ -2,7 +2,6 @@ number: 865
 title: '[PLAN] #864: Canonical DISPATCH_GATE across all skills'
 status: closed
 labels:
-- needs-approval
 - plan
 body: "Spec: #864 (https://github.com/michael-conrad/.opencode/issues/864)\n\nAuthorization\
   \ context: Approved for plan on 2026-05-24 by michael-conrad. Authorization scope:\
@@ -132,7 +131,7 @@ body: "Spec: #864 (https://github.com/michael-conrad/.opencode/issues/864)\n\nAu
   \ No implementation authorization granted — separate authorization required for\
   \ for_implementation."
 created_at: '2026-05-24T17:31:47Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:58+00:00'
 remote_issue: 865
 remote_url: https://github.com/michael-conrad/.opencode/issues/865
 promoted_at: '2026-08-27T03:25:12.223882+00:00'
