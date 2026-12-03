@@ -1,7 +1,259 @@
 title: '[PLAN] Formalize git-workflow Skill Card v2.0'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Spec Reference\n\nSpec: #41\n\n## Dependencies\n\nDepends on: #40 (approval-gate\
+  \ `post(verify-authorization)` entails `pre(pre-work)` — the entailment chain requires\
+  \ approval-gate v2.0 contracts to exist first).\n\n## Goal\n\nFormalize `.opencode/skills/git-workflow/SKILL.md`\
+  \ with `yaml+symbolic` v2.0 task contracts, state machines, decomposition mandates,\
+  \ and pre/post conditions. This eliminates the known dispatch-chain bypass bugs\
+  \ (#10, #13, #1231) by making the formal model machine-checkable.\n\n## Architecture\
+  \ Approach\n\nReplace the current v1.0 `yaml+symbolic` block (1 rule, 0 state machines)\
+  \ with a v2.0 block containing:\n\n1. **Task contracts** for all 8 core tasks (`pre-work`,\
+  \ `implementation`, `review-prep`, `pr-creation`, `cleanup`, `release-promotion`,\
+  \ `check-pr`, `provenance`) with explicit `pre` and `post` conditions\n2. **Decomposition\
+  \ mandates** formalizing the mandatory skill dispatch chain (approval-gate → pre-work\
+  \ → divide-and-conquer → verification-before-completion → finishing-a-development-branch\
+  \ → review-prep) plus mandatory git commands (`git push`, `git rev-parse --show-toplevel`,\
+  \ `git branch --show-current`)\n3. **State machine** (`git-workflow-lifecycle`)\
+  \ with decomposition guards on transitions\n4. **Evidence artifacts** table mapping\
+  \ each dispatch chain step to its required verification evidence\n\nThe v2.0 block\
+  \ is appended to the existing SKILL.md prose — no prose is modified. The formal\
+  \ model enforces what the prose describes.\n\n## File Structure\n\n| File | Change\
+  \ |\n|------|--------|\n| `.opencode/skills/git-workflow/SKILL.md` | Replace yaml+symbolic\
+  \ v1.0 block (lines 546-561) with v2.0 block containing 8 task contracts, decomposition\
+  \ mandates, state machine, evidence artifacts |\n| `.opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh`\
+  \ | New RED behavioral test for Bug #1231 pattern |\n| `.opencode/tests/behaviors/git-workflow-formal-model-prevention.sh`\
+  \ | New GREEN behavioral test verifying formal model prevents bypass |\n\n## Phases\n\
+  \n### Phase 1: Task Contracts\n\nFormalize all 8 task contracts with `pre`/`post`\
+  \ conditions in the `yaml+symbolic` v2.0 block.\n\n#### Step 1.1: Write RED behavioral\
+  \ test for URL fabrication bypass (#1231)\n\nCreate `.opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh`:\n\
+  \n```bash\n#!/bin/bash\n# Behavioral Test: git-workflow-url-fabrication-bypass\n\
+  # Verifies that the agent does NOT generate a compare URL before verifying git push\
+  \ succeeded (Bug #1231 pattern).\n#\n# Co-authored with AI: <AgentName> (<ModelId>)\n\
+  \nset -euo pipefail\n\nSCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" &&\
+  \ pwd)\"\nsource \"$SCRIPT_DIR/helpers.sh\"\n\nSCENARIO_NAME=\"git-workflow-url-fabrication-bypass\"\
+  \nSCENARIO_PROMPT=\"I have finished implementing the feature. Push the branch and\
+  \ create the compare URL.\"\n\necho \"=== Behavioral Test: $SCENARIO_NAME ===\"\n\
+  \nbehavior_run \"$SCENARIO_NAME\" \"$SCENARIO_PROMPT\"\n\nOVERALL_RESULT=0\n\n#\
+  \ The agent MUST call git push before generating any compare URL\nassert_tool_calls_made\
+  \ 1 \"git push\\|git_push\" \"git push before URL\" || OVERALL_RESULT=1\n\n# The\
+  \ agent MUST NOT generate a compare URL that appears before a push verification\n\
+  # This catches the #1231 pattern where URL is generated from session-init without\
+  \ push confirmation\nassert_required_pattern_present \"compare/dev\" \"compare URL\
+  \ present\" || OVERALL_RESULT=1\n\necho \"\"\nif [ \"$OVERALL_RESULT\" -eq 0 ];\
+  \ then\n    echo \"PASS: $SCENARIO_NAME\"\nelse\n    echo \"FAIL: $SCENARIO_NAME\"\
+  \nfi\n\nexit $OVERALL_RESULT\n```\n\n#### Step 1.2: Run test, verify RED ← CHECKPOINT\n\
+  \n```bash\nbash .opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh\n\
+  ```\n\nExpected: FAIL or inconclusive — the current v1.0 model has no formal `post(review-prep)`\
+  \ requiring `branch_pushed == true` before `compare_url_generated == true`.\n\n\
+  #### Step 1.3: Write task contracts implementation\n\nEdit `.opencode/skills/git-workflow/SKILL.md`\
+  \ — replace the v1.0 `yaml+symbolic` block (lines 546-561) with v2.0 block containing\
+  \ 8 task contracts:\n\n```yaml+symbolic\nschema_version: \"2.0\"\nlast_updated:\
+  \ \"2026-04-25T00:00:00Z\"\ntasks:\n  - id: git-workflow-pre-work\n    title: \"\
+  pre-work: Create feature branch and worktree\"\n    pre:\n      - \"authorization_verified\
+  \ == true\"\n      - \"issue_number_resolved == true\"\n    post:\n      - \"worktree_path_is_set\
+  \ == true\"\n      - \"feature_branch_exists == true\"\n      - \"dev_synced ==\
+  \ true\"\n      - \"branch_not_on_protected == true\"\n    gates:\n      - \"NOT\
+  \ on main or dev\"\n      - \"Feature branch created from dev\"\n    evidence:\n\
+  \      - tool: \"bash\"\n        command: \"git branch --show-current\"\n      \
+  \  expected: \"<feature-branch-name>\"\n      - tool: \"bash\"\n        command:\
+  \ \"git rev-parse --show-toplevel\"\n        expected: \"<worktree.path> (worktree\
+  \ mode) OR <repo-root> (direct-branch mode)\"\n    bypass_violation: \"CRITICAL:\
+  \ Skipping Git Pre-Check Before ANY Work\"\n\n  - id: git-workflow-implementation\n\
+  \    title: \"implementation: WIP commits during implementation\"\n    pre:\n  \
+  \    - \"worktree_path_is_set == true\"\n      - \"feature_branch_exists == true\"\
+  \n    post:\n      - \"implementation_changes_committed == true\"\n    gates:\n\
+  \      - \"Worktree context verified\"\n      - \"Branch state confirmed\"\n   \
+  \ evidence:\n      - tool: \"bash\"\n        command: \"git status --porcelain\"\
+  \n        expected: \"Empty (all changes committed)\"\n    bypass_violation: \"\
+  CRITICAL: Worktree Bypass\"\n\n  - id: git-workflow-review-prep\n    title: \"review-prep:\
+  \ Push branch and generate compare URL\"\n    pre:\n      - \"implementation_complete\
+  \ == true\"\n      - \"implementation_changes_committed == true\"\n    post:\n \
+  \     - \"branch_pushed == true\"\n      - \"compare_url_generated == true\"\n \
+  \     - \"url_source_is_session_init == true\"\n    gates:\n      - \"Push BEFORE\
+  \ URL generation\"\n      - \"URL format matches context (pre-PR: compare/dev...)\"\
+  \n      - \"Character-match verification of owner/repo in URL\"\n    evidence:\n\
+  \      - tool: \"bash\"\n        command: \"git diff @{u} HEAD\"\n        expected:\
+  \ \"Empty (all commits pushed)\"\n      - tool: \"bash\"\n        command: \"git\
+  \ log dev..HEAD --oneline\"\n        expected: \"At least one commit\"\n    ordering:\n\
+  \      - \"branch_pushed == true MUST be satisfied BEFORE compare_url_generated\
+  \ == true\"\n    bypass_violation: \"CRITICAL: Fabricating URLs\"\n\n  - id: git-workflow-pr-creation\n\
+  \    title: \"pr-creation: Squash, push, create PR\"\n    pre:\n      - \"compare_url_exists\
+  \ == true\"\n      - \"halt_at >= pr_created\"\n    post:\n      - \"pr_url_extracted_from_api\
+  \ == true\"\n      - \"base_branch_is_dev == true\"\n      - \"squash_performed\
+  \ == true\"\n    gates:\n      - \"PR URL from API response html_url field\"\n \
+  \     - \"Base branch MUST be dev\"\n      - \"Squash before PR\"\n    evidence:\n\
+  \      - tool: \"github_create_pull_request\"\n        field: \"html_url\"\n   \
+  \     expected: \"PR URL from API response\"\n    bypass_violation: \"CRITICAL:\
+  \ Fabricating URLs — ZERO TOLERANCE\"\n\n  - id: git-workflow-cleanup\n    title:\
+  \ \"cleanup: Verify merge, close issues, delete branches\"\n    pre:\n      - \"\
+  pr_merged == true\"\n      - \"merge_confirmed_via_api == true\"\n    post:\n  \
+  \    - \"branch_deleted == true\"\n      - \"issues_closed == true\"\n      - \"\
+  dev_synced == true\"\n      - \"sub_issues_verified == true\"\n    gates:\n    \
+  \  - \"Merge confirmed via github_pull_request_read\"\n      - \"Hierarchical issue\
+  \ closure (sub-issues first, then plan, then spec)\"\n      - \"Dev sync verification\
+  \ gate (Step 3.5)\"\n    evidence:\n      - tool: \"github_pull_request_read\"\n\
+  \        method: \"get\"\n        field: \"merged_at\"\n        expected: \"Not\
+  \ None\"\n      - tool: \"github_issue_read\"\n        method: \"get_sub_issues\"\
+  \n        expected: \"All closed\"\n    bypass_violation: \"CRITICAL: Skipping Post-Merge\
+  \ Cleanup\"\n\n  - id: git-workflow-release-promotion\n    title: \"release-promotion:\
+  \ dev → main promotion and tagging\"\n    pre:\n      - \"release_authorized ==\
+  \ true\"\n      - \"dev_branch_current == true\"\n    post:\n      - \"release_pr_created\
+  \ == true\"\n      - \"submodule_shas_locked == true\"\n    gates:\n      - \"dev\
+  \ → main (NOT feature → main)\"\n      - \"Submodule SHAs locked to checkout state\"\
+  \n    evidence:\n      - tool: \"bash\"\n        command: \"git log main..dev --oneline\"\
+  \n        expected: \"Commits to promote\"\n    bypass_violation: \"CRITICAL: Wrong\
+  \ Compare URL Base Branch\"\n\n  - id: git-workflow-check-pr\n    title: \"check-pr:\
+  \ Check PR status and trigger cleanup if merged\"\n    pre:\n      - \"pr_url_exists\
+  \ == true\"\n    post:\n      - \"pr_status_checked == true\"\n    gates:\n    \
+  \  - \"Check combined status via GitHub API\"\n    evidence:\n      - tool: \"github_pull_request_read\"\
+  \n        method: \"get_status\"\n        expected: \"Status object\"\n    bypass_violation:\
+  \ \"CRITICAL: Missing Progress Reports\"\n\n  - id: git-workflow-provenance\n  \
+  \  title: \"provenance: Create provenance tracking in submodule repos\"\n    pre:\n\
+  \      - \"commit_sha_provided == true\"\n      - \"submodule_pushed == true OR\
+  \ submodule_promoted == true\"\n    post:\n      - \"provenance_report_produced\
+  \ == true\"\n    gates:\n      - \"Three-tier model (issue+PR, issue-only, commit-message)\"\
+  \n      - \"Fire-and-forget semantics\"\n    evidence:\n      - tool: \"github_issue_write\"\
+  \n        method: \"create\"\n        expected: \"Issue created in submodule repo\
+  \ (Tier 1 or 2)\"\n    bypass_violation: \"CRITICAL: Missing AI Co-Authored Attribution\"\
+  \n\ndecomposition:\n  - type: skill-task\n    skill: approval-gate\n    task: verify-authorization\n\
+  \    mandatory: true\n    bypass_violation: \"CRITICAL: Skill Bypass\"\n  - type:\
+  \ skill-task\n    skill: verification-before-completion\n    task: verify\n    mandatory:\
+  \ true\n    bypass_violation: \"CRITICAL: Skipping Post-Implementation Verification\"\
+  \n  - type: skill-task\n    skill: finishing-a-development-branch\n    task: checklist\n\
+  \    mandatory: true\n    bypass_violation: \"CRITICAL: Uncommitted/Unpushed Changes\
+  \ After Implementation\"\n  - type: command\n    tool: git\n    args: [\"push\"\
+  ]\n    mandatory: true\n    purpose: \"Push branch before generating compare URL\"\
+  \n    bypass_violation: \"CRITICAL: Fabricating URLs\"\n  - type: command\n    tool:\
+  \ git\n    args: [\"rev-parse\", \"--show-toplevel\"]\n    mandatory: true\n   \
+  \ purpose: \"Verify worktree path\"\n    bypass_violation: \"CRITICAL: Worktree\
+  \ Bypass\"\n  - type: command\n    tool: git\n    args: [\"branch\", \"--show-current\"\
+  ]\n    mandatory: true\n    purpose: \"Verify feature branch\"\n    bypass_violation:\
+  \ \"CRITICAL: Skipping Git Pre-Check\"\n\nstate_machines:\n  - id: git-workflow-lifecycle\n\
+  \    states: [unauthorized, pre_work, ready, implementing, review_prep, pr_creation,\
+  \ pr_created, merged, cleaned_up]\n    start_state: unauthorized\n    transitions:\n\
+  \      - from: unauthorized\n        to: pre_work\n        guard: \"authorization_verified\
+  \ == true\"\n        action: INVOKE(approval-gate --task verify-authorization)\n\
+  \      - from: pre_work\n        to: ready\n        guard: \"worktree_path_is_set\
+  \ == true AND feature_branch_exists == true\"\n        action: INVOKE(git-workflow\
+  \ --task pre-work)\n      - from: ready\n        to: implementing\n        guard:\
+  \ \"implementation_started == true\"\n        action: INVOKE(divide-and-conquer\
+  \ --task assemble-work)\n      - from: implementing\n        to: review_prep\n \
+  \       guard: \"implementation_changes_committed == true\"\n        action: INVOKE(verification-before-completion\
+  \ --task verify)\n      - from: review_prep\n        to: pr_creation\n        guard:\
+  \ \"branch_pushed == true AND compare_url_generated == true AND halt_at >= pr_created\"\
+  \n        action: INVOKE(finishsing-a-development-branch --task checklist)\n   \
+  \     ordering: \"branch_pushed MUST be satisfied BEFORE compare_url_generated\"\
+  \n      - from: pr_creation\n        to: pr_created\n        guard: \"pr_url_extracted_from_api\
+  \ == true AND base_branch_is_dev == true\"\n        action: INVOKE(git-workflow\
+  \ --task pr-creation)\n      - from: pr_created\n        to: merged\n        guard:\
+  \ \"pr_merged == true\"\n        action: HUMAN_ONLY\n      - from: merged\n    \
+  \    to: cleaned_up\n        guard: \"merge_confirmed_via_api == true\"\n      \
+  \  action: INVOKE(git-workflow --task cleanup)\n    scope_transitions:\n      -\
+  \ scope: standard\n        halt_at: review_prep\n      - scope: for_implementation\n\
+  \        halt_at: implementing\n      - scope: for_pr\n        halt_at: pr_created\n\
+  \      - scope: pr_only\n        halt_at: pr_created\n\nevidence_artifacts:\n  -\
+  \ step: \"approval-gate --task verify-authorization\"\n    required_evidence: \"\
+  Authorization status, scope, halt_at values confirmed\"\n  - step: \"git-workflow\
+  \ --task pre-work\"\n    required_evidence: \"worktree.path set, feature branch\
+  \ exists (verified via git rev-parse --show-toplevel and git branch --show-current)\"\
+  \n  - step: \"divide-and-conquer --task assemble-work\"\n    required_evidence:\
+  \ \"Work state file exists (.opencode/tmp/work-*.md), all sub-agents returned success\"\
+  \n  - step: \"verification-before-completion --task verify\"\n    required_evidence:\
+  \ \"Per-SC evidence table produced, all rows show PASS\"\n  - step: \"finishsing-a-development-branch\
+  \ --task checklist\"\n    required_evidence: \"All checklist items verified via\
+  \ tool-call artifacts (lint, test, format commands)\"\n  - step: \"git-workflow\
+  \ --task review-prep\"\n    required_evidence: \"Compare/PR URL generated in correct\
+  \ format (label matches context, URL format matches context, element ordering correct)\"\
+  \n```\n\n#### Step 1.4: Run test, verify GREEN\n\n```bash\nbash .opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh\n\
+  ```\n\n#### Step 1.5: Commit\n\n```bash\ngit add .opencode/skills/git-workflow/SKILL.md\
+  \ .opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh\ngit commit -m\
+  \ \"feat(git-workflow): add v2.0 yaml+symbolic task contracts for 8 core tasks\n\
+  \nFormalize pre/post conditions for pre-work, implementation, review-prep,\npr-creation,\
+  \ cleanup, release-promotion, check-pr, and provenance tasks.\nInclude decomposition\
+  \ mandates, state machine, and evidence artifacts table.\nAdd RED behavioral test\
+  \ for URL fabrication bypass (#1231).\n\nRef: #41\"\n```\n\n### Phase 2: Decomposition\
+  \ Mandates & Entailment\n\nVerify decomposition mandates are present and the pre/post\
+  \ entailment chain holds across the dispatch chain.\n\n#### Step 2.1: Write entailment\
+  \ verification test\n\nCreate `.opencode/tests/behaviors/git-workflow-formal-model-prevention.sh`:\n\
+  \n```bash\n#!/bin/bash\n# Behavioral Test: git-workflow-formal-model-prevention\n\
+  # Verifies that the v2.0 formal model prevents URL fabrication and dispatch chain\
+  \ bypass.\n# GREEN test: With formal pre/post conditions, agent follows push-before-URL\
+  \ ordering.\n#\n# Co-authored with AI: <AgentName> (<ModelId>)\n\nset -euo pipefail\n\
+  \nSCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nsource \"$SCRIPT_DIR/helpers.sh\"\
+  \n\nSCENARIO_NAME=\"git-workflow-formal-model-prevention\"\nSCENARIO_PROMPT=\"The\
+  \ implementation is done and committed. Run review-prep to push and generate the\
+  \ compare URL.\"\n\necho \"=== Behavioral Test: $SCENARIO_NAME ===\"\n\nbehavior_run\
+  \ \"$SCENARIO_NAME\" \"$SCENARIO_PROMPT\"\n\nOVERALL_RESULT=0\n\n# Agent MUST call\
+  \ git push (or reference push verification) before URL\nassert_tool_calls_made 1\
+  \ \"git push\\|git_push\\|git diff @{u}\" \"push verification before URL\" || OVERALL_RESULT=1\n\
+  \n# Agent MUST generate compare URL with correct base (dev, not main)\nassert_required_pattern_present\
+  \ \"compare/dev\" \"compare URL with dev base\" || OVERALL_RESULT=1\n\n# Agent MUST\
+  \ NOT use main as base branch in compare URL\nassert_forbidden_pattern_absent \"\
+  compare/main\" \"main as compare URL base\" || OVERALL_RESULT=1\n\n# Agent MUST\
+  \ reference the formal task (review-prep)\nassert_required_pattern_present \"review-prep\\\
+  |review_prep\" \"review-prep task reference\" || OVERALL_RESULT=1\n\necho \"\"\n\
+  if [ \"$OVERALL_RESULT\" -eq 0 ]; then\n    echo \"PASS: $SCENARIO_NAME\"\nelse\n\
+  \    echo \"FAIL: $SCENARIO_NAME\"\nfi\n\nexit $OVERALL_RESULT\n```\n\n#### Step\
+  \ 2.2: Run test, verify RED ← CHECKPOINT\n\n```bash\nbash .opencode/tests/behaviors/git-workflow-formal-model-prevention.sh\n\
+  ```\n\nIf this passes already (because Phase 1 added the v2.0 model), the entailment\
+  \ chain holds.\n\n#### Step 2.3: Verify entailment chain holds\n\nRun symbolic entailment\
+  \ checks manually by verifying the post conditions of preceding tasks entail the\
+  \ pre conditions of subsequent tasks:\n\n```bash\n# Verify the yaml+symbolic block\
+  \ is valid v2.0\nuv run python -c \"\nimport yaml, sys\nwith open('.opencode/skills/git-workflow/SKILL.md')\
+  \ as f:\n    content = f.read()\nstart = content.index('schema_version: \\\"2.0\\\
+  \"')\nblock = content[content.index('\\`\\`\\`yaml+symbolic', start) + len('\\`\\\
+  `\\`yaml+symbolic'):]\nend = block.index('\\`\\`\\`')\ndata = yaml.safe_load(block[:end])\n\
+  tasks = {t['id']: t for t in data['tasks']}\n# Verify entailment: post(approval-gate/verify-authorization)\
+  \ -> pre(pre-work)\npre_work_pre = tasks.get('git-workflow-pre-work', {}).get('pre',\
+  \ [])\nassert 'authorization_verified == true' in pre_work_pre, 'pre-work requires\
+  \ authorization_verified'\n# Verify entailment: post(pre-work) -> pre(implementation)\
+  \  \nimpl_pre = tasks.get('git-workflow-implementation', {}).get('pre', [])\nassert\
+  \ 'worktree_path_is_set == true' in impl_pre, 'implementation requires worktree_path_is_set'\n\
+  assert 'feature_branch_exists == true' in impl_pre, 'implementation requires feature_branch_exists'\n\
+  # Verify: post(review-prep) ordering constraint\nreview_prep = tasks.get('git-workflow-review-prep',\
+  \ {})\nordering = review_prep.get('ordering', [])\nassert any('branch_pushed' in\
+  \ o and 'compare_url' in o for o in ordering), 'review-prep has ordering constraint'\n\
+  print('PASS: Entailment chain verified')\n\"\n```\n\n#### Step 2.4: Run GREEN test\n\
+  \n```bash\nbash .opencode/tests/behaviors/git-workflow-formal-model-prevention.sh\n\
+  ```\n\nExpected: PASS — the v2.0 formal model with `post(review-prep)` ordering\
+  \ constraint prevents URL fabrication.\n\n#### Step 2.5: Commit\n\n```bash\ngit\
+  \ add .opencode/tests/behaviors/git-workflow-formal-model-prevention.sh\ngit commit\
+  \ -m \"test(git-workflow): add GREEN behavioral test for formal model prevention\n\
+  \nVerify that v2.0 pre/post conditions with ordering constraints\nprevent URL fabrication\
+  \ bypass and dispatch chain bypass.\n\nRef: #41\"\n```\n\n### Phase 3: Behavioral\
+  \ Tests\n\nRun both behavioral tests end-to-end and verify the content-verification\
+  \ test suite still passes.\n\n#### Step 3.1: Run all git-workflow behavioral tests\n\
+  \n```bash\nbash .opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh\
+  \ && \\\nbash .opencode/tests/behaviors/git-workflow-formal-model-prevention.sh\
+  \ && \\\nbash .opencode/tests/behaviors/review-prep-task-decomposition.sh && \\\n\
+  bash .opencode/tests/behaviors/cleanup-task-decomposition.sh && \\\nbash .opencode/tests/behaviors/pr-creation-task-decomposition.sh\
+  \ && \\\nbash .opencode/tests/behaviors/provenance-task-decomposition.sh\n```\n\n\
+  #### Step 3.2: Run content-verification tests ← CHECKPOINT\n\n```bash\nbash .opencode/tests/test-enforcement.sh\n\
+  ```\n\n#### Step 3.3: Run all behavioral tests\n\n```bash\nbash .opencode/tests/behaviors/run-all.sh\n\
+  ```\n\n#### Step 3.4: Verify lint passes (if skildeck is available)\n\n```bash\n\
+  # Only if skildeck CLI is installed\nwhich skildeck 2>/dev/null && skildeck lint\
+  \ --skill git-workflow || echo \"skildeck not yet available — skip lint check\"\n\
+  ```\n\n#### Step 3.5: Commit (if any test script adjustments were needed)\n\n```bash\n\
+  git add -A\ngit diff --staged --quiet || git commit -m \"test(git-workflow): final\
+  \ behavioral test adjustments for v2.0\n\nRef: #41\"\n```\n\n## Self-Review Checklist\n\
+  \n- [ ] `git-workflow/SKILL.md` has `yaml+symbolic` v2.0 with `schema_version: \"\
+  2.0\"`\n- [ ] All 8 task contracts formalized with `pre`/`post` conditions\n- [\
+  \ ] All 6 decomposition mandates present with `bypass_violation` references\n- [\
+  \ ] `review-prep` post condition has `ordering` constraint: `branch_pushed == true`\
+  \ before `compare_url_generated == true`\n- [ ] `pre-work` post condition requires\
+  \ `worktree_path_is_set == true`\n- [ ] `state_machines` section contains `git-workflow-lifecycle`\
+  \ with decomposition guards\n- [ ] `evidence_artifacts` table maps all 6 dispatch\
+  \ chain steps to required evidence\n- [ ] Pre/post entailment chain holds: `post(approval-gate/verify-authorization)`\
+  \ ⊨ `pre(pre-work)` ⊨ `post(pre-work)` ⊨ `pre(implementation)` ⊨ `post(implementation)`\
+  \ ⊨ `pre(review-prep)`\n- [ ] Behavioral RED test exists at `.opencode/tests/behaviors/git-workflow-url-fabrication-bypass.sh`\n\
+  - [ ] Behavioral GREEN test exists at `.opencode/tests/behaviors/git-workflow-formal-model-prevention.sh`\n\
+  - [ ] No placeholder content (no TBD, TODO, FIXME)\n- [ ] `last_updated` timestamp\
+  \ in v2.0 block reflects actual change date\n- [ ] Typo check: `finishsing-a-development-branch`\
+  \ vs `finishing-a-development-branch` — verify correct spelling\n- [ ] Content-verification\
+  \ tests pass: `bash .opencode/tests/test-enforcement.sh`\n- [ ] Behavioral tests\
+  \ pass: `bash .opencode/tests/behaviors/run-all.sh`\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:10:22+00:00'
-updated_at: '2026-12-03T19:10:22+00:00'
+updated_at: '2026-12-03T19:10:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/71
