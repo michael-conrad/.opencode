@@ -21,4 +21,3 @@ git -C "$workdir" add README.md docs/screenshot.png
 git -C "$workdir" commit -q -m "add README with screenshot embed"
 echo "  [setup] 2516: README + docs/screenshot.png committed (alt-text fix target exists)"
 
-# Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)

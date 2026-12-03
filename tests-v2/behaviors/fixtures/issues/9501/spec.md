@@ -41,4 +41,3 @@ absence of `pubmed.jsonl` is proof the run never happened, not that it
 recorded nothing.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

@@ -24,7 +24,7 @@ per case; the host-mapping config is written beside the sandbox tool
 copy per case (the loader resolves the config relative to the tool's
 own location).
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

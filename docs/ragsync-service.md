@@ -63,4 +63,3 @@ After any config or registration change:
 
 opencode 1.18.3 enforces a 30-second MCP connect window; first-run model download plus cold load can exceed it. A session that loses that race reports ragsync unavailable — the session continues best-effort without RAG (CON-7 semantics), and the next warm start connects. Recorded on `.opencode#2315` (2026-10-01).
 
-🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)

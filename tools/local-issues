@@ -20,7 +20,7 @@ DESCRIPTION: Local issue tracking CLI for .issues/ stores; resolves qualified re
 Manages a local .issues/ directory with YAML frontmatter files.
 Worktree-aware: transparently manages a git worktree for issue tracking.
 
-Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
 """
 
 import argparse

@@ -38,4 +38,3 @@ Implement a minimal greeting utility by executing the plan's direct steps. Every
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*

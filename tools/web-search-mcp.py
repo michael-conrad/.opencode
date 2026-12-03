@@ -16,7 +16,7 @@ MCP stdio server exposing Ollama web_search and web_fetch as tools.
 Environment:
 - OLLAMA_API_KEY (required): if set, will be used as Authorization header.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 from __future__ import annotations

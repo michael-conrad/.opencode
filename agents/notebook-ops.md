@@ -49,4 +49,3 @@ is evidence; repeated calls are waste.
    notebook tools cannot do, say so explicitly rather than approximating with
    another tool.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

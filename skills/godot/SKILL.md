@@ -63,4 +63,3 @@ declare the editor version and the export preset names the project ships with.
   (e.g. autoload singletons and scene paths); broader language conventions
   await a dedicated card on evidence.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

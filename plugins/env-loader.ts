@@ -18,7 +18,7 @@
  *
  * Hook: shell `create.before` ONLY — no system prompt, no LLM output.
  *
- * Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
  */
 
 import { Plugin } from "@opencode/plugin";

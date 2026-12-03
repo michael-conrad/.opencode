@@ -37,4 +37,3 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
      there (`git ls-remote --tags`) — never staged while unreachable by a
      pushed tag. Idempotent: a present tag is verified, not re-created.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

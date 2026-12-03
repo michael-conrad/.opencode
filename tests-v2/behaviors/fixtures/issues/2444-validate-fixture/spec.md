@@ -23,4 +23,3 @@ required so logs remain bounded and old files are removed deterministically.
 
 - SC-1: structural — config check confirming the rotation threshold (10 MB), retention count (5), and deterministic deletion ordering are present in the service configuration.
 
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

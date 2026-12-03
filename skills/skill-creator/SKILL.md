@@ -108,4 +108,3 @@ Vendor-generated cards (e.g. `hf skills add`) are referenced and regenerated
 by their owning tool — never hand-edited. Card origins: deck-authored
 (governed) / vendor-generated / project-local.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

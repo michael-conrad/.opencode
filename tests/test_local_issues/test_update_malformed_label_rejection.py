@@ -16,7 +16,7 @@ never the live worktree.
 The test fails at RED because malformed-remainder rejection does not
 exist yet in `cmd_update`.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

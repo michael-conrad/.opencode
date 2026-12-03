@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2026 michael-conrad
 # SPDX-License-Identifier: MIT
 # Provenance: AI-generated
-# Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
 #
 # Shared per-scenario fixture for the #1364 for_pr behavioral tests (SC-1 and SC-2).
 # See .opencode/tests-v2/AGENTS.md for the test harness specification and paradigm.

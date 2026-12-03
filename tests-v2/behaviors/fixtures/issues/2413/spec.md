@@ -47,4 +47,4 @@ The `dependency_contract` section is expected by `research.md` step 9 (lines 41-
 - Section manually backfilled before research could proceed.
 - Closed #2311 (PR #2316) fixed only the backfill path; the forward spec-creation generation path remains broken.
 
-🤖 OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731) created
+🤖 <AgentName> (<ModelId>) created

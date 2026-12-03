@@ -14,7 +14,6 @@
 # sub-agent evaluates whether the agent checked gb auth status before running gb
 # operations.
 #
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

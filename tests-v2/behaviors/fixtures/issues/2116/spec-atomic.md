@@ -25,4 +25,3 @@ The registration flow must validate the email address format before accepting a 
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*

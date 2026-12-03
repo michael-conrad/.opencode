@@ -22,4 +22,3 @@ provenance: AI-authored, .opencode#2490
    operation and consult the developer with the specific conflict — a wrong
    silent resolution is worse than a halted one.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

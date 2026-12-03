@@ -14,7 +14,7 @@ Currently `_issues_branch_exists()` checks only local refs
 creates an orphan — the local branch tip diverges from the remote seed
 and this test FAILS (RED).
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import json

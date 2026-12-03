@@ -63,4 +63,3 @@ Pick the narrowest tool that answers the dispatched question:
 - If the dispatched task needs something the math tools cannot do, say so
   explicitly rather than approximating with another tool.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

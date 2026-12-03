@@ -44,4 +44,3 @@ This card starts with the stated expectations above and grows evidence-gated: a
 new practice enters when a real failure or a developer directive shows the
 expectation is missing — never speculatively.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

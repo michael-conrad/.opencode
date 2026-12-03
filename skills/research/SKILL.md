@@ -42,4 +42,3 @@ ingests from another — defaults to YAML, marked by the bare `(YAML)` token at
 each reference; tool I/O, CLI output, and external configuration keep their
 native format; chat prose carries no token.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -79,4 +79,3 @@ committed before it is applied, and apply that new content. Applied updates
 become immutable history; new requirements become new additions to that
 history.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

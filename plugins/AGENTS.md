@@ -62,4 +62,3 @@ configured paths in the `plugins` config array must name directories.
 
 ---
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

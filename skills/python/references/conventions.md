@@ -51,4 +51,3 @@ there). For Python the clear-standard package is **`dependency-injector`**:
 - Do not hand-roll DI containers, use ad-hoc module-level singletons, or wire
   dependencies through arbitrary parameter passing.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

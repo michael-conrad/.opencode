@@ -615,5 +615,3 @@ Verification coercions (from the implementation-workflow reference card): a DONE
   phase_count: 7
 
 ---
-
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*

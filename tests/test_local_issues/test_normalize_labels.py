@@ -12,7 +12,7 @@ without touching any real `.issues/` state.
 
 The test fails at RED because `_normalize_labels` does not exist yet.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import json

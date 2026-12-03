@@ -28,7 +28,7 @@ default gate).
 Runs against isolated sandbox copies of the tool so no real `.issues/`
 state is touched.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

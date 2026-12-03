@@ -41,6 +41,6 @@ Issue #2116: the spec was revised from 10 SCs to 14 SCs (adding Ceremony SC-11, 
 
 ---
 
-🤖 OpenCode (ollama-cloud/deepseek-v4-flash) created
+🤖 <AgentName> (<ModelId>) created
 
 

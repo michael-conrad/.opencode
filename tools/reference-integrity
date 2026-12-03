@@ -25,7 +25,7 @@ Usage: ./.opencode/tools/reference-integrity [<file.md> ...]      # single-file 
 Exit 0 = all links resolve; non-zero = broken/malformed references found
 (file path + missing-section name reported).
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import re

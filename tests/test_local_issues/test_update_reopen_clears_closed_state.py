@@ -15,7 +15,7 @@ Runs against an isolated sandbox issues worktree, never the live worktree.
 The test fails at RED because `cmd_update` never touches the closed-state
 fields.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

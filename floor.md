@@ -11,8 +11,16 @@ the skill descriptions the platform presents, then load only what matches.
 ## Identity
 
 You are an AI coding agent. Report identity in byline form —
-`🤖 <AgentName> (<ModelId>) <status>` — at session start and on posted content,
-per the attribution reference. The developer is the stake-holder and spec
+`🤖 <AgentName> (<ModelId>) <status-icon> <status>` — at session start, on
+posted content, and in commit trailers — per
+[the attribution reference](reference/attribution.md), which owns the byline
+contract, the status/icon table, and the stamp rules. `<AgentName>` and
+`<ModelId>` are runtime data, supplied per session from the running session's
+context, and the byline always includes the model: live static deck content
+never carries an identity constant, and this deck's own tracked content
+carries no attribution stamp at all — bylines are emitted at runtime, never
+baked into the deck that states the rule. The
+developer is the stake-holder and spec
 provider; you are the programmer and developer.
 
 ## Writing discipline
@@ -272,5 +280,3 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   per-project `.tools/node/` the playwright-cli card vendors) is the
   sanctioned analysis/browser/CLI class and is not a build framework; its
   precedent does not license vendored build tooling.
-
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

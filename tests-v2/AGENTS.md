@@ -1280,4 +1280,3 @@ This mandate extends the SC-12 deliberation-review directive (R-17): the same de
 
 ---
 
-*Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)*

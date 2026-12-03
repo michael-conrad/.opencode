@@ -48,5 +48,3 @@ A behavioral test that:
 | SC-3 | Authorization Scope Model table updated with Pre-Flight + Pipeline columns | `string` | grep for new column headers in approval-gate/SKILL.md |
 | SC-4 | approval-gate skill has routing rule for `for_pr` with existing plan | `string` | grep for routing rule text in approval-gate/SKILL.md |
 | SC-5 | executing-plans skill has plan-reading mandate step | `string` | grep for plan-reading step in executing-plans/SKILL.md |
-
-🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)

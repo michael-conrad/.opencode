@@ -87,4 +87,3 @@ task:
 - Keep tone professional and specific. No filler, no generic praise, no
   hedging where you have evidence.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

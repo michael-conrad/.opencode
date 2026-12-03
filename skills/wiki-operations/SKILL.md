@@ -50,4 +50,3 @@ queries. No wiki-specific tooling exists or is needed.
    directs it for a specific repo — procedure in
    [references/remediation-submodule-to-subrepo.md](references/remediation-submodule-to-subrepo.md).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

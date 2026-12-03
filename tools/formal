@@ -47,7 +47,7 @@ Contract schema:
 Expressions are SMT-LIB2 s-expressions over the declared variable names,
 e.g. "(and a (not b))", "(=> ready done)", "(> count 0)".
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import argparse

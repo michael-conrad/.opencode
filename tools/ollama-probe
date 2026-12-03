@@ -13,7 +13,6 @@
 #   .opencode/tools/ollama-probe hw
 #   .opencode/tools/ollama-probe remote [--capability enforcement]
 #
-# Co-authored with AI: OpenCode (deepseek-v4-pro)
 
 set -euo pipefail
 

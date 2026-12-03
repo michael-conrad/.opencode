@@ -124,5 +124,3 @@ follows the disciplines below.
    rosy-but-wrong status update is worse than an uncomfortable truth.
 4. **Identity byline** on sent correspondence, applied by the agent per
    attribution rules.
-
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

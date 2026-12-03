@@ -13,7 +13,7 @@ The fixtures register the child through git's registered-submodule
 mechanism (a gitlink update-index + .gitmodules), because that is the
 eligibility mechanism the tool discovers store hosts by.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

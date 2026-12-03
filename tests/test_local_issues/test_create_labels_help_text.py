@@ -12,7 +12,7 @@ help string documents:
 Fails at RED because `--labels` on the `create` subparser has no
 per-argument help string yet.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import shutil

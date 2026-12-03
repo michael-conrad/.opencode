@@ -29,4 +29,3 @@ provenance: AI-authored, .opencode#2490
   approval (`approved for pr`, …) from the vocabulary in `floor.md` is such a
   statement — it finalizes the design and carries the item onward.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

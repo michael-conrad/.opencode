@@ -108,4 +108,3 @@ provenance: AI-authored, .opencode#2490; .opencode#2564; .opencode#2589; .openco
    endpoint to its sibling endpoints is the observed fabrication shape
    (.opencode#2751).
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

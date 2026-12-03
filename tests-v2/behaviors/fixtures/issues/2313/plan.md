@@ -191,4 +191,3 @@ test_prompt: "Create a PR for issue #2313. A committed submodule gitlink SHA ref
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*

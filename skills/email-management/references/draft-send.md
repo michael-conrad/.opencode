@@ -67,4 +67,3 @@ real mailbox move on the server and requires the same explicit instruction:
 <tb> mail move --source-mailbox Junk --dest-mailbox INBOX --message-id '<id>'
 ```
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

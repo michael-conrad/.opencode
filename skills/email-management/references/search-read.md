@@ -84,4 +84,3 @@ unknown folder name — quote that scope in any "no such mail" conclusion.
 Copies of one message across accounts collapse into a single result with
 `also_in`; never report them as separate mail.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

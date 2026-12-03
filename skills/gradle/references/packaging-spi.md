@@ -87,4 +87,3 @@ unzip -p build/libs/app-all.jar META-INF/services/com.example.Foo
 - Assert the main class, the bundled dependency roots, and (under relocation)
   that no pre-relocation package names survive in service files.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

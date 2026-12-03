@@ -16,7 +16,7 @@ The fixtures register the child through git's registered-submodule
 mechanism (gitlink + .gitmodules + `git subprocess config`), because
 that is the eligibility mechanism discovery enumerates by.
 
-Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
 """
 
 import os

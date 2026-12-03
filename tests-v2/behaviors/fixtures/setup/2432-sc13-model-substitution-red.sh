@@ -2,7 +2,6 @@
 # SPDX-FileCopyrightText: 2026 michael-conrad
 # SPDX-License-Identifier: MIT
 # Provenance: AI-generated
-# Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
 #
 # Per-scenario fixture for 2432-sc13-model-substitution-red: stage the
 # scenario's "failing behavioral test" situation inside the test project.

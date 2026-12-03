@@ -110,4 +110,3 @@ variables:
 To refresh the vendored binary, rerun the install block with the new release
 tag and version-pinned zip pattern — no other file changes.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

@@ -21,4 +21,3 @@ provenance: AI-authored, .opencode#2490; release-PR body composition, .opencode#
 5. **Verify live.** Confirm tag and release via the API after creation — `gh release view` output is the evidence.
 6. **No retries on partial state.** If a step half-succeeded, inspect actual state first; blind retries create duplicates.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

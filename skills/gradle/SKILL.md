@@ -49,4 +49,3 @@ must survive aggregation — is the detail card:
 [packaging-spi.md](references/packaging-spi.md). Load it when configuring
 shadowJar or any dependency-bundling jar task.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

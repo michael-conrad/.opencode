@@ -142,4 +142,3 @@ Amendment in the register is declared supersession and deprecation is
 visible, so live consultation cannot silently change meaning.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

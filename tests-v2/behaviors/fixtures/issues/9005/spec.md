@@ -27,4 +27,3 @@ announcement is considered done.
   comment.
 
 ---
-*Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)*

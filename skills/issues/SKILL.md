@@ -356,4 +356,3 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
   registration path (§7); the tool never contacts a remote issues-system
   API to verify the reservation.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

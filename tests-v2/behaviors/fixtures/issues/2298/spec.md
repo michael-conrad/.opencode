@@ -44,4 +44,3 @@ remote_url: https://github.com/michael-conrad/.opencode/issues/2298
 
 ---
 
-*Co-authored with AI: OpenCode (deepseek-v4-flash)*

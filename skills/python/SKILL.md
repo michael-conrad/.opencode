@@ -28,4 +28,3 @@ Python's DI practice presupposes the cross-language mandate — the shared card
 under `programming-principles` carries the mandate and the tier table; this
 card's conventions detail carries the Python pin.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

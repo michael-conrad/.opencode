@@ -280,4 +280,3 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
     shape in git-workflow-commit](../git-workflow-commit/SKILL.md) — applied
     to PR titles.
 
-🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)

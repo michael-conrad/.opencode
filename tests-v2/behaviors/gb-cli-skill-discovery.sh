@@ -12,7 +12,6 @@
 # The session.yaml (SQLite DB export) is the PRIMARY evidence source. A clean-room
 # sub-agent evaluates whether the gb-cli entry appears in available_skills.
 #
-# Co-authored with AI: OpenCode (deepseek-v4-flash)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
