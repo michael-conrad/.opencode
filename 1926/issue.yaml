@@ -1,4 +1,4 @@
-labels: '[[]"'
+labels: []
 number: 1926
 title: '''[SPEC] Cross-Reference Behavioral Enforcement Tests'''
 github_url: https://github.com/michael-conrad/.opencode/issues/1926
@@ -91,9 +91,10 @@ body: '# [SPEC] Cross-Reference Behavioral Enforcement Tests — revised
   > Agent artifacts pointer: `.opencode/.issues/1926/`
 
 
-  🤖 
+  🤖
 
   '
-updated_at: '2026-10-17T14:13:34+00:00'
+updated_at: '2026-12-03T18:53:23+00:00'
 closed_at: '2026-10-17T14:13:34+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/1926
