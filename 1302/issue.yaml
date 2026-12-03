@@ -1,0 +1,8 @@
+title: '[SPEC] plan writer must enforce three-part phase structure: pre-RED common
+  → RED+green chains → post-RED/green'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:24:47+00:00'
+updated_at: '2026-12-03T20:24:47+00:00'
