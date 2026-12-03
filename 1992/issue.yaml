@@ -1,12 +1,11 @@
 labels:
 - superseded
-- needs-approval
 - spec
 - process-integrity
 number: 1992
 title: '[SPEC] Sub-agents MUST NOT dispatch sub-agents — task() calls belong only
   in orchestrator-level SKILL.md'
-updated_at: '2026-07-20T15:57:08+00:00'
+updated_at: '2026-12-03T17:53:56+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1992
 status: closed
 sweep_verdict: CLOSE-MOOT
