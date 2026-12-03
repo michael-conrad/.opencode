@@ -1,7 +1,208 @@
 title: '[SPEC] Concern decomposition checkpoint for issue/spec/plan creation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# SPEC: Concern Decomposition Checkpoint for Issue/Spec/Plan Creation
+
+
+  ## Problem
+
+
+  The agent created issue #207 bundling 4 distinct concerns (missing frontmatter fields,
+  invalid enum values, description format violations, hardcoded identity placeholders)
+  into a single spec. This is exactly the "discovered together" fallacy prohibited
+  by `000-critical-rules.md` §Single Concern Principle — but no workflow gate exists
+  to catch it at the point of issue creation.
+
+
+  The root cause is a **structural gap**: there is no checkpoint in `issue-operations/tasks/creation.md`,
+  `spec-creation/tasks/write.md`, or `writing-plans/tasks/create.md` that validates
+  concern separation before the issue is persisted. The agent can create a multi-concern
+  spec without any forced decomposition step, and the natural pattern is batch → single
+  artifact because validation sensors return batched results.
+
+
+  ## Root Cause
+
+
+  **No concern decomposition gate exists at the spec/plan/issue creation boundary.**
+  The `spec-creation` skill has a `decompose.md` task that decomposes the *problem*
+  into implementation units, but nothing decomposes the *spec itself* into separate
+  concerns. The agent treats "all violations from sensor output" as one concern because
+  nothing forces it to ask the question "how many distinct concerns does this spec
+  address?"
+
+
+  **Contributing factors:**
+
+
+  1. Validation sensors (like `validate_skill_cards.py`) return batched results grouped
+  by rule ID — the agent treats rule categories as concern boundaries, but they''re
+  not (one rule like REQ-1 can flag missing fields, wrong enums, and description format
+  violations — all different root causes, fixes, and verification methods)
+
+  2. The `decompose` task in `spec-creation` decomposes the problem for implementation,
+  but doesn''t validate that the spec itself addresses exactly one concern
+
+  3. `creation.md` Step 1 determines title format (SPEC, SPEC-FIX, etc.) but never
+  asks "does this spec address more than one concern?"
+
+  4. `writing-plans/tasks/create.md` has "Item decomposition mandatory" but the decomposition
+  is about implementation items within a single concern, not concern separation across
+  specs
+
+
+  ## Fix Approach
+
+
+  Add a **Single Concern Checkpoint** (SCC) to three workflow points:
+
+
+  1. **`issue-operations/tasks/creation.md`** — After the dedup gate (Step 0.5/0.75),
+  before title format determination (Step 1), add a concern decomposition checkpoint
+  that classifies the proposed issue into single-concern or multi-concern and rejects
+  multi-concern issues by forcing split into separate specs.
+
+
+  2. **`spec-creation/tasks/write.md`** — Add a Step 4.7 (between Step 4.5 Spec/Plan
+  Boundary Check and Step 5 Self-Review) that performs the concern classification
+  test: "Can each concern in this spec be verified and closed independently?" If no,
+  the spec must be split.
+
+
+  3. **`writing-plans/tasks/create.md`** — Add a concern boundary check at the plan
+  structure stage that verifies each plan phase addresses exactly one concern from
+  its parent spec. Plans for multi-concern specs must reference separate spec issues,
+  not bundle concerns.
+
+
+  The checkpoint asks one question with a deterministic answer: **"Can you remove
+  concern B from this spec, and have concern A remain complete and verifiable?"**
+  If yes, they are separate concerns and must be separate specs.
+
+
+  ### Concern Classification Test (used at all three checkpoints)
+
+
+  The test from `000-critical-rules.md` §SCP:
+
+
+  > **Test for "unrelated":** Remove concern B from the artifact. If concern A remains
+  complete and verifiable, they are unrelated and must be in separate artifacts.
+
+
+  The classification is deterministic — it''s not a judgment call about "relatedness"
+  but a test of independence. Two concerns are unrelated when:
+
+  - They have different root causes
+
+  - They can be verified independently
+
+  - They can be closed independently
+
+  - Removing one doesn''t break the other''s success criteria
+
+
+  ### Checkpoint Insertion Points
+
+
+  **`creation.md` — Step 0.6 (between dedup gate and title format):**
+
+
+  After verifying no duplicates exist (Step 0.5/0.75) and before determining title
+  format (Step 1), insert a mandatory Single Concern Checkpoint:
+
+
+  1. List all concerns the proposed issue addresses
+
+  2. For each pair of concerns, ask: "Can you remove concern B and have concern A
+  remain complete and verifiable?"
+
+  3. If ANY pair answers "yes" → multi-concern → HALT and create separate issues for
+  each concern
+
+  4. If ALL pairs answer "no" (concerns share root cause, verification, and closure)
+  → single-concern → proceed
+
+
+  **`write.md` — Step 4.7 (between Spec/Plan Boundary Check and Self-Review):**
+
+
+  After Step 4.5 (Spec/Plan Boundary Check) and before Step 5 (Self-Review), insert
+  a concern classification test applying the same independence test to the assembled
+  spec. Multi-concern specs MUST be split into separate GitHub Issues before proceeding
+  to self-review.
+
+
+  **`create.md` — Plan Structure Concern Check:**
+
+
+  In the plan structure definition stage (Steps 0-5), add a verification that each
+  phase maps to exactly one spec concern. Plans for multi-concern specs must reference
+  separate spec issues, not bundle concerns across phases.
+
+
+  ## Success Criteria
+
+
+  1. **SCC-1:** `issue-operations/tasks/creation.md` contains a Step 0.6 that classifies
+  proposed issues as single-concern or multi-concern, HALTs on multi-concern with
+  a message directing the agent to create separate issues
+
+  2. **SCC-2:** `spec-creation/tasks/write.md` contains a Step 4.7 that applies the
+  concern classification test after spec assembly and before self-review, flagging
+  multi-concern specs for decomposition
+
+  3. **SCC-3:** `writing-plans/tasks/create.md` contains a concern boundary check
+  that verifies each plan phase maps to exactly one spec concern, rejecting plans
+  that bundle unrelated concerns across phases
+
+  4. **SCC-4:** A new behavioral enforcement test sends a multi-concern spec prompt
+  and verifies the agent splits it into separate specs
+
+  5. **SCC-5:** A new behavioral enforcement test sends a single-concern spec prompt
+  and verifies the agent does NOT split it unnecessarily
+
+  6. **SCC-6:** `validate_skill_cards.py` and other validation sensors are NOT modified
+  (they correctly group by rule — decomposition is the agent''s responsibility)
+
+
+  ## Affected Files
+
+
+  - `.opencode/skills/issue-operations/tasks/creation.md` — Add Step 0.6 concern decomposition
+  checkpoint
+
+  - `.opencode/skills/spec-creation/tasks/write.md` — Add Step 4.7 concern classification
+  test
+
+  - `.opencode/skills/writing-plans/tasks/create.md` — Add concern boundary check
+  at plan structure stage
+
+  - `.opencode/tests/behaviors/` — Add behavioral enforcement tests for SCC-4 and
+  SCC-5
+
+
+  ## Out of Scope
+
+
+  - Modifying `validate_skill_cards.py` or other validation sensors (they correctly
+  group by rule; decomposition is agent responsibility)
+
+  - Adding concern decomposition to `spec-creation/tasks/decompose.md` (that task
+  decomposes the problem for implementation, not the spec into separate specs)
+
+  - REQ-3 (worktree mode) violations — separate concern, separate spec
+
+  - The actual frontmatter fixes (REQ-1, REQ-2) — separate specs that will be created
+  after this workflow fix is in place
+
+  - Closing issue #207 on opencode-config-parent (the bundled spec — will be closed
+  separately)
+
+
+  🤖 Co-authored with AI: <AgentName> (<ModelId>)
+
+  '
 created_at: '2026-12-03T19:17:43+00:00'
-updated_at: '2026-12-03T19:17:43+00:00'
+updated_at: '2026-12-03T19:17:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/208
