@@ -1,6 +1,24 @@
 labels:
-- '[PLAN]'
+- PLAN
 number: 1595
 title: '[PLAN] Phase 4: cascade-docs — add exception note to spec-to-plan-cascade.md'
 github_url: https://github.com/michael-conrad/.opencode/issues/1595
 status: closed
+body: '## Phase 4 of .opencode#1593
+
+
+  **Concern:** Add exception note to spec-to-plan-cascade.md.
+
+
+  **SCs:** SC-6, SC-7
+
+
+  **Files:** `.opencode/skills/approval-gate/tasks/verify-authorization/spec-to-plan-cascade.md`
+
+
+  **Parent:** https://github.com/michael-conrad/.opencode/issues/1593
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1595
+updated_at: '2026-12-03T18:48:12+00:00'
