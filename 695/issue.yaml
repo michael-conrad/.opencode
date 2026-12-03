@@ -1,8 +1,189 @@
 title: '[SPEC-FIX] resolve-models outputs invalid auditor names — restore auditor
   cards + scanner-based name resolution'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Two bugs in the auditor model resolution system:
+
+
+  **Bug A: Auditor cards truncated.** Commit `d4c9670f` replaced all 7 `agents/auditor-*.md`
+  files with truncated fragments (23 lines each instead of 103) — missing YAML frontmatter
+  (`model:`, `description:`, `mode:`, `permission:` fields) and all content sections
+  (Context Taint Detection, Core Identity, Semantic Depth Mandate, Output Format).
+  The cards cannot function as agent cards — they lack the frontmatter opencode uses
+  to configure the sub-agent.
+
+
+  **Bug B: resolve-models derives auditor names algorithmically — 3 of 7 are wrong.**
+  The script strips version/parameter suffixes from model names to produce auditor
+  names. But the mapping between model ID and card name is a manual convention, not
+  algorithmically derivable.
+
+
+  ## Root Cause
+
+
+  Bug A: Commit `d4c9670f` (#529) replaced the full cards with truncated output-format-only
+  fragments, mistakenly deleting all frontmatter and instruction sections.
+
+
+  Bug B: The `resolve-models` script uses `sed` to algorithmically derive card names
+  from pool model names. This assumes a naming pattern that doesn''t exist. The card
+  names are manually chosen conventions that cannot be derived algorithmically.
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Restore auditor cards with frontmatter
+
+
+  Restore all 7 `agents/auditor-*.md` files to their pre-truncation state (commit
+  `738b1de6`). The `glm-5.md` card''s YAML output format (from `d4c9670f`) should
+  be preserved in the body but frontmatter and instruction sections must be restored.
+
+
+  **Affected files:**
+
+  - `agents/auditor-deepseek-flash.md` — restore 103 lines (currently 23)
+
+  - `agents/auditor-deepseek-v3.md` — restore full card
+
+  - `agents/auditor-glm-5.md` — restore frontmatter + instructions, keep YAML output
+  format
+
+  - `agents/auditor-glm-5.1.md` — restore full card
+
+  - `agents/auditor-kimi-k2.md` — restore full card
+
+  - `agents/auditor-mistral-large.md` — restore full card
+
+  - `agents/auditor-qwen3.5.md` — restore full card
+
+
+  ### Phase 2: Scanner-based name resolution in resolve-models
+
+
+  `resolve-models` scans `agents/auditor-*.md` files directly — no pool-to-card mapping
+  layer:
+
+
+  1. **Scan `agents/auditor-*.md`** — the filenames (minus `.md`) ARE the canonical
+  auditor names
+
+  2. **Extract `model:` from each card''s YAML frontmatter** — `grep ''^model:'' |
+  sed ''s/^model: *//''`
+
+  3. **Build candidate list** — card name + model + family (prefix of model name)
+
+  4. **Validation gate** — if no `model:` found in frontmatter, error
+
+  5. **Cross-reference with pool** — `qualified-auditor-pool.sh` becomes a list of
+  qualified card names only, cross-referenced against discovered cards
+
+  6. **Family extraction** — same as before (prefix of model name)
+
+  7. **Select 2 from different families** — same random selection logic
+
+
+  **Affected files:**
+
+  - `tools/resolve-models` — replace algorithmic derivation with scanner approach
+
+  - `tests/qualification/qualified-auditor-pool.sh` — simplify to card-name-only format
+  (if used)
+
+
+  ## Success Criteria
+
+
+  | # | Criterion | Verification |
+
+  |---|---|---|
+
+  | SC-1 | All 7 auditor cards have YAML frontmatter with `model:`, `mode:`, `description:`,
+  `permission:` fields | `head -15` of each card contains `mode: subagent`, `model:
+  ollama/`, and 6 allow + 5 deny permissions |
+
+  | SC-2 | Each card''s `model:` matches the model it wraps | Cross-reference against
+  pre-truncation state (commit `738b1de6`) |
+
+  | SC-3 | `resolve-models` outputs card names that match actual filenames in `agents/`
+  | Run 10 times; verify all `auditor_1`/`auditor_2` values match `ls agents/auditor-*.md`
+  filenames (minus `.md`) |
+
+  | SC-4 | No algorithmic name derivation — card names come from agent cards directly
+  | `resolve-models` contains no `sed` stripping of version numbers for auditor name
+  generation |
+
+  | SC-5 | Validation gate: missing card → error | Delete one card, run `resolve-models`,
+  verify error output |
+
+  | SC-6 | Cross-family selection still works | Run 10 times, verify `family_1 !=
+  family_2` each time |
+
+  | SC-7 | Restored cards still have clean-room mandate and context taint detection
+  | Content verification: each card contains `CONTEXT_TAINTED`, `clean_room`, and
+  Semantic Depth Mandate sections |
+
+  | SC-8 | `glm-5.md` YAML output format preserved | Content verification: `glm-5.md`
+  uses YAML with `criterion`/`status`/`remediation`/`next_step` fields (not JSON array)
+  |
+
+  | SC-9 | All existing behavioral and content-verification tests still pass | `bash
+  .opencode/tests/test-enforcement.sh && bash .opencode/tests/behaviors/run-all.sh`
+  |
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |---|---|
+
+  | `agents/auditor-deepseek-flash.md` | Restore frontmatter + full body (103 lines)
+  |
+
+  | `agents/auditor-deepseek-v3.md` | Restore frontmatter + full body |
+
+  | `agents/auditor-glm-5.md` | Restore frontmatter + body, preserve YAML output format
+  |
+
+  | `agents/auditor-glm-5.1.md` | Restore frontmatter + full body |
+
+  | `agents/auditor-kimi-k2.md` | Restore frontmatter + full body |
+
+  | `agents/auditor-mistral-large.md` | Restore frontmatter + full body |
+
+  | `agents/auditor-qwen3.5.md` | Restore frontmatter + full body |
+
+  | `tools/resolve-models` | Replace algorithmic derivation with scanner approach
+  |
+
+  | `tests/qualification/qualified-auditor-pool.sh` | Keep as list of qualified card
+  names, not model-to-card mapping |
+
+
+  ## Out of Scope
+
+
+  - Changes to behavioral test infrastructure (`helpers.sh`, `with-test-home`)
+
+  - Changes to `adversarial-audit` skill files
+
+  - Issue #683 (content classification gate) — separate concern
+
+
+  ## Dependencies
+
+
+  None. Self-contained fix — no other issue must merge first.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:57:05+00:00'
-updated_at: '2026-12-03T19:57:05+00:00'
+updated_at: '2026-12-03T19:57:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/695
