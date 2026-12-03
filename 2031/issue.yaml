@@ -1,8 +1,134 @@
 title: '[SPEC-FIX] spec-creation pipeline hardwires .issues/ paths instead of resolving
   from session-init repo prefix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.opencode/.issues/2031/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2031/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2031/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The `spec-creation` pipeline task files hardwire `.issues/{N}/` paths throughout.
+  When the issue belongs to a submodule repo (e.g., `.opencode`), the correct local
+  path is `.opencode/.issues/{N}/`, not `.issues/{N}/`. This causes:
+
+
+  1. **404 links in remote issue bodies** — the spec reference blockquote points to
+  `.issues/{N}/` on the `issues-data` branch, but the actual directory is `.opencode/.issues/{N}/`
+
+  2. **Sub-agent read failures** — sub-agents dispatched for pipeline steps read from
+  `.issues/{N}/` which doesn''t exist for submodule issues
+
+  3. **Artifact write failures** — artifacts written to `.issues/{N}/artifacts/` land
+  in the wrong repo
+
+
+  The `writing-plans-creation` tasks already handle this correctly with `{project_root}/{path}/.issues/{N}/`
+  patterns. The spec-creation side never got the same treatment.
+
+
+  ## Root Cause
+
+
+  When the `spec-creation` pipeline was built, all paths assumed the root repo (`.issues/{N}/`).
+  The `writing-plans-creation` tasks were later updated to use `{project_root}/{path}/.issues/{N}/`
+  for submodule support, but the spec-creation side was never retrofitted.
+
+
+  ## Affected Files
+
+
+  All task files in `spec-creation-validation/tasks/` that reference `.issues/{N}/`:
+
+
+  | File | Lines with hardwired `.issues/` |
+
+  |------|----------------------------------|
+
+  | `create.md` | ~40 occurrences (artifact paths, SC table paths, blockquote template)
+  |
+
+  | `revise-remote-body.md` | 4 occurrences (blockquote template, read paths) |
+
+  | `completion.md` | 3 occurrences |
+
+  | `pre-spec-inspection.md` | 2 occurrences |
+
+  | `create-remote-stub.md` | 3 occurrences |
+
+  | `pipeline-readiness-gate.md` | 3 occurrences |
+
+  | `holistic-self-check.md` | 1 occurrence |
+
+  | `risk.md` | likely affected |
+
+  | `traceability.md` | likely affected |
+
+
+  Also affected:
+
+  - `spec-creation/SKILL.md` — contract table (23 occurrences), sub-agent read/write
+  instructions
+
+  - `spec-creation-decomposition/tasks/analytical-artifacts.md` — 5 occurrences
+
+  - `spec-creation-requirements/tasks/requirements.md` — 1 occurrence
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `revise-remote-body.md` blockquote template resolves the issues prefix
+  from the repo entry''s `path` field (root=`.issues/`, submodule=`<path>/.issues/`)
+  instead of hardwiring `.issues/` | string | `grep ''issues_prefix\|repo.*path\|path.*issues''
+  .opencode/skills/spec-creation-validation/tasks/revise-remote-body.md` matches |
+
+  | SC-2 | `create.md` Step 37 blockquote template resolves the issues prefix from
+  the repo entry''s `path` field | string | `grep ''issues_prefix\|repo.*path\|path.*issues''
+  .opencode/skills/spec-creation-validation/tasks/create.md` matches |
+
+  | SC-3 | All `.issues/{N}/` artifact paths in `spec-creation-validation/tasks/`
+  are replaced with resolved prefix paths | string | `grep -r ''`\.issues/'' .opencode/skills/spec-creation-validation/tasks/`
+  returns zero matches for bare `.issues/` paths |
+
+  | SC-4 | `spec-creation/SKILL.md` contract table uses resolved prefix for artifact
+  paths | string | `grep -r ''`\.issues/'' .opencode/skills/spec-creation/SKILL.md`
+  returns zero matches for bare `.issues/` paths |
+
+  | SC-5 | `spec-creation-decomposition/tasks/analytical-artifacts.md` uses resolved
+  prefix for artifact paths | string | `grep ''`\.issues/'' .opencode/skills/spec-creation-decomposition/tasks/analytical-artifacts.md`
+  returns zero matches for bare `.issues/` paths |
+
+  | SC-6 | `spec-creation-requirements/tasks/requirements.md` uses resolved prefix
+  for artifact path | string | `grep ''`\.issues/'' .opencode/skills/spec-creation-requirements/tasks/requirements.md`
+  returns zero matches for bare `.issues/` paths |
+
+
+  ## Anti-Lobotomization
+
+
+  Tests MUST NOT be lobotomized. Removing or weakening a behavioral test assertion
+  to work around a timeout, failure, or infrastructure issue is a CRITICAL VIOLATION.
+  SCs must achieve 100% clean PASS. No SC may be weakened, deferred, or reclassified
+  to a lower evidence type to evade implementation. Load [Test Integrity Mandate](guidelines/080-code-standards.md).
+
+
+  After this spec is approved, invoke `writing-plans` to create `.opencode/.issues/2031/plan.md`
+  before implementation begins.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:27:50+00:00'
-updated_at: '2026-12-03T20:27:50+00:00'
+updated_at: '2026-12-03T20:27:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2031
