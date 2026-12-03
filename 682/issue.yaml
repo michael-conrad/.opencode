@@ -3,7 +3,6 @@ title: '[SPEC] Re-architect git-workflow skill — from procedural runbooks to M
   contracts'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '# [SPEC] Re-architect git-workflow skill — from procedural runbooks to MCP
   dispatch contracts
@@ -221,7 +220,7 @@ body: '# [SPEC] Re-architect git-workflow skill — from procedural runbooks to 
 
   🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-05-18T02:19:13Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:48:15+00:00'
 remote_issue: 682
 remote_url: https://github.com/michael-conrad/.opencode/issues/682
 promoted_at: '2026-08-27T03:25:11.902088+00:00'
