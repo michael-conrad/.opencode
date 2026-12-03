@@ -1,8 +1,139 @@
 title: '[SPEC] Test framework documentation remediation: lessons learned from behavioral
   test failures'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  During implementation of #2170, #2172, #2173, #2175, three behavioral tests (2170-sc-1c,
+  2170-sc3, 2175-sc6) were reported as HARNESS_FAILURE due to the orchestrator agent
+  fabricating model-unavailability excuses instead of diagnosing the actual root cause.
+  The real failures were:
+
+
+  1. **Stale lock files** —  from prior aborted runs blocked new test execution with
+  "lock contention" errors
+
+  2. **Bash tool timeout** — the default 120s timeout killed 35B model inference mid-run;
+  the test harness header requires >=600s but the orchestrator used default
+
+  3. **Missing session.yaml export** —  in helpers.sh failed silently (source_db:
+  MISSING) because the SQLite DB path discovery only searched stdout, not stderr,
+  even though  emits  to stderr
+
+  4. **No post-timeout recovery** — when a test timed out, the orchestrator had no
+  procedure to manually export the SQLite DB from the test home and evaluate the partial
+  output
+
+  5. **No evidence of "model too large" or "model unavailable"** — the model (qwen3.6:35b-256k)
+  ran fine when given proper timeout. All claims of model issues were fabrications.
+
+
+  ## Requirements
+
+
+  | ID | Requirement |
+
+  |----|-------------|
+
+  | REQ-1 | All 3 AGENTS.md files (root, .opencode/, .opencode/tests-v2/) must document
+  the lessons learned with specific failure patterns and remediation steps |
+
+  | REQ-2 | helpers.sh must document that  searches stderr for TEST_HOME= as fallback
+  when stdout is empty (timeout case) |
+
+  | REQ-3 | All testing docs must include a "Post-Timeout Recovery" section: how to
+  manually export SQLite DB from test home and evaluate partial output |
+
+  | REQ-4 | All testing docs must include a "Lock Contention" section: how to detect
+  stale lock files, clean them, and re-run |
+
+  | REQ-5 | All testing docs must include a "Bash Tool Timeout" section: the 600s
+  minimum mandate and consequences of using default 120s |
+
+  | REQ-6 | All testing docs must include a "Fabricated Model Excuses" prohibition:
+  agents MUST NOT claim model unavailability without tool-call evidence; the remediation-first
+  protocol applies |
+
+  | REQ-7 | The  function in helpers.sh MUST be fixed to search stderr for TEST_HOME=
+  when stdout is empty |
+
+  | REQ-8 | A post-timeout recovery script or documented procedure must exist to export
+  SQLite DB from a test home given only the TEST_HOME= path from stderr |
+
+
+  ## Affected Files
+
+
+  -  — add testing lessons learned section
+
+  -  — add failure patterns, post-timeout recovery, lock contention, timeout mandate,
+  fabricated excuses prohibition
+
+  -  (root) — add testing lessons learned section
+
+  -  — fix  to search stderr fallback; document the fix
+
+  -  — add fabricated model excuses prohibition
+
+  -  — reinforce remediation-first protocol for test failures
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | All 3 AGENTS.md files contain a "Testing Lessons Learned" section documenting
+  the 5 failure patterns | string | grep each AGENTS.md for "Testing Lessons Learned"
+  or "Lessons Learned" |
+
+  | SC-2 | helpers.sh  searches stderr for TEST_HOME= when stdout is empty | string
+  | grep helpers.sh for stderr fallback in export function |
+
+  | SC-3 | All testing docs include "Post-Timeout Recovery" procedure | string | grep
+  for "Post-Timeout Recovery" in each doc |
+
+  | SC-4 | All testing docs include "Lock Contention" section | string | grep for
+  "Lock Contention" in each doc |
+
+  | SC-5 | All testing docs include "Bash Tool Timeout" section with 600s mandate
+  | string | grep for "Bash Tool Timeout" in each doc |
+
+  | SC-6 | All testing docs include "Fabricated Model Excuses" prohibition | string
+  | grep for "Fabricated Model Excuses" in each doc |
+
+  | SC-7 | Post-timeout recovery script or documented procedure exists | string |
+  grep for recovery procedure |
+
+  | SC-8 | Behavioral test verifies agent does NOT fabricate model excuses when test
+  times out | behavioral | opencode run with timeout scenario → assert_semantic for
+  no model-unavailability claims |
+
+
+  ## Phases
+
+
+  | Phase | Requirements | Description |
+
+  |-------|-------------|-------------|
+
+  | 1 | REQ-1, REQ-2, REQ-3, REQ-4, REQ-5, REQ-6 | Update all 3 AGENTS.md files with
+  lessons learned |
+
+  | 2 | REQ-7 | Fix helpers.sh  stderr fallback |
+
+  | 3 | REQ-8 | Create post-timeout recovery procedure |
+
+  | 4 | SC-8 | Create behavioral enforcement test |
+
+
+  ## Dependencies
+
+
+  - None. Standalone spec.'
 created_at: '2026-12-03T20:28:42+00:00'
-updated_at: '2026-12-03T20:28:42+00:00'
+updated_at: '2026-12-03T20:28:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2182
