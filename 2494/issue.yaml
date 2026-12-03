@@ -1,6 +1,64 @@
 github_url: https://github.com/michael-conrad/.opencode/issues/2494
-updated_at: '2026-10-05T14:33:54+00:00'
+updated_at: '2026-12-03T19:00:31+00:00'
 status: closed
 closed_at: '2026-10-05T14:33:54+00:00'
 close_reason: completed
 number: 2494
+body: '> **Full spec and artifacts: [`.issues/2494/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2494)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/2494/` — full spec (`spec.md`), governance admission
+  analysis
+
+
+  ## Why
+
+
+  The canonical `.issues/` workspace guide mandates remote-first issue-number reservation
+  (every issue type, when a remote tracker exists) and defines the mirror doctrine
+  (local store = full spec + artifacts; remote = detailed exec summary with why +
+  final what). But the doctrine lives in exactly one surface — an agent consulting
+  the surfaces the platform actually presents finds nothing: the `spec` card''s persist
+  step says `local-issues create` with no numbering guidance, the `issues` card''s
+  Creation step is silent on number provenance. A live recurrence on 2026-10-05: `opencode-config#373`
+  was minted locally from a stale counter (373) while remote-synced issues had reached
+  2161 — the agent read the parent store''s (drifted) guide, which still taught counter-first.
+  Deleted unfiled; refiled remote-first as `opencode-config#374`.
+
+
+  ## The final what
+
+
+  The two deck cards carry the mandate and the mirror doctrine, store-agnostic (remote
+  tracker per session-init platform facts; `gh`/`gb`):
+
+
+  - `spec` card, persist step: remote issue filed first to reserve the number; local
+  `2494/` folder follows, linked via `update --github`; remote body = detailed exec
+  summary (why + final what); full spec and artifacts live locally; local counter
+  reserves numbers only in remoteless stores.
+
+  - `issues` card, Creation step: same reservation rule for every issue type; labels
+  describe pipeline state (unchanged).
+
+
+  Governance: admission gate satisfied — observed failure (the 2026-10-05 recurrence
+  + the recorded 2450 divergence), consumer (every agent filing issues or writing
+  specs), mechanism (card wording — documentation enforcement per developer decision),
+  predicate (number provenance is fact-decidable and verifiable at review; compliance
+  is judgment), root-agnostic wording, net-zero size (replaces the silent flow). Recorded
+  in the deck-debt trail via this issue.
+
+
+  Full spec: `spec.md` in the issues-data branch folder above.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
+labels:
+- bug
+remote_url: https://github.com/michael-conrad/.opencode/issues/2494
