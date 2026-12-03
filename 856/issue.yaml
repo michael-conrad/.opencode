@@ -1,5 +1,73 @@
 number: 856
 title: '[SPEC-FIX] Change default BEHAVIOR_MODEL from glm-5.1:cloud to deepseek-v4-flash:cloud'
-labels: '[[{"name": "[SPEC-FIX]", "color": "ededed", "description": ""}]""'
+labels:
+- SPEC-FIX
 github_url: https://github.com/michael-conrad/.opencode/issues/856
 status: closed
+body: '## Problem
+
+
+  The default behavioral test model `ollama/glm-5.1:cloud` consistently times out
+  on complex behavioral scenarios (e.g., SC-22 pre-work dispatch test fails at the
+  default 420s timeout). This blocks behavioral test verification for pipeline changes.
+
+
+  ## Root Cause
+
+
+  `glm-5.1:cloud` is slow for complex scenarios requiring semantic inspector evaluation
+  and multi-step agent reasoning. The `deepseek-v4-flash` model is significantly faster
+  for the same scenarios.
+
+
+  ## Fix
+
+
+  Change the default in `helpers.sh` line 16 from `ollama/glm-5.1:cloud` to `ollama/deepseek-v4-flash:cloud`.
+
+
+  ## Scope
+
+
+  - **Affected file only**: `tests/behaviors/helpers.sh` line 16
+
+  - **NOT in scope**: byline references (`Co-authored with AI: ... (ollama-cloud/glm-5.1)`)
+  — historical attribution, unchanged
+
+  - **NOT in scope**: `agents/auditor-glm-5.1.md`, `agents/auditor-glm-5.md` — separate
+  auditor dispatching concern
+
+  - **NOT in scope**: `skills/adversarial-audit/tasks/cross-validate.md` references
+  — auditor family dispatching, not behavioral test default
+
+
+  ## Success Criterion
+
+
+  Single line change:
+
+  ```
+
+  -BEHAVIOR_MODEL="${BEHAVIOR_MODEL:-ollama/glm-5.1:cloud}"
+
+  +BEHAVIOR_MODEL="${BEHAVIOR_MODEL:-ollama/deepseek-v4-flash:cloud}"
+
+  ```
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | helpers.sh line 16 default changed to deepseek-v4-flash | structural |
+  `grep` on helpers.sh |
+
+  | SC-2 | Behavioral test runs with deepseek-v4-flash model by default | behavioral
+  | `opencode-cli run` with no override, verify model in stderr |
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
+remote_url: https://github.com/michael-conrad/.opencode/issues/856
+updated_at: '2026-12-03T18:40:05+00:00'
