@@ -1,1 +1,16 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage re-check 2026-12-03 (this session): conversion verdict of record unchanged
+    (actionable; spec governing; validation PASS round 1). Freshness gate re-ran —
+    root main at origin tip; deck checkout on branch 2805-model-id-runtime-data strictly
+    ahead of deck trunk (0 behind), triage read includes trunk tip; parent gitlink
+    drift (81ac6934 -> checkout) recorded not resolved. Implementation delivered to
+    the review boundary: branch squashed to 81956b88a, pushed, PR michael-conrad/.opencode#2810
+    OPEN (verified via gh pr list 2026-12-03). Structural instruments spot-green at
+    tip 81956b88a: SC-1 census 0 matches; SC-2 three Identity statements present (floor.md:15-16);
+    SC-4 fixture names runtime-derived mechanism form; SC-3 not executed this session.
+    Ticket stays open pending developer decision: needs-approval label remains set
+    (spec approval recorded nowhere), merge is human-only. Concurrent-session observation:
+    branch rewrite+push+PR opening occurred inside this triage''s evidence window
+    (parallel OpenCode session active in this checkout).'
+  timestamp: '2026-12-03T18:35:23+00:00'
