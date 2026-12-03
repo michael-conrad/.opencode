@@ -1,8 +1,84 @@
 title: '[BUG] Guidelines broken cross-reference: 091-incremental-build.md references
   missing tier1-mandate-enforcement.sh'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/N/
+
+
+  ## Problem
+
+
+  `.opencode/guidelines/091-incremental-build.md:9` contains a Read-link cross-reference
+  to `tests-v2/behaviors/tier1-mandate-enforcement.sh`, but that file does not exist
+  — `.opencode/tests-v2/behaviors/` contains 184 files, none named `tier1-mandate-enforcement.sh`.
+  Agents following the Read-link cross-reference rule will attempt to load a non-existent
+  file, and the "overarching incremental build discipline" coverage claim is unsupported
+  by any real behavioral test.
+
+
+  ## Scope
+
+
+  **In scope:**
+
+  - Fix the broken Read-link at `.opencode/guidelines/091-incremental-build.md:9`
+  — either remove the dangling link or point it at the real behavioral test file covering
+  incremental build discipline
+
+  - Confirm via repo-wide grep that `tier1-mandate-enforcement` appears nowhere else
+  in the deck
+
+
+  **Out of scope:**
+
+  - The other guideline/skill-deck defects documented in the investigation artifact
+  (`tmp/opencode-defects-investigation.md`) — each is tracked separately
+
+  - Restructuring or rewording of `091-incremental-build.md` beyond the broken reference
+
+  - The unrelated defects previously addressed by #2133 (deduplicated cross-ref, duplicated
+  paragraph, "Symbolic rules below" line)
+
+
+  ## Approach
+
+
+  The broken reference is a single-line defect in `.opencode/guidelines/091-incremental-build.md`
+  (line 9). The fix is either to delete the dangling Read-link or to replace it with
+  the actual behavioral test file that enforces incremental build discipline (if one
+  exists under a different name in `tests-v2/behaviors/`). A repo-wide grep for `tier1-mandate-enforcement`
+  should be run to confirm the reference is unique before editing. This is a documentation-only
+  change with no runtime behavior impact.
+
+
+  ## Impact
+
+
+  - **Risk 1 — Agent load failure:** Agents following the Read-link cross-reference
+  rule will attempt to read a non-existent file, wasting a tool call and producing
+  a dead-end. *Mitigation:* repair the link in the same change that removes it.
+
+  - **Risk 2 — Coverage illusion:** The "overarching incremental build discipline"
+  claim implies a behavioral test exists when it does not, masking a test-coverage
+  gap. *Mitigation:* either point the link at the real coverage or drop the claim.
+
+  - **Risk 3 — Scope creep:** The investigation found multiple related defects; fixing
+  unrelated ones here would bloat the change. *Mitigation:* keep the fix scoped to
+  the single broken reference.
+
+
+  **Dependencies:** None — single-file documentation fix.
+
+
+  **Call to action:** Approve this bug fix to repair the dangling cross-reference.
+
+
+  ---
+
+
+  🤖 OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731) created
+
+  '
 created_at: '2026-12-03T20:33:11+00:00'
-updated_at: '2026-12-03T20:33:11+00:00'
+updated_at: '2026-12-03T20:33:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2406
