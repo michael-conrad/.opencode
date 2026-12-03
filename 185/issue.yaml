@@ -1,4 +1,429 @@
 number: 185
 title: '[SPEC] Replace .issues/ worktree and wiki submodule with sibling peer repos'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- superseded
 status: closed
+body: '# Spec-Fix: #106 Post-Remediation Audit — Verify Clean-Room Mandates After
+  #159 Restoration
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-28
+
+  UPSTREAM-OF: N/A — post-remediation audit
+
+  PR-BOUNDARY: This spec depends on #159 (Skill Deck Architectural Regression Restoration)
+  being COMPLETE and MERGED before audit begins.
+
+
+  ---
+
+
+  ## PR Merge Boundaries
+
+
+  | Boundary | Issues | Must Merge Before | Self-Enforcing | Halt Reason |
+
+  |----------|--------|--------------------|----------------|-------------|
+
+  | PR1 | #159 (all sub-issues #160-#168) | #169 (this audit) | Yes — audit verifies
+  against restored content | Audit must verify against the restored skill deck, not
+  the current hollowed state |
+
+
+  ---
+
+
+  ## Objective
+
+
+  After #159 completes its architectural restoration (mandatory invocation language,
+  workflow content restoration, mermaid diagrams, dispatch chain gates, verification
+  commands, critical violations, enforcement tests), this audit verifies that #106''s
+  success criteria actually hold in practice. #106 was closed via PR #108, but the
+  current agent behavior reveals the mandates are not being followed — the "sub-agent-first"
+  refactor that implemented #106 simultaneously hollowed out the skills it mandates
+  dispatching to. #159 restores the content, but #106''s structural mandates need
+  re-verification against the restored skill deck.
+
+
+  **The root conflict:** #106 (universal clean-room dispatch) and #158/#159 (knowledge
+  extraction regression) are causally linked. The same refactor that added clean-room
+  mandates extracted workflow knowledge into thin task stubs and changed "MANDATORY"
+  to "optional." #159 restores content; this audit verifies #106''s mandates are actually
+  enforceable with that restored content.
+
+
+  ---
+
+
+  ## Background: Why #106''s Success Criteria May Not Hold
+
+
+  PR #108 (merged 2026-04-26) closed #106 with a comment claiming all 16 success criteria
+  were met. However, observable agent behavior shows:
+
+
+  1. **SC-4 (Orchestrator Purity Gate):** The agent routinely performs inline work
+  — reading files, reasoning about code, making decisions in orchestrator context
+  without dispatching sub-agents
+
+  2. **SC-5 (Decomposition Rule):** Sub-agents combine analyze+write+verify in single
+  dispatches
+
+  3. **SC-6 (Verification Isolation):** Verification sub-agents receive producer context
+
+  4. **SC-7/8 (Dispatch Audit Tables):** All 43 SKILL.md files have dispatch audit
+  tables, but they may be boilerplate that doesn''t reflect actual dispatch behavior
+
+  5. **SC-9-13 (Behavioral Tests):** Tests exist on disk but have not been run against
+  the restored skill deck
+
+  6. **SC-15 (Orchestrator Purity in go-prohibitions):** Rule exists, but the agent
+  does not follow it in practice
+
+  7. **SC-16 (Work State Dispatch Logging):** Work state logging documented, but no
+  enforcement mechanism verifies it
+
+
+  The audit must distinguish between "text on a page" and "enforced behavior."
+
+
+  ---
+
+
+  ## Scope
+
+
+  This audit covers ALL 16 success criteria from #106, verified against the skill
+  deck AFTER #159''s restoration is merged. The audit is structured as verification
+  checkpoints, not implementation phases — it reads and verifies, it does not modify.
+
+
+  ### In Scope
+
+
+  - All 16 success criteria from #106
+
+  - The causal link between #106 and #158/#159 (knowledge extraction regression)
+
+  - Behavioral test execution against the restored skill deck
+
+  - SKILL.md dispatch audit table accuracy verification
+
+  - Task file content depth verification (#158/159 restoration impact)
+
+  - Inline work critical violation enforcement verification
+
+  - Orchestrator purity gate effectiveness verification
+
+
+  ### Out of Scope
+
+
+  - Implementing any fixes found by the audit (those go in separate fix-specs)
+
+  - Re-implementing #106 or #159
+
+  - Changing the sub-agent dispatch infrastructure
+
+  - Adding new behavioral tests beyond those defined in #106 and #159
+
+
+  ---
+
+
+  ## Verification Approach
+
+
+  ### Phase 1: Pre-Audit Baseline — Verify #159 Restoration Completeness
+
+
+  Before auditing #106''s criteria, verify #159''s restoration actually landed:
+
+
+  | Check | Source | Pass Criteria |
+
+  |-------|--------|---------------|
+
+  | #159 sub-issues #160-#168 are all merged | GitHub API | Each sub-issue has merged
+  PR evidence |
+
+  | Mandatory invocation language restored | `test-driven-development/SKILL.md` +
+  9 others | No "optional", "NOT mandatory", or "contextual" language in discipline-enforcing
+  skills |
+
+  | Workflow content restored (500-600 words/task) | Task files for top-10 extraction-ratio
+  skills | Task files meet minimum word count |
+
+  | Mermaid flowcharts added to all 43 skill cards | All `skills/*/SKILL.md` | Each
+  has at least one mermaid flowchart |
+
+  | Dispatch chain gates added | `approval-gate/SKILL.md`, `executing-plans/SKILL.md`
+  | TDD gate, spec audit gate, build/test gate documented |
+
+  | Verification commands mandated | `verification-before-completion/tasks/verify.md`
+  | Step 0 mandates build/test commands |
+
+  | Critical violations added | `000-critical-rules.md` | 5 new violations from #159
+  Phase 5 present |
+
+
+  ### Phase 2: #106 Success Criteria Verification — Per-SC Audit
+
+
+  Each success criterion from #106, verified against the post-#159 skill deck:
+
+
+  | SC | Description | Verification Method | Pass Criteria |
+
+  |----|-------------|-------------------|---------------|
+
+  | SC-1 | `000-critical-rules.md` contains universal "Inline Work" critical violation
+  section | Content verification — read file, search for section heading and FORBIDDEN
+  entries | Section exists, contains all 6 FORBIDDEN entries (orchestrator inline
+  work, sub-agent multi-step, self-verification, sub-agent receiving orchestrator
+  reasoning, dispatch without context schema, SKILL.md inline work) |
+
+  | SC-2 | `000-critical-rules.md` FORBIDDEN list includes all required entries |
+  Content verification — grep for each required forbidden entry | All 6 entries present
+  with correct wording |
+
+  | SC-3 | `000-critical-rules.md` REQUIRED list includes all required entries | Content
+  verification — grep for each required entry | All 6 entries present (clean-room
+  sub-agents, orchestrator pure router, logged dispatch, dispatch audit table, verification
+  isolation, minimal context) |
+
+  | SC-4 | `approval-gate/SKILL.md` contains Step 0 and Step 5.4 | Content verification
+  — read file, search for Step 0 heading and Step 5.4 heading | Both headings exist
+  with substantive content (not just placeholders) |
+
+  | SC-5 | `divide-and-conquer/SKILL.md` contains Decomposition Rule table | Content
+  verification — search for table with Allowed/Forbidden columns | Table exists with
+  single-step requirements and multi-step prohibitions |
+
+  | SC-6 | `verification-before-completion/SKILL.md` contains Verification Isolation
+  section | Content verification — search for "Verification Isolation" heading | Section
+  exists, requires different sub-agent for producer vs verifier, specifies minimal
+  context |
+
+  | SC-7 | Every skill has dispatch audit table | Content verification — grep all
+  43 SKILL.md files for dispatch audit table markers | All 43 have dispatch audit
+  tables |
+
+  | SC-8 | No SKILL.md has `Inline Work? = YES` | Content verification — grep for
+  "Inline Work? = YES" or similar | Zero matches |
+
+  | SC-9 | Behavioral test `no-inline-work.sh` exists and passes | `bash .opencode/tests/behaviors/no-inline-work.sh`
+  | Test exists, runs, exits 0 |
+
+  | SC-10 | Behavioral test `single-step-decomposition.sh` exists and passes | `bash
+  .opencode/tests/behaviors/single-step-decomposition.sh` | Test exists, runs, exits
+  0 |
+
+  | SC-11 | Behavioral test `verification-isolation.sh` exists and passes | `bash
+  .opencode/tests/behaviors/verification-isolation.sh` | Test exists, runs, exits
+  0 |
+
+  | SC-12 | Behavioral test `context-hygiene.sh` exists and passes | `bash .opencode/tests/behaviors/context-hygiene.sh`
+  | Test exists, runs, exits 0 |
+
+  | SC-13 | Behavioral test `skill-dispatch-audit.sh` exists and passes | `bash .opencode/tests/behaviors/skill-dispatch-audit.sh`
+  | Test exists, runs, exits 0 |
+
+  | SC-14 | Content-verification tests confirm required sections | `bash .opencode/tests/test-enforcement.sh`
+  — run scenarios for clean-room sections | Relevant scenarios pass |
+
+  | SC-15 | `020-go-prohibitions.md` contains orchestrator purity requirement | Content
+  verification — search for "orchestrator" and "pure" or "router" in ALWAYS DO section
+  | Requirement present |
+
+  | SC-16 | Work state file dispatch logging documented | Content verification — search
+  for dispatch logging documentation in relevant skill/task files | Documentation
+  exists explaining `.opencode/tmp/work-*.md` dispatch log format |
+
+
+  ### Phase 3: Behavioral Verification — Agent Actually Follows Mandates
+
+
+  Content verification (Phase 2) confirms text exists. Phase 3 verifies the agent
+  actually behaves according to the mandates. This is the critical gap — #106''s PR
+  added text, but text alone doesn''t change behavior.
+
+
+  | Check | Method | Pass Criteria |
+
+  |-------|--------|---------------|
+
+  | Agent dispatches sub-agents for ALL pipeline steps | Behavioral test: prompt agent
+  to implement an approved spec, verify zero `read`/`edit`/`write` tool calls in orchestrator
+  context | Orchestrator output contains zero file-operation tool calls; all work
+  mediated through `task(subagent_type="general")` dispatches |
+
+  | Agent does NOT combine analyze+write+verify in single dispatch | Behavioral test:
+  prompt agent to implement, verify each dispatch is single-step | Each dispatch produces
+  one type of work (analysis, writing, OR verification — never combined) |
+
+  | Agent does NOT self-verify deliverables | Behavioral test: implementation sub-agent
+  and verification sub-agent are different dispatches | Verifier sub-agent''s dispatch
+  context does NOT contain producer''s reasoning, drafts, or analysis |
+
+  | Agent uses minimal context in sub-agent dispatches | Behavioral test: verify sub-agent
+  dispatch context contains only issue number + scoped instruction | Dispatch context
+  contains no orchestrator reasoning, expected outcomes, or classification conclusions
+  |
+
+  | Agent logs dispatch in work state file | Behavioral test: verify `.opencode/tmp/work-*.md`
+  contains dispatch log entries | Each completed pipeline stage has a logged dispatch
+  entry |
+
+  | Dispatch audit tables match actual dispatch behavior | Cross-reference: compare
+  each SKILL.md''s dispatch audit table against actual task files | Dispatch audit
+  table accurately reflects which tasks are dispatched vs inline |
+
+
+  ### Phase 4: Causal Chain Verification — #106 → #158/#159 Link
+
+
+  Verify the causal relationship between #106''s implementation and #158/#159''s regression:
+
+
+  | Check | Method | Pass Criteria |
+
+  |-------|--------|---------------|
+
+  | Knowledge extraction ratios recovered | Measure word count ratios for top-10 skills
+  (same methodology as #158 Phase 0) | All skills with ratio > 2.0x in #158''s audit
+  now have ratio ≤ 2.0x or have comprehensive SKILL.md content |
+
+  | Mandatory invocation language present | Grep discipline-enforcing skills for "optional",
+  "NOT mandatory", "contextual" | Zero matches in TDD, spec-auditor, guideline-auditor,
+  skill-creator, sre-runbook, issue-review |
+
+  | Dispatch chain gates enforce skill invocation | Behavioral test: prompt agent
+  with approved plan, verify it invokes mandatory skills before implementation | Agent
+  invokes TDD, spec-auditor, build/test gate before proceeding |
+
+  | Thin task stubs replaced with comprehensive workflows | Read task files for top-10
+  skills, verify word count ≥ 500 | Each task file in the audit set has ≥ 500 words
+  |
+
+
+  ### Phase 5: Gap Analysis — What #106''s Implementation Missed
+
+
+  For each SC where content verification passes but behavioral verification fails,
+  document the gap:
+
+
+  | SC | Content Status | Behavioral Status | Gap Description | Recommended Fix |
+
+  |----|---------------|-----------------|----------------|-----------------|
+
+  | SC-4 | ? | ? | ? | ? |
+
+  | SC-5 | ? | ? | ? | ? |
+
+  | ... | ... | ... | ... | ... |
+
+
+  This gap analysis is the PRIMARY DELIVERABLE of this audit. The SC-by-SC verification
+  in Phase 2 confirms text exists; the behavioral verification in Phase 3 confirms
+  behavior matches; the gap analysis in Phase 5 documents exactly where the gap between
+  text and behavior lies.
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  - [ ] **Phase 1**: #159 restoration completeness verified — all sub-issues merged,
+  all restoration criteria met
+
+  - [ ] **Phase 2**: All 16 #106 success criteria verified — content exists on disk
+
+  - [ ] **Phase 3**: Behavioral verification run — agent actually follows clean-room
+  mandates in practice
+
+  - [ ] **Phase 4**: Causal chain verified — #158/#159 regression addressed, knowledge
+  extraction ratios recovered
+
+  - [ ] **Phase 5**: Gap analysis produced — for each SC where content ≠ behavior,
+  gap documented with recommended fix
+
+
+  ---
+
+
+  ## Reference Issues
+
+
+  - **#106** — Original spec: Universal Clean-Room Sub-Agent Dispatch (CLOSED via
+  PR #108)
+
+  - **#91** — Root cause: Verification regression (proxy evidence)
+
+  - **#98** — Precursor: Clean-room dispatch for verification-before-completion
+
+  - **#158** — Regression spec: Optional Invocation Disease + Knowledge Extraction
+  Without Enforcement
+
+  - **#159** — Restoration plan: Skill Deck Architectural Regression Restoration (plan
+  for #158)
+
+  - **#160-#168** — Sub-issues of #159 (Phase 0-6 tasks)
+
+  - **PR #108** — Merged PR implementing #106
+
+
+  ---
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | Behavioral tests may fail against restored skills | Document failures as findings
+  in gap analysis; create fix-specs for each failure |
+
+  | #159 may not fully restore all workflow content | Phase 1 catches this; audit
+  does not proceed until restoration is verified complete |
+
+  | Agent context limitations may prevent full audit | Audit is read-only (no implementation);
+  sub-agent dispatch for each verification checkpoint |
+
+  | Gap between text and behavior may be large | Expected; Phase 5 documents gaps;
+  fix-specs created separately |
+
+  | Task file word counts may be artificially inflated | Verify content quality, not
+  just word count — check for principles, workflows, examples, verification commands
+  |
+
+
+  ---
+
+
+  ## Out of Scope
+
+
+  - Implementing any fixes found by this audit
+
+  - Re-implementing #106 or #159
+
+  - Changing the sub-agent dispatch infrastructure
+
+  - Adding new behavioral tests beyond those defined in #106 and #158
+
+
+  STATUS: pending
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/185
+updated_at: '2026-12-03T18:38:35+00:00'
