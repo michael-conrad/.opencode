@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Auditor dispatch hardening: reject preloaded SCs, hard STOP on
+  missing spec_local_dir'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:12:16+00:00'
+updated_at: '2026-12-03T20:12:16+00:00'
