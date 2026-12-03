@@ -1,7 +1,86 @@
 title: '[PLAN] Universal Re-Dispatch + Poisoned-Pipeline Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Progressive Iterative Implementation Model (Commit-Anchored + Plan-Reviewed)\n\
+  \nThis plan follows the Single Concern Principle and incremental build discipline.\
+  \ Each phase group is a self-contained deliverable with mandatory verification gates.\
+  \ Groups are committed at gate boundaries — each commit serves as a rollback anchor.\
+  \ At each checkpoint, the plan is reviewed against actual implementation state and\
+  \ adjusted if needed before the next group proceeds.\n\n### Commit-Anchored + Plan-Reviewed\
+  \ Gate Model\n\n```\nFeature Branch: feature/386-387-full-enforcement\n\nCommit\
+  \ A (Gate A verified)\n│   Group A: Phases 1-3 (Guideline + Skill Rules amendments)\n\
+  │   └── VbC + Dual Auditor → PASS → git commit\n│\n├── [Plan Review A→B]\n│   ├──\
+  \ Read spec + plan vs actual Commit A state\n│   ├── Faithful? → PASS → proceed\
+  \ to Group B\n│   └── Drift detected? → ADJUST remaining phases → proceed\n│\n│\
+  \   ← ROLLBACK ANCHOR A + PLAN CHECKPOINT A\n│\nCommit B (Gate B verified)\n│  \
+  \ Group B: Phases 4-7 (Behavioral Enforcement Tests)\n│   └── VbC + Dual Auditor\
+  \ → PASS → git commit\n│\n├── [Plan Review B→C]\n│   ├── Same protocol — verify\
+  \ plan faithful after Group B deliverables\n│   └── Adjust Phases 8-9 if needed\n\
+  │\n│   ← ROLLBACK ANCHOR B + PLAN CHECKPOINT B\n│\nCommit C (Gate C verified)\n\
+  │   Group C: Phases 8-9 (Test Updates + Content Verification)\n│   └── VbC + Dual\
+  \ Auditor → PASS → git commit\n│\n├── [Plan Review C→Final]\n│   ├── Final fidelity\
+  \ check — all plan phases delivered?\n│   └── All SCs covered? → PASS → proceed\
+  \ to Pre-PR Gate\n│\nPre-PR Gate: Structural completeness → PR creation\n```\n\n\
+  ### Plan Review Protocol at Checkpoints\n\nAt each checkpoint (after a group's commit\
+  \ passes its gate), the orchestrator dispatches a clean-room **plan-review sub-agent**\
+  \ that:\n\n1. Reads the spec (#386) and plan (#387) — current state\n2. Reads the\
+  \ actual codebase state at this commit:\n   - `git diff dev...HEAD --stat` to see\
+  \ all changes so far\n   - `git log --oneline` to see delivered groups\n3. Compares\
+  \ remaining plan phases against actual state:\n   - **File conflicts?** Remaining\
+  \ plan says \"modify X\" but prior group already restructured X\n   - **Dependency\
+  \ shifts?** Plan says \"Group B produces Y for Group C\" but Group A already produced\
+  \ Y\n   - **Invalidated assumptions?** Plan assumes a pattern that prior implementation\
+  \ proved wrong\n   - **Missed deliverables?** Spec SC that no remaining phase covers\n\
+  4. Returns:\n   - `PASS` — plan is faithful, proceed to next group unchanged\n \
+  \  - `ADJUSTMENT_NEEDED {proposed_changes: [...]}` — specific phase adjustments\
+  \ needed\n5. Orchestrator applies adjustments to plan issue body, then proceeds\
+  \ with adjusted phases\n\n**Plan revision at checkpoint ≠ approval revocation.**\
+  \ These are implementation-driven adjustments under active `approved-for-pr` authorization\
+  \ — the authorization scope covers the full delivery, including necessary plan refinements\
+  \ discovered during implementation.\n\n### Rollback Semantics\n\n| Scenario | Action\
+  \ |\n|----------|--------|\n| Group B sub-agent empty | `git reset --hard HEAD`\
+  \ (back to Commit A). Discard Group B work. Re-dispatch. |\n| Group B VbC FAIL |\
+  \ Fix deliverable, re-run VbC. 3x fail → escalate. |\n| Auditor disagreement | Re-resolve\
+  \ pair, re-dispatch both. 3x → escalate. |\n| Plan review detects drift | Adjust\
+  \ remaining plan phases via plan issue body update. Proceed. |\n| Poison after Commit\
+  \ B | `git reset --hard HEAD` (back to Commit B). Discard Group C work. Commit B\
+  \ stays. |\n| Commit B was bad | `git reset --hard HEAD~1` (back to Commit A). Re-dispatch\
+  \ Group B from clean. |\n| Poisoned pipeline (orchestrator inline) | `git reset\
+  \ --hard <last-clean-commit>`. Full restart from that checkpoint. |\n\n### Per-Group\
+  \ Gate-to-Commit Protocol\n\n```\n1. Dispatch group sub-agents\n2. VbC verification\
+  \ (per-SC tool-call evidence)\n3. Dual adversarial auditor gate (cross-family PASS)\n\
+  4. git add -A && git commit -m \"feat(386): Group <X> — <summary> [VbC PASS, Auditor\
+  \ PASS]\"\n5. Verify: git status --short empty, git log -1 matches expected\n6.\
+  \ Plan review: dispatch plan-review sub-agent\n   ├── PASS → proceed to next group\n\
+  \   └── ADJUSTMENT_NEEDED → apply adjustments → proceed\n```\n\n---\n\n### Group\
+  \ A — Guideline + Skill Rules (Phases 1-3)\n\n#### Phase 1: 000-critical-rules.md\
+  \ amendments (A1-A8)\n\n- A1: Universalize critical-rules-043 — all pipeline stages\n\
+  - A2: \"Orchestrator Inline Work = Poisoned Pipeline\"\n- A2a: \"Discard on Sub-Agent\
+  \ Failure\"\n- A3: \"Tool-Recipe Dispatch\"\n- A4: 8th pre-flight row — dispatch\
+  \ context integrity\n- A5: \"RED/GREEN push\" anti-pattern\n- A6: 9th pre-flight\
+  \ row — spec/plan coherence; coherence gate (pre-RED); execution-time coherence\
+  \ detection; audit-classified remediation\n- A7: Gate Non-Waiver Principle\n- A8:\
+  \ Cost-Blind Verification Principle\n\n#### Phase 2: divide-and-conquer/SKILL.md\
+  \ amendments (B1-B9)\n\n- B1-B9: Tool-recipe prohibition, Poison Recovery Protocol,\
+  \ Discard-on-Failure, RED/GREEN push-prohibition, coherence gate, execution-time\
+  \ coherence detection, audit-classified remediation, Gate Non-Waiver, Cost-Blind\
+  \ Verification\n\n#### Phase 3: 020-go-prohibitions.md amendments (C1-C4)\n\n- C1-C4:\
+  \ Orchestrator poison, universal re-dispatch + discard, continue≠waiver, cost-blind\
+  \ prohibition\n\n#### → COMMIT A → [Plan Review A→B]\n\n---\n\n### Group B — Behavioral\
+  \ Enforcement Tests (Phases 4-7)\n\n#### Phase 4: D1-D7 (critical-rules + pipeline\
+  \ + coherence tests)\n#### Phase 5: D8-D11 (remediation + audit + non-waiver tests)\n\
+  #### Phase 6: D12-D14 (cost-blind + decomposition + isolation tests)\n#### Phase\
+  \ 7: D15-D18 (post-flight tests)\n\n#### → COMMIT B → [Plan Review B→C]\n\n---\n\
+  \n### Group C — Test Updates + Content Verification (Phases 8-9)\n\n#### Phase 8:\
+  \ Update existing test E1\n#### Phase 9: Content-verification scenario updates\n\
+  \n#### → COMMIT C → [Plan Review C→Final]\n\n---\n\n### Pre-PR Gate — Structural\
+  \ Completeness\n\n1. VbC of ALL SCs across all three commits\n2. Verify 3 commits\
+  \ present, working tree clean\n3. Dual adversarial auditor final gate\n4. PR creation\n\
+  \n### PR Strategy\n\n| Aspect | Decision |\n|--------|----------|\n| Strategy |\
+  \ Stacked — 3 gate-anchored commits in one work branch |\n| PR Count | One PR from\
+  \ work branch to dev |\n| Commit Messages | Each includes \"[VbC PASS, Auditor PASS]\"\
+  \ |\n| Plan Checkpoints | Each includes plan review before next group |\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:33:12+00:00'
-updated_at: '2026-12-03T19:33:12+00:00'
+updated_at: '2026-12-03T19:33:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/387
