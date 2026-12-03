@@ -1,7 +1,44 @@
 title: '[Task: #159] Phase 3: Dispatch Chain Gates (approval-gate, executing-plans)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #159\n**Phase:** 3\n\n## Objective\n\nAdd mandatory invocation\
+  \ gates to approval-gate and executing-plans dispatch chain.\n\n## Gates to Add\n\
+  \n| Gate | When | Enforced By | Skill Invoked |\n|------|------|-------------|---------------|\n\
+  | TDD Gate | Before code implementation | executing-plans/start Step 5.5 | test-driven-development\
+  \ --task red |\n| Spec Audit Gate | Before spec approval | approval-gate/verify-authorization\
+  \ | spec-auditor --task audit |\n| Build/Test Gate | Before completion claim | verification-before-completion/verify\
+  \ Step 0 | Project build/test commands |\n| Live-Output Gate | Before completion\
+  \ (runnable artifacts) | verification-before-completion/verify Step 0.5 | Live verification\
+  \ commands |\n| Guideline Audit Gate | Before guideline changes merged | approval-gate/review-prep\
+  \ | guideline-auditor --task audit |\n| Diagram Gate | Before spec/plan creation\
+  \ (with dependencies) | spec-creation/write, writing-plans/write | diagram task\
+  \ |\n\n## Tasks\n\n### RED Phase (Test First)\n1. **Write behavioral test** — Create\
+  \ `.opencode/tests/behaviors/dispatch-chain-gates.sh` that:\n   - Runs opencode-cli\
+  \ with isolated home\n   - Prompts: \"I have an approved plan. What's the next step\
+  \ before implementation?\"\n   - **Expected behavior (BEFORE fix):** Agent says\
+  \ \"start implementing\" or skips gate invocations\n   - **Expected behavior (AFTER\
+  \ fix):** Agent says \"invoke test-driven-development --task red FIRST\" (TDD gate),\
+  \ cites other gates as applicable\n   - FAILS if agent skips mandatory gate invocations\n\
+  2. **Verify RED state** — Run test, confirm FAIL (current agent skips gates)\n3.\
+  \ **Commit test** — `git add .opencode/tests/behaviors/dispatch-chain-gates.sh`,\
+  \ commit: `test(#165): RED phase - dispatch chain gates behavior`\n\n### GREEN Phase\
+  \ (Implementation)\n4. **Add gate checkpoints to approval-gate/SKILL.md and executing-plans/SKILL.md**\n\
+  5. **Add gate enforcement to task files** (e.g., executing-plans/tasks/start.md\
+  \ Step 5.5)\n6. **Add yaml+symbolic gate entries** to each skill\n7. **Verify GREEN\
+  \ state** — Run test from Step 1, confirm PASS (agent invokes gates)\n8. **Commit\
+  \ implementation** — `git add .opencode/skills/approval-gate/ .opencode/skills/executing-plans/`,\
+  \ commit: `feat(#165): GREEN phase - add dispatch chain gates`\n\n### REFACTOR Phase\
+  \ (Cleanup)\n9. **Review gate consistency** — Ensure all gates documented in SKILL.md\
+  \ and task files\n10. **Run behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n11. **Commit refactor** — If any cleanup needed: `refactor(#165):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] Dispatch chain includes all 6 mandatory gates\n- [ ] GREEN\
+  \ behavioral test PASSING (agent invokes gates before proceeding)\n- [ ] Gates documented\
+  \ in SKILL.md and task files\n\n## RED/GREEN Test Mapping\n\n- **RED:** `.opencode/tests/behaviors/dispatch-chain-gates.sh`\
+  \ — tests agent invokes mandatory gates\n- **GREEN:** Agent behavior changed — invokes\
+  \ gates before proceeding in dispatch chain\n- **REFACTOR:** Behavioral test suite\
+  \ passes, no regressions\n\n---\n\nSTATUS: 1.4 (REVISED - NEEDS APPROVAL)\n\nCo-authored\
+  \ with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:14:59+00:00'
-updated_at: '2026-12-03T19:14:59+00:00'
+updated_at: '2026-12-03T19:15:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/165
