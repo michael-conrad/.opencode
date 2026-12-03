@@ -1,8 +1,163 @@
 title: '[SPEC-FIX] Platform Routing Bypass — agents call github_* MCP tools directly
   on gitbucket platform'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC: Platform Routing Bypass — agents call `github_*` MCP tools directly\
+  \ on gitbucket platform\n\n## STATUS: 1.1 (REVISED — NEEDS APPROVAL)\n\n## Problem\n\
+  \nAI agents bypass the `issue-operations` dispatcher and call `github_*` MCP tools\
+  \ directly when `github.platform=gitbucket`. The observed reasoning flow:\n\n```\n\
+  Since github.platform=gitbucket, I should use the gitbucket-api tool.\nBut that\
+  \ path seems wrong. Let me try another approach — use github_issue_read\nsince the\
+  \ MCP should handle GitBucket through the github_* tools.\n\nActually, since this\
+  \ is a GitBucket platform but the system has github_* tools,\nI should use those.\n\
+  ```\n\nTwo distinct bugs:\n1. **Platform routing confusion:** Agent reasons that\
+  \ `github_*` MCP tools \"should handle\" GitBucket because GitBucket mimics the\
+  \ GitHub API\n2. **Skill bypass:** Agent skips the `issue-operations` dispatcher\
+  \ entirely, which already contains the routing logic\n\n## Root Cause\n\n1. **No\
+  \ critical rule prohibits platform routing bypass.** `000-critical-rules.md` has\
+  \ \"Wrong API Routing for Submodule/Sub-folder Repos\" but nothing about wrong platform\
+  \ API routing\n2. **No critical rule prohibits bypassing `issue-operations` dispatcher.**\
+  \ Gate 1 in `issue-operations/SKILL.md` covers `github_issue_write` and `github_add_issue_comment`\
+  \ but only for byline/label enforcement — not for platform routing\n3. **`issue-operations`\
+  \ lacks read/query tasks.** Skills that need read operations (issue reads, PR reads,\
+  \ label checks, sub-issue queries) have no routing target — they call `github_*`\
+  \ MCP directly because there's no alternative\n4. **Platform sub-skills lack exclusivity\
+  \ constraints.** `github-mcp/SKILL.md` doesn't state \"GitHub-only\", `gitbucket-api/SKILL.md`\
+  \ doesn't state \"must only be reached through dispatcher\"\n5. **Agent deliberation\
+  \ is not prohibited.** Nothing prevents the agent from reasoning about which platform\
+  \ API to use — the routing should be automatic and non-negotiable\n\n**Root Cause\
+  \ → Phase Mapping:**\n\n| RC # | Root Cause | Phase |\n|------|-----------|-------|\n\
+  | RC-1 | No critical rule for platform routing bypass | Phase 1 |\n| RC-2 | No critical\
+  \ rule for `issue-operations` dispatcher bypass | Phase 1 |\n| RC-3 | `issue-operations`\
+  \ lacks read/query tasks | Phase 2 |\n| RC-4 | Platform sub-skills lack exclusivity\
+  \ constraints | Phase 3 |\n| RC-5 | Agent deliberation not prohibited | Phase 1\
+  \ |\n\n## Fix Approach\n\n**Single routing point:** All platform-conditional issue/PR\
+  \ operations MUST route through the `issue-operations` dispatcher. The agent NEVER\
+  \ chooses the platform API — the dispatcher does. The agent's job is: \"I need to\
+  \ read issue #N\" → invoke `issue-operations --task read-issue` → done.\n\n**Zero\
+  \ deliberation:** The agent MUST NOT reason about which platform API to use. The\
+  \ `github_*` MCP tools are GitHub-only. The `gitbucket-api` CLI is GitBucket-only.\
+  \ The dispatcher selects based on `github.platform`. No agent judgment is permitted.\n\
+  \n**Both layers:** Critical rule (unconditional) + skill enforcement (at dispatch\
+  \ points) + platform exclusivity docs (in sub-skills).\n\n## Phases\n\n### Phase\
+  \ 1: Critical Violation + Guideline Expansion\n\nAdd to `000-critical-rules.md`\
+  \ a new critical violation: \"Platform Routing Bypass.\"\n\n**Rule:** Any direct\
+  \ `github_*` MCP tool call or `gitbucket-api` CLI call for issue/PR operations outside\
+  \ of `issue-operations/platforms/` is a CRITICAL GUIDELINE VIOLATION when `github.platform`\
+  \ is set.\n\n- \U0001F6AB FORBIDDEN: Calling `github_issue_write`, `github_issue_read`,\
+  \ `github_add_issue_comment`, `github_pull_request_read`, `github_list_pull_requests`,\
+  \ `github_create_pull_request`, `github_list_issues`, `github_search_issues`, `github_sub_issue_write`,\
+  \ or any other `github_*` MCP tool for issue/PR operations outside of `issue-operations/platforms/`\n\
+  - \U0001F6AB FORBIDDEN: Calling `gitbucket-api` CLI tool for issue/PR operations\
+  \ outside of `issue-operations/platforms/`\n- \U0001F6AB FORBIDDEN: Reasoning about\
+  \ which platform API to use — \"since github.platform=gitbucket, maybe github_*\
+  \ tools will work\" is a CRITICAL violation\n- \U0001F6AB FORBIDDEN: Using `github_*`\
+  \ MCP tools on gitbucket platform because \"GitBucket implements the GitHub API\"\
+  \n- ✅ REQUIRED: All issue/PR operations route through `issue-operations --task <task>`,\
+  \ which handles platform routing automatically\n- ✅ REQUIRED: The agent NEVER selects\
+  \ a platform API — the dispatcher selects based on `github.platform`\n\n```yaml+symbolic\n\
+  \  - id: critical-rules-044\n    title: \"Platform routing bypass — direct github_*\
+  \ or gitbucket-api calls outside issue-operations dispatcher\"\n    conditions:\n\
+  \      all:\n        - \"github.platform is set\"\n        - \"direct_platform_api_call\
+  \ == true\"\n        - \"call_location NOT IN issue-operations/platforms/\"\n  \
+  \  actions:\n      - HALT\n      - ROUTE_THROUGH(issue-operations)\n    conflicts_with:\
+  \ []\n    requires: []\n    triggers: [issue-operations, git-workflow, spec-auditor,\
+  \ verification-before-completion, approval-gate, sync-guidelines, pr-creation-workflow,\
+  \ receiving-code-review, issue-review, writing-plans, spec-creation]\n    source:\
+  \ \"000-critical-rules.md §Platform Routing Bypass\"\n```\n\nExpand `060-tool-usage.md`\
+  \ §1 \"API Client Mandatory\" to include:\n- Platform routing is mandatory — `github_*`\
+  \ MCP tools are for `github.platform=github` only\n- When `github.platform=gitbucket`,\
+  \ ALL issue/PR operations MUST route through `issue-operations` dispatcher\n- Deliberation\
+  \ about platform API selection is prohibited\n\n### Phase 2: New Read/Query Tasks\
+  \ in `issue-operations`\n\nAdd tasks to `issue-operations` so every dispatch point\
+  \ has a routing target:\n\n| New Task | Purpose | Replaces Direct Calls In |\n|----------|---------|-------------------------|\n\
+  | `read-issue` | Read issue body, state, labels | spec-auditor, verification-before-completion,\
+  \ approval-gate, issue-review, writing-plans, spec-creation |\n| `read-comments`\
+  \ | Read issue comments | approval-gate, issue-review |\n| `read-labels` | Read\
+  \ issue labels | approval-gate, writing-plans |\n| `read-sub-issues` | Read sub-issues\
+  \ of a parent | approval-gate, cleanup, verification-before-completion |\n| `update-issue`\
+  \ | Update issue body (with body-preservation safeguard) | spec-auditor |\n| `read-pr`\
+  \ | Read PR details including merge status | git-workflow/cleanup, verification-before-completion,\
+  \ git-workflow/check-pr |\n| `list-prs` | List PRs with optional filters | git-workflow/cleanup,\
+  \ git-workflow/check-pr |\n\nEach task internally routes to the correct platform\
+  \ sub-skill based on `github.platform`. The calling skill never knows which platform\
+  \ is being used.\n\n### Phase 3: Platform Exclusivity Documentation\n\n**`github-mcp/SKILL.md`:**\n\
+  - Add \"GitHub-Only\" disclaimer at the top\n- State: \"This platform sub-skill\
+  \ MUST NOT be invoked when `github.platform != github`. All issue/PR operations\
+  \ MUST route through `issue-operations` dispatcher, which selects the correct platform\
+  \ sub-skill.\"\n- Document that `github_*` MCP tools communicate with GitHub's API\
+  \ — they do NOT automatically switch to GitBucket endpoints\n\n**`gitbucket-api/SKILL.md`:**\n\
+  - Add exclusivity mandate\n- State: \"This platform sub-skill MUST only be reached\
+  \ through the `issue-operations` dispatcher. Direct invocation of `gitbucket-api`\
+  \ CLI outside of `issue-operations/platforms/` is a CRITICAL violation.\"\n- Document\
+  \ that the `gitbucket-api` CLI handles GitBucket-specific workarounds (PATCH 404\
+  \ fallback, sub-issue comment linking, iterative search) that `github_*` tools cannot\
+  \ provide\n\n### Phase 4: Update All Dispatch Points\n\nUpdate each of the 13 identified\
+  \ dispatch points to route through `issue-operations` instead of calling `github_*`\
+  \ MCP tools directly:\n\n| # | Skill | Current Direct Call | Routing Target |\n\
+  |---|-------|-------------------|----------------|\n| 1 | `issue-operations/SKILL.md`\
+  \ Gate 1 | Already routes internally | Expand gate to cover ALL operations, not\
+  \ just creation/comment |\n| 2 | `git-workflow/tasks/cleanup.md` | `github_pull_request_read`,\
+  \ `github_issue_read`, `github_issue_write`, `github_list_pull_requests` | `issue-operations\
+  \ --task read-pr`, `--task read-issue`, `--task read-sub-issues`, `--task close`,\
+  \ `--task list-prs` |\n| 3 | `git-workflow/tasks/check-pr.md` | `github_list_pull_requests`\
+  \ | `issue-operations --task list-prs` |\n| 4 | `git-workflow/SKILL.md` | `github_create_pull_request`\
+  \ (already gated) | Verify gate covers platform routing |\n| 5 | `spec-auditor/SKILL.md`\
+  \ | `github_issue_write(method=update)`, `github_issue_read(method=get)` | `issue-operations\
+  \ --task update-issue`, `--task read-issue` |\n| 6 | `verification-before-completion/SKILL.md`\
+  \ | `github_pull_request_read`, `github_issue_read` | `issue-operations --task read-pr`,\
+  \ `--task read-issue`, `--task verify-merge` |\n| 7 | `sync-guidelines/SKILL.md`\
+  \ | `github_issue_write` | `issue-operations --task creation` |\n| 8 | `approval-gate`\
+  \ (various tasks) | `github_issue_read`, `github_issue_read(method=get_comments)`,\
+  \ `github_issue_read(method=get_labels)`, `github_issue_read(method=get_sub_issues)`\
+  \ | `issue-operations --task read-issue`, `--task read-comments`, `--task read-labels`,\
+  \ `--task read-sub-issues` |\n| 9 | `issue-review/SKILL.md` | `github_issue_read`\
+  \ | `issue-operations --task read-issue`, `--task read-comments` |\n| 10 | `writing-plans/SKILL.md`\
+  \ | `github_issue_read` | `issue-operations --task read-issue`, `--task read-labels`\
+  \ |\n| 11 | `spec-creation/SKILL.md` | `github_issue_read` | `issue-operations --task\
+  \ read-issue` |\n| 12 | `pr-creation-workflow/SKILL.md` | `github_pull_request_read`,\
+  \ `github_create_pull_request` | `issue-operations --task read-pr` (create PR stays\
+  \ in git-workflow) |\n| 13 | `receiving-code-review/SKILL.md` | `github_pull_request_read`\
+  \ | `issue-operations --task read-pr` |\n\n### Phase 5: Behavioral Enforcement Test\n\
+  \nCreate a behavioral enforcement test at `.opencode/tests/behaviors/platform-routing-bypass.sh`\
+  \ that verifies:\n\n1. When `github.platform=gitbucket`, agent does NOT call `github_issue_read`\
+  \ directly\n2. When `github.platform=gitbucket`, agent routes through `issue-operations\
+  \ --task read-issue`\n3. Agent does NOT reason about platform API selection (\"\
+  maybe github_* tools work on gitbucket\")\n4. When `github.platform=github`, agent\
+  \ still routes through `issue-operations` (consistent behavior)\n\n## Acceptance\
+  \ Criteria\n\n| SC # | Criterion | Verification |\n|-------|-----------|-------------|\n\
+  | SC-1 | New critical violation exists in `000-critical-rules.md` for platform routing\
+  \ bypass | `grep` finds \"Platform Routing Bypass\" section with FORBIDDEN/REQUIRED\
+  \ rules |\n| SC-2 | `060-tool-usage.md` §1 expanded with platform routing mandate\
+  \ | `grep` finds platform routing language in API Client Mandatory section |\n|\
+  \ SC-3 | `issue-operations` has `read-issue`, `read-comments`, `read-labels`, `read-sub-issues`,\
+  \ `update-issue`, `read-pr`, `list-prs` tasks | Each task file exists and routes\
+  \ to platform sub-skill based on `github.platform` |\n| SC-4 | `github-mcp/SKILL.md`\
+  \ has \"GitHub-Only\" disclaimer | `grep` finds exclusivity constraint |\n| SC-5\
+  \ | `gitbucket-api/SKILL.md` has exclusivity mandate | `grep` finds \"MUST only\
+  \ be reached through issue-operations dispatcher\" |\n| SC-6 | All 13 dispatch points\
+  \ updated to route through `issue-operations` | `grep -r --exclude-dir=platforms\
+  \ \"github_issue_read\\|github_issue_write\\|github_pull_request_read\\|github_list_pull_requests\\\
+  |github_add_issue_comment\\|github_search_issues\\|github_sub_issue_write\" .opencode/skills/`\
+  \ returns zero hits outside of `issue-operations/platforms/` |\n| SC-7 | `issue-operations/SKILL.md`\
+  \ Gate 1 expanded to cover ALL operations | Gate text covers reads, not just creation/comment\
+  \ |\n| SC-8 | Behavioral enforcement test passes: (a) no `github_*` direct calls\
+  \ on gitbucket, (b) routing through `issue-operations`, (c) no platform deliberation,\
+  \ (d) consistent behavior on github | `bash .opencode/tests/behaviors/platform-routing-bypass.sh`\
+  \ exits 0 |\n\n## Dependencies\n\nNone — this is a standalone fix.\n\n## Risks\n\
+  \n| Risk | Impact | Mitigation |\n|------|--------|-----------|\n| Read task overhead\
+  \ | Extra routing call for simple reads | Tasks are thin dispatchers — minimal overhead\
+  \ |\n| Breaking existing skill task references | Skills reference `github_issue_read`\
+  \ in verification tables | Phase 4 updates all references |\n| Platform sub-skill\
+  \ capability gaps | Some read operations may not exist in `gitbucket-api` CLI |\
+  \ Add needed commands to CLI; most already exist (`issue`, `issues`, `prs`) |\n\n\
+  ## Non-Requirements\n\n- Renaming `github_*` MCP tools (out of scope — MCP server\
+  \ concern)\n- Adding GitBucket-specific MCP tools (separate infra change)\n- Changing\
+  \ `session-init` output format (already emits `github.platform`)\n\n## Revision\
+  \ Notes\n\n- 1.0: Initial spec\n- 1.1: Merged SC-9 into SC-8 as sub-assertions;\
+  \ added root-cause-to-phase mapping table; added `yaml+symbolic` enforcement rules;\
+  \ fixed SC-6 verification command to use `--exclude-dir=platforms`; specified concrete\
+  \ test file path for SC-8\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:21:19+00:00'
-updated_at: '2026-12-03T19:21:19+00:00'
+updated_at: '2026-12-03T19:21:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/261
