@@ -1,7 +1,91 @@
 title: '[SPEC] Document Ollama/Ollama-Cloud Hard-wired Dependency in README and Docs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Document Ollama/Ollama-Cloud Hard-wired Dependency in README and Docs\n\
+  \n**STATUS: 2.0 (REVISED)**\n\n## Summary\n\nThe `.opencode` skilldeck is hard-wired\
+  \ to use Ollama as its model provider — both locally (via `ollama` CLI) and via\
+  \ `ollama-cloud` (Ollama's cloud-hosting service). This dependency is pervasive\
+  \ at every layer of the agent framework (agents, tools, behavioral tests, audit\
+  \ workflows, and configuration) but is never explicitly called out in the README\
+  \ or docs. A user pulling this repo as a git submodule has no upfront signal that\
+  \ Ollama/ollama-cloud is mandatory infrastructure.\n\nThis spec covers:\n1. Identifying\
+  \ all dependency touchpoints\n2. Adding a prominent `## Runtime Dependencies` section\
+  \ to README.md\n3. Adding/improving `ollama-probe` and `resolve-models` tool documentation\n\
+  4. Ensuring the `docs/` directory covers the dependency\n\n## Dependency Relationship\
+  \ (Broad Strokes)\n\n**Model tier:** EVERY AI agent dispatched by the skilldeck\
+  \ runs on Ollama-provided models.\n\n| Layer | Ollama Footprint |\n|---|---|\n|\
+  \ **Agent definitions** (`agents/auditor-*.md`) | All 4 auditor agents hard-code\
+  \ `model: ollama/:cloud` |\n| **Behavioral tests** (`tests/behaviors/`) | Default\
+  \ test model: `ollama/ornith:35b-256k`; `helpers.sh` sources `default-model.sh`\
+  \ for model resolution |\n| **Content-verification tests** (`test-enforcement.sh`)\
+  \ | Default model: `ollama/ornith:35b-256k` |\n| **Auditor pool** (`tests/qualification/qualified-auditor-pool.sh`)\
+  \ | 4 audited models, all `:cloud`-suffixed via Ollama (deepseek-v4-flash, gemma4,\
+  \ mistral-large-3, qwen3.5) |\n| **Adversarial audit** (`skills/adversarial-audit/`)\
+  \ | Cross-family cross-validation dispatches dual Ollama models per audit via `resolve-models`\
+  \ |\n| **Tooling** (`tools/ollama-probe`, `tools/resolve-models`) | Dedicated tools\
+  \ for probing local Ollama server and resolving auditor model pairs |\n| **Guidelines**\
+  \ (`020-go-prohibitions.md`) | References `ollama-probe hw` as mandatory hardware\
+  \ assessment step |\n\n**Zero-fallback:** There is no abstraction layer or alternate\
+  \ provider. If Ollama is not installed and `ollama-cloud` is not accessible, the\
+  \ skilldeck cannot dispatch agents.\n\n## Configuration Information for Users\n\n\
+  ### Prerequisites\n\n| Requirement | Minimum | Recommended |\n|---|---|---|\n| **Ollama**\
+  \ (local) | Installed, reachable at `localhost:11434` | `curl -fsSL https://ollama.com/install.sh\
+  \ | sh` |\n| **ollama-cloud** | Token configured (via `ollama login` or env) for\
+  \ cloud model access | Verified via `ollama list` — cloud models show SIZE of `\"\
+  -\"` |\n| **VRAM** (for local models) | 8 GB for a ≥7B model | 16 GB+ for multiple\
+  \ concurrent models |\n| **Hardware probe** | `ollama-probe hw` must return VRAM\
+  \ ≥ 8 GB | Run at session start to validate capacity |\n\n### Key Configuration\
+  \ Points\n\n1. **Default test model:** `DEFAULT_TEST_MODEL` env var (default: `ollama/ornith:35b-256k`),\
+  \ sourced from `tools/default-model.sh` — the single source of truth for all behavioral\
+  \ and content-verification test model selection\n2. **Agent model definitions:**\
+  \ `agents/auditor-*.md` files (model line in YAML frontmatter, editable per-user\
+  \ preference)\n3. **Qualified auditor pool:** `tests/qualification/qualified-auditor-pool.sh`\
+  \ (static list — do not add unqualified models)\n4. **Auditor model resolution:**\
+  \ `tools/resolve-models` scans `agents/auditor-*.md` and cross-references the qualified\
+  \ pool to select 2 auditors from different families\n\n### Model Name Convention\n\
+  \nTwo formats are used interchangeably:\n- `ollama/:cloud` — used in agent definitions\
+  \ and behavioral test helpers\n- `ollama-cloud/` — used in content-verification\
+  \ tests and guideline examples\n\nBoth resolve to the same Ollama cloud model namespace.\n\
+  \n## Acceptance Criteria\n\n| # | Criteria | Evidence |\n|---|---|---|\n| **SC1**\
+  \ | README.md has a `## Runtime Dependencies` section listing Ollama/ollama-cloud\
+  \ as mandatory, with a table of touchpoints | grep for `## Runtime Dependencies`\
+  \ in README.md; confirm table with >= 5 rows |\n| **SC2** | README.md includes a\
+  \ `## Model Configuration` section documenting `DEFAULT_TEST_MODEL`, agent definition\
+  \ files, and the qualified auditor pool | grep for `## Model Configuration` in README.md;\
+  \ confirm `DEFAULT_TEST_MODEL` is listed alongside agent file and pool references\
+  \ |\n| **SC3** | `ollama-probe` and `resolve-models` are self-documenting — `--help`\
+  \ flag works on both tools, returning usage information with flag descriptions and\
+  \ examples. If `--help` is missing on either tool, it MUST be added as part of implementation.\
+  \ | Run `.opencode/tools/ollama-probe --help` and `.opencode/tools/resolve-models\
+  \ --help`; both must return non-empty output listing flags and usage |\n| **SC4**\
+  \ | `docs/` contains `model-dependency.md` explaining the Ollama/ollama-cloud dependency\
+  \ with the touchpoint table, prerequisites, and configuration points from this spec\
+  \ | glob for `.opencode/docs/model-dependency.md`; read verify touchpoint table\
+  \ present |\n| **SC5** | No behavior changes — existing tests, skills, and workflows\
+  \ continue to function identically | Documentation-only change; trivially satisfied\
+  \ |\n\n## Fix Approach\n\n1. **README.md** — Add two new sections after existing\
+  \ `## Features`:\n   - `## Runtime Dependencies` — mandatory Ollama/ollama-cloud,\
+  \ broad-strokes table from spec body\n   - `## Model Configuration` — `DEFAULT_TEST_MODEL`\
+  \ env var, agent definition files, qualification pool from spec body\n2. **Tool\
+  \ self-documentation** — Verify `--help` support on `tools/ollama-probe` and `tools/resolve-models`:\n\
+  \   - Run `--help` on each tool\n   - If `--help` already exists and returns flag\
+  \ descriptions: PASS — no change needed\n   - If `--help` is missing or returns\
+  \ empty output: add standard Unix `--help`/`-h` case block with flag descriptions,\
+  \ options, output format, and usage examples. Commit as `fix: add --help to ollama-probe\
+  \ and resolve-models`\n3. **docs/** — Create `docs/model-dependency.md` with comprehensive\
+  \ dependency explanation using content from this spec's Dependency Relationship\
+  \ and Configuration Information sections\n4. **No source/skill/guideline changes**\
+  \ — this is documentation-only; no behavior changes\n\n## Revision Notes\n\n| Version\
+  \ | Date | Description |\n|---|---|---|\n| **1.0** | 2025-05-05 | Initial draft\
+  \ |\n| **1.1** | 2025-05-05 | SC3 reworked from ambiguous \"verify --help support\"\
+  \ to concrete self-documenting mandate: add `--help` if missing. SC1/SC2 evidence\
+  \ columns tightened with specific grep targets. SC4 evidence tightened with glob+read\
+  \ verification. |\n| **2.0** | 2026-07-01 | Updated for codebase drift: 4 auditors\
+  \ (was 9), `resolve-models` (was `ollama-model-resolve`), `default-model.sh` as\
+  \ single source of truth, `DEFAULT_TEST_MODEL` as sole env var (removed `BEHAVIOR_MODEL`,\
+  \ `ENFORCEMENT_TEST_MODEL`, `BEHAVIOR_ADVERSARIAL_TEST_MODEL`). SC3 targets `resolve-models`\
+  \ instead of removed `ollama-model-resolve`. SC5 simplified to trivially-satisfied\
+  \ for doc-only changes. |\n\n---\n\nCo-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:33:34+00:00'
-updated_at: '2026-12-03T19:33:34+00:00'
+updated_at: '2026-12-03T19:33:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/393
