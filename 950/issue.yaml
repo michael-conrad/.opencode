@@ -1,6 +1,90 @@
 number: 950
 title: '[SPEC] Fix submodule tag protocol — codify suffix convention, prevent ad-hoc
   tag names, enforce dev-tip anchor'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
+- approved-for-implementation
 github_url: https://github.com/michael-conrad/.opencode/issues/950
 status: closed
+body: '## Intent
+
+
+  One unified tag suffix rule across the entire project. No more ad-hoc suffixes.
+  Agent must never invent `-phase1`, `-feature-tip`, or any other non-conforming suffix.
+
+
+  ## Canonical Tag Convention
+
+
+  Defined in `git-workflow/SKILL.md` §Tag Convention. Single rule for ALL tag types:
+
+
+  **Suffix Rule:** Tag suffix MUST be derived from the submodule directory name in
+  `.gitmodules` (e.g., `.opencode` → `-opencode`). DO NOT use issue title, phase name,
+  or any ad-hoc string.
+
+
+  | Tag Type | Format | Example |
+
+  |----------|--------|---------|
+
+  | Hash permanence | `<parent>/<issue>-<submodule>` | `opencode-config/950-opencode`
+  |
+
+  | Checkpoint | `<parent>/checkpoint/<issue>/phase-<N>-<submodule>` | `opencode-config/checkpoint/391/phase-1-opencode`
+  |
+
+  | Release | `<parent>/v<version>` | `opencode-config/v0.1.1` |
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `skills/git-workflow/SKILL.md` | §Tag Convention added — canonical definition
+  (DONE) |
+
+  | `skills/git-workflow/tasks/provenance/dev-push-provenance.md` | Fix Tier 3 tagging:
+  replace `<sub>` template strings with `<submodule>` suffix derivation per unified
+  convention |
+
+  | `tests/behaviors/submodule-tag-prework.sh` | Rewrite to artifact-only generator
+  paradigm per `tests/AGENTS.md`; verify `-opencode` suffix in agent dispatch |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|-------------------|
+
+  | SC-1 | `dev-push-provenance.md` Tier 3 tagging uses `<parent>/<issue>-<submodule>`
+  format with suffix derived from submodule dir name | `string` | `grep ''issue-number-<submodule>\|opencode\|submodule
+  directory name'' skills/git-workflow/tasks/provenance/dev-push-provenance.md` |
+
+  | SC-2 | `git-workflow/SKILL.md` has §Tag Convention with suffix rule and tag type
+  table | `string` | `grep ''Tag Convention'' skills/git-workflow/SKILL.md` |
+
+  | SC-3 | Behavioral test `tests/behaviors/submodule-tag-prework.sh` is artifact-only
+  generator (no assert_*, no OVERALL_RESULT, exit 0) and verifies `-opencode` suffix
+  | `string` + `behavioral` | `grep -c ''assert_\|OVERALL_RESULT'' tests/behaviors/submodule-tag-prework.sh`
+  == 0; script exits 0 |
+
+  | SC-4 | Behavioral test asserts ad-hoc suffixes NOT present | `behavioral` | `assert_forbidden_pattern_absent
+  ''-phase1\|-feature-tip\|-spec-revision\|-parent-start\|-submodule-start''` |
+
+
+  ## Change Control
+
+
+  - This spec establishes the suffix rule. All other specs (#391) reference it via
+  `git-workflow/SKILL.md` §Tag Convention as the canonical source.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/950
+updated_at: '2026-12-03T18:40:43+00:00'
