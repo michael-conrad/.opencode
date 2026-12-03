@@ -1,8 +1,95 @@
 title: Create skill validator that strictly enforces official OpenCode spec - reject
   unknown fields
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe current `validate_skill_cards.py` script enforces custom\
+  \ requirements that don't exist in the official OpenCode skill loading spec:\n\n\
+  | Requirement | Official OpenCode Docs | Current Script |\n|-------------|------------------------|----------------|\n\
+  | `name` | ✅ required, regex `^[a-z0-9]+(-[a-z0-9]+)*$` | ✅ required |\n| `description`\
+  \ | ✅ required, 1-1024 chars | ✅ required |\n| `license` | optional | Accepts any,\
+  \ doesn't validate |\n| `compatibility` | optional | Accepts any, doesn't validate\
+  \ |\n| `metadata` | optional, string-to-string map | ❌ Not checked |\n| Unknown\
+  \ fields | **Ignored by loader** | Treated as REQUIRED |\n| Custom checks | ❌ NOT\
+  \ in spec | REQ-2/3/4 enforced |\n\n**And critically:** The script is PERMISSIVE\
+  \ when it should be STRICT:\n- Unknown top-level fields (like `type`, `provenance`)\
+  \ should be **REJECTED**, not ignored\n- Custom fields belong under `metadata`,\
+  \ not as top-level keys\n\n**Verified count (2026-05-07, adversarial audit + manual\
+  \ verification):**\n- Total SKILL.md files: **46**\n- Files with BOTH `type` AND\
+  \ `provenance` at top-level: **45**\n- Files missing both: **1** (completion-core/SKILL.md\
+  \ only)\n\n## Official Spec Requirements\n\nFrom https://opencode.ai/docs/skills:\n\
+  \n### Required Fields\n- `name` (required):\n  - 1-64 characters\n  - Lowercase\
+  \ alphanumeric with single hyphen separators\n  - Cannot start or end with `-`\n\
+  \  - Cannot contain consecutive `--`\n  - Must match directory name\n  - Regex:\
+  \ `^[a-z0-9]+(-[a-z0-9]+)*$`\n\n- `description` (required):\n  - 1-1024 characters\n\
+  \n### Optional Fields\n- `license` (optional): Any string\n- `compatibility` (optional):\
+  \ Any string\n- `metadata` (optional): Must be a string-to-string map if present\n\
+  \n### Constraint\n- **Unknown top-level fields**: REJECTED (spec says they're ignored,\
+  \ but validator should enforce clean files)\n- Frontmatter must be valid YAML\n\n\
+  ## Proposed Solution\n\nCreate a new `validate_skill_cards.py` from scratch that:\n\
+  \n1. **STRICTLY validates official requirements:**\n   - `name` present + regex\
+  \ + matches directory name\n   - `description` present + length constraint\n   -\
+  \ Optional fields (`license`, `compatibility`) have correct types (string)\n   -\
+  \ `metadata` if present is string-to-string map\n   - **REJECT unknown top-level\
+  \ fields** (anything not in {name, description, license, compatibility, metadata})\n\
+  \n2. **No custom checks - official spec ONLY:**\n   - Remove REQ-2 (placeholder\
+  \ enforcement)\n   - Remove REQ-3 (Worktree Mode section)\n   - Remove REQ-4 (provenance\
+  \ validation)\n\n3. **Exit codes:**\n   - `0` = PASS (all constraints met, no unknown\
+  \ fields)\n   - `1` = FAIL (missing required, constraint violation, OR unknown fields)\n\
+  \   - JSON output for CI integration\n\n4. **Clear error messages:**\n   - \"Unknown\
+  \ top-level field 'type' - move under metadata key\"\n   - \"Name must match directory\
+  \ 'my-skill', got 'my-skill-v2'\"\n   - \"Description must be 1-1024 chars, got\
+  \ 2048\"\n\n## Examples\n\n### PASS\n```yaml\n---\nname: git-workflow\ndescription:\
+  \ Use when creating a branch, committing, or creating a PR.\nlicense: MIT\ncompatibility:\
+  \ opencode\nmetadata:\n  type: discipline-enforcing\n  provenance: AI-generated\n\
+  \  audience: maintainers\n---\n```\n\n### FAIL (unknown top-level field)\n```yaml\n\
+  ---\nname: git-workflow\ndescription: Use when creating a branch, committing, or\
+  \ creating a PR.\ntype: discipline-enforcing        # ← REJECTED: unknown field\n\
+  provenance: AI-generated          # ← REJECTED: unknown field\nlicense: MIT\ncompatibility:\
+  \ opencode\n---\n```\n**Error:** `Unknown top-level fields: type, provenance. Move\
+  \ under 'metadata' key.`\n\n### FAIL (name doesn't match directory)\nDirectory:\
+  \ `skills/git-workflow/`\n```yaml\nname: git-workflow-v2\n```\n**Error:** `Name\
+  \ must match directory 'git-workflow', got 'git-workflow-v2'`\n\n### FAIL (invalid\
+  \ name regex)\n```yaml\nname: Git-Workflow\n```\n**Error:** `Name must be lowercase\
+  \ alphanumeric with hyphens, got 'Git-Workflow'`\n\n## Migration\n\nAfter creating\
+  \ the strict validator:\n\n1. **45 current SKILL.md files** with unknown top-level\
+  \ fields will FAIL (verified)\n2. **1 file already compliant** (completion-core\
+  \ lacks type/provenance)\n3. Create migration script to move custom fields under\
+  \ `metadata`\n4. Re-validate after migration\n\n## Acceptance Criteria\n\n- [ ]\
+  \ New validator validates ONLY official OpenCode spec fields\n- [ ] Unknown top-level\
+  \ fields are REJECTED with clear error message\n- [ ] All regex constraints enforced:\
+  \ `^[a-z0-9]+(-[a-z0-9]+)*$`\n- [ ] All length constraints enforced: name 1-64,\
+  \ description 1-1024\n- [ ] Name must match directory name\n- [ ] `metadata` must\
+  \ be string-to-string map if present\n- [ ] Exit code `1` for ANY spec violation\
+  \ (including unknown fields)\n- [ ] `--json` output for CI integration\n- [ ] No\
+  \ custom enforcement checks (REQ-2/3/4 removed)\n\n---\n\n## Adversarial Audit Evidence\
+  \ Claims (Unambiguous)\n\nThese claims are designed for independent verification\
+  \ by dual cross-family auditors. Each claim is structural/factual with no inference\
+  \ required.\n\n### Documentation Claims (verify against https://opencode.ai/docs/skills)\n\
+  \n1. **CLAIM 1:** The page at https://opencode.ai/docs/skills contains the text\
+  \ `^[a-z0-9]+(-[a-z0-9]+)*$`\n2. **CLAIM 2:** The page at https://opencode.ai/docs/skills\
+  \ contains the text `1-1024 characters` in relation to the `description` field\n\
+  3. **CLAIM 3:** The page at https://opencode.ai/docs/skills contains the text `1–64\
+  \ characters` in relation to the `name` field\n4. **CLAIM 4:** The page at https://opencode.ai/docs/skills\
+  \ contains the text `Not start or end with -` (or equivalent phrasing)\n5. **CLAIM\
+  \ 5:** The page at https://opencode.ai/docs/skills contains the text `Not contain\
+  \ consecutive --` (or equivalent phrasing)\n6. **CLAIM 6:** The page at https://opencode.ai/docs/skills\
+  \ contains the text `Match the directory name that contains SKILL.md` (or equivalent\
+  \ phrasing)\n7. **CLAIM 7:** The page at https://opencode.ai/docs/skills lists `license`\
+  \ with the label `(optional)`\n8. **CLAIM 8:** The page at https://opencode.ai/docs/skills\
+  \ lists `compatibility` with the label `(optional)`\n9. **CLAIM 9:** The page at\
+  \ https://opencode.ai/docs/skills describes `metadata` as `string-to-string map`\
+  \ (or equivalent phrasing)\n10. **CLAIM 10:** The page at https://opencode.ai/docs/skills\
+  \ contains the text `Unknown frontmatter fields are ignored` (or equivalent phrasing)\n\
+  \n### Filesystem Claims (verify via glob/grep)\n\n11. **CLAIM 11:** Running `find\
+  \ .opencode/skills -name \"SKILL.md\" | wc -l` returns exactly `46`\n12. **CLAIM\
+  \ 12:** Running `find .opencode/skills -name \"SKILL.md\" -exec sh -c 'grep -q \"\
+  ^type:\" \"$1\" && grep -q \"^provenance:\" \"$1\" && echo \"$1\"' _ {} \\; | wc\
+  \ -l` returns exactly `45`\n13. **CLAIM 13:** Running `grep -c \"def validate_req2\"\
+  \ .opencode/skills/skill-creator/scripts/validate_skill_cards.py` returns a value\
+  \ greater than `0`\n14. **CLAIM 14:** Running `grep -c \"def validate_req3\" .opencode/skills/skill-creator/scripts/validate_skill_cards.py`\
+  \ returns a value greater than `0`\n15. **CLAIM 15:** Running `grep -c \"def validate_req4\"\
+  \ .opencode/skills/skill-creator/scripts/validate_skill_cards.py` returns a value\
+  \ greater than `0`\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:35:35+00:00'
-updated_at: '2026-12-03T19:35:35+00:00'
+updated_at: '2026-12-03T19:35:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/421
