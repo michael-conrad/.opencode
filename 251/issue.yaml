@@ -1,8 +1,375 @@
 title: '[PLAN] Unify root detection — walk-up-to-.opencode pattern across ~32 scripts
   (Spec #249)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #249\n\n## Summary\n\nMechanical replacement of all root detection patterns\
+  \ across ~32 scripts with a single canonical walk-up-to-.opencode method. Every\
+  \ script inlines its own walk-up loop — zero shared functions, zero imports, zero\
+  \ sys.path hacks. Two canonical patterns (one shell, one Python) repeated verbatim.\n\
+  \n## Goal\n\nReplace every root detection pattern in `.opencode/` scripts with the\
+  \ canonical walk-up-to-.opencode method, eliminating depth-counting (`../..`, `.parent.parent`),\
+  \ git-command-based (`--show-toplevel`, `--show-cdup`), and import-based (`sys.path.insert`)\
+  \ approaches that fail when `.opencode/` is a git submodule.\n\n## Architecture\n\
+  \n**Pattern:** Walk up from script directory until `basename == \".opencode\"` —\
+  \ the project root is the parent of that `.opencode/` directory.\n\n**Property:**\
+  \ Mechanical replacement. Each script inlines its own walk-up loop. No shared functions,\
+  \ no `source`, no `sys.path` hacks, no imports.\n\n**Canonical patterns (repeated\
+  \ verbatim in every script):**\n\nShell:\n```bash\nSCRIPT_DIR=\"$(cd \"$(dirname\
+  \ \"${BASH_SOURCE[0]}\")\" && pwd)\"\nPROJECT_DIR=\"$SCRIPT_DIR\"\nwhile [ \"$(basename\
+  \ \"$PROJECT_DIR\")\" != \".opencode\" ]; do\n    PROJECT_DIR=\"$(dirname \"$PROJECT_DIR\"\
+  )\"\ndone\nPROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\n```\n\nPython:\n```python\n\
+  from pathlib import Path\n_path = Path(__file__).resolve().parent\nwhile _path.name\
+  \ != \".opencode\":\n    _path = _path.parent\nPROJECT_DIR = _path.parent\n```\n\
+  \n## Tech Stack\n\nBash (while-loop + basename/dirname), Python 3.8+ (pathlib.Path).\
+  \ No external dependencies.\n\n## File Structure\n\n### Phase 1 files (RED — must\
+  \ complete first)\n\n| File | Responsibility |\n|------|---------------|\n| `guidelines/210-scripting.md`\
+  \ | Spec defines the canonical method — mandates walk-up, prohibits all legacy patterns\
+  \ |\n| `tests/test-pep723-tools.sh` | Enforcement test — checks for walk-up pattern\
+  \ in scripts, flags prohibited patterns |\n\n### Phase 2 files (GREEN — shell standard:\
+  \ 25 files, independent after Phase 1)\n\n| File | Current Pattern | Replacement\
+  \ |\n|------|----------------|-------------|\n| `tests/behaviors/helpers.sh` | `../..`\
+  \ traversal | Shell walk-up |\n| `tests/test-enforcement.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/test-enforcement-phase1-scoped.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/test-enforcement-phase2-scoped.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/test-enforcement-phase3-scoped.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/test-enforcement-phase4-scoped.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/test-verification-honesty.sh` | `../..` traversal\
+  \ | Shell walk-up |\n| `tests/behaviors/identity-source-submodule-no-remote.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/degraded-mode-session-identity.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/local-issue-routing.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/issue-operations-submodule-routing.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/wrong-api-routing-submodule.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/multimodal-dispatch-cache.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/multimodal-verification-research.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/multimodal-dispatch-schema.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/spec-creation-red-gate-removal.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/spec-auditor-tdd-discipline.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/issue-closure-phase-completion.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/session-enforcement-no-1pct.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/plan-issue-closure-after-sub-issues.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/post-dispatch-output-guarantee.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/halt-blockers-section.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/header-verification-checkpoint.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/git-no-verify-local-allowed.sh`\
+  \ | `../..` traversal | Shell walk-up |\n| `tests/behaviors/git-config-watchdog-detection.sh`\
+  \ | `../..` traversal | Shell walk-up |\n\n### Phase 3 files (GREEN — shell edge\
+  \ cases: 6 files, independent after Phase 1)\n\n| File | Current Pattern | Replacement\
+  \ |\n|------|----------------|-------------|\n| `tests/behaviors/for-pr-no-halt-after-analysis.sh`\
+  \ | Over-traverses 4 levels | Shell walk-up |\n| `tests/behaviors/skill-dispatch-audit.sh`\
+  \ | `SKILLS_DIR` via `../..` | Shell walk-up + relative construction |\n| `tests/behaviors/vbc-evidence-artifacts-dispatch-mapped.sh`\
+  \ | `SKILL_FILE` via `../..` | Shell walk-up + relative construction |\n| `tests/behaviors/finishing-branch-evidence-artifacts-dispatch-mapped.sh`\
+  \ | `SKILL_FILE` via `../..` | Shell walk-up + relative construction |\n| `tests/with-test-home`\
+  \ | Hardcoded `../..` | Shell walk-up |\n| `tests/behaviors/issue-operations-submodule-routing.sh`\
+  \ | (listed in Phase 2, but verify) | Shell walk-up |\n\n### Phase 4 files (GREEN\
+  \ — Python: 6 files, independent after Phase 1)\n\n| File | Current Pattern | Replacement\
+  \ |\n|------|----------------|-------------|\n| `scripts/session_context_identity.py`\
+  \ | `git rev-parse --show-toplevel` | Python walk-up |\n| `scripts/session_context_triggers.py`\
+  \ | `git rev-parse --show-toplevel` | Python walk-up |\n| `tests/regressions/regression-91-verify-structure.py`\
+  \ | `.parent` chain | Python walk-up |\n| `tools/impl/gitbucket_api.py` | `.git`\
+  \ directory walking | Python walk-up |\n| `skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ | `sys.path.insert` | Python walk-up |\n| `skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ | `.parent.parent` | Python walk-up |\n\n### Phase 5 files (VERIFY — no modifications,\
+  \ run only after Phases 2-4)\n\nNo file modifications. Run `tests/test-enforcement.sh`\
+  \ and `tests/behaviors/run-all.sh`.\n\n### Phase 6 file (REFACTOR — after Phase\
+  \ 5 passes)\n\n| File | Responsibility |\n|------|---------------|\n| `.issues/`\
+  \ tracking | Update superseded refs (#150, #234, #239) |\n\n---\n\n## Interdependency\
+  \ Diagram\n\n```mermaid\ngraph TD\n    P1[Phase 1: RED — Guideline + Enforcement\
+  \ Test] --> P2[Phase 2: GREEN — Shell Standard: 25 files]\n    P1 --> P3[Phase 3:\
+  \ GREEN — Shell Edge: 6 files]\n    P1 --> P4[Phase 4: GREEN — Python: 6 files]\n\
+  \    P2 --> P5[Phase 5: VERIFY — Enforcement Suite]\n    P3 --> P5\n    P4 --> P5\n\
+  \    P5 --> P6[Phase 6: REFACTOR — Tracking Update]\n```\n\nPhases 2, 3, and 4 are\
+  \ independent of each other — all three share the single gate dependency on Phase\
+  \ 1 (RED). Phase 5 depends on all three GREEN phases completing. Phase 6 depends\
+  \ on Phase 5 passing.\n\n---\n\n## Phase 1: RED — Guideline Rewrite + Enforcement\
+  \ Test Update\n\nThis phase defines what \"correct\" root detection looks like.\
+  \ Every other phase depends on it. The guideline (210-scripting.md) is the canonical\
+  \ authority; the enforcement test (test-pep723-tools.sh) is the programmatic gate.\
+  \ Both must be correct before any GREEN phase begins.\n\n**What it must accomplish:**\
+  \ Rewrite 210-scripting.md to mandate the walk-up pattern and prohibit all legacy\
+  \ patterns. Rewrite test-pep723-tools.sh to enforce the new rules — checking for\
+  \ walk-up presence and flagging prohibited patterns.\n\n**How to verify completion:**\
+  \ SC-1 (guideline content verified), SC-2 (test-pep723-tools.sh fails against current\
+  \ codebase before rewrite, passes after rewrite).\n\n**What could go wrong:** If\
+  \ the prohibited pattern list in the guideline is incomplete, scripts with overlooked\
+  \ patterns will pass enforcement but remain broken. The enforcement test must be\
+  \ comprehensive.\n\n**What must be done first:** Read the current 210-scripting.md\
+  \ to understand existing language. Read current test-pep723-tools.sh to understand\
+  \ existing check structure.\n\n### Task 1: Rewrite 210-scripting.md\n\n**Deliverable:**\
+  \ `guidelines/210-scripting.md` rewritten — mandates walk-up pattern, prohibits\
+  \ all legacy patterns.\n\n**TDD Steps:**\n\n- **Step 1:** Write behavioral enforcement\
+  \ test. Create behavioral test that sends agent a prompt requesting root detection.\
+  \ Verify agent currently uses prohibited patterns (e.g., `../..` or `--show-cdup`)\
+  \ because the current 210-scripting.md either mandates `--show-cdup` or doesn't\
+  \ define the walk-up method. Expected behavior: agent output references a prohibited\
+  \ pattern listed in Spec #249.\n\n  Command: `bash tests/behaviors/new-root-detection-guideline.sh`\n\
+  \n- **Step 2:** Run behavioral test, verify RED. ← RED CHECKPOINT: agent output\
+  \ must contain a prohibited pattern (e.g., `--show-cdup` or `../..` traversal).\
+  \ Tool-call evidence required: `bash tests/behaviors/new-root-detection-guideline.sh`\
+  \ showing prohibited pattern usage.\n\n  Run: `bash tests/behaviors/new-root-detection-guideline.sh`\n\
+  \n- **Step 3:** Rewrite `guidelines/210-scripting.md`. Replace the existing `--show-cdup`\
+  \ mandate with the canonical walk-up pattern. Add explicit prohibition list:\n \
+  \ - `git rev-parse --show-cdup` for root resolution\n  - `git rev-parse --show-toplevel`\
+  \ for root resolution\n  - `../..` or deeper relative traversals\n  - `.parent.parent`\
+  \ or deeper chains\n  - `sys.path.insert` or `sys.path.append`\n  - Any shared/imported\
+  \ function for root detection\n  - `.git` directory walking for root detection\n\
+  \n  Include the canonical shell walk-up pattern and Python walk-up pattern in full.\
+  \ Reference Spec #249 as the source of truth.\n\n- **Step 4:** Re-run behavioral\
+  \ test, verify GREEN. ← GREEN CHECKPOINT: agent output must now reference the walk-up\
+  \ pattern (not any prohibited pattern) when asked for root detection.\n\n  Run:\
+  \ `bash tests/behaviors/new-root-detection-guideline.sh`\n\n- **Step 5:** Commit\
+  \ `guidelines/210-scripting.md` with message: `rewrite 210-scripting.md to mandate\
+  \ walk-up-to-.opencode root detection, prohibit all legacy patterns`\n\n### Task\
+  \ 2: Rewrite test-pep723-tools.sh\n\n**Deliverable:** `tests/test-pep723-tools.sh`\
+  \ rewritten — checks for walk-up pattern presence, flags prohibited patterns.\n\n\
+  **TDD Steps:**\n\n- **Step 1:** Understand current check structure. Read current\
+  \ `tests/test-pep723-tools.sh` to identify where `--show-cdup` checks exist. These\
+  \ checks currently pass because no scripts use `--show-cdup` (the guideline mandates\
+  \ it but scripts don't follow it). The new version must instead:\n  - Check ALL\
+  \ shell scripts for the walk-up while loop pattern (`while [ \"$(basename \"$PROJECT_DIR\"\
+  )\" != \".opencode\" ]`)\n  - Check ALL Python scripts for the walk-up while loop\
+  \ pattern (`while _path.name != \".opencode\"`)\n  - Flag any prohibited pattern:\
+  \ `--show-cdup`, `--show-toplevel`, `../..`, `.parent.parent`\n\n- **Step 2:** Run\
+  \ current test, verify RED. ← RED CHECKPOINT: test must fail because current scripts\
+  \ use `../..` and other prohibited patterns, not the walk-up loop. The test expects\
+  \ walk-up patterns that don't exist yet.\n\n  Run: `bash tests/with-test-home tests/test-pep723-tools.sh`\n\
+  \n- **Step 3:** Rewrite test. Remove `--show-cdup` checks. Add walk-up presence\
+  \ checks (grep for the while-loop pattern in shell scripts, grep for `_path.name\
+  \ != \".opencode\"` in Python scripts). Add prohibited-pattern flagging (grep for\
+  \ `--show-cdup`, `--show-toplevel`, `../..`, `.parent.parent`, `sys.path.insert`,\
+  \ `sys.path.append`, `.git` directory walking). The test must scan all `.opencode/`\
+  \ scripts listed in the spec.\n\n- **Step 4:** Verify test still fails against unchanged\
+  \ codebase (RED held). This confirms the test correctly fails when prohibited patterns\
+  \ exist.\n\n  Run: `bash tests/with-test-home tests/test-pep723-tools.sh`\n\n- **Step\
+  \ 5:** Do NOT commit yet — the test must fail until GREEN phases complete. Mark\
+  \ as ready for Phase 5 verification.\n\n**Concern boundary (Phase 1 → Phases 2-4):**\
+  \ Phase 1 establishes what \"correct\" means. Phases 2-4 mechanically apply that\
+  \ definition to every script. The enforcement test from Task 2 acts as the validation\
+  \ gate: when all scripts are fixed, the test will pass.\n\n---\n\n## Phase 2: GREEN\
+  \ — Shell Standard Scripts (25 files)\n\n**Why this phase exists:** Twenty-five\
+  \ behavioral test scripts share the identical `../..` depth-counting pattern. Each\
+  \ needs the same mechanical replacement — replace the hardcoded traversal with the\
+  \ inlined walk-up loop, then verify the script's PROJECT_DIR variable resolves correctly.\n\
+  \n**What it must accomplish:** Replace every `../..` (or similar depth-based) root\
+  \ detection pattern in the 25 files with the canonical shell walk-up loop. Verify\
+  \ zero `../..` traversals remain.\n\n**How to verify completion:** SC-3 — `rg '\\\
+  .\\./\\.\\.' tests/` returns empty. Each script's PROJECT_DIR resolves to the correct\
+  \ parent repository root.\n\n**What could go wrong:** Scripts that use `../..` for\
+  \ purposes other than root detection (e.g., constructing relative paths to other\
+  \ test files) could break if blindly replaced. Each replacement must target the\
+  \ PROJECT_DIR/SCRIPT_DIR variable specifically, not every occurrence of `../..`.\n\
+  \n**What must be done first:** Phase 1 must complete — both 210-scripting.md and\
+  \ test-pep723-tools.sh define what correct looks like.\n\n### Task 3: Replace ../..\
+  \ in 25 standard shell scripts\n\n**Deliverable:** 25 files rewritten with walk-up\
+  \ loop.\n\n**TDD Steps:**\n\n- **Step 1:** Identify root detection lines. Run grep\
+  \ to locate all `../..` and `SCRIPT_DIR` patterns in the 25 files. Focus on the\
+  \ variable assignment that constructs PROJECT_DIR or equivalent.\n\n  Search: `rg\
+  \ -n '\\.\\./\\.\\.' tests/behaviors/ tests/test-enforcement*.sh tests/test-verification-honesty.sh`\n\
+  \n- **Step 2:** Run enforcement test, verify RED. ← RED CHECKPOINT: test-pep723-tools.sh\
+  \ (from Phase 1 Task 2) must flag these 25 files for using prohibited `../..` patterns.\n\
+  \n  Run: `bash tests/with-test-home tests/test-pep723-tools.sh`\n\n- **Step 3:**\
+  \ Replace root detection in each of the 25 files. For each file:\n\n  **Before (typical\
+  \ pattern):**\n  ```bash\n  SCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\"\
+  )\" && pwd)\"\n  PROJECT_DIR=\"$SCRIPT_DIR/../..\"\n  ```\n\n  **After (canonical\
+  \ pattern):**\n  ```bash\n  SCRIPT_DIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\"\
+  )\" && pwd)\"\n  PROJECT_DIR=\"$SCRIPT_DIR\"\n  while [ \"$(basename \"$PROJECT_DIR\"\
+  )\" != \".opencode\" ]; do\n      PROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\n\
+  \  done\n  PROJECT_DIR=\"$(dirname \"$PROJECT_DIR\")\"\n  ```\n\n  Replace the PROJECT_DIR\
+  \ assignment line(s) in each file. Remove the trailing `/../..` depth traversal.\
+  \ Insert the while loop.\n\n  Files (in alphabetical order):\n  1. `tests/behaviors/helpers.sh`\n\
+  \  2. `tests/test-enforcement.sh`\n  3. `tests/test-enforcement-phase1-scoped.sh`\n\
+  \  4. `tests/test-enforcement-phase2-scoped.sh`\n  5. `tests/test-enforcement-phase3-scoped.sh`\n\
+  \  6. `tests/test-enforcement-phase4-scoped.sh`\n  7. `tests/test-verification-honesty.sh`\n\
+  \  8. `tests/behaviors/degraded-mode-session-identity.sh`\n  9. `tests/behaviors/git-config-watchdog-detection.sh`\n\
+  \  10. `tests/behaviors/git-no-verify-local-allowed.sh`\n  11. `tests/behaviors/halt-blockers-section.sh`\n\
+  \  12. `tests/behaviors/header-verification-checkpoint.sh`\n  13. `tests/behaviors/identity-source-submodule-no-remote.sh`\n\
+  \  14. `tests/behaviors/issue-closure-phase-completion.sh`\n  15. `tests/behaviors/issue-operations-submodule-routing.sh`\n\
+  \  16. `tests/behaviors/local-issue-routing.sh`\n  17. `tests/behaviors/multimodal-dispatch-cache.sh`\n\
+  \  18. `tests/behaviors/multimodal-dispatch-schema.sh`\n  19. `tests/behaviors/multimodal-verification-research.sh`\n\
+  \  20. `tests/behaviors/plan-issue-closure-after-sub-issues.sh`\n  21. `tests/behaviors/post-dispatch-output-guarantee.sh`\n\
+  \  22. `tests/behaviors/session-enforcement-no-1pct.sh`\n  23. `tests/behaviors/spec-auditor-tdd-discipline.sh`\n\
+  \  24. `tests/behaviors/spec-creation-red-gate-removal.sh`\n  25. `tests/behaviors/wrong-api-routing-submodule.sh`\n\
+  \n- **Step 4:** Verify SC-3. ← GREEN CHECKPOINT:\n\n  Run: `rg '\\.\\./\\.\\.' tests/`\
+  \ → must return empty (zero hits on `../..` in test directory)\n\n- **Step 5:**\
+  \ Commit all 25 files with message: `replace ../.. root detection in 25 shell behavioral\
+  \ tests with walk-up-to-.opencode loop`\n\n---\n\n## Phase 3: GREEN — Shell Edge\
+  \ Cases (6 files)\n\n**Why this phase exists:** Five behavioral test scripts and\
+  \ one utility script use non-standard root detection patterns — over-traversal (4\
+  \ levels), SKILLS_DIR variables, SKILL_FILE paths, or hardcoded depth. These require\
+  \ the same walk-up loop but with additional variable construction for non-PROJECT_DIR\
+  \ paths.\n\n**What it must accomplish:** Replace every non-standard pattern with\
+  \ the walk-up loop. For scripts that construct `SKILLS_DIR` or `SKILL_FILE` relative\
+  \ to project root, use `PROJECT_DIR` (from walk-up) as the base for relative path\
+  \ construction.\n\n**How to verify completion:** SC-4 — zero over-traversals (`../..`\
+  \ x 3+). SC-5 — with-test-home uses walk-up loop.\n\n**What could go wrong:** Paths\
+  \ constructed relative to `PROJECT_DIR` must match the original intent. Over-traversal\
+  \ scripts may have been compensating for submodule nesting — the walk-up resolves\
+  \ that correctly, but the downstream path concatenation must be verified.\n\n**What\
+  \ must be done first:** Phase 1 (RED definition). This phase is independent of Phase\
+  \ 2.\n\n### Task 4: Fix 5 non-standard shell behavior scripts\n\n**Deliverable:**\
+  \ 5 files rewritten with walk-up loop + relative path construction.\n\n**TDD Steps:**\n\
+  \n- **Step 1:** Read each file to understand current root detection and downstream\
+  \ path usage. Focus on identifying what the `PROJECT_DIR` (or equivalent) is used\
+  \ for — constructing `SKILLS_DIR`, `SKILL_FILE`, or other relative paths.\n\n  Files\
+  \ to read:\n  1. `tests/behaviors/for-pr-no-halt-after-analysis.sh` — over-traverses\
+  \ 4 levels\n  2. `tests/behaviors/skill-dispatch-audit.sh` — SKILLS_DIR via `../..`\n\
+  \  3. `tests/behaviors/vbc-evidence-artifacts-dispatch-mapped.sh` — SKILL_FILE via\
+  \ `../..`\n  4. `tests/behaviors/finishing-branch-evidence-artifacts-dispatch-mapped.sh`\
+  \ — SKILL_FILE via `../..`\n  5. `tests/behaviors/issue-operations-submodule-routing.sh`\
+  \ — verify walk-up applied (Phase 2 already covers, but confirm)\n\n- **Step 2:**\
+  \ Run enforcement test, verify RED. ← RED CHECKPOINT: test-pep723-tools.sh must\
+  \ flag over-traversals and `../..` patterns in these files.\n\n  Run: `bash tests/with-test-home\
+  \ tests/test-pep723-tools.sh`\n\n- **Step 3:** Apply walk-up + relative construction\
+  \ to each file:\n\n  **File 1** (`for-pr-no-halt-after-analysis.sh`): Replace 4-level\
+  \ over-traversal with walk-up. If the original code was `PROJECT_DIR=\"$SCRIPT_DIR/../../..\"\
+  `, replace with the canonical walk-up loop. Verify that after replacement, the PROJECT_DIR\
+  \ resolves to the parent repo root (not 3 levels up).\n\n  **Files 2-4** (`skill-dispatch-audit.sh`,\
+  \ `vbc-evidence-artifacts-dispatch-mapped.sh`, `finishing-branch-evidence-artifacts-dispatch-mapped.sh`):\
+  \ Replace `SKILLS_DIR=..` or `SKILL_FILE=..` patterns. Use PROJECT_DIR from walk-up\
+  \ as the base:\n  ```bash\n  # After walk-up sets PROJECT_DIR:\n  SKILLS_DIR=\"\
+  $PROJECT_DIR/.opencode/skills\"\n  SKILL_FILE=\"$SKILLS_DIR/skill-name/SKILL.md\"\
+  \n  ```\n\n  **File 5**: Verify already handled in Phase 2; confirm no remaining\
+  \ non-canonical patterns.\n\n- **Step 4:** Verify SC-4. ← GREEN CHECKPOINT:\n\n\
+  \  Run: `rg '\\.\\./\\.\\./\\.\\.' tests/` → must return empty (zero triple-depth\
+  \ traversals)\n\n- **Step 5:** Commit all 5 files with message: `replace non-standard\
+  \ root detection patterns in 5 shell behavior scripts with walk-up-to-.opencode\
+  \ loop`\n\n### Task 5: Fix with-test-home utility\n\n**Deliverable:** `tests/with-test-home`\
+  \ rewritten with walk-up loop.\n\n**TDD Steps:**\n\n- **Step 1:** Read `tests/with-test-home`\
+  \ to locate PROJECT_DIR or SCRIPT_DIR assignment.\n\n- **Step 2:** Verify current\
+  \ path detection is `../..`. Confirm RED — current pattern uses depth.\n\n- **Step\
+  \ 3:** Replace with canonical walk-up loop. Insert the shell walk-up pattern where\
+  \ PROJECT_DIR is currently set from `SCRIPT_DIR/../..` or equivalent.\n\n- **Step\
+  \ 4:** Verify SC-5. ← GREEN CHECKPOINT: `grep -c 'PROJECT_DIR.*while' tests/with-test-home`\
+  \ returns at least 1.\n\n- **Step 5:** Commit with message: `replace hardcoded ../..\
+  \ root detection in with-test-home with walk-up-to-.opencode loop`\n\n**Concern\
+  \ boundary (Phases 2-3 → Phase 5):** All 31 shell scripts (25 standard + 5 edge\
+  \ + 1 utility) now use the walk-up loop. Phase 5 will verify the complete shell\
+  \ transformation via enforcement tests.\n\n---\n\n## Phase 4: GREEN — Python Scripts\
+  \ (6 files)\n\n**Why this phase exists:** Six Python scripts use three distinct\
+  \ root detection anti-patterns: `git rev-parse --show-toplevel` (2 files), `.parent`\
+  \ chains (2 files), `.git` directory walking (1 file), and `sys.path.insert` (1\
+  \ file). All six need the same Python walk-up loop.\n\n**What it must accomplish:**\
+  \ Replace every Python root detection pattern with `Path(__file__).resolve().parent`\
+  \ walk-up while loop. Ensure `session_context_identity.py` and `session_context_triggers.py`\
+  \ produce identical output before and after change (SC-6). Ensure `test_pr_idempotency.py`\
+  \ passes `uv run pytest` without sys.path manipulation (SC-9).\n\n**How to verify\
+  \ completion:** SC-6 through SC-10 all pass.\n\n**What could go wrong:** The session\
+  \ context scripts (`session_context_identity.py`, `session_context_triggers.py`)\
+  \ are runtime-critical — any change to PROJECT_DIR resolution could break credential\
+  \ detection. Must verify output identity before and after the change.\n\n**What\
+  \ must be done first:** Phase 1 (RED definition). This phase is independent of Phases\
+  \ 2-3.\n\n### Task 6: Fix session_context_identity.py and session_context_triggers.py\n\
+  \n**Deliverable:** Both scripts rewritten to use Python walk-up, verified to produce\
+  \ identical output.\n\n**TDD Steps:**\n\n- **Step 1:** Capture baseline output.\
+  \ Run both scripts and save output for comparison.\n\n  Run: `uv run python scripts/session_context_identity.py\
+  \ > /tmp/identity_before.txt 2>&1` and `uv run python scripts/session_context_triggers.py\
+  \ > /tmp/triggers_before.txt 2>&1`\n\n- **Step 2:** Identify current root detection.\
+  \ Read both files to locate `git rev-parse --show-toplevel` calls.\n\n  Run: `rg\
+  \ -n 'show-toplevel' scripts/session_context_identity.py scripts/session_context_triggers.py`\n\
+  \n- **Step 3:** Replace `git rev-parse --show-toplevel` with Python walk-up in both\
+  \ files:\n\n  **Before:**\n  ```python\n  import subprocess\n  PROJECT_DIR = subprocess.run(\n\
+  \      [\"git\", \"rev-parse\", \"--show-toplevel\"],\n      capture_output=True,\
+  \ text=True\n  ).stdout.strip()\n  ```\n\n  **After:**\n  ```python\n  from pathlib\
+  \ import Path\n  _path = Path(__file__).resolve().parent\n  while _path.name !=\
+  \ \".opencode\":\n      _path = _path.parent\n  PROJECT_DIR = _path.parent\n  ```\n\
+  \n  Apply identical replacement to both files.\n\n- **Step 4:** Run enforcement\
+  \ test, verify RED held. ← RED CHECKPOINT: test-pep723-tools.sh (Python section)\
+  \ flags `git rev-parse` usage in the original code but passes after replacement.\n\
+  \n- **Step 5:** Verify SC-6 — identical output. ← GREEN CHECKPOINT: Run both modified\
+  \ scripts, compare output against baseline.\n\n  Run: `uv run python scripts/session_context_identity.py\
+  \ > /tmp/identity_after.txt 2>&1` and `uv run python scripts/session_context_triggers.py\
+  \ > /tmp/triggers_after.txt 2>&1` then `diff /tmp/identity_before.txt /tmp/identity_after.txt`\
+  \ and `diff /tmp/triggers_before.txt /tmp/triggers_after.txt`\n\n  Both diffs must\
+  \ return empty (exit 0, no differences).\n\n- **Step 6:** Commit both files with\
+  \ message: `replace git rev-parse --show-toplevel in session context scripts with\
+  \ walk-up-to-.opencode Python loop`\n\n### Task 7: Fix remaining 4 Python scripts\n\
+  \n**Deliverable:** 4 files rewritten — each with the canonical Python walk-up, zero\
+  \ prohibited patterns.\n\n**TDD Steps:**\n\n- **Step 1:** Read each file to understand\
+  \ current root detection and downstream usage.\n\n  Files:\n  1. `tests/regressions/regression-91-verify-structure.py`\
+  \ — `.parent` chain → Python walk-up\n  2. `tools/impl/gitbucket_api.py` — `.git`\
+  \ directory walking → Python walk-up\n  3. `skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ — `sys.path.insert` → Python walk-up\n  4. `skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ — `.parent.parent` → Python walk-up\n\n- **Step 2:** Run enforcement test, verify\
+  \ RED. ← RED CHECKPOINT: test-pep723-tools.sh must flag prohibited patterns (`.parent.parent`,\
+  \ `.git` walking, `sys.path.insert`) in these files.\n\n- **Step 3:** Apply Python\
+  \ walk-up to each file:\n\n  **File 1** (`regression-91-verify-structure.py`): Replace\
+  \ `.parent` chain with:\n  ```python\n  from pathlib import Path\n  _path = Path(__file__).resolve().parent\n\
+  \  while _path.name != \".opencode\":\n      _path = _path.parent\n  PROJECT_DIR\
+  \ = _path.parent\n  ```\n\n  **File 2** (`gitbucket_api.py`): Remove `.git` directory\
+  \ walking. Replace with Python walk-up. If the original code used `.git` existence\
+  \ check to find project root, the walk-up loop replaces that entirely — no need\
+  \ to check for `.git` anywhere.\n\n  **File 3** (`test_pr_idempotency.py`): Remove\
+  \ `sys.path.insert(0, ...)` lines. Replace with Python walk-up to construct PROJECT_DIR.\
+  \ Use PROJECT_DIR directly for any path construction, no sys.path manipulation needed.\n\
+  \n  **File 4** (`verify_api.py`): Replace `.parent.parent` with Python walk-up.\n\
+  \n- **Step 4:** Verify each SC:\n  - SC-7: `grep -c '\\.parent\\.parent' tests/regressions/regression-91-verify-structure.py`\
+  \ → returns 0\n  - SC-8: `grep -c '\\.git.*exists' tools/impl/gitbucket_api.py`\
+  \ → returns 0\n  - SC-9: `uv run pytest skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ → exits 0\n  - SC-10: `grep -c '\\.parent\\.parent' skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ → returns 0\n\n- **Step 5:** Commit all 4 files with message: `replace legacy\
+  \ Python root detection patterns with walk-up-to-.opencode loop`\n\n**Concern boundary\
+  \ (Phase 4 → Phase 5):** All 6 Python scripts now use the walk-up loop. Phase 5\
+  \ verifies the complete transformation.\n\n---\n\n## Phase 5: VERIFY — Enforcement\
+  \ Suite\n\n**Why this phase exists:** All GREEN phases complete — now verify that\
+  \ every script works correctly together. Run the full enforcement suite to confirm\
+  \ zero regressions.\n\n**What it must accomplish:** test-enforcement.sh exits 0,\
+  \ behaviors/run-all.sh exits 0, zero prohibited patterns remain anywhere in `.opencode/`\
+  \ scripts.\n\n**How to verify completion:** SC-11, SC-12, SC-13 all pass.\n\n**What\
+  \ could go wrong:** Behavioral tests may fail because the walk-up loop changes how\
+  \ scripts resolve paths during test execution. Each failure must be triaged — is\
+  \ the walk-up producing a wrong PROJECT_DIR or did the test itself need updating?\n\
+  \n**What must be done first:** Phases 2, 3, and 4 must all complete. All scripts\
+  \ must use walk-up before verification can meaningfully test the transformed codebase.\n\
+  \n### Task 8: Run full enforcement suite\n\n**TDD Steps:**\n\n- **Step 1:** Run\
+  \ test-pep723-tools.sh. This is the PEP 723 enforcement test that now checks for\
+  \ walk-up patterns.\n\n  Run: `bash tests/with-test-home tests/test-pep723-tools.sh`\n\
+  \n  Expect exit 0 — all scripts use walk-up, zero prohibited patterns detected.\n\
+  \n- **Step 2:** Run test-enforcement.sh (content-verification suite).\n\n  Run:\
+  \ `bash tests/with-test-home tests/test-enforcement.sh`\n\n  Expect exit 0 — SC-11\
+  \ satisfaction.\n\n- **Step 3:** Run behavioral suite.\n\n  Run: `bash tests/with-test-home\
+  \ tests/behaviors/run-all.sh`\n\n  Expect exit 0 — SC-12 satisfaction. No behavioral\
+  \ regressions.\n\n- **Step 4:** Verify SC-13 — zero prohibited patterns in `.opencode/`\
+  \ scripts.\n\n  Run: `rg '--show-cdup|--show-toplevel|\\.\\./\\.\\.' .opencode/`\n\
+  \n  Expect zero hits (excluding the guideline 210-scripting.md which documents them\
+  \ as prohibited).\n\n  Run: `rg -rn 'sys\\.path\\.(insert|append)' .opencode/`\n\
+  \n  Expect zero hits.\n\n- **Step 5:** If any test fails, triage the failure. If\
+  \ walk-up resolves PROJECT_DIR incorrectly for a specific script's execution context,\
+  \ fix the walk-up placement in that script. If a behavioral test needs updating\
+  \ (it hardcoded a path assumption), update the test to use PROJECT_DIR from walk-up.\n\
+  \n- **Step 6:** Commit any triage fixes with message: `fix walk-up root detection\
+  \ in [file] — enforcement suite regression`\n\n---\n\n## Phase 6: REFACTOR — Tracking\
+  \ Update\n\n**Why this phase exists:** Update `.issues/` tracking to document the\
+  \ fix and superseded issues. This is administrative cleanup — no code changes, no\
+  \ behavioral impact.\n\n**What it must accomplish:** `.issues/` spec-fix file references\
+  \ all fixed files and superseded issues (#150, #234, #239). Ensure traceability\
+  \ from the fix back to all affected artifacts.\n\n**How to verify completion:**\
+  \ SC-14 — `.issues/` file exists with complete references.\n\n**What could go wrong:**\
+  \ Nothing — this phase is purely administrative. If `.issues/` directory doesn't\
+  \ exist, create it.\n\n**What must be done first:** Phase 5 must pass (enforcement\
+  \ suite green) — only document a fix that is proven to work.\n\n### Task 9: Update\
+  \ .issues/ tracking\n\n- **Step 1:** Create or update `.issues/` tracking file referencing\
+  \ Spec #249, all fixed files (from file structure table), and superseded issues\
+  \ (#150, #234, #239).\n\n- **Step 2:** Verify SC-14 — read file, confirm superseded\
+  \ refs present and all fixed files listed.\n\n- **Step 3:** Commit with message:\
+  \ `update .issues/ tracking for walk-up root detection fix — supersedes #150, #234,\
+  \ #239`\n\n---\n\n## Success Criteria Traceability\n\n| SC | Phase | Task | Verification\
+  \ Command |\n|----|-------|------|---------------------|\n| SC-1 | Phase 1 | Task\
+  \ 1 | `grep -c 'walk-up' guidelines/210-scripting.md` ≥ 1 |\n| SC-2 | Phase 1 |\
+  \ Task 2 | `bash tests/with-test-home tests/test-pep723-tools.sh` → RED before rewrite,\
+  \ passes after GREEN phases |\n| SC-3 | Phase 2 | Task 3 | `rg '\\.\\./\\.\\.' tests/`\
+  \ → empty |\n| SC-4 | Phase 3 | Task 4 | `rg '\\.\\./\\.\\./\\.\\.' tests/` → empty\
+  \ |\n| SC-5 | Phase 3 | Task 5 | `grep -c 'PROJECT_DIR.*while' tests/with-test-home`\
+  \ ≥ 1 |\n| SC-6 | Phase 4 | Task 6 | `diff` identity/triggers before vs after →\
+  \ empty |\n| SC-7 | Phase 4 | Task 7 | `grep -c '\\.parent\\.parent' tests/regressions/regression-91-verify-structure.py`\
+  \ → 0 |\n| SC-8 | Phase 4 | Task 7 | `grep -c '\\.git.*exists' tools/impl/gitbucket_api.py`\
+  \ → 0 |\n| SC-9 | Phase 4 | Task 7 | `uv run pytest skills/issue-operations/platforms/gitbucket-api/tests/test_pr_idempotency.py`\
+  \ → exit 0 |\n| SC-10 | Phase 4 | Task 7 | `grep -c '\\.parent\\.parent' skills/issue-operations/platforms/gitbucket-api/tests/verify_api.py`\
+  \ → 0 |\n| SC-11 | Phase 5 | Task 8 | `bash tests/with-test-home tests/test-enforcement.sh`\
+  \ → exit 0 |\n| SC-12 | Phase 5 | Task 8 | `bash tests/with-test-home tests/behaviors/run-all.sh`\
+  \ → exit 0 |\n| SC-13 | Phase 5 | Task 8 | `rg '--show-cdup|--show-toplevel|\\.\\\
+  ./\\.\\.' .opencode/` → zero production hits |\n| SC-14 | Phase 6 | Task 9 | Read\
+  \ `.issues/` file → all fixed files + superseded refs present |\n\n---\n\nSTATUS:\
+  \ in progress — Phase 1: Rewrite guideline + enforcement test, Step 1\n\n---\n\n\
+  Co-authored with AI: OpenCode (unknown)"
 created_at: '2026-12-03T19:20:13+00:00'
-updated_at: '2026-12-03T19:20:13+00:00'
+updated_at: '2026-12-03T19:20:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/251
