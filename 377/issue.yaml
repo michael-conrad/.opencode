@@ -1,8 +1,23 @@
 title: '[PLAN-SUB] Phase 1: Guideline-Level Invariant — workdir-aware path resolution
   + critical violation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Sub-issue for plan #376 Phase 1.
+
+
+  Parent plan: #376
+
+  Specs: #369, #371
+
+
+  Implements Items 1.1 (060-tool-usage.md §2.1) and 1.2 (000-critical-rules.md critical
+  violation) with behavioral TDD.
+
+
+  STATUS: pending
+
+
+  🤖 Co-authored with AI: OpenCode (unknown (version detection failed))'
 created_at: '2026-12-03T19:32:06+00:00'
-updated_at: '2026-12-03T19:32:06+00:00'
+updated_at: '2026-12-03T19:32:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/377
