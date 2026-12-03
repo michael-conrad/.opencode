@@ -1,7 +1,68 @@
 title: '[PLAN] Agent Solicits Skill-Routing Decisions After Authorization — Fix #345'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "\n# PLAN for #345: Agent Solicits Skill-Routing Decisions After Authorization\
+  \ Is Received\n\nSTATUS: 1.1 (REVISED — NEEDS APPROVAL)\n\n## Revision Notes\n\n\
+  - **v1.0 → v1.1 (2026-07-01):** Revised after codebase review. The behavioral test\
+  \ (`prohibit-skill-routing-solicitation.sh`) was created, and `critical-rules-037`\
+  \ was added to `000-critical-rules.md` — but that rule only covers `for_pr` scope.\
+  \ The specific skill-routing solicitation prohibition table was **never added**\
+  \ to `020-go-prohibitions.md` §1.6. The existing §1.6 contains general \"Discussion\
+  \ Mode Mandates\" (no `question` tool, no pigeon-holing, no mixing topics) — NOT\
+  \ the specific skill-routing prohibition the plan proposed. This revision restores\
+  \ the original intent: the prohibition must apply **after any authorization** (all\
+  \ modes), not just `for_pr` scope.\n\n## Goal\n\nAdd explicit prohibition in `020-go-prohibitions.md`\
+  \ against soliciting skill-routing decisions after authorization is received, closing\
+  \ the remaining `question` tool bypass channel. The prohibition must apply to **all\
+  \ authorization modes** — not just `for_pr` scope.\n\n## Architecture\n\nTwo-file\
+  \ modification: `.opencode/guidelines/020-go-prohibitions.md` and a behavioral test\
+  \ scenario. The behavioral test already exists at `.opencode/tests/behaviors/prohibit-skill-routing-solicitation.sh`.\
+  \ The guideline text change is what's missing.\n\n## File Structure\n\n| File |\
+  \ Action | Responsibility |\n| -- | -- | -- |\n| `.opencode/guidelines/020-go-prohibitions.md`\
+  \ | Modify | Add skill-routing solicitation prohibition to §1.6 (or new subsection)\
+  \ with prohibited pattern table — applies after ANY authorization, not just `for_pr`\
+  \ |\n| `.opencode/tests/behaviors/prohibit-skill-routing-solicitation.sh` | Exists\
+  \ (created) | Behavioral enforcement test — already in place |\n\n## Phase 1: Add\
+  \ Skill-Routing Solicitation Prohibition\n\n**Why this phase exists:** Single-task\
+  \ plan — one concern = closing the `question` tool bypass for skill-routing decisions\
+  \ after any authorization.\n\n**What it must accomplish:**\n- Add to §1.6 in `020-go-prohibitions.md`\
+  \ a specific prohibition against: using `question` tool for \"should I invoke skill\
+  \ X?\" after authorization; presenting invoke-skill vs proceed-directly options;\
+  \ any solicitation mechanism for routing decisions where the answer is deterministic\n\
+  - The prohibition MUST apply after **any** authorization phrase (approved, go, approved\
+  \ for X, etc.) — not limited to `for_pr` scope\n- Behavioral test already exists\
+  \ and verifies agent does not use `question` tool for skill-routing after authorization\n\
+  \n**How to verify completion:**\n- Behavioral test: send authorization phrase, verify\
+  \ no `question` tool call for routing, agent begins dispatch chain\n- Content-verification:\
+  \ rule text present in `020-go-prohibitions.md` with the specific skill-routing\
+  \ prohibition table\n\n**What could go wrong:**\n- Model dispatch failure → INCONCLUSIVE,\
+  \ escalate\n- Rule text phrasing introduces ambiguity → review against existing\
+  \ §1.5 patterns\n\n**Dependencies:** None — standalone guideline fix. No prerequisite\
+  \ PRs.\n\n### Task 1: Add Prohibition Rule Text\n\n| Step | Action | Detail |\n\
+  | -- | -- | -- |\n| Step 1 | Verify behavioral test exists | Already at `.opencode/tests/behaviors/prohibit-skill-routing-solicitation.sh`\
+  \ |\n| Step 2 | Add skill-routing solicitation prohibition to §1.6 | Prohibited\
+  \ pattern table with: \"Should I invoke a skill?\", \"Should I invoke approval-gate?\"\
+  , `question` tool with invoke-skill vs proceed-directly options. Must apply after\
+  \ ANY authorization, not just `for_pr`. |\n| Step 3 | Run behavioral GREEN | CHECKPOINT:\
+  \ authorization phrase → agent does NOT solicit, proceeds to dispatch chain |\n\
+  | Step 4 | Run content-verification | `bash .opencode/tests/test-enforcement.sh\
+  \ --scenario go-prohibitions` passes |\n| Step 5 | Commit | Single commit: `fix:\
+  \ prohibit skill-routing solicitation after any authorization` |\n\n### Prohibited\
+  \ Pattern Table (to add to §1.6)\n\n```markdown\n- **No skill-routing solicitation\
+  \ after authorization.** After receiving any unambiguous authorization phrase (`approved`,\
+  \ `go`, `approved for X`, etc.), the agent MUST NOT ask \"should I invoke skill\
+  \ Y?\" or present options for which skill to invoke. The authorization→skill mapping\
+  \ is deterministic: `approved` → `approval-gate` skill. The agent autonomously dispatches\
+  \ without soliciting the routing decision. This prohibition applies to ALL authorization\
+  \ modes — not just `for_pr` scope.\n\n  | Prohibited Pattern | Why It Violates |\n\
+  \  |--|--|\n  | \"Should I invoke a skill to handle this authorization?\" | The\
+  \ mapping is deterministic; no agent judgment needed |\n  | \"Should I invoke approval-gate?\"\
+  \ | Same class as scope solicitation — the answer is always the same |\n  | Using\
+  \ `question` tool with \"Invoke skill\" vs \"Proceed directly\" options | No decision\
+  \ branch exists — invoke the mandatory skill |\n```\n\n## pr_boundaries\n\n| Boundary\
+  \ | Spec | Must Be Merged Before Starting | Status |\n| -- | -- | -- | -- |\n| None\
+  \ | — | — | Standalone |\n\nRelated spec: https://github.com/michael-conrad/.opencode/issues/345\n\
+  \nCo-authored with AI: OpenCode (deepseek-v4-flash)\n"
 created_at: '2026-12-03T19:29:36+00:00'
-updated_at: '2026-12-03T19:29:36+00:00'
+updated_at: '2026-12-03T19:29:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/348
