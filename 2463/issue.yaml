@@ -1,0 +1,8 @@
+title: '[BUG] reconcile-push binds local issue N to remote GitHub number N - patched
+  unrelated merged PR and reported success with no edit landed'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:34:10+00:00'
+updated_at: '2026-12-03T20:34:10+00:00'
