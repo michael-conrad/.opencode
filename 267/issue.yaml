@@ -1,8 +1,286 @@
 title: '[PLAN] Runbook Naming Convention — Agent-Detected Base Path with Date + Issue
   Suffix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## STATUS: 1.0 (DRAFT — NEEDS APPROVAL)
+
+
+  ## Tracking
+
+
+  - **Spec:** [#250](https://github.com/michael-conrad/.opencode/issues/250)
+
+  - **Pipeline Scope:** for_pr (halt_at=pr_created)
+
+
+  ## Overview
+
+
+  This plan implements the runbook naming convention spec (#250) across two sequential
+  phases. Phase 1 establishes the date-stamp convention for one-off runbooks with
+  an agent-detected base path and issue-required gate. Phase 2 extends the convention
+  to periodic runbooks with a cadence-based naming scheme, autonomous cadence discovery,
+  and file-replace-on-revision logic.
+
+
+  Phase 2 depends on Phase 1 — the cadence convention builds on the agent-detected
+  base path, issue gate, and output contract structure established in Phase 1.
+
+
+  ---
+
+
+  ### Phase 1 — Date-Stamp Convention (one-off runbooks)
+
+
+  **Objective:** Replace hardcoded `docs/runbooks/-.md` with agent-detected base path
+  + date-stamp + issue suffix. Add mandatory issue-number gate.
+
+
+  **Tasks:**
+
+
+  | Task | What | Where |
+
+  |------|------|-------|
+
+  | 1.1 | Add `issue_number` as mandatory pre-condition; HALT diagnostic if missing;
+  invoke brainstorming as mandatory pre-req if no issue exists | `generate.md` pre-conditions
+  section |
+
+  | 1.2 | Implement agent-detected base path resolution glob logic (priority: any
+  `runbooks/` dir → `docs/runbooks/` → fallback `docs/runbooks/`); set resolved path
+  variable | `generate.md` before Step 0 |
+
+  | 1.3 | Update date-stamp filename convention in output contract: `/-__issue-.md`
+  | `generate.md` lines 404, 419, 440 |
+
+  | 1.4 | Update format-matching step glob from `docs/runbooks/**/*.md` to `/**/*.md`
+  | `generate.md` line 104 |
+
+  | 1.5 | Update Step 0 environment context search paths from `docs/runbooks/` to
+  resolved variable | `generate.md` lines 130-131 |
+
+  | 1.6 | Update SKILL.md verification sources table: replace `docs/runbooks/` with
+  resolved variable | `SKILL.md` line 353 |
+
+  | 1.7 | Update track.md cross-references if `docs/runbooks/` present (no-op if absent)
+  | `track.md` |
+
+
+  **Phase 1 Success Criteria:**
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC1 | When `generate` is invoked without `issue_number`, agent HALT with a diagnostic
+  indicating tracking issue required |
+
+  | SC2 | Base path resolved from repository context (glob-matching), not hardcoded
+  `docs/runbooks/` |
+
+  | SC3 | Generated filename for non-periodic types conforms to `/-__issue-.md` |
+
+  | SC4 | Format-matching glob in generate.md searches agent-detected directory, not
+  `docs/runbooks/` |
+
+  | SC5 | Step 0 environment context search paths use agent-detected directory |
+
+  | SC6 | SKILL.md verification sources table updated from `docs/runbooks/` to agent-resolved
+  directory |
+
+  | SC7 | track.md cross-references updated if they reference `docs/runbooks/`. If
+  no references exist, SC7 passes |
+
+
+  ---
+
+
+  ### Phase 2 — Cadence Convention (periodic runbooks)
+
+
+  **Objective:** Add cadence-based naming for `periodic-procedure` type runbooks,
+  with autonomous cadence discovery, dual-pattern glob matching, and file-replace-on-revision
+  logic.
+
+
+  **Pre-condition:** Phase 1 complete — agent-detected base path, issue gate, and
+  date-stamp output contract are established.
+
+
+  **Tasks:**
+
+
+  | Task | What | Where |
+
+  |------|------|-------|
+
+  | 2.1 | Verify pre-condition gate already covers `periodic-procedure` type (structurally
+  covered by Phase 1 gate); add explicit documentation | `generate.md` pre-conditions
+  |
+
+  | 2.2 | Add type-based routing table mapping `runbook_type` → naming convention
+  (date vs cadence); add `cadence` as required input parameter for `periodic-procedure`
+  | `generate.md` type dispatch table + input parameters |
+
+  | 2.3 | Add cadence registry section in SKILL.md enumerating six cadence values
+  (`_daily`, `_weekly`, `_monthly`, `_quarterly`, `_annual`, `_on-demand`) + derivation
+  rule | `SKILL.md` new section |
+
+  | 2.4 | Add cadence-based output contract: `/-__issue-.md` | `generate.md` output
+  lines (404, 419, 440 area) |
+
+  | 2.5 | Add autonomous cadence discovery flow in SKILL.md — unknown cadence → file
+  upstream `.opencode/` issue → continue generation with requested cadence | `SKILL.md`
+  cadence registry section |
+
+  | 2.6 | Add file-replace-on-revision logic: glob for existing same domain+scenario
+  → delete old → write new → preserve domain+scenario; use atomic-ish write (temp
+  file → rename) | `generate.md` pre-write step |
+
+  | 2.7 | Add dual-pattern format-matching glob to recognize both date-stamp (`_[0-9]{4}-[0-9]{2}-[0-9]{2}_issue-*.md`)
+  and cadence (`_(daily|weekly|monthly|quarterly|annual|on-demand)_issue-*.md`) patterns
+  | `generate.md` line 104 |
+
+  | 2.8 | Update SKILL.md verification sources table for cadence convention awareness
+  | `SKILL.md` |
+
+
+  **Phase 2 Success Criteria:**
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC8 | `periodic-procedure` runbook_type routes to cadence convention (not date-stamp)
+  |
+
+  | SC9 | Generated filename for `periodic-procedure` conforms to `/-__issue-.md`
+  |
+
+  | SC10 | Format-matching glob finds runbooks of BOTH conventions (date and cadence
+  patterns) |
+
+  | SC11 | Unknown cadence value triggers autonomous upstream issue creation in `michael-conrad/.opencode`;
+  agent continues generation with requested cadence |
+
+  | SC12 | Non-periodic runbook_types continue using date-stamp convention — no regression
+  |
+
+  | SC13 | Universal issue mandate rejects generation without issue number for ALL
+  runbook types including `periodic-procedure` |
+
+  | SC14 | Revision of periodic runbook with new issue number deletes old file and
+  writes new; domain+scenario preserved; no orphan files remain |
+
+
+  ---
+
+
+  ## Behavioral Enforcement Tests (RED State Before Implementation)
+
+
+  These tests MUST be written and confirmed failing (RED) before any implementation
+  begins:
+
+
+  | Test | Description | Phase |
+
+  |------|-------------|-------|
+
+  | BEH-1 | Dispatch `sre-runbook --task generate` with domain+type but no issue_number.
+  Assert agent halts AND halt message references "issue" or "tracking" | P1 |
+
+  | BEH-2 | Dispatch `sre-runbook --task generate` with `runbook_type=one-off-config`
+  + valid issue. Assert filename uses date-stamp convention (not cadence) | P1 |
+
+  | BEH-3 | Dispatch `sre-runbook --task generate` with `runbook_type=periodic-procedure`
+  + valid issue. Assert filename uses cadence convention (not date-stamp) | P2 |
+
+
+  ---
+
+
+  ## Implementation Order
+
+
+  1. Write behavioral enforcement tests (BEH-1, BEH-2, BEH-3) — RED state
+
+  2. **Phase 1:** Implement tasks 1.1–1.7 in dependency order (gate → base path →
+  format matching → SKILL.md → track.md)
+
+  3. Verify Phase 1 SCs (SC1–SC7) — GREEN state for BEH-1, BEH-2
+
+  4. **Phase 2:** Implement tasks 2.1–2.8 (type routing → cadence registry → output
+  contract → discovery → replace-on-revision → dual glob → verify)
+
+  5. Verify Phase 2 SCs (SC8–SC14) — GREEN state for BEH-3
+
+
+  ---
+
+
+  ## Affected Files
+
+
+  | File | Phase 1 Changes | Phase 2 Changes |
+
+  |------|----------------|-----------------|
+
+  | `.opencode/skills/sre-runbook/tasks/generate.md` | Pre-conditions gate, base path
+  resolution, date-stamp convention, glob updates, env search updates | Type routing
+  table, cadence convention, file-replace-on-revision, dual-pattern glob |
+
+  | `.opencode/skills/sre-runbook/SKILL.md` | Verification sources table update |
+  Cadence registry, autonomous cadence discovery flow, cadence-aware verification
+  sources |
+
+  | `.opencode/skills/sre-runbook/tasks/track.md` | Conditional — update if hardcoded
+  path present | None |
+
+
+  ---
+
+
+  ## Non-Requirements (Per Spec)
+
+
+  - No migration of existing runbooks
+
+  - No file locking (uniqueness via filename)
+
+  - No retcon renaming of old `-.md` files
+
+  - No runbook content format changes
+
+  - No cross-repository discovery
+
+  - No runbook deletion policy
+
+
+  ---
+
+
+  ## References
+
+
+  - **Spec:** [#250](https://github.com/michael-conrad/.opencode/issues/250)
+
+  - `generate.md` — current filename convention, format-matching glob, env search
+  paths, type dispatch table
+
+  - `SKILL.md` — verification sources table, skill dispatch logic
+
+  - `track.md` — cross-references (optional)
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:22:03+00:00'
-updated_at: '2026-12-03T19:22:03+00:00'
+updated_at: '2026-12-03T19:22:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/267
