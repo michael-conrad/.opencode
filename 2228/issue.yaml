@@ -184,4 +184,10 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2228/`](https://github.c
   exists in pre-work. No conflict possible.
 
   '
-updated_at: '2026-08-02T15:09:48+00:00'
+updated_at: '2026-12-03T18:58:16+00:00'
+status: closed
+labels:
+- SPEC
+- approved-for-pr
+- spec-draft
+remote_url: https://github.com/michael-conrad/.opencode/issues/2228
