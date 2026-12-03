@@ -1,9 +1,49 @@
 title: '[BUG] pre-commit store-path gate over-scoped: blocks tests-v2 scenario scripts
   referencing injected fixture stores'
-status: open
+status: closed
 labels:
-- needs-approval
 - bug
-body: ''
+body: '## Summary
+
+
+  The pre-commit store-path reference gate (`.opencode/hooks/pre-commit`) was intended
+  to keep tracked *skill cards / deck files* from pointing into the real `issues-data`
+  store (which renumbers and dangles). As implemented it scans ALL tracked files outside
+  `.issues/` and `tests-v2/behaviors/fixtures/` — including `tests-v2/behaviors/*.sh`
+  scenario scripts, whose prompts legitimately reference the *fixture* issue store
+  that the harness injects into test repos (a fabricated copy, not the real store).
+
+
+  ## Observed failure (session 2026-10-09)
+
+
+  Committing behavioral scenario scripts for .opencode#2561 was blocked: `BLOCKED:
+  staged file ''tests-v2/behaviors/2561-sc1-verified-moot-closes-remote.sh'' references
+  an issue-store path`. The reference was to the harness-injected fixture store (`.issues/9001/`
+  inside the ephemeral test repo) — exactly the class of content the `fixtures/` exclusion
+  already recognizes as legitimate. The developer confirmed the gate was only supposed
+  to apply to the skill cards in `.opencode`.
+
+
+  ## Fix direction
+
+
+  Narrow the gate''s scan scope to deck-facing content (skill cards, guidelines, and
+  other deck files the agent reads as instructions), or extend the existing exclusion
+  to `tests-v2/behaviors/` scenario scripts — the intent boundary is: *deck instructions*
+  must not point into the renumbering store; test-fixture references to injected stores
+  are not deck instructions.
+
+
+  > **Full spec and artifacts: [`.opencode/.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})**
+  — condensed exec summary; authoritative spec lives in the `issues-data` branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — plan, cards, research, audit findings
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-09T16:06:14+00:00'
-updated_at: '2026-10-09T16:06:14+00:00'
+updated_at: '2026-12-03T19:01:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2562
