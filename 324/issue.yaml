@@ -1,7 +1,57 @@
 title: '[PHASE] Root-Guard Addition — Add filesystem-root guards to ~51 walk-up scripts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1 of #320
+
+
+  **Parent Plan:** #320 — Walk-up root detection loops — add filesystem-root guards
+  and migrate .git-walking files
+
+
+  **Parent Spec:** #317 — Walk-up root detection loops lack filesystem-root guard
+
+
+  ### Scope
+
+
+  Add filesystem-root guard to all scripts lacking it. The guard checks whether `dirname
+  result == current` before continuing the loop.
+
+
+  #### Item 1.1 — Shell Script Root-Guards (31 files)
+
+
+  Acceptance Criteria:
+
+  - **SC-1.1a**: All 31 shell scripts contain root-guard before the `PROJECT_DIR="$PARENT"`
+  assignment
+
+  - **SC-1.1b**: Guard pattern verified identical across all files: `if [ "$PARENT"
+  = "$PROJECT_DIR" ]; then` → fatal error → `exit 1`
+
+
+  #### Item 1.2 — Python Script Root-Guards (20 files)
+
+
+  Acceptance Criteria:
+
+  - **SC-1.2a**: All 20 Python scripts contain root-guard before `_path = parent`
+
+  - **SC-1.2b**: Guard pattern verified identical: `if parent == _path: raise RuntimeError(...)`
+
+  - **SC-1.2c**: Existing guards in `sym-conflicts` and `sym-report` verified present
+
+
+  ### Dependencies
+
+
+  - None (Phase 1 independent)
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:26:48+00:00'
-updated_at: '2026-12-03T19:26:48+00:00'
+updated_at: '2026-12-03T19:26:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/324
