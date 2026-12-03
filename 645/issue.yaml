@@ -1,7 +1,244 @@
 title: '[SPEC] Human-vs-Agent Output Boundary — formal criteria for dark prose applicability'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Human-vs-Agent Output Boundary — formal criteria for dark prose applicability
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card (Selection Matrix, dark-prose-006 agency-respecting
+  pattern)
+
+
+  ## Problem
+
+
+  Multiple specs have excluded output types as "primarily human-audience" without
+  defining formal criteria for what that means:
+
+
+  - #635 Out of Scope: "PR body templates, changelog entries, correspondence, runbook
+  sections — primarily human-audience"
+
+  - #633 Out of Scope: "Changelog entries, correspondence, runbook sections — primarily
+  human-audience"
+
+  - #627 Selection Matrix: omits these types entirely
+
+
+  This means:
+
+  - No rule for whether a new output type (e.g., incident post-mortem, release announcement)
+  gets the weave
+
+  - Future agent will make an ad-hoc judgment call with no criteria to reference
+
+  - The weave can be accidentally applied (or not) to documents read by both humans
+  and agents
+
+
+  ## Solution
+
+
+  Define formal criteria for whether a document type receives dark prose. Two categories:
+
+
+  ### Category A: Agent-Facing (gets weave)
+
+
+  Documents that an AI agent reads as operational instructions, execution context,
+  or quality standards. These shape the agent''s task identity — if an agent acts
+  on the document content to make decisions about its work, it gets the weave.
+
+
+  **Criteria (must satisfy ALL):**
+
+  1. The document is READ by an AI agent during task execution
+
+  2. The document''s content DIRECTLY INFLUENCES the agent''s decisions about what
+  to build, verify, or deliver
+
+  3. The document is interpreted as an instruction, standard, or reference (not as
+  informational reading)
+
+  4. The agent would produce DIFFERENT OUTPUT if the dark prose were absent
+
+
+  **Examples:**
+
+  - Spec issues (agent implements from them) → gets weave per #633
+
+  - Plan issues (agent executes from them) → gets weave per #633
+
+  - Task files (agent reads procedure) → gets weave per #643
+
+  - Guidelines (agent evaluates rules) → gets weave per #640
+
+  - Progress comments (agent reads before acting per 067-context-completeness) → gets
+  weave per #635
+
+  - Skill descriptions (agent evaluates dispatch) → gets weave per #622
+
+
+  ### Category B: Human-Facing (no weave)
+
+
+  Documents that are READ primarily by human developers or stakeholders. An agent
+  may CREATE them but does not act on them. The document communicates project state
+  to humans.
+
+
+  **Criteria (must satisfy ANY ONE):**
+
+  1. The document is never read by an AI agent during task execution
+
+  2. The document''s content is NARRATIVE or INFORMATIONAL — it describes what happened
+  but does not instruct
+
+  3. The document is consumed by external stakeholders (non-developer audience)
+
+  4. The primary purpose is record-keeping or communication, not execution guidance
+
+
+  **Examples:**
+
+  - Changelog entries (describe what changed; no agent acts on them) → no weave
+
+  - Correspondence emails (stakeholder communication; external audience) → no weave
+
+  - Runbook sections (read by humans under operational pressure; informational) →
+  no weave
+
+  - PR bodies (read by human reviewers; describe changes, not instruct) → no weave
+
+  - Release announcements (stakeholder communication) → no weave
+
+  - Incident post-mortems (narrative record; no agent acts on them) → no weave
+
+
+  ### Category C: Hybrid (case-by-case)
+
+
+  Documents read by BOTH agents and humans, or whose audience changes over time.
+
+
+  **Criteria:**
+
+  1. The document is READ by both agents and humans
+
+  2. The primary audience at the time of reading determines the category
+
+  3. If a human reads it to make a DECISION about production systems → Category B
+  (no weave)
+
+  4. If an agent reads it to make a DECISION about its work → Category A (gets weave)
+
+
+  **Examples:**
+
+  - Code review comments (human reads to decide approval; agent reads to guide fixes)
+  → **No weave.** The primary decision-maker is the human reviewer. The agent reads
+  the comment to UNDERSTAND what to fix, not to decide whether the fix is correct.
+  The agent''s decision to fix is guided by the review context (Category A per #635),
+  but the comment itself is human-directed.
+
+  - Deployment notes (agent may read to understand state; human reads to verify) →
+  **No weave.** The agent reads for context, not for instruction.
+
+  - Spec comments on an issue (agent reads before implementing; human reads for awareness)
+  → **Decision follows the reader:** if an agent reads to decide implementation approach,
+  it''s Category A. The comment itself should not carry dark prose because its primary
+  author is human. The agent reading the comment should apply the weave from the spec
+  body, not from the comment.
+
+
+  ### What This Means for the Selection Matrix (#627 Section 2)
+
+
+  Add a column or note to the Selection Matrix:
+
+  - Content types covered by Category A: all current matrix rows
+
+  - Content types in Category B (excluded): changelogs, correspondence, runbooks,
+  PR bodies, release announcements, post-mortems
+
+  - Content types in Category C (case-by-case): code review comments, deployment notes,
+  spec comments — default to NO weave unless specifically targeted by a spec
+
+
+  ## Files Changed
+
+
+  - `.opencode/guidelines/250-dark-prose-reference.md` — Add "Output Classification"
+  section after Section 1, before Section 2
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | Reference card contains "Output Classification" section with Category A/B/C
+  criteria | Read section — three categories present |
+
+  | SC-2 | Category A criteria (ALL four must be satisfied) documented with examples
+  | Read Category A — 4 criteria listed + examples |
+
+  | SC-3 | Category B criteria (ANY ONE triggers exclusion) documented with examples
+  | Read Category B — trigger-on-any criteria + examples |
+
+  | SC-4 | Category C (hybrid) criteria documented with decision rules | Read Category
+  C — primary-audience decision rule |
+
+  | SC-5 | All existing exclusions from #633/#635 are consistent with these criteria
+  | Cross-reference: changelogs, correspondence, runbooks, PR bodies all match Category
+  B criteria |
+
+  | SC-6 | Selection Matrix updated to reference the Output Classification section
+  for new content types | Read Selection Matrix intro paragraph — references Output
+  Classification section |
+
+  | SC-7 | No dark prose applied to Category B content types in existing deployed
+  files | grep across changelog-generator, correspondence, sre-runbook task files
+  — no identity-frame prose in output templates |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Agent misclassifies a document and applies/omits weave incorrectly | Medium |
+  Medium | The criteria provide decision rules. The compliance gate (#641) can verify
+  classification if the content type is specified. |
+
+  | New output type falls in gray area between A/B/C | Medium | Low | The classification
+  is documented and extensible. A new spec can target a specific type if needed. Category
+  C default (no weave) errs on the side of caution. |
+
+  | Category B documents later become agent-read (e.g., agent starts reading changelogs
+  for context) | Low | Medium | The classification can be updated. If agents begin
+  reading Category B documents during execution, reclassify to C or A. |
+
+
+  ## Out of Scope
+
+
+  - Backfilling or removing dark prose from existing documents — the classification
+  is for FUTURE content. Existing deployed prose is out of scope.
+
+  - Changes to any specific skill file — this spec defines criteria only, no prose
+  modifications.
+
+  - Automated classification of existing documents — manual review only.
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:52:48+00:00'
-updated_at: '2026-12-03T19:52:48+00:00'
+updated_at: '2026-12-03T19:52:54+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/645
