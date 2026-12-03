@@ -1,7 +1,16 @@
 title: '[TASK] Phase 4: SKILL.md tag convention'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 4 of #1217
+
+
+  Replace `.gitmodules` path reference in SKILL.md tag suffix rule with discovered
+  repo directory name.
+
+
+  **SCs covered:** SC-1, SC-8, SC-9
+
+  **Files:** `SKILL.md`'
 created_at: '2026-12-03T20:21:22+00:00'
-updated_at: '2026-12-03T20:21:22+00:00'
+updated_at: '2026-12-03T20:21:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1218
