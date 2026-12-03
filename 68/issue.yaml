@@ -1,7 +1,103 @@
 title: '[PLAN] Direct-Branch Primary Workflow: Phases 2-4'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Implementation plan for spec #63 Phases 2-4: updating all skill files, task files,
+  guidelines, and enforcement tests to reflect the direct-branch primary workflow
+  (worktrees opt-in).
+
+
+  ## Spec Reference
+
+
+  - Spec: #63
+
+  - Phase 1 (AGENTS.md): Complete (PR #67 merged)
+
+
+  ## Phases
+
+
+  ### Phase 2: Skill and Task Updates
+
+
+  **Deliverables:**
+
+  1. Rewrite `000-critical-rules.md`: Worktree Bypass → conditional on `WORKTREE_REQUIRED`;
+  Direct Branch Default mandate as primary; Sub-Agent worktree context conditional
+
+  2. Rewrite `using-git-worktrees/SKILL.md`: Opt-in documentation; conditional logic
+  for worktree appropriateness; `WORKTREE_REQUIRED` flag mechanism
+
+  3. Update `git-workflow/SKILL.md` Gate 1: Conditional on `WORKTREE_REQUIRED`; Mode
+  Detection table adds direct-branch default; Branch and Submodule State Model (already
+  present from Phase 1)
+
+  4. Rewrite `git-workflow/tasks/pre-work.md`: Default to direct-branch; proactive
+  repo state verification; dev parking protocol; worktree only when `WORKTREE_REQUIRED`
+
+  5. Update `git-workflow/tasks/release-promotion.md`: Document submodule SHA locking;
+  hotfix discipline; feature branch submodule discipline
+
+  6. Update `git-workflow/tasks/rebase-pending.md`: Direct-branch context; mandatory
+  submodule re-sync after rebase
+
+  7. Update `finishing-a-development-branch/SKILL.md`: Conditional worktree mode;
+  direct-branch variant for checklist
+
+  8. Update `divide-and-conquer/SKILL.md`: `worktree.path` optional; conditional dispatch
+  context; concurrent agent scenario
+
+  9. Update `approval-gate/SKILL.md`: Conditional worktree checks; dispatch order
+  updated
+
+  10. Update `060-tool-usage.md` §2: Section heading/context reflects direct-branch
+  as default
+
+
+  ### Phase 3: Enforcement Test Updates
+
+
+  **Deliverables:**
+
+  1. Update behavioral enforcement tests for direct-branch default and worktree opt-in
+
+  2. Update content-verification tests for new mandate text and conditional wording
+
+  3. All tests must pass: `bash .opencode/tests/behaviors/run-all.sh` && `bash .opencode/tests/test-enforcement.sh`
+
+
+  ### Phase 4: Documentation and Validation
+
+
+  **Deliverables:**
+
+  1. Run full enforcement test suite — both content-verification and behavioral
+
+  2. Verify pair mode no regression
+
+  3. Validate all 20 success criteria from spec
+
+
+  ## Dependency Order
+
+
+  Phase 2 → Phase 3 (tests depend on file changes) → Phase 4 (validation depends on
+  tests)
+
+
+  ## Success Criteria
+
+
+  All 20 SC from spec #63 must pass.
+
+
+  Implements #63
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:10:08+00:00'
-updated_at: '2026-12-03T19:10:08+00:00'
+updated_at: '2026-12-03T19:10:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/68
