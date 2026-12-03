@@ -1,7 +1,14 @@
 title: 'Item D: Update AGENTS.md variable list'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Remove `AgentName, ModelId` from documented canonical variable names in AGENTS.md.
+
+
+  Parent plan: #660
+
+
+  **SC-5:** AGENTS.md canonical session-init variable list does NOT include `AgentName`
+  or `ModelId` (Identity Detection section exempt)'
 created_at: '2026-12-03T19:55:08+00:00'
-updated_at: '2026-12-03T19:55:08+00:00'
+updated_at: '2026-12-03T19:55:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/666
