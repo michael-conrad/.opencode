@@ -1,11 +1,53 @@
 number: 424
 title: '[SPEC-FIX] Plugin export pattern: env-loader.ts fails to load'
-labels: '[{"name": "{\"name\": \"bug\""}, {"name": "\"color\": \"d73a4a\""}, {"name":
-  "\"description\": \"Something isn''t working\"}"}, {"name": "{\"name\": \"SPEC-FIX\""},
-  {"name": "\"color\": \"ededed\""}, {"name": "\"description\": \"\"}"}, {"name":
-  "{\"name\": \"plugin\""}, {"name": "\"color\": \"ededed\""}, {"name": "\"description\":
-  \"\"}]\"\""}]
-
-  '
+labels:
+- bug
+- spec-fix
+- plugin
 github_url: https://github.com/michael-conrad/.opencode/issues/424
 status: closed
+body: "# [SPEC-FIX] Plugin export pattern: env-loader.ts fails to load\n\n> Migrated\
+  \ from michael-conrad/opencode-config#49 — target files belong to this repo (`.opencode/plugins/`).\n\
+  \n## Problem Statement\n\nThe `env-loader.ts` plugin fails to load at opencode startup\
+  \ with error:\n\n```\nPlugin export is not a function\n```\n\nThis prevents environment\
+  \ variables from `.env` files from being read and injected into shell sessions,\
+  \ breaking the plugin's core functionality.\n\n## Root Cause Analysis\n\n**Working\
+  \ export pattern (session-enforcement.ts:834):**\n```typescript\nexport default\
+  \ async function sessionEnforcementPlugin(input: PluginInput): Promise<Hooks> {\n\
+  ```\n\n**Failing export pattern (env-loader.ts:216, 339):**\n```typescript\nexport\
+  \ async function EnvLoaderPlugin(input: PluginInput): Promise<Hooks> {\n    // ...\n\
+  }\nexport default EnvLoaderPlugin;\n```\n\nThe `env-loader.ts` plugin separates\
+  \ the named export from the default export reference, while the working `session-enforcement.ts`\
+  \ declares the async function **directly** as the default export. The opencode plugin\
+  \ loader expects `export default` to be the function itself, not a reference to\
+  \ a named function.\n\n## Proposed Fix\n\n### Files to Modify\n\n| File | Lines\
+  \ | Change |\n|------|-------|--------|\n| `plugins/env-loader.ts` | 216 | Change\
+  \ `export async function EnvLoaderPlugin` to `export default async function envLoaderPlugin`\
+  \ |\n| `plugins/env-loader.ts` | 339 | Remove `export default EnvLoaderPlugin;`\
+  \ (no longer needed) |\n| `plugins/env-loader.ts` | 340-341 | Keep unchanged (named\
+  \ exports for utilities remain accessible) |\n\n### Implementation Details\n\n1.\
+  \ **Line 216:** Convert to direct default export\n   ```typescript\n   // Before\n\
+  \   export async function EnvLoaderPlugin(input: PluginInput): Promise<Hooks> {\n\
+  \n   // After\n   export default async function envLoaderPlugin(input: PluginInput):\
+  \ Promise<Hooks> {\n   ```\n\n2. **Line 339:** Remove redundant default export\n\
+  \   ```typescript\n   // DELETE this line\n   export default EnvLoaderPlugin;\n\
+  \   ```\n\n3. **Lines 340-341:** Preserve utility exports\n   ```typescript\n  \
+  \ // Keep these - named exports for utilities\n   export { parseEnvFile, isEnvGitignored,\
+  \ getEnvFilePaths, getGitRemoteUrl };\n   ```\n\n## Success Criteria\n\n- [ ] Plugin\
+  \ loads without error at opencode startup\n- [ ] Environment variables from `.env`\
+  \ are read and injected into shell sessions\n- [ ] Git remote parsing continues\
+  \ to work (`getGitRemoteUrl()` utility)\n- [ ] Named exports (`parseEnvFile`, `isEnvGitignored`,\
+  \ etc.) remain accessible for testing\n- [ ] No TypeScript compilation errors\n\n\
+  ## Verification\n\n| Check | Command | Expected Result |\n|-------|---------|-----------------|\n\
+  | Plugin loads | `opencode --version` | No \"Plugin export is not a function\" error\
+  \ |\n| Env vars read | Create `.env` with `TEST_VAR=value`, run opencode | `TEST_VAR`\
+  \ available in shell |\n| Named exports | `import { parseEnvFile } from './env-loader'`\
+  \ (test file) | No import error |\n\n## Files Referenced\n\n- `plugins/env-loader.ts`\
+  \ — the affected plugin\n- `plugins/session-enforcement.ts` — reference working\
+  \ pattern\n- `node_modules/@opencode-ai/plugin/dist/index.d.ts` — Plugin type definition\
+  \ (line 51: `export type Plugin = (input: PluginInput, options?: PluginOptions)\
+  \ => Promise<Hooks>;`)\n\n## Priority\n\nHigh — plugin fails to load entirely, blocking\
+  \ all env-file functionality\n\n## Labels\n\n- SPEC-FIX\n- bug\n- plugin\n\n---\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/424
+updated_at: '2026-12-03T18:39:00+00:00'
