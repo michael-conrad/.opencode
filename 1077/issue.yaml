@@ -1,8 +1,113 @@
 title: '[SPEC-FIX] Strip tool selection scaffolding, test minimal directive baseline,
   establish default editor'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The Five-Tier Tool Priority hierarchy, decision trees, JetBrains references, and
+  PROHIBITED blocks `060-tool-usage.md`, `mcp-tool-usage/SKILL.md`, `selection-guide.md`,
+  and `016-srclight-preference.md` are verbose scaffolding that treats all tools as
+  competing in a numbered priority system. They duplicate what MCP tool descriptions
+  already cover, create contradictions with any tool-preference directive, and actively
+  fight against viewport-editor adoption. JetBrains MCP (`pycharm_*`) is not configured
+  in this environment and should be purged.
+
+
+  Committed at `4f5857f0` is a zero-tool-instruction baseline: all tier blocks, decision
+  trees, selection tables, and `(TIER N)` annotations stripped. `default.txt` has
+  no tool directives. This is the clean slate for testing what minimal instruction
+  is needed.
+
+
+  ## Test Catalog
+
+
+  | Test | Config | Scenarios | Result | Date |
+
+  |------|--------|-----------|--------|------|
+
+  | T1 | Full bullet set (5 descriptions + 4 replaced-by) in `default.txt` + tier
+  blocks present in guidelines | SC-7 search | viewport-editor search dispatched first
+  | ✅ |
+
+  | T2 | 4 replaced-by lines only in `default.txt` + tier blocks present in guidelines
+  | SC-7 search | built-in grep/read only | ❌ |
+
+  | T3 | Zero tool instructions (clean `default.txt` + stripped guidelines) | SC-7
+  search | built-in grep/read only | ❌ |
+
+  | T4 | Full bullet set in `default.txt` + stripped guidelines | SC-6, SC-7, SC-8
+  | to be run | ⏳ |
+
+  | T5 | Full bullet set in both `default.txt` and guidelines | All SCs | to be run
+  | ⏳ |
+
+
+  ## Work Remaining
+
+
+  ### 1. Confirm minimum effective instruction
+
+
+  T4 (full bullet set in `default.txt` only, no scaffolding) — this is the most minimal
+  directive that has a chance of working. If T4 passes across all 3 behavioral SCs,
+  the guidelines stay clean.
+
+
+  ### 2. Purge JetBrains references
+
+
+  The `selection-guide.md` still references `pycharm_rename_refactoring` and `pycharm_reformat_file`
+  in the Python code ops tree. If the decision trees stay removed, these references
+  go with them. No JetBrains MCP is configured in this environment.
+
+
+  ### 3. Clean up `060-tool-usage.md` worktree table
+
+
+  Currently lists `read`/`edit`/`write` as the primary worktree path examples. If
+  viewport-editor is the default, the table should reflect that (or be removed if
+  the worktree rules are generic enough without tool names).
+
+
+  ### 4. Update `016-srclight-preference.md`
+
+
+  Decision tree removed, but the summary table at the bottom still lists `read` →
+  `viewport-editor viewport` from earlier session changes. This may conflict with
+  baseline expectations.
+
+
+  ### 5. Run behavioral tests
+
+
+  Run SC-6 (edit), SC-7 (read/search), SC-8 (write) against T4 and T5 configurations.
+  Record results in the card catalog above.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | Agent dispatches viewport-editor for file search as first tool (not grep/read)
+  | behavioral |
+
+  | SC-2 | Agent dispatches viewport-editor for file edit as first tool (not built-in
+  edit) | behavioral |
+
+  | SC-3 | Agent dispatches viewport-editor for file create as first tool (not built-in
+  write) | behavioral |
+
+  | SC-4 | No tier blocks, decision trees, or `(TIER N)` annotations remain in guideline/skill
+  files | string |
+
+  | SC-5 | No JetBrains MCP references remain in guideline/skill files | string |
+
+  | SC-6 | `default.txt` has zero tool selection directives in baseline | string |'
 created_at: '2026-12-03T20:15:52+00:00'
-updated_at: '2026-12-03T20:15:52+00:00'
+updated_at: '2026-12-03T20:15:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1077
