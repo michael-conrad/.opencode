@@ -4,4 +4,10 @@ number: 1368
 title: 'test: repo ownership gate'
 github_url: https://github.com/michael-conrad/.opencode/issues/1368
 status: closed
-updated_at: '2026-12-03T17:52:13+00:00'
+updated_at: '2026-12-03T18:43:33+00:00'
+body: 'Bug report about `.opencode/guidelines/000-critical-rules.md` — the repo ownership
+  gate rule needs testing/verification
+
+
+  🤖 OpenCode (deepseek-v4-flash:cloud) created'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1368
