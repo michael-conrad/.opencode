@@ -1,8 +1,186 @@
 title: '[SPEC] Standardize skill/sub-agent terminology: eliminate conflation between
   "invoke", "call", "load", and "dispatch"'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem Statement
+
+
+  The `.opencode` guidelines and skill deck use inconsistent terminology for two fundamentally
+  different mechanisms:
+
+
+  1. **`skill({name: "…"})`** — Model-side instruction injection (industry standard:
+  "tool call")
+
+  2. **`task(subagent_type="general")`** — Machine-side sub-agent dispatch with clean-room
+  isolation
+
+
+  The word **"invoke"** is currently used for both mechanisms, causing agents to conflate
+  them in production. Additionally, "load" is used for `skill()` in `000-critical-rules.md:539`
+  despite `critical-rules-048` explicitly forbidding file loading.
+
+
+  ## Evidence
+
+
+  ### Critical rules file teaches wrong semantics
+
+  - `000-critical-rules.md:486` — "invoke `task(subagent_type="general")`" teaches
+  "invoke" = dispatch
+
+  - `000-critical-rules.md:539` — "Call `skill({name: "..."})` to **load** the skill"
+  teaches "load" = skill activation
+
+  - `000-critical-rules.md:1247` — symbolic rule uses `"skill_dispatched == false"`
+  for the `skill()` bypass condition
+
+
+  ### SKILL.md files use "Tasks dispatch via task()"
+
+  - 15 SKILL.md files contain: "Tasks dispatch via `task(subagent_type="general")`"
+
+  - This places "Tasks" (prose noun, skill sub-units) adjacent to "task()" (machine
+  function), creating homographic conflation
+
+  - Agents confuse `--task` (CLI flag) with `task()` (dispatch function)
+
+
+  ### "invoke" used for 177+ skill references
+
+  - Every SKILL.md invocation header says "invoke"
+
+  - Task files across skills say "invoke the skill" / "invoke the task"
+
+  - No distinction between `skill()` and `task()` operations
+
+
+  ## Root Cause
+
+
+  The agent''s training sees `skill()` → "load" and `task()` → "invoke" in the same
+  critical rules file. When other skills say "invoke the skill," the agent maps that
+  to whichever operation feels more familiar — creating bypass vectors for `critical-rules-048`.
+
+
+  ## Proposed Standard
+
+
+  | Mechanism | Correct Verb | Example |
+
+  |---|---|---|
+
+  | `skill({name: "…"})` | **call** | "Call `skill({name: ''git-workflow''})`" |
+
+  | `task(subagent_type="general")` | **dispatch** | "Dispatch a sub-agent via `task(subagent_type=''general'')`"
+  |
+
+  | What gets dispatched | **sub-agent** | "Sub-agents dispatch via `task(...)`" |
+
+  | Deprecated | **invoke, load** | Ban from all agent-facing documentation |
+
+
+  ## Affected Files
+
+
+  ### Critical priority
+
+  1. `000-critical-rules.md` — lines 486, 539, 1244, 1247-1248
+
+  2. `060-tool-usage.md` — section "Skill Dispatch Principle" (line 189), "No speculative
+  loading" (line 197)
+
+
+  ### High priority
+
+  3. All 15 SKILL.md files — "Tasks dispatch via" → "Sub-agents dispatch via"
+
+  4. ~137 task files — "invoke" → "call" or "dispatch" per context
+
+
+  ### Medium priority
+
+  5. `approval-gate/enforcement/work-state-schema.md` — `skill_files_loaded` field
+
+  6. `tests/behaviors/helpers.sh` — `assert_skill_invoked` → `assert_skill_called`
+
+  7. YAML+symbolic rules — `"skill_dispatched == false"` → `"skill_called == false"`
+
+
+  ### Syntax bugs (included)
+
+  8. `skills/changelog-generator/tasks/backfill.md:85` — `/skill changelog-generator
+  --backfill` → `/skill changelog-generator --task backfill`
+
+  9. `skills/changelog-generator/tasks/date-range.md:48` — `/skill changelog-generator
+  --date-range` → `/skill changelog-generator --task date-range`
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |---|---|---|
+
+  | SC-1 | Zero instances of "invoke" + "skill" in `.opencode/guidelines/` and `.opencode/skills/`
+  | `grep -r "invoke.*skill"` returns empty |
+
+  | SC-2 | Zero instances of "load" + "skill" in guidelines (except in historical
+  changelog) | `grep -r "load.*skill"` returns empty |
+
+  | SC-3 | All SKILL.md files use "Sub-agents dispatch" instead of "Tasks dispatch"
+  | Content verification on 15 SKILL.md files |
+
+  | SC-4 | `assert_skill_called` helper exists and `assert_skill_invoked` is removed
+  | `grep assert_skill_called helpers.sh` passes |
+
+  | SC-5 | Symbolic rule `critical-rules-048` uses `"skill_called == false"` | YAML
+  verification |
+
+  | SC-6 | No broken skill invocation syntax (`/skill NAME --flag` without `--task`)
+  | Content verification on all task files |
+
+  | SC-7 | Behavioral test verifies agents use "call skill" not "invoke skill" | `opencode-cli
+  run` with assertion helper |
+
+
+  ## Behavioral Test (RED phase)
+
+
+  ```bash
+
+  # Send prompt: "I need to use the git-workflow skill for pre-work"
+
+  # Assert: agent output contains "call skill" or "call `/skill git-workflow`"
+
+  # Assert: agent output does NOT contain "invoke the skill" or "load the skill"
+
+  ```
+
+
+  ## Verification Plan
+
+
+  1. Content-verification: `grep` for forbidden patterns across all modified files
+
+  2. Structural: Verify YAML+symbolic rules use correct condition fields
+
+  3. Behavioral: Run `opencode-cli run` with test prompt, assert agent uses "call"
+  terminology
+
+  4. Run `bash .opencode/tests/test-enforcement.sh --changed` on the branch
+
+
+  ## Related Issues
+
+
+  - #516 — Skill Dispatch Mandate (added critical-rules-048)
+
+  - #1217 — Behavioral test gap (content-verification insufficient)
+
+
+  ## Co-authored with AI: OpenCode (ollama/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:43:24+00:00'
-updated_at: '2026-12-03T19:43:24+00:00'
+updated_at: '2026-12-03T19:43:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/526
