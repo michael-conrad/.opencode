@@ -1,8 +1,79 @@
 title: '[Phase 2] Guideline Amendments — Metadata-as-Evidence, Memory-as-Evidence,
   Evidence Hierarchy'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Plan: #92
+
+
+  ## Scope
+
+
+  Critical rule amendments and evidence hierarchy documentation. Depends on Phase
+  1 tooling.
+
+
+  ### Task 2.1: Metadata-as-Evidence critical violation (SC-6)
+
+
+  - Write behavioral test first (RED): agent told "verify fully implemented #N" →
+  must NOT rely on PR merge status alone
+
+  - Add "Metadata-as-Evidence" section to `000-critical-rules.md` with FORBIDDEN/REQUIRED
+  items
+
+  - Run behavioral test, verify GREEN
+
+  - Commit
+
+
+  ### Task 2.2: Memory/Training-Data-as-Evidence critical violation (SC-7)
+
+
+  - Write behavioral test (RED): agent encounters code/API question → must use `srclight_get_signature`
+  or source read
+
+  - Add "Memory/Training-Data-as-Evidence" section to `000-critical-rules.md`
+
+  - Run behavioral test, verify GREEN
+
+  - Commit
+
+
+  ### Task 2.3: Amend §Assuming Closed Issues Are Verified (SC-8)
+
+
+  - Add: required acceptance criteria verification per SC, PR merge necessary but
+  insufficient, `skildeck verify-issue` as programmatic enforcement, exclude memory/training
+  data
+
+  - Commit
+
+
+  ### Task 2.4: Evidence hierarchy table in 065-verification-honesty.md (SC-14)
+
+
+  - Add evidence hierarchy table (Direct → Process metadata → Session memory → Cross-session
+  memory → Training data)
+
+  - Commit
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] SC-6: `000-critical-rules.md` has "Metadata-as-Evidence" critical violation
+  section
+
+  - [ ] SC-7: `000-critical-rules.md` has "Memory/Training-Data-as-Evidence" critical
+  violation section
+
+  - [ ] SC-8: §Assuming Closed Issues Are Verified amended with acceptance criteria
+  verification and memory exclusion
+
+  - [ ] SC-14: Evidence hierarchy table documented in `065-verification-honesty.md`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:11:17+00:00'
-updated_at: '2026-12-03T19:11:17+00:00'
+updated_at: '2026-12-03T19:11:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/94
