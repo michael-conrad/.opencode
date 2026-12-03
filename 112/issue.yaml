@@ -1,4 +1,79 @@
 number: 112
 title: '[SPEC] Non-adversarial double-check gate after RED/GREEN before audit'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
 status: closed
+body: "## Bug Description\n\nAgent filed fix spec #18 against `michael-conrad/gitbucket`\
+  \ for a guideline/skill change that exists in `.opencode/` — a separate git repo\
+  \ with remote `michael-conrad/opencode-config`. The agent should have detected the\
+  \ submodule/sub-folder repo structure and routed the issue to the correct API endpoint.\n\
+  \nThis is a **secondary regression** exposed by the question-as-authorization fix\
+  \ spec (#18 on gitbucket): the fix spec itself was filed in the wrong repository.\n\
+  \n## Observed Behavior\n\n1. Agent created `github_issue_write` with `owner=michael-conrad`,\
+  \ `repo=gitbucket` for a change targeting `.opencode/guidelines/000-critical-rules.md`\
+  \ and `.opencode/skills/`\n2. `.opencode/` is a separate git repo with remote `git@github.com:michael-conrad/opencode-config.git`\n\
+  3. The agent knows `github.owner=michael-conrad`, `github.repo=gitbucket` from session\
+  \ init but has no logic to detect sub-folder/submodule repos and route issues to\
+  \ the correct remote\n\n## Root Cause Analysis\n\nThe session-init plugin emits\
+  \ `github.owner`, `github.repo`, and `github.identity_source` for the **parent repo\
+  \ only**. When the agent's work touches files in a submodule or sub-folder that\
+  \ has its own git repo, the agent has no mechanism to:\n\n1. Detect that the target\
+  \ files belong to a different repository\n2. Resolve the correct owner/repo for\
+  \ issue routing\n3. Switch API target from parent repo to submodule repo\n\nThe\
+  \ current workflow is:\n- Agent reads `github.owner=michael-conrad`, `github.repo=gitbucket`\
+  \ from session init\n- Agent blindly uses these values for ALL `github_issue_write`\
+  \ calls\n- No detection layer exists to map file paths to their owning repository\n\
+  \nThis is the same class as `060-tool-usage.md` §9 \"Identity Source Semantics\"\
+  \ — the `identity_source` field handles the case where the parent repo is the submodule,\
+  \ but it doesn't handle the **dual-repo scenario** where the parent repo contains\
+  \ a sub-folder that is its own repo with its own remote.\n\n### Why The Agent Asked\
+  \ The Developer To Fix Its Decision\n\nWhen the agent filed the issue in the wrong\
+  \ repo, it then asked the developer \"Should the fix spec be filed against the opencode\
+  \ project/agent repository instead?\" — this is an **agent intelligence decision\
+  \ pushed to the user**. Per `000-critical-rules.md` §\"Pushing Agent Intelligence\
+  \ Decisions to the User\":\n\n> \U0001F6AB FORBIDDEN: \"Should this be filed against\
+  \ repo X or repo Y?\" — the agent resolves this autonomously\n> ✅ REQUIRED: The\
+  \ agent classifies autonomously and states the classification\n\nThe correct behavior:\
+  \ detect `.opencode/` is a separate repo, resolve its remote, file the issue against\
+  \ `opencode-config`, and state the classification as part of the design.\n\n## Proposed\
+  \ Fix\n\n### 1. Add submodule/sub-folder repo detection to issue-operations skill\n\
+  \nWhen creating an issue, the agent MUST:\n\n1. Check whether the files/targets\
+  \ the issue references are inside a sub-folder with its own `.git` directory\n2.\
+  \ If so, resolve that sub-folder's remote via `git remote -v` (run inside the sub-folder)\n\
+  3. Parse the remote URL to extract `owner/repo`\n4. Use the sub-folder's `owner/repo`\
+  \ for `github_issue_write` instead of the parent repo's values\n\n**Detection heuristic:**\n\
+  ```bash\n# For a target file path, check if any parent directory has a .git that\
+  \ is NOT the parent repo's .git\n# If target starts with .opencode/ and .opencode/.git\
+  \ exists → route to opencode remote\n```\n\n### 2. Add critical violation entry\
+  \ to `000-critical-rules.md`\n\n```markdown\n## Critical Violation: Wrong API Routing\
+  \ for Submodule/Sub-folder Repos\n\n**⚠️ Filing issues against the parent repo when\
+  \ the target files belong to a submodule or sub-folder repo is a CRITICAL GUIDELINE\
+  \ VIOLATION.**\n\n- \U0001F6AB FORBIDDEN: Using parent repo `owner/repo` for issues\
+  \ targeting files in a submodule or sub-folder repo\n- \U0001F6AB FORBIDDEN: Asking\
+  \ the developer which repo to file against — the agent resolves this autonomously\n\
+  - ✅ REQUIRED: Detect sub-folder repos by checking for `.git` directories; resolve\
+  \ the correct remote via `git remote -v`; use the sub-folder's `owner/repo` for\
+  \ API calls\n- ✅ REQUIRED: State the classification as part of the design (e.g.,\
+  \ \"Filing against opencode-config because .opencode/ is a separate repo\")\n```\n\
+  \n### 3. Update session-init or identity detection to emit sub-folder repo mappings\n\
+  \nExtend the session context to include detected sub-folder repos:\n\n```yaml\n\
+  submodule_repos:\n  - path: .opencode\n    owner: michael-conrad\n    repo: opencode-config\n\
+  \    remote: git@github.com:michael-conrad/opencode-config.git\n```\n\nThis allows\
+  \ the agent to resolve the correct API target without re-detecting on every call.\n\
+  \n### 4. Add symbolic rule\n\n```yaml\n- id: critical-rules-036\n  title: \"Wrong\
+  \ API routing for submodule/sub-folder repos\"\n  conditions:\n    all:\n      -\
+  \ \"issue_target_path matches submodule/sub-folder\"\n      - \"api_repo == parent_repo\"\
+  \n    actions:\n      - RESOLVE_SUBMODULE_REMOTE\n      - USE_SUBMODULE_OWNER_REPO\n\
+  \    conflicts_with: []\n    triggers: [issue-operations]\n    source: \"000-critical-rules.md\
+  \ §Wrong API Routing\"\n```\n\n### 5. Add behavioral enforcement test\n\nCreate\
+  \ a test scenario where the agent needs to create an issue for files in `.opencode/`\
+  \ and verify it routes to `opencode-config` instead of `gitbucket`.\n\n## Success\
+  \ Criteria\n\n- [ ] Agent detects `.opencode/` as a separate repo and resolves its\
+  \ remote\n- [ ] Issues targeting `.opencode/` files are filed against `michael-conrad/opencode-config`\n\
+  - [ ] Agent does NOT ask the developer which repo to file against\n- [ ] Agent states\
+  \ the classification autonomously as part of the design\n- [ ] Behavioral enforcement\
+  \ test created and passing\n- [ ] Critical violation entry added to `000-critical-rules.md`\n\
+  - [ ] Session context or identity detection extended with sub-folder repo mappings\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/112
+updated_at: '2026-12-03T18:37:53+00:00'
