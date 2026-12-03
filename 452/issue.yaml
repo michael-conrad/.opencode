@@ -1,7 +1,37 @@
 title: 'Phase 1: Guideline Frontmatter + INDEX.md (SC-1, SC-2, SC-4, SC-7)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1: Guideline Frontmatter + INDEX.md
+
+
+  **Parent plan:** #451
+
+  **Spec:** #276
+
+  **Dependencies:** None
+
+
+  ### Tasks
+
+
+  1. Add `trigger_on`, `tier`, `load_when` frontmatter to all 26 guideline files
+
+  2. Create `.opencode/guidelines/INDEX.md` with name + trigger-pattern pairs (≤1,500
+  words)
+
+  3. Update/remove lazy-loading section in `060-tool-usage.md`
+
+  4. Verify full guideline bodies loaded only by sub-agents
+
+
+  ### Acceptance
+
+
+  All 26 guideline files have frontmatter; INDEX.md exists ≤1,500 words; 060-tool-usage.md
+  updated
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:37:20+00:00'
-updated_at: '2026-12-03T19:37:20+00:00'
+updated_at: '2026-12-03T19:37:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/452
