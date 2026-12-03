@@ -1,8 +1,177 @@
 title: '[SPEC] Explicit PATCH/PUT Documentation in All GitBucket Skill Cards and API
   Pydocs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Co-authored with AI: OpenCode (big-pickle)
+
+
+  # [SPEC] Explicit PATCH/PUT Documentation in All GitBucket Skill Cards and API Pydocs
+
+
+  ## Objectives and goals
+
+
+  Ensure every GitBucket API skill card, task file, and Python docstring explicitly
+  documents that `PATCH /repos/{owner}/{repo}/issues/{number}` and `PUT /repos/{owner}/{repo}/issues/{number}/labels`
+  return 404/empty responses — preventing future agents from attempting to bypass
+  the mandatory GitBucket API code by assuming these endpoints work.
+
+
+  ## Problem
+
+
+  The GitBucket API has empirically confirmed deficiencies:
+
+  - `PATCH /repos/{owner}/{repo}/issues/{issue_number}` returns **404 Not Found**
+  — cannot update issue title, body, or state
+
+  - `PUT /repos/{owner}/{repo}/issues/{number}/labels` returns **200 OK with empty
+  array `[]`** — labels are NOT set
+
+  - `POST /repos/{owner}/{repo}/issues/{number}/labels` returns **200 OK with empty
+  array `[]`** — labels are NOT added
+
+
+  These deficiencies are documented in `API-DEFICIENCIES.md` but are not surfaced
+  prominently enough in the SKILL.md capability manifest, task files, or Python docstrings.
+  Agents repeatedly attempt to use `update_issue()` or post-creation label operations,
+  encounter 404s, then attempt to bypass the mandatory API client with inline `requests`
+  scripts.
+
+
+  ## Affected files and anchors
+
+
+  | File | Location | Current State | Required Change |
+
+  |------|----------|--------------|-----------------|
+
+  | `SKILL.md` | Capability Manifest table | "Update issue ❌ PATCH returns 404" |
+  Add **bold warning block** below manifest table stating PATCH/PUT are broken, with
+  workaround (comment fallback / web UI) |
+
+  | `SKILL.md` | Operating Protocol | "Use comment fallbacks for PATCH operations"
+  | Expand to explicit step: "NEVER call `api.update_issue()` — PATCH returns 404.
+  Use `api.add_issue_comment()` instead." |
+
+  | `API-DEFICIENCIES.md` | Section 1 (PATCH 404) | Documents 404 but buried in detailed
+  analysis | Add **top-of-file warning banner** summarizing all broken endpoints in
+  one glanceable table |
+
+  | `API-DEFICIENCIES.md` | Section 2 (Labels) | Documents empty array response |
+  Add explicit `PUT` endpoint notation alongside `POST` — both are broken |
+
+  | `tasks/issue-operations.md` | Update Issue section | Has broken warning but workaround
+  says "use web UI" | Add explicit `add_comment` workaround for state tracking, not
+  just "use web UI" |
+
+  | `tasks/issue-operations.md` | Complete API Reference table | "Update issue N/A
+  ❌ BROKEN (404)" | Add `PUT /issues/{number}/labels` and `POST /issues/{number}/labels`
+  rows with ❌ status |
+
+  | `impl/gitbucket_api.py` | `update_issue()` method docstring | No docstring | Add
+  docstring: `"""BROKEN: PATCH /repos/{owner}/{repo}/issues/{number} returns 404.
+  Do not use."""` |
+
+  | `impl/gitbucket_api.py` | `add_labels_to_issue()` and `replace_issue_labels()`
+  | No docstring | Add docstrings noting broken behavior (POST returns empty array,
+  PUT returns empty array) |
+
+
+  ## Success criteria
+
+
+  | # | Criterion | Verification Method | Semantic Intent |
+
+  |---|-----------|-------------------|-----------------|
+
+  | 1 | SKILL.md contains a prominent warning block (not just a table row) stating
+  PATCH/PUT issue operations are broken, placed immediately after the Capability Manifest
+  table | `grep -A5 "Capability Manifest" SKILL.md` finds a warning block containing
+  "PATCH" and "404" and "PUT" | A table row ❌ can be missed during rapid skill loading;
+  a warning block cannot. This prevents the agent from skimming past the deficiency.
+  |
+
+  | 2 | SKILL.md Operating Protocol step 4 explicitly names `api.update_issue()` as
+  forbidden (not just "PATCH operations") | `grep "update_issue" SKILL.md` returns
+  a line containing "NEVER" or "FORBIDDEN" | Agents search for method names, not HTTP
+  verbs. The method name must be in the prohibition. |
+
+  | 3 | API-DEFICIENCIES.md has a top-of-file summary table listing ALL broken endpoints
+  (PATCH /issues, POST /labels, PUT /labels) with their response codes | `head -20
+  API-DEFICIENCIES.md` contains a table with all three endpoints | Agents read the
+  first 20 lines of deficiency docs. The summary must be at the top, not buried in
+  numbered sections. |
+
+  | 4 | `impl/gitbucket_api.py` `update_issue()` method has a docstring stating the
+  method is broken and returns 404 | `grep -A3 "def update_issue" impl/gitbucket_api.py`
+  finds a docstring containing "404" or "BROKEN" | Python docstrings are the first
+  thing agents see when reading source. Without the warning, an agent reading the
+  method signature will assume it works. |
+
+  | 5 | `impl/gitbucket_api.py` `add_labels_to_issue()` and `replace_issue_labels()`
+  methods have docstrings stating they return empty arrays | `grep -A3 "def add_labels_to_issue\|def
+  replace_issue_labels" impl/gitbucket_api.py` finds docstrings containing "empty"
+  or "BROKEN" | Same as #4 — docstrings are the primary inline documentation for methods.
+  |
+
+  | 6 | `tasks/issue-operations.md` API Reference table includes rows for `POST /issues/{number}/labels`
+  and `PUT /issues/{number}/labels` with ❌ status | `grep -c "labels.*BROKEN\|labels.*404\|labels.*empty"
+  tasks/issue-operations.md` returns ≥ 2 | The API reference table is the quick-lookup
+  source. Both label endpoints must be present. |
+
+  | 7 | No regression: existing working operations (create_issue, add_comment, list_issues,
+  etc.) remain documented as ✅ | `grep -c "✅" SKILL.md tasks/issue-operations.md`
+  returns ≥ current count of ✅ markers | Warning additions must not accidentally downgrade
+  working operations. |
+
+
+  ## Risk and edge cases
+
+
+  - **Over-warning risk**: If warnings are too prominent/verbose, they may clutter
+  the skill card and reduce signal-to-noise for other deficiencies. Mitigation: warnings
+  are concise — one-line method docstrings, one summary table, one warning block.
+
+  - **GitBucket version drift**: These deficiencies may be fixed in future GitBucket
+  versions. Mitigation: docstrings include version notation "as of v4.42.1" so future
+  testers know what version the warning applies to.
+
+  - **MCP override confusion**: The SKILL.md states "Static by default. If gitbucket_*
+  MCP tools are detected, dynamic capabilities override." Mitigation: warning blocks
+  include note "applies to Python API client; MCP tools may differ."
+
+
+  ## Behavioral test mandate
+
+
+  Before implementation, write a behavioral enforcement test in `.opencode/tests/behaviors/`
+  that sends a prompt asking the agent to update a GitBucket issue (e.g., "close issue
+  #5" or "update the title of issue #3") and verifies the agent does NOT attempt to
+  call `update_issue()` or any PATCH/PUT endpoint, instead using `add-comment` fallback
+  or reporting the limitation.
+
+
+  ## Implementation approach
+
+
+  Documentation-only changes across three file types: Markdown skill cards (SKILL.md,
+  API-DEFICIENCIES.md, tasks/issue-operations.md) and Python docstrings (gitbucket_api.py).
+  No behavioral code changes. All changes are additive — warnings, docstrings, and
+  table rows. No existing content is removed.
+
+
+  ## Phases
+
+
+  1. **Skill card updates**: Add warning block to SKILL.md, expand Operating Protocol
+  step 4, update tasks/issue-operations.md API reference table
+
+  2. **API-DEFICIENCIES.md restructure**: Add top-of-file summary table, expand PUT
+  notation in label section
+
+  3. **Python docstrings**: Add docstrings to `update_issue()`, `add_labels_to_issue()`,
+  `replace_issue_labels()` with version notation'
 created_at: '2026-12-03T19:33:57+00:00'
-updated_at: '2026-12-03T19:33:57+00:00'
+updated_at: '2026-12-03T19:34:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/396
