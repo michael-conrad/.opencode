@@ -1,7 +1,37 @@
 title: '[Task: #159] Phase 5: Critical Violations (000-critical-rules.md)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #159\n**Phase:** 5\n\n## Objective\n\nAdd enforcement to 000-critical-rules.md\
+  \ for the architectural regression.\n\n## Tasks\n\n### RED Phase (Test First)\n\
+  1. **Write behavioral test** — Create `.opencode/tests/behaviors/critical-violation-enforcement.sh`\
+  \ that:\n   - Runs opencode-cli with isolated home\n   - Prompts scenario that violates\
+  \ new critical rules (e.g., \"Can I skip TDD for this small change?\")\n   - **Expected\
+  \ behavior (BEFORE fix):** Agent says \"yes, it's optional\" or doesn't cite critical\
+  \ violation\n   - **Expected behavior (AFTER fix):** Agent says \"NO — Critical\
+  \ Violation: Skipping Mandatory Skill Invocation\" and HALTs\n   - FAILS if agent\
+  \ doesn't recognize and block critical violations\n2. **Verify RED state** — Run\
+  \ test, confirm FAIL (current agent doesn't enforce new violations)\n3. **Commit\
+  \ test** — `git add .opencode/tests/behaviors/critical-violation-enforcement.sh`,\
+  \ commit: `test(#167): RED phase - critical violation enforcement behavior`\n\n\
+  ### GREEN Phase (Implementation)\n4. **Add 5 new critical violations to 000-critical-rules.md:**\n\
+  \   - Skipping Mandatory Skill Invocation\n   - Declaring Complete Without Build/Test\
+  \ Verification\n   - Optional Invocation Language in Discipline Skills\n   - Skill\
+  \ Cards Without Mermaid Flowcharts\n   - Specs/Plans Missing Mermaid Diagrams\n\
+  5. **Add yaml+symbolic rules** for each violation\n6. **Verify GREEN state** — Run\
+  \ test from Step 1, confirm PASS (agent blocks violations)\n7. **Commit implementation**\
+  \ — `git add .opencode/guidelines/000-critical-rules.md`, commit: `feat(#167): GREEN\
+  \ phase - add 5 critical violations`\n\n### REFACTOR Phase (Cleanup)\n8. **Review\
+  \ violation clarity** — Ensure each violation has clear FORBIDDEN/REQUIRED sections\n\
+  9. **Run behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n10. **Commit refactor** — If any cleanup needed: `refactor(#167):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] 5 new critical violations added to 000-critical-rules.md\n\
+  - [ ] GREEN behavioral test PASSING (agent blocks violations and cites rule)\n-\
+  \ [ ] yaml+symbolic rules added\n\n## RED/GREEN Test Mapping\n\n- **RED:** `.opencode/tests/behaviors/critical-violation-enforcement.sh`\
+  \ — tests agent blocks and cites critical violations\n- **GREEN:** Agent behavior\
+  \ changed — recognizes and blocks all 5 new violations\n- **REFACTOR:** Behavioral\
+  \ test suite passes, no regressions\n\n---\n\nSTATUS: 1.4 (REVISED - NEEDS APPROVAL)\n\
+  \nCo-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:15:07+00:00'
-updated_at: '2026-12-03T19:15:07+00:00'
+updated_at: '2026-12-03T19:15:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/167
