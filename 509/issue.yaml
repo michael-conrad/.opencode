@@ -1,7 +1,11 @@
 title: '[PLAN-PHASE] Phase 4-6: Slim red.md/green.md/refactor.md to execution-only'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Completed via PR #515. `tasks/red.md`, `tasks/green.md`, `tasks/refactor.md`
+  slimmed to execution-only. "When to Use TDD" table preserved in refactor.md.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:42:00+00:00'
-updated_at: '2026-12-03T19:42:00+00:00'
+updated_at: '2026-12-03T19:42:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/509
