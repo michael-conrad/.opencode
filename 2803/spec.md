@@ -120,7 +120,8 @@ governance route and land here by a human-merged PR.
   (§7) **SHALL** name the read-side remote-body conformance class: when a
   session opens or reads a ticket's remote body and the body is
   non-conforming to `remote-body-format` — required sections, sizing
-  doctrine, artifacts blockquote, no tracking markers, no byline paragraph —
+  doctrine, the artifacts blockquote, and the R-4 byline-prohibition
+  conformance —
   the reading session repairs it on discovery in the same workflow under the
   §7 repair posture, treating the finding as a record defect and never
   reporting the finding and waiting.
@@ -150,10 +151,10 @@ governance route and land here by a human-merged PR.
 
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
-| `issues` card §2 post-create reconciliation route (`.opencode/skills/issues/SKILL.md`) | R-1's mechanics reuse the route's platform CLI in-place body edit — no new mechanism is added | satisfied (read at deck head 3c16802, 2026-12-03) |
-| `issues` card §7 repair-on-discovery posture (`.opencode/skills/issues/SKILL.md`) | R-2/R-3 anchor the read-side classes in the existing agent-owned trigger set and its failure posture | satisfied (read at deck head 3c16802, 2026-12-03) |
+| `issues` card §2 post-create reconciliation route (`.opencode/skills/issues/SKILL.md`) | R-1's mechanics reuse the route's platform CLI in-place body edit — no new mechanism is added | satisfied (read at deck head 3c1680323, 2026-12-03) |
+| `issues` card §7 repair-on-discovery posture (`.opencode/skills/issues/SKILL.md`) | R-2/R-3 anchor the read-side classes in the existing agent-owned trigger set and its failure posture | satisfied (read at deck head 3c1680323, 2026-12-03) |
 | validator-findings-class severity vocabulary (`.opencode#2755`, carried by the `issues` card §7) | R-4's defect classification reuses the established severity class | satisfied |
-| `spec` card revision discipline (`.opencode/skills/spec/SKILL.md` rule 6) | R-1 binds the revision path: when a spec artifact is revised in place, the remote body reconciles in the same workflow; the card points at `remote-body-format.md` | satisfied (read at deck head 3c16802, 2026-12-03) |
+| `spec` card revision discipline (`.opencode/skills/spec/SKILL.md` rule 6) | R-1 binds the revision path: when a spec artifact is revised in place, the remote body reconciles in the same workflow; the card points at `remote-body-format.md` | satisfied (read at deck head 3c1680323, 2026-12-03) |
 | Deck governance route (deck changes authored upstream, human-merged PR) | The work's own pipeline — amendments to `.opencode` deck files land only through that route | satisfied (structural route) |
 
 ## 6. Traceability
@@ -173,8 +174,8 @@ governance route and land here by a human-merged PR.
 
 | Source | Type | Location | Verification |
 |--------|------|----------|--------------|
-| `remote-body-format.md` reconciliation clause ("reconciled on every remote-body edit") | deck reference | `.opencode/skills/spec/references/remote-body-format.md` lines 51–70 | read, 2026-12-03, at deck head 3c16802 — confirms no edit-side trigger exists |
-| `issues` card §2 (post-create reconciliation route) and §7 (repair-on-discovery triggers) | skill card | `.opencode/skills/issues/SKILL.md` | read and grep, 2026-12-03, at deck head 3c16802 — confirms the route exists and the trigger set carries no remote-body read-side class |
+| `remote-body-format.md` reconciliation clause ("reconciled on every remote-body edit") | deck reference | `.opencode/skills/spec/references/remote-body-format.md` lines 51–70 | read, 2026-12-03, at deck head 3c1680323 — confirms no edit-side trigger exists |
+| `issues` card §2 (post-create reconciliation route) and §7 (repair-on-discovery triggers) | skill card | `.opencode/skills/issues/SKILL.md` | read and grep, 2026-12-03, at deck head 3c1680323 — confirms the route exists and the trigger set carries no remote-body read-side class |
 | `.opencode#2803` (the triaged report) | issue record | `.opencode/.issues/2803/` and the remote body at `https://github.com/michael-conrad/.opencode/issues/2803` | read (remote body), converted 2026-12-03 |
 | Observed failure: CrossrefAbstracts#87 drift and malformed `Byline:` lead-in; developer statement "I see no changes" | report-carried session evidence, dated 2026-12-03 | triaged report's Evidence section | carried by the dated report; the referenced repository does not resolve from this session's credentials, so live re-verification was not possible at write time — the deck-side claims (no edit-side trigger; no read-side trigger) were verified directly |
 | Deck footer-byline convention | floor + convention | `floor.md` Identity (byline form); `guidelines/ainglish-writing-discipline.md` footer line (`Co-authored with AI: OpenCode (<model id>)`, line 145) | read, 2026-12-03 |

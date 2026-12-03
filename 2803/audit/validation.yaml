@@ -1,0 +1,39 @@
+# Validation record — .opencode#2803
+# Loop history for the spec artifact. The verdict is recorded once per
+# round; this file is the loop's history, never a second verdict copy.
+
+spec:
+  - round: 1
+    date: 2026-12-03
+    reviewer: fresh-context validation dispatch (ses_dc39264b4ffeGS5a8NxJlxD5z0)
+    verdict: FAIL
+    findings:
+      - class: fabricated claims
+        detail: >-
+          R-2's conformance-class enumeration listed "no tracking markers" as
+          an axis of non-conformance to remote-body-format; the format
+          authority carries no such conformance axis (verified by the
+          reviewer's full read and grep — zero occurrences in the reference),
+          and no requirement established one, so the post-amendment trigger
+          entry would name an axis the authority never defines.
+        remediation: >-
+          R-2's axis enumeration now binds to the axes the format authority
+          defines — required sections, sizing doctrine, the artifacts
+          blockquote, and the R-4 byline-prohibition conformance; the
+          tracking-marker axis was deleted (the attribution-content axis is
+          owned by R-4). Remote-body summary line reconciled in the same
+          workflow.
+      - class: cross-reference sufficiency (stale citation)
+        detail: >-
+          Verification-provenance cells cited deck head "3c16802" — a token
+          that does not resolve; the deck head state the reads were made at
+          is 3c168032305cbc8b8ee88ddd1dcce3efab45d625 (short 3c1680323). The
+          substantive deck-content claims themselves all verified true at the
+          actual head.
+        remediation: >-
+          All five provenance cells (§5 rows 1, 2, 4; §7 rows 1, 2) now cite
+          3c1680323.
+    note: >-
+      Two findings, both remediated in place; repo-boundary containment
+      verified contained (single repo michael-conrad/.opencode, filing home
+      coincides with scope). Re-validation round 2 follows.
