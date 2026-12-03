@@ -3,7 +3,6 @@ title: '[SPEC-FIX] artifact_evidence_dir MUST contain raw evidence only — no p
   auditor verdicts, YAML contracts, or pipeline artifacts'
 status: closed
 labels:
-- needs-approval
 - spec-fix
 body: '## Problem
 
@@ -157,7 +156,7 @@ body: '## Problem
 
   🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-06-05T03:49:02Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:46+00:00'
 remote_issue: 1028
 remote_url: https://github.com/michael-conrad/.opencode/issues/1028
 promoted_at: '2026-08-27T03:25:12.542954+00:00'
