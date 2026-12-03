@@ -1,7 +1,60 @@
 title: '[SPEC-FIX] VbC Verification Sub-Agent Independent Scope Discovery'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] VbC Verification Sub-Agent Independent Scope Discovery
+
+
+  ## Problem
+
+
+  The verification-before-completion pipeline dispatches verification sub-agents with
+  pre-selected file lists. This prevents sub-agents from independently discovering
+  the full scope of changes, finding missed files, and flagging adjacent breakage.
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | VbC SKILL.md Sub-Agent Dispatch Audit section has `file_paths` removed
+  from verification sub-agent dispatch context — sub-agents receive `{ spec_sc_list,
+  worktree.path, github.owner, github.repo }` instead of `{ spec_sc_list, file_paths,
+  worktree.path, github.owner, github.repo }`. Also update Operating Protocol line
+  39 to remove " + file paths" from the clean-room dispatch mandate, keeping consistent
+  with no-file-lists rule |
+
+  | SC-2 | VbC verify.md sub-agent dispatch instruction is changed from "receives
+  ONLY the spec SC list and file paths" to "receives ONLY the spec SC list — independently
+  discovers scope by searching the codebase" |
+
+  | SC-3 | VbC structural-verify.md removes `target_files` from dispatch context schema,
+  replaces "File paths to verify — list of files that were modified" with independent
+  scope discovery instruction using `git diff` against base branch, and updates Step
+  2 ("For each file path in the dispatch context") to refer to independently discovered
+  files |
+
+
+  ## Affected Files
+
+
+  - `.opencode/skills/verification-before-completion/SKILL.md`
+
+  - `.opencode/skills/verification-before-completion/tasks/verify.md`
+
+  - `.opencode/skills/verification-before-completion/tasks/structural-verify.md`
+
+
+  ## Related Rules
+
+
+  - `000-critical-rules.md` §critical-rules-044 (already prohibits preloading sub-agents
+  with file paths — this spec makes VbC compliant with the existing rule)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:22:40+00:00'
-updated_at: '2026-12-03T19:22:40+00:00'
+updated_at: '2026-12-03T19:22:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/274
