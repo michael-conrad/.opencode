@@ -1,8 +1,21 @@
 title: 'Phase 5: Session-Enforcement Plugin Update — Load Indexes Instead of Full
   Guideline Bodies'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Update `session-enforcement.ts` to read `.opencode/guidelines/INDEX.md` and reduced
+  SKILL.md bodies instead of loading all 26 guideline files into the orchestrator
+  system prompt. Implement gate-layer lazy loading so that full guideline bodies are
+  loaded only by sub-agents when enforcement gates fire.
+
+
+  Depends on Phase 2 (frontmatter), Phase 3 (INDEX.md), Phase 4 (reduced SKILL.md
+  files).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:24:14+00:00'
-updated_at: '2026-12-03T19:24:14+00:00'
+updated_at: '2026-12-03T19:24:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/291
