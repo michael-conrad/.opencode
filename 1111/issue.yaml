@@ -1,8 +1,48 @@
 title: '[Phase 3] Mandatory implementation checklist generation in writing-plans (Step
   6)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3 — Mandatory implementation checklist generation
+
+
+  **Parent:** [#1110 Pipeline-readiness gate in spec-creation + mandatory checklist
+  generation in writing-plans](https://github.com/michael-conrad/.opencode/issues/1110)
+
+
+  **Concern:** Plan-structure.md modification. File: `.opencode/skills/writing-plans/tasks/create/plan-structure.md`.
+
+
+  **Dependencies:** Phase 1 complete (uses sc-pipeline-readiness.yaml phase/SC data).
+
+
+  ### Items
+
+
+  #### Item 3.1: Add Step 6 mandatory checklist generation
+
+  After plan content finalized, generate `implementation-checklist.md` with:
+
+  - 14-gate checklist per phase (pre-cleanup, dispatch, Z3 state update, checkpoint
+  tag, lifecycle manifest)
+
+  - Remediation routing section (R.1-R.10)
+
+  - Phase completion section (PC.1-PC.6)
+
+  - Overall completion section (OC.1-OC.7)
+
+  - Key constraints section
+
+  - SC coverage verification
+
+
+  **SCs:** SC-9 (string), SC-10 (string), SC-11 (behavioral)
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:17:32+00:00'
-updated_at: '2026-12-03T20:17:32+00:00'
+updated_at: '2026-12-03T20:17:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1111
