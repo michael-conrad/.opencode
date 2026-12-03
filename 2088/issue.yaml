@@ -3,9 +3,83 @@ title: '[SPEC-FIX] session-init: fix --no-interactive regression + mandatory uni
 status: closed
 labels:
 - spec-fix
-body: ''
+body: "## Problem\n\n### Bug: `--no-interactive` flag regression\n\nIssue #2012 was\
+  \ fixed in commit `a013d368` (remove `--no-interactive` from `gh auth status`).\
+  \ The squash merge in commit `aafeeaa4` (PR #2061) re-introduced the broken flag.\
+  \ Current HEAD (`732463cc`) has the regression at `tools/session-init:204`:\n\n\
+  ```python\n[\"gh\", \"auth\", \"status\", \"--no-interactive\"],\n```\n\n`gh auth\
+  \ status` has no `--no-interactive` flag — that is a `gh auth login` flag. The command\
+  \ fails with exit code 1, producing `gh: not_logged_in` on every session regardless\
+  \ of actual auth state.\n\n### No Unit Tests\n\nZero Python tools in `.opencode/tools/`\
+  \ have unit tests. The `check_cli_auth_status()` function has never been tested.\
+  \ The `CACHE_TTL_MS` constant in `session-enforcement.ts` is dead code (defined\
+  \ but never referenced). There is no `pyproject.toml`, no `tests/` directory, no\
+  \ `pytest.ini` in `.opencode/`.\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `gh auth status` is called WITHOUT `--no-interactive` flag | `string` |\
+  \ grep for `--no-interactive` in `tools/session-init` — must return no matches |\n\
+  | SC-2 | `check_cli_auth_status()` is importable as a Python module for testing\
+  \ | `structural` | `python -c \"from session_init.auth import check_cli_auth_status\"\
+  ` succeeds |\n| SC-3 | Unit tests exist for `check_cli_auth_status()` covering:\
+  \ correct command invocation, \"Logged in to\" parsing, non-zero exit → `not_logged_in`,\
+  \ timeout → `timeout`, `gb` auth parsing | `behavioral` | `uv run pytest .opencode/tests/`\
+  \ passes with ≥90% coverage on the auth module |\n| SC-4 | Test infrastructure exists:\
+  \ `pyproject.toml` with pytest dep, `tests/` directory, `conftest.py` | `structural`\
+  \ | Files exist at `.opencode/pyproject.toml`, `.opencode/tests/test_session_init.py`,\
+  \ `.opencode/tests/conftest.py` |\n| SC-5 | Test command is documented in `.opencode/AGENTS.md`\
+  \ Build/Lint/Test Commands table | `string` | grep for `pytest` in `.opencode/AGENTS.md`\
+  \ returns the test command |\n| SC-6 | `CACHE_TTL_MS` dead code is removed from\
+  \ `session-enforcement.ts` | `string` | grep for `CACHE_TTL_MS` in `.opencode/plugins/session-enforcement.ts`\
+  \ returns no matches |\n| SC-7 | Regression test: running `gh auth status` directly\
+  \ produces exit code 0 when authenticated | `behavioral` | `gh auth status` exits\
+  \ 0 (verified at test time) |\n\n## Approach\n\n### Phase 1: Refactor session-init\
+  \ for testability\n\nExtract `check_cli_auth_status()` and its helper functions\
+  \ into an importable module:\n\n```\n.opencode/tools/session_init/\n  __init__.py\
+  \          # empty\n  auth.py              # check_cli_auth_status(), helper functions\n\
+  \  cli.py               # thin CLI wrapper (the PEP 723 entry point)\n```\n\nThe\
+  \ `cli.py` script retains the `#!/usr/bin/env -S uv run --script` header and `if\
+  \ __name__ == \"__main__\"` guard, importing from `auth.py`. The `auth.py` module\
+  \ is a plain `.py` file importable by pytest.\n\n### Phase 2: Fix the bug\n\nRemove\
+  \ `--no-interactive` from the `gh auth status` call in `auth.py`.\n\n### Phase 3:\
+  \ Create test infrastructure\n\n```\n.opencode/\n  pyproject.toml        # [tool.pytest.ini_options],\
+  \ [dependency-groups] dev\n  tests/\n    __init__.py\n    conftest.py          #\
+  \ shared fixtures (mock subprocess, mock shutil.which)\n    test_session_init/\n\
+  \      __init__.py\n      test_auth.py       # tests for check_cli_auth_status()\n\
+  ```\n\n### Phase 4: Write unit tests\n\nTest cases for `check_cli_auth_status()`:\n\
+  \n| Test | Scenario | Expected |\n|------|----------|----------|\n| `test_gh_auth_command_no_no_interactive`\
+  \ | Verify the command list does not contain `--no-interactive` | Command is `[\"\
+  gh\", \"auth\", \"status\"]` |\n| `test_gh_auth_logged_in_parsing` | Mock `gh auth\
+  \ status` returning \"Logged in to github.com account user\" | Returns `[\"gh: ✓\
+  \ Logged in to github.com account user\"]` |\n| `test_gh_auth_not_logged_in` | Mock\
+  \ non-zero exit code | Returns `[\"gh: not_logged_in\"]` |\n| `test_gh_auth_timeout`\
+  \ | Mock subprocess.TimeoutExpired | Returns `[\"gh: timeout\"]` |\n| `test_gh_auth_no_gh_installed`\
+  \ | Mock `shutil.which(\"gh\")` returns None | No gh status lines added |\n| `test_gb_auth_logged_in`\
+  \ | Mock `gb auth status` returning \"Logged in to gitbucket.example.com as user\"\
+  \ | Returns `[\"gb: ✓ Logged in to gitbucket.example.com account user\"]` |\n| `test_gb_auth_not_logged_in`\
+  \ | Mock `gb auth status` returning \"Not logged in\" with exit code 0 | Returns\
+  \ `[\"gb: not_logged_in\"]` |\n| `test_gb_auth_timeout` | Mock subprocess.TimeoutExpired\
+  \ for gb | Returns `[\"gb: timeout\"]` |\n\n### Phase 5: Remove dead code\n\nDelete\
+  \ the unused `CACHE_TTL_MS` constant from `session-enforcement.ts`.\n\n### Phase\
+  \ 6: Document test command\n\nAdd to `.opencode/AGENTS.md` Build/Lint/Test Commands\
+  \ table:\n\n```\n| Run tool unit tests | `uv run pytest .opencode/tests/` | Python\
+  \ (.opencode/tools/) |\n```\n\n## Affected Files\n\n| File | Change |\n|------|--------|\n\
+  | `.opencode/tools/session-init` | Refactor: extract auth functions into `session_init/auth.py`,\
+  \ keep thin CLI wrapper |\n| `.opencode/tools/session_init/__init__.py` | **New**\
+  \ — empty package init |\n| `.opencode/tools/session_init/auth.py` | **New** — `check_cli_auth_status()`\
+  \ and helpers |\n| `.opencode/tools/session_init/cli.py` | **New** — thin PEP 723\
+  \ CLI wrapper |\n| `.opencode/pyproject.toml` | **New** — pytest config, dev deps\
+  \ |\n| `.opencode/tests/__init__.py` | **New** — empty |\n| `.opencode/tests/conftest.py`\
+  \ | **New** — shared fixtures |\n| `.opencode/tests/test_session_init/__init__.py`\
+  \ | **New** — empty |\n| `.opencode/tests/test_session_init/test_auth.py` | **New**\
+  \ — unit tests |\n| `.opencode/plugins/session-enforcement.ts` | Remove dead `CACHE_TTL_MS`\
+  \ constant |\n| `.opencode/AGENTS.md` | Add pytest command to Build/Lint/Test Commands\
+  \ table |\n\n## Non-Goals\n\n- Not refactoring other `.opencode/tools/` scripts\
+  \ (only session-init)\n- Not adding CI pipeline for `.opencode/` tests (manual `uv\
+  \ run pytest` for now)\n- Not adding behavioral tests for session-init (unit tests\
+  \ are the primary gate)\n- Not changing the `gb` auth check behavior (only fixing\
+  \ the `gh` flag)\n"
 created_at: '2026-07-24T20:36:54+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:55:47+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -15,3 +89,4 @@ sweep_evidence: 'All SCs are already satisfied in the live tree: grep for --no-i
   no CACHE_TTL_MS. The reorg supersedes the ticket.'
 number: 2088
 github_url: https://github.com/michael-conrad/.opencode/issues/2088
+remote_url: https://github.com/michael-conrad/.opencode/issues/2088
