@@ -1,8 +1,37 @@
 title: '[BUG] spec-creation remote-stub-first flow creates duplicate [SPEC-FIX] issues
   — no pre-creation superseding-issues check'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe `spec-creation` pipeline's remote-stub-first flow creates\
+  \ duplicate `[SPEC-FIX]` issues because there is no pre-creation superseding-issues\
+  \ check. The pipeline reserves a remote issue number via `gb issue create` before\
+  \ ever searching for an existing spec that already covers the same defect.\n\n##\
+  \ Affected Files\n\n- `.opencode/skills/spec-creation/SKILL.md`\n- `.opencode/skills/spec-creation/tasks/create.md`\n\
+  \n## Verified Facts\n\n1. **The skill documents overlap detection as MANDATORY —\
+  \ but only pre-implementation, not pre-creation.** The spec-creation skill documents\
+  \ \"Superseding Issues and Overlap Detection\" as a MANDATORY pre-implementation/pre-revision\
+  \ check.\n\n2. **The `create` task's Step 3 \"Create remote issue stub\" does NOT\
+  \ search for superseding issues first.** In the remote-stub-first flow (`gb issue\
+  \ create` via the AGENTS.md spec-first workflow), the remote issue is created BEFORE\
+  \ any superseding-issues search. The overlap detection only runs later, at implementation/audit\
+  \ time — too late to prevent duplicate spec creation.\n\n3. **Concrete failure observed\
+  \ 2026-08-28:** A new `[SPEC-FIX]` issue #36 was created on `NewSRX-Tech-LLC/SHARED-DAO`\
+  \ (GitBucket) for the StagedArticleReconciler LOCK=NONE/MariaDB-10.4 defect. However,\
+  \ an existing issue #35 (`[SPEC-FIX] Flyway migration fails on MariaDB 10.4: LOCK=NONE\
+  \ not supported`, labeled `spec-cleared` + `approved-for-pr`) already covered the\
+  \ EXACT same defect:\n   - Same files: `StagedArticleReconciler.java`, `V2__staged_article_canonical_delta.sql`\n\
+  \   - Same success criteria: SC-1..SC-12\n   - Four written plans: plan-01..plan-04\n\
+  \   - #36 is a full duplicate/supersession of #35.\n\n## Root Cause\n\nThe AGENTS.md\
+  \ spec-first workflow (\"File specs on the remote GitBucket system FIRST via `gb\
+  \ issue create`, then create the local `.issues` entry\") creates the remote issue\
+  \ before any superseding-issues search. The pipeline has no gate between \"issue\
+  \ number reserved remotely\" and \"superseding check\" — the check must run BEFORE\
+  \ `gb issue create`.\n\n## Expected Behavior\n\nThe spec-creation pipeline MUST\
+  \ search for existing open `[SPEC]`/`[SPEC-FIX]` issues in the target repo (via\
+  \ `gb issue list`/`gh issue list` label + keyword search) BEFORE creating a new\
+  \ remote spec issue, and HALT/report when a FULL-SUPERSESSION exists (recommending\
+  \ use of the existing spec per the skill's own overlap protocol).\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-ai/DeepSeek-V4-Flash-0731)\n"
 created_at: '2026-12-03T20:32:21+00:00'
-updated_at: '2026-12-03T20:32:21+00:00'
+updated_at: '2026-12-03T20:32:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2398
