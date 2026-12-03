@@ -1,6 +1,7 @@
 number: 2108
 title: '[BUG] Fabricated ''requires VPN'' language keeps getting added back to specs'
-labels: '[{"name": "approved-for-pr", "color": "ededed", "description": ""}]'
+labels:
+- approved-for-pr
 body: '---
 
   number: 2108
@@ -116,6 +117,7 @@ body: '---
   Revision request |
 
   '
-updated_at: '2026-07-25T01:46:11+00:00'
+updated_at: '2026-12-03T18:56:22+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2108
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2108
