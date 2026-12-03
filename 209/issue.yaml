@@ -1,7 +1,101 @@
 title: Remove agent identity detection and IDENTITY_ECHO injection from session plugins
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nTwo plugin systems attempt to detect the AI agent's name and\
+  \ model ID from host process arguments and environment variables, then inject them\
+  \ into the system prompt and first user message. This detection **always fails**\
+  \ because the LLM runs inside an inference server (e.g., Ollama), not as `opencode`\
+  \ directly. The result is `AgentName: unknown (version detection failed)` / `ModelId:`\
+  \ (empty) injected into every session — unhelpful noise that the user did not request\
+  \ and cannot configure away.\n\nThe AI model's identity is **already available from\
+  \ the system prompt context** — the model knows what it is. No plugin injection\
+  \ is needed or wanted.\n\n## Root Cause\n\nTwo code paths perform broken identity\
+  \ detection:\n\n### 1. `session_context_identity.py` (lines 229-252, 482-486)\n\n\
+  ```python\ndef detect_agent_binary() -> tuple[str, str]:\n    argv0 = sys.argv[0]\
+  \ if sys.argv else \"\"\n    argv1 = sys.argv[1] if len(sys.argv) > 1 else \"\"\n\
+  \    for arg in [argv1, argv0]:\n        if \"opencode-cli\" in arg:\n         \
+  \   return \"OpenCode CLI\", \"\"\n        if \"opencode\" in arg.lower() or \"\
+  OpenCode\" in arg:\n            return \"OpenCode\", \"\"\n    env_binary = os.environ.get(\"\
+  OPENCODE_BINARY\", \"\")\n    env_version = os.environ.get(\"OPENCODE_VERSION\"\
+  , \"\")\n    if env_binary:\n        return env_binary, env_version\n    return\
+  \ \"unknown (version detection failed)\", \"\"\n```\n\nThen at line 482-486, the\
+  \ function output is printed to stdout and injected into the system prompt:\n```python\n\
+  agent_name, agent_version = detect_agent_binary()\nagent_line = f\"AgentName: {agent_name}\"\
+  \nif agent_version:\n    agent_line += f\"\\nModelId: {agent_version}\"\nprint(agent_line)\n\
+  ```\n\n**Why it fails:** `sys.argv[0]` is the Python interpreter or the script path,\
+  \ not the opencode binary. `OPENCODE_BINARY` and `OPENCODE_VERSION` are never set\
+  \ by any runtime. The function always returns `\"unknown (version detection failed)\"\
+  , \"\"`.\n\n### 2. `session-enforcement.ts` (lines 986-1007, 1247-1253, 1321-1330)\n\
+  \n```typescript\nfunction detectAgentBinary(): { name: string; version: string }\
+  \ {\n  const argv0 = process.argv[0] || \"\";\n  const argv1 = process.argv[1] ||\
+  \ \"\";\n  for (const arg of [argv1, argv0]) {\n    if (arg.includes(\"opencode-cli\"\
+  )) return { name: \"OpenCode CLI\", version: \"\" };\n    if (arg.includes(\"opencode\"\
+  ) || arg.includes(\"OpenCode\")) return { name: \"OpenCode\", version: \"\" };\n\
+  \  }\n  const envBinary = process.env.OPENCODE_BINARY || \"\";\n  const envVersion\
+  \ = process.env.OPENCODE_VERSION || \"\";\n  if (envBinary) return { name: envBinary,\
+  \ version: envVersion || \"\" };\n  return { name: \"unknown (version detection\
+  \ failed)\", version: \"\" };\n}\n```\n\nInjected at two points:\n- **System prompt**\
+  \ (lines 1247-1253): `AgentName: unknown (version detection failed)` line\n- **First\
+  \ user message** (lines 1321-1330): `IDENTITY_ECHO` block includes `\U0001F916 unknown\
+  \ (version detection failed) (<ModelId>) <status-icon> <status>`\n\n**Why it fails:**\
+  \ Same reason — `process.argv` contains the Node.js runtime path, not the opencode\
+  \ binary. `OPENCODE_BINARY`/`OPENCODE_VERSION` env vars are never set.\n\n## Fix\
+  \ Approach\n\n### Remove all agent identity detection and injection\n\n1. **Delete\
+  \ `detect_agent_binary()`** from `session_context_identity.py` (lines 229-252) and\
+  \ remove its call site (lines 482-486)\n2. **Delete `detectAgentBinary()`** from\
+  \ `session-enforcement.ts` (lines 986-1007) and remove its call sites:\n   - System\
+  \ prompt injection (lines 1247-1253)\n   - Identity echo directive (lines 1321-1330)\n\
+  3. **Remove `IDENTITY_ECHO` block** from `session-enforcement.ts` entirely — it\
+  \ enforces a byline format that relies on plugin-injected values that don't work.\
+  \ The `buildIdentityEchoDirective()` function (lines 1009-1024) and all call sites\
+  \ are removed.\n4. **Remove `IDENTITY_VALIDATION_FAILURE`** injection (lines 1398-1417)\
+  \ — since there's no identity echo to validate, validation is moot.\n5. **Update\
+  \ `000-critical-rules.md`** — remove the \"Identity Detection\" section (lines 6-11\
+  \ of AGENTS.md) and update the \"Programmatic enforcement\" paragraph (line ~458)\
+  \ that references `session-enforcement.ts` identity echo validation. The agent already\
+  \ knows its identity from the system prompt — no injection or validation gate needed.\n\
+  6. **Update `117-session-trigger-behavior.md`** — remove any references to `IDENTITY_ECHO`\
+  \ processing.\n7. **Update `skill-creator/SKILL.md`** — change the source column\
+  \ for `<AgentName>` and `<ModelId>` from \"System prompt identity detection\" to\
+  \ \"Self-knowledge\" (the model knows its own name and model ID from its runtime\
+  \ context; no plugin injection is needed).\n\n### What is NOT removed\n\n- **Byline\
+  \ format** `\U0001F916 <AgentName> (<ModelId>) <status-icon> <status>` — the format\
+  \ specification stays. The agent already knows its identity from the system prompt\
+  \ and fills in these placeholders at output time. What's removed is the **plugin\
+  \ injection** of wrong values.\n- **`Co-authored with AI: <AgentName> (<ModelId>)`\
+  \ attribution** — stays as a format template. The agent provides its name/model\
+  \ at output time, not from plugin injection.\n- **Repository identity** (`github.owner`,\
+  \ `github.repo`, `github.platform`, `github.identity_source`) — stays. These are\
+  \ git-derived values that the plugin correctly detects. Only agent identity detection\
+  \ is removed.\n- **Session triggers** (`protected_branch_with_changes`, `on_main_branch`,\
+  \ etc.) — stay. Only the `IDENTITY_ECHO` block is removed from the first user message\
+  \ injection.\n\n## Success Criteria\n\n| # | Criterion | Verification |\n|---|-----------|-------------|\n\
+  | SC-1 | `detect_agent_binary()` removed from `session_context_identity.py` | `grep\
+  \ -c 'detect_agent_binary' .opencode/scripts/session_context_identity.py` returns\
+  \ 0 |\n| SC-2 | `detectAgentBinary()` removed from `session-enforcement.ts` | `grep\
+  \ -c 'detectAgentBinary' .opencode/plugins/session-enforcement.ts` returns 0 |\n\
+  | SC-3 | `IDENTITY_ECHO` block no longer injected into first user message | `grep\
+  \ -c 'IDENTITY_ECHO' .opencode/plugins/session-enforcement.ts` returns 0 |\n| SC-4\
+  \ | `IDENTITY_VALIDATION_FAILURE` no longer injected into user messages | `grep\
+  \ -c 'IDENTITY_VALIDATION_FAILURE' .opencode/plugins/session-enforcement.ts` returns\
+  \ 0 |\n| SC-5 | `AgentName` / `ModelId` no longer injected into system prompt by\
+  \ plugin | `grep -c 'AgentName' .opencode/plugins/session-enforcement.ts` returns\
+  \ 0 |\n| SC-6 | System prompt no longer contains `unknown (version detection failed)`\
+  \ | Fresh session system prompt does not contain the string |\n| SC-7 | Repository\
+  \ identity injection (`github.owner`, `github.repo`, `github.platform`, credentials)\
+  \ still works | `session_context_identity.py` still outputs these values correctly;\
+  \ `extractValue` parsing still works in `session-enforcement.ts` |\n| SC-8 | `000-critical-rules.md`\
+  \ no longer references `IDENTITY_ECHO` or identity validation gating | `grep -c\
+  \ 'IDENTITY_ECHO\\|identity echo\\|identity validation\\|detect_agent_binary\\|detectAgentBinary'\
+  \ .opencode/guidelines/000-critical-rules.md` returns 0 |\n| SC-9 | `AGENTS.md`\
+  \ identity detection section removed or updated | No reference to `session-enforcement.ts`\
+  \ injecting identity for byline validation |\n\n## Scope\n\n- **In scope:** Removing\
+  \ `detectAgentBinary`, `detect_agent_binary`, `IDENTITY_ECHO`, `IDENTITY_VALIDATION_FAILURE`,\
+  \ and all related call sites, plus updating documentation that references these\
+  \ mechanisms.\n- **Out of scope:** Byline format templates (they use `<AgentName>`/`<ModelId>`\
+  \ placeholders that the agent fills from self-knowledge, not plugin injection).\
+  \ Repository identity detection. Session triggers. Any other `session-enforcement.ts`\
+  \ functionality.\n\n\U0001F916 OpenCode (ollama-cloud/glm-5.1) created"
 created_at: '2026-12-03T19:17:50+00:00'
-updated_at: '2026-12-03T19:17:50+00:00'
+updated_at: '2026-12-03T19:17:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/209
