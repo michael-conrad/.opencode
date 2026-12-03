@@ -1,7 +1,220 @@
 title: '[SPEC] .issues/ Tracking Convention — Internal Artifacts and Auto-Commit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe agent loses all tracking state on session restart. TDD RED/GREEN\
+  \ evidence, pre-spec analysis findings, design decisions, and workflow state exist\
+  \ only in ephemeral chat context. When the session ends or context overflows, this\
+  \ state is gone.\n\nMeanwhile, stakeholder-visible GitHub Issues get polluted with\
+  \ internal tracking noise — TDD pass/fail tables in issue comments, approach notes\
+  \ in spec bodies, workflow state markers that are meaningless to reviewers. Stakeholders\
+  \ don't need to see this churn; it's noise.\n\nFinally, when the GitHub API is unreachable\
+  \ (rate limit, outage, authentication failure), the agent cannot read the spec at\
+  \ all — the single source of truth is behind a network dependency. The spec body\
+  \ should be mirrored locally for resilience.\n\n### Current Gaps\n\n| State Type\
+  \ | Current Location | Problem |\n|-----------|-----------------|---------|\n| TDD\
+  \ evidence (RED/GREEN) | Chat context only | Lost on restart |\n| Workflow state\
+  \ (phase, blockers) | Chat context only | Lost on restart, no checkpoint resume\
+  \ |\n| Pre-spec analysis findings | Chat context or issue comments | Either lost\
+  \ or pollutes GitHub |\n| Design decisions / approach notes | Chat context | Lost\
+  \ on restart |\n| Brainstorm exploration notes | Chat context | Lost on restart\
+  \ |\n| Session restart context | Chat context | Lost on restart — agent starts blind\
+  \ |\n| Spec body (GitHub Issue) | GitHub API only | Unreachable during API outage\
+  \ — agent is blind to the spec |\n\n### What We Already Have\n\n- `.issues/<N>/`\
+  \ convention established in #244 spec — `state.md` and `test-results.md` defined\n\
+  - `.issues/242/` actively used with `fresh-start.md` and `state.md`\n- Pre-commit\
+  \ hook exemption for `.issues/`-only commits\n- Worktree exemption for `.issues/`\
+  \ files\n\n## Fix Approach\n\nStandardize `.issues/<N>/` as the canonical internal\
+  \ tracking layer — always present, always auto-committed, **permanently live** in\
+  \ the working tree. This complements GitHub Issues by keeping internal artifacts\
+  \ separate from stakeholder-visible content, and provides a local mirror of the\
+  \ spec body for API outage resilience.\n\n### Core Principle: The Stakeholder Noise\
+  \ Boundary\n\n```\nGitHub Issues (stakeholder-visible)\n  ├── Spec body (objectives,\
+  \ requirements, success criteria)\n  ├── Plan body (implementation plan)\n  ├──\
+  \ Authorization comments\n  ├── Stakeholder-facing progress updates\n  ├── PR references,\
+  \ merge status\n  └── Decision Log comments (plan issue, append-only)\n\n.issues/<N>/\
+  \ (internal tracking + local mirror — permanently live)\n  ├── spec.md         \
+  \   — Local mirror of GitHub Issue body (mandatory, kept in sync)\n  ├── state.md\
+  \           — Workflow state for session restart\n  ├── test-results.md    — TDD\
+  \ RED/GREEN evidence per task\n  ├── analysis.md        — Pre-spec investigation,\
+  \ codebase analysis\n  ├── approach-notes.md  — Design decisions, trade-offs, rejected\
+  \ approaches\n  ├── fresh-start.md     — Session restart context\n  └── brainstorm.md\
+  \      — Exploration notes before spec creation\n```\n\n**Rule**: If it helps the\
+  \ agent resume work or documents internal reasoning, it goes in `.issues/<N>/`.\
+  \ If it's a deliverable a stakeholder will review, it goes in GitHub Issues. The\
+  \ spec body is the exception — it's mirrored locally in `spec.md` for API outage\
+  \ resilience but is NOT the authoritative copy (GitHub Issue is). When the GitHub\
+  \ API is unreachable, the agent reads `spec.md` as a fallback and notes that it's\
+  \ operating against a potentially stale cache.\n\n### Directory Structure\n\n```\n\
+  .issues/\n  <N>/\n    spec.md             — Local mirror of GitHub Issue body. Created/updated\
+  \ when spec is fetched from API. Fallback read during API outages. Stale if last\
+  \ sync timestamp is older than recent API activity.\n    state.md            — Workflow\
+  \ state machine (current phase, blockers, next step). Single authoritative source\
+  \ for session restart.\n    test-results.md     — TDD evidence. One entry per checkpoint:\
+  \ command, exit code, key output, timestamp, pass/fail.\n    analysis.md       \
+  \  — Pre-spec investigation output. Code inspection checklist results, call path\
+  \ traces, import verification.\n    approach-notes.md   — Design decisions made\
+  \ during implementation. Why one approach over another. Rejected alternatives and\
+  \ rationale.\n    fresh-start.md      — Essential session context for restart: repo\
+  \ identity, submodule state, branch, key issue numbers, conventions.\n    brainstorm.md\
+  \       — Raw exploration notes from brainstorming phase. Questions asked, answers\
+  \ found, dead ends explored.\n```\n\n**Mandatory files**: `spec.md` (mirror) and\
+  \ `state.md` (workflow) are created at pre-work. All other files are optional —\
+  \ create only when there's content. `test-results.md` is strongly recommended for\
+  \ any TDD work.\n\n### `spec.md` — Local Spec Mirror\n\n**Purpose**: Survive GitHub\
+  \ API outages. When `github_issue_read(method=get)` returns a network error, rate\
+  \ limit, or auth failure, the agent reads `.issues/<N>/spec.md` instead. This prevents\
+  \ a single network dependency from halting all work.\n\n**Sync behavior**:\n\n|\
+  \ Event | Action |\n|-------|--------|\n| Spec first read (pre-work) | Fetch from\
+  \ API → write `spec.md` with header `# Synced from GitHub Issue #N at <timestamp>`\
+  \ |\n| Spec updated during session | Re-fetch from API → overwrite `spec.md` with\
+  \ updated timestamp |\n| API unreachable on read | Read `spec.md` from disk → note\
+  \ in chat: \"spec.md last synced at <timestamp>, may be stale\" |\n| API comes back\
+  \ | Re-fetch and overwrite on next spec read |\n| Spec closed during cleanup | No\
+  \ update — spec body is frozen at closure |\n\n**Staleness**: `spec.md` is stale\
+  \ if:\n1. The sync timestamp in the header is more than 24 hours old\n2. The GitHub\
+  \ Issue was modified (comments added, labels changed) since the last sync\n3. The\
+  \ agent detects a mismatch between `spec.md` and the last known API state\n\nThe\
+  \ agent MUST report staleness when reading from `spec.md` and should attempt to\
+  \ refresh. If the API is still unreachable, the agent proceeds with the stale copy\
+  \ and notes the risk.\n\n**No sync-back**: `spec.md` is read-only from the agent's\
+  \ perspective. The agent never edits `spec.md` — it always writes to the GitHub\
+  \ Issue via the API. This prevents divergence between the local mirror and the authoritative\
+  \ copy.\n\n### Remaining File Lifecycle\n\n| File | Created By | Created When |\
+  \ Appended/Updated When |\n|------|-----------|-------------|----------------------|\n\
+  | `spec.md` | `pre-work` on first spec fetch | Pre-work (or first API read) | Every\
+  \ API fetch of spec body; overwritten |\n| `state.md` | `git-workflow --task pre-work`\
+  \ | Feature branch creation | Every state transition (phase boundary, halt, restart)\
+  \ |\n| `test-results.md` | TDD RED checkpoint | First RED test run | After every\
+  \ RED or GREEN checkpoint |\n| `analysis.md` | `brainstorming` or `issue-review`\
+  \ | Pre-spec investigation | As findings accumulate |\n| `approach-notes.md` | Implementation\
+  \ sub-agent | First design decision | As decisions accumulate |\n| `fresh-start.md`\
+  \ | Orchestrator | Session start (if not exists) | When key session context changes\
+  \ |\n| `brainstorm.md` | `brainstorming` skill | Exploration phase | As exploration\
+  \ continues |\n\n### Persistence — Permanent Live History\n\n**`.issues/<N>/` directories\
+  \ are NEVER deleted.** They persist permanently in the working tree. When an issue\
+  \ is closed and the feature branch is merged, `.issues/<N>/` stays — it lives in\
+  \ `dev`, is visible in `ls .issues/`, and survives all future branches.\n\n**Rationale**:\n\
+  1. **Audit trail is always accessible** — `cat .issues/244/test-results.md` works\
+  \ years later\n2. **Session restart doesn't depend on git history** — the files\
+  \ are right there in the working tree\n3. **API outage resilience** — `spec.md`\
+  \ mirror is always available on disk\n4. **Cross-reference** — agent reading a new\
+  \ spec can check prior `.issues/<N>/` directories for relevant analysis/decisions\n\
+  5. **Developer review** — developer can browse `.issues/` directly to see what work\
+  \ was done, how, and why\n\n**Scale**: No practical concern. Each `.issues/<N>/`\
+  \ directory is ~5-15 KB. 1,000 closed issues = ~15 MB. Git compression handles this\
+  \ efficiently. If disk space ever becomes a concern, `.issues/` can be archived\
+  \ (tar.gz) since it's non-behavioral metadata — but that's a human decision, not\
+  \ an automated one.\n\n### Cleanup (Revised)\n\nDuring `git-workflow --task cleanup`\
+  \ (post-merge):\n1. Feature branch merged to dev — `.issues/<N>/` content lands\
+  \ in dev\n2. Delete feature branch (existing behavior)\n3. **Do NOT delete `.issues/<N>/`**\
+  \ — it stays in the working tree on dev\n4. Do NOT update `state.md` — the final\
+  \ state (cleanup complete) was committed during the implementation phase\n5. The\
+  \ `.issues/<N>/` directory is now immutable history\n\n### Auto-Commit Convention\n\
+  \n`.issues/` changes are **always** auto-committed as part of the feature branch\
+  \ — no separate PR, no additional approval, no issue ticket. They are metadata,\
+  \ not implementation.\n\n**Commit message format**: `docs(issues): <N> - <description>`\n\
+  \n| Trigger | Example Commit Message |\n|---------|----------------------|\n| Initial\
+  \ spec mirror | `docs(issues): 248 - spec: mirrored from GitHub Issue #248` |\n\
+  | TDD RED checkpoint recorded | `docs(issues): 248 - RED: Task 1 marker creation\
+  \ test fails` |\n| TDD GREEN checkpoint recorded | `docs(issues): 248 - GREEN: Task\
+  \ 1 marker creation test passes` |\n| Workflow state update | `docs(issues): 248\
+  \ - state: pre-work complete, entering Task 1` |\n| Analysis phase complete | `docs(issues):\
+  \ 248 - analysis: code inspection checklist complete` |\n| Session restart context\
+  \ written | `docs(issues): 248 - fresh-start: session restart context` |\n\n**Auto-commit\
+  \ trigger points**:\n1. **Pre-work**: Initialize `.issues/<N>/` directory, fetch\
+  \ spec from API → write `spec.md`, write initial `state.md`, commit\n2. **Spec re-fetch**:\
+  \ After any `github_issue_read(method=get)` call, update `spec.md` mirror with current\
+  \ body → commit if changed\n3. **Checkpoint boundaries**: After each TDD RED or\
+  \ GREEN phase, after analysis completion, after state transitions\n4. **Pre-switch**:\
+  \ Before any `git checkout` that changes branches, auto-commit any dirty `.issues/<N>/`\
+  \ files\n5. **Session start**: If `.issues/<N>/` has uncommitted changes, auto-commit\
+  \ before first action\n6. **Review-prep**: Final auto-commit of `.issues/<N>/` before\
+  \ push — ensures all tracking artifacts ride with the feature PR\n\n**No separate\
+  \ PR**: `.issues/<N>/` commits ride along with the feature branch PR. They appear\
+  \ in the PR diff, which is fine — reviewers can see them but they are clearly metadata\
+  \ (prefixed `docs(issues):`). No stakeholder action is expected or required.\n\n\
+  **No additional approval**: `.issues/<N>/` changes do not require a separate spec,\
+  \ plan, `needs-approval` label, or authorization. They are subsumed into the existing\
+  \ work. The authorization that covers the feature branch covers its `.issues/` tracking.\n\
+  \n### Distinction from local-issues\n\n| | `.issues/<N>/` Tracking | `local-issues`\
+  \ CLI |\n|---|---|---|\n| Purpose | Runtime workflow artifacts + spec mirror | Local\
+  \ issue specs (replacing GitHub Issues when no remote) |\n| Content | `spec.md`\
+  \ mirror, TDD evidence, state, analysis notes, approach decisions | YAML frontmatter\
+  \ + markdown spec body |\n| Created by | `pre-work` at implementation start | `local-issues\
+  \ create` when agent needs to file a spec locally |\n| Structure | Flat files in\
+  \ per-issue directory | `open/NNN-slug/spec.md` + `comments.md` |\n| Lifecycle |\
+  \ Created at pre-work, persists permanently | Promoted to GitHub Issue on authorization;\
+  \ then lives in `closed/` |\n| When used | Always — every issue gets `.issues/<N>/`\
+  \ tracking | Only when no remote exists (`github.platform: local`) |\n\nThese serve\
+  \ different concerns and coexist under `.issues/`:\n\n```\n.issues/\n  242/    \
+  \                ← Tracking artifacts (TDD, state, analysis, spec mirror)\n    spec.md\n\
+  \    state.md\n    test-results.md\n    fresh-start.md\n  244/                 \
+  \   ← Gate 1 history (persistent audit trail)\n    spec.md\n    state.md\n    test-results.md\n\
+  \  legacy/                 ← Archived local specs from pre-convention era\n  open/\
+  \                   ← Local spec drafts (only when no remote — legacy format)\n\
+  \  closed/                 ← Closed local specs (only when no remote — legacy format)\n\
+  ```\n\nNote: `open/` and `closed/` directories are the `local-issues` CLI format\
+  \ (used only when `github.platform: local`). The `.issues/<N>/` tracking directories\
+  \ are the universal format (used for every issue, regardless of platform) and persist\
+  \ permanently.\n\n## What Does NOT Go in `.issues/`\n\n| Don't Put Here | Put Here\
+  \ Instead | Why |\n|---------------|-----------------|-----|\n| Plan body (phases,\
+  \ tasks, TDD steps) | GitHub Issue body or [PLAN] issue | Stakeholders review this\
+  \ |\n| Authorization requests | GitHub Issue comments | Stakeholders need to see\
+  \ approval state |\n| Stakeholder-facing progress updates | GitHub Issue comments\
+  \ | Stakeholders need to see status |\n| PR descriptions | GitHub PR body | Reviewers\
+  \ need this |\n| `[SPEC-FIX]` content | GitHub Issue (mirrored in spec.md) | Stakeholders\
+  \ approve bug fixes |\n| Commit messages (not `.issues/` commits) | Git commits\
+  \ | Code history |\n| Source code, tests, config | Source files | Implementation\
+  \ |\n\n**Exception**: Spec body IS mirrored in `spec.md` for API outage resilience\
+  \ — but `spec.md` is a **cache**, not the **source of truth**. The GitHub Issue\
+  \ body remains authoritative.\n\n## Success Criteria\n\n- [ ] `git-workflow --task\
+  \ pre-work` creates `.issues/<N>/` directory, fetches spec from API, writes `spec.md`\
+  \ + `state.md`, commits\n- [ ] Every `github_issue_read(method=get)` call updates\
+  \ `.issues/<N>/spec.md` mirror with current body via commit if changed\n- [ ] When\
+  \ GitHub API is unreachable, agent reads `.issues/<N>/spec.md` from disk and notes\
+  \ staleness\n- [ ] TDD RED checkpoints append to `.issues/<N>/test-results.md` with\
+  \ tool-call evidence\n- [ ] TDD GREEN checkpoints append to `.issues/<N>/test-results.md`\
+  \ with tool-call evidence\n- [ ] `.issues/<N>/` changes are auto-committed with\
+  \ `docs(issues):` prefix at checkpoint boundaries\n- [ ] `.issues/<N>/` changes\
+  \ ride along with feature PR — no separate PR needed\n- [ ] `.issues/<N>/` changes\
+  \ require no additional approval — covered by feature branch authorization\n- [\
+  \ ] `.issues/<N>/` directory persists permanently in working tree — never deleted\
+  \ at cleanup\n- [ ] `.issues/<N>/` commits survive in dev branch git history after\
+  \ cleanup\n- [ ] `spec.md` reports sync timestamp in header and staleness when stale\n\
+  - [ ] No TDD evidence or internal tracking appears in GitHub Issue comments\n- [\
+  \ ] Plan body, authorization, progress updates appear in GitHub Issues only (not\
+  \ `.issues/`)\n- [ ] Session restart reads `.issues/<N>/state.md` and resumes from\
+  \ last checkpoint\n- [ ] Session restart reads `.issues/<N>/spec.md` when API is\
+  \ unreachable\n- [ ] Behavioral enforcement test verifies auto-commit triggers at\
+  \ checkpoint boundaries\n- [ ] Behavioral enforcement test verifies `spec.md` mirror\
+  \ sync and fallback behavior\n\n## Affected Files\n\n| File | Change |\n|------|--------|\n\
+  | `.opencode/skills/git-workflow/tasks/pre-work.md` | Add `.issues/<N>/` directory\
+  \ creation, `spec.md` mirror from API fetch, `state.md` init, auto-commit |\n| `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ | Remove `.issues/<N>/` deletion step (was previously added for Gate 1 — remove\
+  \ that step; directory persists) |\n| `.opencode/skills/git-workflow/tasks/review-prep.md`\
+  \ | Add pre-push auto-commit of `.issues/<N>/` |\n| `.opencode/skills/test-driven-development/SKILL.md`\
+  \ | Add `test-results.md` append at RED/GREEN checkpoints |\n| `.opencode/skills/brainstorming/SKILL.md`\
+  \ | Add `analysis.md` + `brainstorm.md` write for investigation output |\n| `.opencode/skills/issue-operations/SKILL.md`\
+  \ | Add `spec.md` mirror update on `github_issue_read(method=get)` success |\n|\
+  \ `.opencode/skills/issue-operations/platforms/github-mcp/` | Add mirror-sync wrapper\
+  \ around `github_issue_read` |\n| `.opencode/tests/behaviors/` | New behavioral\
+  \ test: `.issues/<N>/` auto-commit lifecycle + spec mirror behavior |\n\n## Out\
+  \ of Scope\n\n- Changes to `local-issues` CLI (separate concern — local spec management,\
+  \ not tracking)\n- `.issues/` directory archival/compaction (persists permanently\
+  \ by design; compaction is a human decision)\n- `.issues/<N>/` schema versioning\
+  \ (files are prose, not structured data)\n- Migration of existing chat-context-only\
+  \ state to `.issues/<N>/` (forward-looking; existing `.issues/242/` is the pilot)\n\
+  - Migration of already-closed issues' `.issues/<N>/` directories (Gate 1's `.issues/244/`\
+  \ was deleted at cleanup and is not in working tree currently — historical gap accepted)\n\
+  - Session-enforcement.ts changes (auto-commit is a skill behavior, not a plugin\
+  \ behavior)\n- UI/dashboard for `.issues/<N>/` (filesystem is the UI — `cat`, `ls`,\
+  \ `grep`)\n\n## Related\n\n- #244: Gate 1 spec (established `.issues/` convention\
+  \ with `test-results.md` + `state.md`)\n- #248: Gate dependency tree (uses `.issues/242/`\
+  \ for tracking)\n- #57: Submodule-aware session identity (established `local-issues`\
+  \ CLI and `.issues/` as concept)\n- #60: Track branch model (alternative approach\
+  \ — superseded by auto-commit on feature branch)\n- #62: Local spec reviewability\
+  \ (separate concern — discovery/promotion, not tracking)\n\nPlan: [#266](https://github.com/michael-conrad/.opencode/issues/266)\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:21:04+00:00'
-updated_at: '2026-12-03T19:21:04+00:00'
+updated_at: '2026-12-03T19:21:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/258
