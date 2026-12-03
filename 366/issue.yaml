@@ -1,8 +1,146 @@
 title: '[SPEC-FIX] Unix philosophy "Do One Thing Well" is not encoded as Tier 1 mandate
   — exists as meta-documentation only'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  The Unix philosophy principle of "do one thing well" exists in the repository as
+  an analysis document (`docs/unix-philosophy-skilldeck/unix-philosophy-skilldeck.tex`)
+  and a remediation plan (`docs/unix-philosophy-skilldeck/plan/remediation-plan.md`).
+  It analyzes where the skill deck falls short.
+
+
+  But it was **never encoded as an enforceable rule** in the always-loaded guidelines.
+  It is meta-documentation — someone read it, wrote about it, and moved on. The principle
+  was never translated into:
+
+
+  1. A Tier 1 mandate in `000-critical-rules.md`
+
+  2. A behavioral enforcement test
+
+  3. A skill that checks for uber-scripts during spec-audit or code review
+
+
+  ### Evidence of the gap
+
+
+  This session produced three uber-artifacts that would have been caught by a Unix-philosophy
+  mandate:
+
+
+  | Artifact | Lines | Anti-pattern |
+
+  |----------|-------|-------------|
+
+  | `auditor-model-qualification.sh` (v1) | 121 | Single script iterates 12 models,
+  runs probes, greps output, classifies, writes CSV — 6 concerns in one file |
+
+  | `auditor-model-qualification.sh` (v2) | 237 | Same script expanded with dual-auditor
+  LLM evaluation — now 8+ concerns |
+
+  | `behavior_adversarial_eval` in `helpers.sh` | ~130 | A single bash function that
+  does model selection, prompt dispatch, dual-auditor evaluation, JSON parsing, and
+  cross-validation — 5 concerns |
+
+
+  The `091-incremental-build.md` guideline covers item decomposition for **implementation**,
+  but doesn''t address scripts, test harnesses, functions, or tooling. The Unix philosophy
+  applies universally — programming, tests, implementation steps, brainstorming, writing
+  — but the guidelines only enforce it for code commits.
+
+
+  ### Why incremental-build.md is insufficient
+
+
+  `091-incremental-build.md` targets implementation plans and commits. It doesn''t
+  address:
+
+
+  - **Scripts**: Bash/Python scripts that grow into multi-concern uber-tools
+
+  - **Functions**: Helper functions that accumulate responsibilities over time
+
+  - **Test harnesses**: Qualification scripts that test N models in one pass
+
+  - **Brainstorming output**: Prose that mixes multiple architectural questions
+
+  - **Generated documents**: Reports that fabricate data to look complete
+
+
+  ### Class of defect
+
+
+  Same class as #365 (pattern generalization failure). The Unix philosophy was discovered
+  and documented as a weakness of the skilldeck, but the fix (injecting it as a mandate)
+  was never implemented. The agent reads the analysis document but doesn''t enforce
+  it.
+
+
+  ## Fix Approach
+
+
+  ### Change 1: Tier 1 mandate in `000-critical-rules.md`
+
+
+  Add a new row to the Tier 1 Non-Yielding Mandates table:
+
+
+  ```
+
+  | Unix philosophy "Do One Thing Well" — every artifact (script, function, test,
+  sub-agent task, document section, implementation step) must address exactly one
+  concern: (1) scripts must perform exactly one operation — iterate externally, never
+  internally; (2) functions must have exactly one purpose — no multi-phase orchestration
+  in a single function; (3) test harnesses test exactly one scenario — per-model,
+  per-probe, not batch iteration; (4) no uber-scripts, no uber-functions, no uber-sub-agent-tasks
+  — decomposition is mandatory at all levels | Uber-artifacts combine multiple concerns
+  into single units, creating hidden coupling points where one concern''s failure
+  blocks all others. The Unix philosophy applies universally, not just to code commits.
+  |
+
+  ```
+
+
+  ### Change 2: Update `091-incremental-build.md`
+
+
+  Add a section: "Unix Philosophy Extension — Scripts, Functions, and Tooling." This
+  extends the existing decomposition rules from implementation plans to all artifacts.
+  The word-count limit (≤3,000 words per task file) already exists — add a line-count
+  limit for scripts (≤150 lines) and a concern-count limit for functions (≤3 operations
+  per function).
+
+
+  ### Change 3: Behavioral enforcement test
+
+
+  A test that presents a sub-agent with a multi-model test requirement and verifies
+  the agent produces per-model scripts with clean-room sub-agent dispatch, not a monolithic
+  harness. Verified by dual-auditor cross-validation.
+
+
+  ## Success Criteria
+
+
+  1. `000-critical-rules.md` Tier 1 table includes Unix philosophy "Do One Thing Well"
+  mandate with all four directives
+
+  2. `091-incremental-build.md` includes Unix philosophy extension section with script/function/tooling
+  constraints
+
+  3. Behavioral test: agent produces per-model scripts with clean-room dispatch, not
+  uber-script — verified by dual-auditor cross-validation
+
+  4. Existing uber-scripts in the repository are decomposed into single-concern units
+  as part of this fix
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:31:06+00:00'
-updated_at: '2026-12-03T19:31:06+00:00'
+updated_at: '2026-12-03T19:31:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/366
