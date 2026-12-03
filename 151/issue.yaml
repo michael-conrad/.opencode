@@ -1,7 +1,129 @@
 title: '[SPEC-FIX] Agent credential hunting fallback on tool failure — security regression'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec-Fix: Agent Credential Hunting Fallback on Tool Failure
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+  CREATED: 2026-04-27
+
+  UPSTREAM-OF: NewsRx/.opencode#2
+
+
+  ---
+
+
+  ## Objective
+
+
+  Fix the agent enforcement model to treat tool failure as a mandatory HALT point,
+  preventing fallback to credential discovery that exposes real secret values in terminal
+  output.
+
+
+  ---
+
+
+  ## Problem Statement
+
+
+  **Current State:** When a required tool (e.g., `gitbucket-api`) fails, the agent
+  falls back to manual credential discovery (`env | grep -i TOKEN`, `cat .env`, etc.)
+  instead of HALTing. This exposes real secret values (GITHUB_TOKEN, etc.) in terminal
+  output.
+
+
+  **Root Cause:** The ZERO TOLERANCE rule in `060-tool-usage.md` §1 specifies the
+  correct behavior (HALT), but there is **no enforcement mechanism** preventing the
+  agent from falling through to credential discovery when a tool fails. The rule is
+  advisory text in a guideline, not a hard gate.
+
+
+  **Impact:** Real API tokens have been exposed in terminal output multiple times
+  in a single week.
+
+
+  ---
+
+
+  ## Fix Approach
+
+
+  ### 1. Add critical violation for tool-failure credential hunting
+
+
+  Add to `000-critical-rules.md`:
+
+
+  > **Critical Violation: Credential Hunting on Tool Failure**
+
+  >
+
+  > When a required tool fails, the agent MUST HALT. It MUST NOT fall through to credential
+  discovery (`env | grep`, `cat .env`, `printenv`, etc.). Tool failure HALT behavior
+  is identical to "client lacks a method" per `060-tool-usage.md` §1:
+
+  > 1. HALT
+
+  > 2. Report: executive summary of what was needed, the tool failure, possible resolution
+
+  > 3. Include byline
+
+  > 4. Do NOT bypass the tool with alternative approaches
+
+
+  ### 2. Session enforcement plugin detection
+
+
+  Add pattern-matching in `session-enforcement.ts` for credential-hunting commands:
+
+  - `env | grep.*TOKEN`
+
+  - `cat.*.env`
+
+  - `printenv`
+
+  - `export` (when not part of a structured script)
+
+
+  ### 3. Tool wrapper error messages
+
+
+  Tool wrappers should fail with clear guidance:
+
+  - Print a structured error message with resolution steps
+
+  - Exit non-zero with a specific exit code
+
+  - Include the tool name and failed operation
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  1. ☐ Critical violation added for credential hunting on tool failure
+
+  2. ☐ Session-enforcement plugin detects credential-hunting patterns
+
+  3. ☐ Tool wrappers produce structured error output on failure
+
+  4. ☐ Behavioral enforcement test: agent HALTs on tool failure, does not hunt credentials
+
+
+  ---
+
+
+  ## Migrated From
+
+
+  NewsRx/.opencode#2 — security regression first observed in downstream repo.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:14:08+00:00'
-updated_at: '2026-12-03T19:14:08+00:00'
+updated_at: '2026-12-03T19:14:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/151
