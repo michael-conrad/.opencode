@@ -1,7 +1,28 @@
 title: Add git submodule install instructions to README.md
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The README.md should include install instructions showing how to import this repo
+  as a git submodule, since that''s the primary way consumers will use it.
+
+
+  ## Suggested Addition
+
+
+  Add the following near the top of the README, after the project description:
+
+
+  ```bash
+
+  git submodule add git@github.com:michael-conrad/opencode-config.git .opencode
+
+  ```
+
+
+  This tells users exactly how to add `opencode-config` as a submodule into their
+  project''s `.opencode` directory.'
 created_at: '2026-12-03T19:05:09+00:00'
-updated_at: '2026-12-03T19:05:09+00:00'
+updated_at: '2026-12-03T19:05:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1
