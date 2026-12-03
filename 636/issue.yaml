@@ -1,7 +1,40 @@
 title: '[SPEC-FIX] Fix 1: Abort-aware sibling trimming in session-enforcement.ts messages.transform'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Fix Spec for Bug #629 — Symptom A\n\n**Parent bug:** https://github.com/michael-conrad/.opencode/issues/629\n\
+  \n### Root Cause\n\nThe `messages.transform` hook in `session-enforcement.ts` (lines\
+  \ ~950-1227) inspects `output.messages` but never queries the `message` table via\
+  \ `input.client` to detect aborted siblings. When the platform creates a new assistant\
+  \ sibling on user abort, all prior siblings accumulate in `output.messages` because:\n\
+  \n1. No detection of `finish=tool-calls` with zero tool responses (the abort signature)\n\
+  2. No filtering of aborted siblings from `output.messages`\n3. The transform always\
+  \ returns the full `output.messages` array as-is\n\n**Session evidence:** `ses_1ced512c1ffe1376zIyZJx0Z1l`\
+  \ — 10 siblings, 893K wasted tokens.\n\n### Fix Approach\n\nAdd abort-aware trimming\
+  \ inside `messages.transform`, before returning:\n\n1. Iterate `output.messages`\
+  \ to find assistant siblings sharing the same parent user message\n2. Query the\
+  \ `message` table via `input.client` to classify each sibling's finish state\n3.\
+  \ Identify aborted siblings: `finish === \"tool-calls\"` with zero completed tool\
+  \ responses\n4. Remove all aborted siblings from `output.messages`, keeping only:\n\
+  \   - The parent user message (single occurrence)\n   - The current retry assistant\
+  \ message (last sibling in the batch)\n5. Log the trim event via `writeDiagnostic`\
+  \ (count of removed siblings, token savings)\n\n**API note:** Trimming occurs *inside*\
+  \ the transform callback itself, before the promise settles — no ordering issue.\
+  \ No new hook needed.\n\n### Success Criteria\n\n| SC | Verification |\n|----|-------------|\n\
+  | **SC-1** | `messages.transform` contains logic that queries sibling finish state\
+  \ via `input.client` |\n| **SC-2** | Aborted siblings (finish=tool-calls, zero completed\
+  \ tool responses) are removed from `output.messages` |\n| **SC-3** | The parent\
+  \ user message appears exactly once in the trimmed output |\n| **SC-4** | A diagnostic\
+  \ log entry records the trim event (count removed, session ID) |\n| **SC-5** | Behavioral\
+  \ test: simulate sibling flood → verify output.messages has ≤2 assistant messages\
+  \ |\n\n### Files Affected\n\n| File | Action |\n|------|--------|\n| `.opencode/plugins/session-enforcement.ts`\
+  \ | EDIT — add abort detection + trimming logic in `messages.transform` |\n\n###\
+  \ Risks\n\n| Risk | Mitigation |\n|------|-----------|\n| `input.client` may return\
+  \ null/undefined in some configurations | Guard with optional chaining; skip trim\
+  \ if client unavailable |\n| Abort signature differs between SDK versions | Detect\
+  \ by multiple heuristics: `finish`, tool response count, error presence |\n| Trim\
+  \ removes the wrong message | Only remove siblings identified as aborted via DB\
+  \ query — never the current retry |\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:51:54+00:00'
-updated_at: '2026-12-03T19:51:54+00:00'
+updated_at: '2026-12-03T19:52:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/636
