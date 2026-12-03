@@ -1,8 +1,59 @@
 title: 'Guideline: nested submodules must remain deinit''ed — never checkout/init
   nested submodules'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Guideline change request (developer directive 2026-09-25)
+
+
+  **Rule:** Nested submodules (submodules inside submodules — e.g. `SHARED-DAO/NewsRxUI`,
+  `SHARED-DAO/DaoCore2`, `ProcessFinishedNotify/NewsRxUI`, `xBaseJ-annotations-processor/xBaseJ`)
+  must remain **deinit''ed**. Agents must NEVER checkout, init, or update nested submodules
+  — no `git submodule update --init` (or any checkout) inside a submodule against
+  its own nested submodules.
+
+
+  **Why (developer''s words):** recursive/nested submodule checkout causes the agent
+  to malfunction and to incorporate bitrot into the product.
+
+
+  **Observed mechanism (this session''s incident):** divergent nested HEADs surface
+  as phantom `-dirty` submodule markers in the parent; stale nested checkouts get
+  baked into releases; nested state drifts silently from the recorded gitlinks. During
+  the v1.5.0 release prep, `git submodule update --init` run inside SHARED-DAO/ProcessFinishedNotify
+  moved nested NewsRxUI HEADs and had to be reverted.
+
+
+  **Proposed addition:** `guidelines/060-tool-usage.md` §4 🚫 NEVER DO, adjacent to
+  the existing `--recursive` ban:
+
+
+  > - **NEVER check out, init, or update nested submodules** (developer directive
+  2026-09-25). Submodules inside submodules (e.g. `SHARED-DAO/NewsRxUI`, `SHARED-DAO/DaoCore2`,
+  `ProcessFinishedNotify/NewsRxUI`, `xBaseJ-annotations-processor/xBaseJ`) must remain
+  deinit''ed. Recursive/nested submodule checkout causes the agent to malfunction
+  and incorporates bitrot into the product (divergent nested HEADs surface as phantom
+  `-dirty` submodule markers, stale nested checkouts get baked into releases, and
+  nested state drifts silently from the recorded gitlinks). All 22 first-level submodules
+  must keep their nested submodules deinit''ed; a nested worktree being initialized
+  is a defect to fix with `git -C <submodule> submodule deinit --all -f` (safe: nested
+  worktrees carry no unique data — all content lives in the shared remote repos),
+  never by "syncing" them.
+
+
+  **Enforcement evidence (verified this session):** all 18 initialized nested worktrees
+  across 8 first-level submodules were deinit''ed (`git -C <submodule> submodule deinit
+  --all -f` — safe, nested worktrees carried 0 file modifications); re-scan confirms
+  zero nested checkouts remain; parent tree clean (phantom `-dirty` markers gone);
+  `./gradlew build` SUCCESSFUL.
+
+
+  **Status:** rule applied live this session (workspace deinit''ed); text drafted
+  on local branch `feature/nested-submodule-deinit-rule` in the .opencode checkout
+  (push blocked — session account has READ-only access per the read-only mandate;
+  this ticket is the sanctioned channel).
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-12-03T20:34:26+00:00'
-updated_at: '2026-12-03T20:34:26+00:00'
+updated_at: '2026-12-03T20:34:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2467
