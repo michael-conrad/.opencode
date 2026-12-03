@@ -1,0 +1,8 @@
+title: 'BUG: gb api PATCH to single-comment endpoint silently purges all comments
+  on a GitBucket issue'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:36:15+00:00'
+updated_at: '2026-12-03T20:36:15+00:00'
