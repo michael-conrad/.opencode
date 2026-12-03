@@ -1,0 +1,8 @@
+title: '[SPEC] Plugin Exec Safety: Enforce No-Input and Timeout on All Child Process
+  Calls'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:07:14+00:00'
+updated_at: '2026-12-03T19:07:14+00:00'
