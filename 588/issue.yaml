@@ -3,7 +3,6 @@ title: '[SPEC] Remove evidence gate from session-enforcement plugin — false po
   no value'
 status: closed
 labels:
-- needs-approval
 - spec
 - session-enforcement
 body: '# SPEC: Remove evidence gate from session-enforcement plugin
@@ -75,7 +74,7 @@ body: '# SPEC: Remove evidence gate from session-enforcement plugin
 
   '
 created_at: '2026-05-15T05:11:31Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:38+00:00'
 remote_issue: 588
 remote_url: https://github.com/michael-conrad/.opencode/issues/588
 promoted_at: '2026-08-27T03:25:11.758082+00:00'
