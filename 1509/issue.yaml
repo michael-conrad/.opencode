@@ -5,3 +5,21 @@ number: 1509
 title: '[SPEC] Fix: verification-enforcement Skill Description Compliance'
 github_url: https://github.com/michael-conrad/.opencode/issues/1509
 status: closed
+body: '**Defects:** D2 FAIL (description doesn''t enumerate TDT''s verify/revisit/enforce/completion)
+  | D3 INCOMPLETE
+
+
+  **Current:** "Use when generating content that makes factual claims — specs, plans,
+  runbooks, docs, or correspondence. Live-source verification before generation is
+  REQUIRED — always mandatory, never optional."
+
+
+  **Proposed:** "Use when verifying factual claims in generated content, revisiting
+  unverified claims through a revisit pass, enforcing live-source requirements, and
+  completing the verification-enforcement workflow — always verify before generating
+  content with factual assertions."
+
+
+  **Required action:** Update SKILL.md frontmatter description field.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1509
+updated_at: '2026-12-03T18:46:14+00:00'
