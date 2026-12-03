@@ -1,8 +1,82 @@
 title: '[SPEC-FIX] Remove skill discovery bypass from session-enforcement.ts and delete
   dispatch-table.yaml'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC-FIX: Remove skill discovery bypass from session-enforcement.ts and delete\
+  \ dispatch-table.yaml\n\nPAPER: Gap 6 (trigger ambiguity — §5.2, §7 of docs/paper/paper.pdf,\
+  \ michael-conrad/opencode-config)\nTRACKING: docs/paper/experiments/experiment-log.md\
+  \ (michael-conrad/opencode-config)\n\n## Problem\n\n`session-enforcement.ts` contains\
+  \ a `loadSkillDescriptions()` function that independently scans `.opencode/skills/*/SKILL.md`,\
+  \ reads YAML frontmatter, and injects skill descriptions as an `` block into the\
+  \ first user message. This is a **bypass** of opencode-cli's native skill discovery\
+  \ mechanism.\n\nPer the opencode docs (https://opencode.ai/docs/skills/), skill\
+  \ discovery is handled natively:\n\n> \"OpenCode lists available skills in the `skill`\
+  \ tool description. Each entry includes the skill name and description... The agent\
+  \ loads a skill by calling the tool: `skill({ name: 'git-release' })`\"\n\nThe native\
+  \ mechanism scans `.opencode/skills/*/SKILL.md`, reads frontmatter (`name`, `description`),\
+  \ and populates the `` block in the tool description. The plugin should NOT duplicate\
+  \ this.\n\nAdditionally, `dispatch-table.yaml` at the project root is 435 lines\
+  \ of stale content marked \"DEPRECATED\" at the top with \"DO NOT USE FOR ACTIVATION.\"\
+  \ It serves no purpose and confuses anyone reading it who misses the deprecated\
+  \ header.\n\n**Paper mapping:** This is Gap 6 (trigger ambiguity — §5.2). The paper\
+  \ identifies that the `<available_skills>` block is injected by the CLI harness\
+  \ and is the natural insertion point for structural routing. The plugin's duplicate\
+  \ injection bypasses this mechanism, creating two parallel skill-discovery paths\
+  \ that can produce inconsistent results. Removing the bypass consolidates discovery\
+  \ into a single structural path — Step 1 of the remediation plan's routing infrastructure\
+  \ note.\n\n---\n\n## Root Cause\n\nTwo separate issues that are being spec'd together\
+  \ because they share the same theme (skill discovery should be native, not duplicated):\n\
+  \n1. **session-enforcement.ts** reimplements skill discovery that opencode-cli already\
+  \ handles. The `loadSkillDescriptions()` function (lines ~776-830), `extractFrontmatter()`\
+  \ (lines ~734-757), `buildFrontmatterWarning()` (lines ~834-850+), and `buildEnforcementContent()`\
+  \ (lines ~907-960+) all duplicate native behavior. The injection code (lines ~1297-1300)\
+  \ inserts this into the first user message.\n\n2. **dispatch-table.yaml** at project\
+  \ root is deprecated but still present, creating confusion about which mechanism\
+  \ governs skill activation.\n\n---\n\n## Fix Approach\n\n### Phase 1: Remove skill\
+  \ discovery bypass from session-enforcement.ts\n\nDelete the following from `.opencode/plugins/session-enforcement.ts`:\n\
+  \n1. **`extractFrontmatter()` function** — frontmatter parsing is opencode-cli's\
+  \ job\n2. **`loadSkillDescriptions()` function** — skill scanning is opencode-cli's\
+  \ job\n3. **`FrontmatterError` interface** — only used by loadSkillDescriptions\n\
+  4. **`buildFrontmatterWarning()` function** — only used by frontmatter validation\n\
+  5. **`buildEnforcementContent()` function** — builds the `` skill block\n6. **All\
+  \ call sites** that invoke these functions:\n   - Line ~1160: `loadSkillDescriptions(skillsDir)`\
+  \ call\n   - Line ~1163: `frontmatterErrors` variable\n   - Lines ~1297-1300: injection\
+  \ of enforcement content into first user message\n   - Lines ~1235-1236: frontmatter\
+  \ warning injection\n7. **The `skillsDir` variable** and any related imports only\
+  \ used by the deleted functions\n\nKeep **all other session-enforcement.ts functionality**:\
+  \ git config baseline, identity injection, trigger detection, hook installation,\
+  \ etc. Only remove the skill discovery bypass.\n\n### Phase 2: Delete dispatch-table.yaml\n\
+  \nDelete `/dispatch-table.yaml` from the project root (the file in the `.opencode`\
+  \ submodule, not the parent repo copy). The first 10 lines already say it's deprecated\
+  \ and directs readers to SKILL.md frontmatter self-discovery.\n\n### Phase 3: Verify\
+  \ native skill discovery works\n\nAfter removing the bypass:\n1. Start a fresh opencode\
+  \ session\n2. Verify that `` in the `skill` tool description lists all 41+ project\
+  \ skills (not just the 3 platform skills)\n3. Verify that the `` skill injection\
+  \ block no longer appears in user messages\n4. If native discovery is NOT working\
+  \ (only 3 skills show), investigate `.opencode` submodule path resolution — the\
+  \ native scanner may need the working directory to contain `.opencode/skills/` at\
+  \ the git worktree root\n\n---\n\n## Success Criteria\n\n| # | Criterion | Verification\
+  \ |\n|---|-----------|--------------|\n| SC-1 | `loadSkillDescriptions`, `extractFrontmatter`,\
+  \ `buildFrontmatterWarning`, `buildEnforcementContent` removed from session-enforcement.ts\
+  \ | `grep -c 'loadSkillDescriptions\\|extractFrontmatter\\|buildFrontmatterWarning\\\
+  |buildEnforcementContent' .opencode/plugins/session-enforcement.ts` returns 0 |\n\
+  | SC-2 | `FrontmatterError` interface removed from session-enforcement.ts | `grep\
+  \ -c 'FrontmatterError' .opencode/plugins/session-enforcement.ts` returns 0 |\n\
+  | SC-3 | `` skill block no longer injected into user messages | Fresh session first\
+  \ user message does not contain `EXTREMELY_IMPORTANT` block with skill listings\
+  \ |\n| SC-4 | `dispatch-table.yaml` deleted from project root | `ls dispatch-table.yaml`\
+  \ returns error |\n| SC-5 | All other session-enforcement.ts functionality preserved\
+  \ (git config, triggers, hooks) | Fresh session still has trigger detection, git\
+  \ config baseline, hook installation |\n| SC-6 | Native `skill` tool discovery works:\
+  \ `` lists all 41+ skills | `skill` tool description contains approval-gate, git-workflow,\
+  \ etc. |\n| SC-7 | No behavioral change — agents still invoke correct skills | Agent\
+  \ responds to \"approved\" by loading approval-gate skill |\n\n## Affected Files\n\
+  \n| File | Change |\n|------|--------|\n| `.opencode/plugins/session-enforcement.ts`\
+  \ | Remove skill discovery functions and injection code |\n| `dispatch-table.yaml`\
+  \ | Delete entirely |\n\n## Out of Scope\n\n- `completion-core` naming issue (separate\
+  \ spec — #211)\n- `opencode.jsonc` configuration\n- Changes to the `skill` tool\
+  \ itself\n- Changes to opencode-cli core\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-pro)"
 created_at: '2026-12-03T19:17:57+00:00'
-updated_at: '2026-12-03T19:17:57+00:00'
+updated_at: '2026-12-03T19:18:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/210
