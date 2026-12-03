@@ -1,7 +1,231 @@
 title: '[SPEC] Dynamic injection adoption: `!`, `@`, `$ARGUMENTS` in skill deck'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Motivation
+
+
+  The opencode platform provides prompt preprocessing operators (`!` for shell output
+  injection, `$N`/`$ARGUMENTS` for positional arguments, `@` for file references)
+  that our skill deck does not use. Upstream `commit.md` already uses `!git diff`,
+  `!git diff --cached`, `!git status --short` — proven pattern. Adopting these operators
+  eliminates hallucination-prone manual git state verification, reduces tool call
+  overhead, and injects live data directly into agent prompts.
+
+
+  Operator reference (verified against [opencode docs](https://opencode.ai/docs/commands/)):
+
+
+  | Operator | Behavior | Limitation |
+
+  |----------|----------|------------|
+
+  | `!`cmd`` | Runs cmd in project root; replaces token with stdout | No expansion
+  inside triple-backtick code blocks |
+
+  | `$ARGUMENTS` | Replaced with all args passed to the command | Preprocessed before
+  `!` execution |
+
+  | `$1`, `$2`, ... | Positional argument substitution | Preprocessed before `!` execution
+  |
+
+  | `@path` | Reads file and inserts content into prompt | Relative to project root
+  |
+
+
+  ## Scope
+
+
+  ### In Scope
+
+
+  | Tier | Skills | Rationale |
+
+  |------|--------|-----------|
+
+  | **Tier 1** (Phase 1-2) | `changelog-generator`, `git-workflow/pre-work` | Highest
+  ROI, proven upstream pattern, 7+ manual git verification points |
+
+  | **Tier 2** (Phase 3-4) | `verification-before-completion`, guidelines `060-tool-usage.md`,
+  existing `.opencode/commands/` | Medium ROI, manual file-discovery replacement,
+  structural prerequisite |
+
+  | **Tier 3** (Phase 5) | `issue-review`, `approval-gate` | Lower ROI, MCP-based
+  skills with limited injection targets |
+
+
+  ### Out of Scope
+
+
+  - All other skills not listed above (35+ in deck) — not analyzed for injection opportunities
+
+  - Changes to `session-enforcement.ts` or other TypeScript plugins
+
+  - Non-opencode-config repos (e.g., snea-shoebox-editor skills referenced in prior
+  drafts)
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-1 | `changelog-generator/since-last-release.md` injects `!`git log --oneline``
+  and `!`git diff`` at task header, eliminating manual git-log tool calls for commit
+  discovery | Behavioral test: agent receives commit list without manual `git log`
+  tool call |
+
+  | SC-2 | `git-workflow/tasks/pre-work.md` injects `!`git branch --show-current``,
+  `!`git status --short``, and `!`git rev-parse --show-toplevel`` at task header |
+  Behavioral test: agent receives branch/status/top-level without manual git commands
+  |
+
+  | SC-3 | `060-tool-usage.md` contains new §10 documenting `!`/`@`/`$ARGUMENTS` as
+  platform-level preprocessing operators, exempt from Tool Priority Hierarchy, with
+  path safety rules | File read confirms section exists |
+
+  | SC-4 | Existing `.opencode/commands/` files updated: at minimum, `submodule-verify.md`
+  uses `!`git ls-tree HEAD $ARGUMENTS`` instead of hardcoded paths | Behavioral test:
+  command file with arguments correctly substitutes `$ARGUMENTS` |
+
+  | SC-5 | `verification-before-completion/tasks/verify.md` injects `!`git diff --diff-filter=A
+  --name-only dev`` for new-file discovery in header verification step | Behavioral
+  test: verifier receives new file list without manual git diff |
+
+  | SC-6 | All changes have corresponding behavioral enforcement tests that fail RED
+  before change and pass GREEN after | `bash .opencode/tests/with-test-home opencode-cli
+  run` passes per-SC scenario |
+
+
+  ## Phases
+
+
+  ### Phase 1: changelog-generator injection (P0)
+
+
+  **Files:** `.opencode/skills/changelog-generator/tasks/since-last-release.md`
+
+
+  Inject `!`git log --oneline --max-count=1 CHANGELOG.md`` for last-release detection
+  and `!`git log <hash>..HEAD --pretty=format:''%h\|%s''`` for commit collection.
+  Mirrors upstream `commit.md` pattern.
+
+
+  ### Phase 2: git-workflow pre-work injection (P0)
+
+
+  **Files:** `.opencode/skills/git-workflow/tasks/pre-work.md`
+
+
+  Add header block with `!`git branch --show-current``, `!`git status --short``, `!`git
+  rev-parse --show-toplevel``. Replaces 7+ manual git state verification points in
+  Steps 1.5, 2, 2.5, 3, 4.
+
+
+  ### Phase 3: guideline update (P1)
+
+
+  **Files:** `.opencode/guidelines/060-tool-usage.md`
+
+
+  Add §10 documenting dynamic injection operators as platform-level preprocessing
+  (not agent tool calls). Rules: relative paths only for `!` commands, `@` only for
+  committed/known files, `$ARGUMENTS` for CLI command use only. Warn that `!` output
+  is static at injection time.
+
+
+  ### Phase 4: verification-before-completion injection (P1)
+
+
+  **Files:** `.opencode/skills/verification-before-completion/tasks/verify.md`
+
+
+  Inject `!`git diff --diff-filter=A --name-only dev`` into Step 0.5 for new-file
+  discovery in header verification.
+
+
+  ### Phase 5: existing commands/ update (P2)
+
+
+  **Files:** `.opencode/commands/submodule-verify.md`, `.opencode/commands/submodule-tag-prework.md`,
+  `.opencode/commands/submodule-tag-feat.md`
+
+
+  Update existing command files to use `!`/`$ARGUMENTS` where applicable. Minimum:
+  `submodule-verify.md` uses `!`git ls-tree HEAD $ARGUMENTS``.
+
+
+  ## Affected Files
+
+
+  | File | Phase | Change Type |
+
+  |------|-------|-------------|
+
+  | `.opencode/skills/changelog-generator/tasks/since-last-release.md` | 1 | Add `!`
+  injection header |
+
+  | `.opencode/skills/git-workflow/tasks/pre-work.md` | 2 | Add `!` injection header
+  |
+
+  | `.opencode/guidelines/060-tool-usage.md` | 3 | Add §10 |
+
+  | `.opencode/skills/verification-before-completion/tasks/verify.md` | 4 | Add `!`
+  injection step |
+
+  | `.opencode/commands/submodule-verify.md` | 5 | Update to use `!`/`$ARGUMENTS`
+  |
+
+  | `.opencode/commands/submodule-tag-prework.md` | 5 | Optional: `$ARGUMENTS` adoption
+  |
+
+  | `.opencode/commands/submodule-tag-feat.md` | 5 | Optional: `$ARGUMENTS` adoption
+  |
+
+
+  ## Testing Strategy
+
+
+  Each SC (1-6) requires a behavioral enforcement test:
+
+
+  1. Write test script in `.opencode/tests/behaviors/` that sends a prompt targeting
+  the modified skill
+
+  2. Assert the agent receives injected state without manual tool calls (RED: fails
+  before change)
+
+  3. Apply the change (GREEN: test passes)
+
+  4. Run `bash .opencode/tests/with-test-home opencode-cli run ''<test-prompt>''`
+  for behavioral verification
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | `!` executes arbitrary shell commands — could leak data or mutate state if commands
+  are not read-only | Restrict `!` injection to read-only commands (`git log`, `git
+  diff`, `git status`, `git branch`). Document in §10. |
+
+  | `!` output is static at injection time — state may change during multi-step task
+  | Document limitation in §10. Use `!` for initial-state snapshot only. |
+
+  | `skill()` may not process `!`/`@`/`$ARGUMENTS` operators (operators are command-template
+  features) | Verify on first implementation (Phase 1). If `skill()` does not expand
+  them, re-scope to `.opencode/commands/` files only and update all phases accordingly.
+  |
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (opencode/deepseek-v4-flash-free)'
 created_at: '2026-12-03T19:06:32+00:00'
-updated_at: '2026-12-03T19:06:32+00:00'
+updated_at: '2026-12-03T19:06:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/16
