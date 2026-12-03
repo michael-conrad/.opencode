@@ -1,7 +1,251 @@
 title: '[SPEC] mcp-tool-usage skill: anchor five-tier hierarchy and glob semantics'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2390/
+
+
+  ## Problem
+
+
+  The mcp-tool-usage skill''s five-tier hierarchy is scattered across both `060-tool-usage.md`
+  (guidelines, §1 and §1.1 PROHIBITED, §1.2 API Client Mandatory) and the SKILL.md
+  (full hierarchy with per-tier tables). The glob semantics section (§2.1–2.3) — LIM-1..LIM-6,
+  canonical path-parameter idiom, empty-result disambiguation — lives exclusively
+  in `060-tool-usage.md` with 8 consuming task files Read-linking to it. When 060
+  is condensed, those links will break. The mcp-tool-usage skill should be the single
+  canonical anchor for both the hierarchy and the glob semantics, with consuming cards
+  Read-linking to the skill instead of the guideline.
+
+
+  ## Scope
+
+
+  **In scope:**
+
+  - Consolidate the full five-tier hierarchy into mcp-tool-usage/SKILL.md (ensure
+  PROHIBITED section, API Client Mandatory, and srclight note are present)
+
+  - Add glob semantics as §2 in mcp-tool-usage/SKILL.md (LIM-1..LIM-6, canonical path-parameter
+  form, empty-result disambiguation rule, forbidden shapes)
+
+  - Update tasks/selection-guide.md with a reference to the glob semantics section
+
+  - Update all 8 consuming task files and the 020-go-prohibitions.md Read-link from
+  060 §2 to mcp-tool-usage
+
+
+  **Out of scope:**
+
+  - Condensation of 060-tool-usage.md §1 — this is a separate issue
+
+  - Condensation of 060-tool-usage.md §2 — this is a separate issue (the consuming-link
+  update is preparatory)
+
+  - Any change to the glob semantics content itself — the content is migrated verbatim
+
+  - Any changes to non-consuming files
+
+
+  ## Approach
+
+
+  Phase 1 adds any missing hierarchy elements (PROHIBITED, API Client Mandatory) to
+  the existing mcp-tool-usage/SKILL.md §1 hierarchy. Phase 2 adds a new §2 glob semantics
+  section with the full LIM table, canonical path-parameter invocation form, forbidden
+  shapes examples, and empty-result disambiguation rule — taken verbatim from 060-tool-usage.md
+  §2. Phase 3 adds a glob semantics reference to tasks/selection-guide.md. Phase 4
+  updates all 8 consuming task files'' Read-links from 060 §2 to mcp-tool-usage, plus
+  the inline glob example in 020-go-prohibitions.md (which already Read-links to 060).
+  Each phase is a self-contained RED/GREEN/verify/commit cycle. The phases are strictly
+  sequential — no phase can be completed before its predecessor.
+
+
+  ## Impact
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | Link rot during transition (consumers point to both 060 and mcp-tool-usage) |
+  Phase 4 is last — consumers are updated only after the new anchor exists |
+
+  | Missing element in hierarchy consolidation | Compare against 060 §1, §1.1, §1.2
+  explicitly per SC-1''s code-path-inventory |
+
+  | Glob section content diverges from 060 §2 | Content is migrated verbatim; no rewording.
+  Verify by grep on LIM keywords |
+
+  | Consuming card Read-link missed | Phase 4 verification greps all consuming cards
+  — zero 060 §2 glob Read-links must remain |
+
+
+  ## Not Included
+
+
+  - **[060-tool-usage.md condensation]** — Removing §1 or §2 from 060 is a separate
+  follow-up issue
+
+  - **[Non-consuming files]** — Only the 8 identified consuming task files and 020-go-prohibitions.md
+  are updated
+
+  - **[Content rewording]** — The glob section is migrated verbatim from 060
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | mcp-tool-usage/SKILL.md contains the full five-tier hierarchy including
+  PROHIBITED section, API Client Mandatory section, and srclight note, matching 060
+  §1 content | structural | grep for "PROHIBITED", "API Client Mandatory", "srclight"
+  in SKILL.md; compare against 060 §1 sections |
+
+  | SC-2 | mcp-tool-usage/SKILL.md contains §2 glob semantics with LIM-1..LIM-6 table,
+  canonical path-parameter form, empty-result disambiguation rule, and forbidden shapes
+  examples | structural | grep for "LIM-1", "LIM-2", "LIM-3", "LIM-4", "LIM-5", "LIM-6",
+  "path-parameter", "empty-result disambiguation" in SKILL.md |
+
+  | SC-3 | tasks/selection-guide.md contains a reference to the glob semantics section
+  in SKILL.md | string | grep for "glob" in tasks/selection-guide.md confirms a Read-link
+  or reference to the glob section |
+
+  | SC-4 | All 8 consuming task files and 020-go-prohibitions.md Read-links to 060
+  §2 glob semantics are updated to point to mcp-tool-usage instead | string | grep
+  for "060-tool-usage" in all consuming card files yields zero matches for glob-related
+  Read-links; grep for "mcp-tool-usage" yields positive matches |
+
+
+  ## Cost Frame
+
+
+  Cost is measured in defect-discovery-latency, not tool calls. Correctness is the
+  only metric.
+
+
+  - SC-1: Verifying the hierarchy is complete costs one content comparison. Skipping
+  means a missing PROHIBITED section is not discovered until the next agent reads
+  the skill and finds conflicting tool-selection guidance.
+
+  - SC-2: Adding the glob semantics section costs ~40 lines of content. Skipping means
+  the 8 consuming cards continue pointing at 060 §2, which will break when 060 is
+  condensed.
+
+  - SC-3: Updating the task file costs one edit. Skipping means the selection-guide
+  sub-agent never learns about the glob semantics anchor and writes tool-selection
+  guidance that references the wrong source.
+
+  - SC-4: Updating 8 consuming Read-links costs one grep to verify completeness. Skipping
+  means the next 060 condensation PR breaks all 8 links simultaneously.
+
+
+  ## Requirements
+
+
+  R-1. The mcp-tool-usage/SKILL.md hierarchy section SHALL include all elements present
+  in 060-tool-usage.md §1, §1.1, and §1.2 (Tier Summary, PROHIBITED section, API Client
+  Mandatory section, srclight note).
+
+  R-2. The mcp-tool-usage/SKILL.md SHALL include a §2 glob semantics section containing
+  the LIM-1..LIM-6 table, canonical path-parameter invocation form, forbidden shapes
+  examples, and empty-result disambiguation rule.
+
+  R-3. The tasks/selection-guide.md file SHOULD reference the glob semantics section
+  in mcp-tool-usage/SKILL.md.
+
+  R-4. All consuming task files SHALL have their Read-links updated from 060-tool-usage.md
+  §2 to mcp-tool-usage/SKILL.md §2.
+
+
+  ## Items
+
+
+  ### Item 1 (SC-1): Five-tier hierarchy consolidation
+
+
+  - RED: Verify mcp-tool-usage/SKILL.md is missing one or more of: PROHIBITED section,
+  API Client Mandatory section, srclight note in hierarchy
+
+  - GREEN: Add missing hierarchy elements to SKILL.md §1
+
+  - verify: grep PROHIBITED, API Client Mandatory, srclight in SKILL.md
+
+  - commit: "Phase 1: consolidate five-tier hierarchy into mcp-tool-usage/SKILL.md"
+
+
+  ### Item 2 (SC-2): Glob semantics section addition
+
+
+  - RED: Verify mcp-tool-usage/SKILL.md has no LIM-1..LIM-6 table or glob semantics
+  section
+
+  - GREEN: Add §2 glob semantics with LIM table, path-parameter form, forbidden shapes,
+  empty-result disambiguation
+
+  - verify: grep all 6 LIM patterns, path-parameter, empty-result disambiguation in
+  SKILL.md
+
+  - commit: "Phase 2: add glob semantics §2 to mcp-tool-usage/SKILL.md"
+
+
+  ### Item 3 (SC-3): selection-guide task update
+
+
+  - RED: Verify tasks/selection-guide.md has no glob reference
+
+  - GREEN: Add a Read-link or reference to the glob semantics section in SKILL.md
+
+  - verify: grep glob in tasks/selection-guide.md
+
+  - commit: "Phase 3: update selection-guide.md with glob semantics reference"
+
+
+  ### Item 4 (SC-4): Consuming cards Read-links update
+
+
+  - RED: Verify consuming task files still Read-link to 060 §2
+
+  - GREEN: Update all 8 task file Read-links and 020-go-prohibions.md inline reference
+  to point to mcp-tool-usage
+
+  - verify: grep 060-tool-usage in consuming cards — zero glob-related matches; grep
+  mcp-tool-usage — positive matches
+
+  - commit: "Phase 4: update consuming card Read-links to mcp-tool-usage"
+
+
+  ## Dependencies
+
+
+  - **Reference:** `060-tool-usage.md §2` — source authority for glob semantics content;
+  content is migrated verbatim
+
+  - **Reference:** `mcp-tool-usage/SKILL.md` — target location for migrated content
+
+  - **Relationship:** This spec depends on no unmerged issues. All phases are self-contained
+  within the `.opencode` repo
+
+
+  ## Traceability
+
+
+  | Requirement | SC(s) | Phase(s) |
+
+  |-------------|-------|----------|
+
+  | R-1 | SC-1 | Phase 1 |
+
+  | R-2 | SC-2 | Phase 2 |
+
+  | R-3 | SC-3 | Phase 3 |
+
+  | R-4 | SC-4 | Phase 4 |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:31:21+00:00'
-updated_at: '2026-12-03T20:31:21+00:00'
+updated_at: '2026-12-03T20:31:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2390
