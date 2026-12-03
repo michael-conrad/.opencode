@@ -1,8 +1,225 @@
 title: '[SPEC] Plugin Exec Safety: Enforce No-Input and Timeout on All Child Process
   Calls'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Spec: Plugin Exec Safety — Enforce No-Input and Timeout on All Child Process\
+  \ Calls\n\nSTATUS: 1.0\nCREATED: 2026-04-25\n\n---\n\n## Problem Statement\n\nWhen\
+  \ opencode-config is used as a git submodule in other repositories, the opencode\
+  \ client hangs with no log messages. The root cause is that both TypeScript plugins\
+  \ (`session-enforcement.ts`, `env-loader.ts`) and Python scripts (`session-init`,\
+  \ `session_context_identity.py`, `session_context_triggers.py`) run child processes\
+  \ that can block indefinitely:\n\n1. **No input channel isolation**: Child processes\
+  \ (git, curl, gh, uvx) may prompt for credentials or interactive input. When stdio\
+  \ is piped but stdin has no writer, the process waits forever for input that never\
+  \ arrives. The opencode client freezes silently.\n\n2. **No execution timeout**:\
+  \ `execSync` calls in plugins have no `timeout` option. `subprocess.run` in Python\
+  \ scripts has no `timeout` parameter. Any child process that blocks (credential\
+  \ prompt, lock contention, network hang) freezes the entire client with no recovery.\n\
+  \n3. **Submodule context amplification**: In a submodule, `.git` is a file pointing\
+  \ to the parent repo's `.git/modules/<path>/`. Git operations like `git worktree\
+  \ add`, `git stash`, `git checkout dev` are unsupported or unreliable from submodule\
+  \ working directories and may enter interactive states that never resolve.\n\n##\
+  \ Context\n\nThis configuration repo is pulled as a git submodule in two other repositories.\
+  \ The hang reproduces reliably when opencode starts a session in those repos. No\
+  \ log output is produced because all stdio is captured by synchronous `execSync`\
+  \ calls that never return.\n\n### Affected Files\n\n| File | Language | Call Sites\
+  \ | Risk |\n|------|----------|-----------|------|\n| `plugins/session-enforcement.ts`\
+  \ | TypeScript | 6× `execSync`, 0 with timeout | **Critical** — blocks client main\
+  \ thread |\n| `plugins/env-loader.ts` | TypeScript | 2× `input.$` (async, lower\
+  \ risk) | Low — async, but still no timeout |\n| `tools/session-init` | Python |\
+  \ 15+× `subprocess.run`, 0 with timeout; 1× `subprocess.check_output` | **Critical**\
+  \ — runs inside `execSync` |\n| `scripts/session_context_identity.py` | Python |\
+  \ 5× `subprocess.run`, 3 with timeout, 2 without | **High** — 2 untimeouted calls\
+  \ (git cmds) |\n| `scripts/session_context_triggers.py` | Python | 15+× `subprocess.run`,\
+  \ 0 with timeout | **High** — runs inside `execSync` |\n\n### Hang Trace\n\n```\n\
+  opencode client starts\n  → loads plugins\n    → session-enforcement.ts system.transform\
+  \ hook\n      → execSync(\"./.opencode/tools/session-init\")     ← NO TIMEOUT, NO\
+  \ STDIN GUARD\n        → session-init → bootstrap_worktree_layout()\n          →\
+  \ git stash push -u                          ← can prompt for credentials\n    \
+  \      → git checkout dev                            ← can wait on lock\n      \
+  \    → git worktree add                            ← unsupported in submodule\n\
+  \          → git submodule update --init                 ← can prompt for auth\n\
+  \        → subprocess.run blocks indefinitely\n      → execSync never returns\n\
+  \    → client hangs, no log output\n```\n\n## Requirements\n\n### SC-001: All Plugin\
+  \ `execSync` Calls MUST Include Timeout\n\n**What**: Every `execSync` call in `session-enforcement.ts`\
+  \ and `env-loader.ts` MUST include a `timeout` option. The call MUST throw on timeout,\
+  \ which the existing catch blocks already handle.\n\n**Timeout values**:\n| Call\
+  \ Type | Timeout | Rationale |\n|-----------|---------|-----------|\n| Git builtins\
+  \ (`rev-parse`, `branch`, `diff`) | 5,000 ms | Fast local operations |\n| Plugin\
+  \ Python scripts (`session-init`, `session_context_identity.py`, `session_context_triggers.py`)\
+  \ | 30,000 ms | Scripts run multiple git commands + guards |\n| `loadSkillDescriptions`\
+  \ (synchronous fs) | N/A — pure filesystem, no child process | Exempt |\n\n**Semantic\
+  \ intent**: A 5-second timeout for git builtins distinguishes \"git is responsive\
+  \ but slow\" (5s is generous for local ops) from \"git is hung\" (exceeds 5s). A\
+  \ 30-second timeout for Python scripts gives them room for their own internal timeouts\
+  \ while preventing the client from freezing indefinitely.\n\n**Verification command**:\n\
+  ```bash\ngrep -n 'execSync' plugins/session-enforcement.ts plugins/env-loader.ts\n\
+  # Expected: every match includes `timeout:` in its options object\n```\n\n### SC-002:\
+  \ All Plugin `execSync` Calls MUST Set `stdin: \"pipe\"` and Write EOF Immediately\n\
+  \n**What**: Every `execSync` call that runs a child process MUST ensure stdin is\
+  \ a pipe with no writer, so that any process attempting to read stdin immediately\
+  \ receives EOF. This prevents credential prompts or interactive inputs from blocking.\n\
+  \n**Implementation**: `execSync` already uses `stdio: [\"pipe\", \"pipe\", \"pipe\"\
+  ]`. When stdin is a pipe with no input written, the child process receives EOF on\
+  \ stdin immediately. However, this is implicit — the spec requires it to be **explicit\
+  \ and verified**. Each call site MUST:\n1. Use `stdio: [\"pipe\", \"pipe\", \"pipe\"\
+  ]` (already the pattern)\n2. Pass an **empty input buffer** via the `input` option:\
+  \ `input: \"\"` — this guarantees EOF is written to the pipe, preventing any interactive\
+  \ prompt from waiting\n\n**Why `input: \"\"` matters**: Without an explicit `input`,\
+  \ Node.js creates a pipe but may not write EOF until the parent process's end drains.\
+  \ With `input: \"\"`, Node writes an empty buffer and immediately closes the write\
+  \ end, guaranteeing the child sees EOF on stdin from the first moment.\n\n**Semantic\
+  \ intent**: Explicit `input: \"\"` transforms the implicit \"nobody will write to\
+  \ this pipe\" into a hard guarantee \"this pipe is closed, no input is possible.\"\
+  \ This eliminates an entire class of hangs where git or other tools wait for user\
+  \ input that never arrives.\n\n**Verification command**:\n```bash\ngrep -n 'execSync'\
+  \ plugins/session-enforcement.ts plugins/env-loader.ts\n# Expected: every match\
+  \ includes `input: \"\"` in its options object\n```\n\n### SC-003: All Python `subprocess.run`\
+  \ and `subprocess.check_output` Calls MUST Include Timeout\n\n**What**: Every `subprocess.run`\
+  \ and `subprocess.check_output` call in `tools/session-init`, `scripts/session_context_identity.py`,\
+  \ and `scripts/session_context_triggers.py` MUST include a `timeout` parameter.\n\
+  \n**Timeout values**:\n| Call Type | Timeout | Rationale |\n|-----------|---------|-----------|\n\
+  | Local git commands (`rev-parse`, `branch`, `diff`, `status`, `stash`, `log`, `config`)\
+  \ | 10 seconds | Local operations; generous for large repos |\n| Network git commands\
+  \ (`ls-remote`) | 5 seconds | Already implemented in identity.py; standardize |\n\
+  | Credential probes (`gh auth status`, `curl`) | 10 seconds | Already implemented\
+  \ in identity.py; standardize |\n| `subprocess.check_output` (session-init line\
+  \ 184, 702) | 5 seconds | Fast git builtins |\n\n**Semantic intent**: A 10-second\
+  \ timeout for local git distinguishes \"git is slow on a large repo\" from \"git\
+  \ is hung on a lock or prompt.\" The 5-second timeout for network calls matches\
+  \ existing practice.\n\n**Verification command**:\n```bash\ngrep -n 'subprocess\\\
+  .run\\|subprocess\\.check_output' tools/session-init scripts/session_context_identity.py\
+  \ scripts/session_context_triggers.py\n# Expected: every match includes `timeout=`\
+  \ in its arguments\n```\n\n### SC-004: All Python `subprocess` Calls MUST Explicitly\
+  \ Close stdin\n\n**What**: Every `subprocess.run` and `subprocess.check_output`\
+  \ call in the Python scripts MUST pass `stdin=subprocess.DEVNULL`, ensuring no child\
+  \ process can read from stdin. This prevents credential prompts from waiting for\
+  \ user input.\n\n**Implementation**: Replace the implicit stdin behavior with `stdin=subprocess.DEVNULL`.\
+  \ This is the Python equivalent of `input: \"\"` for execSync — it guarantees the\
+  \ child process sees EOF on stdin from the start.\n\n**Exception**: `subprocess.run`\
+  \ calls that already pass `capture_output=True` implicitly set `stdin=None` (inherits\
+  \ parent's stdin). These MUST be changed to `stdin=subprocess.DEVNULL`.\n\n**Semantic\
+  \ intent**: `stdin=subprocess.DEVNULL` is an explicit declaration that \"this subprocess\
+  \ has no input channel.\" It eliminates the class of hangs where git prompts for\
+  \ credentials and blocks waiting for a response on stdin.\n\n**Verification command**:\n\
+  ```bash\ngrep -n 'subprocess\\.run\\|subprocess\\.check_output' tools/session-init\
+  \ scripts/session_context_identity.py scripts/session_context_triggers.py\n# Expected:\
+  \ every match includes `stdin=subprocess.DEVNULL`\n```\n\n### SC-005: Skip `bootstrap_worktree_layout()`\
+  \ in Submodule Context\n\n**What**: `tools/session-init` MUST detect when it is\
+  \ running inside a git submodule and skip `bootstrap_worktree_layout()` entirely.\
+  \ Worktree operations are unreliable in submodule contexts and are the primary source\
+  \ of hangs.\n\n**Detection**: Check if `.git` in the current working directory is\
+  \ a file (not a directory) and contains a `gitdir:` reference pointing to a parent\
+  \ repo's `.git/modules/` path. If so, the script is running in a submodule context.\n\
+  \n**Behavior in submodule context**: Emit a diagnostic to stderr (\"Submodule context\
+  \ detected — skipping worktree bootstrap\") and continue with the rest of session-init.\
+  \ Do NOT attempt `git worktree add`, `git stash`, `git checkout dev`, or any other\
+  \ worktree-modifying operation.\n\n**Semantic intent**: Worktree bootstrap in a\
+  \ submodule context is a category error — the submodule doesn't own its git directory\
+  \ and can't safely create worktrees. Skipping it entirely is the correct behavior,\
+  \ not an error condition.\n\n**Verification command**:\n```bash\ngrep -n 'submodule'\
+  \ tools/session-init\n# Expected: detection guard exists before bootstrap_worktree_layout()\
+  \ call\n```\n\n### SC-006: Submodule-Aware Hook Installation in `session-init`\n\
+  \n**What**: `tools/session-init` `install_hooks()` function (line 292-368) MUST\
+  \ detect when the current repo is a submodule and install hooks to the resolved\
+  \ `.git/modules/<path>/hooks/` directory instead of the non-existent `.git/hooks/`\
+  \ directory.\n\n**Current behavior**: Line 308 checks `os.path.isdir(parent_hooks_dir)`\
+  \ where `parent_hooks_dir = os.path.join(os.getcwd(), \".git\", \"hooks\")`. In\
+  \ a submodule, `.git` is a file, so this check fails and hooks are never installed\
+  \ for the parent submodule.\n\n**Fix**: Resolve the actual git directory using `git\
+  \ rev-parse --git-dir` (which returns `.git/modules/<path>` in submodule context)\
+  \ and use that path for hook installation.\n\n**Semantic intent**: Hooks must be\
+  \ installed where git actually looks for them. In a submodule, that's `.git/modules/<path>/hooks/`,\
+  \ not `.git/hooks/`. The current code silently fails to install hooks in submodule\
+  \ contexts.\n\n**Verification command**:\n```bash\ngrep -n 'rev-parse.*--git-dir'\
+  \ tools/session-init\n# Expected: git-dir resolution used for hooks target directory\n\
+  ```\n\n### SC-007: All Timeout Failures MUST Produce Diagnostic Output\n\n**What**:\
+  \ When a timeout fires (in either TypeScript or Python), the code MUST write a diagnostic\
+  \ entry to `plugin-diagnostics.jsonl` with `level: \"error\"` and a descriptive\
+  \ message, so that the next session can surface the issue to the user.\n\n**Implementation\
+  \ in TypeScript**: When `execSync` throws a timeout error (error code `ETIMEDOUT`\
+  \ or the execSync-specific timed-out error), the existing catch block MUST check\
+  \ for timeout and write a diagnostic via `writeDiagnostic()`.\n\n**Implementation\
+  \ in Python**: When `subprocess.run` raises `subprocess.TimeoutExpired`, the code\
+  \ MUST print a diagnostic to stderr including the command that timed out and the\
+  \ timeout value. Since Python scripts' stderr is captured by the `execSync` caller,\
+  \ this error message will appear in the `err.stderr` catch block in `session-enforcement.ts`,\
+  \ which already writes diagnostics.\n\n**Semantic intent**: A timeout without a\
+  \ diagnostic is a silent failure. The user sees \"session-init returned empty output\"\
+  \ but doesn't know *why*. With the diagnostic, the user sees \"session-init timed\
+  \ out after 30s — likely git credential prompt or lock contention\" and can take\
+  \ action.\n\n**Verification command**:\n```bash\ngrep -n 'timeout\\|TimeoutExpired\\\
+  |ETIMEDOUT' plugins/session-enforcement.ts plugins/env-loader.ts tools/session-init\
+  \ scripts/session_context_identity.py scripts/session_context_triggers.py\n# Expected:\
+  \ each file handles timeout errors and produces diagnostic output\n```\n\n### SC-008:\
+  \ `env-loader.ts` Async Git Calls MUST Include Timeout\n\n**What**: `env-loader.ts`\
+  \ uses `input.$.nothrow()` for git commands (lines 264-319). These are async and\
+  \ less likely to block the client, but they CAN still hang if git waits for credentials.\
+  \ Each call or the surrounding try/catch MUST enforce a timeout.\n\n**Implementation**:\
+  \ Since `input.$` is an opencode SDK API, the timeout must be applied at a different\
+  \ level. Options:\n1. Set a `timeout` on each `input.$.nothrow()` call if the SDK\
+  \ supports it\n2. Wrap each call in a `Promise.race` with a timeout\n\n**Timeout**:\
+  \ 5 seconds per git command (matching SC-001 for git builtins).\n\n**Semantic intent**:\
+  \ Async calls don't block the main thread, but they can still cause the session\
+  \ to hang when the agent or a downstream consumer awaits their result. The timeout\
+  \ ensures they fail fast.\n\n**Verification command**:\n```bash\ngrep -n 'input\\\
+  .\\$\\|timeout' plugins/env-loader.ts\n# Expected: every `input.$` call has an associated\
+  \ timeout mechanism\n```\n\n## Success Criteria\n\n| ID | Criterion | Verification\
+  \ |\n|----|-----------|--------------|\n| SUCC-001 | All `execSync` calls in plugins\
+  \ include `timeout` option | `grep -c 'timeout:' plugins/session-enforcement.ts\
+  \ plugins/env-loader.ts` ≥ 6 (one per execSync) |\n| SUCC-002 | All `execSync` calls\
+  \ include `input: \"\"` | `grep -c 'input: \"\"' plugins/session-enforcement.ts\
+  \ plugins/env-loader.ts` ≥ 6 |\n| SUCC-003 | All `subprocess.run` / `subprocess.check_output`\
+  \ calls in Python scripts include `timeout=` | `grep -c 'timeout=' tools/session-init\
+  \ scripts/session_context_identity.py scripts/session_context_triggers.py` matches\
+  \ count of subprocess calls |\n| SUCC-004 | All `subprocess.run` / `subprocess.check_output`\
+  \ calls include `stdin=subprocess.DEVNULL` | `grep -c 'stdin=subprocess.DEVNULL'\
+  \ tools/session-init scripts/session_context_identity.py scripts/session_context_triggers.py`\
+  \ matches count of subprocess calls |\n| SUCC-005 | `bootstrap_worktree_layout()`\
+  \ is skipped in submodule context | Manual test: create a submodule → run session-init\
+  \ → verify no worktree commands executed |\n| SUCC-006 | `install_hooks()` resolves\
+  \ git directory via `git rev-parse --git-dir` | `grep 'rev-parse.*--git-dir' tools/session-init`\
+  \ shows git-dir resolution for hooks target |\n| SUCC-007 | Timeout failures produce\
+  \ diagnostic entries | Timeout mock test: force a timeout → verify diagnostic appears\
+  \ in `.opencode/tmp/plugin-diagnostics.jsonl` |\n| SUCC-008 | `env-loader.ts` async\
+  \ git calls have timeout protection | `grep -c 'timeout\\|Timeout\\|race' plugins/env-loader.ts`\
+  \ > 0 |\n\n## Edge Cases\n\n- **Git credential helper configured**: If git has a\
+  \ credential helper that auto-resolves, the `input: \"\"` / `stdin=DEVNULL` fix\
+  \ is harmless — the helper provides input via its own channel. If no helper is configured,\
+  \ git sees EOF on stdin and fails with \"could not read Username\" instead of hanging\
+  \ forever.\n- **Extremely slow repos**: A 5-second git builtin timeout could fire\
+  \ on repos with very large indices. The timeout is generous for local operations\
+  \ but may need adjustment for pathological repos. The diagnostic output will make\
+  \ this visible.\n- **Multiple git operations in one script**: A 30-second timeout\
+  \ for the entire `session-init` script may not be enough if multiple internal operations\
+  \ each take their full timeout. Internal timeouts (10s per git call) accumulate.\
+  \ The outer timeout is a safety net, not the primary control.\n- **`input.$` SDK\
+  \ limitations**: If the opencode SDK's `$` runner doesn't support timeouts, SC-008\
+  \ may need a `Promise.race` wrapper. This is a best-effort requirement — the primary\
+  \ hang fix (SC-001 through SC-004) does not depend on SC-008.\n\n## What This Is\
+  \ NOT\n\n- NOT a general subprocess management framework — applies only to the five\
+  \ identified files\n- NOT a replacement for proper git error handling in submodule\
+  \ contexts — SC-005 and SC-006 address the immediate hang but don't make submodule\
+  \ git operations \"work correctly\"\n- NOT a change to the plugin hook architecture\
+  \ — no changes to hook registration, ordering, or data flow\n\n## Risk Analysis\n\
+  \n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Timeouts fire too aggressively on slow machines | Low | Medium — false-positive\
+  \ diagnostic, session context partial | Make timeouts generous (5s for builtins,\
+  \ 30s for scripts); diagnostic makes it visible |\n| `stdin=DEVNULL` breaks a git\
+  \ operation that genuinely needs stdin | Very Low | High — operation fails instead\
+  \ of hanging | Git operations in plugins/scripts should NEVER need interactive input;\
+  \ if they do, that's a bug to fix |\n| `input: \"\"` interferes with a process expecting\
+  \ empty-but-open stdin | Very Low | Low — process sees EOF instead of waiting |\
+  \ Same as above: these processes should never read stdin in this context |\n| Submodule\
+  \ detection produces false positive/negative | Low | Medium — hooks installed in\
+  \ wrong place or worktree bootstrap incorrectly skipped | Use `.git` file check\
+  \ + `gitdir:` parsing, same pattern as existing `detect_worktree()` |\n\n## Principle\n\
+  \n**A plugin that can hang the client indefinitely is a critical bug. Every child\
+  \ process invocation MUST have two safety guards: (1) no input channel, so the process\
+  \ never waits for user interaction; (2) a timeout, so the process never blocks beyond\
+  \ a bounded duration. These are not optional — they are minimum safety requirements\
+  \ for any process spawned from a plugin context.**\n\n---\n\n\U0001F916 OpenCode\
+  \ (ollama-cloud/glm-5.1) spec-created"
 created_at: '2026-12-03T19:07:14+00:00'
-updated_at: '2026-12-03T19:07:14+00:00'
+updated_at: '2026-12-03T19:07:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/26
