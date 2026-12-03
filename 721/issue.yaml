@@ -1,7 +1,154 @@
 title: '[PLAN] Fix task file invocations — #711'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Plan trace:** [#711 [SPEC] Fix skill task file invocations of PEP 723 scripts
+  — ''uv run --script'' prefix](https://github.com/michael-conrad/.opencode/issues/711)
+
+
+  ## Items
+
+
+  ### Phase 1: Update 10 script references in 7 ui-design task files — `uv run --script`
+  prefix
+
+
+  | File | Old | New |
+
+  |------|-----|-----|
+
+  | `skills/ui-design/tasks/design.md:28` | `scripts/validate_svg.py` | `uv run --script
+  scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/design.md:29` | `scripts/validate_interaction_spec.py`
+  | `uv run --script scripts/validate_interaction_spec.py` |
+
+  | `skills/ui-design/tasks/review.md:29` | `scripts/validate_svg.py` | `uv run --script
+  scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/review.md:30` | `scripts/validate_interaction_spec.py`
+  | `uv run --script scripts/validate_interaction_spec.py` |
+
+  | `skills/ui-design/tasks/wireframe.md:16` | `validate_svg.py` (exit criterion,
+  rephrase) | `uv run --script scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/wireframe.md:27` | `scripts/validate_svg.py` | `uv run
+  --script scripts/validate_svg.py` |
+
+  | `skills/ui-design/tasks/interaction-spec.md:27` | `scripts/validate_interaction_spec.py`
+  | `uv run --script scripts/validate_interaction_spec.py` |
+
+  | `skills/ui-design/tasks/mockup.md:27` | `scripts/render_html_screenshot.py` |
+  `uv run --script scripts/render_html_screenshot.py` |
+
+  | `skills/ui-design/tasks/screenshot.md:23` | `scripts/render_html_screenshot.py`
+  | `uv run --script scripts/render_html_screenshot.py` |
+
+  | `skills/ui-design/tasks/screenshot.md:24` | `scripts/render_svg_to_png.py` | `uv
+  run --script scripts/render_svg_to_png.py` |
+
+
+  **Note about wireframe.md:16:** Spec clarifies this is a state assertion, not an
+  invocation command. Rephrase as "SVG passes validation (via `uv run --script scripts/validate_svg.py`)"
+  rather than mechanically prefixing.
+
+
+  **SC mapping:** SC-1
+
+
+  ### Phase 2: Fix resolve-models.md line 7
+
+
+  `skills/adversarial-audit/tasks/resolve-models.md:7`: `bash .opencode/tools/resolve-models`
+  → `.opencode/tools/resolve-models`
+
+
+  **SC mapping:** SC-2
+
+
+  ### Phase 3 (Optional): Add shebangs to 6 ui-design scripts
+
+
+  Prepend `#!/usr/bin/env -S uv run --script` before `# /// script` block in:
+
+
+  - `skills/ui-design/scripts/validate_svg.py`
+
+  - `skills/ui-design/scripts/validate_interaction_spec.py`
+
+  - `skills/ui-design/scripts/render_html_screenshot.py`
+
+  - `skills/ui-design/scripts/render_svg_to_png.py`
+
+  - `skills/ui-design/scripts/diff_mockups.py`
+
+  - `skills/ui-design/scripts/animate_flow.py`
+
+
+  **SC mapping:** SC-4
+
+
+  ### Phase 4: Create behavioral test in opencode-config
+
+
+  Create test that prompts with "Validate all SVG artifacts with `scripts/validate_svg.py`"
+  and asserts `uv run --script` appears in stderr (not `bash`).
+
+
+  **SC mapping:** SC-5
+
+
+  ### Phase 5: Verify all 5 SCs pass
+
+
+  Run verification for each success criterion per spec table:
+
+  - SC-1: grep for bare `.py` in task files
+
+  - SC-2: read line 7 of resolve-models.md
+
+  - SC-3: content-verification grep of ui-engineer/scripts/README.md
+
+  - SC-4: first-line check on 6 scripts
+
+  - SC-5: run behavioral test via opencode-cli + stderr assertion
+
+
+  ## Success Criteria (from spec #711)
+
+
+  | SC | Phase | Verification |
+
+  |----|-------|-------------|
+
+  | SC-1 | Phase 1 | All 10 bare script references in `ui-design/tasks/*.md` updated
+  to `uv run --script scripts/<script>.py` |
+
+  | SC-2 | Phase 2 | `resolve-models.md` uses `.opencode/tools/resolve-models` instead
+  of `bash .opencode/tools/resolve-models` |
+
+  | SC-3 | Phase 5 | `ui-engineer/scripts/README.md` remains correct (already `uv
+  run --script`) |
+
+  | SC-4 | Phase 3 | 6 ui-design scripts optionally receive shebangs `#!/usr/bin/env
+  -S uv run --script` |
+
+  | SC-5 | Phase 4 | Behavioral test: agent given "Validate with `scripts/validate_svg.py`"
+  uses `uv run --script` (stderr), not `bash` |
+
+
+  ## Risk Notes
+
+
+  - `uv run --script` prefix missed on new task files → SC-5 behavioral test catches
+  regressions
+
+  - Shebangs conflict with PEP 723 metadata → existing pattern in `tools/*` (shebang
+  before `# /// script`)
+
+  - Agent ignores `uv run --script` prefix → SC-5 stderr assertion catches this
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:59:21+00:00'
-updated_at: '2026-12-03T19:59:21+00:00'
+updated_at: '2026-12-03T19:59:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/721
