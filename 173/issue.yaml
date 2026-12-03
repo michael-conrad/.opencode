@@ -1,5 +1,29 @@
 number: 173
 title: '[SPEC-FIX] local-issues tool: support .issues/ worktree setup for submodules'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}, {"name": "local-issues",
-  "color": "ededed", "description": ""}]""'
+labels:
+- plan
 status: closed
+body: '**Spec-to-Plan Approval Cascade Applied**
+
+
+  This plan inherits approval from [SPEC-FIX] #171 per the spec-to-plan approval cascade
+  (`010-approval-gate.md` §Spec-to-Plan Approval Cascade).
+
+
+  - **Spec:** #171 (approved)
+
+  - **Authorization phrase:** "#171 approved for pr"
+
+  - **Scope:** `for_pr` (≥ `for_plan` → cascade applies)
+
+  - **Cascade effect:** Plan auto-approved, `needs-approval` label not applicable
+  (auto-created)
+
+
+  **Implementation authorized through:** `pr_created` (full pipeline including PR
+  creation)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/173
+updated_at: '2026-12-03T18:38:27+00:00'
