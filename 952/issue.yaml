@@ -2,7 +2,6 @@ number: 952
 title: '[SPEC] solve tool enforcement tests, docs, and submodule update'
 status: closed
 labels:
-- needs-approval
 - spec
 - tools
 body: '
@@ -87,7 +86,7 @@ body: '
 
   🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-05-30T00:38:10Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:41+00:00'
 remote_issue: 952
 remote_url: https://github.com/michael-conrad/.opencode/issues/952
 promoted_at: '2026-08-27T03:25:12.406741+00:00'
