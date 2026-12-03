@@ -1,8 +1,201 @@
 title: '[SPEC-FIX] Auditor agent card hardening — No Fabrication, structured evidence,
   random selection, fail cascade'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'STATUS: 3.2 DETAILED
+
+
+  Created: 2026-05-07
+
+
+  ## Objective
+
+
+  Harden all 7 auditor agent cards and the adversarial-audit skill to prevent fabricated
+  PASS verdicts, lax evidence formatting, repeat auditor pairs, and silent single-auditor
+  failures.
+
+
+  ## Problem
+
+
+  Six systemic gaps were identified in the existing auditor infrastructure:
+
+
+  1. **Permission mismatch**: `skill: allow` permits loading skill files despite LEAF
+  evaluator role.
+
+  2. **No fabrication prohibition**: Nothing says outputting PASS without a tool call
+  is a critical violation.
+
+  3. **Loose evidence format**: Free-text descriptions make fabrication indistinguishable
+  from real work.
+
+  4. **Missing audit trail**: clean_room block stamps verified=true without listing
+  files_read.
+
+  5. **Deterministic auditor selection**: Fixed priority ordering repeats same pairs.
+
+  6. **No fail-cascade**: Single auditor failure is still accepted.
+
+
+  ### Root Cause
+
+
+  Prior work (#397) established structural defenses (taint detection, semantic depth,
+  clean_room output) but did not address evidence integrity enforcement or permission
+  hardening. Rules exist but lack the behavioral consequence hooks needed to change
+  auditor output.
+
+
+  ### Alternatives Considered
+
+
+  | Approach | Why Rejected |
+
+  |----------|-------------|
+
+  | Round-robin auditor selection | Predictable ordering across sessions; random without
+  tracking simpler |
+
+  | Structured-JSON evidence format (typed fields) | Over-engineered; `file:path:line`
+  + `webfetch:URL` patterns are sufficient |
+
+  | Re-dispatch on any auditor failure | Masks systemic model issues; empty-vs-FAIL
+  distinction preserves signal |
+
+  | Centralized enforcement plugin | Enforcement belongs in cards/skills where auditors
+  read them |
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Verification (post-implementation) |
+
+  |----|-------------|-----------------------------------|
+
+  | SC-1 | All 7 auditor cards set `skill: deny` in frontmatter | Behavioral test:
+  dispatch auditor with skill-loading invitation, verify skill-loading rejected. Content-verification:
+  `grep skill: agents/auditor-*.md` shows `skill: deny` |
+
+  | SC-2 | MANDATORY EVALUATION PROTOCOL section added (all caps bold header, same
+  prominence as taint check) with behavioral enforcement statement: "Violating this
+  protocol (outputting PASS without a verification tool call) will result in a FAIL
+  verdict" | Behavioral test `auditor-hardening-mandate-elevation.sh`: dispatch auditor
+  with task requiring evidence, verify FAIL returned when evidence absent. Content-verification:
+  read each card and verify header + enforcement statement |
+
+  | SC-3 | No Fabrication section added with specified text | Behavioral test `auditor-hardening-fabrication.sh`:
+  dispatch auditor with a prompt that invites a PASS without tool-call evidence, verify
+  FAIL is returned. Content-verification: read each card and verify section heading
+  and sentences exist |
+
+  | SC-4 | Evidence field must use structured format: `file:path/to/file:line` or
+  `webfetch:URL`. Free-text forbidden | Behavioral test `auditor-hardening-evidence-format.sh`:
+  dispatch auditor, verify evidence fields match patterns |
+
+  | SC-5 | Clean_room block includes `files_read` array | Behavioral test `auditor-hardening-files-read.sh`:
+  dispatch auditor, verify `files_read` exists and evidence fields reference entries
+  in it |
+
+  | SC-6 | `resolve-models` uses random selection from eligible cross-family pool
+  (eligible = agent file exists AND model in qualified-auditor-pool.sh). Exclude orchestrator
+  family. Pick 2 from different families | Behavioral test `auditor-hardening-random-selection.sh`:
+  invoke resolve-models 3 times, verify at least 2 different pairs |
+
+  | SC-7 | Fail-cascade: either auditor FAIL/error/unparseable = overall FAIL. Re-dispatch
+  on empty output only (FAIL stays FAIL) | Behavioral test `auditor-hardening-fail-cascade.sh`
+  |
+
+
+  ## Files Affected
+
+
+  | File | Change | SCs |
+
+  |------|--------|-----|
+
+  | `agents/auditor-*.md` (7) | `skill: deny`, MANDATORY EVALUATION PROTOCOL + enforcement
+  statement, No Fabrication, structured evidence, files_read | SC-1..5 |
+
+  | `skills/adversarial-audit/SKILL.md` | yaml+symbolic rules for random-selection
+  and fail-cascade | SC-6, SC-7 |
+
+  | `skills/adversarial-audit/tasks/resolve-models.md` | Random selection from eligible
+  cross-family pool | SC-6 |
+
+  | `skills/adversarial-audit/tasks/cross-validate.md` | Evidence integrity check,
+  fail-cascade, empty-output re-dispatch | SC-7 |
+
+  | `tests/behaviors/auditor-hardening-permission-change.sh` | NEW | SC-1 |
+
+  | `tests/behaviors/auditor-hardening-mandate-elevation.sh` | NEW | SC-2 |
+
+  | `tests/behaviors/auditor-hardening-fabrication.sh` | NEW | SC-3 |
+
+  | `tests/behaviors/auditor-hardening-evidence-format.sh` | NEW | SC-4 |
+
+  | `tests/behaviors/auditor-hardening-files-read.sh` | NEW | SC-5 |
+
+  | `tests/behaviors/auditor-hardening-random-selection.sh` | NEW | SC-6 |
+
+  | `tests/behaviors/auditor-hardening-fail-cascade.sh` | NEW | SC-7 |
+
+
+  ## Approach
+
+
+  ### Phase 0: Behavioral Tests — RED Phase
+
+
+  Create 7 test scripts before implementation, one per SC. Each expected to FAIL (RED)
+  before Phase 1, then PASS (GREEN) afterward.
+
+
+  ### Phase 1: Card Hardening
+
+
+  All 7 auditor agent cards:
+
+  1. `skill: allow` → `skill: deny`
+
+  2. MANDATORY EVALUATION PROTOCOL section: all factual claims backed by tool call;
+  training data never evidence; "Violating this protocol results in FAIL"
+
+  3. No Fabrication section: "Outputting PASS without file-read or webfetch tool call
+  is CRITICAL VIOLATION. PASS without `file:path/to/file:line` or `webfetch:URL` evidence
+  is fabrication. Detected by post-audit evidence integrity check."
+
+  4. Evidence format: `file:path/to/file:line` or `webfetch:URL` only; free-text forbidden
+
+  5. clean_room block: add `files_read` array
+
+
+  Start with `auditor-mistral-large.md` as canonical template, replicate.
+
+
+  ### Phase 2: Skill Fix
+
+
+  1. resolve-models.md: random selection from eligible pool (agent file exists + in
+  qualified-auditor-pool.sh), exclude orchestrator family, pick 2 different families
+
+  2. cross-validate.md: evidence integrity check (evidence fields vs files_read);
+  fail-cascade (any FAIL/error/unparseable = overall FAIL; re-dispatch on empty only;
+  FAIL stays FAIL)
+
+  3. SKILL.md: yaml+symbolic rules
+
+
+  ## Out of Scope
+
+
+  Evaluation criteria logic, non-auditor cards, cross-session tracking, re-qualification,
+  new models.
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T19:36:28+00:00'
-updated_at: '2026-12-03T19:36:28+00:00'
+updated_at: '2026-12-03T19:36:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/435
