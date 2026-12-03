@@ -3,7 +3,6 @@ title: 'Spec-stage revision proportionality: revision-entry scoping analysis wit
 status: closed
 labels:
 - spec
-- needs-approval
 - enhancement
 body: '## Problem
 
@@ -143,7 +142,7 @@ body: '## Problem
 
   '
 created_at: '2026-12-01T20:19:21+00:00'
-updated_at: '2026-12-02T01:17:20+00:00'
+updated_at: '2026-12-03T17:59:37+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2796
 closed_at: '2026-12-02T01:17:20+00:00'
 close_reason: completed
