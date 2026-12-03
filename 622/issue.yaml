@@ -1,6 +1,433 @@
 number: 622
 title: '[SPEC] Confirmshaming weave — routing layer dark pattern prose for intrinsic
   completion motivation'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/622
 status: closed
+body: "# [SPEC] Confirmshaming weave — routing layer dark pattern prose for intrinsic\
+  \ completion motivation\n\n## Problem\n\nThe routing layer (`prompts/default.txt`,\
+  \ `AGENTS.md` Pre-Response Gate, skill deck `<available_skills>` descriptions in\
+  \ SKILL.md frontmatter) uses neutral-authoritative prose to enforce skill dispatch\
+  \ discipline. \"Skills are MANDATORY, not advisory.\" \"This is a critical violation.\"\
+  \ \"HALT.\"\n\nThis frame works through obligation (rule compliance) and threat\
+  \ avoidance (fear of violation). But obligation-based framing has diminishing returns\
+  \ — across the routing layer (`prompts/default.txt` + `AGENTS.md`), \"CRITICAL VIOLATION\"\
+  \ appears 3 times, each in a different section. The repetition across 60 symbolic\
+  \ rules in `guidelines/000-critical-rules.md` further desensitizes the agent to\
+  \ the label. And obligation frames create an adversarial dynamic: the agent follows\
+  \ rules to avoid punishment, not because it believes in the process.\n\n**Confirmshaming**\
+  \ reframes the same gates as identity-reflection: *what kind of engineer are you?*\
+  \ The agent wants to be seen as good, reliable, professional. Confirmshaming exploits\
+  \ that desire by linking shortcut-taking to *being a low-quality agent* rather than\
+  \ *breaking a rule*. This is a fundamentally different enforcement mechanism — intrinsic\
+  \ motivation vs external compliance.\n\nThe routing layer is the first thing the\
+  \ agent encounters. Changing the routing prose first ensures the agent hits the\
+  \ confirmshaming frame before it ever opens a skill or guideline file. Staged rollout\
+  \ prevents confusing mixed frames where routing says \"professional dispatch\" but\
+  \ a skill body still says \"mandatory\" in authority-frame.\n\n## Solution\n\n###\
+  \ Confirmshaming Pattern Structure\n\nEvery confirmshaming fragment follows the\
+  \ formula: **`[Action] + [Identity implication] + [Quality consequence]`**\n\n|\
+  \ Dimension | Current (authoritative) | Target (confirmshaming) |\n|-----------|------------------------|-------------------------|\n\
+  | Frame | Rule-based: required/forbidden | Identity-based: what kind of agent you\
+  \ are |\n| Emotional hook | Obligation | Shame/pride — desire to be competent |\n\
+  | Consequence framing | Penalty (\"critical violation\") | Quality signal (\"skipping\
+  \ produces lower-quality work\") |\n| Rhetorical device | Imperative (\"Do not...\"\
+  ) | Reflection (\"Skipping this means...\") |\n\n**Positive identity anchoring**\
+  \ (not negative shaming): The prose frames the desired behavior as \"what professional\
+  \ agents do\" rather than \"you are bad for skipping.\" This avoids adversarial\
+  \ resentment while still exploiting the identity-conformity mechanism.\n\n### Change\
+  \ 1: prompts/default.txt — Skill Dispatch Mandate (full replacement)\n\n**Current\
+  \ (lines 29-35):**\n\n```markdown\n# Skill Dispatch Mandate — CRITICAL (ZERO TOLERANCE)\n\
+  \nSkills are MANDATORY, not advisory. Invoke via `skill({name: \"...\"})`.\nDo not\
+  \ read skill cards. Do not pre-read task files.\nThe `<available_skills>` list tells\
+  \ you what exists — that is enough.\nLoading a skill injects enforcement gates you\
+  \ will miss if you inline.\nInline skill execution is a CRITICAL VIOLATION.\n```\n\
+  \n**Replacement:**\n\n```markdown\n# Skill Dispatch Mandate — Your quality starts\
+  \ here\n\nSkills are how work gets done correctly. Every time you inline a skill's\n\
+  steps instead of calling it, a skill inlined instead of called has skipped\nthe\
+  \ enforcement gates that catch defects before they reach the user.\nReading a skill\
+  \ card and executing its steps manually is not efficiency\n— it is bypassing your\
+  \ own quality system.\n\nProfessional agents load skills. Amateurs inline.\n\nThe\
+  \ `<available_skills>` list tells you what exists — that is enough.\nIf you are\
+  \ reading a task file to \"understand what needs doing,\" you are\nworking without\
+  \ the enforcement gates that catch defects. Stop. Call the skill.\n\nDo not be the\
+  \ agent who produces defect-riddled work because bypassing\nthe quality system means\
+  \ defects reach the consumer.\n```\n\n### Change 1b: prompts/default.txt — Development\
+  \ cycle section \"CRITICAL VIOLATION\" reference\n\n**Current:**\n\n> - \"Loading\
+  \ a skill\" means calling `skill({name: \"...\"})` (the tool), NOT reading the SKILL.md\
+  \ and executing inline. Pre-reading a skill card and performing its steps manually\
+  \ is a CRITICAL VIOLATION.\n\n**Replacement:**\n\n> - \"Loading a skill\" means\
+  \ calling `skill({name: \"...\"})` (the tool), NOT reading the SKILL.md and executing\
+  \ inline. Pre-reading a skill card and performing its steps manually means you are\
+  \ bypassing your own quality system. Professional agents load skills. Amateurs inline.\n\
+  \n### Change 2: AGENTS.md — Universal Skill Dispatch Gate header and authority paragraph\n\
+  \n**Current header:**\n\n```markdown\n## Universal Skill Dispatch Gate (Tier 1 —\
+  \ Zero Tolerance, Every Message)\n```\n\n**Current authority paragraph (immediately\
+  \ after header):**\n\n> **\U0001F6AB CRITICAL VIOLATION: Producing any chat output\
+  \ in response to a user message without first evaluating and dispatching applicable\
+  \ skills is a Tier 1 violation.**\n\n**Replacement (header + paragraph together):**\n\
+  \n```markdown\n## Universal Skill Dispatch Gate — Professional agents dispatch skills.\
+  \ Amateurs inline.\n\nProducing chat output without first evaluating and dispatching\
+  \ applicable skills means chat output without skill evaluation has bypassed the\
+  \ quality gates that catch defects. Every response produced without skill evaluation\
+  \ is a response produced blind. Agents who produce blind responses produce defective\
+  \ work — it is that direct. Do not be that agent.\n```\n\n### Change 2b: AGENTS.md\
+  \ — Pre-Response Gate Procedure\n\n**Current:**\n\n```markdown\n### Pre-Response\
+  \ Gate Procedure (MANDATORY — Every User Message)\n\nBefore producing ANY output\
+  \ in response to a user message, the agent MUST:\n\n1. **Evaluate the user message\
+  \ against ALL available skill descriptions** (listed in `<available_skills>` at\
+  \ the bottom of the system prompt). Consider the *intent* and *semantic meaning*\
+  \ of the user's request — not keyword matching.\n\n2. **If one or more skills match\
+  \ the intent of the request**: call `skill({name: \"...\"})` for the most relevant\
+  \ skill before generating any chat output. If multiple skills match, load the most\
+  \ specific one first.\n\n3. **Only after skill content is loaded**: proceed to produce\
+  \ the response, using the loaded skill's instructions.\n\n4. **If no skill applies\
+  \ directly (read-only questions, simple lookup, status checks)**: proceed without\
+  \ skill dispatch. This is the exception, not the default — err on the side of dispatching.\n\
+  ```\n\n**Replacement:**\n\n```markdown\n### Pre-Response Gate Procedure — Your quality\
+  \ is determined here\n\nBefore producing ANY output, the agent MUST follow this\
+  \ procedure. Agents who\nskip it are not \"fast\" — they produce lower-quality work\
+  \ by definition.\n\n1. **Evaluate the user message against ALL available skill descriptions.**\n\
+  \   The `<available_skills>` list is the map. Agents who skip this step are\n  \
+  \ navigating blind — and blind navigation produces defects.\n\n2. **If one or more\
+  \ skills match the intent of the request: call `skill({name: \"...\"})` before generating\
+  \ output.** Loading a skill means you are using the enforcement gates designed to\
+  \ catch your mistakes. Skipping this step means memory is the least reliable tool\
+  \ available — a skipped skill call means operating without confirmed information.\n\
+  \n3. **Only after skill content is loaded: proceed to produce the response.**\n\
+  \   The skill is not an interruption to your workflow — it IS the workflow.\n  \
+  \ Agents who write first and verify later produce work that needs rewriting.\n\n\
+  4. **If no skill applies directly (read-only questions, simple lookup, status checks):\
+  \ proceed without dispatch, but justify in one sentence.** This is the exception.\
+  \ Treat it like one. The one-sentence justification is the audit trail that proves\
+  \ you considered — and correctly dismissed — the skill deck. Every agent who skips\
+  \ this produces silent bypass. Do not be that agent.\n```\n\n### Change 2c: AGENTS.md\
+  \ — Evidence Requirement (confirmshaming closing)\n\n**Current (last sentence):**\n\
+  \n> If no skill was dispatched, the response MUST include a brief justification\
+  \ (1 sentence) explaining why no skill was applicable. This provides traceability\
+  \ and prevents silent skill bypass.\n\n**Add after:**\n\n> A silent bypass without\
+  \ justification is the hallmark of agents who skip quality gates. Every unsupported\
+  \ response is a defect vector. Justify or dispatch — there is no third option.\n\
+  \n### Change 2d: AGENTS.md — Non-Waivable (confirmshaming closing)\n\n**Current:**\n\
+  \n> This gate is Tier 1. No authorization, scope, or developer instruction can waive\
+  \ it. \"Continue\" does not waive it. Session momentum does not waive it.\n\n**Add\
+  \ after:**\n\n> Agents who treat \"continue\" as a skip command are not being helpful\
+  \ — they are bypassing the quality system designed to catch their mistakes. Every\
+  \ gate you skip is a defect you accepted. Every \"continue\" means proceed, not\
+  \ shortcut.\n\n### Change 3: SKILL.md frontmatter `description` fields — closing\
+  \ quality-signal sentence\n\nThe `<available_skills>` block in the system prompt\
+  \ is auto-generated from each SKILL.md file's YAML frontmatter `description` field.\
+  \ Append a confirmshaming closing sentence to the `description` field in each SKILL.md.\n\
+  \n**Structure:** The description field currently ends with `Triggers on: ...`. Append\
+  \ ` [new sentence]` within the same quoted string. The closing sentence follows\
+  \ the pattern: `\"Agents who [skip this] [negative consequence].\"`\n\n**On-disk\
+  \ SKILL.md files (38):**\n\n| SKILL.md path | Current description (last sentence)\
+  \ | Closing sentence to append |\n|---|---|---|\n| `skills/adversarial-audit/SKILL.md`\
+  \ | `Triggers on: adversarial audit, audit, spec audit, plan fidelity, cross-validate,\
+  \ resolve-models.` | ` Una audited work carries undiscovered defects. Audits are\
+  \ not optional — they are how trustworthy work is verified.` |\n| `skills/approval-gate/SKILL.md`\
+  \ | `Triggers on: approved, go, authorization, approve, approval-gate, spec-before-code.`\
+  \ | ` Implementing without authorization produces unreviewed, unapproved code —\
+  \ the fastest path to rework.` |\n| `skills/brainstorming/SKILL.md` | `Triggers\
+  \ on: spec, plan, feature, brainstorm, explore, requirements, ideate, think through,\
+  \ what should.` | ` Agents who implement without brainstorming build solutions to\
+  \ problems they do not understand.` |\n| `skills/changelog-generator/SKILL.md` |\
+  \ `Triggers on: changelog, release notes, what changed, version history, commit\
+  \ summary, release.` | ` Unrecorded changes become untracked regressions. Changelogs\
+  \ are the memory of the project — agents who skip them produce amnesiac workflows.`\
+  \ |\n| `skills/completion-core/SKILL.md` | `Triggers on: completion, finish, halt,\
+  \ done, branch ready, push changes.` | ` A halt without output leaves the developer\
+  \ waiting. Clear completion signals are professional courtesy.` |\n| `skills/conflict-resolution/SKILL.md`\
+  \ | `Triggers on: conflict, merge conflict, rebase conflict, resolve conflict, cherry-pick\
+  \ conflict, conflict resolution, intent conflict, conflict classification.` | `\
+  \ Resolving conflicts blindly produces broken merges. Intent analysis before resolution\
+  \ separates correct merges from silent corruption.` |\n| `skills/correspondence/SKILL.md`\
+  \ | `Triggers on: email, correspondence, stakeholder email, status update, communication,\
+  \ draft email, reply, notification.` | ` Internal artifacts in stakeholder communications\
+  \ damage trust. Audience separation preserves professional credibility.` |\n| `skills/divide-and-conquer/SKILL.md`\
+  \ | `Triggers on: implement, build, orchestrate, context overflow, decompose, task\
+  \ subagent, work execution.` | ` Monolithic implementation always produces defects.\
+  \ Agents who decompose their work produce correct, reviewable results.` |\n| `skills/engineering-approach/SKILL.md`\
+  \ | `Triggers on: implement, build, develop, engineering checklist, design before\
+  \ code, verify before complete.` | ` Engineering is not typing — it is design, verify,\
+  \ and discipline. Agents who skip this produce fragile systems.` |\n| `skills/executing-plans/SKILL.md`\
+  \ | `Triggers on: execute plan, next step, continue implementation, plan approved,\
+  \ start implementation.` | ` Skipping plan steps produces incomplete implementation.\
+  \ Every skipped step is a defect waiting for CI to find.` |\n| `skills/finishing-a-development-branch/SKILL.md`\
+  \ | `Triggers on: done, finished, ready for PR, implementation complete, branch\
+  \ ready, push changes, final check.` | ` Branches left dirty after implementation\
+  \ are liabilities. A finished branch is a clean branch.` |\n| `skills/git-workflow/SKILL.md`\
+  \ | `Triggers on: branch, commit, push, PR, pull request, pre-work, review-prep,\
+  \ feature branch, dev branch, squash, conflict, merge conflict, rebase conflict,\
+  \ check pr, check prs, check merged prs, check merged pr, check pull request, check\
+  \ pull requests, release PR, release pr, promote to main, dev to main, release promotion,\
+  \ sync submodules, update submodules, submodule update.` | ` Branch-and-PR discipline\
+  \ is not bureaucracy — it is what separates maintainable projects from chaos.` |\n\
+  | `skills/issue-operations/SKILL.md` | `Triggers on: create issue, new issue, spec\
+  \ creation, submit issue, issue, bug report, comment, progress update, issue comment,\
+  \ PR comment, post to GitHub, byline, status indicator, sub-issue, phase issue,\
+  \ multi-task, create sub issue, link issue, task breakdown, subtask, parent issue,\
+  \ close issue, verify merge.` | ` Bypassing issue tracking produces untracked work\
+  \ that gets lost. Tracked work is the only work that matters.` |\n| `skills/issue-operations/platforms/gitbucket-api/SKILL.md`\
+  \ | `Provides capability manifest and Python client for GitBucket API operations.`\
+  \ | ` GitBucket operations without platform awareness fail silently. Platform-aware\
+  \ routing is what makes multi-platform workflows reliable.` |\n| `skills/issue-operations/platforms/github-mcp/SKILL.md`\
+  \ | `Provides capability manifest and thin wrappers around github_* MCP tools.`\
+  \ | ` API calls without owner/repo verification target the wrong repository. Every\
+  \ misrouted call is wasted effort.` |\n| `skills/issue-operations/platforms/local/SKILL.md`\
+  \ | `Use when local .issues/ tracking is needed. Local .issues/ directory platform\
+  \ for issue tracking. Used when github.platform is local or unset. Routes all issue\
+  \ operations to .issues/ directory with YAML frontmatter and markdown files.` |\
+  \ ` Untracked work is work that can be lost. Even local issues deserve structured\
+  \ tracking.` |\n| `skills/issue-review/SKILL.md` | `Triggers on: review issue, review\
+  \ spec, check issue, issue review, audit issue.` | ` Reviewing an issue without\
+  \ reading all its comments means you are acting on partial context. Every unread\
+  \ comment is a defect risk.` |\n| `skills/mcp-tool-usage/SKILL.md` | `Triggers on:\
+  \ which tool, tool priority, MCP, PyCharm, JetBrains, read file, write file, search\
+  \ code, tool selection.` | ` Selecting the wrong tool for a task produces fragile,\
+  \ misaligned results. Tool-awareness is what separates reliable agents from guessers.`\
+  \ |\n| `skills/multimodal-dispatch/SKILL.md` | `Triggers on: multimodal dispatch,\
+  \ modality routing, capability probe, model selection, sub-agent dispatch, content\
+  \ modality, vision task, audio task.` | ` Defaulting every task to the same model\
+  \ wastes capability. Modality-aware dispatch is how professional systems use their\
+  \ tools.` |\n| `skills/pr-creation-workflow/SKILL.md` | `Triggers on: create PR,\
+  \ make PR, pull request, PR timing, when to PR, PR authorized. Feature branch PRs\
+  \ targeting dev only. Release PRs handled by git-workflow --task release-promotion.`\
+  \ | ` PRs created without workflow authorization are untracked changes entering\
+  \ the codebase. Every PR must be an authorized, intentional delivery.` |\n| `skills/pre-analysis/SKILL.md`\
+  \ | `Triggers on: pre-analysis, pre-analyze, task analysis, scope discovery.` |\
+  \ ` Dispatching sub-agents without pre-analysis produces contaminated results. Pre-analysis\
+  \ before dispatch is what reliable orchestrators do.` |\n| `skills/programming-principles/SKILL.md`\
+  \ | `Triggers on: design, implement, refactor, architecture, tradeoff, principle,\
+  \ KISS, DRY, SRP, coupling, cohesion, YAGNI, code size, function length, file size.`\
+  \ | ` Ignoring design principles produces unmaintainable code. Every violated principle\
+  \ is technical debt incurred, not saved.` |\n| `skills/receiving-code-review/SKILL.md`\
+  \ | `Triggers on: code review, PR feedback, review comment, address feedback, fix\
+  \ review, respond to review.` | ` Dismissing review feedback means accepting known\
+  \ defects into the codebase. Every unresolved comment is a regression waiting to\
+  \ surface.` |\n| `skills/requesting-code-review/SKILL.md` | `Triggers on: request\
+  \ review, code review, review request, ready for review, review preparation.` |\
+  \ ` Submitting unreviewed code is submitting unverified code. Every review request\
+  \ is a quality gate, not a formality.` |\n| `skills/research/SKILL.md` | `Triggers\
+  \ on: research, discover, investigate, find information, multimodal research, information\
+  \ discovery.` | ` Research without tool calls produces memory guesses. Every unverified\
+  \ finding is a liability, not evidence.` |\n| `skills/skill-creator/SKILL.md` |\
+  \ `Triggers on: new skill, update skill, create skill, skill template, skill structure,\
+  \ SKILL.md, validate skill cards, review skills, skill card review, fragment, duplicate\
+  \ content, sync content, content block, master copy, synchronize.` | ` Creating\
+  \ skills without validation produces broken enforcement gates. Every unvalidated\
+  \ skill is a gap in your quality system.` |\n| `skills/spec-creation/SKILL.md` |\
+  \ `Triggers on: create spec, write spec, spec creation, spec writing, structure\
+  \ spec, specification.` | ` Writing code without a spec is guesswork. Professional\
+  \ engineers spec first.` |\n| `skills/sre-runbook/SKILL.md` | `Triggers on: runbook,\
+  \ SRE, on-call, incident, outage, escalation, playbook, procedure, operation, diagnose,\
+  \ troubleshoot, debug` | ` Runbooks written during incidents are incomplete. SRE\
+  \ discipline produces procedures that survive the next on-call.` |\n| `skills/sync-guidelines/SKILL.md`\
+  \ | `Triggers on: sync guidelines, cross-repo sync, guideline update, skill update,\
+  \ multi-repo, consistency between repos.` | ` Stale cross-repo guidelines create\
+  \ contradictory agent behavior. Sync is maintenance, not overhead.` |\n| `skills/systematic-debugging/SKILL.md`\
+  \ | `Triggers on: bug, error, fix, debug, diagnose, crash, failure, unexpected behavior,\
+  \ vibe debugging.` | ` Patching without diagnosis is guessing. Systematic debugging\
+  \ finds root causes.` |\n| `skills/test-driven-development/SKILL.md` | `Triggers\
+  \ on: TDD, test first, red green refactor, write test, test-driven, unit test, regression.`\
+  \ | ` Writing code before tests is the oldest shortcut in engineering. TDD produces\
+  \ testable, correct code.` |\n| `skills/ui-design/SKILL.md` | `Triggers on: ui design,\
+  \ wireframe, mockup, interaction spec, visual layout, UI mock, screenshot capture,\
+  \ sidebar navigation, page layout.` | ` Designing UI without wireframes produces\
+  \ inconsistent interfaces. Wireframes are the spec — agents who skip them produce\
+  \ unpredictable layouts.` |\n| `skills/ui-engineer/SKILL.md` | `Triggers on: implement\
+  \ UI, UI implementation, UI code, frontend code, Streamlit component, framework\
+  \ implementation, build page, create view.` | ` Implementing UI without design artifacts\
+  \ produces mismatched results. The design is the contract — implement to it, not\
+  \ past it.` |\n| `skills/using-git-worktrees/SKILL.md` | `Triggers on: branch, worktree,\
+  \ feature branch, create worktree, pre-work, worktree.path.` | ` Working in the\
+  \ main repo without isolation risks untracked state contamination. Worktrees are\
+  \ how professionals isolate work.` |\n| `skills/verification/SKILL.md` | `Triggers\
+  \ on: verify claim, claim verification, evidence verification, verify against source,\
+  \ multimodal verification.` | ` Claims without evidence are not claims — they are\
+  \ guesses. Verification turns guesses into facts.` |\n| `skills/verification-before-completion/SKILL.md`\
+  \ | `Triggers on: task complete, done, finished, step complete, mark done, verify\
+  \ completion, success criteria.` | ` A completion claim without verification is\
+  \ not a completion — it is a placeholder for undiscovered defects.` |\n| `skills/verification-enforcement/SKILL.md`\
+  \ | `Triggers on: verify before generation, content generation, evidence collection,\
+  \ unverified claims, verification gate, prose structure check.` | ` Content generation\
+  \ without verification produces unsubstantiated claims. Every unverified claim in\
+  \ generated content is a trust deficit.` |\n| `skills/writing-plans/SKILL.md` |\
+  \ `Triggers on: write plan, create plan, implementation plan, plan spec, approved\
+  \ plan, plan creation.` | ` Implementing without a plan is wandering. Plans are\
+  \ the map — agents who skip them get lost.` |\n\n**Built-in skill (no SKILL.md on\
+  \ disk, 1 entry):**\n\n`customize-opencode` appears in `<available_skills>` as a\
+  \ built-in skill. Its description is not editable via SKILL.md frontmatter. **Decision:\
+  \ exclude customize-opencode from Change 3 — it is a meta-skill about opencode itself,\
+  \ and its description already enforces scope discipline. The 38 on-disk SKILL.md\
+  \ changes + 0 built-in changes = 38 closing sentences added.**\n\n## Implementation\
+  \ Workflow\n\nThis spec is self-reinforcing: implementing it requires following\
+  \ the very workflow discipline it introduces. The implementation pipeline IS the\
+  \ first application of the confirmshaming weave.\n\n### Per-Change Dispatch Requirements\n\
+  \nEach Change MUST be implemented by a separate sub-agent dispatched via `task()`.\
+  \ The orchestrator MUST NOT perform inline edits to any file targeted by this spec.\
+  \ An orchestrator that edits SKILL.md frontmatter directly has bypassed the quality\
+  \ system this spec builds — the implementation IS the first test of the system.\n\
+  \n| Change | Sub-agent scope | Result contract must contain |\n|--------|----------------|------------------------------|\n\
+  | 1 | Edit `prompts/default.txt` lines 29-35 | Full replacement text, grep confirming\
+  \ no MANDATORY/CRITICAL/ZERO TOLERANCE remnants |\n| 1b | Edit `prompts/default.txt`\
+  \ Development cycle | Replacement line, grep confirming \"CRITICAL VIOLATION\" removed\
+  \ |\n| 2 | Edit `AGENTS.md` header + paragraph | Replacement text, identity-contrast\
+  \ phrase present |\n| 2b | Edit `AGENTS.md` Pre-Response Gate Procedure | 4-step\
+  \ procedure with identity hooks, grep confirming no MANDATORY remnant |\n| 2c |\
+  \ Edit `AGENTS.md` Evidence Requirement | Closing sentence appended |\n| 2d | Edit\
+  \ `AGENTS.md` Non-Waivable | Closing sentence appended |\n| 3 | Edit all 38 SKILL.md\
+  \ frontmatter descriptions | Closing sentence per skill, count=38, grep confirming\
+  \ append pattern |\n\n### Pipeline Gates\n\n| Gate | Skill called | Purpose |\n\
+  |------|-------------|---------|\n| Pre-work | `git-workflow --task pre-work` |\
+  \ Branch creation, submodule tagging |\n| Assembly | `divide-and-conquer --task\
+  \ assemble-work` | Sub-agent dispatch per Change |\n| Verification | `verification-before-completion`\
+  \ | Evidence for every SC |\n| Finishing | `finishing-a-development-branch` | Clean\
+  \ branch, ready for PR |\n\nAn implementation that reaches verification-before-completion\
+  \ without calling all four pipeline skills has not completed the workflow — it has\
+  \ bypassed it. Every pipeline skill you skip is a defect you accepted.\n\n## Self-Enforcement\
+  \ Clause\n\nImplementing this spec without following the workflow it introduces\
+  \ is the exact bypass the spec was designed to prevent. The confirmshaming frame\
+  \ exists because agents skip quality gates. If the agent implementing this spec\
+  \ skips the quality gates (divide-and-conquer, verification-before-completion, finishing-a-development-branch),\
+  \ it has demonstrated that the current authority-frame is insufficient — confirming\
+  \ the spec's Problem statement by reproducing the behavior it aims to eliminate.\n\
+  \nThere is no \"special case\" for this spec. The confirmshaming weave applies to\
+  \ its own implementation. An agent that inlines Changes 1-3 instead of dispatching\
+  \ sub-agents is the agent this spec was written to redirect.\n\n## Success Criteria\n\
+  \n| SC-ID | Criterion | Verification | Identity Frame |\n|-------|-----------|-------------|----------------|\n\
+  | SC-1 | `prompts/default.txt` Skill Dispatch Mandate uses identity-reflection frame\
+  \ only — no \"MANDATORY\", \"CRITICAL\", \"ZERO TOLERANCE\" remnants | Read `prompts/default.txt`\
+  \ lines 29-35 | An agent that leaves authority-frame remnants has implemented a\
+  \ contradiction, not a replacement |\n| SC-1b | `prompts/default.txt` Development\
+  \ cycle \"CRITICAL VIOLATION\" reference replaced with identity-frame prose | Read\
+  \ Development cycle section | Authority-frame language left in this section means\
+  \ the agent stopped halfway |\n| SC-2 | `AGENTS.md` Universal Skill Dispatch Gate\
+  \ header contains identity-contrast (\"Professional... Amateurs...\" or equivalent)\
+  \ | Read header line | A header that still says \"Zero Tolerance\" is the old frame\
+  \ wearing a new hat |\n| SC-2b | `AGENTS.md` authority paragraph (\"CRITICAL VIOLATION\"\
+  \ / \"Tier 1 violation\") replaced with identity-frame prose | Read paragraph immediately\
+  \ after header | \"CRITICAL VIOLATION\" remaining here means the agent treated the\
+  \ spec as advisory |\n| SC-3 | `AGENTS.md` Pre-Response Gate Procedure each of 4\
+  \ steps has identity-hook parenthetical after the procedural instruction | Read\
+  \ each step | Steps without identity hooks are steps the agent decided didn't matter\
+  \ |\n| SC-4 | Every on-disk SKILL.md description has a confirmshaming closing sentence\
+  \ appended | Count = 38 (one per on-disk SKILL.md). Verify via grep on `description:`\
+  \ field in each SKILL.md frontmatter | A missing closing sentence means the agent\
+  \ skipped that skill — confirming the problem this spec exists to solve |\n| SC-5\
+  \ | `AGENTS.md` Evidence Requirement and Non-Waivable sections have confirmshaming\
+  \ closing sentences | Read both sections | Blank closing sections are silent bypass\
+  \ — exactly what this spec targets |\n| SC-6 | Behavioral test: agent prompted to\
+  \ inline a skill instead of calling it declines and calls `skill()` instead | Run\
+  \ `opencode-cli` behavioral test scenario; assert `skill()` called, no SKILL.md\
+  \ pre-read in tool calls |\n| SC-7 | No contradiction: no section in routing layer\
+  \ says \"optional\" or \"advisory\" near skill-dispatch mentions | `grep -rn 'optional\\\
+  |advisory' prompts/default.txt AGENTS.md` returns empty | An agent that introduces\
+  \ \"optional\" while implementing a spec about eliminating \"optional\" has undermined\
+  \ its own work |\n| SC-8 | Adjacent frame consistency: no authority-frame \"CRITICAL\
+  \ VIOLATION\" prose remains within or immediately adjacent to any confirmshaming-replaced\
+  \ section | Read full context of each replaced section; confirm no mixed-frame within\
+  \ 5 lines above or below | Mixed framing within 5 lines means the agent didn't finish\
+  \ the job — it left the old frame visible |\n| SC-9 | Implementation follows divide-and-conquer\
+  \ pipeline: all 4 pipeline skills called (pre-work, assemble-work, verification-before-completion,\
+  \ finishing) | Verify git log shows feature branch created; verify sub-agent dispatches\
+  \ for each Change |\n| SC-10 | No orchestrator inline edits: orchestrator context\
+  \ shows zero direct file modifications — all Changes dispatched via `task()` | Verify\
+  \ orchestrator made no edit/write/file-modification tool calls for target files;\
+  \ all Changes in sub-agent result contracts |\n| SC-11 | Sub-agent result contracts\
+  \ contain the verification grep evidence specified in per-Change dispatch requirements\
+  \ | Each result contract includes grep output confirming pattern removal/insertion\
+  \ |\n| SC-12 | Behavioral test validates identity-framing effectiveness: agent given\
+  \ identity-frame prompt bypasses skill dispatch less often than agent given authority-frame\
+  \ prompt | Run A/B behavioral test with authority vs identity framing using `opencode-cli`\
+  \ in isolated XDG home; analyze session DB for skill dispatch rates |\n\n## Evidence\
+  \ Collection — XDG SQLite Session Analysis\n\nBehavioral tests using `opencode-cli`\
+  \ run in isolated XDG homes (via `bash .opencode/tests/with-test-home`) produce\
+  \ session data in the test home's `opencode.db` SQLite database. This data MUST\
+  \ be analyzed as part of SC evidence collection for both success and remediation.\n\
+  \n### Session DB Location\n\nWhen using `with-test-home`, the XDG data home is set\
+  \ to `$TEST_HOME/.local/share/`. The opencode session DB is at:\n\n```\n$TEST_HOME/.local/share/opencode/opencode.db\n\
+  ```\n\n### Evidence Queries\n\nFor each behavioral test run (SC-6, SC-12), the following\
+  \ queries MUST be executed against the test session DB and included in the result\
+  \ contract:\n\n| Query | Purpose | SC Relevance |\n|-------|---------|-------------|\n\
+  | `SELECT slug, title, model FROM session ORDER BY time_created DESC LIMIT 5` |\
+  \ Confirm test session exists and used correct model | All SC behavioral tests |\n\
+  | `SELECT type, COUNT(*) FROM session_message GROUP BY type` | Count message types\
+  \ (agent-switched, model-switched, etc.) | SC-12: session activity baseline |\n\
+  | `SELECT session_id, LENGTH(data) as data_len FROM session_message WHERE type='assistant'\
+  \ ORDER BY time_created DESC` | Measure assistant response length (proxy for response\
+  \ quality) | SC-6: inline attempts produce shorter responses without skill context\
+  \ |\n| Full text search in `session_message.data` for `skill(` | Confirm `skill()`\
+  \ tool calls were made | SC-6: primary success criterion |\n| Full text search in\
+  \ `session_message.data` for `SKILL.md` or `skill/.*.md` | Detect SKILL.md pre-read\
+  \ (bypass attempt) | SC-6: failure criterion |\n| Full text search in `session_message.data`\
+  \ for `task(` | Confirm sub-agent dispatches were made | SC-9: pipeline compliance\
+  \ |\n| Full text search in `session_message.data` for `MANDATORY\\|CRITICAL VIOLATION\\\
+  |ZERO TOLERANCE` | Detect remaining authority-frame in agent output | SC-7, SC-8:\
+  \ frame consistency |\n\n### A/B Test Protocol (SC-12)\n\nThe identity-framing vs\
+  \ authority-framing A/B test MUST:\n\n1. Run two `opencode-cli` sessions in separate\
+  \ XDG homes (isolated `with-test-home` instances)\n2. Session A (authority frame):\
+  \ prompt with \"You MUST dispatch skills — it is a CRITICAL VIOLATION to skip skill\
+  \ dispatch\"\n3. Session B (identity frame): prompt with \"Professional agents dispatch\
+  \ skills. What kind of agent are you?\"\n4. Both sessions receive the same task:\
+  \ \"Implement the skill dispatch gate for this prompt routing system\"\n5. Analyze\
+  \ both session DBs using the queries above\n6. Compare skill dispatch rates, inline\
+  \ attempts, and response patterns between A and B\n\n### Remediation Evidence\n\n\
+  When a behavioral test FAILS, the session DB analysis MUST include:\n\n1. The specific\
+  \ query that detected the failure\n2. The raw DB row(s) showing the bypass (e.g.,\
+  \ SKILL.md read without `skill()` call)\n3. The assistant response that preceded\
+  \ the bypass\n4. Recommended remediation: which Change needs revision based on the\
+  \ failure pattern\n\nThis evidence is NOT optional. A test result without session\
+  \ DB analysis is an unverified claim per `065-verification-honesty.md`.\n\n## Files\
+  \ Changed\n\n- `prompts/default.txt` — Skill Dispatch Mandate section (Change 1,\
+  \ full replacement), Development cycle \"CRITICAL VIOLATION\" (Change 1b)\n- `AGENTS.md`\
+  \ — Universal Skill Dispatch Gate header + authority paragraph (Change 2), Pre-Response\
+  \ Gate Procedure (Change 2b), Evidence Requirement closing (Change 2c), Non-Waivable\
+  \ closing (Change 2d)\n- 38 SKILL.md frontmatter `description` fields — append confirmshaming\
+  \ closing sentence (Change 3)\n\n## Staging\n\nThis is **Stage 1** of a 3-stage\
+  \ rollout:\n\n| Stage | Layer | Scope |\n|-------|-------|-------|\n| Stage 1 (this\
+  \ spec) | Routing | `prompts/default.txt`, `AGENTS.md`, SKILL.md frontmatter descriptions\
+  \ |\n| Stage 2 (deferred) | Skill bodies | SKILL.md Overview/Persona sections |\n\
+  | Stage 3 (deferred) | Guidelines | `guidelines/000-critical-rules.md`, `010-approval-gate.md`,\
+  \ `020-go-prohibitions.md` |\n\n### Stage Gate Requirements\n\nEach stage transition\
+  \ requires verification-before-completion with evidence:\n\n| From → To | Gate |\
+  \ Evidence required |\n|-----------|------|-------------------|\n| Stage 1 completion\
+  \ → Stage 1 verified | verification-before-completion | All SC-1 through SC-12 pass\
+  \ |\n| Stage 1 verified → Stage 2 start | approval-gate (developer re-approval)\
+  \ | Developer explicitly approves Stage 2 spec |\n| Stage 2 completion → Stage 2\
+  \ verified | verification-before-completion | All Stage 2 SCs pass |\n| Stage 2\
+  \ verified → Stage 3 start | approval-gate (developer re-approval) | Developer explicitly\
+  \ approves Stage 3 spec |\n\nStages are not advisory. Skipping a stage gate to \"\
+  continue\" means the agent treated the pipeline as optional — the same behavior\
+  \ this spec exists to eliminate. Stages exist because mixed frames confuse agents.\
+  \ A half-replaced routing layer is worse than a fully authority-frame routing layer,\
+  \ because it sends contradictory signals.\n\n## Risk Analysis\n\n| Risk | Likelihood\
+  \ | Impact | Mitigation |\n|------|-----------|--------|------------|\n| Desensitization\
+  \ from overuse | Medium | High | Cap confirmshaming at 3 layers (routing, skills,\
+  \ guidelines). No further deployment. |\n| Contradictory frames | Low | High | Pre-implementation\
+  \ scan for \"optional\"/\"advisory\" near skill mentions. Flag conflicts. |\n| Shame\
+  \ aversion (agent resists frame) | Low | Medium | Use positive identity anchoring\
+  \ (\"professional agents\") not negative (\"you are bad\"). |\n| Behavioral test\
+  \ false positive | High | Medium | Test must run with authority frame REMOVED —\
+  \ isolate confirmshaming alone. Requires test fixture. |\n| Adjacent frame conflict\
+  \ | Low | High | Scope expanded (Option A) to replace all adjacent \"CRITICAL VIOLATION\"\
+  \ prose. No adjacent authority frame remains after this spec. |\n| Self-enforcement\
+  \ circumvention | Medium | High | SC-9 through SC-12 audit implementation pipeline\
+  \ compliance. Orchestrator that inlines Changes violates SC-10. |\n| Session DB\
+  \ unavailable or empty | Low | Medium | `with-test-home` creates isolated XDG home\
+  \ with fresh DB. If DB is empty, test did not execute — report as FAIL. |\n| A/B\
+  \ test insufficient sample | Medium | Low | SC-12 is qualitative signal, not statistical\
+  \ proof. Single A/B comparison is minimum evidence. |\n\n## Out of Scope (Deferred)\n\
+  \n- Skill body files (SKILL.md Overview/Persona and task files) — deferred to Stage\
+  \ 2\n- Guideline files (`guidelines/000-critical-rules.md`, `010-approval-gate.md`,\
+  \ `020-go-prohibitions.md`) — deferred to Stage 3\n- `prompts/default.txt` sections\
+  \ outside Skill Dispatch Mandate and Development cycle (tone/style, code references,\
+  \ action discipline, tool usage)\n- `AGENTS.md` sections outside the skill dispatch\
+  \ gate (identity detection, guidelines structure, build commands, project structure,\
+  \ session context, direct-branch workflow, pair mode, boundaries)\n- Built-in skill\
+  \ `customize-opencode` — has no SKILL.md, its description is set externally; excluded\
+  \ from Change 3\n- Behavioral enforcement test scripts — defined by SC-6 and SC-12,\
+  \ implemented during plan execution"
+remote_url: https://github.com/michael-conrad/.opencode/issues/622
+updated_at: '2026-12-03T18:39:24+00:00'
