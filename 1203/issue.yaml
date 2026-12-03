@@ -1,9 +1,55 @@
 number: 1203
 title: '[SPEC] remove bypass env vars from pre-push and pre-commit hooks, mandate
   feature branch + PR in error messages'
-labels: '[]'
+labels: []
 github_url: https://github.com/michael-conrad/.opencode/issues/1203
 status: closed
 closed_at: '2026-10-09T15:43:03+00:00'
 close_reason: completed
-updated_at: '2026-10-09T15:43:03+00:00'
+updated_at: '2026-12-03T18:41:39+00:00'
+body: "## Summary\n\nThe pre-push hook blocks direct pushes to `main`/`master`/`dev`\
+  \ — but the error message prints `SKIP_BRANCH_PROTECTION=1` as the workaround. The\
+  \ pre-commit hook blocks submodule-only commits — but checks `SKIP_SUBMODULE_GATE`\
+  \ as a bypass. A gate with a documented override is not enforcement. Remove the\
+  \ env var bypasses. Replace the error messages with a clear remediation path: refer\
+  \ to the correct git-workflow task or to the implementation workflow.\n\n## Root\
+  \ Cause\n\nThe bypass env vars were added for legitimate edge cases (tag pushes,\
+  \ rollback merges). But documenting them in the error message itself makes every\
+  \ enforcement event a suggestion. GitHub branch protection provides real enforcement\
+  \ at the repo level. The hooks should guide the agent toward the correct workflow.\n\
+  \n## Affected Files\n\n| File | Change |\n|------|--------|\n| `.git/modules/.opencode/hooks/pre-push`\
+  \ | Remove `SKIP_BRANCH_PROTECTION` env var; update gate error message to refer\
+  \ to git-workflow pre-work task and implementation pipeline; keep branch protection\
+  \ gate |\n| `.git/modules/.opencode/hooks/pre-commit` | Remove `SKIP_SUBMODULE_GATE`\
+  \ env var; keep Gate 3 (submodule bump prevention) with updated error message |\n\
+  | `.opencode/AGENTS.md` | Remove any documentation referencing these bypass env\
+  \ vars |\n\n## Spec\n\n### Phase 1: Clean up pre-push hook\n\n1. Remove the `SKIP_BRANCH_PROTECTION`\
+  \ environment variable check from the branch protection gate\n2. Replace the error\
+  \ message with:\n   ```\n   ERROR: Direct pushes to 'main', 'master', and 'dev'\
+  \ are blocked.\n   A feature branch + pull request is mandatory.\n   Run the pre-work\
+  \ task from git-workflow to create a feature branch.\n   ```\n   For pushes that\
+  \ are part of an approved implementation, the full implementation workflow (implementation-pipeline)\
+  \ handles branch creation, commits, and PR creation through its standard gate sequence.\
+  \ Direct pushes to protected branches bypass all pipeline gates.\n3. No mention\
+  \ of any env var bypass or override\n\n### Phase 2: Clean up pre-commit hook\n\n\
+  1. Remove the `SKIP_SUBMODULE_GATE` environment variable check from the submodule\
+  \ bump gate (Gate 3)\n2. Ensure the gate error message instructs the correct remediation\
+  \ path without mentioning any env var override\n3. No mention of any bypass or override\
+  \ in error output\n\n### Phase 3: Remove env var documentation from AGENTS.md\n\n\
+  Search for `SKIP_BRANCH_PROTECTION` and `SKIP_SUBMODULE_GATE` references in `.opencode/AGENTS.md`\
+  \ and any other agent-facing files. Remove any documentation that describes these\
+  \ as valid operation mechanisms.\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type |\n|----|-----------|---------------|\n| SC-1 | pre-push hook blocks direct\
+  \ push to main/master/dev without env var override | `behavioral` |\n| SC-2 | Error\
+  \ message for blocked push references git-workflow pre-work task — no bypass instructions\
+  \ | `string` |\n| SC-3 | pre-commit hook blocks submodule-only commits without env\
+  \ var override | `behavioral` |\n| SC-4 | Error message for submodule bump shows\
+  \ correct remediation path — no bypass instructions | `string` |\n| SC-5 | No `SKIP_BRANCH_PROTECTION`\
+  \ or `SKIP_SUBMODULE_GATE` references remain in agent-facing files | `string` |\n\
+  \n## Non-Goals\n\n- Not removing the branch protection or submodule bump gates themselves\
+  \ — only the bypass env vars\n- Not changing GitHub branch protection rules (that's\
+  \ repo-level, not hook-level)\n- Not modifying the parent repo's hooks (they don't\
+  \ have these bypass vars)\n\n## Environment\n\n- Repo: `michael-conrad/.opencode`\n\
+  - Branch: `feature/remove-hook-bypass-envvars`\n\n\U0001F916 Co-authored with AI:\
+  \ OpenCode (deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1203
