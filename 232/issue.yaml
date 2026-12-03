@@ -1,7 +1,148 @@
 title: '[SPEC] Submodule-Aware Workflow State Discovery for PR/Merge/Cleanup Skills'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nAll PR/branch/merge workflow skills (`git-workflow` cleanup/check-pr/pr-creation/review-prep,\
+  \ `finishing-a-development-branch`, `approval-gate`, `divide-and-conquer`) treat\
+  \ the parent repo as the only repository. When `.opencode/` (or any submodule) has\
+  \ its own PR, branches, and issues, the workflow skills are blind to submodule state.\
+  \ This causes:\n\n1. **Branch deletion without content verification**: `cleanup/branch-cleanup`\
+  \ deletes parent branches without checking if submodule branches are safe to delete,\
+  \ violating `000-critical-rules.md` §Content Verification Before Branch Deletion\n\
+  2. **Submodule PR merge unverified**: `cleanup/verify-merge` only checks the parent\
+  \ PR via `github_pull_request_read` — never checks whether the submodule PR (if\
+  \ any) was merged\n3. **Submodule issues never closed**: `cleanup/issue-closure`\
+  \ routes all issues to `github.owner/github.repo` (parent), never to the submodule\
+  \ repo where submodule issues live\n4. **PR creation unaware of submodule PRs**:\
+  \ `pr-creation-workflow` creates parent PRs without knowing whether the submodule\
+  \ has its own PR, leading to coordination gaps\n5. **Review-prep unaware of submodule\
+  \ push state**: `review-prep` generates compare URLs for the parent without checking\
+  \ if the submodule was pushed\n6. **Finishing-a-branch checklist skips submodule\
+  \ verification**: `finishing-a-development-branch` verifies parent branch state\
+  \ (lint, test, format, push) without checking submodule branch state\n\n## Root\
+  \ Cause\n\nNo unified mechanism exists for skills to discover submodule workflow\
+  \ state. Each skill would have to independently detect `.gitmodules`, resolve submodule\
+  \ remotes, and query submodule PR/branch/issue state — duplicating logic across\
+  \ 6+ skill task files.\n\nThe solution is a `/command`-based submodule workflow\
+  \ state discovery mechanism that:\n- Detects submodules via `.gitmodules`\n- Resolves\
+  \ submodule remote owner/repo/URL\n- Classifies the current PR combination (main+sub,\
+  \ main-only, sub-only)\n- Checks submodule PR merge status\n- Checks submodule branch\
+  \ state\n- Checks submodule issue state\n- Returns all this information in a structured\
+  \ format that skills can consume\n\n## Fix Approach\n\n### Phase 1: Submodule Workflow\
+  \ State Discovery Command\n\nCreate a new `/command` at `.opencode/commands/submodule-workflow-state.md`\
+  \ that:\n\n1. **Detects submodules**: Reads `.gitmodules` and resolves each submodule&#39;s\
+  \ remote owner/repo\n2. **Classifies PR combination**: Determines which of the three\
+  \ combination classes applies:\n   - **[main+sub PR]**: Parent has a PR AND submodule\
+  \ has its own PR\n   - **[main no PR + sub PR]**: Only submodule has a PR (parent\
+  \ changes were trivial)\n   - **[main PR + sub no PR]**: Only parent has a PR (submodule\
+  \ unchanged)\n3. **Queries submodule workflow state**: For each submodule, checks:\n\
+  \   - Does the submodule have an open PR? (via `github_pull_request_read` or `github_search_pull_requests`)\n\
+  \   - If so, is it merged?\n   - Does the submodule have open branches matching\
+  \ the current work?\n   - Does the submodule have open issues related to the current\
+  \ work?\n4. **Returns structured output**: A command output block containing:\n\
+  \   - `submodule_workflow.has_submodules`: boolean\n   - `submodule_workflow.submodules[].path`:\
+  \ submodule path\n   - `submodule_workflow.submodules[].owner`: submodule repo owner\n\
+  \   - `submodule_workflow.submodules[].repo`: submodule repo name\n   - `submodule_workflow.submodules[].combination_class`:\
+  \ one of `main_and_sub`, `main_only`, `sub_only`\n   - `submodule_workflow.submodules[].pr_state`:\
+  \ object with `has_pr`, `pr_number`, `pr_merged`, `pr_url`\n   - `submodule_workflow.submodules[].branch_state`:\
+  \ object with `has_matching_branch`, `branch_name`\n   - `submodule_workflow.submodules[].issue_state`:\
+  \ object with `has_related_issue`, `issue_number`, `issue_open`, `issue_url`\n\n\
+  The command uses `!`shell injection to run `git config --file .gitmodules --get-regexp\
+  \ url` and `git submodule status`, and `@`file reference to read `.gitmodules` for\
+  \ path resolution.\n\n### Phase 2: Cleanup Integration\n\nModify `git-workflow/tasks/cleanup/`\
+  \ subtask files to consume the submodule workflow state command:\n\n**`verify-merge.md`**:\
+  \ After verifying the parent PR merge, invoke `submodule-workflow-state` and:\n\
+  - For each submodule with `combination_class == main_and_sub` or `sub_only`: check\
+  \ if the submodule PR is merged\n- If any submodule PR is NOT merged: HALT with\
+  \ blocker message\n- For `main_only` combinations: no submodule PR check needed\n\
+  \n**`branch-cleanup.md`**: After Step 5.5 (submodule-dev-restore), add:\n- For each\
+  \ submodule: check if submodule feature branches are safe to delete (content-verified\
+  \ against dev)\n- Delete submodule branches that are content-identical to dev\n\
+  - Flag submodule branches with unique content for developer review\n\n**`issue-closure.md`**:\
+  \ After closing parent repo issues, add:\n- For each submodule with `has_related_issue\
+  \ == true`: route issue closure to the submodule&#39;s `owner/repo`\n- Use `github.owner`/`github.repo`\
+  \ from the command output (NOT the parent repo&#39;s values)\n- Close submodule\
+  \ issues after verifying PR merge\n\n### Phase 3: Check-PR Integration\n\nModify\
+  \ `git-workflow/tasks/check-pr.md` to consume the submodule workflow state command:\n\
+  - When checking merged PRs, also check if submodule PRs are merged\n- If a submodule\
+  \ PR is merged: trigger cleanup for the submodule branch too\n- Route submodule\
+  \ branch deletion to the submodule repo&#39;s remote\n\n### Phase 4: PR Creation\
+  \ Integration\n\nModify `pr-creation-workflow/SKILL.md` (and its task files) to:\n\
+  - Invoke `submodule-workflow-state` before PR creation\n- For `main_and_sub` combinations:\
+  \ note in PR body that submodule has its own PR (include submodule PR URL)\n- For\
+  \ `sub_only` combinations: create PR in the submodule repo (NOT the parent repo)\n\
+  - For `main_only` combinations: proceed with standard parent PR\n\n### Phase 5:\
+  \ Review-Prep Integration\n\nModify `git-workflow/tasks/review-prep.md` to:\n- Invoke\
+  \ `submodule-workflow-state` before generating compare URL\n- For `main_and_sub`\
+  \ combinations: verify submodule was pushed before generating parent compare URL\n\
+  - For `sub_only` combinations: generate compare URL in the submodule repo (NOT the\
+  \ parent repo)\n\n### Phase 6: Finishing-a-Branch Integration\n\nModify `finishing-a-development-branch/SKILL.md`\
+  \ to:\n- Invoke `submodule-workflow-state` during checklist verification\n- Add\
+  \ checklist items for submodule branch state, submodule push status, and submodule\
+  \ PR status\n- For `main_and_sub` combinations: verify submodule checklist items\
+  \ pass before marking parent branch complete\n\n## Success Criteria\n\nSC-1: `.opencode/commands/submodule-workflow-state.md`\
+  \ exists and correctly detects submodules, resolves remotes, classifies PR combinations,\
+  \ and queries submodule PR/branch/issue state\n\nSC-2: `cleanup/verify-merge.md`\
+  \ checks submodule PR merge status for `main_and_sub` and `sub_only` combinations\
+  \ and HALTs if any submodule PR is not merged\n\nSC-3: `cleanup/branch-cleanup.md`\
+  \ deletes content-verified submodule branches and flags branches with unique content\
+  \ for developer review\n\nSC-4: `cleanup/issue-closure.md` routes submodule issue\
+  \ closure to the submodule&#39;s `owner/repo` instead of the parent repo\n\nSC-5:\
+  \ `check-pr.md` checks submodule PR status and triggers submodule branch cleanup\
+  \ when submodule PRs are merged\n\nSC-6: `pr-creation-workflow` includes submodule\
+  \ PR information in parent PR bodies for `main_and_sub` combinations, creates PRs\
+  \ in the submodule repo for `sub_only` combinations\n\nSC-7: `review-prep.md` verifies\
+  \ submodule push status before generating parent compare URL for `main_and_sub`\
+  \ combinations, generates submodule compare URLs for `sub_only` combinations\n\n\
+  SC-8: `finishing-a-development-branch` checklist includes submodule verification\
+  \ items and verifies them before marking complete\n\nSC-9: Behavioral enforcement\
+  \ test: agent with `submodule-workflow-state` command output that shows `combination_class\
+  \ == main_and_sub` HALTs cleanup when submodule PR is NOT merged\n\nSC-10: Behavioral\
+  \ enforcement test: agent correctly routes issue closure to `michael-conrad/.opencode`\
+  \ (NOT `michael-conrad/opencode-config`) when the submodule has related issues\n\
+  \nSC-11: No submodule-related workflow state discovery is duplicated across skills\
+  \ — all skills consume the same `/command` output\n\n## Affected Files\n\n- `.opencode/commands/submodule-workflow-state.md`\
+  \ (NEW)\n- `.opencode/skills/git-workflow/tasks/cleanup/verify-merge.md` (MODIFY)\n\
+  - `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md` (MODIFY)\n- `.opencode/skills/git-workflow/tasks/cleanup/issue-closure.md`\
+  \ (MODIFY)\n- `.opencode/skills/git-workflow/tasks/check-pr.md` (MODIFY)\n- `.opencode/skills/pr-creation-workflow/SKILL.md`\
+  \ (MODIFY)\n- `.opencode/skills/git-workflow/tasks/review-prep.md` (MODIFY)\n- `.opencode/skills/finishing-a-development-branch/SKILL.md`\
+  \ (MODIFY)\n- `.opencode/tests/behaviors/` (NEW: behavioral tests for SC-9, SC-10)\n\
+  \n## Out of Scope\n\n- Changes to `session-enforcement.ts` or `session_context_identity.py`\
+  \ (separate concern, separate spec)\n- Changes to `divide-and-conquer/SKILL.md`\
+  \ work orchestration (the `/command` output is consumed by individual skills, not\
+  \ by orchestration)\n- Changes to `approval-gate/SKILL.md` authorization or dispatch\
+  \ (approval-gate&#39;s submodule detection/routing for issue filing is already adequate;\
+  \ this spec adds PR merge boundary checks via cleanup integration)\n- Changes to\
+  \ `git-workflow` push-time tasks (tag, feature-push, liveness, provenance, dev-restore\
+  \ — already submodule-aware)\n- New standalone skill or task files (all changes\
+  \ integrate into existing skills via `/command` consumption)\n- Dependency-sync\
+  \ automation (already covered by closed spec #56)\n\n## Dependencies\n\nNone — this\
+  \ is the first spec to address submodule workflow state discovery.\n\n## PR Merge\
+  \ Boundaries\n\nN/A — no dependencies on other specs/plans.\n\n## Risks\n\n| Risk\
+  \ | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | `/command` mechanism insufficient for complex submodule state | Low | Medium |\
+  \ Command uses `!`shell injection and `@`file reference — can access any data git\
+  \ and GitHub MCP provide |\n| PR combination classification incorrect (false main_only\
+  \ when submodule has PR) | Medium | High | Command checks `github_search_pull_requests`\
+  \ against submodule repo to verify; fallback to manual classification |\n| Submodule\
+  \ repos with different platforms (GitHub vs GitBucket) | Low | Medium | Command\
+  \ uses `github.platform` session variable; GitBucket routing uses existing `gitbucket-api`\
+  \ |\n| Behavioral enforcement tests cannot test real submodule state | Medium |\
+  \ Medium | Tests use mock command output via `with-test-home` environment; real\
+  \ integration tested manually |\n\n## Implementation Plan\n\nPhase 1 creates the\
+  \ `/command` first (all subsequent phases depend on it). Phases 2-6 are independent\
+  \ of each other and can be implemented in any order, though they should be stacked\
+  \ into a single PR since they all depend on Phase 1.\n\n### Phase 1: Submodule Workflow\
+  \ State Discovery Command\n- Create `.opencode/commands/submodule-workflow-state.md`\n\
+  - Behavioral test for command invocation and output structure\n\n### Phase 2: Cleanup\
+  \ Integration\n- Modify `verify-merge.md`, `branch-cleanup.md`, `issue-closure.md`\n\
+  - Behavioral test for submodule PR merge verification HALT\n\n### Phase 3: Check-PR\
+  \ Integration\n- Modify `check-pr.md`\n- Behavioral test for submodule PR status\
+  \ checking\n\n### Phase 4: PR Creation Integration\n- Modify `pr-creation-workflow/SKILL.md`\
+  \ and task files\n- Behavioral test for PR combination classification\n\n### Phase\
+  \ 5: Review-Prep Integration\n- Modify `review-prep.md`\n- Behavioral test for submodule\
+  \ push verification\n\n### Phase 6: Finishing-a-Branch Integration\n- Modify `finishing-a-development-branch/SKILL.md`\n\
+  - Behavioral test for submodule checklist items\n\n---\n\nCREATED: 2026-04-29\n\
+  STATUS: 1.0 (NEEDS APPROVAL)\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:19:01+00:00'
-updated_at: '2026-12-03T19:19:01+00:00'
+updated_at: '2026-12-03T19:19:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/232
