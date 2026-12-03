@@ -2,8 +2,46 @@ title: '[PLAN] local-issues: print available repo qualifiers on repo-not-found e
 status: closed
 labels:
 - plan
-body: ''
+body: '<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
+
+  <!-- SPDX-License-Identifier: MIT -->
+
+  <!-- Provenance: AI-generated -->
+
+
+  ## Plan for #1098
+
+
+  Single-task spec. Implementation already complete on dev (commit `62f642c6`).
+
+
+  ### Items
+
+
+  1. **Add `_print_available_repos()` helper** — `tools/local-issues` line 1183
+
+  2. **Wire into `_require_qualified()`** — line 789-790
+
+  3. **Wire into `_ensure_repo()`** — line 815-816
+
+  4. **Wire into `_resolve_qualified()`** — line 839-840
+
+
+  ### Verification
+
+
+  All 6 SCs verified PASS via live execution. See implementation audit below.
+
+
+  ### Status
+
+
+  IMPLEMENTED — spec ready for closure.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-06-12T03:20:16+00:00'
-updated_at: '2026-06-12T03:20:16+00:00'
+updated_at: '2026-12-03T18:41:10+00:00'
 number: 1121
 github_url: https://github.com/michael-conrad/.opencode/issues/1121
+remote_url: https://github.com/michael-conrad/.opencode/issues/1121
