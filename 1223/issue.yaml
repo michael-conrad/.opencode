@@ -2,9 +2,44 @@ title: '[SPEC-FIX] local-issues: no-remote push/pull guard'
 status: closed
 labels:
 - SPEC-FIX
-body: ''
+body: "## Problem\n\nThe `local-issues` tool (`tools/local-issues`) fails on repos\
+  \ with no remote configured. When the parent repo or any child repo has no `origin`\
+  \ remote, operations that call `_sync_repo()` produce misleading error statuses\
+  \ (`\"conflict\"`, `\"push_failed\"`) instead of gracefully skipping remote-dependent\
+  \ steps.\n\nObserved in the `ollama` repo which has no remote: `init` and `sync`\
+  \ commands fail because `_rebase_issues_branch()` and `_push_issues_branch_safe()`\
+  \ unconditionally call `git pull --rebase origin issues-data` and `git push origin\
+  \ issues-data`.\n\n## Solution\n\nAdd a no-remote guard that skips push/pull operations\
+  \ when no remote exists. The local worktree abstraction (orphan branch) remains\
+  \ intact — only the remote-dependent operations are gated.\n\n## Affected Code\n\
+  \n- `tools/local-issues` — three locations in the `_sync_repo()` pipeline:\n\n \
+  \ 1. `_rebase_issues_branch()` (line 1592) — `git pull --rebase origin issues-data`\n\
+  \  2. `_push_issues_branch_safe()` (line 1609) — `git push origin issues-data`\n\
+  \  3. `_sync_repo()` (line 1622) — status reporting for no-remote case\n\n## Success\
+  \ Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | Repo with no remote: `_rebase_issues_branch()` returns None (skips) instead\
+  \ of attempting `git pull` | `behavioral` |\n| SC-2 | Repo with no remote: `_push_issues_branch_safe()`\
+  \ returns None (skips) instead of attempting `git push` | `behavioral` |\n| SC-3\
+  \ | Repo with no remote: `_sync_repo()` returns `{\"status\": \"no_remote\"}` rather\
+  \ than `\"conflict\"` or `\"push_failed\"` | `behavioral` |\n| SC-4 | Repo with\
+  \ remote: existing push/pull behavior is completely unaffected | `behavioral` |\n\
+  \n## Implementation Notes\n\n- Add `_has_remote(repo_path: Path) -> bool` helper\
+  \ that wraps `git -C <path> remote get-url origin`\n- Use `_has_remote()` in `_rebase_issues_branch()`\
+  \ and `_push_issues_branch_safe()` as early-return guards\n- In `_sync_repo()`,\
+  \ set `entry[\"status\"] = \"no_remote\"` and return before the fetch/pull/push\
+  \ chain when no remote exists\n- The `_push_orphan_if_needed()` and `_push_issues_changes()`\
+  \ helpers already have remote guards — no changes needed\n- The orphan branch +\
+  \ worktree abstraction stays intact for local-only repos\n\n## Risk Analysis\n\n\
+  | Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Repo with remote but unusual remote name (not `origin`) | Low | Low | `_has_remote`\
+  \ checks any remote exists, not specifically `origin` |\n| Local-only repo creates\
+  \ orphan worktree that can never push | Guaranteed | None — worktree works locally\
+  \ | No push attempted; worktree is purely local and functional |\n| Regression in\
+  \ remote syncing | Low | Medium | SC-4 guards against this with behavioral test\
+  \ requiring remote-repo verification |\n\n----------\n\n<sub>\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)</sub>"
 created_at: '2026-06-15T16:22:12+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:42:01+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1223
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -14,3 +49,4 @@ sweep_evidence: 'Fix already implemented in live .opencode/tools/local-issues: _
   (line 1833), and _sync_repo returns {"status": "no_remote"} (lines 1854-1855) —
   SC-1 through SC-4 are satisfied, so nothing remains to do.'
 number: 1223
+remote_url: https://github.com/michael-conrad/.opencode/issues/1223
