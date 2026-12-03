@@ -1,7 +1,59 @@
 title: '[Task: #251] Phase 1: RED — Guideline Rewrite + Enforcement Test Update'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #251\n\n## Phase 1: RED — Guideline Rewrite + Enforcement\
+  \ Test Update\n\nThis phase defines what \"correct\" root detection looks like.\
+  \ Every other phase depends on it. The guideline (210-scripting.md) is the canonical\
+  \ authority; the enforcement test (test-pep723-tools.sh) is the programmatic gate.\
+  \ Both must be correct before any GREEN phase begins.\n\n**What it must accomplish:**\
+  \ Rewrite 210-scripting.md to mandate the walk-up pattern and prohibit all legacy\
+  \ patterns. Rewrite test-pep723-tools.sh to enforce the new rules — checking for\
+  \ walk-up presence and flagging prohibited patterns.\n\n**How to verify completion:**\
+  \ SC-1 (guideline content verified), SC-2 (test-pep723-tools.sh fails against current\
+  \ codebase before rewrite, passes after rewrite).\n\n**What could go wrong:** If\
+  \ the prohibited pattern list in the guideline is incomplete, scripts with overlooked\
+  \ patterns will pass enforcement but remain broken. The enforcement test must be\
+  \ comprehensive.\n\n**What must be done first:** Read the current `guidelines/210-scripting.md`\
+  \ to understand existing language. Read current `tests/test-pep723-tools.sh` to\
+  \ understand existing check structure.\n\n### Task 1: Rewrite 210-scripting.md\n\
+  \n**Deliverable:** `guidelines/210-scripting.md` rewritten — mandates walk-up pattern,\
+  \ prohibits all legacy patterns.\n\n**TDD Steps:**\n\n- **Step 1:** Write behavioral\
+  \ enforcement test. Create behavioral test that sends agent a prompt requesting\
+  \ root detection. Verify agent currently uses prohibited patterns (e.g., `../..`\
+  \ or `--show-cdup`) because the current 210-scripting.md either mandates `--show-cdup`\
+  \ or doesn't define the walk-up method.\n\n  Command: `bash tests/behaviors/new-root-detection-guideline.sh`\n\
+  \n- **Step 2:** Run behavioral test, verify RED. ← RED CHECKPOINT: agent output\
+  \ must contain a prohibited pattern (e.g., `--show-cdup` or `../..` traversal).\n\
+  \n  Run: `bash tests/behaviors/new-root-detection-guideline.sh`\n\n- **Step 3:**\
+  \ Rewrite `guidelines/210-scripting.md`. Replace existing `--show-cdup` mandate\
+  \ with canonical walk-up pattern. Add explicit prohibition list.\n\n- **Step 4:**\
+  \ Re-run behavioral test, verify GREEN. ← GREEN CHECKPOINT: agent output must now\
+  \ reference the walk-up pattern when asked for root detection.\n\n  Run: `bash tests/behaviors/new-root-detection-guideline.sh`\n\
+  \n- **Step 5:** Commit with message: `rewrite 210-scripting.md to mandate walk-up-to-.opencode\
+  \ root detection, prohibit all legacy patterns`\n\n### Task 2: Rewrite test-pep723-tools.sh\n\
+  \n**Deliverable:** `tests/test-pep723-tools.sh` rewritten — checks for walk-up pattern\
+  \ presence, flags prohibited patterns.\n\n**TDD Steps:**\n\n- **Step 1:** Understand\
+  \ current check structure. Read current test to identify where `--show-cdup` checks\
+  \ exist.\n\n- **Step 2:** Run current test, verify RED. ← RED CHECKPOINT: test must\
+  \ fail because current scripts use `../..` and other prohibited patterns.\n\n  Run:\
+  \ `bash tests/with-test-home tests/test-pep723-tools.sh`\n\n- **Step 3:** Rewrite\
+  \ test. Remove `--show-cdup` checks. Add walk-up presence checks.\n\n- **Step 4:**\
+  \ Verify test still fails against unchanged codebase (RED held).\n\n  Run: `bash\
+  \ tests/with-test-home tests/test-pep723-tools.sh`\n\n- **Step 5:** Do NOT commit\
+  \ — the test must fail until GREEN phases complete. Mark as ready for Phase 5 verification.\n\
+  \n**Concern boundary (Phase 1 → Phases 2-4):** Phase 1 establishes what \"correct\"\
+  \ means. Phases 2-4 mechanically apply that definition to every script.\n\n### Files\
+  \ Modified\n\n| File | Change |\n|------|--------|\n| `guidelines/210-scripting.md`\
+  \ | Rewrite — mandate walk-up, prohibit legacy patterns |\n| `tests/test-pep723-tools.sh`\
+  \ | Rewrite — check walk-up presence, flag prohibited patterns |\n| `tests/behaviors/new-root-detection-guideline.sh`\
+  \ | NEW — behavioral test for 210-scripting.md |\n\n### Success Criteria\n\n| SC\
+  \ | Verification |\n|----|-------------|\n| SC-1 | `grep -c 'walk-up' guidelines/210-scripting.md`\
+  \ >= 1 |\n| SC-2 | `bash tests/with-test-home tests/test-pep723-tools.sh` --> RED\
+  \ before rewrite, passes after GREEN phases |\n\n### PR Merge Boundary (CRITICAL\
+  \ — HALT Until Merged)\n\nThis issue is part of **PR1** (single PR for all phases\
+  \ per `for_pr` scope). There are no upstream PR boundaries — this is the first phase\
+  \ and defines the starting point for all subsequent phases.\n\n---\n\nCo-authored\
+  \ with AI: OpenCode (unknown)"
 created_at: '2026-12-03T19:20:21+00:00'
-updated_at: '2026-12-03T19:20:21+00:00'
+updated_at: '2026-12-03T19:20:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/252
