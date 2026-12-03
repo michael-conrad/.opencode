@@ -1,3 +1,117 @@
 labels:
 - approved-for-pr
-updated_at: '2026-07-27T21:46:42+00:00'
+updated_at: '2026-12-03T18:57:12+00:00'
+body: '## Problem
+
+
+  The PRELOADED_CONTEXT_REJECTED directive is currently a global sub-agent mandate
+  in `020-go-prohibitions.md §1.2` (lines 237-242, Tier 1, non-waivable). It instructs
+  ALL sub-agents to return `BLOCKED` with `PRELOADED_CONTEXT_REJECTED` if a `task()`
+  prompt contains inline file paths, step definitions, expected outcomes, or orchestrator-derived
+  conclusions.
+
+
+  This violates task card sovereignty. Some task cards legitimately receive pre-loaded
+  context:
+
+
+  - **Verification tasks** (e.g., `verification-before-completion/tasks/verify.md`)
+  — receive the deliverable and spec SCs to check
+
+  - **Completion tasks** (e.g., `completion-core`, `git-workflow-cleanup`) — receive
+  pipeline state and worktree context
+
+  - **Issue operations** (e.g., `issue-operations-core`) — receive issue number and
+  body content
+
+  - **Audit evaluator tasks** — receive the deliverable to evaluate (already exempted
+  via SC_CONFLICT protocol)
+
+
+  The global directive makes these tasks impossible without violating their own procedure.
+  The auditor SC_CONFLICT exception (lines 242-245) only covers one case — proof that
+  the blanket approach doesn''t fit.
+
+
+  Additionally, the PRELOADED_CONTEXT_REJECTED directive appears in ~39+ SKILL.md
+  DISPATCH_GATE sections as boilerplate. Most of these are cargo-cult copies from
+  the global directive, not independently evaluated entry criteria.
+
+
+  ## Affected Files
+
+
+  | File | Sections | Change |
+
+  |------|----------|--------|
+
+  | `020-go-prohibitions.md` | §1.2 (lines 237-245) | Remove global PRELOADED_CONTEXT_REJECTED
+  sub-agent directive; keep orchestrator-facing canonical dispatch rule |
+
+  | `000-critical-rules.md` | critical-rules-dispatch-gate-canonical (line 588 reference)
+  | Remove sub-agent-facing reference; keep orchestrator-facing canonical dispatch
+  rule |
+
+  | All ~39 SKILL.md files with PRELOADED_CONTEXT_REJECTED | DISPATCH_GATE → Sub-Agent
+  Entry Criteria | Audit each: remove if cargo-cult from global directive; keep only
+  if task genuinely requires clean-room isolation |
+
+
+  ## Approach
+
+
+  1. Remove global sub-agent directive from `020-go-prohibitions.md`
+
+  2. Remove sub-agent-facing references from `000-critical-rules.md`
+
+  3. Keep orchestrator-facing canonical dispatch rule (the orchestrator MUST NOT preload
+  context) as the primary guard
+
+  4. Audit each of the ~39 SKILL.md files that currently have PRELOADED_CONTEXT_REJECTED
+
+  5. For each, classify: cargo-cult (remove) or genuinely needed (keep with per-task-card
+  justification)
+
+  6. For genuinely needed cases, ensure the directive lives in the task card entry
+  criteria (not just the SKILL.md DISPATCH_GATE)
+
+  7. Update behavioral enforcement test (`dispatch-gate-rejection.sh`) to test only
+  the remaining cases
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `020-go-prohibitions.md §1.2` no longer contains the global PRELOADED_CONTEXT_REJECTED
+  sub-agent directive | `string` |
+
+  | SC-2 | `000-critical-rules.md` no longer references PRELOADED_CONTEXT_REJECTED
+  as a sub-agent directive | `string` |
+
+  | SC-3 | Canonical dispatch string rule (orchestrator-facing, "use exact Invocation
+  strings, do not preload") remains intact in both files | `string` |
+
+  | SC-4 | Each of the ~39 SKILL.md DISPATCH_GATE sections audited; PRELOADED_CONTEXT_REJECTED
+  removed where not independently justified | `behavioral` |
+
+  | SC-5 | Any remaining PRELOADED_CONTEXT_REJECTED directives have task-card-level
+  entry criteria (not just SKILL.md-level) | `string` |
+
+  | SC-6 | `dispatch-gate-rejection.sh` behavioral test updated to match the reduced
+  set | `behavioral` |
+
+
+  ## Exclusion
+
+
+  Spec #2054 covers behavioral enforcement tests for per-step dispatch. This spec
+  covers only the removal of the global directive and per-task-card encoding. Test
+  updates are scoped to the reduced set.
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2153
