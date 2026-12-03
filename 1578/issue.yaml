@@ -6,3 +6,19 @@ number: 1578
 title: '[BUG] playwright-cli/SKILL.md YAML frontmatter parse error'
 github_url: https://github.com/michael-conrad/.opencode/issues/1578
 status: closed
+body: "## Bug Report\n\nThe YAML frontmatter in `.opencode/skills/playwright-cli/SKILL.md`\
+  \ fails to parse, causing the content-verification test suite to report `PARSE_ERROR`\
+  \ instead of `PASS`.\n\n### Error\n\n```\nYAML ERROR: mapping values are not allowed\
+  \ here\n  in \"<unicode string>\", line 2, column 347:\n     ... /setting up Playwright.\
+  \ REQUIRED: dispatch via skill() before an ... \n                              \
+  \           ^\n```\n\n### Root Cause\n\nThe `description` field in the YAML frontmatter\
+  \ contains a colon character (`:`) in the phrase `REQUIRED: dispatch via skill()\
+  \ before an...` which YAML interprets as a mapping key-value separator. The description\
+  \ is not quoted, so the colon breaks parsing.\n\n### Fix\n\nQuote the `description`\
+  \ value in the YAML frontmatter, or escape the colon.\n\n### Evidence\n\nDetected\
+  \ by `bash .opencode/tests/test-enforcement.sh --tag pr-creation` on 2026-06-29.\
+  \ The `skill-yaml-frontmatter-parse` check reports 41/42 passed, 1 failed (playwright-cli).\n\
+  \n### Severity\n\nContent-verification FAIL — pre-existing, not a Phase 6 regression.\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1578
+updated_at: '2026-12-03T18:47:55+00:00'
