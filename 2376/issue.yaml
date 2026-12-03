@@ -2,6 +2,67 @@ labels:
 - approved-for-pr
 number: 2376
 title: '[SPEC] Update default test model for opencode run framework to qwen3.8:27b-256k'
-updated_at: '2026-08-27T05:30:32+00:00'
+updated_at: '2026-12-03T18:59:24+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2376
 status: closed
+body: '> **Full spec and artifacts: [`.opencode/.issues/2376/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2376)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2376/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The default model for the `opencode run` test framework is `ollama/qwen3.6:35b-256k`.
+  A newer local model `ollama/qwen3.8:27b-256k` is now available (verified present
+  via ollama-probe, 16.52 GB, Q4_K_M). The test framework default should be updated
+  to use the newer model.
+
+
+  ## Scope
+
+
+  - Update the default test model in `.opencode/tests-v2/default-model.sh` (the single
+  source of truth) from `ollama/qwen3.6:35b-256k` to `ollama/qwen3.8:27b-256k`
+
+  - Update the two hardcoded fallback literals in `.opencode/tests-v2/with-test-home`
+
+  - Update documentation references in `.opencode/AGENTS.md`, `.opencode/docs/model-dependency.md`,
+  `.opencode/README.md`, `.opencode/tests-v2/AGENTS.md`, and root `AGENTS.md`
+
+
+  **Out of scope:** No changes to model availability, ollama-probe, the opencode.jsonc
+  model list, or `.opencode/docs/audit-sc6959-verification.md`.
+
+
+  ## Approach
+
+
+  The single source of truth is `DEFAULT_TEST_MODEL` in `default-model.sh`. Tests
+  reference the `$DEFAULT_TEST_MODEL` variable, so updating the variable propagates
+  automatically. The two hardcoded fallback literals in `with-test-home` (which do
+  not consume the variable) and the documentation references must be updated to match.
+  This is a pure string-value substitution with no logic, routing, or behavioral change.
+
+
+  ## Impact
+
+
+  - Risk: stale documentation references the old model. Mitigation: update all doc
+  references in the same change.
+
+  - Dependency: `ollama/qwen3.8:27b-256k` must remain available locally (verified
+  present via ollama-probe).
+
+  - Call to action: approve this spec to update the default test model.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
+remote_url: https://github.com/michael-conrad/.opencode/issues/2376
