@@ -1,7 +1,46 @@
 title: '[Task: #251] Phase 5: VERIFY — Walk-Up Root Detection Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #251\n\n## Phase 5: VERIFY — Walk-Up Root Detection Enforcement\n\
+  \n**Why this phase exists:** All GREEN phases (2, 3, 4) complete — now verify that\
+  \ every transformed script resolves the project root correctly using the walk-up\
+  \ pattern, zero prohibited patterns remain, and the PEP 723 enforcement test passes.\n\
+  \n**What it must accomplish:** `test-pep723-tools.sh` exits 0 (all scripts use walk-up),\
+  \ zero prohibited patterns in transformed `.opencode/` scripts, walk-up loop resolves\
+  \ PROJECT_DIR correctly for each script category.\n\n**How to verify completion:**\
+  \ SC-11, SC-12, SC-13 all pass.\n\n**What could go wrong:** The walk-up loop may\
+  \ resolve PROJECT_DIR incorrectly for scripts deeper in the directory tree (e.g.,\
+  \ `skills/issue-operations/platforms/gitbucket-api/tests/`). Edge case scripts (Phase\
+  \ 3) that construct `SKILLS_DIR` or `SKILL_FILE` from walk-up may produce wrong\
+  \ relative paths.\n\n**What must be done first:** Phases 2, 3, and 4 must all complete.\
+  \ All scripts must use walk-up before verification can meaningfully test the transformed\
+  \ codebase.\n\n### Task 8: Verify walk-up root detection across all transformed\
+  \ scripts\n\n**TDD Steps:**\n\n- **Step 1:** Run test-pep723-tools.sh — PEP 723\
+  \ enforcement test checks for walk-up patterns and flags prohibited patterns.\n\
+  \  Run: `bash tests/with-test-home tests/test-pep723-tools.sh` --&gt; expect exit\
+  \ 0 (SC-11)\n\n- **Step 2:** Verify zero prohibited patterns across all transformed\
+  \ `.opencode/` scripts.\n  Run: `rg '--show-cdup|--show-toplevel' .opencode/` --&gt;\
+  \ expect zero production hits (SC-12)\n\n- **Step 3:** Verify zero depth-based traversals\
+  \ in transformed scripts.\n  Run: `rg '\\.\\./\\.\\.' .opencode/tests/ .opencode/tools/\
+  \ .opencode/scripts/ .opencode/skills/` --&gt; expect zero hits (SC-13)\n\n- **Step\
+  \ 4:** Verify walk-up loop present in each transformed script category: spot-check\
+  \ 3 files from each phase (Phase 2 shell, Phase 3 edge, Phase 4 Python) to confirm\
+  \ PROJECT_DIR resolves to parent repo root.\n\n- **Step 5:** Triage any failures.\
+  \ Fix walk-up placement in specific scripts as needed.\n\n- **Step 6:** Commit triage\
+  \ fixes with message: `fix walk-up root detection in [file] — enforcement suite\
+  \ regression`\n\n### Files Modified\n\nNo file modifications planned. Only test\
+  \ execution and triage fixes. Files modified depend on triage outcome.\n\n### Success\
+  \ Criteria\n\n| SC | Verification | Scope Bound |\n|----|-------------|-------------|\n\
+  | SC-11 | `bash tests/with-test-home tests/test-pep723-tools.sh` --&gt; exit 0 |\
+  \ Walk-up pattern checks only |\n| SC-12 | `rg '--show-cdup\\|--show-toplevel' .opencode/`\
+  \ --&gt; zero production hits | Transformed `.opencode/` scripts |\n| SC-13 | `rg\
+  \ '\\.\\./\\.\\.' .opencode/tests/ .opencode/tools/ .opencode/scripts/ .opencode/skills/`\
+  \ --&gt; zero hits | Transformed script directories |\n\n### Scope Boundary\n\n\
+  This phase verifies ONLY walk-up root detection correctness — the specific concern\
+  \ addressed by spec #249 / plan #251. It does NOT run the full enforcement suite\
+  \ (`test-enforcement.sh`, `behaviors/run-all.sh`) which tests unrelated rules and\
+  \ behaviors across the entire codebase.\n\n---\n\nSTATUS: 1.1 (REVISED — scope narrowed\
+  \ to walk-up root detection enforcement only)\n\nCo-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
 created_at: '2026-12-03T19:20:28+00:00'
-updated_at: '2026-12-03T19:20:28+00:00'
+updated_at: '2026-12-03T19:20:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/253
