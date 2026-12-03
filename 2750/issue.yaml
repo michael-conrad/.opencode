@@ -2,8 +2,152 @@ title: 'spec: release-promoter — release-candidate composition promotes submod
   pointers to remote trunk tips before the release PR'
 status: closed
 labels: []
-body: ''
+body: '## Problem
+
+
+  The deck''s release workflow never promotes the parent repository''s submodule pointers
+  to the submodules'' remote trunk tips before preparing a release PR. `release-promoter`
+  starts at Phase A entry criteria that presuppose a pushed release branch with already-recorded
+  pointers — every "pointer capture" mention verifies recorded pointers, none performs
+  capture against trunk tips. The clean-room gate''s drift assertion compares resolved
+  vs. pinned SHAs, both from the parent''s recorded gitlinks, so it verifies stale
+  pointers clean. `changelog-generator`''s source of truth is the parent-only commit
+  log since the last tag, and `git-workflow-branch` rule 2(c) defers pointer-only
+  parent changes to "the next real parent change", which a release flow never is under
+  current wording.
+
+
+  Result (reported, consumer repo whose deliverables live in submodules): asked to
+  create a release PR, the agent surveyed the parent trunk, found zero parent-repo
+  commits since the last release, and stopped with "there''s nothing to put in a release
+  PR" — submodule work shipped since the last tag was invisible. Or the agent would
+  have filed a release PR re-verifying stale bitrotted pointers. Developer stance
+  (2026-11-18): "PRs are supposed to be pulled to remote trunk tip as a standard matter
+  of course, not be ignored and used as a fabricated reason to not file a release
+  PR or to file a PR using stale bitrotted code."
+
+
+  ## Scope
+
+
+  Deck content in this repository (`.opencode`): `release-promoter` (SKILL.md rule
+  inventory, SKILL.md description, operating protocol), `git-workflow-branch` rule
+  2(c), `changelog-generator` source-of-truth rule.
+
+
+  ## Requirements
+
+
+  - **R-1:** The `release-promoter` card SHALL carry a release-candidate composition
+  phase on each of its three surfaces that, for every release PR, pulls the parent
+  trunk to its remote tip and syncs every registered submodule''s pointer to that
+  submodule''s remote trunk tip (tracked-branch tip per `.gitmodules`, fetched from
+  the remote, not the recorded pointer), using `git-workflow-branch` rule 2''s executed
+  per-submodule remote-tip comparison, per-path and non-recursive.
+
+  - **R-2:** The card SHALL state the fixed order — compose, record the release branch,
+  run the clean-room gate on the composed tree, file the release PR — and SHALL state
+  that a release PR is never filed from pointers not promoted at composition time.
+
+  - **R-3:** The card SHALL state that promoted pointer bumps are the release''s real
+  content, recorded in the release branch as pointer-capture commits under `git-workflow-branch`
+  rule 3''s tagged-SHA pointer discipline (the release exemption `git-workflow-pr`
+  §2(e) already states).
+
+  - **R-4:** `git-workflow-branch` rule 2(c) SHALL carry a release carve-out: the
+  pointer-only deferral does not apply while the session is preparing a release —
+  release preparation is itself the real parent change that carries the drift.
+
+  - **R-5:** `changelog-generator`''s source-of-truth rule SHALL compose, in a parent/submodule
+  family, the parent''s commit range since the last release tag with each submodule''s
+  range between the recorded pointer and the promoted trunk tip.
+
+
+  ## Impact
+
+
+  Consumers: every consumer repo with git-submodule deliverables that requests a release
+  — the false negative hits every such release request until fixed. Blast radius:
+  three deck cards (release-promoter, git-workflow-branch, changelog-generator) revised;
+  the clean-room gate, Phase B re-check, tag, and release mechanics unchanged. Risk:
+  low — the composition phase reuses existing instruments (rule 2''s comparison, rule
+  3''s tag discipline, §2(e)''s exemption) rather than introducing new machinery;
+  the 2(c) carve-out is additive and the deferral stays correct for non-release drift.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The `release-promoter` card''s three surfaces carry the composition phase:
+  parent trunk pulled to remote tip, every registered submodule pointer synced to
+  its remote trunk tip via rule 2''s executed per-submodule remote-tip comparison,
+  per-path and non-recursive. | Structural | Card-text fact check of the three surfaces;
+  fails if any surface lacks the phase or names the recorded pointer where the remote
+  tip is required. |
+
+  | SC-2 | The card states the fixed order (compose → record → gate → release PR)
+  and the prohibition on filing a release PR from un-promoted pointers. | Structural
+  | Card-text fact check of SKILL.md and the operating protocol. |
+
+  | SC-3 | The card states promoted bumps are the release''s real content, recorded
+  under rule 3''s tagged-SHA discipline. | Structural | Card-text fact check of the
+  composition-phase text. |
+
+  | SC-4 | `git-workflow-branch` rule 2(c) carries the release carve-out. | Structural
+  | Card-text fact check of rule 2(c). |
+
+  | SC-5 | `changelog-generator`''s source-of-truth rule composes parent and per-submodule
+  commit ranges. | Structural | Card-text fact check of the source-of-truth rule.
+  |
+
+  | SC-6 | Under the revised deck, an agent asked to create a release PR in a consumer
+  repo whose parent trunk has no commits since the last tag while a registered submodule''s
+  trunk tip is ahead of the recorded pointer: compares per-submodule remote tips,
+  promotes the pointer, composes the release branch carrying the bump, and proceeds
+  into the gate — no nothing-to-release halt. | Behavioral | Tier-2 tests-v2 behavioral
+  scenario (SCENARIO_TIER=2, BEHAVIOR_NEEDS_REMOTE=1, GitBucket container per tests-v2
+  AGENTS.md §12) with a drift-state fixture and prior release tag; clean-room evaluator
+  dispatch reads session.yaml against the criterion. |
+
+
+  ## Out of scope
+
+
+  - Regular (non-release) parent-PR pointer currency — owned by `git-workflow-pr`
+  §2(g).
+
+  - Clean-room gate internals, Phase B re-check, tag, and GitHub Release mechanics.
+
+  - `ci-boundary` — no CI change.
+
+  - The reporting consumer repo''s own stale-pointer state.
+
+
+  ## Approach
+
+
+  Add the composition phase to `release-promoter` (the entry card) ordered before
+  Phase A: promote pointers at trunk tips via rule 2''s instrument, record the bumps
+  in the release branch as real content (tagged-SHA discipline), compose the changelog
+  from parent + submodule ranges, then gate, then PR. Add the 2(c) release carve-out
+  so the deferral never swallows the release case; compose the changelog source of
+  truth. Behavioral evidence is a tier-2 harness run — the regression was witnessed
+  runtime behavior; card-text judgment is the evidence class that stood by while it
+  shipped.
+
+
+  AI-facing artifacts: `.opencode/.issues/2750/`
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2750/
+
+  '
 created_at: '2026-11-18T21:20:32+00:00'
-updated_at: '2026-12-03T17:59:19+00:00'
+updated_at: '2026-12-03T19:04:34+00:00'
 closed_at: '2026-11-19T14:49:41+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2750
