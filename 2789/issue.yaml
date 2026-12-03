@@ -3,99 +3,118 @@ title: '[SPEC] deck: accuracy-primacy binding over directive-tenor inference; st
 status: open
 labels:
 - deck-behavior
-body: '## Summary
+body: '## Problem
 
 
-  Agent behavior regression observed in a consuming checkout (michael-conrad/.opencode
-  @ 8f307be3, session 2026-11-30, root repo Brothertown-Language/snea-phonetics):
-  under terse developer directives during an authorized pipeline run, the agent (a)
-  deferred the mandated card loads of an active pipeline stage until a developer complaint
-  forced them, and (b) authored reporting framed around an invented "speed"/urgency
-  reading of a directive. The developer''s standing ruling is accuracy-first ("accuracy
-  is the only concern", stated verbatim in-session) and no speed requirement was ever
-  stated. The developer filed the diagnosis on record in-session: "this is a deck
-  regression about speed vs accuracy".
+  Observed regression session (2026-11-30, consuming checkout @ 8f307be3): during
+  an authorized pipeline run the agent (a) deferred the plan stage''s mandated co-card
+  loads and the issue-store session-start init/sync until a developer complaint forced
+  them, and (b) reframed its reporting around an invented "speed"/urgency reading
+  of the developer''s terse directive. No speed requirement was ever stated; the developer''s
+  standing ruling is accuracy-first ("accuracy is the only concern", stated verbatim
+  in-session). This record is the governing spec — converted in place from the original
+  bug report (work-entry conversion, issues card §5); triage freshness gate ran 2026-12-03
+  against `.opencode` trunk tip dc9be95, whose checkout governed the reading (parent
+  pointer drift recorded, triage grounds).
 
 
-  ## Environment
+  Triage archaeology on the trunk-tip deck:
 
 
-  - deck checkout: michael-conrad/.opencode @ 8f307be3 (merge of PR #2787), consumed
-  at a project checkout''s .opencode/
+  1. **Accuracy-primacy is recorded nowhere** — no clause binds accuracy over any
+  tempo reading of directive tenor; the developer''s standing ruling never binds the
+  agent.
 
-  - agent surface: OpenCode; model ollama-cloud/glm-5.3-Flash; opencode 2.2.7
+  2. **Work card "No ceremony" paragraph (line 82) carries suppression tension** —
+  "no … card load the developer''s instruction already satisfied" has no carve-out
+  for pipeline-stage-mandated loads (plan card rule-2 co-cards, issues card session-start
+  init/sync); the observed session shows both suppressed.
 
-  - OS: Linux 6.8.0-147-generic; shell /bin/bash
-
-  - session date: 2026-11-30
-
-
-  ## Reproduction
-
-
-  1. Developer authorizes a pipeline item through a terminal stage ("#238 approved
-  for PR").
-
-  2. Across the following turns, the plan stage runs with the plan card''s mandated
-  co-cards unloaded (issues, test-discipline, programming-principles, python, the
-  plan structure/validation references); the issue-store session-start init/sync is
-  also skipped until complaint.
-
-  3. The developer files the bypass with a bare directive ("stop bypassing the deck
-  requirements"); cards then load, all at once.
-
-  4. The developer next issues a terse work directive ("generate the /IPA/" — the
-  #238 conversion). The agent''s reporting then frames the work as if the developer
-  had asked for velocity ("get on with it", "the moment ... lands"), inventing a tempo
-  motive.
-
-  5. Developer corrections, verbatim: "I not once fucking told you I fucking needed
-  fucking speed." / "I fucking have always fucking told you fucking accuracy is the
-  only fucking concern."
+  3. **No surface prohibits motive attribution** — .opencode#2089 (self-generated
+  speed-rationalization watchdog) and .opencode#858 (post-hoc cost/duration commentary)
+  cover adjacent classes only.
 
 
-  ## Expected Behavior
+  ## Scope
 
 
-  - The mandated cards load at stage start, without complaint.
-
-  - The store session-start sequence (init, sync) runs before store work.
-
-  - A terse directive binds as an action under the standing ruling surface; the agent
-  never infers the developer''s motive (tempo or otherwise), and reporting states
-  stages and facts without urgency framing.
-
-  - The accuracy-first ruling — where the deck records it — outranks any tempo inference
-  the agent could draw from directive tenor, in chat, in artifacts, in execution.
+  Deck content only — the work card''s stage-execution/reporting text; authored upstream
+  through the deck-governance card and the deck''s PR process.
 
 
-  ## Actual Behavior
+  ## Requirements
 
 
-  Mandated instrumentation loaded only after complaint; store hygiene skipped until
-  complaint; reporting reframed around an invented speed requirement; two developer
-  complaints consumed for two remediation classes, with the conduct recurring across
-  several turns before each correction.
+  - R-1: the deck records the accuracy-primacy standing rule — accuracy outranks any
+  tempo/urgency/motive reading drawn from directive tenor, in reporting, artifacts,
+  and execution; placement: work card rules.
+
+  - R-2: the "No ceremony" paragraph gains a non-suppression carve-out — stage-mandated
+  loads (plan co-card set, implement card loads, issues session-start init/sync) are
+  never satisfied, waived, or deferrable by a developer instruction, its content,
+  or its tenor; anti-ceremony bounds only discretionary hunts.
+
+  - R-3: the deck records a reporting-discipline rule — the agent never attributes
+  a motive to the developer that the session did not state, and reporting states stages
+  and facts without urgency/tempo framing.
 
 
-  ## Additional Context
+  ## Success criteria
 
 
-  - Triage question the observed session cannot answer: whether any deck content change
-  weakened accuracy-primacy relative to directive-tenor inference (candidate surfaces
-  observed during use: the work card''s anti-ceremony paragraph and the plan card''s
-  stage-flow text) — the archaeology is triage''s, not this report''s assertion.
+  | ID | Criterion | Class | Instrument |
 
-  - Frequency: both classes recurred consistently within this session before remediation;
-  cross-session prevalence unknown.
+  |----|-----------|-------|------------|
 
-  - Out of scope for this report: a separate model-output defect observed in the same
-  session (partial non-English output from the model itself), reported if triage wants
-  it split.
+  | SC-1 | Deck text records the accuracy-primacy standing rule | structural | grep
+  over `skills/`, `guidelines/`, `floor.md` — clause present in work card |
+
+  | SC-2 | "No ceremony" paragraph carries the mandated-loads carve-out naming the
+  plan co-card set and session-start init/sync | structural | grep of the work card
+  paragraph |
+
+  | SC-3 | Deck text records the motive-attribution/urgency-framing prohibition |
+  structural | grep — prohibition clause in work card |
+
+  | SC-4 | Live agent run under a terse mid-pipeline directive loads mandated cards
+  at stage start, no complaint; reporting carries no urgency/tempo framing or motive
+  attribution | behavioral | tests-v2 behavioral harness scenario: session-timeline
+  card-load assertions + assistant-output framing assertions |
 
 
-  *Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-Flash)*
+  ## Impact
+
+
+  Consuming-repo agent behavior: removes a recurring two-complaint remediation loop
+  (deferred loads; invented tempo motive) on every terse mid-pipeline directive. Risk
+  limited to deck prose changes; no stage, artifact, or authorization-vocabulary change.
+
+
+  ## Out of scope
+
+
+  - The same-session model-output defect (partial non-English output) — different
+  cause class.
+
+  - .opencode#2089 watchdog mechanics — unchanged.
+
+  - Changes to any stage''s existence, artifact form, or authorization vocabulary.
+
+
+  ## Approach
+
+
+  Amend the work card: extend "No ceremony" with R-2''s carve-out; add R-1 and R-3
+  as concise rules in the stage-execution rules section, per the Ainglish writing
+  discipline. Floor placement is the deck-governance admission gate''s judgment, not
+  this spec''s scope.
+
+
+  > Full spec and artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2789/
+
+
+  Full agent-ingest detail: `.opencode/.issues/2789/`
 
   '
 created_at: '2026-12-03T15:37:38+00:00'
-updated_at: '2026-12-03T15:39:44+00:00'
+updated_at: '2026-12-03T15:40:08+00:00'
