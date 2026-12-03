@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Redact secrets in tool results before LLM context — fix bash env
+  var exposure'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:35:28+00:00'
+updated_at: '2026-12-03T19:35:28+00:00'
