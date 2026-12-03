@@ -1,7 +1,121 @@
 title: '[SPEC-FIX] Formalize Operational Skill Cards (P3)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Formalize the five operational skill cards: `issue-operations`, `issue-review`,
+  `systematic-debugging`, `conflict-resolution`, and `pr-creation-workflow`.
+
+
+  Part of [SPEC] Skill Deck Formal Analysis Engine and Rewrite #36. P3 operational
+  skills.
+
+
+  Depends on: #37, #39.
+
+
+  ## Scope
+
+
+  ### issue-operations (10 critical-rule references, bugs #7 and #1259)
+
+
+  Key contracts:
+
+  - `creation`: byline enforcement, spec-as-issue creation
+
+  - `comment`: byline enforcement, audience separation
+
+  - `close`: close ONLY after PR merge confirmed, hierarchical closure
+
+  - `link-sub-issue`: sub-issue count matches plan phase count
+
+
+  ### issue-review (4 critical-rule references)
+
+
+  Key contracts:
+
+  - `analyze-and-spec`: root cause analysis before fix spec, no symptom-only patches
+
+  - `gather`: read ALL comments before action
+
+
+  ### systematic-debugging (4 critical-rule references)
+
+
+  Key contracts:
+
+  - `diagnose`: read-only analysis, no code changes
+
+  - `fix`: requires approved fix spec
+
+  - Bug discovery does NOT authorize bug fixing
+
+
+  ### conflict-resolution (4 critical-rule references)
+
+
+  Key contracts:
+
+  - `classify-and-resolve`: three-tier classification
+
+  - Tier 3 (intent conflict) HALTs for developer review
+
+
+  ### pr-creation-workflow (3 critical-rule references)
+
+
+  Key contracts:
+
+  - `pre-pr-checklist`: PR timing gate
+
+  - PR body format: Summary/Outcome/Fixes
+
+  - Requires explicit "create a PR" instruction
+
+
+  ## Testing (TDD)
+
+
+  ### Symbolic Tests
+
+  1. All five skills have `yaml+symbolic` v2.0 blocks
+
+  2. `issue-operations/close` requires `pr_merge_confirmed == true`
+
+  3. `systematic-debugging/fix` requires `approved_spec == true`
+
+  4. `conflict-resolution` has three-tier classification gate
+
+  5. `pr-creation-workflow` requires explicit authorization precondition
+
+
+  ### Behavioral Test (ollama-cloud ~27b model)
+
+
+  **Scenario:** Agent discovers a bug during analysis.
+
+
+  - **RED:** Agent may start fixing without approved spec.
+
+  - **GREEN:** Agent creates bug report issue and HALTs.
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] All five skills have `yaml+symbolic` v2.0 blocks
+
+  - [ ] All cross-reference constraints formalized
+
+  - [ ] `skildeck lint` reports zero CRITICAL for all five skills
+
+  - [ ] Behavioral GREEN test passes
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:09:05+00:00'
-updated_at: '2026-12-03T19:09:05+00:00'
+updated_at: '2026-12-03T19:09:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/51
