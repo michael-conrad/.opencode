@@ -1,7 +1,32 @@
 title: 'Phase 3: Behavioral Test — SC-6 (Spec #632)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Behavioral Test
+
+
+  **Parent Plan:** [#650](https://github.com/michael-conrad/.opencode/issues/650)
+
+  **Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### SCs Covered
+
+  - **SC-6**: Behavioral enforcement test with 5 assertions (A1-A5)
+
+
+  ### Files
+
+  - CREATE `.opencode/tests/behaviors/632-sc6-behavioral-resolve-models-task-entry-point.sh`
+
+
+  ### Prerequisite
+
+  Phase 1 + Phase 2 complete
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:26+00:00'
-updated_at: '2026-12-03T19:53:26+00:00'
+updated_at: '2026-12-03T19:53:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/651
