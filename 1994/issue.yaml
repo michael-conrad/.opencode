@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec-fix
 - process-integrity
 number: 1994
@@ -9,4 +8,4 @@ github_url: https://github.com/michael-conrad/.opencode/issues/1994
 status: closed
 closed_at: '2026-10-17T14:01:33+00:00'
 close_reason: not_planned
-updated_at: '2026-10-17T14:01:33+00:00'
+updated_at: '2026-12-03T17:53:58+00:00'
