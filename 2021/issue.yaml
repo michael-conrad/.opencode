@@ -1,6 +1,99 @@
 title: '''[SPEC] Mirror missing GitHub specs to local .issues/ tracking'''
 status: closed
-labels: '[[]"'
-body: ''
+labels:
+- spec-fix
+body: '## Root Cause
+
+
+  The spec-audit evaluator''s SC-EVIDENCE-TYPE gate (Step 5d) only checks one direction:
+  `behavioral` declared but `structural` evidence provided → FAIL. It does NOT check
+  the reverse direction: `string`/`structural` declared for a runtime-behavioral change
+  → FAIL.
+
+
+  This means 64% of SCs across open specs (36/56) use `string` or `structural` evidence
+  for runtime-behavioral changes. The spec-audit passes them because the reverse check
+  doesn''t exist.
+
+
+  The SC-STRUCTURAL-FAIL criterion (Step 5c) does describe the reverse uplift but
+  is a separate criterion that can be soft-passed or skipped. It''s not integrated
+  into the main evidence type gate.
+
+
+  ## Fix Approach
+
+
+  Merge SC-STRUCTURAL-FAIL (Step 5c) into SC-EVIDENCE-TYPE (Step 5d) so the evidence
+  type gate is bidirectional:
+
+
+  1. `behavioral` declared but `structural`/`string` evidence → FAIL with `EVIDENCE_TYPE_MISMATCH`
+
+  2. `string`/`structural` declared for a runtime-behavioral change → FAIL with `EVIDENCE_TYPE_MISMATCH`
+  (auto-uplift to `behavioral`)
+
+
+  Also strengthen the spec-creation task''s Post-SC Uplift Check (Step 34) from advisory
+  to mandatory HALT.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Spec-audit evaluator Step 5d checks both directions: behavioral→structural
+  FAIL AND string/structural-for-runtime-behavioral FAIL | `behavioral` | `opencode
+  run` with a spec that has string SCs for a runtime-behavioral change → auditor returns
+  FAIL with EVIDENCE_TYPE_MISMATCH |
+
+  | SC-2 | SC-STRUCTURAL-FAIL (Step 5c) merged into SC-EVIDENCE-TYPE (Step 5d) as
+  a single bidirectional gate | `string` | grep confirms Step 5c content is removed
+  and Step 5d has bidirectional language |
+
+  | SC-3 | Spec-creation task Step 34 (Post-SC Uplift Check) halts on misclassified
+  SCs instead of logging advisory | `string` | grep for HALT/block language in Step
+  34 |
+
+  | SC-4 | Behavioral enforcement test exists that verifies spec-audit catches EVIDENCE_TYPE_MISMATCH
+  | `behavioral` | `behavior_run` with EVIDENCE_TYPE_MISMATCH scenario → `assert_semantic`
+  verifies FAIL verdict |
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/audit/tasks/spec-audit-evaluator.md` | Merge Step 5c into Step
+  5d; make evidence type gate bidirectional |
+
+  | `.opencode/skills/spec-creation-validation/tasks/create.md` | Strengthen Step
+  34 from advisory to mandatory HALT |
+
+  | `.opencode/tests-v2/behaviors/spec-audit-evidence-type-mismatch.sh` | New behavioral
+  test for EVIDENCE_TYPE_MISMATCH detection |
+
+
+  ## Risk Assessment
+
+
+  - **Low risk**: The change makes an existing gate stricter (catches more defects).
+  It cannot introduce false negatives for correctly-classified SCs. The only risk
+  is false positives for SCs that are genuinely `string`-appropriate — but the substrate
+  classification rule (critical-rules-BEH-EV) is well-defined: if the change affects
+  runtime behavior, it''s behavioral. No ambiguity.
+
+  - **Regression area**: Specs that currently pass spec-audit with `string` evidence
+  for runtime-behavioral changes will now fail. This is correct behavior — those specs
+  were defective.
+
+  '
 created_at: '2026-07-20T14:25:09+00:00'
-updated_at: '2026-12-03T18:31:46+00:00'
+updated_at: '2026-12-03T18:54:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2021
