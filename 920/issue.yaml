@@ -3,7 +3,6 @@ title: '[SPEC] Sycophancy Audit: remediate AI agent-facing text that drives fals
   bias'
 status: closed
 labels:
-- needs-approval
 - spec
 - sycophancy
 body: "## Intent and Executive Summary\n\n### Problem Statement\n\nThe agent currently\
@@ -145,7 +144,7 @@ body: "## Intent and Executive Summary\n\n### Problem Statement\n\nThe agent cur
   \ Any single FAIL blocks the gate. Remediation must re-verify against all SCs. No\
   \ partial delivery.\n\n<br>\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-05-26T17:38:03Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:29+00:00'
 remote_issue: 920
 remote_url: https://github.com/michael-conrad/.opencode/issues/920
 promoted_at: '2026-08-27T03:25:12.334300+00:00'
