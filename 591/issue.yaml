@@ -1,7 +1,66 @@
 title: '[SPEC] conflict-resolution — remove undefined trigger, add detection to git-workflow'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# SPEC: conflict-resolution — Remove Undefined Trigger, Add Detection to git-workflow
+
+
+  Parent plan: #587
+
+
+  ## Problem
+
+
+  `skills/conflict-resolution/SKILL.md` says "Automatic from git-workflow when conflicts
+  detected" but neither skill defines how the orchestrator detects conflicts. The
+  orchestrator cannot act on an undefined predicate.
+
+
+  ## Success Criteria
+
+
+  ### SC-1: conflict-resolution documents resolution only
+
+
+  `skills/conflict-resolution/SKILL.md` — remove the undefined trigger language. Conflict-resolution
+  only documents the resolution procedure (what to do when called). It does not document
+  when to dispatch it.
+
+
+  ### SC-2: git-workflow has explicit conflict detection step
+
+
+  `skills/git-workflow/SKILL.md` — add a step to the relevant Operating Protocol specifying
+  how the orchestrator detects conflicts: via failed `git rebase`/`git merge` exit
+  codes or `CONFLICT` markers in the working tree (`git diff --check` or similar).
+  The detection is the trigger — upon detection, the orchestrator calls `conflict-resolution`.
+
+
+  ## Files Affected
+
+
+  | File | Change |
+
+  |---|---|
+
+  | `skills/conflict-resolution/SKILL.md` | Remove undefined trigger invocation line
+  |
+
+  | `skills/git-workflow/SKILL.md` | Add conflict detection procedural step |
+
+
+  ## Out of Scope
+
+
+  - `conflict-resolution` task file content (resolution procedure is already documented)
+
+  - Other git-workflow Operating Protocol items
+
+
+  ---
+
+  🤖 OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:49:21+00:00'
-updated_at: '2026-12-03T19:49:21+00:00'
+updated_at: '2026-12-03T19:49:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/591
