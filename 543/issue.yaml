@@ -1,7 +1,19 @@
 title: 'Phase 2: Submodule Issue Closure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #541
+
+
+  Add submodule-aware closure to `issue-closure.md`. Detect issue references that
+  map to submodule content, route closure API calls to submodule `owner`/`repo` using
+  session-init mappings.
+
+
+  **Files affected:**
+
+  - `skills/git-workflow/tasks/cleanup/issue-closure.md`
+
+  - `skills/git-workflow/tasks/cleanup/verify-merge.md`'
 created_at: '2026-12-03T19:44:49+00:00'
-updated_at: '2026-12-03T19:44:49+00:00'
+updated_at: '2026-12-03T19:44:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/543
