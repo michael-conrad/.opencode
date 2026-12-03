@@ -1,8 +1,74 @@
 title: '[SPEC] plan writer must enforce three-part phase structure: pre-RED common
   → RED+green chains → post-RED/green'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe plan writer currently produces phases with a flat sequence\
+  \ of steps. There is no structural enforcement of the three natural phase sections:\
+  \ steps that run once before any items (pre-RED common), the per-item RED+green\
+  \ chains, and steps that run once after all items (post-RED/green). This leads to\
+  \ plans where pre-RED steps are duplicated per item, or post-RED steps are mixed\
+  \ into item chains.\n\n## Motivation\n\nThe #1301 plan revealed the problem: each\
+  \ RED+green item had its own coherence gate and pre-RED baseline duplicated. The\
+  \ fix was to move those to phase-level pre-RED common steps. But the plan writer\
+  \ has no structural enforcement for this — it relies on the plan author to get it\
+  \ right.\n\nA well-structured phase has exactly three sections:\n\n```\n## Phase\
+  \ N\n\n### Pre-RED Common (runs once per phase, before any items)\n- Coherence gate\n\
+  - Pre-RED baseline\n\n### Per-Item RED+green Chains\n- Item 1: RED → doublecheck\
+  \ → enforcement → GREEN → post-GREEN → structural → doublecheck → commit\n- Item\
+  \ 2: RED → doublecheck → enforcement → GREEN → post-GREEN → structural → doublecheck\
+  \ → commit\n- Item N: ...\n### Post-RED/green (runs once per phase, after all items)\n\
+  - VbC\n- Resolve models\n- Auditor 1\n- Auditor 2\n- Cross-validate\n- Regression\
+  \ check\n- Review prep\n```\n\n## Required Changes\n\n### plan-structure.md\n\n\
+  1. **Phase structure template (Step 4):** Replace flat step list with three-part\
+  \ phase structure:\n   - **Pre-RED Common** section — steps that run once per phase\
+  \ before any items. Mandatory steps: coherence gate, pre-RED baseline.\n   - **Per-Item\
+  \ RED+green Chains** section — each item gets its own numbered RED+green chain.\
+  \ Items are sequential, not parallel. Within each item, RED and GREEN are **separate\
+  \ steps** (not combined): `RED → doublecheck → enforcement → GREEN → post-GREEN\
+  \ → structural → doublecheck → commit`.\n   - **Post-RED/green** section — steps\
+  \ that run once per phase after all items complete. Mandatory steps: VbC, resolve-models,\
+  \ auditor 1, auditor 2, cross-validate, regression check, review prep.\n   - **Single-phase\
+  \ rule:** The three sections belong within ONE phase. Do not split into separate\
+  \ phases for pre-RED, chains, and post-RED.\n\n2. **Validation rules:** Add validation\
+  \ that:\n   - Pre-RED steps appear exactly once per phase (not duplicated per item)\n\
+  \   - Post-RED/green steps appear exactly once per phase (not duplicated per item)\n\
+  \   - RED+green chains are sequential (item N+1 starts after item N's commit)\n\
+  \   - No pre-RED or post-RED steps appear inside item chains\n   - RED and GREEN\
+  \ are separate steps within each chain (not combined)\n\n### create-and-validate.md\n\
+  \n3. **Checklist validation rules:** Update the 8 validation rules to include three-part\
+  \ phase structure check:\n   - Every phase has exactly one Pre-RED Common section\n\
+  \   - Every phase has exactly one Post-RED/green section\n   - RED+green chains\
+  \ are between Pre-RED and Post-RED sections\n   - Pre-RED steps are not duplicated\
+  \ across items\n   - Post-RED steps are not duplicated across items\n   - RED and\
+  \ GREEN steps are separate (not combined) within each chain\n\n## Affected Files\n\
+  \n| File | Change |\n|------|--------|\n| `skills/writing-plans/tasks/create/plan-structure.md`\
+  \ | Update Step 4 phase structure template to three-part format. Add validation\
+  \ rules for section boundaries. |\n| `skills/writing-plans/tasks/create/create-and-validate.md`\
+  \ | Update checklist validation rules to include three-part structure checks. |\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method\
+  \ |\n|----|-----------|---------------|---------------------|\n| SC-1 | plan-structure.md\
+  \ Step 4 defines three-part phase structure (Pre-RED Common, Per-Item RED+green\
+  \ Chains, Post-RED/green) | `string` | grep for \"Pre-RED Common\", \"Per-Item RED+green\
+  \ Chains\", \"Post-RED/green\" in plan-structure.md |\n| SC-2 | plan-structure.md\
+  \ has validation rules preventing pre-RED step duplication across items | `string`\
+  \ | grep for validation rule checking pre-RED steps appear once per phase |\n| SC-3\
+  \ | plan-structure.md has validation rules preventing post-RED/green step duplication\
+  \ across items | `string` | grep for validation rule checking post-RED/green steps\
+  \ appear once per phase |\n| SC-4 | create-and-validate.md has 3 validation rules\
+  \ for three-part structure (pre-RED section, post-RED section, chain ordering) |\
+  \ `string` | grep for all 3 rules in create-and-validate.md |\n| SC-5 | A plan generated\
+  \ with the updated writer produces phases with correct three-part structure | `behavioral`\
+  \ | Generate a test plan, verify pre-RED steps appear once, post-RED steps appear\
+  \ once, chains are between them |\n| SC-6 | plan-structure.md specifies RED and\
+  \ GREEN as separate steps within each item chain (not combined) | `string` | grep\
+  \ for \"RED and GREEN are separate steps\" or equivalent language in plan-structure.md\
+  \ |\n| SC-7 | create-and-validate.md validates that RED and GREEN are separate (not\
+  \ combined) steps within each chain | `string` | grep for validation rule checking\
+  \ RED/GREEN step separation in create-and-validate.md |\n| SC-8 | plan-structure.md\
+  \ specifies that the three sections belong within ONE phase (not split into separate\
+  \ phases) | `string` | grep for rule against splitting sections into separate phases\
+  \ |\n\n---\n**Plan:** See [plan.md](.opencode/.issues/1302/plan.md) for the implementation\
+  \ plan.\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
 created_at: '2026-12-03T20:24:47+00:00'
-updated_at: '2026-12-03T20:24:47+00:00'
+updated_at: '2026-12-03T20:24:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1302
