@@ -2,9 +2,63 @@ title: 'Pre-PR checklist gap: git-workflow-pr never mandates trunk-tip submodule
   capture'
 status: closed
 labels: []
-body: ''
+body: '## Regression observed
+
+
+  Repro''d today on NewSRX-Tech-LLC/CrossrefAbstracts (GitBucket), PR #27 (gb#26 scraper
+  watermark cutover). The top-level PR was cut with only the parent-repo source commits;
+  neither of the two dependent submodule pointers (CrossrefApi, DaoOfficeCrossref
+  — each exactly at trunk tip locally) was captured into the branch. Merge would have
+  left master''s dependent-pointer state ambiguous, and other checkouts would not
+  get the dependency work the PR''s build requires.
+
+
+  ## Why this is a deck gap, not an operator one-off
+
+
+  The `git-workflow-pr` pre-create checklist (skill item 2) enumerates: (a) implementation
+  commits per assigned item, (b) full green test suite, (c) fresh-context verify PASS.
+  None of the three covers submodule pointer currency. The `git-workflow-commit` pointer
+  rule ("a .opencode pointer change rides with real parent changes") governs how a
+  pointer *rides* — nothing in the deck fires the question "does this PR''s build
+  depend on submodule commits that are not in its diff?" at the PR boundary. So an
+  agent can satisfy every written gate and still cut the exact regression above; that
+  is what happened.
+
+
+  ## What got damaged downstream
+
+
+  - CrossrefAbstracts#28 (GitBucket) was filed first as the issue record with my initial
+  misdiagnosis of the fix location, then had to be patched twice in comments after
+  you, the developer, corrected me. Cost: three round trips that a deck-level gate
+  would have prevented entirely.
+
+
+  ## Requested change
+
+
+  One checklist item in `git-workflow-pr` item 2 (or a pointer-currency precondition
+  in `git-workflow-branch`/pre-PR verification, wherever the deck keeps it): **for
+  a parent-repo PR whose diff touches submodule-riding code, verify each dependent
+  submodule''s branch tip equals its `origin/<trunk>` tip — or capture the pointer
+  in a commit on the feature branch — before `pr create`.** Mechanically checkable
+  (a pointer-vs-remote-tip comparison), so it fits the deck''s existing structural-check
+  pattern.
+
+
+  ## Provenance
+
+
+  - Observed: 2026-10-07 session, CrossrefAbstracts PR #27 / gb#26.
+
+  - Reporter: Michael Conrad; fix commit in the affected repo: `0bd2075` (CrossrefApi@0ab480e,
+  DaoOfficeCrossref@cf10820).
+
+  - Filed by: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-10-09T18:19:39+00:00'
-updated_at: '2026-12-03T17:56:53+00:00'
+updated_at: '2026-12-03T19:01:24+00:00'
 closed_at: '2026-10-11T02:20:00+00:00'
 close_reason: duplicate
 duplicate_of: 2563
+remote_url: https://github.com/michael-conrad/.opencode/issues/2555
