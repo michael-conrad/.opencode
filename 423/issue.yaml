@@ -1,8 +1,90 @@
 title: Enforce FAIL=FAIL — No Orchestrator Override, No FAIL Justification, REVISE
   SPEC on ANY FAIL
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "---\nlabels: [bug, adversarial-audit]\nstatus: IDEA\n---\n\n# Enforce FAIL=FAIL\
+  \ — No Orchestrator Override, No FAIL Justification, REVISE SPEC on ANY FAIL\n\n\
+  ## Problem Statement\n\nThe current `adversarial-audit` SKILL.md allows the orchestrator\
+  \ to:\n\n1. \"Manually adjudicate\" auditor disagreements\n2. Argue that a FAIL\
+  \ is \"wrong\" based on external analysis\n3. Continue the audit cycle when ANY\
+  \ auditor returns FAIL\n\nThis violates the fundamental principle of adversarial\
+  \ auditing: **auditors are the final authority on their verdicts**. When an auditor\
+  \ returns FAIL, the correct response is to revise the spec, not argue about whether\
+  \ the FAIL is legitimate.\n\n### Critical Violation Example\n\n> Orchestrator: \"\
+  I'll manually adjudicate. Auditor A verified claim X, Auditor B failed claim X.\
+  \ Claim X is actually correct because [external analysis]. Both auditors verified\
+  \ Y. The FAIL is wrong. Continue to PASS.\"\n\nThis pattern is FORBIDDEN. The orchestrator\
+  \ may NEVER override auditor results.\n\n## Root Cause\n\nThe SKILL.md lacks absolute\
+  \ enforcement rules for consensus gate behavior. Current language allows room for\
+  \ orchestrator \"reasoning\" about FAIL results, which opens the door to:\n\n- Treating\
+  \ FAIL as a suggestion rather than a hard veto\n- Claiming consensus exists when\
+  \ auditors disagree\n- Bypassing the REVISE SPEC requirement through \"adjudication\"\
+  \n\n## Solution Requirements\n\n### Absolute Rules (No Exceptions)\n\n1. **Orchestrator\
+  \ may NEVER override auditor results** — their verdict is FINAL\n2. **FAIL always\
+  \ means REVISE THE SPEC** — no arguing, no justification, no \"the FAIL is wrong\"\
+  \n3. **A revised spec triggers a NEW audit cycle with fresh auditor selection**\
+  \ — no carryover of previous results\n4. **If ANY auditor shows ANY FAIL on ANY\
+  \ claim → HALT and report FAIL, then REVISE SPEC**\n5. **Only proceed to PASS when\
+  \ BOTH auditors show PASS on EVERY claim AND claim counts match exactly**\n6. **Disagreement\
+  \ = FAIL** — no \"consensus on facts\" loophole, no claiming \"both verified X therefore\
+  \ PASS\"\n7. **Claim count mismatch = FAIL** — if auditor A reports 13 claims and\
+  \ auditor B reports 12 claims, FAIL\n8. **Any parsing failure = FAIL** — if any\
+  \ auditor output cannot be parsed as JSON, FAIL\n9. **Any auditor timeout = FAIL**\
+  \ — no partial results, no \"one passed so we continue\"\n\n### Consensus Gate Definition\
+  \ (PASS Criteria)\n\nThe consensus gate returns PASS **iff ALL of the following\
+  \ are true:**\n\n```\nconsensus_gate_result = PASS\n  WHEN (\n    auditor_A.result\
+  \ == PASS\n    AND auditor_B.result == PASS\n    AND auditor_A.claim_count == auditor_B.claim_count\n\
+  \    AND auditor_A.parseable == true\n    AND auditor_B.parseable == true\n    AND\
+  \ no_claims_failed_in_either_auditor\n  )\n```\n\n**Any deviation from this formula\
+  \ → FAIL.**\n\n### REVISE SPEC Workflow\n\nWhen ANY auditor returns FAIL:\n\n1.\
+  \ **HALT immediately** — do not proceed to PASS\n2. **Report discrepancies** — list\
+  \ which claims failed, which auditors returned FAIL, claim count mismatches, parse\
+  \ failures, timeouts\n3. **REVISE THE SPEC** — the spec author must address the\
+  \ failures\n4. **NEW audit cycle** — re-run `adversarial-audit` with fresh auditor\
+  \ selection\n5. **No carryover** — previous audit results are discarded; each cycle\
+  \ starts clean\n\n### What is FORBIDDEN\n\n| Forbidden Pattern | Why It's Forbidden\
+  \ |\n|-------------------|-------------------|\n| \"I'll adjudicate this disagreement\"\
+  \ | Orchestrator cannot override auditors |\n| \"The FAIL is wrong because [reason]\"\
+  \ | FAIL is never \"wrong\" — it's a verdict |\n| \"Both auditors verified X, so\
+  \ X passes\" | Disagreement on ANY claim = FAIL for entire audit |\n| \"Auditor\
+  \ A timed out but B passed, continue\" | Timeout = FAIL, no partial results |\n\
+  | \"Auditor A's output couldn't be parsed, skip it\" | Parse failure = FAIL, no\
+  \ skipping |\n| \"The claim count mismatch is minor\" | Mismatch = FAIL, no \"minor\"\
+  \ exceptions |\n\n### Language to Remove from SKILL.md\n\n- \"Manually adjudicate\"\
+  \n- \"Orchestrator may analyze disagreement\"\n- \"Consensus on facts\"\n- \"External\
+  \ analysis\"\n- \"Determine if FAIL is correct\"\n- \"Override auditor result\"\n\
+  - \"Partial results\"\n- \"Skip unparseable output\"\n\n### Language to Add to SKILL.md\n\
+  \n```markdown\n## Consensus Gate Enforcement (CRITICAL)\n\n**\U0001F6AB ZERO TOLERANCE:\
+  \ The orchestrator may NEVER override auditor results.**\n\nWhen ANY auditor returns\
+  \ FAIL on ANY claim:\n1. HALT immediately — do not proceed\n2. Report discrepancies\
+  \ (failed claims, count mismatches, parse failures)\n3. REVISE THE SPEC — the spec\
+  \ author must address failures\n4. Trigger a NEW audit cycle with fresh auditor\
+  \ selection\n\n**PASS requires:**\n- BOTH auditors return PASS\n- BOTH auditors\
+  \ report identical claim counts\n- BOTH outputs parse successfully\n- NO claims\
+  \ fail in either auditor\n\n**Anything else → FAIL.**\n\n### Consensus Gate States\n\
+  \n| Auditor A | Auditor B | Claim Counts Match? | Parseable? | Timeout? | Result\
+  \ |\n|-----------|-----------|---------------------|------------|-----------|--------|\n\
+  | PASS | PASS | Yes | Both Yes | Neither | **PASS** |\n| PASS | FAIL | Any | Any\
+  \ | Any | **FAIL** |\n| FAIL | PASS | Any | Any | Any | **FAIL** |\n| FAIL | FAIL\
+  \ | Any | Any | Any | **FAIL** |\n| Any | Any | No | Any | Any | **FAIL** |\n| Any\
+  \ | Any | Any | One No | Any | **FAIL** |\n| Any | Any | Any | Any | Either | **FAIL**\
+  \ |\n\n**No exceptions. No \"adjudication.\" No \"consensus on facts.\" FAIL means\
+  \ REVISE SPEC.**\n```\n\n## Acceptance Criteria\n\n- [ ] SKILL.md updated with FAIL=FAIL\
+  \ enforcement rules\n- [ ] yaml+symbolic rules added for each enforcement point\n\
+  - [ ] Consensus gate definition: PASS iff (both PASS AND no claims FAIL AND claim\
+  \ counts match AND both parseable)\n- [ ] Orchestrator override explicitly FORBIDDEN\
+  \ with critical violation markers\n- [ ] REVISE SPEC workflow documented: on FAIL\
+  \ → halt → report discrepancies → revise spec → NEW audit cycle\n- [ ] No \"adjudication\"\
+  \ or \"manual review\" language — auditors are FINAL\n- [ ] Claim count mismatch\
+  \ = FAIL rule added\n- [ ] Parse failure = FAIL rule added\n- [ ] Timeout = FAIL\
+  \ rule added\n- [ ] Disagreement = FAIL rule added (no \"consensus on facts\" loophole)\n\
+  \n## Impact\n\nThis fix prevents orchestrators from:\n- Bypassing hard FAIL results\
+  \ through \"adjudication\"\n- Claiming PASS when auditors disagree\n- Continuing\
+  \ audit cycles without spec revision\n- Accepting incomplete audit results (parse\
+  \ failures, timeouts)\n\n## Related Guidelines\n\n- `000-critical-rules.md` — Zero\
+  \ tolerance enforcement\n- `065-verification-honesty.md` — Verification honesty\
+  \ principles\n- `verification-before-completion` skill — Success criteria verification\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:35:50+00:00'
-updated_at: '2026-12-03T19:35:50+00:00'
+updated_at: '2026-12-03T19:35:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/423
