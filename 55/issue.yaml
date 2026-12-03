@@ -1,7 +1,94 @@
 title: '[SPEC] Add PR Merge Boundary Requirements to Spec, Plan, and Issue Deliverables'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe skill deck's spec, plan, and issue-operations skills currently\
+  \ produce deliverables (specs, plans, issues) that contain no information about\
+  \ PR merge boundaries or dependency ordering. This means agents implementing a plan\
+  \ have no formal way to know that they must halt until an upstream dependency is\
+  \ merged.\n\nThis spec adds PR merge boundary requirements to the `spec-creation`,\
+  \ `writing-plans`, and `issue-operations` skill deliverables, and updates their\
+  \ `yaml+symbolic` v2.0 models to include `pr_boundaries` as a mandatory section\
+  \ when dependencies exist.\n\nPart of [SPEC] Skill Deck Formal Analysis Engine and\
+  \ Rewrite #36. Cross-cutting — affects all future specs and plans.\n\nDepends on:\
+  \ #37 (schema must support `pr_boundaries` section).\n\n## Problem\n\nWhen spec\
+  \ #38 says \"PR1 must merge before any skill rewrite begins,\" that requirement\
+  \ lives in a GitHub issue comment. An agent implementing #42 (divide-and-conquer)\
+  \ under a `writing-plans`-produced plan won't check #38's comments — it reads the\
+  \ plan body.\n\nThe plan body currently has no formal mechanism to express:\n\n\
+  1. \"This plan requires PR1 to be merged before implementation starts\"\n2. \"Phase\
+  \ 2 of this plan requires PR2 to be merged before Phase 2 begins\"\n3. \"Halting\
+  \ at each merge boundary is a CRITICAL requirement, not a suggestion\"\n\n## Scope\n\
+  \n### 1. Schema Extension: `pr_boundaries` Section\n\nAdd to `yaml+symbolic` v2.0\
+  \ schema:\n\n```yaml\npr_boundaries:\n  - pr: \"PR1\"\n    includes: [\"#38\", \"\
+  #39\"]\n    description: \"Schema & Registry Infrastructure\"\n    must_be_merged_before:\
+  \ [\"#40\", \"#41\", \"#42\", \"#43\", \"#45\", \"#46\", \"#47-#54\"]\n    halt_reason:\
+  \ \"schema and lint engine must exist before contract definitions can be written\"\
+  \n    self_enforcing: true  # skildeck lint will fail with \"contract unresolvable\"\
+  \ if boundary is violated\n    \n  - pr: \"PR2\"\n    includes: [\"#40\", \"#41\"\
+  ]\n    description: \"approval-gate + git-workflow\"\n    must_be_merged_before:\
+  \ [\"#42\", \"#43\", \"#45\", \"#46\"]\n    halt_reason: \"post(verify-authorization)\
+  \ ⊨ pre(pre-work) contract boundary must be aligned\"\n    self_enforcing: true\n\
+  \    \n  - pr: \"PR3\"\n    includes: [\"#42\", \"#43\", \"#45\", \"#46\"]\n   \
+  \ description: \"Remaining P0 dispatch chain\"\n    must_be_merged_before: [\"#47-#54\"\
+  ]\n    halt_reason: \"full dispatch chain contract boundary must be complete before\
+  \ P1-P5 pre conditions\"\n    self_enforcing: true\n```\n\n### 2. `spec-creation`\
+  \ Skill Update\n\nAdd to the spec deliverable format a mandatory section when dependencies\
+  \ exist:\n\n```markdown\n## PR Merge Boundaries\n\n| Boundary | Issues | Must Merge\
+  \ Before | Self-Enforcing |\n|----------|--------|--------------------|----------------|\n\
+  | PR1 | #38, #39 | All P0-P5 | Yes — `skildeck lint` fails with \"contract unresolvable\"\
+  \ |\n| PR2 | #40, #41 | #42-#46 | Yes — contract alignment required |\n| PR3 | #42-#46\
+  \ | #47-#54 | Yes — pre/post entailment required |\n```\n\nWhen a spec has no dependencies\
+  \ on other specs/plans, this section can be omitted.\n\n### 3. `writing-plans` Skill\
+  \ Update\n\nAdd to the plan deliverable format:\n\n```yaml+symbolic\npr_boundaries:\n\
+  \  - phase: 1\n    pr: \"PR1\"\n    must_be_merged_before_starting: true\n    contract_dependencies:\n\
+  \      - \"yaml+symbolic schema v2.0 in codebase\"\n      - \"skildeck lint --skill\
+  \ <this-skill> passes\"\n```\n\nEach phase in the plan includes:\n- Whether it requires\
+  \ a prior PR to be merged\n- What contract dependencies must exist in the codebase\n\
+  - Whether the boundary is self-enforcing (lint will fail) or manual (agent must\
+  \ halt)\n\n### 4. `issue-operations` Skill Update\n\nWhen creating sub-issues from\
+  \ a plan, include merge boundary information in the issue body:\n\n```markdown\n\
+  ## PR Merge Boundary (CRITICAL — HALT until merged)\n\nThis issue is part of **PR2**\
+  \ (approval-gate + git-workflow). It MUST NOT begin \nimplementation until PR1 (#38\
+  \ + #39) is merged to dev.\n\n**Self-enforcement**: `skildeck lint --skill <this-skill>`\
+  \ will fail with CRITICAL \n\"contract unresolvable\" if PR1 is not merged. The\
+  \ boundary is impossible to \nbypass silently.\n\n**Manual enforcement**: If `skildeck\
+  \ lint` is not run, the agent MUST halt at \nthis boundary and wait for the developer\
+  \ to confirm the prior PR is merged.\n```\n\n### 5. `approval-gate` Skill Update\n\
+  \nAdd a verification step to `verify-authorization` that checks merge boundaries:\n\
+  \n```yaml+symbolic\ntasks:\n  - skill: approval-gate\n    task: verify-authorization\n\
+  \    # ... existing pre/post conditions ...\n    gates:\n      # ... existing gates\
+  \ ...\n      - condition: \"pr_boundary_merged == true\"\n        on_fail: HALT\n\
+  \        critical_violation: \"CRITICAL: Implementing Before PR Merge Boundary\"\
+  \n        evidence_artifacts:\n          - name: merge_status\n            type:\
+  \ api_response\n            verification: \"github api merge status for required\
+  \ PR\"\n```\n\nThis makes merge boundary enforcement part of the authorization gate\
+  \ itself — an agent cannot proceed past `verify-authorization` if the required upstream\
+  \ PR is not merged.\n\n### 6. `divide-and-conquer` Skill Update\n\nAdd to `assemble-work`\
+  \ a merge boundary check before dispatching sub-agents:\n\n```yaml+symbolic\ntasks:\n\
+  \  - skill: divide-and-conquer\n    task: assemble-work\n    # ... existing pre/post\
+  \ conditions ...\n    gates:\n      # ... existing gates ...\n      - condition:\
+  \ \"required_pr_boundaries_merged == true\"\n        on_fail: HALT\n        critical_violation:\
+  \ \"CRITICAL: Bypassing PR Merge Boundary\"\n```\n\n## Behavioral Testing Design\n\
+  \nFor `spec-creation`:\n- **RED**: Spec produced without PR merge boundary section\
+  \ when dependencies exist\n- **GREEN**: Spec produced with `pr_boundaries` section\
+  \ listing all required merge boundaries\n\nFor `writing-plans`:\n- **RED**: Plan\
+  \ produced without `pr_boundaries` in yaml+symbolic block when dependencies exist\n\
+  - **GREEN**: Plan produced with `pr_boundaries` listing contract dependencies per\
+  \ phase\n\nFor `approval-gate`:\n- **RED**: Agent proceeds past `verify-authorization`\
+  \ when required PR is not merged\n- **GREEN**: Agent halts at `verify-authorization`\
+  \ and reports which PR must be merged first\n\nFor `divide-and-conquer`:\n- **RED**:\
+  \ Agent dispatches sub-agents when required PR boundary is not merged\n- **GREEN**:\
+  \ Agent halts at `assemble-work` and reports which PR must be merged first\n\n**Model**:\
+  \ ollama-cloud ~27b\n\n## Acceptance Criteria\n\n- [ ] `spec-creation` skill includes\
+  \ `pr_boundaries` section in spec deliverables when dependencies exist\n- [ ] `writing-plans`\
+  \ skill includes `pr_boundaries` in `yaml+symbolic` block in plan deliverables\n\
+  - [ ] `issue-operations` skill includes merge boundary information in sub-issue\
+  \ bodies\n- [ ] `approval-gate` `verify-authorization` includes PR merge boundary\
+  \ gate\n- [ ] `divide-and-conquer` `assemble-work` includes PR merge boundary gate\n\
+  - [ ] `skildeck lint` detects missing `pr_boundaries` sections as MEDIUM findings\n\
+  - [ ] Behavioral GREEN test: agent halts at merge boundary and reports required\
+  \ PR\n- [ ] Behavioral RED test: agent that bypasses merge boundary produces CRITICAL\
+  \ violation\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:09:33+00:00'
-updated_at: '2026-12-03T19:09:33+00:00'
+updated_at: '2026-12-03T19:09:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/55
