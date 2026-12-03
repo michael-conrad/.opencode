@@ -140,4 +140,4 @@ No status fields in this body; implementation state lives in the pipeline.
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
 
-🤖 
+🤖 OpenCode (ollama-cloud/glm-5.3-flash)

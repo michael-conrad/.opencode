@@ -1,7 +1,113 @@
 title: '[PLAN] Dark Prose Reference Card — create .opencode/guidelines/250-dark-prose-reference.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [PLAN] Dark Prose Reference Card
+
+
+  **Parent spec:** #627
+
+
+  ## Authorization
+
+
+  - **Authorization scope:** for_pr (halt_at: pr_created)
+
+  - **Authorization source:** User approved #627 for PR on 2026-05-17
+
+  - **Cascade type:** spec-to-plan auto-approve per approval-gate-001a-cascade
+
+
+  ## Items
+
+
+  ### Item 1: Create reference card at `.opencode/guidelines/250-dark-prose-reference.md`
+
+
+  - Write all 8 sections per spec #627
+
+  - Section 1: Catalog all 6 patterns (dark-prose-001 through 006) with definitions
+
+  - Section 2: Selection matrix — 13 rows (12 original + spec body row)
+
+  - Section 3: All 6 formula variants including dark-prose-006 agency-respecting identity
+  frame
+
+  - Section 4: Non-Compliance Handling (DEFERRED)
+
+  - Section 5: Conflict Resolution — source spec wins
+
+  - Section 6: Version tracking table
+
+  - Section 7: Reference card auto-detection
+
+  - Section 8: Adding new patterns + deprecation protocol
+
+  - Verify against SC-1 through SC-7, SC-11 through SC-13, SC-18 through SC-20
+
+
+  ### Item 2: Add INDEX.md entry
+
+
+  - Add row to guidelines INDEX.md for `250-dark-prose-reference.md`
+
+  - Verify SC-8
+
+
+  ### Item 3: Add AGENTS.md entry
+
+
+  - Add row to Guidelines Structure table
+
+  - Verify SC-9
+
+
+  ### Item 4: Behavioral enforcement tests
+
+
+  - Write behavioral RED tests for SC-10, SC-14, SC-15, SC-16, SC-17, SC-21
+
+  - Implement GREEN: make each SC pass
+
+
+  ## Files Changed
+
+
+  - `.opencode/guidelines/250-dark-prose-reference.md` (new)
+
+  - `.opencode/guidelines/INDEX.md` — Add entry
+
+  - `.opencode/AGENTS.md` — Add row
+
+
+  ## Phase Structure
+
+
+  | Phase | Items | Description |
+
+  |-------|-------|-------------|
+
+  | Phase 1 | Item 1 | Create reference card |
+
+  | Phase 2 | Items 2-3 | Update INDEX.md and AGENTS.md |
+
+  | Phase 3 | Item 4 | Behavioral enforcement tests |
+
+
+  ## Out of Scope
+
+
+  - Changes to existing skill/guideline files beyond INDEX.md and AGENTS.md table
+  entries
+
+  - Enforcement gate implementation (#641)
+
+
+  ## Success Criteria
+
+
+  The plan is faithful to spec #627. All 21 SCs from the spec apply.
+
+  '
 created_at: '2026-12-03T19:55:47+00:00'
-updated_at: '2026-12-03T19:55:47+00:00'
+updated_at: '2026-12-03T19:55:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/678
