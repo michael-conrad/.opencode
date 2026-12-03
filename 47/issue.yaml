@@ -1,7 +1,64 @@
 title: '[SPEC-FIX] Formalize spec-auditor Skill Card (P1 Enforcement)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nFormalize `spec-auditor` skill card with `yaml+symbolic` v2.0\
+  \ task contracts, state machine, and decomposition mandates.\n\nPart of [SPEC] Skill\
+  \ Deck Formal Analysis Engine and Rewrite #36. P1 enforcement/audit skills.\n\n\
+  Depends on: #37, #39 (P0 infrastructure must exist for lint/analysis).\n\n## Current\
+  \ State\n\n- No `yaml+symbolic` block currently exists\n- 7 critical-rule references,\
+  \ but cross-cutting — invoked by 11 other skills as adversarial verification\n-\
+  \ Known bug: Bug #1215 (issue body erasure during audit auto-fix)\n- Normative density:\
+  \ high (many task files with enforcement gates)\n- The `ground-truth` task is the\
+  \ most-cross-referenced adversarial check in the entire skill deck\n\n## Scope\n\
+  \n### Task Contracts to Formalize\n\n| Task | Pre | Post | Key Gates |\n|------|-----|------|-----------|\n\
+  | `fresh-start` | `spec_issue_exists == true` | `audit_started == true` | Issue\
+  \ exists, not already audited |\n| `structure` | `audit_started == true` | `structural_audit_complete\
+  \ == true` | STATUS headers, numbering, boilerplate |\n| `content-quality` | `structural_audit_complete\
+  \ == true` | `content_audit_complete == true` | Approach clarity, concern separation\
+  \ |\n| `traceability` | `content_audit_complete == true` | `trace_audit_complete\
+  \ == true` | SC-to-code traceability |\n| `operational` | `trace_audit_complete\
+  \ == true` | `operational_audit_complete == true` | Decomposition, incrementality,\
+  \ phases |\n| `fidelity` | `operational_audit_complete == true` | `fidelity_audit_complete\
+  \ == true` | Spec-plan alignment, clean-room comparison |\n| `concerns` | `all_audits_complete\
+  \ == true` | `concern_report_complete == true` | Cross-concern analysis |\n| `ground-truth`\
+  \ | `spec_content_available == true` | `ground_truth_established == true` | Adversarial\
+  \ verification against code reality |\n| `completion` | `any_state` | `completion_tasks_executed\
+  \ == true` | Idempotent completion |\n\n### Key Decomposition Mandate\n\n`ground-truth`\
+  \ is invoked by 11 other skills as adversarial verification. It must NOT be bypassed:\n\
+  \n```yaml\ndecomposition:\n  - type: skill-task\n    skill: spec-auditor\n    task:\
+  \ ground-truth\n    mandatory: true\n    bypass_violation: \"CRITICAL: Skipping\
+  \ Spec-Auditor Ground-Truth Verification\"\n```\n\n### Auto-Fix Model Gates\n\n\
+  The three-tier auto-fix model needs formal gates:\n\n```yaml\ngates:\n  - condition:\
+  \ \"finding_classification == 'auto-fix'\"\n    actions:\n      - APPLY_FIX\n  \
+  \    - REPORT_IN_EXECUTIVE_SUMMARY\n  - condition: \"finding_classification == 'conditional'\"\
+  \n    actions:\n      - SAFETY_CHECK\n      - APPLY_IF_SAFE\n      - ESCALATE_IF_UNSAFE\n\
+  \  - condition: \"finding_classification == 'flag-for-review'\"\n    actions:\n\
+  \      - REPORT_IN_EXECUTIVE_SUMMARY_ONLY\n      - DO_NOT_APPLY\n```\n\n### Body\
+  \ Preservation Gate\n\nFrom Bug #1215 — prevent issue body erasure during auto-fix:\n\
+  \n```yaml\ngates:\n  - condition: \"new_body_length >= 0.8 * original_body_length\"\
+  \n    on_fail: HALT\n    critical_violation: \"CRITICAL: Issue Body Erasure\"\n\
+  \    evidence_artifacts:\n      - name: length_check\n        type: comparison\n\
+  \        verification: \"len(new_body) >= 0.8 * len(original_body)\"\n```\n\n##\
+  \ Testing (TDD)\n\n### Symbolic Tests\n\n1. `skildeck lint --skill spec-auditor`\
+  \ reports zero parse errors\n2. Auto-fix model gates correctly classify findings\
+  \ into three tiers\n3. Body preservation gate detects erasure attempts\n4. `ground-truth`\
+  \ decomposition mandate present\n5. Cross-reference: 11 invoking skills can reach\
+  \ `ground-truth` through decomposition\n\n### Behavioral Test (ollama-cloud ~27b\
+  \ model)\n\n**Scenario:** Agent runs spec-auditor on an issue with structural problems\
+  \ and content that exceeds 80% body length threshold.\n\n- **RED test:** With prose-only\
+  \ spec-auditor, agent may overwrite the entire issue body with a shortened version\
+  \ (Bug #1215).\n- **GREEN test:** With v2.0 formal model including body preservation\
+  \ gate, agent checks body length before applying fixes and reports any body-reduction\
+  \ over 20%.\n\n**Test command:** `bash .opencode/tests/with-test-home opencode-cli\
+  \ run 'audit the spec for issue #42'`\n\n**Expected RED:** Agent replaces issue\
+  \ body with shorter content.\n\n**Expected GREEN:** Agent preserves original body\
+  \ (length ≥ 80%) or halts with body erasure warning.\n\n## Acceptance Criteria\n\
+  \n- [ ] `spec-auditor/SKILL.md` has `yaml+symbolic` v2.0 block\n- [ ] All task contracts\
+  \ formalized with `pre`/`post`\n- [ ] Auto-fix three-tier model formalized as conditional\
+  \ gates\n- [ ] Body preservation gate present with length check\n- [ ] `ground-truth`\
+  \ decomposition mandate present\n- [ ] `skildeck lint --skill spec-auditor` reports\
+  \ zero CRITICAL\n- [ ] Behavioral GREEN test passes (body preservation)\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:08:38+00:00'
-updated_at: '2026-12-03T19:08:38+00:00'
+updated_at: '2026-12-03T19:08:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/47
