@@ -1,7 +1,81 @@
 title: '[PLAN] Fix YAML frontmatter for 4 invisible skills'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for Spec #400
+
+
+  **Spec:** [Skill card YAML frontmatter broken — 4 skills invisible to opencode discovery](https://github.com/michael-conrad/.opencode/issues/400)
+
+
+  **Scope:** Single-task (4 files, same type of fix)
+
+
+  ---
+
+
+  ### Phase 1: Fix YAML frontmatter in 3 broken skill cards
+
+
+  Quote the `description` field in YAML frontmatter for skills where unquoted colons
+  cause parse errors:
+
+
+  | File | Fix |
+
+  |------|-----|
+
+  | `.opencode/skills/approval-gate/SKILL.md` | Quote `description` value (contains
+  `Triggers on:`) |
+
+  | `.opencode/skills/using-git-worktrees/SKILL.md` | Quote `description` value (contains
+  `Triggers on:`) |
+
+  | `.opencode/skills/sre-runbook/SKILL.md` | Quote `description` value (contains
+  `Triggers on:`) |
+
+
+  ### Phase 2: Create SKILL.md for completion-core
+
+
+  Create `.opencode/skills/completion-core/SKILL.md` with valid YAML frontmatter.
+  The existing `completion-core.md` content becomes the body below the frontmatter,
+  or the new SKILL.md references/includes it.
+
+
+  ### Phase 3: Verify all 4 skills are discoverable
+
+
+  1. Run `python3 -c "import yaml; yaml.safe_load(open(f).read().split(''---'',2)[1])"`
+  for each of the 3 fixed SKILL.md files — must succeed without error
+
+  2. Verify `.opencode/skills/completion-core/SKILL.md` exists
+
+  3. Confirm no regression — all other currently-discoverable skills remain parseable
+
+
+  ---
+
+
+  **Success Criteria Traceability:**
+
+
+  | SC | Phase |
+
+  |----|-------|
+
+  | SC-1 | Phase 1 |
+
+  | SC-2 | Phase 2 |
+
+  | SC-3 | Phase 3 |
+
+  | SC-4 | Phase 3 |
+
+
+  **Stacking:** Single-task → single branch `feature/400-skill-card-yaml-fix`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:34:28+00:00'
-updated_at: '2026-12-03T19:34:28+00:00'
+updated_at: '2026-12-03T19:34:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/402
