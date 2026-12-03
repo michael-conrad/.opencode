@@ -4,3 +4,21 @@ number: 1607
 title: Phase 0 — Behavioral tests RED
 github_url: https://github.com/michael-conrad/.opencode/issues/1607
 status: closed
+body: 'Write behavioral enforcement tests in RED state before any implementation changes.
+
+
+  **Parent plan:** [#1602](https://github.com/michael-conrad/.opencode/issues/1602)
+
+  **SC:** SC-9
+
+  **Files:** `.opencode/tests/behaviors/farmage-pattern.sh`, `cross-skill-conflicts.sh`,
+  `exclusion-clauses.sh`
+
+  **Dependencies:** None (pre-phase)
+
+  **Exit:** All 3 behavioral tests exist and FAIL when run against current codebase
+
+
+  🤖 OpenCode (deepseek-v4-flash) created'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1607
+updated_at: '2026-12-03T18:48:28+00:00'
