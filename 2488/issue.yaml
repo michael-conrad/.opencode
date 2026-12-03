@@ -1,8 +1,73 @@
 title: '[BUG] git-workflow-pr canonical dispatch string routes to nonexistent task
   card create.md — non-deterministic sub-agent routing'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.opencode/.issues/2488/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2488)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2488/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  Two clean-room sub-agent dispatches using the canonical dispatch string `execute
+  create task from git-workflow-pr` routed differently: the first self-corrected via
+  directory search to `pr-creation.md` and succeeded; the second strictly applied
+  the missing-task-card rule (critical-rules-074), found no `create.md` in `.opencode/skills/git-workflow-pr/tasks/`,
+  and HALTED with an investigation report. Non-deterministic routing from a validated
+  plan''s dispatch string is a routing-defect vector. Discovered during NewsRx/hermes#403''s
+  post-implementation PR-update step.
+
+
+  ## Scope
+
+
+  - Fix the canonical dispatch vocabulary for the PR-creation step so it deterministically
+  resolves to an existing task card (`pr-creation.md`)
+
+  - Align the implementation-workflow reference card''s PR-creation dispatch string
+  with the actual task inventory
+
+
+  **Out of scope:** renaming/restructuring other task cards; changes to critical-rules-074
+  behavior (the halting sub-agent was strictly correct); behavioral enforcement test
+  rewrites beyond what the fix requires.
+
+
+  ## Approach
+
+
+  Two remediation options: (a) update the implementation-workflow reference card''s
+  canonical PR-creation dispatch string to name `pr-creation` explicitly, or (b) add
+  a `create.md` alias/redirect task card inside `.opencode/skills/git-workflow-pr/tasks/`.
+  Option (a) is preferred — it removes the false reference at its source rather than
+  adding a compatibility shim. Actual task inventory today: `completion.md`, `pair-pr-creation.md`,
+  `post-implementation.md`, `pr-creation.md`, `pr-creation/` (`create-pr.md`, `enforcement-gate.md`,
+  `squash-push.md`), `review-prep.md`, `review-prep/`.
+
+
+  ## Impact
+
+
+  - Risk 1: pipelines re-dispatching validated plan steps HALT non-deterministically
+  — mitigation: single deterministic string via option (a).
+
+  - Risk 2: silent sub-agent drift (search-based self-correction masks the defect)
+  — mitigation: the defect report preserves both observed outcomes for regression
+  testing.
+
+  - Dependency: fix must land in `.opencode` repo and propagate via submodule pointer
+  per the pointer-update policy.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3)
+
+  '
 created_at: '2026-12-03T20:35:25+00:00'
-updated_at: '2026-12-03T20:35:25+00:00'
+updated_at: '2026-12-03T20:35:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2488
