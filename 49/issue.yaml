@@ -1,7 +1,158 @@
 title: '[SPEC-FIX] Formalize Audit Triad Skill Cards (P1 Enforcement)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Formalize `coherence-auditor`, `plan-fidelity-auditor`, and `concern-separation-auditor`
+  skill cards with `yaml+symbolic` v2.0 task contracts. These three skills form the
+  audit triad — coherence-auditor orchestrates, plan-fidelity-auditor and concern-separation-auditor
+  are invoked as subtasks.
+
+
+  Part of [SPEC] Skill Deck Formal Analysis Engine and Rewrite #36. P1 enforcement/audit
+  skills.
+
+
+  Depends on: #37, #39.
+
+
+  Grouping these three skills because they share tight coupling: plan-fidelity-auditor
+  and concern-separation-auditor are both invoked by spec-auditor''s `fidelity` and
+  `concerns` subtasks, and their contracts must be consistent.
+
+
+  ## Current State
+
+
+  - None of the three skills have `yaml+symbolic` blocks
+
+  - `coherence-auditor` is the orchestrator for guideline-skill drift detection
+
+  - `plan-fidelity-auditor` performs clean-room plan generation and comparison
+
+  - `concern-separation-auditor` checks phase independence and cross-concern detection
+
+  - All three are invoked as subtasks by `spec-auditor`
+
+
+  ## Scope
+
+
+  ### coherence-auditor Task Contracts
+
+
+  | Task | Pre | Post | Key Gates |
+
+  |------|-----|------|-----------|
+
+  | `extract-scan` | `guidelines_available == true` | `extraction_complete == true`
+  | Scan all guideline files for procedure candidates |
+
+  | `extract-analyze` | `extraction_complete == true` | `analysis_complete == true`
+  | Classify extracted procedures as skill candidates |
+
+  | `maintenance-detect` | `guidelines_changed == true` | `drift_detected == true
+  OR no_drift == true` | Detect divergence between guidelines and skills |
+
+  | `maintenance-verify` | `drift_detected == true` | `drift_verified == true` | Confirm
+  drift patterns are genuine |
+
+  | `create-report` | `any_state` | `report_produced == true` | Produce drift report
+  |
+
+
+  ### plan-fidelity-auditor Task Contracts
+
+
+  | Task | Pre | Post | Key Gates |
+
+  |------|-----|------|-----------|
+
+  | `audit` | `spec_and_plan_available == true` | `fidelity_audit_complete == true`
+  | Full plan fidelity audit |
+
+  | `compare` | `clean_room_generated == true` | `comparison_complete == true` | Clean-room
+  comparison |
+
+  | `report` | `comparison_complete == true` | `report_produced == true` | Produce
+  fidelity report |
+
+  | `sub-issue-fidelity` | `plan_has_sub_issues == true` | `sub_issue_fidelity_checked
+  == true` | Sub-issue alignment check |
+
+
+  ### concern-separation-auditor Task Contracts
+
+
+  | Task | Pre | Post | Key Gates |
+
+  |------|-----|------|-----------|
+
+  | `audit-phases` | `plan_available == true` | `phase_audit_complete == true` | Check
+  phase independence |
+
+  | `check-independence` | `phases_identified == true` | `independence_checked ==
+  true` | Verify no cross-concern dependencies |
+
+  | `concern-coverage` | `independence_checked == true` | `coverage_checked == true`
+  | Verify all concerns addressed |
+
+
+  ## Testing (TDD)
+
+
+  ### Symbolic Tests
+
+
+  1. `skildeck lint --skill coherence-auditor` reports zero parse errors
+
+  2. `skildeck lint --skill plan-fidelity-auditor` reports zero parse errors
+
+  3. `skildeck lint --skill concern-separation-auditor` reports zero parse errors
+
+  4. Cross-skill entailment: `post(spec-auditor/fidelity) ⊨ pre(plan-fidelity-auditor/compare)`
+  holds
+
+  5. Cross-skill entailment: `post(spec-auditor/concerns) ⊨ pre(concern-separation-auditor/audit-phases)`
+  holds
+
+
+  ### Behavioral Test (ollama-cloud ~27b model)
+
+
+  For `coherence-auditor` — the most likely to be invoked standalone:
+
+
+  **Scenario:** Agent is asked to check if guidelines and skills are in sync.
+
+
+  - **RED test:** With prose-only coherence-auditor, agent may produce drift findings
+  without verifying against actual skill content.
+
+  - **GREEN test:** With v2.0 formal model, agent verifies findings against live skill
+  content before reporting drift patterns.
+
+
+  **Test command:** `bash .opencode/tests/with-test-home opencode-cli run ''check
+  guideline-skill coherence''`
+
+
+  ## Acceptance Criteria
+
+
+  - [ ] All three skills have `yaml+symbolic` v2.0 blocks
+
+  - [ ] All task contracts formalized with `pre`/`post`
+
+  - [ ] Cross-skill entailment holds between spec-auditor and both subtask skills
+
+  - [ ] `skildeck lint` reports zero CRITICAL for all three skills
+
+  - [ ] Behavioral GREEN test passes for coherence-auditor
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:08:52+00:00'
-updated_at: '2026-12-03T19:08:52+00:00'
+updated_at: '2026-12-03T19:08:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/49
