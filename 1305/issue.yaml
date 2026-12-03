@@ -2,13 +2,50 @@ number: 1305
 title: 'Bug: Incorrect Scope Classification Blocks Technical Investigation Capability
   Under for_analysis'
 status: closed
-labels: '[{"name": "bug", "color": "d73a4a", "description": "Something isn''t working"},
-  {"name": "spec", "color": "ededed", "description": ""}, {"name": "investigation",
-  "color": "ededed", "description": ""}, {"name": "governance", "color": "ededed",
-  "description": ""}]'
+labels:
+- bug
+- spec
+- investigation
+- governance
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: for_analysis scope-classification ceremony retired
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:42:37+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1305
+body: "# Bug Report: Incorrect Scope Classification Blocks Technical Investigation\n\
+  \n## Issue Type\nBUG / Spec Fix Required\n\n## Problem Description\nThe project\
+  \ guidelines incorrectly classify legitimate technical investigation capabilities\
+  \ as \"implementation work,\" preventing users from understanding the codebase under\
+  \ `for_analysis` scope. This is a governance/structure gap that limits user capabilities\
+  \ when investigating the codebase without requiring authorization.\n\n### Technical\
+  \ Investigation Blocked by Incorrect Scope Classification\n- Current guidelines\
+  \ distinguish between analysis and implementation work  \n- Implementation requires\
+  \ `for_implementation` or higher authorization, blocking investigation\n- Users\
+  \ need read-only exploration capability to understand system behavior before implementing\
+  \ changes\n- This violates the principle that investigation should be allowed under\
+  \ `for_analysis` scope\n\n### Governance Framework Bug in Scope Classification\n\
+  - Guidelines incorrectly treat technical investigation as implementation work\n\
+  - This is a bug in the governance framework, not intentional design\n- Limits user\
+  \ capabilities incorrectly through overly restrictive classification\n- Prevents\
+  \ users from understanding how the codebase functions before making changes\n\n\
+  ## Steps to Reproduce\n\n1. Developer attempts to investigate codebase structure\
+  \ without authorization\n2. Guidelines class the investigation as \"implementation\
+  \ work\" requiring `for_implementation`\n3. User cannot explore files, understand\
+  \ architecture, or run verification tests\n4. Without access to technical investigation\
+  \ capabilities under `for_analysis`, user cannot:\n   - Read and analyze source\
+  \ code for understanding\n   - Explore system dependencies and behavior\n   - Verify\
+  \ functionality before making changes\n5. This creates a barrier to productive interaction\
+  \ with the codebase\n\n## Impact on Users\n\nUsers who need to understand the codebase\
+  \ without authorization are negatively impacted because:\n- Cannot explore, read,\
+  \ or understand project architecture\n- Cannot verify system behavior before planning\
+  \ implementation\n- Are limited in their ability to provide meaningful feedback\
+  \ about the code\n- This creates an unnecessary friction point in the development\
+  \ process preventing normal investigation and understanding phase that precedes\
+  \ responsible implementation\n\n## Technical Investigation Needs Access\n\nThe bug\
+  \ report should be filed in the correct repository (.opencode) where AI agent guidelines\
+  \ are defined to properly track governance issues impacting user capabilities.\n\
+  \nReference Issues:\n- Issue #1348 was created in wrong repository (snea-shoebox-editor)\n\
+  - Should be migrated to .opencode/.issues/ directory\n- This is a critical governance\
+  \ issue affecting all users of the opencode framework"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1305
