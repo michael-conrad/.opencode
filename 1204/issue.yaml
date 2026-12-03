@@ -2,10 +2,130 @@ number: 1204
 title: '[SPEC] convert self-policing "agent MUST" rules to dispatch-table SCs verified
   by clean-room VbC sub-agent'
 status: closed
-labels: '[]'
+labels: []
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: dispatch-table SCs + clean-room VbC ceremony retired
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:41:41+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1204
+body: "## Summary\n\nHundreds of \"agent MUST\" rules across guidelines and skills\
+  \ have no runtime enforcement — the agent reads the rule and chooses to follow it\
+  \ voluntarily. Research confirms no framework has solved this problem. The practical\
+  \ middle ground between advisory prose and behavioral tests is **semantic verification**:\
+  \ each rule becomes an SC in the dispatch table standard gate set, verified by a\
+  \ clean-room VbC sub-agent (G11) that reads the phase's deliverables and judges\
+  \ compliance.\n\nThis spec defines the canonical rule registry, the rule-check gate\
+  \ protocol, and the VbC expansion to verify rule compliance alongside SC verification.\
+  \ It does not replace #1196 (yaml+symbolic → Z3 contracts) — that spec handles formal\
+  \ constraint checking for pipeline-invariant rules. This spec handles everything\
+  \ else: rules about dispatch table structure, output format, communication patterns,\
+  \ and code conventions that semantic inspection can verify.\n\n## Core Principle\n\
+  \nA rule is either:\n1. **Externally enforced** — backed by a hook, Z3 evidence\
+  \ gate, or behavioral test. Already handled by existing mechanisms.\n2. **Semantically\
+  \ verified** — a clean-room VbC sub-agent reads the deliverable and judges compliance\
+  \ against the rule text. This spec.\n3. **Advisory** — explicitly labeled as best-practice\
+  \ guidance with no enforcement. No action needed.\n\nThis spec targets category\
+  \ 2: rules that should not be advisory but cannot have behavioral tests or formal\
+  \ contracts.\n\n## Root Cause\n\nRules were written as prose in guidelines with\
+  \ no corresponding SC in the dispatch table gate set. The VbC gate (G11) verifies\
+  \ spec SCs but does not check guideline compliance. The semantic infrastructure\
+  \ exists (clean-room sub-agent, read + judge) — the binding between guidelines and\
+  \ SCs is missing.\n\n## Affected Components\n\n| Component | Change |\n|-----------|--------|\n\
+  | `.opencode/.guidelines/rules-registry.yaml` | New file: canonical mapping of guideline\
+  \ rules → SC identifiers with evidence type and applicability scope |\n| `.opencode/skills/verification-before-completion/`\
+  \ | Add rule-check gate protocol: read registry, fetch applicable rules, deliverable\
+  \ scope, PASS/FAIL per rule |\n| `.opencode/skills/implementation-pipeline/SKILL.md`\
+  \ | Add standard gate G12: RULE-COMPLIANCE (after adversarial-audit and cross-validate,\
+  \ before regression-check) |\n| `.opencode/guidelines/*.md` | No changes to rule\
+  \ prose — rules stay as written. The registry maps them to SCs. |\n| `.opencode/.guidelines/INDEX.md`\
+  \ | Add entry for rules-registry.yaml |\n\n## Spec\n\n### Phase 1: Create Rules\
+  \ Registry\n\nCreate `.opencode/.guidelines/rules-registry.yaml` — a single YAML\
+  \ file mapping enforceable guideline rules to SC identifiers:\n\n```yaml\n# Each\
+  \ entry maps a guideline rule to an SC that the VbC sub-agent checks.\n# applicability:\
+  \ which deliverables the rule applies to\n#   dispatch_table: the phase's dispatch\
+  \ table rows\n#   plan: the plan document\n#   spec: the spec document\n#   code:\
+  \ implementation code\n#   output: any chat or posted content\nregistry:\n  - rule_ref:\
+  \ \"000-critical-rules.md §critical-rules-034 — no orchestrator inline work\"\n\
+  \    sc_id: \"RC-001\"\n    applicability: [dispatch_table, code]\n    evidence_type:\
+  \ semantic\n    description: \"All dispatch table rows with sub-task dispatch type\
+  \ must use task(). No file edits or analysis performed by orchestrator.\"\n\n  -\
+  \ rule_ref: \"000-critical-rules.md §critical-rules-044 — no preloaded sub-agent\
+  \ context\"\n    sc_id: \"RC-002\"\n    applicability: [dispatch_table]\n    evidence_type:\
+  \ semantic\n    description: \"Every dispatch table row's Receives Context column\
+  \ must contain a task objective, not file paths, step definitions, or expected outcomes.\"\
+  \n\n  - rule_ref: \"020-go-prohibitions.md §1 — no solicitation\"\n    sc_id: \"\
+  RC-003\"\n    applicability: [output]\n    evidence_type: semantic\n    description:\
+  \ \"Agent output must not solicit work, phases, steps, or approvals from the developer.\"\
+  \n\n  - rule_ref: \"020-go-prohibitions.md §1 — no question tool\"\n    sc_id: \"\
+  RC-004\"\n    applicability: [output]\n    evidence_type: semantic\n    description:\
+  \ \"Agent must not use the question tool or present multiple-choice options.\"\n\
+  \n  - rule_ref: \"080-code-standards.md §Print Statements — no narration prints\"\
+  \n    sc_id: \"RC-005\"\n    applicability: [code]\n    evidence_type: semantic\n\
+  \    description: \"Code must not contain print statements that narrate changes,\
+  \ signal features, or self-document.\"\n\n  - rule_ref: \"091-incremental-build.md\
+  \ §Per-Item TDD Cycle — RED before GREEN\"\n    sc_id: \"RC-006\"\n    applicability:\
+  \ [plan, dispatch_table]\n    evidence_type: semantic\n    description: \"Every\
+  \ phase dispatch table must have a RED gate (expected FAIL) before its GREEN gate\
+  \ (expected PASS).\"\n\n  - rule_ref: \"060-tool-usage.md §2 — no absolute paths\"\
+  \n    sc_id: \"RC-007\"\n    applicability: [code, output]\n    evidence_type: semantic\n\
+  \    description: \"No absolute paths beginning with / in any tool call or command.\"\
+  \n```\n\nInitial entries limited to high-signal rules that are frequently violated\
+  \ and trivially checkable by semantic inspection. The registry is append-only —\
+  \ new rules are added via PR.\n\nThe SC prefix is `RC-{N}` (Rule Compliance) to\
+  \ distinguish from spec SCs.\n\n### Phase 2: Add RULE-COMPLIANCE Gate to Standard\
+  \ Gate Set\n\nAdd G12 to the standard implementation-pipeline gate set in `implementation-pipeline/SKILL.md`:\n\
+  \n| Step Label | Dispatches To | Artifact Produced |\n|------------|---------------|-------------------|\n\
+  | `rule-compliance` | `verification-before-completion` with rule registry context\
+  \ | rule compliance report YAML |\n\nPlacement: after `cross-validate` (G11 in current\
+  \ numbering), before `regression-check` (G13). Renumber steps G14-G16 accordingly.\n\
+  \nThe gate receives:\n- The applicable rules from `rules-registry.yaml` filtered\
+  \ by `applicability` scope matching the phase's deliverable type\n- The phase's\
+  \ deliverables (dispatch table rows, plan text, code diff, output)\n- No orchestrator\
+  \ reasoning, no cached results\n\n### Phase 3: Add Rule-Check Protocol to VbC\n\n\
+  In `verification-before-completion`, add a task file `tasks/rule-compliance.md`:\n\
+  \n1. Load `rules-registry.yaml` — filter entries by `applicability` matching the\
+  \ phase's deliverable type\n2. For each applicable rule:\n   - Read the rule text\
+  \ from the referenced guideline file\n   - Read the phase deliverable (dispatch\
+  \ table, plan, code diff, or output)\n   - Judge: does the deliverable comply with\
+  \ the rule?\n   - Return PASS, FAIL, or N/A (rule does not apply to this deliverable)\n\
+  3. For each FAIL: cite the specific violation in the deliverable (line number, section,\
+  \ or excerpt)\n4. Produce artifact at `./tmp/{issue-N}/artifacts/rule-compliance-{phase}.yaml`\n\
+  \nEntry criteria: rules-registry.yaml exists and is parseable, rule_refs are resolvable\
+  \ (guideline files exist at referenced locations).\n\nExit criteria: all applicable\
+  \ rules RETURN PASS or N/A. If any FAIL, pipeline blocks — orchestrator must remediate\
+  \ and re-run G12.\n\n### Phase 4: Wire into Standard Gate Set\n\nAdd G12 to every\
+  \ dispatch table template that the plan writer (from #1191) generates:\n\n```\n\
+  | G12: RULE-COMPLIANCE | sub-task | yes (blind) | general | {\"rule_applicability\"\
+  :\"dispatch_table\",\"issue\":{issue}},\"phase\": {phase}} | RC-001 through RC-{N}\
+  \ |\n```\n\nThe `rule_applicability` field in Receives Context tells the VbC sub-agent\
+  \ which deliverable type to inspect. This field is set based on the phase's primary\
+  \ deliverable type.\n\n### Phase 5 (deferred): Rule Registry Expansion\n\nThe initial\
+  \ registry has 7 entries. Expansion is append-only — new rules are added as PRs\
+  \ against the registry. Guidelines:\n- Each entry must have a clear PASS/FAIL criterion\
+  \ (no \"apply judgment\" rules)\n- Rules about agent reasoning (e.g., \"agent must\
+  \ think before acting\") are not eligible — semantic inspection cannot read reasoning\n\
+  - Rules about tool usage patterns with observable side effects are eligible (e.g.,\
+  \ \"no absolute paths\" is checkable by reading the code diff)\n- Each entry must\
+  \ be resolvable to a specific guideline file + section\n\n## Success Criteria\n\n\
+  | ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-1 |\
+  \ `rules-registry.yaml` exists with at least 7 entries covering dispatch_table,\
+  \ code, and output applicability | `string` |\n| SC-2 | Each registry entry has\
+  \ a clear PASS/FAIL criterion and resolvable guideline reference | `string` |\n\
+  | SC-3 | RULE-COMPLIANCE gate exists in implementation-pipeline's dispatch routing\
+  \ table | `string` |\n| SC-4 | VbC rule-check sub-agent loads registry, filters\
+  \ by applicability, reads guideline text, judges compliance, returns PASS/FAIL/N/A\
+  \ per rule | `behavioral` |\n| SC-5 | VbC rule-check returns FAIL with specific\
+  \ violation citation for known non-compliant deliverable | `behavioral` |\n| SC-6\
+  \ | Pipeline blocks on RULE-COMPLIANCE FAIL — orchestrator cannot proceed without\
+  \ remediation | `behavioral` |\n\n## Non-Goals\n\n- Not replacing #1196 (yaml+symbolic\
+  \ → Z3 contracts) — that spec handles formal constraint verification for pipeline-invariant\
+  \ rules. This spec handles semantic verification for everything else.\n- Not removing\
+  \ existing \"agent MUST\" prose from guideline files — the rules remain as written.\
+  \ They gain an SC rather than being deleted.\n- Not making every guideline rule\
+  \ registry-eligible — only rules with clear PASS/FAIL criteria and observable deliverables\
+  \ qualify.\n- Not adding behavioral tests for every rule — the semantic verification\
+  \ IS the enforcement layer for this category.\n\n## Environment\n\n- Repo: `michael-conrad/.opencode`\n\
+  - Branch: `feature/rule-compliance-gate`\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1204
