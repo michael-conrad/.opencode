@@ -1,0 +1,8 @@
+title: '[BUG] Agent tooling has no credential-redaction gate for raw file reads —
+  secrets enter LLM chat logs verbatim'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:34:35+00:00'
+updated_at: '2026-12-03T20:34:35+00:00'
