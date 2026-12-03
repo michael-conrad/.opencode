@@ -5,9 +5,81 @@ labels:
 - spec
 - approved-for-pr
 - spec-cleared
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2134/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2134/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2134/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The current `117-session-trigger-behavior.md` guideline only addresses session trigger
+  echoing. Research (GuardFall CSA, Microsoft Security Blog, SoK Papers) confirms
+  this is a narrow subset of a well-documented attack class: AI agents produce output
+  (via shell, file write, comment, tool output) that they later consume as instructions.
+  The guideline needs a mechanism-independent Self-Simulation Prohibition with an
+  authorization-provenance boundary to prevent this attack class without breaking
+  the sanctioned spec→plan→implementation pipeline.
+
+
+  ## Scope
+
+
+  - **In scope:** Rewrite `117-session-trigger-behavior.md` with a Self-Simulation
+  Prohibition covering all 5 unauthorized mechanisms, an authorization-provenance
+  boundary (with explicit carve-outs for the sanctioned pipeline, task tracking files,
+  spec files, and plan files), and narrowed existing sections (No-Echo, Trigger Behavior
+  Map, Suppression Rule)
+
+  - **In scope:** Three-way distinction between unauthorized self-simulation (forbidden),
+  authorized pipeline consumption (permitted), and data-consumption (permitted)
+
+  - **In scope:** Remove non-actionable historical records and stale cross-references
+
+  - **In scope:** Preserve all actionable instructions from the original guideline
+  with equivalent semantic force
+
+  - **Out of scope:** Tool-level enforcement changes, changes to `020-go-prohibitions.md`,
+  changes to session-enforcement.ts, architectural changes to agent context loading
+
+
+  ## Approach
+
+
+  Add an authorization-provenance boundary to the Self-Simulation Prohibition: the
+  agent MUST NOT consume its own output as instructions without passing through an
+  authorization gate. The sanctioned pipeline (spec→plan→implementation via spec-creation
+  and writing-plans with approval labels) is explicitly carved out. The prohibition
+  covers 5 unauthorized mechanisms: shell output, file write+read, comment+process,
+  tool output re-ingestion, and session trigger echoing. 10 success criteria define
+  the complete rewrite.
+
+
+  ## Impact
+
+
+  - **Risk: Over-broad prohibition** — Resolved by the authorization-provenance carve-out.
+  The original prohibition text would forbid the sanctioned pipeline; the revised
+  prohibition targets only unauthorized self-simulation.
+
+  - **Risk: False sense of security** — A guideline alone cannot prevent self-simulation
+  if the agent is compromised. This is one layer in defense-in-depth alongside tool-level
+  bans and session isolation.
+
+  - **Risk: Carve-out scope creep** — If the carve-out is too broad, it could create
+  an escape hatch that defeats the prohibition. Mitigation: the carve-out is scoped
+  to authorization-gated pipeline artifacts only, not arbitrary agent output.
+
+  - **Dependencies:** None.
+
+  - **Call to action:** Review the spec, approve for implementation.'
 created_at: '2026-07-25T04:28:58+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:56:52+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -16,3 +88,4 @@ sweep_evidence: Target guidelines/117-session-trigger-behavior.md exists only at
   routing is retired ceremony.
 number: 2134
 github_url: https://github.com/michael-conrad/.opencode/issues/2134
+remote_url: https://github.com/michael-conrad/.opencode/issues/2134
