@@ -1,7 +1,146 @@
 title: '[PLAN] Non-adversarial completeness-gate after RED/GREEN before audit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #735 — Non-adversarial completeness-gate between RED/GREEN sub-agent\
+  \ completion and adversarial audit.\n\n## Goal\n\nAdd a non-adversarial completeness-check\
+  \ gate skill that runs once per handoff, inspects the deliverable against spec SCs,\
+  \ and returns `completeness_result: PASS | FAIL` with `findings[]`. The orchestrator\
+  \ routes based on findings — no internal loop, no remediation by the checker.\n\n\
+  ## Architecture\n\n- **New standalone skill** `skills/completeness-gate/` — pipeline\
+  \ boundary gate (mirrors `approval-gate` naming convention)\n- **Modified:** `skills/divide-and-conquer/tasks/assemble-work.md`\
+  \ — Step 3.x completeness gate after sub-agent result collection\n- **Modified:**\
+  \ `skills/divide-and-conquer/SKILL.md` — add symbolic rule `divide-and-conquer-completeness-gate`\n\
+  - **Optionally modified:** `skills/test-driven-development/SKILL.md` — checkpoint\
+  \ phase\n\n## Completeness Check Contract\n\n### Input\n\n```yaml\ncheck_type: \"\
+  red\" | \"green\"\nspec_success_criteria: [list of SCs for this phase]\ndeliverable:\
+  \ \"\"\nspec: \"\"\naudit_readiness_criteria:\n  - All spec SCs for this phase are\
+  \ exercised (tests) or implemented (code)\n  - No stubs, TODOs, or placeholder paths\
+  \ remain\n  - Error paths from spec are covered\n  - No scope creep beyond spec\n\
+  authorization_scope: \nhalt_at: \npr_strategy: stacked | individual | none\npipeline_phase:\
+  \ \n```\n\n### Output\n\n```yaml\nstatus: DONE | BLOCKED\ncompleteness_result: PASS\
+  \ | FAIL\nsummary: \"\"\nfindings:\n  remediable:\n    - {location: \"...\", description:\
+  \ \"...\"}\n  structural:\n    - {description: \"...\"}\n```\n\n### Orchestrator\
+  \ Routing\n\n| `completeness_result` | Findings | Orchestrator routes |\n|---|---|---|\n\
+  | PASS | `[]` | Dispatch adversarial auditor (proceed) |\n| FAIL | Only `remediable`\
+  \ | Re-task RED/GREEN sub-agent with findings as `prior_context` |\n| FAIL | Any\
+  \ `structural` | Route to `writing-plans` or `spec-creation` for revision |\n\n\
+  ## File Structure\n\n| File | Change | Responsibility |\n|------|--------|---------------|\n\
+  | `skills/completeness-gate/SKILL.md` | **Create** | Skill card, symbolic rules,\
+  \ sub-agent routing |\n| `skills/completeness-gate/tasks/check.md` | **Create**\
+  \ | Completeness check task: inspect deliverable, produce PASS/FAIL with findings\
+  \ |\n| `skills/completeness-gate/tasks/completion.md` | **Create** | Completion\
+  \ task for the skill |\n| `skills/divide-and-conquer/tasks/assemble-work.md` | **Modify**\
+  \ | Add Step 3.x — completeness gate after sub-agent result, orchestrator routing\
+  \ |\n| `skills/divide-and-conquer/SKILL.md` | **Modify** | Add symbolic rule `divide-and-conquer-completeness-gate`\
+  \ |\n| `skills/test-driven-development/SKILL.md` | **Optionally modify** | Add checkpoint\
+  \ phase between RED/GREEN and audit |\n\n---\n\n## Phase 1: Create completeness-gate\
+  \ skill (New)\n\n**Concern:** Pipeline boundary gate — a standalone skill with its\
+  \ own identity, entry/exit criteria, and clean-room dispatch semantics.\n\n**What\
+  \ it must accomplish:**\n- Create `skills/completeness-gate/SKILL.md` with name,\
+  \ description, tasks table, sub-agent routing, and symbolic rules\n- Create `skills/completeness-gate/tasks/check.md`\
+  \ with the completeness inspection procedure\n- Create `skills/completeness-gate/tasks/completion.md`\
+  \ for completion lifecycle\n\n**What could go wrong:**\n- Word count exceeds 3,000\
+  \ for task files (split by check_type if needed)\n- Circular dependency with `verification-before-completion`\
+  \ — checker scope must be strictly narrower (SC completeness only, not behavioral\
+  \ correctness)\n- Skill name collision with existing skills in INDEX.md\n\n**What\
+  \ must be done first:** None (greenfield)\n\n### Task 1.1: Create SKILL.md\n\n-\
+  \ **RED:** Create behavioral test in `.opencode/tests/behaviors/` sending a prompt\
+  \ that should trigger completeness-gate; verify agent does NOT call the skill yet\
+  \ (test fails)\n- **GREEN:** Write `skills/completeness-gate/SKILL.md` with:\n \
+  \ - Frontmatter: name, description, trigger patterns, type, license, provenance\n\
+  \  - Tasks table: `check` (≈400 words), `completion` (≈200 words)\n  - Symbolic\
+  \ rules: `completeness-gate-001` (no remediation), `completeness-gate-002` (PASS/FAIL\
+  \ required, never absent), `completeness-gate-003` (checker has read-only access)\n\
+  \  - Sub-agent routing with authorization context block\n  - Cross-references to\
+  \ `divide-and-conquer`, `adversarial-audit`, `verification-before-completion`\n\
+  - **REFACTOR:** Verify word count < 4,000 for SKILL.md; update `INDEX.md` to add\
+  \ completeness-gate entry\n- **COMMIT**\n\n### Task 1.2: Create tasks/check.md\n\
+  \n- **RED:** Run `wc -w` placeholder file verification (doesn't exist → expected\
+  \ failure)\n- **GREEN:** Write `tasks/check.md` with:\n  - Entry criteria: deliverable\
+  \ + spec SCs received via task context\n  - Exit criteria: `completeness_result:\
+  \ PASS | FAIL` + `findings[]` + `status: DONE | BLOCKED`\n  - Procedure:\n    1.\
+  \ Map spec SCs to observable locations in deliverable\n    2. Verify each SC has\
+  \ a corresponding test case (RED) or implementation path (GREEN)\n    3. Check audit_readiness_criteria:\
+  \ no stubs/TODOs, error paths covered, no scope creep\n    4. Classify gaps as `remediable`\
+  \ (missing assertion, stub impl) or `structural` (missing SC entirely, spec contradiction)\n\
+  \    5. Produce `completeness_result: PASS` if no findings, `FAIL` if any\n    6.\
+  \ Return structured result via task() return contract\n  - Explicitly state: checker\
+  \ does NOT remediate, does NOT advise routing, runs once per handoff\n- **REFACTOR:**\
+  \ Verify structure against contract schema from spec #735; verify word count < 3,000\n\
+  - **COMMIT**\n\n### Task 1.3: Create tasks/completion.md\n\n- **GREEN:** Write standardized\
+  \ completion task with push, URL generation, comment posting\n- **REFACTOR:** Cross-reference\
+  \ verification against existing completion tasks\n- **COMMIT**\n\n---\n\n## Phase\
+  \ 2: Update assemble-work.md (Modified)\n\n**Concern:** Orchestration mechanics\
+  \ — add completeness gate as a mandatory pipeline step after each sub-agent result\
+  \ collection.\n\n**What must be accomplished:**\n- Add Step 3.x in `assemble-work.md`\
+  \ between sub-agent result collection and the existing remediation loop (Step 3.5)\n\
+  - Define orchestrator routing logic based on `completeness_result` and findings\
+  \ classification\n- Keep word count within 3,000 total (currently 3,649 — may need\
+  \ consolidation or splitting)\n\n**What could go wrong:**\n- `assemble-work.md`\
+  \ is already at 3,649 words (exceeds 3,000 max per `091-incremental-build.md`).\
+  \ Adding completeness gate content may push it further over — may need to split\
+  \ into sub-task files\n- Remediation loop (Step 3.5) ordering: completeness-gate\
+  \ runs BEFORE the existing 3-attempt remediation loop\n\n**What must be done first:**\
+  \ Phase 1 (the skill must exist to be called from the pipeline)\n\n### Task 2.1:\
+  \ Add completeness gate Step 3.x to assemble-work.md\n\n- **RED:** Search for existing\
+  \ completeness-gate references in `assemble-work.md` — none expected\n- **GREEN:**\
+  \ Insert new step between Step 3 sub-agent result collection and Step 3.5 remediation\
+  \ loop:\n  1. After collecting sub-agent result (Step 3 item 4), task completeness-gate\
+  \ check sub-agent\n  2. Pass `check_type`, `spec_success_criteria`, `deliverable`,\
+  \ `audit_readiness_criteria` from current issue context\n  3. Collect `completeness_result`\
+  \ + `findings[]` from checker\n  4. Orchestrator routes per the routing table:\n\
+  \     - PASS → proceed to Step 3.5 remediation loop → adversarial-audit\n     -\
+  \ FAIL + remediable only → re-task RED/GREEN with findings as `prior_context` (loop\
+  \ back)\n     - FAIL + structural → route to `writing-plans` or `spec-creation`\
+  \ for spec revision\n  5. Checker runs once per handoff — no internal loop\n  6.\
+  \ Orchestrator loop has no attempt-count limit (structural findings exit the loop\
+  \ entirely)\n- **REFACTOR:** Verify word count after addition — if exceeds 3,000,\
+  \ split gate content into sub-task file `tasks/assemble-work/completeness-gate-routing.md`\n\
+  - **COMMIT**\n\n---\n\n## Phase 3: Update divide-and-conquer/SKILL.md (Modified)\n\
+  \n**Concern:** Enforcement — add symbolic rule that mandates completeness gate execution.\n\
+  \n**What must be accomplished:**\n- Add `divide-and-conquer-completeness-gate` symbolic\
+  \ rule\n\n**What could go wrong:** Rule ID collision with existing IDs (currently\
+  \ 001-016)\n\n**What must be done first:** None\n\n### Task 3.1: Add symbolic rule\n\
+  \n- **RED:** Behavioral test — dispatch RED sub-agent, verify completeness-gate\
+  \ is NOT called yet\n- **GREEN:** Add to `divide-conquer/SKILL.md` yaml+symbolic\
+  \ block:\n\n```yaml\n  - id: divide-and-conquer-017\n    title: \"Completeness gate\
+  \ required after sub-agent result before audit\"\n    conditions:\n      all:\n\
+  \        - \"sub_agent_result_collected == true\"\n        - \"completeness_gate_skipped\
+  \ == true\"\n        - \"next_step_is_audit == true\"\n    actions: [HALT, CALL(completeness-gate\
+  \ --task check)]\n    source: \"divide-and-conquer/SKILL.md §B10\"\n```\n\n- **REFACTOR:**\
+  \ Verify no duplicate rule IDs\n- **COMMIT**\n\n---\n\n## Phase 4: Optionally update\
+  \ test-driven-development/SKILL.md (Conditional)\n\n**Concern:** TDD cycle checkpoint\
+  \ — add a checkpoint phase between RED/GREEN and the next cycle stage that invokes\
+  \ the completeness gate.\n\n**What must be accomplished:**\n- Add a checkpoint gate\
+  \ between RED/GREEN phase completion and the next pipeline stage\n- Reference the\
+  \ completeness-gate skill as the invoked checker\n\n**What could go wrong:** Scope\
+  \ creep — the check is already added in `assemble-work.md`. Adding it here may create\
+  \ redundant gates for TDD-only workflows.\n\n**Decision gate:** If `assemble-work.md`\
+  \ orchestrator layer already handles completeness routing for all sub-agents, no\
+  \ change needed. If TDD checklist items should invoke completeness-gate directly,\
+  \ add a `phase-5` or extend `checklist` task.\n\n### Task 4.1: Evaluate and optionally\
+  \ update\n\n- **RED:** Behavioral test — verify current TDD cycle lacks completeness\
+  \ gate call\n- **GREEN:** If evaluation justifies change, add reference or task\
+  \ step to `checklist.md` or create `phase-5` task\n- If evaluation says existing\
+  \ `assemble-work.md` coverage is sufficient → document decision, skip code change\n\
+  - **REFACTOR:** Verify no circular dependency\n- **COMMIT**\n\n---\n\n## Sub-Issues\n\
+  \nThis plan has 4 phases. Sub-issues will be linked after plan creation.\n\n## Self-Review\n\
+  \n- [x] Spec #735 success criteria (SC-1 through SC-7) mapped to plan phases\n-\
+  \ [x] TDD steps include mandatory RED checkpoint (Step N2)\n- [x] Concern boundary\
+  \ annotations at each phase transition\n- [x] Completeness check contract schema\
+  \ documented\n- [x] No TBD/TODO placeholders\n- [x] File structure with clear responsibilities\n\
+  - [x] What-could-go-wrong sections for each phase\n\n## Concern Boundaries\n\n|\
+  \ From | To | Handoff |\n|------|----|---------|\n| (start) | Phase 1: New skill\
+  \ creation | Greenfield — no prior artifacts needed |\n| Phase 1: completeness-gate\
+  \ skill | Phase 2: assemble-work.md update | `completeness-gate` skill must exist\
+  \ with `--task check` entry point before assemble-work can invoke it |\n| Phase\
+  \ 2: orchestration mechanics | Phase 3: enforcement rule | Rule references completeness-gate\
+  \ as the CALL target — skill must exist |\n| Phase 3: enforcement | Phase 4: TDD\
+  \ checkpoint (optional) | TDD changes optional — if skipped, no handoff needed |\n\
+  \n## Approval Cascade\n\nAuthorization scope: `for_pr` → plan auto-approved per\
+  \ approval-gate cascade. No `needs-approval` label.\n\nSTATUS: APPROVED (pipeline\
+  \ scope auto-approval)\n\n---\n\n\U0001F916 OpenCode (deepseek-v4-flash-free) ✅\
+  \ plan_created\n"
 created_at: '2026-12-03T20:00:19+00:00'
-updated_at: '2026-12-03T20:00:19+00:00'
+updated_at: '2026-12-03T20:00:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/739
