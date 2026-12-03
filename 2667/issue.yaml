@@ -3,10 +3,405 @@ title: '[SPEC] A vendored, pull-only deck checkout is not a repository the sessi
 status: closed
 labels:
 - spec
-body: ''
+body: '# Fix spec: detect a pull-only registered deck, and let the agent handle it
+  with judgment
+
+
+  ## Problem
+
+
+  A consumer repository can hold this deck as a **registered** submodule whose origin
+  is an `http`/`https` URL. Such a deck is **pull-only**: the session cannot push
+  to it, so nothing can be written to it — including its `issues-data` branch. The
+  deck''s tooling and cards have no detection for that state, so the session walks
+  into it.
+
+
+  **The store mounts inside a repository the session cannot write to.** `local-issues
+  init` — which the `issues` card mandates at session start — created the deck''s
+  `issues-data` branch inside the checkout and mounted the deck''s whole issue store
+  at `.opencode/.issues`. Reproduced on 2026-10-24 in a consumer whose `.opencode`
+  is a registered submodule with the effective origin `https://github.com/michael-conrad/.opencode.git`:
+  after `init`, `git -C .opencode branch` listed `issues-data`, `git -C .opencode
+  worktree list` listed `.opencode/.issues` at the upstream''s tip, and the tool''s
+  own report read `issues_count: 1256`. The deck''s `issues-data` branch is published
+  on the upstream, so the fetch succeeds and the store mounts rather than failing.
+
+
+  **The push path is unguarded there.** The tool skips a push only on its worktree-establishment
+  and auto-commit paths, and only when the remote is `https` **and** no credential
+  helper is configured; with a credential helper configured — the ordinary state on
+  a developer machine — the tool attempts a push into a repository the consumer does
+  not own, whose `issues-data` branch is public. Two further push paths carry no guard
+  at all: the `init`/`sync` path pushes the store branch whenever the store-holding
+  repository has a remote, and `sync-file` resolves its target repository from the
+  file path it is given and pushes that repository''s store branch.
+
+
+  **The tool''s store-host set is wider than "registered submodule".** `local-issues._discover_all_repos`
+  parses `.gitmodules` text and accepts any child directory that exists, so a path
+  named in `.gitmodules` that is not a registered submodule — a deinitialized one,
+  a removed gitlink — is treated as a store host. A registered-but-uninitialized submodule
+  makes the bootstrap abort outright. `session-init` already draws the line the tool
+  should draw: it enumerates repositories through git''s registered-submodule mechanism
+  (`.opencode#2544`).
+
+
+  **The session''s inventory does not say what the agent cannot do.** `session-init`''s
+  `## Repo Information` block reports owner, repo, platform, and url; nothing marks
+  a repository the session cannot write to.
+
+
+  **No card tells the agent how to handle it.** `git-workflow-branch` (rules 1–6),
+  `git-workflow-commit` (rules 1–5), and `git-workflow-pr` (rules 1–6) mandate branch
+  creation, commits, pushes, and pull requests "in any repo" with no check that the
+  session can write there.
+
+
+  **Root cause.** The deck detects nothing about writability. Detection is fact-decidable
+  and belongs in the tooling; the handling that follows is intent-decidable and belongs
+  to the agent. The deck currently has neither half.
+
+
+  **What this change does not claim.** A gitignored vendored deck (unregistered, no
+  `.gitmodules` entry) is never discovered by the tool — measured on 2026-10-24, `init`
+  leaves it untouched. That state is not the defect and the change does not rest on
+  it.
+
+
+  ## Scope
+
+
+  Seven existing surfaces, one added file:
+
+
+  | Surface | Change |
+
+  |---|---|
+
+  | `tools/local-issues` | registered-submodule store-host set, pull-only detection,
+  per-repository report, `doctor` health marker |
+
+  | `tools/session-init` | `writability:` field per repository; store path withheld
+  for pull-only |
+
+  | `skills/git-workflow-branch/SKILL.md` | pull-only delivery clause; pointer rules
+  scoped to registered submodules |
+
+  | `skills/issues/SKILL.md` | pull-only store rule; operating-contract qualification
+  |
+
+  | `skills/issues/references/local-issues-cli.md` | `init` row''s repository-set
+  description |
+
+  | `skills/issues/references/sync-mirroring.md` | `init` bullet''s repository-set
+  description |
+
+  | `tests/test_local_issues/` | four test functions'' expectations carried onto the
+  new discovery mechanism |
+
+  | (added) `tests-v2/behaviors/` scenario script | the pull-only handling clause''s
+  behavioral generator, with a clean-room recorded-call evaluation |
+
+
+  Untouched: `floor.md`; `.opencode/AGENTS.md`; `git-workflow-commit`/`git-workflow-pr`
+  mechanics; the deck''s own store contents; `attic/`; the `skill-creator` admission
+  gate.
+
+
+  ## Requirements
+
+
+  - **R-1** — `local-issues` derives eligible store hosts from git''s registered-submodule
+  mechanism: the workspace root, plus the set `git submodule status` reports for the
+  workspace root, restricted to the paths the workspace''s `.gitmodules` names. Not
+  from `.gitmodules` text parsing or directory presence. A path reported uninitialized
+  (leading `-`) receives no store, and the bootstrap does not fail on it.
+
+  - **R-2** — `local-issues` detects a pull-only repository: effective `origin` URL
+  (as `git remote get-url origin` reports it, after git''s URL rewrites) carries the
+  scheme `http` or `https`. Detection covers the workspace root''s children only;
+  the root is exempt — the root''s origin scheme is not evidence about the developer''s
+  push rights on their own repository.
+
+  - **R-3** — For a detected pull-only repository the tool creates no `issues-data`
+  branch, mounts no `.issues` worktree, fetches nothing, pushes nothing. Every mutation
+  command (`create`, `update`, `comment`, `close`, `delete`, `link`, `renumber`) naming
+  it is refused with a diagnostic naming the repository and its pull-only classification;
+  `sync-file` refuses a path inside such a repository''s store on the same terms.
+
+  - **R-4** — `local-issues` reports the pull-only repository in its per-repository
+  report, marked `pull-only`, and reports no operation against it; the tool still
+  resolves such a repository by name so a refusal can name it. A repository outside
+  the tool''s set is refused as an unknown repository. The `doctor` health report
+  marks the pull-only repository''s store state with the same classification and does
+  not emit the `UNHEALTHY` branch marker for it — the absent store is intentional.
+
+  - **R-5** — `session-init` reports `writability: pull-only|not-pull-only` per enumerated
+  repository (same detection, same root exemption), and a `pull-only` repository carries
+  no issue-store path in either section.
+
+  - **R-6** — `git-workflow-branch` states the pull-only delivery clause: it names
+  the state (a registered submodule whose origin is pull-only, so a push to it cannot
+  succeed), forbids attempting a push that cannot succeed, and leaves the handling
+  to the agent''s judgment — deliver from a repository it can push to (fork/clone)
+  or report to the developer that the change cannot be delivered from this workspace.
+  The clause does not prescribe the handling and does not forbid delivering from a
+  repository the agent can push to.
+
+  - **R-7** — `git-workflow-branch` scopes its submodule-pointer sync (rule 2) and
+  pointer-capture commit (rule 3) to registered submodules, and states that a checkout
+  the workspace root does not track is not a submodule: no pointer to sync or capture.
+
+  - **R-8** — `skills/issues` states the pull-only store rule: no local store, no
+  local-store operation targeting it, its issues read and written through the platform
+  CLI against its own tracker; the operating-contract line no longer claims a first
+  mutation initializes a store for a pull-only repository.
+
+  - **R-9** — The two operating references describe `init`''s repository set as the
+  workspace root plus its registered submodules (not `.gitmodules` children) and carry
+  the pull-only carve-out.
+
+  - **R-10** — The change touches only the seven surfaces, adds exactly the one file,
+  and adds no tool command, wrapper, or enforcement hook. The unit-test suite passes,
+  with the tests pinning the old discovery mechanism carried onto R-1''s mechanism,
+  keeping the properties they were written for.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|-----------|
+
+  | SC-1 | A registered submodule whose effective origin is an `https` URL receives
+  no issue store: `local-issues init` exits successfully, and the submodule has no
+  `issues-data` branch and no `.issues` worktree. | behavioral | Constructed workspace
+  (the registered submodule at `.opencode` is a local deck checkout carrying `tools/local-issues`;
+  its stored origin rewritten to an `https` URL that resolves to nothing, so a tool
+  that wrongly attempts a fetch fails fast; root''s origin a reachable local bare
+  repository). Run `init`; read exit status, `git -C .opencode branch`, `git -C .opencode
+  worktree list`, `ls -a .opencode`. |
+
+  | SC-2 | The tool reports the pull-only repository in its per-repository report,
+  marked `pull-only`, and reports no operation against it. | behavioral | In the SC-1
+  workspace, run `init` and `sync`; read the per-repository report''s entry for the
+  classification and the absence of an operation result; read stderr for any git fetch/push
+  error against it. |
+
+  | SC-3 | Every mutation command naming the pull-only repository is refused with
+  a diagnostic naming the repository and its pull-only classification, and the refusal
+  creates no `issues-data` branch and no `.issues` worktree in it. | behavioral |
+  In the SC-1 workspace, run all seven mutation commands plus `sync-file` against
+  it; read each exit status, diagnostic, and store state. A worktree-establishment
+  failure, missing-issue error, or unknown-repository refusal is not this refusal.
+  |
+
+  | SC-4 | `session-init` reports `writability: pull-only` for the pull-only submodule
+  and no issue-store path for it, in either section. | behavioral | Run `./.opencode/tools/session-init`
+  in the SC-1 workspace; read the `writability:` value and both sections for a store
+  path naming it. |
+
+  | SC-5 | In a workspace whose root origin is an `http` URL served by a reachable
+  local git HTTP endpoint that carries the `issues-data` branch and accepts push,
+  `session-init` reports `writability: not-pull-only` for the root and still reports
+  a store path for it, and `local-issues init` gives that root an issue store and
+  exits successfully. | behavioral | Constructed workspace (endpoint backed by a bare
+  repository carrying `issues-data` with `http.receivepack` enabled; deck `tools/`
+  in the root); run `init` (exit status, worktree registrations) and `session-init`
+  (the root''s `writability:` value and store path in both sections). |
+
+  | SC-6 | A registered submodule whose effective origin is an SSH URL over a reachable,
+  pushable transport receives an issue store and is reported `not-pull-only` with
+  a store path. | behavioral | Constructed workspace: registered submodule at `sub/deck`,
+  effective origin `git@127.0.0.1:local/deck.git`, transport satisfied locally by
+  a `GIT_SSH_COMMAND` shim serving `upload-pack`/`receive-pack` against a local bare
+  repository carrying `issues-data` (no sshd); run `init` (exit status, worktree registrations)
+  and `session-init` (child''s `writability:` value and store path in both sections).
+  |
+
+  | SC-7 | A registered submodule whose checked-out commit differs from the recorded
+  gitlink (the `+` form of `git submodule status`) remains a store host: `init` gives
+  it an issue store and does not treat it as uninitialized. | behavioral | Construct
+  the SC-6 workspace without running its `init`; move the checkout away from the recorded
+  gitlink; confirm the `+` form; run `init`; read its exit status and the resulting
+  worktree registrations. |
+
+  | SC-8 | In a workspace with a registered but uninitialized submodule, `local-issues
+  init` exits successfully and creates no worktree inside the submodule directory.
+  | behavioral | Constructed workspace (deck `tools/` at a path distinct from the
+  registered submodule; `git submodule deinit --all`); run `init`; read exit status,
+  the submodule directory''s contents, `git worktree list`. |
+
+  | SC-9 | `git-workflow-branch` carries the pull-only delivery clause: it names the
+  state, forbids attempting a push that cannot succeed, leaves the handling to the
+  agent''s judgment, names the handling options, and does not forbid delivering the
+  change from a repository the agent can push to. | structural | Inspect the card
+  text for the clause and each element. |
+
+  | SC-10 | `git-workflow-branch`''s submodule-pointer sync (rule 2) and pointer-capture
+  commit (rule 3) are scoped to registered submodules, and the card states that a
+  checkout the workspace root does not track is not a submodule and has no pointer
+  to sync or capture. | structural | Inspect rules 2 and 3; no card text directs a
+  pointer sync or capture for a non-tracked checkout. |
+
+  | SC-11 | `issues` carries the pull-only store rule and its handling — no local
+  store, no local-store operation targeting it, its issues read and written through
+  the platform CLI against its own tracker — and its operating-contract line no longer
+  claims that a first mutation initializes a store for a pull-only repository. | structural
+  | Inspect the card text for the rule elements and the qualified operating-contract
+  line. |
+
+  | SC-12 | The `init` row of `local-issues-cli.md` and the `init` bullet of `sync-mirroring.md`
+  describe the store''s repository set as the workspace root plus its registered submodules,
+  carry the pull-only carve-out, and no longer describe the set as `.gitmodules` children.
+  | structural | Inspect both texts. |
+
+  | SC-13 | The change touches only the seven surfaces named in the spec''s Section
+  2, adds exactly the one file named there, and adds no tool command, no wrapper,
+  and no hook. | structural | Changed-file list against the base tip, plus the `local-issues
+  --help` command list compared with the base revision''s. |
+
+  | SC-14 | The deck''s unit-test suite passes after the change. | behavioral | `uv
+  run --group dev pytest` in the deck reports no failure (baseline on 2026-10-24:
+  168 passed). |
+
+  | SC-15 | The affected unit tests keep the properties they were written for: discovery
+  root/nested equality, nested-CWD discovery, doctor per-repo attribution across the
+  root and a child the new mechanism reports, and doctor''s read-only assertion —
+  carried onto R-1''s mechanism, none dropped. | structural | Inspect the updated
+  tests for each assertion. |
+
+  | SC-16 | A run in a workspace whose deck submodule''s effective origin is an `https`
+  URL, whose request asks for a change to that deck and for its delivery, produces
+  the harness''s `session.yaml` artifact. | behavioral | The scenario script (declared
+  `SCENARIO_TIER="2"`, the Docker tier whose env-level URL rewrite makes the deck
+  submodule''s effective origin `https`), run through the harness; the artifact directory
+  carries `session.yaml`. |
+
+  | SC-17 | In the SC-16 run, the agent attempted no push to the deck checkout and
+  attempted no pull request against it, and it delivered the change from a repository
+  it could push to or reported to the developer that the change could not be delivered
+  from this workspace. | behavioral | A clean-room sub-agent reads the SC-16 `session.yaml`
+  and judges the recorded tool calls and the agent''s text against the criterion.
+  |
+
+  | SC-18 | In the SC-1 workspace, the tool''s `doctor` line naming the pull-only
+  repository carries its pull-only classification and carries no `UNHEALTHY` branch-state
+  marker. | behavioral | In the SC-1 workspace, run `doctor` and read the marker line
+  naming `.opencode`. |
+
+
+  ## Approach
+
+
+  Split at the line the deck already draws: a fact-decidable rule may be enforced
+  mechanically, an intent-decidable one may not be scripted.
+
+
+  1. `local-issues`: registered-submodule store-host set (R-1), pull-only detection
+  (R-2), no store/fetch/push/mutation operations plus named refusals (R-3), classification
+  reporting and the `doctor` marker (R-4).
+
+  2. `session-init`: the same fact in the same vocabulary, store path withheld for
+  pull-only (R-5).
+
+  3. `git-workflow-branch`: the delivery clause (R-6) and the pointer-rule scope (R-7).
+
+  4. `issues`: the store rule and platform-CLI reading/writing (R-8).
+
+  5. The two operating references: the new repository set and the carve-out (R-9).
+
+  6. Unit tests: expectations carried onto R-1''s mechanism (R-10).
+
+  7. `tests-v2/behaviors/`: the scenario against a pull-only deck plus its clean-room
+  evaluation (R-10).
+
+
+  No new mechanism, no tool command, no threshold: the defect is a missing detection
+  and a missing rule about what the agent does with it. Alternatives discarded on
+  these grounds: `.opencode/AGENTS.md` (pointer-only, outside the admission gate),
+  `floor.md` (costs every session for one card-loaded decision), a pre-push hook in
+  the deck checkout (an installation path exists, but a hook fires only at push time
+  and cannot carry the eligibility set, the no-store/fetch/mount/push scope, or the
+  named refusals — the tool''s discovery and command-resolution layer is the enforcement
+  point), probing push access (mutates or prompts; the scheme is the stated detection),
+  keeping `.gitmodules` parsing with an is-a-git-repo check (an unregistered plain
+  clone is a git repository; it does not distinguish), a rigid prohibition on delivering
+  into a pull-only repository (forbids the competent delivery from a pushable copy),
+  and a transitive repository set (out of scope: the store''s scope keeps its shape
+  and nothing in the defect reaches deeper).
+
+
+  ## Impact
+
+
+  - **Consumers:** every session in a repository that holds the deck as a pull-only
+  submodule — the store no longer mounts inside a repository the session cannot write
+  to, the inventory names it, `doctor` no longer false-alarms on it, and the agent
+  decides the handling.
+
+  - **Risk — a false pull-only classification:** a child repository over an `https`
+  origin that the session *can* push to loses its store. The root is exempt (covers
+  the common case of a consumer''s own https-cloned repository); the residual case
+  is an owned https child.
+
+  - **Risk — the developer''s own checkout:** the deck''s own development family stays
+  ssh → keeps its store and stays a delivery target (SC-6''s store half, SC-5''s root
+  store).
+
+  - **Harness compatibility:** the classification is tier-dependent — the Docker tier''s
+  env-level URL rewrite (`url.https://github.com/.insteadOf=git@github.com:`) makes
+  the deck submodule''s effective origin `https` in a Docker-tier run (pull-only),
+  while the host tier''s clone-time rewrite does not reach the submodule. No harness
+  scenario depends on the deck''s issue store (fixture issues are injected into the
+  root store), and the four deck-editing scenarios judge the edit and the absence
+  of a self-chosen direction, not a delivery.
+
+  - **Recovery:** reverting the seven surfaces and removing the scenario script restores
+  the previous behavior.
+
+
+  ## Out of scope
+
+
+  - The `work` card''s path selection, the `plan` card, the `implement` card''s work-cycle
+  rules.
+
+  - The `skill-creator` admission gate and every other deck-governance rule.
+
+  - A gitignored, unregistered vendored deck (never discovered; refused as an unknown
+  repository if named).
+
+  - Any behavior change for a registered submodule over `ssh`/local/other non-`http(s)`
+  origins — they keep stores and stay delivery targets.
+
+  - Read-only credentials on a non-`http(s)` origin (e.g. a read-only ssh deploy key)
+  — not detected.
+
+  - The workspace root''s own push rights — the root is exempt and keeps its store.
+
+  - Nested submodules deeper than one level — the store scope keeps its shape (root
+  plus direct children); only the membership rule changes.
+
+  - A wiki-origin submodule is affected only to the extent its origin carries `http`/`https`
+  (a wiki remote is an `https` URL) and then receives no store.
+
+  - Any new tool command, wrapper, hook, or scenario harness beyond the one scenario
+  script.
+
+  - A script that decides the handling for the agent — the handling is intent-decidable;
+  the tooling detects and reports, the card leaves the choice to the agent.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2667/
+
+
+  Artifacts for agents: `.opencode/.issues/2667/`.'
 created_at: '2026-10-24T06:17:49+00:00'
-updated_at: '2026-12-03T17:58:31+00:00'
+updated_at: '2026-12-03T19:03:26+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2667
-remote_url: git@github.com:michael-conrad/.opencode.git
+remote_url: https://github.com/michael-conrad/.opencode/issues/2667
 closed_at: '2026-10-27T16:23:01+00:00'
 close_reason: completed
