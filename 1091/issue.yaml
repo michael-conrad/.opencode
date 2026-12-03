@@ -1,7 +1,37 @@
 title: '[PLAN-PHASE] Phase 2: Update spec writer and plan writer - SC-6,7'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2: Update Spec Writer and Plan Writer
+
+
+  **Parent plan:** [#1086](https://github.com/michael-conrad/.opencode/issues/1086)
+
+  **Spec:** [#1086](https://github.com/michael-conrad/.opencode/issues/1086)
+
+
+  **SC coverage:** SC-6, SC-7
+
+
+  **Goal:** Add sequential per-item TDD mandate to spec-creation and RED/GREEN separation
+  requirement to writing-plans.
+
+
+  **Handoff:** Phase 1 delivers updated TDD SKILL.md with RED/GREEN prohibition. This
+  phase references those rules.
+
+
+  ### Items
+
+
+  - Item 2.1: spec-creation write.md — Sequential per-item TDD mandate (SC-6)
+
+  - Item 2.2: writing-plans plan-structure.md — RED/GREEN separate phases (SC-7)
+
+
+  ### Exit Criteria
+
+
+  - SC-6, SC-7 PASS with structural content verification'
 created_at: '2026-12-03T20:17:14+00:00'
-updated_at: '2026-12-03T20:17:14+00:00'
+updated_at: '2026-12-03T20:17:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1091
