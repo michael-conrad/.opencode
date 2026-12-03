@@ -1,4 +1,80 @@
 number: 62
 title: 'chore: update .opencode submodule — implement #86 local-first issue architecture'
-labels: '[[{"name": "dep-sync", "color": "ededed", "description": ""}]"'
+labels:
+- spec-fix
 status: closed
+body: "## Objective\n\nWhen the agent creates a spec in the local `.issues/` directory\
+  \ (because `github.platform` is unset, no remote is configured, or the agent chooses\
+  \ local drafting), the developer has **no discoverable path** to review, comment\
+  \ on, or approve it. The spec exists in `.issues/open/NNN-slug/spec.md`, but:\n\n\
+  - It is invisible to `issue-review` skill (which only reads GitHub/GitBucket)\n\
+  - It is invisible to GitHub search and deduplication\n- No human-facing notification\
+  \ signals \"a spec needs your review\"\n- The developer cannot use standard collaboration\
+  \ tools (comments, labels, reactions)\n\nThis breaks the spec-first workflow silently.\n\
+  \n## Root Cause\n\n### Design Gap: Review/Approval as a Local-First Activity\n\n\
+  The existing skills treat `github.platform == local` as a **fallback** — \"we have\
+  \ no remote, so we file things locally.\" But review and approval **must happen\
+  \ regardless of remote**.\n\nThe gap is a missing layer in the local platform architecture:\n\
+  \n```\nSkill layer:\n  issue-operations → creation → comment → close\n  issue-review\
+  \     → gather → triage → audit/QA\n\nPlatform layer:\n  github-mcp       ✅ full\
+  \ API (create, read, search, review)\n  gitbucket-api    ✅ partial API + fallbacks\n\
+  \  local            \U0001F6A8 create, read, close — but NO review, NO comment,\
+  \ NO search\n```\n\n### Concrete Skill Deficiencies\n\n1. **`local` platform: no\
+  \ review/read path for humans.**\n   The `.opencode/tools/local-issues` CLI has\
+  \ `read` and `comment` subcommands, but they are **not invoked by any skill**. An\
+  \ agent calling `issue-review` triggers `gather` → GitHub API. A developer wanting\
+  \ to see a spec must `cat .issues/open/NNN-slug/spec.md` manually.\n\n2. **`issue-review`\
+  \ skill: hard-coded to remote APIs.**\n   Every task in `issue-review` (`gather`,\
+  \ `triage`, `audit`, `QA`) uses `github_issue_read` or `gitbucket-api`. There is\
+  \ no `local` equivalent.\n\n3. **`issue-operations` creation task: no promotion\
+  \ signal.**\n   Creation produces the spec file and stops. No message goes to chat\
+  \ explaining where the spec is, what its number is, and how the developer can review\
+  \ it.\n\n4. **`issue-operations` deduplication: local specs invisible.**\n   When\
+  \ a creator searches for duplicate specs (`Step 0.5` in `creation.md`), the search\
+  \ queries GitHub API. Local specs are never found, leading to duplicate local drafts.\n\
+  \n## Platform Agnostic Scope\n\nThis fix is **not GitHub-specific**. It must work\
+  \ for:\n\n| Platform | Review/Approval Problem |\n|----------|------------------------|\n\
+  | `github` | No issues on GitHub to review; local `.issues/` is parallel hidden\
+  \ state |\n| `gitbucket` | No issues on GitBucket to review; local `.issues/` is\
+  \ parallel hidden state |\n| `local` | Even more critical — `.issues/` is the ONLY\
+  \ reviewable artifact |\n\n## Fix Approach: Reviewability Layer for Local Platform\n\
+  \n### Phase 1: Add Review/Comment Tasks to Local Platform Skill\n\n**In `.opencode/skills/issue-operations/platforms/local/SKILL.md`,**\
+  \ add `review` and `comment` sections:\n\n```\nreview  NNN       — Pretty-print\
+  \ spec to stdout (markdown renderable)\ncomment NNN --body TEXT  — Append comment\
+  \ to comments.md with timestamp\n```\n\n### Phase 2: Upgrade `issue-operations`\
+  \ Creation Task\n\n**After `local-issues create`,** the creation task must always\
+  \ produce a **human-visible signal**:\n\n```\n\"Created local issue #<N>: <title>\n\
+  \  Path: .issues/open/NNN-slug/spec.md\n  Review: cat .issues/open/NNN-slug/spec.md\n\
+  \  Comment: local-issues comment <N> --body 'approved'\n  Approve: local-issues\
+  \ update <N> --status approved\"\n```\n\nThis goes to **chat** (not the issue) so\
+  \ the developer sees it immediately.\n\n### Phase 3: Upgrade `issue-review` Gather\
+  \ Task for Local\n\nModify `issue-review` `gather` task to detect `github.platform`\
+  \ and, if `local`, use `local-issues read` instead of `github_issue_read`.\n\n###\
+  \ Phase 4: Deduplication Covers Local Specs\n\nModify `issue-operations` `pre-creation`\
+  \ dedup table to search `.issues/open/` via `local-issues search` in addition to\
+  \ the remote API.\n\n## Success Criteria\n\n| SC | Criterion | Verification |\n\
+  |----|-----------|--------------|\n| SC-1 | Creating a local spec prints review\
+  \ instructions to chat | Read chat output after `issue-operations --task creation`\
+  \ on local platform |\n| SC-2 | `issue-review --issue N` reads local spec when `github.platform\
+  \ == local` | `gather` task reads `.issues/open/NNN-slug/spec.md` without error\
+  \ |\n| SC-3 | Developer can add comment to local spec via `local-issues comment`\
+  \ | `comments.md` is appended with the comment text and timestamp |\n| SC-4 | Pre-creation\
+  \ dedup finds existing local specs | `pre-creation` search includes `local-issues\
+  \ search` output |\n| SC-5 | No duplicate local specs for the same objective | Creating\
+  \ same-title spec twice is rejected by dedup |\n\n## Risk\n\n| Risk | Mitigation\
+  \ |\n|------|------------|\n| Breaking existing remote-only workflow | Changes are\
+  \ additive; remote paths unchanged |\n| Local spec numbering conflicts | Continue\
+  \ using `.counter` file with locking |\n| Manual `cat`/`local-issues` commands feel\
+  \ low-tech | Better than invisible specs; future UI can wrap CLI |\n\n## Related\n\
+  \n- Root cause in `issue-operations` `creation.md` and `local/SKILL.md`\n- Affects\
+  \ `issue-review` `gather` task\n- Affects `approval-gate` discovery: local specs\
+  \ need review before authorization\n\n## Verification Log\n\n| Date | Action | Result\
+  \ |\n|------|--------|--------|\n| 2026-04-25 | Read `.issues/` structure | Found\
+  \ 3 open local specs, counter=6 |\n| 2026-04-25 | Read `local-issues` CLI source\
+  \ | Confirmed `read` and `comment` commands exist but unused by skills |\n| 2026-04-25\
+  \ | Read `issue-review/SKILL.md` | Confirmed all paths call `github_issue_read`\
+  \ only |\n| 2026-04-25 | Read `issue-operations/creation.md` | Confirmed no local\
+  \ promotion/instruction signal after creation |\n\n\U0001F916 Co-authored with AI:\
+  \ OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/62
+updated_at: '2026-12-03T18:37:31+00:00'
