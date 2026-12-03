@@ -1,8 +1,220 @@
 title: '[SPEC-FIX] Skill-Bypass Via Tool-Recipe Dispatch — Sub-Agent Context Must
   Contain Objectives, Not Raw Tool Instructions'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC-FIX] Skill-Bypass Via Tool-Recipe Dispatch
+
+
+  ## Problem
+
+
+  Sub-agent dispatch contexts routinely contain raw MCP tool recipes instead of task
+  objectives. The orchestrator instructs sub-agents on *how* to execute — specific
+  API calls with parameter lists — rather than *what* to accomplish. This bypasses
+  every skill-level enforcement gate because sub-agents are routed directly to raw
+  APIs, not to the skill pipeline.
+
+
+  ### Observed Pattern (2026-05-02 Session)
+
+
+  Every one of 26 sub-agent dispatches contained raw tool instructions:
+
+
+  ```
+
+  "Call github_issue_read(method=get, owner=michael-conrad, repo=.opencode, issue_number=N).
+  Then call get_comments, get_labels, get_sub_issues. Then call github_pull_request_read(method=get,
+  ...). Return structured result."
+
+  ```
+
+
+  What the dispatch should have contained:
+
+
+  ```
+
+  "Analyze issue #N in michael-conrad/.opencode for dependency relationships and authorization
+  status."
+
+  ```
+
+
+  ### What Gets Bypassed
+
+
+  When a sub-agent receives `github_issue_read(method=get, ...)` instead of "analyze
+  issue #N":
+
+
+  | Skill Gate | How It''s Bypassed |
+
+  |---|---|
+
+  | `issue-operations --task read` multi-repo probing | Owner/repo hardcoded in dispatch;
+  submodule issues silently missed |
+
+  | `issue-operations --task pre-creation` dedup search | Sub-agent told to create,
+  not to check first |
+
+  | `issue-operations --task update` body-preservation | `len >= 0.8` check never
+  runs |
+
+  | `issue-operations --task comment` byline verification | Sub-agent told to post,
+  not to verify |
+
+  | `approval-gate --task verify-authorization` | Sub-agent reads issue state, never
+  checks approval labels |
+
+  | `git-workflow --task check-pr` merge verification | Sub-agent reads PR, never
+  routes through cleanup |
+
+
+  ### Root Cause
+
+
+  The orchestrator pre-determines scope and hardcodes it into the dispatch. From the
+  orchestrator''s perspective, `github_issue_read(owner="michael-conrad", repo=".opencode",
+  issue_number=274)` looks simpler than "analyze issue #274" — because the skill''s
+  value (multi-repo probing, dedup, format enforcement) is invisible to an agent that
+  already "knows" the answer. The skill exists to *challenge* that pre-knowledge.
+
+
+  ## Fix Approach
+
+
+  ### Universal Rule: Dispatch Context = Objectives, Not Recipes
+
+
+  ```
+
+  Critical Violation: Tool-Recipe Dispatch — Providing raw MCP tool instructions in
+  sub-agent dispatch context is a CRITICAL GUIDELINE VIOLATION.
+
+
+  A dispatch context MUST contain task objectives (imperatives describing desired
+  outcomes), not tool recipes (specific API calls with parameter lists). The sub-agent
+  is an intelligent agent that autonomously determines how to accomplish the objective
+  — including which skills to invoke and which tools to use.
+
+
+  FORBIDDEN in dispatch context:
+
+  - Raw MCP tool names (github_issue_read, github_issue_write, github_add_issue_comment,
+  github_pull_request_read, github_create_pull_request, github_search_issues, github_list_issues)
+
+  - Tool parameter specifications (method=get, perPage=30)
+
+  - Execution sequences ("first call X, then call Y, then return Z")
+
+
+  REQUIRED in dispatch context:
+
+  - Issue reference (number or URL)
+
+  - Task objective (what to accomplish, not how)
+
+  - Scope boundaries (what NOT to include)
+
+  - Identity values (owner, repo, worktree.path)
+
+
+  CORRECT dispatch:
+
+  "Analyze issue #274 in michael-conrad/.opencode for dependency relationships. Report:
+  title, state, labels, declared dependencies, PR merge boundaries, and whether any
+  blocking conditions exist."
+
+
+  INCORRECT dispatch:
+
+  "Call github_issue_read(method=get, owner=michael-conrad, repo=.opencode, issue_number=274).
+  Then call get_comments, get_labels, get_sub_issues. Return structured result."
+
+  ```
+
+
+  ### Detection
+
+
+  - **Pre-flight** (#98 SC-8a): Sub-agent scans own dispatch context for MCP tool
+  names → BLOCKED if found
+
+  - **Post-flight** (#327 Gap 2): Token-exact correlation between dispatch and output
+  → DONE_WITH_CONCERNS if >80%
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | `000-critical-rules.md` has "Tool-Recipe Dispatch" critical violation section
+  prohibiting raw MCP tool instructions in dispatch context |
+
+  | SC-2 | `#106` context hygiene gap explicitly includes tool-recipe dispatch as
+  a hygiene violation |
+
+  | SC-3 | Behavioral enforcement test: dispatch sub-agent with `github_issue_read(...)`
+  instruction → verify FAIL (BLOCKED by pre-flight detection) |
+
+  | SC-4 | Behavioral enforcement test: dispatch sub-agent with objective-based instruction
+  → verify PASS (sub-agent autonomously invokes issue-operations skill) |
+
+  | SC-5 | All 26 dispatch instances from 2026-05-02 session would fail under this
+  rule — validating coverage |
+
+
+  ## Affected Files
+
+
+  - `000-critical-rules.md` — New critical violation section
+
+  - `#106` SKILL.md — Extend context hygiene gap documentation
+
+  - `#98` pre-flight table — Already covered by SC-8a
+
+  - `#327` post-flight — Already covered by Gap 2
+
+
+  ## Relationship to Existing Issues
+
+
+  | Issue | How This Relates |
+
+  |-------|-----------------|
+
+  | #315 | Raw `github_issue_read` bypass — this spec generalizes the principle beyond
+  reading to all MCP interfaces |
+
+  | #327 | Correspondence dispatch anti-pattern — this spec establishes the foundational
+  rule that makes #327''s pattern a critical violation |
+
+  | #106 | Context hygiene — this spec adds the specific "tool recipes are contamination"
+  dimension |
+
+  | #98 | Pre-flight detection — SC-8a catches raw MCP, this spec defines what counts
+  as contamination |
+
+  | #7 | Bypass of `issue-operations` — this spec prevents the bypass at the structural
+  dispatch level |
+
+
+  ## Trace Links
+
+
+  - Root cause: Orchestrator pre-determines scope and hardcodes it → sub-agent becomes
+  API proxy
+
+  - Detection: #98 SC-8a (pre-flight), #327 Gap 2 (post-flight token-exact)
+
+  - Evidence: 2026-05-02 session, 26/26 dispatches used raw MCP, zero skill invocations
+
+
+  Co-authored with AI: OpenCode (unknown (version detection failed))'
 created_at: '2026-12-03T19:27:17+00:00'
-updated_at: '2026-12-03T19:27:17+00:00'
+updated_at: '2026-12-03T19:27:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/329
