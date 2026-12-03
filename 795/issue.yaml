@@ -2,7 +2,6 @@ number: 795
 title: '[SPEC] Adversarial Auditor Artifact Pre-Check and Clean FAIL on Missing Artifacts'
 status: closed
 labels:
-- needs-approval
 - spec
 body: "# [SPEC] Adversarial Auditor Artifact Pre-Check and Clean FAIL on Missing Artifacts\n\
   \n## Problem\n\nWhen a sub-agent (e.g., divide-and-conquer or verification-before-completion)\
@@ -146,7 +145,7 @@ body: "# [SPEC] Adversarial Auditor Artifact Pre-Check and Clean FAIL on Missing
   \ that #795's Step 0 must verify exist. |\n\n\U0001F916 Co-authored with AI: OpenCode\
   \ (deepseek-v4-flash-free)\n"
 created_at: '2026-05-21T13:12:14Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:02+00:00'
 remote_issue: 795
 remote_url: https://github.com/michael-conrad/.opencode/issues/795
 promoted_at: '2026-08-27T03:25:12.034938+00:00'
