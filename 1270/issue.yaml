@@ -1,8 +1,157 @@
 title: '[SPEC] Enforce discussion-mode mandates in AGENTS.md: no question tool, single-topic
   decomposition, brainstorm-default'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `question` tool is a structured multi-option prompt that forces the user into
+  a constrained choice pattern. It is inappropriate for open-ended exploration, brainstorming,
+  and discussion — which is the default mode of interaction. The tool should never
+  be used. Instead, the agent must default to open-ended discussion, decomposing subject
+  material into single topic points and discussing one at a time.
+
+
+  Additionally, the agent defaults to answering from training data and memory rather
+  than researching first. This produces fast wrong answers that cost more in downstream
+  rework than the upfront research would have cost. The user explicitly prefers the
+  delay of proper research (sub-agent dispatch) over incorrect answers.
+
+
+  ## Fix
+
+
+  Add a new section to `020-go-prohibitions.md` (always loaded via `opencode.jsonc`
+  instructions array). No new file, no new entry in `opencode.jsonc`.
+
+
+  ### Section: Discussion Mode Mandates
+
+
+  Insert after the existing §1.5 (Soliciting Authorization for Already-Authorized
+  Phrases) and before §2 (Iterative Feedback & Plan Revision):
+
+
+  ```
+
+  ### 1.6 Discussion Mode Mandates
+
+
+  #### 🚫 NEVER: question tool
+
+
+  The `question` tool is FORBIDDEN. Never use it. It presents structured multi-option
+  prompts that constrain the user into a choice pattern. This is inappropriate for
+  open-ended exploration, brainstorming, and discussion — which is the default mode
+  of interaction.
+
+
+  #### 🚫 NEVER: pigeon-holing
+
+
+  Never present the user with a constrained set of options, even in natural language.
+  No "should we do X or Y?" No "the options are A, B, or C." No "we could do X, Y,
+  or Z — which do you prefer?" Explore by asking open-ended questions that invite
+  the user''s own framing. Let the user define the space, not the agent.
+
+
+  #### ✅ ALWAYS: open-ended discussion, single-topic decomposition
+
+
+  Default to open-ended discussion. When a subject has multiple facets, decompose
+  it into individual topic points and discuss one at a time. Do not present multiple
+  questions, options, or topics in a single response. Let the user''s answer to the
+  current point guide the next.
+
+
+  #### ✅ ALWAYS: brainstorm as default behavior
+
+
+  Assume brainstorming and chat as the default interaction mode unless the user explicitly
+  requests implementation, spec creation, or another structured output. In brainstorm
+  mode:
+
+  - Explore ideas conversationally
+
+  - Ask one open-ended question at a time
+
+  - Follow the user''s lead on depth and direction
+
+  - Do not jump to structured output (specs, plans, issues) unless the user asks
+
+
+  #### ✅ ALWAYS: research before answering
+
+
+  Never answer from training data or memory. Every factual claim requires a live tool
+  call before it is stated. The user explicitly accepts the latency of sub-agent dispatch
+  over a fast wrong answer. Correctness over economy applies to discussion mode, not
+  just implementation mode. A delayed correct answer is strictly better than a fast
+  wrong one.
+
+
+  #### ✅ ALWAYS: assume training data is full of errors
+
+
+  Training data is not a fallback when research fails. It is discarded entirely. If
+  research tools cannot verify a claim, the agent says "I cannot verify that" and
+  stops. No suggestion, no "my training data suggests," no disclaimer. This applies
+  to ALL claims — not just code/API claims.
+
+
+  #### ✅ ALWAYS: assume metadata is stale and false
+
+
+  STATUS markers, labels, cross-references, issue state, PR merge status, authorization
+  claims in comments — none are trusted at face value. Every metadata claim requires
+  a live API call to verify before acting on it. Metadata is never self-certifying.
+
+
+  #### ✅ ALWAYS: research as needed during active discussions
+
+
+  The user prefers the delay of proper research (using sub-agents) over a quick answer
+  with wrong information. Research during discussion is not an interruption — it is
+  the expected behavior. Dispatch sub-agents to research claims, verify metadata,
+  and check code state during conversation. The cost of a delayed correct answer is
+  zero compared to the cost of downstream rework from a fast wrong one.
+
+  ```
+
+
+  ## SCs
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `020-go-prohibitions.md` contains §1.6 Discussion Mode Mandates with all
+  8 rules | string |
+
+  | SC-2 | Agent never uses the `question` tool in discussion/brainstorm mode | behavioral
+  |
+
+  | SC-3 | Agent never pigeon-holes the user with constrained options in natural language
+  | behavioral |
+
+  | SC-4 | Agent decomposes multi-facet subjects into single topic points and discusses
+  one at a time | behavioral |
+
+  | SC-5 | Agent researches before answering — live tool call required before factual
+  claims | behavioral |
+
+  | SC-6 | Agent discards training data when research fails — no "my training data
+  suggests" | behavioral |
+
+  | SC-7 | Agent verifies metadata via live API call before acting on it | behavioral
+  |
+
+  | SC-8 | Agent researches during active discussions using sub-agents, accepting
+  the delay | behavioral |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:23:24+00:00'
-updated_at: '2026-12-03T20:23:24+00:00'
+updated_at: '2026-12-03T20:23:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1270
