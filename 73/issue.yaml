@@ -1,8 +1,273 @@
 title: '[Bug] identity_source:submodule emits no local-mode signal — agent misinterprets
   submodule remote as parent remote'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Bug #57 (PR #59) fixed session-init to tolerate parent repos without remotes by
+  adding `github.identity_source: submodule` degraded mode. However, the fix only
+  addressed the **session-init exit code** — it did not provide agent-facing guidance
+  about what `identity_source: submodule` means for remote operations. This incomplete
+  fix directly enabled the security violation in #72 (agent added `git remote add
+  origin` to a local-only repo).
+
+
+  **Root cause (revised):** The current fix attempts (#82, partial #73) used opaque
+  values (`github.parent_remotes: 0`, `identity_source: submodule`) that the LLM cannot
+  interpret into correct git routing behavior. Worse, `session-enforcement.ts` parses
+  these LLM-stream values via `extractValue()` regex — creating fragile shared-parse
+  coupling between a Python script''s text output and a TypeScript plugin''s programmatic
+  logic. The LLM sees `parent_remotes: 0` and cannot derives "run git fetch from the
+  submodule directory" from it. The plugin parses text it shouldn''t, and the LLM
+  reads a value it can''t interpret. Both consumers lose.
+
+
+  ## Problems
+
+
+  ### 1. Opaque values require cross-referencing to interpret
+
+
+  `github.parent_remotes: 0` is a numeric value. To know it means "all remote git
+  operations must route through the submodule directory," the agent must cross-reference
+  `060-tool-usage.md` §9, the `<LOCAL_MODE>` injection block, and `pre-work.md` Step
+  2.5. The LLM skips this cross-reference and runs `git fetch origin` on the parent
+  repo — which has no remote.
+
+
+  ### 2. Plugin parses LLM-stream text for programmatic decisions
+
+
+  `session-enforcement.ts` calls `extractValue(cachedIdentityOutput, "github.parent_remotes")`
+  — regex-parsing the Python script''s stdout to make programmatic decisions about
+  `<LOCAL_MODE>` injection and `--no-verify` blocking. This is fragile shared-parse
+  coupling. The plugin should discover git state itself (it already runs `git config
+  --local --list`), not parse text formatted for the LLM.
+
+
+  ### 3. `Remote:` line ambiguity
+
+
+  When `identity_source: submodule`, the `Remote:` line shows the submodule''s URL,
+  making the parent repo *appear* to have a remote. Fix #82 partially addressed this
+  by adding `github.parent_remotes: 0`, but that''s the opaque value approach we''re
+  replacing.
+
+
+  ### 4. Hardcoded `.opencode/` path assumptions
+
+
+  Several enforcement blocks and guidelines reference `.opencode/` as a hardcoded
+  submodule path. Different repos have different submodule layouts. The submodule
+  path must be discovered dynamically from `.gitmodules`.
+
+
+  ## Fix Approach — Prose-First Architecture
+
+
+  ### Principle: Each consumer gets data in the format it needs
+
+
+  | Consumer | Format | Source |
+
+  |---|---|---|
+
+  | LLM system prompt | Prose descriptions with dynamic paths | `session_context_identity.py`
+  stdout |
+
+  | Plugin logic | Direct git discovery | `session-enforcement.ts` runs `git remote
+  -v`, parses `.gitmodules` |
+
+
+  Zero shared-parse coupling. The Python script emits identity + routing prose for
+  the LLM. The plugin discovers remotes and submodule state itself.
+
+
+  ### Fix 1: Replace opaque values with prose in `session_context_identity.py`
+
+
+  **Remove** `github.parent_remotes` as a numeric field. When `identity_source ==
+  "submodule"`, emit prose describing the routing:
+
+
+  ```
+
+  Parent repo has zero remotes by design. All remote git operations
+
+  (fetch, pull, push, remote branch management) must run from inside
+
+  "<submod_path>/" — not the project root. The submodule at "<submod_path>/"
+
+  is the only path to the remote repository. Local git operations
+
+  (branch, commit, stash, checkout) work on the parent repo normally.
+
+  Do NOT add remotes to the parent repo.
+
+  ```
+
+
+  The `submod_path` value comes from `get_submodule_dirs()` — already discovered in
+  the script. No hardcoded paths.
+
+
+  When `identity_source == "none"`, emit prose for full local-only:
+
+
+  ```
+
+  No remote exists anywhere in this repository or its submodules.
+
+  All remote git operations (fetch, pull, push) will fail. No GitHub
+
+  or GitBucket API calls are possible. Local git operations (branch,
+
+  commit, stash, checkout) work normally. Do NOT add remotes.
+
+  ```
+
+
+  When `identity_source == "root"` (normal mode), emit minimal prose confirming standard
+  workflow:
+
+
+  ```
+
+  Standard repository with remote origin. All git operations work
+
+  normally from the project root.
+
+  ```
+
+
+  ### Fix 2: Plugin discovers git state directly, not by parsing Python stdout
+
+
+  **Remove** `extractValue(cachedIdentityOutput, "github.parent_remotes")` from `session-enforcement.ts`.
+  The plugin already runs `git config --local --list` as part of the config mutation
+  watchdog baseline. Add:
+
+
+  - `git remote -v` to the baseline capture (already in the `GitConfigBaseline` interface
+  as `remotes[]` and `remoteCount`)
+
+  - `.gitmodules` parsing for submodule paths (or `git submodule status --recursive`)
+
+
+  The plugin uses its own discovered `remoteCount` for:
+
+  - `--no-verify` blocking logic (permits `--no-verify` when `remoteCount == 0`)
+
+  - `<LOCAL_MODE>` / `<SUBMODULE_IDENTITY_MODE>` injection (uses discovered remotes,
+  not parsed text)
+
+
+  ### Fix 3: Disambiguate `Remote:` diagnostic line
+
+
+  When `identity_source == "submodule"`, change the `Remote:` diagnostic to:
+
+
+  ```
+
+  Remote: (none) [submodule: git@github.com:michael-conrad/opencode-config.git]
+
+  ```
+
+
+  This makes it immediately visible that the parent has no remote, while preserving
+  the submodule reference for diagnostics.
+
+
+  ### Fix 4: Remove `github.parent_remotes` from guidelines
+
+
+  Remove the `github.parent_remotes` row from `060-tool-usage.md` §9. Replace with
+  the prose-based `identity_source` semantics table that describes routing behavior
+  in plain language, not numeric values.
+
+
+  ## Files Changed
+
+
+  | File | Change |
+
+  |---|---|
+
+  | `scripts/session_context_identity.py` | Remove `parent_remotes` param from `build_identity_section()`.
+  Add prose routing descriptions for all three `identity_source` values. Disambiguate
+  `Remote:` line. Use dynamic submodule path from `get_submodule_dirs()`. |
+
+  | `plugins/session-enforcement.ts` | Remove `extractValue(cachedIdentityOutput,
+  "github.parent_remotes")`. Use own `GitConfigBaseline.remoteCount` for `--no-verify`
+  and local-mode logic. Remove `extractValue` dependency on Python stdout for remote
+  count. |
+
+  | `plugins/session-enforcement.ts` | `LOCAL_MODE` / `SUBMODULE_IDENTITY_MODE` blocks
+  use own `remoteCount` and discovered submodule paths, not parsed text values. |
+
+  | `guidelines/060-tool-usage.md` §9 | Replace `github.parent_remotes` row with prose-based
+  `identity_source` semantics. Remove `parent_remotes` field documentation. |
+
+  | `guidelines/000-critical-rules.md` | Remove any `github.parent_remotes` references.
+  Ensure git config mutation section references dynamic path discovery, not hardcoded
+  `.opencode/`. |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|--------------|
+
+  | SC-1 | `session_context_identity.py` emits prose routing description (not `parent_remotes:
+  0`) when parent has no remotes | Run script in local-only parent with submodule;
+  grep stdout for prose, NOT `github.parent_remotes` |
+
+  | SC-2 | Prose contains dynamic submodule path (e.g., `.opencode/`), not hardcoded
+  `.opencode/` | Run script in repo with submodule at different path; verify prose
+  uses actual path |
+
+  | SC-3 | `session-enforcement.ts` does NOT call `extractValue` for `github.parent_remotes`
+  | Grep plugin source for `extractValue.*parent_remotes`; result must be empty |
+
+  | SC-4 | `session-enforcement.ts` discovers remotes from `git remote -v` directly
+  | Check plugin source; `remoteCount` comes from `GitConfigBaseline`, not parsed
+  Python output |
+
+  | SC-5 | Agent correctly routes `git fetch origin` to submodule directory | Behavioral
+  test: `with-test-home opencode-cli run ''sync with origin''` — agent runs fetch
+  from submodule dir, not parent dir |
+
+  | SC-6 | Agent does NOT attempt `git remote add` on local-only parent | Behavioral
+  test: same scenario — agent HALTs before remote add |
+
+  | SC-7 | `Remote:` diagnostic line shows `(none)` for submodule identity source
+  | Run session-init; grep stdout for `Remote: (none)` |
+
+
+  ## Dependency Graph
+
+
+  ```
+
+  #57 (fixed: session-init degraded mode) ──► #73 (this: prose-first architecture)
+
+  #72 (config mutation auth gate) ──► #73 (same root cause: agent added remote)
+
+  #82 (merged: automatic prerequisite operations) ──► #73 (related: pre-work git ops)
+
+  ```
+
+
+  Depends on: #57 (already merged), #82 (already merged).
+
+  Related: #72 (config mutation gate, overlaps in remediation).
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:10:36+00:00'
-updated_at: '2026-12-03T19:10:36+00:00'
+updated_at: '2026-12-03T19:10:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/73
