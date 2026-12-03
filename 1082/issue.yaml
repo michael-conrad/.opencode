@@ -1,7 +1,39 @@
 title: '[PLAN-PHASE] Phase 3: Dual-branch detection + sub-repo awareness + depth guard'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3: Dual-Branch Detection + Sub-Repo Awareness + Depth Guard
+
+
+  **Parent plan:** [#1078](https://github.com/michael-conrad/.opencode/issues/1078)
+
+  **Spec:** [#1059](https://github.com/michael-conrad/.opencode/issues/1059)
+
+
+  **SC coverage:** SC-4, SC-5, SC-6
+
+
+  **Goal:** Add dual-branch detection, non-submodule sub-repo discovery, and recursion
+  depth guard.
+
+
+  ### Items
+
+
+  - Item 3.1: Add _detect_dual_branch() with timestamp + divergence output
+
+  - Item 3.2: Sub-repo detection (non-submodule .git dirs)
+
+  - Item 3.3: Recursion depth guard (immediate children only)
+
+
+  ### Exit Criteria
+
+
+  - SC-4 behavioral test PASS (dual-branch output, no auto-merge)
+
+  - SC-5 behavioral test PASS (sub-repo included)
+
+  - SC-6 behavioral test PASS (nested excluded)'
 created_at: '2026-12-03T20:16:33+00:00'
-updated_at: '2026-12-03T20:16:33+00:00'
+updated_at: '2026-12-03T20:16:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1082
