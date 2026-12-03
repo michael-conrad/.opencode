@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792; delivered-target naming gate + reopen authority, .opencode#2797 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792; delivered-target naming gate + reopen authority, .opencode#2797; remote-body conformance trigger in §7, .opencode#2803 -->
 
 # issues — issue operations
 
@@ -257,6 +257,20 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    artifacts per the store's workspace guide. This rule governs a record's
    absence;
    ticket-state hygiene (§6) governs state divergence for an existing record.
+   **Remote-body conformance trigger (.opencode#2803):** the trigger list
+   also names a ticket's remote body — when a session opens or reads a
+   remote body and the body is non-conforming to
+   Read [the remote body format](../spec/references/remote-body-format.md)
+   (required sections, sizing doctrine, the artifacts blockquote, the
+   byline and attribution conformance), or diverged from the record's
+   local-authoritative content (`{issues_prefix}{N}/` artifacts), the
+   reading session repairs it on discovery, in the same workflow, under
+   this section's repair posture — the in-place body edit via §2's
+   post-create reconciliation route, never comments — treating the finding
+   with record-defect severity, never reporting the finding and waiting.
+   Divergence reconciles toward the local-authoritative content, never
+   away from it; the trigger's repair-failure posture matches this
+   section's existing report-with-halt scoped to that store alone.
    **Artifact-content-defect trigger (.opencode#2755):** the trigger list
    also names record-content defects that the store's own validator
    (`local-issues validate-yaml`) names in a store-holding repo — invalid-YAML
