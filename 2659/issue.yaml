@@ -2,12 +2,11 @@ title: '[REPAIR] Store records carrying the GitBucket closing-keyword findings â
   work record and the prior research card'
 status: closed
 labels:
-- needs-approval
 - spec-fix
 - documentation
 body: ''
 created_at: '2026-10-23T20:51:35+00:00'
-updated_at: '2026-10-30T13:40:17+00:00'
+updated_at: '2026-12-03T17:58:17+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2659
 closed_at: '2026-10-30T13:40:17+00:00'
 close_reason: completed
