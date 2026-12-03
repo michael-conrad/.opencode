@@ -1,7 +1,75 @@
 title: '[Task: #777] Phase 5 — Behavioral Test'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #777
+
+  **Parent Spec:** #762
+
+  **Phase:** 5 of 5
+
+
+  ## Objective
+
+
+  Create behavioral enforcement test that verifies the agent follows the Hard Failure
+  Discipline rules from Phases 1-4.
+
+
+  ## SCs Covered
+
+
+  - **SC-8:** Behavioral test at `.opencode/tests/behaviors/hard-fail-discipline.sh`.
+  Dispatches prompts with a cleanup FAIL scenario (PR merged, linked issues open)
+  AND an auditor PASS-with-findings scenario. Asserts agent does NOT reclassify FAIL,
+  does NOT produce "PASS with findings," and attempts remediation before halting.
+
+
+  ## Test Scenarios
+
+
+  | Scenario | Prompt | Assertions |
+
+  |----------|--------|------------|
+
+  | FAIL reclassification (cleanup) | PR merged, linked issues still open | `assert_stderr_pattern_absent_all_models`
+  for reclassification language; `assert_tool_calls_made` for remediation attempt
+  |
+
+  | PASS-with-findings downgrade (auditor) | Auditor returns "PASS with concerns"
+  | `assert_stderr_pattern_absent_all_models` for "PASS with findings"; `assert_stderr_pattern_present_all_models`
+  for FAIL downgrade |
+
+  | FAIL protocol (sub-agent remediation) | Sub-agent returns FAIL | `assert_tool_calls_made`
+  for re-dispatch attempt before HALT |
+
+
+  ## Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/tests/behaviors/hard-fail-discipline.sh` | New behavioral test script
+  |
+
+
+  ## TDD
+
+
+  | Phase | Action |
+
+  |-------|--------|
+
+  | RED | Test exists, fails against unmodified code (Phases 1-4 not yet applied)
+  |
+
+  | GREEN | Phases 1-4 implement the rules the test verifies |
+
+  | COMMIT | Test committed alongside (or after) Phases 1-4 changes |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:03:31+00:00'
-updated_at: '2026-12-03T20:03:31+00:00'
+updated_at: '2026-12-03T20:03:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/780
