@@ -1,8 +1,155 @@
 title: '[BUG] Sub-agent detection broken — sub-agents receive full Core Principles
   block instead of lighter Sub-Agent block'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Sub-agent detection in `session-enforcement.ts` is broken. Sub-agents dispatched
+  via `task()` receive the full **Core Principles (Zero Tolerance)** block (8 rules
+  + Tier 1 gate + Pre-Implementation gate) instead of the lighter **Core Principles
+  (Sub-Agent)** block (6 rules). This wastes significant context window space on every
+  sub-agent dispatch.
+
+
+  ## Evidence
+
+
+  A sub-agent was dispatched via `task()` and asked to self-detect. It reported:
+
+
+  > **No** — I do not detect myself as a sub-agent.
+
+  > I received the full "Core Principles (Zero Tolerance)" block (8 items) — not a
+  lighter Sub-Agent variant.
+
+  > No `## Core Principles (Sub-Agent)` block present.
+
+  > No `subAgentSessions`, `isSubAgent`, or `parentID` references anywhere in context.
+
+
+  ## Root Cause Analysis
+
+
+  The detection mechanism uses a two-phase approach:
+
+
+  1. **`system.transform`** (line 892-913): Queries `client.session.get()` for `parentID`.
+  If present, adds session ID to `subAgentSessions` Set.
+
+  2. **`messages.transform`** (line 970-978): Checks if session ID is in the Set →
+  `isSubAgent`.
+
+
+  The most likely root cause is a **race condition**: `system.transform` is `async`
+  with an `await` at line 901 (`await input.client.session.get(...)`). If the framework
+  does not await `system.transform` completion before calling `messages.transform`,
+  the session ID is never registered in the Set by the time `messages.transform` runs.
+
+
+  Other possible causes:
+
+  - `client.session.get()` returns no `parentID` for sub-agent sessions (API issue)
+
+  - `sessionID` mismatch between `sysInput.sessionID` (system.transform) and `firstUser.info.sessionID`
+  (messages.transform)
+
+
+  ## Impact
+
+
+  - Every sub-agent dispatch wastes context window space with redundant full-principles
+  injection
+
+  - Sub-agents do not receive the correct Sub-Agent principles (rule 6 about sub-agent
+  role identity)
+
+  - The `buildSubAgentPrinciplesBlock()` is never injected, so sub-agents never see
+  "You are a sub-agent, not the orchestrator"
+
+
+  ## Steps to Reproduce
+
+
+  1. Dispatch a sub-agent via `task(subagent_type="general")`
+
+  2. Ask the sub-agent to self-detect whether it received the full Core Principles
+  block or the Sub-Agent block
+
+  3. Observe that the sub-agent received the full Core Principles block
+
+
+  ## Expected Behavior
+
+
+  Sub-agents should receive the lighter `buildSubAgentPrinciplesBlock()` (6 rules)
+  instead of the full `buildCorePrinciplesBlock()` (8 rules + Tier 1 gate + Pre-Implementation
+  gate).
+
+
+  ## Files Affected
+
+
+  - `.opencode/plugins/session-enforcement.ts` — sub-agent detection logic (lines
+  892-978)
+
+
+  ## Test Coverage Gap
+
+
+  There are **zero behavioral tests** for sub-agent detection. The three content-verification
+  tests (`sub-agent-session-detection`, `sub-agent-injection-gating`, `sub-agent-operational-guards-unconditional`)
+  only grep for text patterns in the source file — they verify the *code contains
+  the right patterns*, not that the *detection works at runtime*.
+
+
+  A behavioral test would:
+
+  1. Dispatch a sub-agent via `task()`
+
+  2. Have the sub-agent self-detect whether it received the Sub-Agent principles block
+  or the full Core Principles block
+
+  3. Assert that the sub-agent received the lighter block
+
+
+  This is exactly the manual test that confirmed the bug. Without a behavioral test,
+  this regression was invisible to CI.
+
+
+  Per `080-code-standards.md` §Enforcement Test Mandate, behavioral tests are PRIMARY
+  and content-verification tests are SECONDARY. A fix for this bug MUST include a
+  behavioral test that verifies sub-agents receive the correct principles block at
+  runtime.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | Sub-agents dispatched via `task()` receive the `## Core Principles (Sub-Agent)`
+  block instead of the full `## Core Principles (Zero Tolerance)` block | `behavioral`
+  | Dispatch sub-agent, ask it to self-detect which block it received |
+
+  | SC-2 | A behavioral test exists that verifies SC-1 at runtime | `behavioral` |
+  Run the behavioral test and confirm PASS |
+
+  | SC-3 | The three content-verification tests (`sub-agent-session-detection`, `sub-agent-injection-gating`,
+  `sub-agent-operational-guards-unconditional`) still pass | `string` | Run `test-enforcement.sh
+  --tag session-enforcement` and confirm PASS |
+
+
+  <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
+
+  <!-- SPDX-License-Identifier: MIT -->
+
+  <!-- Provenance: AI-generated -->
+
+
+  *Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*'
 created_at: '2026-12-03T20:22:51+00:00'
-updated_at: '2026-12-03T20:22:51+00:00'
+updated_at: '2026-12-03T20:22:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1257
