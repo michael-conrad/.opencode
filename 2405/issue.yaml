@@ -1,7 +1,46 @@
 title: '[BUG] Missing brainstorming task cards: top-down-analysis.md and cross-scope.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\n`skills/brainstorming/tasks/top-down-analysis.md` and `cross-scope.md`\
+  \ are referenced in the brainstorming SKILL.md Trigger Dispatch Table and Invocation\
+  \ section but never existed in git history.\n\n## Supersession\n\n**This bug is\
+  \ superseded by #2039 — [SPEC-FIX] 28 task cards referenced in Trigger Dispatch\
+  \ Tables are missing from tasks/ directories.**  \n#2039 covers all 28 missing task\
+  \ cards across 11 skills, including these 2 brainstorming cards. The broader spec\
+  \ has the implementation scope and success criteria.\n\n## Reconstruction Feasibility\n\
+  \nResearch conducted 2026-08-29 confirmed sufficient information exists to reconstruct\
+  \ both missing task cards. Key sources:\n\n### `top-down-analysis.md`\n\n**TDT triggers\
+  \ it must handle:** decomposition, blast-radius analysis, code-path-inventory, interface-compatibility,\
+  \ state-analysis, testability-assessment.\n\n**Task role:** Sub-agent dispatched\
+  \ to produce the code-level analytical artifacts (blast radius, code paths, interface\
+  \ compat, state analysis, testability) from pre-spec-inspection results, writing\
+  \ preliminary YAML/MD drafts to `{project_root}/tmp/{issue-N}/artifacts/preliminary/`.\n\
+  \n**Existing content sources:**\n- `explore/exploration-workflow.md` Step 2.5 —\
+  \ defines artifact paths, content, and handoff contract format\n- `explore/pre-spec-inspection.md`\
+  \ lines 33-36 — defines verification actions for code-path inventory, interface\
+  \ compatibility, state analysis, and testability assessment\n- `enforcement.md`\
+  \ Investigation Completion Criteria — defines what completion looks like for each\
+  \ artifact\n\n**Context passed from TDT:** `{issue_number}`\n\n### `cross-scope.md`\n\
+  \n**TDT triggers it must handle:** scope analysis, concern-map, cross-cutting-matrix.\n\
+  \n**Task role:** Sub-agent dispatched to produce the concern-boundary artifacts\
+  \ (concern map, cross-cutting matrix) and run the cross-spec scope search.\n\n**Existing\
+  \ content sources:**\n- `explore/pre-spec-inspection.md` Step 0.5 — defines cross-spec\
+  \ scope search procedure with overlap classification\n- `explore/exploration-workflow.md`\
+  \ Step 2.5 — defines producing concern-map and cross-cutting preliminary artifacts\n\
+  - `explore/pre-spec-inspection.md` line 32 — defines preliminary concern map verification\
+  \ action\n\n**Context passed from TDT:** `{issue_number}`\n\n### Historical Roots\n\
+  \nThe two task names were introduced across 4 waves, each scoped to SKILL.md-only\
+  \ changes — no spec included creating these task files as a success criterion:\n\
+  \n| Wave | Spec/PR | Added | Scope |\n|------|---------|-------|-------|\n| 1 |\
+  \ #106 (Apr 2026) — Universal Clean-Room Sub-Agent Dispatch | Dispatch Audit Table\
+  \ entries | Audit table only |\n| 2 | #547 (May 2026, PR #548) — Fix SKILL.md Invocation\
+  \ Patterns | Invocation table entries | SKILL.md text patterns |\n| 3 | #1210 (Jun\
+  \ 2026, PR #1216) — Trigger Dispatch Tables | TDT rows | TDT columns/config only\
+  \ |\n| 4 | #1835 (Jul 2026) — Restore Analytical Depth | 8 more TDT rows routing\
+  \ to these files | SKILL.md prose + downstream updates |\n\n## Next Steps\n\nRefer\
+  \ to #2039 for implementation. When #2039 is implemented, these 2 cards are covered\
+  \ by its SC-1 (all 28 files exist) and SC-2 (entry/exit criteria present).\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-12-03T20:33:03+00:00'
-updated_at: '2026-12-03T20:33:03+00:00'
+updated_at: '2026-12-03T20:33:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2405
