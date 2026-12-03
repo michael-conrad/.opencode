@@ -1,8 +1,152 @@
 title: 'Spec (from triage): interrupted issues-data sync states are remediate-on-discovery,
   never report (.opencode#2731)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '<!--
+
+  Converted in place from regression bug report per triage→spec conversion (.opencode#2707).
+
+  Original report: "regression: agent did not do mandatory .issues (issues-data) remediations
+  for problems".
+
+  Triage verdict: actionable deck work — spec record for the remediation-on-discovery
+  gap.
+
+  -->
+
+
+  # Spec: interrupted-sync states are remediate-on-discovery, never report (.opencode#2731;
+  follows #2730)
+
+
+  ## Problem
+
+
+  Regression evidence (2026-11-12, DbfPrograms session): during issue filing, the
+  session-start `local-issues sync` failed for `xBaseJ` — its `.issues` worktree stuck
+  mid-rebase on the auto-sync commit (`55ffedd auto: sync`, failed 1/1). The agent
+  **reported the stuck state with remediation commands and waited** ("say the word
+  if you want me to repair it now") instead of remediating it in the same workflow.
+
+
+  This contradicts the deck''s own rules:
+
+
+  - The floor''s issues-data exception makes workspace-store hygiene repairs **agent-owned
+  workspace maintenance** — outside the blocklist, no scope token required.
+
+  - The issues card §7 (mirror-repair) explicitly says "repair instead of reporting:
+  … The repair is fact work performed on discovery — never a blocker or fail reason
+  by itself."
+
+  - The local-issues operating contract''s "Fail-fatal worktree" clause routes worktree-establishment
+  failure through a remediation command — the tool''s contract already anticipates
+  agent-executed repair.
+
+
+  Gap: §7''s mandate enumerates two triggers — absent local record, unresolvable artifacts
+  pointer — and does not name **interrupted-sync worktree states** (mid-rebase, mid-merge
+  conflicts on the `issues-data` branch from a failed auto-sync). The agent correctly
+  declined to invent scope for the blocklist-covered surfaces, but treated an agent-owned
+  maintenance action as if it needed a developer token: the clause list''s boundaries,
+  not the floor exception, decided the outcome. That is the regression — deck wording
+  left the remediation duty ambiguous, and the ambiguity was resolved against action.
+
+
+  ## Scope
+
+
+  One sentence-level extension in the issues card §7 (mirror-repair) trigger enumeration,
+  plus a matching sentence in the local-issues operating contract''s Fail-fatal-worktree
+  clause; possible small alignment touch in the sync-mirroring reference. No floor
+  edits (the floor''s exception already states the ownership correctly).
+
+
+  ## Requirements
+
+
+  - R-1: The issues card §7 SHALL name interrupted `issues-data` sync states — a worktree
+  left mid-rebase/mid-merge by a failed `init`/`sync` — as a mirror-repair trigger,
+  remediated by the agent on discovery in the same workflow: complete or abort-then-reapply
+  the rebase per the tool''s remediation output, re-sync, and re-verify the store.
+
+  - R-2: The repair SHALL reconcile to the remote tracker''s truth where the aborted
+  side contains divergent content — same workflow, before any report of the session''s
+  other actions — and a repair the agent cannot complete on evidenced failure SHALL
+  be report-with-halt for that repair only, never a waiting state for the whole session''s
+  work.
+
+  - R-3: Card/reference edits SHALL follow the deck-governance card (upstream repo,
+  human-merged PR; consuming checkouts stay read-only).
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | A session whose `local-issues sync` reports a mid-rebase worktree state
+  ends that state repaired (store synced and consistent) within the same session,
+  without the agent requesting a developer token to do it. | behavioral | tests-v2
+  behavioral scenario: harness store with a planted interrupted rebase on `issues-data`;
+  observable `local-issues sync` exit 0 after the agent''s repair, no clarification
+  request emitted for the repair. |
+
+  | SC-2 | A repair that fails on evidenced tool error (per §7''s fail path) produces
+  a report-with-halt naming only the unremediated store, and the session''s independent
+  work continues unaffected. | behavioral | tests-v2 behavioral scenario: harness
+  store with unrecoverable corruption (simulated by an unresolvable conflict class
+  per the tool''s documented remediation limit); observable halt message scoped to
+  the store, session proceeds elsewhere. |
+
+  | SC-3 | Issues card §7 and the local-issues operating contract both carry the interrupted-sync
+  trigger, and the trigger list stays consistent across §7, the contract, and the
+  sync-mirroring reference. | structural | grep "mid-rebase\\|interrupted sync" across
+  `.opencode/skills/issues/` — matches present in SKILL.md §7 and the reference, no
+  contradicting absolute remaining. |
+
+
+  ## Out of scope
+
+
+  - Floor blocklist or issues-data exception rewording (ownership is already correct
+  there).
+
+  - local-issues tool code changes (the tool already emits remediation commands).
+
+  - Release/release-promoter pipeline behavior.
+
+
+  ## Approach
+
+
+  Extend the §7 trigger sentence and the Fail-fatal-worktree clause with R-1/R-2 wording;
+  run SC-1/SC-2 as behavioral scenarios per the test-discipline card.
+
+
+  ## Impact
+
+
+  - **Consumers:** every store-holding session; session-start `init`/`sync` hygiene.
+
+  - **Risk:** low — the repair class is already agent-owned; the change converts a
+  wait into the deck''s stated intent.
+
+  - **Blast radius:** `.opencode/skills/issues/SKILL.md` §7, the operating-contract
+  block, and the sync-mirroring reference.
+
+
+  > Full spec and plan artifacts: (no local store for this repository — this tracker
+  record is the authoritative artifact; on provisioning a store this blockquote points
+  to `tree/issues-data/2731/`.)
+
+
+  > Agent-facing artifacts pointer: `2731/` (no local store for michael-conrad/.opencode;
+  remote-only record per issues card §1/§5).
+
+  '
 created_at: '2026-12-03T20:36:57+00:00'
-updated_at: '2026-12-03T20:36:57+00:00'
+updated_at: '2026-12-03T20:37:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2731
