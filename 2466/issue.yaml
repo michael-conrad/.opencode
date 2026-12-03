@@ -3,8 +3,55 @@ title: '[BUG] local-issues promote subcommand is a dry-run check only - no remot
 status: closed
 labels:
 - BUG
-body: ''
+body: '## Observed behavior
+
+  `local-issues promote NNN` executed during a real promotion (hermes-ingest-pubmed
+  local issue 204 → remote, 2026-09-24). The subcommand performed no remote mutation:
+  it did not create the GitHub issue, offered no `--remote-url`/`--remote-number`
+  arguments, and wrote no `remote_issue`/`remote_url`/`promoted_at` frontmatter into
+  `{N}/issue.yaml`. The local platform capability contract (skills/issue-operations/platforms/local/SKILL.md)
+  documents `promote: parameters {number: int}` returning `{local_path, remote_url,
+  remote_number}` — the tool cannot deliver that contract.
+
+
+  ## Expected behavior
+
+  `promote` creates the remote issue on the platform''s remote (when github.platform
+  is not local), records the returned remote number/URL as binding fields in the local
+  issue.yaml, and handles number-space collisions (local counter numbers are an independent
+  sequence from GitHub''s shared issue+PR numbering) rather than silently binding
+  local N to remote N.
+
+
+  ## Steps to reproduce
+
+  1. `./.opencode/tools/local-issues promote <repo>#<N>` on any local issue with a
+  remote configured.
+
+  2. Observe: no GitHub issue created; issue.yaml unchanged; output is a readiness
+  check only.
+
+  3. Cross-check against the SKILL.md capability contract entry for `promote`.
+
+
+  ## Component affected
+
+  `.opencode/tools/local-issues` promote subcommand vs `skills/issue-operations/platforms/local/SKILL.md`
+  capability contract. Workaround used in the field: sub-agent created the remote
+  issue via gh, wrote binding fields into issue.yaml directly, and relocated the local
+  record to the remote-assigned number — this gap should be closed in the tool so
+  promotions are single-command and collision-safe.
+
+
+  ## Context
+
+  Discovered while repairing a local/remote number collision (local #204 vs merged
+  PR #204) during spec promotion.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-07T12:52:00+00:00'
-updated_at: '2026-12-03T17:56:04+00:00'
+updated_at: '2026-12-03T19:00:15+00:00'
 closed_at: '2026-10-07T12:53:37+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2466
