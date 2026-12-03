@@ -1,8 +1,150 @@
 title: '[SPEC] Add Documentation Sources section to spec template and enforce across
   audit skills'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# SPEC: Add Documentation Sources to Spec Template + Audit Enforcement
+
+
+  Part of Issue #479 (Documentation Sources section).
+
+
+  ## Problem
+
+
+  Specs currently have no structured way to trace where information came from. Auditors
+  checking spec accuracy and agents generating plans from specs have no explicit source
+  attribution to verify claims against — making verification harder and increasing
+  the risk of plans built on stale or unverifiable information.
+
+
+  Additionally, per comment in #479, the adversarial auditing skills (`adversarial-audit`,
+  `verification-enforcement`, `verification-before-completion`) should **require**
+  a Documentation Sources section — if missing, the audit must **fail**, not just
+  warn.
+
+
+  ## Fix Approach
+
+
+  1. Add a **Documentation Sources** section to the spec template in `143-planning-spec-templates.md`
+
+  2. Update `144-planning-spec-examples.md` with an example spec containing sources
+
+  3. Update the `spec-creation` skill template to include the section
+
+  4. Add documentation source validation to the adversarial audit checklist
+
+  5. Apply TDD Red/Green with pre-check and post-check throughout
+
+
+  ## File Changes
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `guidelines/143-planning-spec-templates.md` | Add Documentation Sources section
+  example + content coverage checklist item |
+
+  | `guidelines/144-planning-spec-examples.md` | Add example spec with Documentation
+  Sources |
+
+  | `skills/spec-creation/tasks/write.md` | Add Documentation Sources as structured
+  section in template |
+
+  | `skills/spec-creation/tasks/requirements.md` | Add source documentation requirement
+  |
+
+  | `skills/adversarial-audit/tasks/spec-audit.md` | Add Documentation Sources presence
+  check (FAIL if missing/empty) |
+
+  | `skills/verification-enforcement/SKILL.md` | Optional: add sources section requirement
+  reference |
+
+  | `skills/verification-before-completion/SKILL.md` | Optional: add sources verification
+  step |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | `143-planning-spec-templates.md` includes Documentation Sources section
+  in coverage checklist |
+
+  | SC-2 | `144-planning-spec-examples.md` shows an example spec with Documentation
+  Sources populated |
+
+  | SC-3 | `skills/spec-creation/tasks/write.md` template includes Documentation Sources
+  section |
+
+  | SC-4 | Spec auditor (`adversarial-audit --task spec-audit`) checks Documentation
+  Sources — FAIL if missing or empty |
+
+  | SC-5 | Existing spec #310 is NOT required to be retroactively updated (scoped
+  to prospective only) |
+
+  | SC-6 | Documentation Sources section placed before AI byline (last substantive
+  section) |
+
+  | SC-7 | `verification-enforcement` references Documentation Sources as a required
+  section |
+
+
+  ## Out of Scope
+
+
+  - Behavioral enforcement tests (separate issue)
+
+  - Retroactive updates to existing specs (#310 already has Documentation Sources)
+
+  - Upstream kickback enforcement chain (tracks to separate issue)
+
+
+  ## PR Boundaries
+
+
+  None — standalone change.
+
+
+  ## Documentation Sources
+
+
+  | Source | Type | Details |
+
+  |--------|------|---------|
+
+  | #479 | Live verification | Feature request — Documentation Sources section |
+
+  | #479 comment 4408723439 | Live verification | Scope expansion: audit failure requirement
+  |
+
+  | #479 comment 4408751388 | Live verification | TDD Red/Green expansion across all
+  stages |
+
+  | #310 | Live verification | Existing spec with Documentation Sources as reference
+  |
+
+  | `guidelines/143-planning-spec-templates.md` | Direct source search | Current spec
+  template — add sources section |
+
+  | `guidelines/144-planning-spec-examples.md` | Direct source search | Current spec
+  examples — add sources example |
+
+  | `skills/spec-creation/tasks/write.md` | Direct source search | Spec creation write
+  task |
+
+  | `skills/adversarial-audit/tasks/spec-audit.md` | Direct source search | Spec audit
+  task — add sources check |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:40:43+00:00'
-updated_at: '2026-12-03T19:40:43+00:00'
+updated_at: '2026-12-03T19:40:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/499
