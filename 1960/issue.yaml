@@ -86,7 +86,7 @@ body: "---\ntitle: \"[PLAN] Git binary path resolution for snap confinement\"\ns
   \ | Plan Approval | Implementation |\n|-------|--------------|----------------|\n\
   | `for_pr` | Auto-approved | Auto-approved |\n\n"
 created_at: '2026-07-16T04:04:36+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:53:47+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -97,3 +97,4 @@ sweep_evidence: 'The targeted git call sites no longer exist: live plugins/sessi
   so resolveGitPath() has nothing left to fix.'
 number: 1960
 github_url: https://github.com/michael-conrad/.opencode/issues/1960
+remote_url: https://github.com/michael-conrad/.opencode/issues/1960
