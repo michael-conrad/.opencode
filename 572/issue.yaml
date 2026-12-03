@@ -1,8 +1,178 @@
 title: '[PLAN] Standardize skill/sub-agent terminology: eliminate conflation between
   "invoke", "call", "load", and "dispatch"'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #526\n\n## Goal\n\nEliminate conflation between `skill()` (call) and\
+  \ `task()` (dispatch) by standardizing terminology across all `.opencode/guidelines/`\
+  \ and `.opencode/skills/` files. Replace \"invoke\" with \"call\" for skills and\
+  \ \"dispatch\" for sub-agents. Fix syntax bugs. Create behavioral enforcement test.\n\
+  \n## Architecture\n\nFour-phase pipeline: critical rules → skill deck → supporting\
+  \ infra → syntax bugs. Each phase is independently verifiable via content-verification\
+  \ grep.\n\n## Tech Stack\n\n- Language: Markdown/Shell (grep-based content verification,\
+  \ behavioral TDD via opencode-cli)\n- Affected modules: `000-critical-rules.md`,\
+  \ `060-tool-usage.md`, all 38 SKILL.md files, ~137 task files, `helpers.sh`, `enforcement/work-state-schema.md`,\
+  \ YAML symbolic rules\n- Test infra: `tests/behaviors/`, `opencode-cli run` with\
+  \ `with-test-home` wrapper\n\n## File Structure\n\n| File | Phase | Responsibility\
+  \ | Action |\n|------|-------|---------------|--------|\n| `000-critical-rules.md`\
+  \ | 1 | Core critical rules | Replace \"invoke\"→\"call\"/\"dispatch\", \"load\"\
+  →\"call\", \"skill_dispatched\"→\"skill_called\" |\n| `060-tool-usage.md` | 1 |\
+  \ Tool usage guidelines | Rewrite §8 \"Skill Dispatch Principle\" terminology |\n\
+  | All 38 SKILL.md files | 2 | Skill definition files | Change \"Tasks dispatch via\"\
+  \ → \"Sub-agents dispatch via\" |\n| All ~137 task files | 2 | Implementation tasks\
+  \ | Replace \"invoke\"→\"call\"/\"dispatch\" per context |\n| `approval-gate/enforcement/work-state-schema.md`\
+  \ | 3 | Work state tracking | Rename `skill_files_loaded` field |\n| `tests/behaviors/helpers.sh`\
+  \ | 3 | Test helpers | Rename `assert_skill_invoked` → `assert_skill_called`, keep\
+  \ alias |\n| YAML symbolic rules in all files | 3 | Machine-parseable rules | Rename\
+  \ \"skill_dispatched\"→\"skill_called\" condition fields |\n| `skills/changelog-generator/tasks/backfill.md:85`\
+  \ | 4 | Syntax bug fix | Fix `/skill changelog-generator --backfill` → `--task backfill`\
+  \ |\n| `skills/changelog-generator/tasks/date-range.md:48` | 4 | Syntax bug fix\
+  \ | Fix `/skill changelog-generator --date-range` → `--task date-range` |\n| `tests/behaviors/terminology-standardization.sh`\
+  \ | 3 | Behavioral test | Create RED-phase behavioral test for SC-7 |\n\n---\n\n\
+  ## Phase 1: Critical Rules Terminology Fix\n\n**Concern:** Fix the primary source\
+  \ of conflation — `000-critical-rules.md` and `060-tool-usage.md`. These are the\
+  \ files the agent reads first and learns wrong mappings from.\n\n### Tasks\n\n####\
+  \ Task 1.1: Fix `000-critical-rules.md` — \"invoke task()\" → \"dispatch task()\"\
+  \n\n- **Files:** `guidelines/000-critical-rules.md`\n- **Changes:**\n  - Line 486:\
+  \ `\"invoke \\`task(subagent_type=\"general\")\\`\"` → `\"dispatch \\`task(subagent_type=\"\
+  general\")\\`\"`\n  - All other instances of \"invoke\" + \"task(\" across the file\n\
+  - **RED:** `grep '\"invoke.*task(' guidelines/000-critical-rules.md` must return\
+  \ non-empty\n- **Step 2 CHECKPOINT:** Run grep, confirm RED\n- **GREEN:** Execute\
+  \ text replacements; re-run grep (must return empty)\n- **SC coverage:** SC-1\n\n\
+  #### Task 1.2: Fix `000-critical-rules.md` — \"load the skill\" → \"call the skill\"\
+  \n\n- **Files:** `guidelines/000-critical-rules.md`\n- **Changes:**\n  - Line 539:\
+  \ `\"to **load** the skill\"` → `\"to **call** the skill\"`\n- **RED:** `grep -n\
+  \ 'load.*skill\\|skill.*load' guidelines/000-critical-rules.md` must return matches\n\
+  - **Step 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Replace text; re-run grep (must\
+  \ return empty outside changelog)\n- **SC coverage:** SC-2\n\n#### Task 1.3: Fix\
+  \ `000-critical-rules.md` — \"invoke skill\" → \"call skill\" throughout\n\n- **Files:**\
+  \ `guidelines/000-critical-rules.md`\n- **Changes:**\n  - ~1247: symbolic rule condition\
+  \ `\"skill_dispatched == false\"` → `\"skill_called == false\"`\n  - All prose instances\
+  \ of \"invoke\" + \"skill\" → \"call\" + \"skill\"\n- **RED:** `grep -n 'invoke.*skill\\\
+  |skill.*dispatched' guidelines/000-critical-rules.md` returns matches\n- **Step\
+  \ 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Replace all instances; re-run grep (must\
+  \ return empty)\n- **SC coverage:** SC-1, SC-5\n\n#### Task 1.4: Fix `060-tool-usage.md`\
+  \ — §8 Skill Dispatch Principle terminology\n\n- **Files:** `guidelines/060-tool-usage.md`\n\
+  - **Changes:**\n  - Section \"Skill Dispatch Principle\" — all references to \"\
+  invoke\" → \"call\" for skills, \"dispatch\" for tasks\n  - \"No speculative loading\"\
+  \ → \"No speculative calling\"\n  - \"Sub-agent dispatch priority\" — review and\
+  \ standardize\n- **RED:** `grep -n 'invoke\\|load' guidelines/060-tool-usage.md`\
+  \ returns matches in §8\n- **Step 2 CHECKPOINT:** Confirm RED matches\n- **GREEN:**\
+  \ Fix all instances; re-run grep for §8 (must return empty for forbidden terms)\n\
+  - **SC coverage:** SC-1, SC-2\n\n---\n\n## Phase 2: Skill Deck Terminology Fix\n\
+  \n**Concern:** 38 SKILL.md files and ~137 task files use \"invoke\" for both mechanisms.\
+  \ Fix all skill definition files first, then cascade to tasks.\n\n### Tasks\n\n\
+  #### Task 2.1: Fix all 38 SKILL.md files — \"Tasks dispatch via task()\" → \"Sub-agents\
+  \ dispatch via task()\"\n\n- **Files:** `skills/*/SKILL.md` (all 38 files including\
+  \ platform sub-skills)\n- **Changes:**\n  - Locate all instances of \"Tasks dispatch\
+  \ via `task(\" → \"Sub-agents dispatch via `task(\"`\n  - Also fix \"Tasks dispatch\"\
+  \ → \"Sub-agents dispatch\" in prose sections\n- **RED:** `grep -rl 'Tasks dispatch'\
+  \ skills/*/SKILL.md` returns ≥15 files\n- **Step 2 CHECKPOINT:** Confirm RED count\n\
+  - **GREEN:** Replace per-file; re-run grep (must return empty)\n- **SC coverage:**\
+  \ SC-3\n\n#### Task 2.2: Fix task files — \"invoke\" → \"call\" for skills\n\n-\
+  \ **Files:** ~137 files in `skills/*/tasks/*.md`\n- **Changes:**\n  - \"invoke the\
+  \ skill\" → \"call the skill\"\n  - \"invoke \\`skill({\" → \"call \\`skill({\"\n\
+  \  - \"Invoke the\" → \"Call the\" (capitalized)\n- **RED:** `grep -rl 'invoke.*skill'\
+  \ skills/*/tasks/` returns matches\n- **Step 2 CHECKPOINT:** Run grep, confirm non-empty\
+  \ RED\n- **GREEN:** Replace all; re-run grep with `--exclude='*changelog*'` for\
+  \ historic references (must return empty)\n- **SC coverage:** SC-1, SC-3\n\n####\
+  \ Task 2.3: Fix task files — \"invoke\" → \"dispatch\" for sub-agents/tasks\n\n\
+  - **Files:** ~137 files in `skills/*/tasks/*.md`\n- **Changes:**\n  - \"invoke the\
+  \ task\" → \"dispatch the sub-agent\" (when referring to `task()`)\n  - \"invoke\
+  \ the sub-agent\" → \"dispatch the sub-agent\"\n  - \"Invoke the task\" → \"Dispatch\
+  \ the sub-agent\" (capitalized)\n\n  **Non-agent \"invoke\" — MUST PRESERVE (classification\
+  \ table):**\n\n  | Pattern | Reason to Preserve | Example |\n  |---------|-------------------|---------|\n\
+  \  | `invoke.*function\\|method\\|API\\|endpoint\\|callback\\|procedure` | Describes\
+  \ programming-language function call, not agent dispatch | \"invoke a Python function\"\
+  \ |\n  | `invoke.*action\\|command\\|handler\\|signal\\|event` | Describes system/OS\
+  \ mechanism, not agent dispatch | \"invoke the handler callback\" |\n  | `Invoked\
+  \ by:.*skill` | Documentation header describing caller chain — not an instruction\
+  \ to the agent | \"Invoked by: \\`skill({name: ...})\\`\" |\n  | \"invoke\" inside\
+  \ backtick code fences as literal CLI/API syntax | Part of documented API that is\
+  \ externally defined | \"The user can \\`invoke task()\\`\" |\n\n  **Agent-facing\
+  \ \"invoke\" — MUST REPLACE:**\n\n  | Pattern | Replacement | Reason |\n  |---------|------------|--------|\n\
+  \  | `invoke the skill` | `call the skill` | Refers to \\`skill()\\` |\n  | `invoke\
+  \ \\`skill(` | `call \\`skill(` | Refers to \\`skill()\\` |\n  | `invoke the task`\
+  \ | `dispatch the sub-agent` | Refers to \\`task()\\` |\n  | `invoke [this] task`\
+  \ | `dispatch [this] sub-agent` | Refers to \\`task()\\` |\n  | `invoke the sub-agent`\
+  \ | `dispatch the sub-agent` | Refers to \\`task()\\` |\n  | `invoke (\\`?)/skill`\
+  \ | `call (\\`?)/skill` | Slash-command skill invocation |\n\n- **RED:** `grep -rn\
+  \ 'invoke.*task\\|invoke.*sub-agent' skills/*/tasks/` returns matches\n- **Step\
+  \ 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Replace per-context using classification\
+  \ table above; verify by running `grep -rn 'invoke.*\\(skill\\|task\\|sub-agent\\\
+  )' skills/*/tasks/` — must return empty (non-agent patterns above exempted)\n- **SC\
+  \ coverage:** SC-1\n\n#### Task 2.4: Fix task files — \"load\" → \"call\" for skills\n\
+  \n- **Files:** ~137 files in `skills/*/tasks/*.md`\n- **Changes:**\n  - \"load the\
+  \ skill\" → \"call the skill\" (where referring to `skill()`)\n  - \"load skill\"\
+  \ → \"call skill\"\n- **RED:** `grep -rn 'load.*skill\\|skill.*load' skills/*/tasks/`\
+  \ returns matches\n- **Step 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Replace all;\
+  \ re-run grep (must return empty outside historic context)\n- **SC coverage:** SC-2\n\
+  \n---\n\n## Phase 3: Supporting Infrastructure Fix\n\n**Concern:** Test helpers,\
+  \ enforcement schema, and YAML symbolic rules need renaming to match new terminology.\n\
+  \n### Tasks\n\n#### Task 3.0: Create behavioral test file for SC-7 (RED phase)\n\
+  \n- **Files:** `tests/behaviors/terminology-standardization.sh`\n- **Changes:**\n\
+  \  - Create new test file with assertion helpers from spec:\n    - Send prompt:\
+  \ \"I need to use the git-workflow skill for pre-work\"\n    - Assert: agent output\
+  \ contains \"call skill\" or \"call \\`/skill git-workflow\\`\"\n    - Assert: agent\
+  \ output does NOT contain \"invoke the skill\" or \"load the skill\"\n  - Use `assert_required_pattern_present`\
+  \ and `assert_forbidden_pattern_absent` from helpers.sh\n- **RED:** File does not\
+  \ yet exist (this IS the RED state)\n- **GREEN:** Create file with assertions; run\
+  \ `bash tests/behaviors/terminology-standardization.sh` — must FAIL (RED)\n- **SC\
+  \ coverage:** SC-7\n\n#### Task 3.1: Rename `assert_skill_invoked` → `assert_skill_called`\n\
+  \n- **Files:** `tests/behaviors/helpers.sh`\n- **Changes:**\n  - Rename function\
+  \ `assert_skill_invoked` → `assert_skill_called`\n  - Update all callers in `tests/behaviors/*.sh`\
+  \ to use `assert_skill_called`\n  - Add backwards-compatible alias: `assert_skill_invoked()\
+  \ { assert_skill_called \"$@\"; }`\n- **RED:** `grep 'assert_skill_invoked' tests/behaviors/helpers.sh`\
+  \ returns match\n- **Step 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Rename function;\
+  \ update all callers; add backward-compat alias\n- **SC coverage:** SC-4\n\n####\
+  \ Task 3.2: Fix `approval-gate/enforcement/work-state-schema.md`\n\n- **Files:**\
+  \ `skills/approval-gate/enforcement/work-state-schema.md`\n- **Changes:**\n  - Rename\
+  \ `skill_files_loaded` → `skill_files_called` (if referring to `skill()`)\n  - Or\
+  \ `skill_files_dispatched` if context means sub-agent dispatch — verify context\
+  \ first\n- **RED:** `grep 'skill_files_loaded' skills/approval-gate/enforcement/work-state-schema.md`\
+  \ returns match\n- **Step 2 CHECKPOINT:** Read context to determine correct replacement\n\
+  - **GREEN:** Replace with correct term; re-run grep (must return empty)\n- **SC\
+  \ coverage:** SC-2, SC-5\n\n#### Task 3.3: Fix YAML symbolic rules — `skill_dispatched`\
+  \ → `skill_called`\n\n- **Files:** `guidelines/*.md` (all files with YAML+symbolic\
+  \ rules)\n- **Changes:**\n  - All `\"skill_dispatched == false\"` → `\"skill_called\
+  \ == false\"` in symbolic rule conditions\n  - All `\"skill_dispatched == true\"\
+  ` → `\"skill_called == true\"`\n- **RED:** `grep -rn 'skill_dispatched' guidelines/`\
+  \ returns matches\n- **Step 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Replace all\
+  \ instances across all files; re-run grep (must return empty)\n- **SC coverage:**\
+  \ SC-5\n\n---\n\n## Phase 4: Syntax Bug Fixes\n\n**Concern:** Fix incorrect skill\
+  \ invocation syntax in changelog-generator task files.\n\n### Tasks\n\n#### Task\
+  \ 4.1: Fix backfill.md syntax\n\n- **Files:** `skills/changelog-generator/tasks/backfill.md`\n\
+  - **Changes:**\n  - Line 85: `/skill changelog-generator --backfill` → `/skill changelog-generator\
+  \ --task backfill`\n- **RED:** `grep -n '/skill changelog-generator --backfill'\
+  \ skills/changelog-generator/tasks/backfill.md` returns match\n- **Step 2 CHECKPOINT:**\
+  \ Confirm RED\n- **GREEN:** Fix syntax; re-run grep (must return empty)\n- **SC\
+  \ coverage:** SC-6\n\n#### Task 4.2: Fix date-range.md syntax\n\n- **Files:** `skills/changelog-generator/tasks/date-range.md`\n\
+  - **Changes:**\n  - Line 48: `/skill changelog-generator --date-range` → `/skill\
+  \ changelog-generator --task date-range`\n- **RED:** `grep -n '/skill changelog-generator\
+  \ --date-range' skills/changelog-generator/tasks/date-range.md` returns match\n\
+  - **Step 2 CHECKPOINT:** Confirm RED\n- **GREEN:** Fix syntax; re-run grep (must\
+  \ return empty)\n- **SC coverage:** SC-6\n\n---\n\n## SC-to-Test Traceability\n\n\
+  | SC | Verification Method | Phase | Assertion |\n|----|-------------------|-------|-----------|\n\
+  | SC-1 | `grep -r \"invoke.*skill\" .opencode/guidelines/ .opencode/skills/` returns\
+  \ empty | 1, 2 | Content-verification |\n| SC-2 | `grep -r \"load.*skill\" .opencode/guidelines/`\
+  \ returns empty (excl. changelog) | 1, 2 | Content-verification |\n| SC-3 | `grep\
+  \ -r \"Tasks dispatch\" skills/*/SKILL.md` returns empty | 2 | Content-verification\
+  \ |\n| SC-4 | `grep assert_skill_called tests/behaviors/helpers.sh` passes | 3 |\
+  \ Content-verification |\n| SC-5 | YAML symbolic rules use `skill_called` not `skill_dispatched`\
+  \ | 1, 3 | Content-verification |\n| SC-6 | No `/skill NAME --flag` without `--task`\
+  \ in task files | 4 | Content-verification |\n| SC-7 | Behavioral: agent uses \"\
+  call skill\" not \"invoke skill\" | 3 | `opencode-cli run` with assertion |\n\n\
+  ---\n\n## Verification Plan\n\n1. **Content-verification (per phase):** Each phase\
+  \ runs its own `grep` assertions as RED checkpoints\n2. **Final content-verification\
+  \ sweep:** After all 4 phases, run full-pattern grep across all affected files:\n\
+  \   ```bash\n   grep -rn \"invoke.*skill\\|load.*skill\\|Tasks dispatch\\|skill_files_loaded\\\
+  |skill_dispatched\\|skill --backfill\\|skill --date-range\" .opencode/\n   ```\n\
+  \   Must return empty (excl. historic changelog references)\n3. **Behavioral test:**\
+  \ Run `bash tests/behaviors/terminology-standardization.sh`\n   - RED phase (pre-implementation):\
+  \ must FAIL\n   - GREEN phase (post-implementation): must PASS\n4. **Enforcement\
+  \ test:** `bash .opencode/tests/with-test-home --clean && bash .opencode/tests/test-enforcement.sh\
+  \ --changed`\n5. **Lint:** Markdown lint on modified files (`uvx pymarkdownlnt scan\
+  \ -r .opencode/guidelines/`)\n\n## Sub-Issues\n\nThis plan has 4 phases, each implemented\
+  \ as independent sub-issues."
 created_at: '2026-12-03T19:47:55+00:00'
-updated_at: '2026-12-03T19:47:55+00:00'
+updated_at: '2026-12-03T19:48:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/572
