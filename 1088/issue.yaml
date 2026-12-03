@@ -1,8 +1,62 @@
 title: '[BUG] Mutation commands validate qualified form but do not route to target
   repo'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug
+
+
+  Mutation commands (`update`, `close`, `delete`, `promote`) call `_require_qualified()`
+  to validate the qualified form `{repo}#{N}` but discard the parsed `_repo_name`
+  and operate on CWD only.
+
+
+  ## Root Cause
+
+
+  In `cmd_update()`, `cmd_close()`, `cmd_delete()`, `cmd_promote()`:
+
+
+  ```python
+
+  _repo_name, args.number = _require_qualified(args.number)  # _repo_name discarded!
+
+  ```
+
+
+  The qualified form is validated (bare numbers rejected), but the target repo is
+  never switched to. All subsequent operations (`issue_exists()`, `get_issue_path()`)
+  run against the current working directory.
+
+
+  ## Repro
+
+
+  ```bash
+
+  # Assuming child repo has issue #7
+
+  local-issues update child-repo#7 --status closed
+
+  # Validates qualified form, then looks for issue #7 in CWD — not in child-repo
+
+  ```
+
+
+  ## Impact
+
+
+  Mutations targeting child repos silently operate on wrong repo. If the issue number
+  happens to exist in both repos, the wrong issue gets modified.
+
+
+  ## Fix
+
+
+  After `_require_qualified()`, change to the target repo''s directory before operating.
+  Use `os.chdir(repo_path)` at the start of each mutation command.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:16:49+00:00'
-updated_at: '2026-12-03T20:16:49+00:00'
+updated_at: '2026-12-03T20:16:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1088
