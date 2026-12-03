@@ -1,7 +1,36 @@
 title: '[SPEC] Session init should emit git worktree list for all repos'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "---\nid: SPEC\ntype: spec\ntitle: \"[SPEC] Session init should emit git worktree\
+  \ list for all repos\"\nstatus: draft\ncreated: 2026-06-16\nauthor: Michael Conrad\n\
+  affected-files:\n  - .opencode/tools/session-init\n  - .opencode/plugins/session-enforcement.ts\n\
+  related:\n  - michael-conrad/.opencode#1252\n  - michael-conrad/.opencode#1253\n\
+  ---\n\n## Summary\n\nThe session init script should emit `git worktree list` output\
+  \ for the main repo, all submodules, and all ignored sub-repos (like `.opencode/`).\
+  \ This gives agents full visibility into where worktrees are rooted, preventing\
+  \ path confusion when routing issue operations.\n\n## Problem\n\nCurrently, session\
+  \ init emits repo information (owner, repo, platform, url) but does not emit worktree\
+  \ topology. This caused confusion in issue #1252 workflow: the `.opencode/.issues/`\
+  \ worktree was created at `.opencode/.opencode/.issues/` (nested inside the `.opencode`\
+  \ submodule) instead of at `.opencode/.issues/` (relative to the `.opencode` repo\
+  \ root). Without worktree list output, the agent had no way to detect this misrouting.\n\
+  \n## Scope\n\n### In Scope\n\n- Add `git worktree list` output to session init for\
+  \ the main repo\n- Add `git worktree list` output for each submodule\n- Add `git\
+  \ worktree list` output for each ignored sub-repo (e.g., `.opencode/`)\n- Emit as\
+  \ structured data (not raw stdout) so agents can parse it\n- Include worktree path,\
+  \ branch, and commit SHA for each entry\n\n### Out of Scope\n\n- Creating or modifying\
+  \ worktrees\n- Worktree lifecycle management\n- Changes to how issue-operations\
+  \ routes (that's a separate concern)\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | Session init emits\
+  \ `git worktree list` for the main repo | string |\n| SC-2 | Session init emits\
+  \ `git worktree list` for each submodule | string |\n| SC-3 | Session init emits\
+  \ `git worktree list` for each ignored sub-repo (e.g., `.opencode/`) | string |\n\
+  | SC-4 | Each worktree entry includes path, branch, and commit SHA | string |\n\
+  | SC-5 | Output is structured (YAML or JSON) for agent parsing | string |\n| SC-6\
+  \ | Running session init from project root produces correct worktree data for all\
+  \ repos | behavioral |\n\n## Affected Files\n\n- `.opencode/tools/session-init`\
+  \ — add worktree list emission\n- `.opencode/plugins/session-enforcement.ts` — may\
+  \ need to pass worktree data through\n\n*Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)*"
 created_at: '2026-12-03T20:22:43+00:00'
-updated_at: '2026-12-03T20:22:43+00:00'
+updated_at: '2026-12-03T20:22:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1254
