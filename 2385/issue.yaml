@@ -1,8 +1,49 @@
 title: '[BUG] git-workflow-conflict rebase-pending cannot handle missing/orphaned
   head branch'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Defect
+
+
+  **Severity: MEDIUM**
+
+
+  The `git-workflow-conflict` `rebase-pending.md` task card cannot handle a missing/orphaned
+  head branch. When a pending PR''s head branch has been deleted (orphaned PR), Step
+  2''s `git checkout <branch-name>` / `git worktree add ... origin/<branch-name>`
+  fails. There is no orphaned-PR detection, no skip-and-report guidance, and no escalation
+  path. The sub-agent had to BLOCK.
+
+
+  ## Affected file
+
+
+  `.opencode/skills/git-workflow-conflict/tasks/rebase-pending.md` (Step 2, lines
+  77-103; Edge Cases, lines 299-309)
+
+
+  ## Observed impact
+
+
+  - Sub-agent attempting to rebase an orphaned PR hits a hard failure on branch checkout.
+
+  - No documented skip-and-report or escalation path; the sub-agent is forced to BLOCK
+  with no guidance.
+
+
+  ## Suggested remediation
+
+
+  - Add orphaned-PR detection (head branch missing on remote) to Step 2.
+
+  - Add skip-and-report guidance and an escalation path for orphaned PRs.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T20:31:05+00:00'
-updated_at: '2026-12-03T20:31:05+00:00'
+updated_at: '2026-12-03T20:31:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2385
