@@ -147,6 +147,7 @@ body: "## Problem\n\nThe `.opencode/tools/gitbucket-api` tool is a 955-line besp
   \ available on system\n- GitBucket latest release `.war` — downloaded at test time\
   \ from GitHub releases\n"
 created_at: '2026-06-22T15:45:19+00:00'
-updated_at: '2026-06-22T15:45:19+00:00'
+updated_at: '2026-12-03T18:42:48+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/1324
 number: 1324
+remote_url: https://github.com/michael-conrad/.opencode/issues/1324
