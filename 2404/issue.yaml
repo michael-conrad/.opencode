@@ -3,8 +3,82 @@ title: '[BUG] local-issues autonumber assigns in-use issue number — .counter u
 status: closed
 labels:
 - BUG
-body: ''
+body: '## Summary
+
+
+  `local-issues create` with autonumber (`--number` omitted) can assign an issue number
+  already in use, because the `.counter` autonumber state is untracked (not committed)
+  in the `issues-data` worktree. After a worktree reset or fresh checkout, the counter
+  is lost and `_next_number()` re-initializes at 1, producing a number collision with
+  an existing issue.
+
+
+  ## Observed (2026-08-28)
+
+
+  1. `local-issues create` (autonumber) returned `PdfUploader#1` — but local `#1`
+  was ALREADY occupied by the pre-existing `[SPEC-FIX] Add Enable-Native-Access...`
+  spec.
+
+  2. The collision produced a duplicate/overwritten `#1` record.
+
+  3. Recovery required a manual worktree `git reset --hard` to the pre-create commit
+  and an explicit `--number` on the next create.
+
+
+  ## Root Cause
+
+
+  - `.opencode/tools/local-issues` `_next_number()` reads/writes `{root}/.issues/.counter`.
+
+  - The `.counter` file is NOT tracked in the `issues-data` worktree git history (`git
+  -C .issues ls-files | grep -c counter` → `0`; the file is absent on disk after a
+  reset).
+
+  - When the counter is missing, `_next_number()` re-initializes at `1` and auto-advances,
+  ignoring the fact that `#1` already has an issue folder.
+
+  - Result: autonumber is not monotonic across worktree resets; it can hand out an
+  in-use number.
+
+
+  ## Affected Files
+
+
+  - `.opencode/tools/local-issues` — `_next_number()` (~line 855-872) and `cmd_create`
+  autonumber path (~line 947).
+
+
+  ## Expected Behavior
+
+
+  - Autonumber MUST scan existing `.issues/{N}/` directories (in the target repo)
+  and assign the lowest available number, regardless of `.counter` state — OR `.counter`
+  MUST be committed and kept in sync with the issue set.
+
+  - On counter missing/absent, autonumber MUST NOT blindly reinitialize at 1 when
+  issue `#1` already exists.
+
+
+  ## Verified Facts
+
+
+  1. `git -C .issues ls-files | grep -c counter` → `0` (counter untracked).
+
+  2. `.issues/.counter` absent on disk after the worktree reset.
+
+  3. `local-issues create` (autonumber) returned `PdfUploader#1` while `#1` was already
+  occupied.
+
+  4. `_next_number()` code: "Creates .counter at 1 if missing" — reinitializes at
+  1 without checking existing issue numbers.
+
+
+  🤖 Co-authored with AI: OpenCode (muse-spark-1.2-contributor-free)
+
+  '
 created_at: '2026-10-07T12:51:55+00:00'
-updated_at: '2026-12-03T17:55:45+00:00'
+updated_at: '2026-12-03T18:59:37+00:00'
 closed_at: '2026-10-07T16:30:17+00:00'
 close_reason: not_planned
+remote_url: https://github.com/michael-conrad/.opencode/issues/2404
