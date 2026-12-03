@@ -1,7 +1,61 @@
 title: '[Task: #2264] Bug-only override uses removed'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2264
+
+
+  ## Phase 7 — Bug-only override uses removed
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `red` |
+
+  | Target | `.opencode/` repository-wide |
+
+  | SCs | SC-7 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  search: SKIP_STALE_POINTER_CHECK=1 across .opencode repository
+
+  criterion: no invocation attributable solely to this bug; legitimate uses carry
+  a non-bug rationale comment
+
+  sc_ids: [SC-7]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 31. **RED (**sub-agent**).** Write a failing enforcement test grepping for
+  `SKIP_STALE_POINTER_CHECK=1` invocations whose adjacent comment references the false-positive
+  trunk-mismatch bug; assert at least one such use exists or the enumeration is not
+  yet verified (fails — change doesn''t exist yet). **→ SC-7**
+
+  - [ ] 32. **GREEN (**sub-agent**).** Remove any `SKIP_STALE_POINTER_CHECK=1` use
+  attributable solely to this bug, or add a comment naming a non-bug rationale where
+  the use is legitimate. **→ SC-7**
+
+  - [ ] 33. **GREEN doublecheck (**clean-room**).** Re-grep the `.opencode` repository;
+  assert no invocation remains attributable solely to this bug. **→ SC-7**
+
+  - [ ] 34. **Checkpoint commit (**inline**).** Commit the override-use remediation.
+
+  - [ ] 35. **VbC (**clean-room**).** Re-grep the `.opencode` repository; assert no
+  invocation remains attributable solely to this bug. **→ SC-7**
+
+  '
 created_at: '2026-12-03T20:29:57+00:00'
-updated_at: '2026-12-03T20:29:57+00:00'
+updated_at: '2026-12-03T20:30:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2280
