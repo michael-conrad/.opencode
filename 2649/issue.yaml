@@ -3,8 +3,152 @@ title: 'SC-13 escalation: flock self-contention inflates halt latency; terminate
 status: closed
 labels:
 - bug
-body: ''
+body: '## Problem
+
+
+  During the .opencode#2639 SC-8 monitor-halt investigation (2026-10-20), the SC-13
+  escalation path exhibited two coupled defects in the behavioral-harness shell code
+  (`.opencode/tests-v2/behaviors/helpers.sh`):
+
+
+  1. **Flock self-contention.** The SC-9 undetermined-cycle counting path (`__count_undetermined_cycle`,
+  ~line 777) takes its exclusive lock on the shared `tmp/.behavior-run.lock` — the
+  lock the main run loop holds for the whole monitored run (`flock -x -w 30 200`,
+  ~line 1875). During the escalation this produced ~30s lock waits inside the counting
+  path itself, inflating halt-class latency and muddying stall attribution. Confirmed
+  against current code.
+
+  2. **Machine-authored orchestrator decision.** On the stale halt, machine paths
+  auto-recorded a `terminate-with-root-cause` decision on `determination.yaml`: the
+  halt-class auto-record block (~2291–2301) calls `__record_orchestrator_decision`
+  with a decision derived solely from `exit_code`, and the SC-13 diagnosis gate (~911–925)
+  rewrites the decision variable and synthesizes the root-cause string before the
+  entry is appended. The halt-class design intends the decision to be orchestrator
+  judgment. The observed instance was benign (that class permits resume per the §10.7
+  gate), but the same auto-record on a genuinely off-track run would silently authorize
+  a continuation-shaped outcome on machine authority, and here it compounded the monitor''s
+  false-signal classification (annotated per .opencode#2456 SC-10, 2026-10-21).
+
+
+  ## Scope
+
+
+  Behavioral-harness shell code only: `.opencode/tests-v2/behaviors/helpers.sh` (counter
+  locking, halt-class auto-record block, SC-13 diagnosis-gate rewrite) plus the tests-v2
+  behavior documentation covering SC-7/SC-9 record mechanics. No deck change, no production-source
+  change, no test-runner infrastructure change.
+
+
+  ## Approach
+
+
+  - **Lock domain separation** — the SC-9 counter''s read-modify-write serializes
+  on its own dedicated lock domain (dedicated lock file or the state file itself),
+  never on `tmp/.behavior-run.lock`; the run loop''s use of that lock is unchanged.
+
+  - **Decision authorship** — machine paths record observations (classification, exit
+  evidence, diagnosed cause) but never author/rewrite an orchestrator decision value.
+  The `decision:` list awaits actual orchestrator entries through `__record_orchestrator_decision`.
+  The SC-13 gate keeps its validation semantics (rejecting non-diagnosis `continue-new-dispatch`,
+  non-diagnosis root causes) — it validates, never rewrites or authors. The §10.7
+  SC-8 resume gate semantics are unchanged.
+
+
+  ## Requirements
+
+
+  - **R-1 (SHALL):** `__count_undetermined_cycle` acquires its counter lock on a lock
+  domain disjoint from `tmp/.behavior-run.lock`; no flock of the behavior-run.lock
+  fd occurs in the counting path.
+
+  - **R-2 (SHALL):** concurrent counter invocations remain mutually exclusive on the
+  counter''s own lock domain — no lost updates.
+
+  - **R-3 (SHALL):** the halt-class auto-record path records the run outcome as machine-observation
+  entries; no `decision:` entry (either value-set member) is appended by any machine
+  path.
+
+  - **R-4 (SHALL):** the SC-13 diagnosis gate validates orchestrator-recorded decisions
+  and never rewrites a decision variable or synthesizes a decision/root_cause value.
+
+  - **R-5 (SHALL):** orchestrator decision authorship via `__record_orchestrator_decision`
+  retains its SC-7 value-set contract unchanged.
+
+
+  ## Impact
+
+
+  Consumers: the tests-v2 behavioral harness (SC-7/SC-8/SC-9/SC-13 record mechanics)
+  and the §10.7 resume gate, which reads determination records unchanged but now sees
+  zero machine-authored decision entries on halt-class paths — resumes on such records
+  wait for orchestrator judgment, which is the intended surface. Risk is confined
+  to the harness; backward-compat reads of records carrying prior machine-authored
+  decisions are preserved as an edge case. Blast radius: documentation of SC-7/SC-9
+  record mechanics in tests-v2.
+
+
+  ## Out of scope
+
+
+  - The monitor''s false-signal classification itself (dispatch starvation) — owned
+  by the .opencode#2456 SC-10 annotation.
+
+  - The §10.7 SC-8 resume gate semantics and the SC-7 value-set.
+
+  - Any deck (.opencode/skills/, guidelines/, floor.md) content.
+
+  - Production source outside tests-v2.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | No flock acquisition of `tmp/.behavior-run.lock` inside `__count_undetermined_cycle`;
+  its lock target names a distinct lock domain. | Structural | Code inspection + grep.
+  |
+
+  | SC-2 | While a run-loop holder keeps `tmp/.behavior-run.lock` flocked, N concurrent
+  counter invocations still all complete and leave the counter exactly N. | Behavioral
+  | Harness test: flock behavior-run.lock from a long-lived holder, run N parallel
+  counter calls, assert all succeed and counter == N. |
+
+  | SC-3 | After the halt-class path completes (MONITOR-HALTED + non-zero exit), the
+  determination record''s entry lists have zero `decision:` entries appended by machine
+  paths; run-outcome observation content is present. | Behavioral | Behavioral harness
+  run of a halt-class scenario; diff entry sections against the pre-halt baseline.
+  |
+
+  | SC-4 | The SC-13 gate rejects an orchestrator-entered non-diagnosis `continue-new-dispatch`
+  on a non-progressing record with an identifiable external cause, and accepts a diagnosis-named
+  `terminate-with-root-cause`, without modifying entered values. | Behavioral | Harness
+  test through the gate; assert outcomes and byte-identical appended entries. |
+
+  | SC-5 | `__record_orchestrator_decision` still accepts both value-set members and
+  enforces the root-cause requirement. | Structural | Existing SC-7 validation suite.
+  |
+
+
+  Behavioral SCs run through the tests-v2 behavioral harness (never an ad-hoc `opencode
+  run`).
+
+
+  **Triage:** valid defect, both parts confirmed. **Validation:** round 1 PASS, zero
+  findings (fresh-context dispatch, 2026-11-01; record at audit/validation.yaml).
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2649/
+
+  >
+
+  > Agent-ingest artifacts: `.opencode/.issues/2649/`
+
+  '
 created_at: '2026-11-02T04:50:33+00:00'
-updated_at: '2026-12-03T17:58:03+00:00'
+updated_at: '2026-12-03T19:02:52+00:00'
 closed_at: '2026-11-02T14:03:20+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2649
