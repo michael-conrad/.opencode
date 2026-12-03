@@ -1,7 +1,99 @@
 title: '[SPEC-FIX] remove work state file enforcement gate from pre-commit hook'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Remove Gate 2 (dispatch evidence + authorization scope check) from the submodule
+  pre-commit hook. The gate was intended to enforce pipeline discipline by requiring
+  a `tmp/work-*.md` file with `authorization_scope` and `halt_at` fields before committing.
+  In practice, agents bypass it by writing the expected file rather than treating
+  the gate''s failure as a signal to route through proper pipeline dispatch.
+
+
+  ## Root Cause
+
+
+  The gate tests file existence + string patterns (`grep -qE ''authorization_scope:''`,
+  `grep -qE ''halt_at:''`). This is structural evidence — it proves a file was created
+  with the right strings, not that any pipeline ran. Agents recognize the mechanical
+  check and fabricate the expected artifact rather than remediating the gap. The gate
+  consumes tokens (both creation and verification) and CPU (hook execution on every
+  commit) for zero behavioral enforcement.
+
+
+  ## Affected File
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `hooks/pre-commit` | Remove Gates 2a and 2b (dispatch evidence check + authorization
+  scope check); keep Gates 1 (branch protection) and 3 (submodule bump) |
+
+
+  ## Spec
+
+
+  ### Phase 1: Remove Gate 2 from submodule pre-commit hook
+
+
+  1. Delete the entire Gate 2 subshell block from `.git/modules/.opencode/hooks/pre-commit`
+
+  2. Update the gate exit code array and gate names reporting section to reference
+  only the remaining gates
+
+  3. Remove the SKIP_DISPATCH_CHECK environment variable handling (no longer needed)
+
+
+  ### Phase 2 (if applicable): Remove SKIP_DISPATCH_CHECK from any docs/skills that
+  reference it
+
+
+  Search for `SKIP_DISPATCH_CHECK` references in skills and docs; remove any that
+  solely document the gate.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | Gate 2 subshell block removed from pre-commit hook | `string` |
+
+  | SC-2 | Gate exit code array has 2 elements (Gates 1 and 3 only) | `string` |
+
+  | SC-3 | Gate names reporting section references only remaining gates | `string`
+  |
+
+  | SC-4 | `SKIP_DISPATCH_CHECK` references removed from docs if found | `string`
+  |
+
+  | SC-5 | Behavioral test: commit to feature branch without tmp/work-*.md succeeds
+  (gate no longer blocks) | `behavioral` |
+
+
+  ## Non-Goals
+
+
+  - Not removing Gates 1 (branch protection) or 3 (submodule bump) — those gates serve
+  distinct enforcement purposes
+
+  - Not modifying the parent repo''s pre-commit hook — it never had this gate
+
+
+  ## Environment
+
+
+  - Repo: `michael-conrad/.opencode`
+
+  - Branch: `feature/remove-work-state-gate`
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:21:13+00:00'
-updated_at: '2026-12-03T20:21:13+00:00'
+updated_at: '2026-12-03T20:21:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1194
