@@ -1,7 +1,22 @@
 title: '[BUG] solve prove crashes on dict-format preconditions (variant YAML syntax)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1141/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1141-bug-solve-prove-crashes-on-dict-format-preconditions)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1141/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  `solve prove` crashes when the contract YAML uses structured precondition format
+  (dict with `name`/`expr` keys). `solve model` handles both formats but `solve prove`
+  assumes bare string preconditions.
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:19:19+00:00'
-updated_at: '2026-12-03T20:19:19+00:00'
+updated_at: '2026-12-03T20:19:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1141
