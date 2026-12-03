@@ -95,3 +95,20 @@ re-carried the stale label onto their local records.
 - **Post-repair verify:** `validate-yaml` exit 0 (both stores); `doctor`
   HEALTHY both stores, merge-base delta 0/0; worktrees clean.
 - The injection class recurs at every `create` until #2807's tool fix lands.
+
+## Addendum 2 — same-day follow-up session (state-parity reconciliation)
+
+A store census ("why are there tickets about issues-data maintenance")
+matched 129 `issue.yaml` records with store keywords: 116 closed / 13 open.
+Remote-truth parity over the ~7 genuinely maintenance-class open records
+found four locally-open records that the tracker closed earlier (dated
+evidence via `gh`): #186 (2026-04-30), #2021 (2026-10-05), #2561
+(2026-10-10), #2755 (2026-11-20).
+
+- **Pre-repair state:** local `status: open` on all four; remote `CLOSED`
+  on GitHub.
+- **Repair:** `local-issues update --status closed` per record (four
+  auto-commits, pushed); remote untouched.
+- **Post-repair verify:** `validate-yaml` exit 0 (both stores); `doctor`
+  HEALTHY both, merge-base delta 0/0. True remaining open store-maintenance
+  tail after parity: #2788, #2807, #2808, #2809 (all open on both sides).
