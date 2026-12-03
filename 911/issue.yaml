@@ -1,8 +1,404 @@
 title: '[SPEC] Two-Role Context Cost Model — Orchestrator Lean Context + Sub-Agent
   Context Generosity'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'STATUS: 0.4 (IMPLEMENTED — 10/10 SCs verified)
+
+  ## Problem
+
+
+  The orchestrator currently has no formal cost model for its own context. Existing
+  rules (critical-rules-034 inline work, critical-rules-035 DISPATCH_GATE, critical-rules-044
+  preloaded context, critical-rules-048 pre-read+inline) are prohibitory — they say
+  what not to do, but provide no positive framing for why sub-agent dispatch is the
+  *economically correct* choice.
+
+  The result: orchestrator context accumulates monotonically. Every byte held by the
+  orchestrator persists across every subsequent sub-agent dispatch and pipeline stage.
+  This is invisible because the cost model compounds silently.
+
+  Industry validation (see opencode-config#149 — [RESEARCH] Two-Role Context Cost
+  Model) confirms:
+
+  - CipherBuilds: orchestrator/coordinator consumes 60-90% of total token spend
+
+  - Inngest: sub-agent delegation achieves 90%+ context compression
+
+  - BMad Builder: "The most common mistake: parent reads first" — explicit prohibition
+  independently reached
+
+  - Anthropic (via Augment Code): multi-agent token multiplier is ~15× over single-agent
+
+  - Jaymin West: "Sub-agents act as disposable context buffers"
+
+  The proposed cost model — `size × remaining_dispatches²` for orchestrator, `size
+  × 1` for sub-agents — is validated by convergent industry evidence and is a novel
+  formalization (no equivalent published cost function exists).
+
+  Two-role mirror mandate is also novel: no framework combines orchestrator lean +
+  sub-agent generosity + result contract frugality under a unified economic model.
+
+  ## Scope
+
+  **Covers:**
+
+  - The two-role context cost model — orchestrator vs sub-agent economics
+
+  - Orchestrator Context Lean mandate (positive framing: "hold only routing data")
+
+  - Sub-Agent Context Generosity mandate (positive framing: "burn your context to
+  protect the orchestrator''s")
+
+  - Result contract frugality mandate (sub-agent output enters orchestrator context
+  — minimize it)
+
+  - Dark-prose-007 cost-frame reformation pattern for the above mandates
+
+  - Updates to `020-go-prohibitions.md` (add the cost model, fix contradictory "wastes
+  context budget" language)
+
+  - Updates to `250-dark-prose-reference.md` (add cost-frame entries for context cost
+  model)
+
+  - Updates to `257-procedural-discipline-reference.md` (add verification-signal discipline
+  for context cost)
+
+  - Updates to `000-critical-rules.md` (add 3 new critical rules)
+
+  - **Harmonization of existing contradictory references** (3 files identified by
+  audit)
+
+  - **Terminology standardization** across ~30 SKILL.md DISPATCH_GATE sections
+
+  - **Vestigial file removal** (`skills/git-workflow/enforcement/context-budget.md`)
+
+  **Does NOT cover:**
+
+  - Changes to individual pipeline stage skills (verification-before-completion, adversarial-audit,
+  git-workflow) — those are consumers, not the cost model itself
+
+  - Hard context-budget limits or token ceilings — principle only, no numeric thresholds
+
+  - The orchestration-pipeline restructuring from #909 — complementary but separate
+
+  ## The Cost Model
+
+  ### Orchestrator Context Cost
+
+  ```
+
+  orchestrator_cost = size × remaining_dispatches²
+
+  ```
+
+  - `size` = bytes held by orchestrator (routing metadata, cached analysis, task file
+  contents, result contracts)
+
+  - `remaining_dispatches` = number of future `task()` calls in the pipeline
+
+  - Squared because: held bytes are seen by every subsequent sub-agent in the dispatch
+  prompt, AND the orchestrator''s accumulation is monotonic (never shrinks)
+
+  **Industry validation:** CipherBuilds reports coordinator = 60-90% of total token
+  spend. Inngest reports 90%+ reduction via sub-agent delegation. The formula explains
+  both: orchestrator context multiplies with each step, sub-agent context is flat.
+
+  Example: holding a 500-byte inline analysis artifact when 12 dispatches remain:
+
+  - `500 × 12² = 500 × 144 = 72,000 byte-dispatches`
+
+  - Same analysis in a sub-agent: `500 × 1 = 500 byte-dispatches`, then discarded
+
+  ### Sub-Agent Context Cost
+
+  ```
+
+  sub_agent_cost = size × 1
+
+  ```
+
+  - Flat, single dispatch. Discarded after return contract.
+
+  - The sub-agent should NOT conserve context — every byte it uses is a byte that
+  did NOT go to the orchestrator.
+
+  **Industry validation:** Jaymin West describes sub-agents as "disposable context
+  buffers." LangChain: "preventing context bloat in the main conversation." Inngest:
+  "The parent sees a 750-token summary" from 8-file analysis.
+
+  ### Result Contract Cost (enters orchestrator context)
+
+  ```
+
+  result_contract_cost = size × (remaining_dispatches - 1)
+
+  ```
+
+  - The only thing that returns to the orchestrator. Every byte in the result contract
+  re-bloats the orchestrator for all subsequent dispatches.
+
+  - Result contracts should be frugal: routing-significant data only. Full evidence
+  artifacts go to disk.
+
+  **Industry validation:** Jaymin West: "orchestrator aggregates final outputs, not
+  intermediate states." Inngest: "compressed to 300 tokens of key findings before
+  the coordinator sees it — cuts orchestration cost by 50%+."
+
+  ## The Two-Role Mandates
+
+  ### 1. Orchestrator Context Lean (prescriptive — what to hold)
+
+  The orchestrator holds ONLY:
+
+  | Field | Purpose |
+
+  |-------|---------|
+
+  | `worktree.path` | File operation target |
+
+  | `github.owner` | API routing |
+
+  | `github.repo` | API routing |
+
+  | `authorization_scope` | Pipeline boundary |
+
+  | `halt_at` | Stop condition |
+
+  | `pr_strategy` | Branch strategy |
+
+  | `pipeline_phase` | Current gate |
+
+  | `pipeline_history` | Ordered list of completed phase names (no body, no findings)
+  |
+
+  Everything else goes to a sub-agent. Specifically:
+
+  | Does NOT belong in orchestrator | Goes to |
+
+  |-------------------------------|---------|
+
+  | Task file contents (step definitions, entry criteria) | Never loaded — routing
+  metadata only |
+
+  | Analysis artifacts (file paths, code findings, SC assessments) | Sub-agent result
+  contract → disk → contract status only returned |
+
+  | Cached verification results | Sub-agent → disk → evidence artifacts |
+
+  | Previous sub-agent reasoning traces | Discarded with sub-agent context |
+
+  | Full file contents | Disk only |
+
+  **Industry validation:** BMad Builder: "Parent context stays tiny (file pointers
+  + high-level plan)." Microsoft: "The orchestrator manages the overall conversation
+  and high-level decisions."
+
+  ### 2. Sub-Agent Context Generosity (permissive — what to consume)
+
+  The sub-agent is ENCOURAGED to expand into its context:
+
+  - Read task files fully — that''s what sub-agent context is for
+
+  - Read source files, run analysis tools, execute tests — burn context freely
+
+  - Write full evidence artifacts to disk — `./tmp/behavioral-evidence-*.{log,json}`
+
+  - The sub-agent''s context is a **disposable resource** — use it up
+
+  **Industry validation:** Inngest: "The sub-agent might read 8 files and make 15
+  tool calls." Jaymin West: "Each agent maintains its own separate context window."
+  LangChain: "Each subagent invocation works in a clean context window."
+
+  ### 3. Result Contract Frugality (gate at the boundary)
+
+  The sub-agent returns only:
+
+  | Field | Required | Purpose |
+
+  |-------|----------|---------|
+
+  | `status` | Yes | DONE / BLOCKED / DONE_WITH_CONCERNS |
+
+  | `sc_ids` | No | Which SCs were verified (if VbC/audit) |
+
+  | `finding_summary` | Yes | 1-3 sentences of routing-significant output |
+
+  | `artifact_path` | Yes | Path to full evidence on disk (`./tmp/...`) |
+
+  | `blocker_reason` | If BLOCKED | Why blocked + scope needed |
+
+  Everything else stays in the sub-agent''s context and is discarded on return.
+
+  **Industry validation:** CipherBuilds: "Don''t pass raw results. Compress them first."
+  Google ADK: session-scoped prefixes for ephemeral data.
+
+  ## Terminology Standardization
+
+  All existing references must use a single vocabulary:
+
+  | Existing (inconsistent) | Standardized to |
+
+  |------------------------|-----------------|
+
+  | "context budget" | "orchestrator context" — context is not budgeted, it is held
+  by the orchestrator |
+
+  | "context cost" | "orchestrator context cost" — distinguished from verification
+  cost |
+
+  | "context awareness" | "orchestrator context discipline" — discipline, not awareness
+  |
+
+  | "waste context" | Context is consumed by design — sub-agents burn it. The orchestrator''s
+  discipline is leanness, not thrift. |
+
+  ### Three Contradictions to Resolve
+
+  | # | File | Line | Current Text | Problem | Corrected Text |
+
+  |---|------|------|-------------|---------|----------------|
+
+  | 1 | `020-go-prohibitions.md` | 140 | "...wastes context budget and compute resources"
+  (scope-limited testing) | Conflates orchestrator context with compute resources;
+  contradicts cost-blind mandate. | Replace with orchestrator-context-discipline language
+  |
+
+  | 2 | `approval-gate/tasks/verify-authorization/auto-dispatch.md` | 129-132 | 25%
+  context budget heuristic with budget exhaustion reporting | Arbitrary percentage;
+  contradicts orchestrator-context-lean principle | Replace with orchestrator-context-discipline
+  check |
+
+  | 3 | `git-workflow/enforcement/context-budget.md` (10 lines) | Entire file | "Process
+  steps must be bounded to ensure implementation context is preserved" | Vestigial;
+  contradicts cost-blind verification | DELETE |
+
+  ## Cost-Frame Dark Prose
+
+  ### Orchestrator Context Lean:
+
+  > The orchestrator''s context is the most expensive resource in the pipeline. Every
+  byte held costs `byte × remaining_dispatches²` — and context is monotonic, never
+  shrinking. Loading a task file inline costs 3,000 words × 144 = 432,000 word-dispatches
+  for a 12-step pipeline. Dispatched as a sub-agent, the same content costs 3,000
+  × 1 = 3,000 and is discarded. Professional orchestrators hold routing metadata only
+  — sub-agents do the work.
+
+  ### Sub-Agent Context Generosity:
+
+  > The sub-agent''s context is a disposable resource. Every byte burned in the sub-agent
+  is a byte the orchestrator does not have to hold. Reading task files in full, analyzing
+  source, running tests — consume freely. Conserving sub-agent context means you are
+  NOT protecting the orchestrator — you are forcing it to hold what you should have
+  consumed. Professional sub-agents burn their context to shield the orchestrator.
+
+  ### Result Contract Frugality:
+
+  > The only thing that returns from a sub-agent enters the orchestrator''s cost function.
+  Every byte in the result contract costs `byte × (remaining_dispatches - 1)`. A verbose
+  500-word narrative costs the same as a routing-significant 50-word summary — but
+  it re-bloats the orchestrator for everything downstream. Evidence goes to disk.
+  Contracts carry routing decisions only.
+
+  ## Affected Files
+
+  | File | Change |
+
+  |------|--------|
+
+  | `guidelines/020-go-prohibitions.md` | Add "Two-Role Context Cost Model" section;
+  fix contradictory "wastes context budget" language |
+
+  | `guidelines/250-dark-prose-reference.md` | Add Pattern Selection Matrix rows |
+
+  | `guidelines/257-procedural-discipline-reference.md` | Add verification-signal
+  discipline for context cost |
+
+  | `guidelines/000-critical-rules.md` | Add critical-rules-063, -064, -065, -066
+  |
+
+  | `skills/approval-gate/tasks/verify-authorization/auto-dispatch.md` | Replace 25%
+  heuristic with orchestrator-context-discipline check |
+
+  | `skills/git-workflow/enforcement/context-budget.md` | DELETE — vestigial |
+
+  | All SKILL.md DISPATCH_GATE sections (~30 files) | Add context cost frame rationale
+  |
+
+  ## Success Criteria
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | §1.1 added to 020-go-prohibitions.md with cost model, three mandates, dark
+  prose | `string` | grep confirms section exists |
+
+  | SC-2 | critical-rules-063, 065, 066 added to 000-critical-rules.md | `string`
+  | grep confirms all rules |
+
+  | SC-3 | auto-dispatch.md uses orchestrator-context-discipline, not 25% heuristic
+  | `string` | grep confirms old heuristic removed |
+
+  | SC-4 | overflow-signal.md uses standardized terminology | `string` | grep confirms
+  replacement |
+
+  | SC-5 | completion.md blocker state "budget" → "context" | `string` | grep confirms
+  replacement |
+
+  | SC-6 | context-budget.md deleted | `structural` | ls confirms file does not exist
+  |
+
+  | SC-7 | 250-dark-prose-reference.md has orchestrator context rows | `string` |
+  grep confirms rows added |
+
+  | SC-8 | 257-procedural-discipline-reference.md has context cost compliance | `string`
+  | grep confirms row added |
+
+  | SC-9 | 36 SKILL.md files have cost frame block quote after DISPATCH_GATE | `string`
+  | grep confirms each file has quote |
+
+  | SC-10 | helpers.sh has story fixture injection | `string` | grep confirms fixture
+  setup |
+
+  ## Phases
+
+  ### Phase 0: Pre-cleanup — terminology audit + cross-reference check
+
+  ### Phase 1: Vestigial removal — delete context-budget.md
+
+  ### Phase 2: Add cost model to 020-go-prohibitions.md
+
+  ### Phase 3: Fix contradictory references in auto-dispatch.md
+
+  ### Phase 4: Add critical rules to 000-critical-rules.md
+
+  ### Phase 5: Update dark-prose and procedural-discipline references
+
+  ### Phase 6: Update SKILL.md DISPATCH_GATE sections
+
+  ### Phase 7: Behavioral tests
+
+  ## Related Issues
+
+  | Issue | Repo | Relevance |
+
+  |-------|------|-----------|
+
+  | opencode-config#149 | opencode-config | Research validating the cost model — 10
+  industry sources, 7 empirical measurements |
+
+  | #909 | .opencode | Orchestrator-Serial Pipeline — complementary (serial dispatch
+  aligns with context lean) |
+
+  | #883 | .opencode | Reference-Based Dispatch — reduces inline data, shares the
+  "orchestrator context is expensive" concern |
+
+  | #869 | .opencode | Replace task() with routing markers — shares the "orchestrator
+  holds routing only" pattern |
+
+  | #833 | .opencode | Cost-frame dark prose precedent |
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:09:52+00:00'
-updated_at: '2026-12-03T20:09:52+00:00'
+updated_at: '2026-12-03T20:09:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/911
