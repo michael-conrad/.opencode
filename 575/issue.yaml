@@ -1,7 +1,49 @@
 title: 'Phase 2: Skill Deck Terminology Fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent plan: #572
+
+
+  ## Phase 2: Skill Deck Terminology Fix
+
+
+  **Concern:** 15 SKILL.md files and ~137 task files use "invoke" for both mechanisms.
+  Fix all skill definition files first, then cascade to tasks.
+
+
+  ### Files to Modify
+
+  - `skills/*/SKILL.md` (all ~15 files)
+
+  - `skills/*/tasks/*.md` (~137 files)
+
+
+  ### Dependencies
+
+  Phase 1 must be complete first (critical files fixed before cascading to skills).
+
+
+  ### Key Changes
+
+  1. Fix all 15 SKILL.md files: "Tasks dispatch via" → "Sub-agents dispatch via"
+
+  2. Fix ~137 task files: "invoke skill" → "call skill"
+
+  3. Fix task files: "invoke task/sub-agent" → "dispatch sub-agent"
+
+  4. Fix task files: "load skill" → "call skill"
+
+
+  ### SC Coverage
+
+  SC-1, SC-2, SC-3
+
+
+  ### Verification
+
+  Content-verification grep per task.
+
+  '
 created_at: '2026-12-03T19:48:19+00:00'
-updated_at: '2026-12-03T19:48:19+00:00'
+updated_at: '2026-12-03T19:48:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/575
