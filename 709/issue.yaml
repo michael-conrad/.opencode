@@ -1,5 +1,218 @@
 number: 709
 title: '[SPEC-FIX] Bash guard for PEP 723 scripts — mandate + remediation'
-labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
+labels:
+- spec-fix
+- approved-for-pr
 github_url: https://github.com/michael-conrad/.opencode/issues/709
 status: closed
+body: '## Problem
+
+
+  When an AI agent invokes a PEP 723 Python script via `bash <script>` instead of
+  `uv run --script <script>`, bash interprets the Python code as shell commands. For
+  scripts using Playwright (e.g., `render_html_screenshot.py`), this accidentally
+  triggers screenshot capture. ~70 PEP 723 scripts across `tools/`, `skills/*/scripts/`,
+  and `tests/` are affected.
+
+
+  Git history confirms the polyglot bash guard pattern has never existed in any committed
+  version — 1501 commits searched across both `.opencode` and `opencode-config` repos.
+
+
+  Additionally, the old guard pattern (`"""":" "echo" "Not..." "exit" "1" """`) is
+  a Python expression statement that violates PEP 236 when `from __future__ import
+  annotations` is present.
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Mandate
+
+
+  Add the bash guard requirement to `guidelines/070-environment.md` mandating all
+  PEP 723 scripts include the canonical polyglot header.
+
+
+  ### Phase 2: Remediation
+
+
+  Add the canonical header to every PEP 723 script, replacing the old broken guard.
+
+
+  **Canonical header (no `from __future__`, no `__doc__` — most scripts):**
+
+
+  ```python
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+  ```
+
+
+  **Canonical header (with `from __future__`):**
+
+
+  ```python
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+
+  from __future__ import annotations # MUST GO AFTER PEP 723 HEADER
+
+  ```
+
+
+  **Canonical header (with `__doc__`):**
+
+
+  ```python
+
+  #!/usr/bin/env -S uv run --script
+
+  "exec" "uv" "run" "--script" "$0" "$@" # MUST GO BEFORE PEP 723 HEADER
+
+
+  # PEP 723 HEADER MUST BE AFTER BASH GUARD
+
+  # /// script
+
+  # requires-python = "~=3.12"
+
+  # dependencies = []
+
+  # ///
+
+
+  __doc__ = """Real pydoc here"""
+
+  ```
+
+
+  **Structure rules:**
+
+  1. `from __future__` MUST go after PEP 723 header (`# ///`), before any other statement
+
+  2. `__doc__` MUST be set via `__doc__ = """..."""` (bare `"""..."""` is captured
+  by bash guard and does not set `__doc__`)
+
+  3. No blank line between bash guard line and PEP 723 header comment
+
+  4. `#!/usr/bin/env -S uv run --script` is the only shebang
+
+
+  **Verified on session-init and guidelines:**
+
+
+  | Invocation | session-init | guidelines |
+
+  |---|---|---|
+
+  | `uv run --script` | Clean output, code 0 | Clean output, correct `__doc__`, code
+  0 |
+
+  | `bash script` | exec delegates, clean output, code 0 | exec delegates, clean output,
+  code 0, no stderr noise |
+
+
+  ### Success Criteria
+
+
+  Real behavioral tests. Each SC MUST be verifiable by running the actual script (not
+  static grep).
+
+
+  | SC | Description | Behavioral Test |
+
+  |----|-------------|-----------------|
+
+  | SC-1 | Guideline mandates bash guard | `uv run --script tools/guidelines read
+  070-environment` — output mentions "bash guard" |
+
+  | SC-2 | All `tools/` PEP 723 scripts have header | For at least 5 tools scripts
+  (session-init, file-exists, jupyter, md, py): `uv run --script <tool> --help` exits
+  0 AND `bash <tool> --help` exits 0. No SyntaxErrors. |
+
+  | SC-3 | All `skills/*/scripts/` PEP 723 scripts have header | For at least 2 skills
+  scripts (validate_svg.py, validate_interaction_spec.py): `uv run --script <script>
+  --help` exits 0 AND `bash <script> --help` exits 0. No SyntaxErrors. |
+
+  | SC-4 | All `tests/` PEP 723 scripts have header | For regression-91: `uv run --script
+  tests/regressions/regression-91-verify-structure.py` exits 0 AND `bash tests/regressions/regression-91-verify-structure.py`
+  exits 0. No SyntaxErrors. |
+
+  | SC-5 | Shebang retained | `head -1 <script>` is `#!/usr/bin/env -S uv run --script`
+  — check on 5 sampled tools |
+
+  | SC-6 | No old broken guard | `bash <tool> 2>&1` does NOT contain "Not a bash script"
+  (the old error message) — check on 3 sampled tools |
+
+  | SC-7 | bash invocation delegates via exec | `bash <script> "hello world" "test"`
+  outputs `hello world` and `test` as arguments — verified with a test harness script
+  |
+
+  | SC-8 | `uv run --script` works normally | `uv run --script tools/file-exists /tmp`
+  outputs `EXISTS` and exits 0 |
+
+  | SC-9 | `from __future__` PEP 236 compliant | For scripts with `from __future__`
+  (guidelines, jupyter, py, md): `uv run --script <script> --help` exits 0 with no
+  SyntaxError |
+
+  | SC-10 | `__doc__` correct | For scripts using `__doc__` (guidelines): `uv run
+  --script tools/guidelines` prints correct DESCRIPTION text (not `execuvrun--script$0$@`)
+  |
+
+
+  ### Affected Files
+
+
+  ~70+ PEP 723 scripts:
+
+
+  - `tools/*` — ~20 entry points
+
+  - `tools/impl/*` — ~20 dispatchers
+
+  - `skills/*/scripts/*.py` — ~20 scripts
+
+  - `tests/regressions/*.py` — ~10 regression tests
+
+  - `scripts/session_context_triggers.py` — 1 script
+
+
+  ### Non-Goals
+
+
+  - Native bash scripts (`.sh`) NOT changed
+
+  - No changes to Python logic inside scripts
+
+  - No changes to `# /// script` dependency metadata'
+remote_url: https://github.com/michael-conrad/.opencode/issues/709
+updated_at: '2026-12-03T18:39:37+00:00'
