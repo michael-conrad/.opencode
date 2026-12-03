@@ -1,8 +1,79 @@
 title: '[SPEC-FIX] Behavioral test harness MCP subprocess env isolation — route through
   with-test-home'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug
+
+
+  Behavioral test scripts (`.opencode/tests/behaviors/*.sh`) that depend on MCP servers
+  started by `uvx` fail because the test harness re-implements env isolation differently
+  from the standard `with-test-home` wrapper.
+
+
+  ### Root Cause
+
+
+  `helpers.sh:294` in `behavior_run()` manually constructs an `env -i /bin/sh -c ".
+  \$env_file && exec opencode-cli run"` invocation. The `.env` file is written with
+  `PATH=$PATH` and env vars. Meanwhile `with-test-home` (lines 228-242) passes `PATH="$PATH"`
+  inline in its `env -i` block.
+
+
+  Both mechanisms *should* produce the same environment, but `opencode-cli` spawns
+  MCP subprocesses (like `uvx`-based servers for viewport-editor, srclight, the-notebook-mcp)
+  in a way that fails to resolve `uvx` from the manually-constructed `.env` file path.
+  The `with-test-home` wrapper''s inline `PATH="$PATH"` works correctly — MCP servers
+  start and build successfully.
+
+
+  ### Fix Applied
+
+
+  Replaced `behavior_run`''s manual `env -i + .env` file mechanism with a direct call
+  to `with-test-home`:
+
+
+  ```bash
+
+  # Before:
+
+  env -i /bin/sh -c ". $env_file && exec opencode-cli run ..."
+
+
+  # After:
+
+  TEST_WORKDIR="$workdir" \
+
+  bash "$PARENT_REPO_DIR/$BEHAVIOR_TEST_HOME" opencode-cli run ...
+
+  ```
+
+
+  This eliminates the dual-implementation gap and ensures all env isolation (including
+  PATH for MCP subprocesses) routes through the same wrapper.
+
+
+  ### Files Changed
+
+
+  - `tests/behaviors/helpers.sh` — `behavior_run()` lines 254-275
+
+
+  ### Verification
+
+
+  | Check | Result |
+
+  |-------|--------|
+
+  | viewport-editor MCP starts in isolated test env | ✅ `create() successfully created
+  client`, `toolCount=7` |
+
+  | Agent dispatches built-in `edit` (RED phase — guidelines not yet updated) | ✅
+  Expected |
+
+  | No `"Executable not found in $PATH: uvx"` errors from any MCP server | ✅ All MCP
+  servers start |'
 created_at: '2026-12-03T20:15:43+00:00'
-updated_at: '2026-12-03T20:15:43+00:00'
+updated_at: '2026-12-03T20:15:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1076
