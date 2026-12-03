@@ -29,9 +29,10 @@ body: '## Problem
   store root. The gate''s stated intent — ''tracked files OUTSIDE the issue store''
   — must be preserved for parent-repo files.'
 created_at: '2026-10-05T23:47:32+00:00'
-updated_at: '2026-12-03T17:56:22+00:00'
+updated_at: '2026-12-03T19:00:48+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2512
 sweep_evidence: 'Developer direction: hooks must not police issues-data branches;
   fix = hook no-ops in store worktrees + inventory stops reporting store worktrees
   as hook targets'
 closed_at: '2026-10-05T23:51:20+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2512
