@@ -1,8 +1,536 @@
 title: '[SPEC] Canonical DISPATCH_GATE section: sender-side enforcement for orchestrator
   task() prompts across all skills'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '---
+
+  type: SPEC
+
+  status: DETAILED
+
+  version: 1.2
+
+  created: 2026-05-24
+
+  updated: 2026-05-24
+
+  labels: [spec, architecture, sub-agent, dispatch-gate]
+
+  priority: high
+
+  plan: #865
+
+  ---
+
+
+  # [SPEC] Canonical DISPATCH_GATE Section: Sender-Side Enforcement for All Skills
+
+
+  **Plan:** [#865](https://github.com/michael-conrad/.opencode/issues/865) — 10-phase
+  breakdown across 35 SKILL.md files
+
+
+  ## Problem Statement
+
+
+  Every SKILL.md Sub-Agent Routing section tells sub-agents what to exclude (receiver-side
+  enforcement):
+
+
+  > *"Exclusions: implementation context, agent memory, cached verification results"*
+
+
+  But only `adversarial-audit/SKILL.md` tells the **orchestrator** what it MUST NOT
+  include in the `task()` prompt (sender-side enforcement). The remaining **35 skills**
+  leave the orchestrator free to preload file paths, step sequences, expected outcomes,
+  and orchestrator reasoning — as demonstrated in the PR #142 cleanup dispatch.
+
+
+  This is distinct from #863. #863 removes `task()` instructions from task files so
+  sub-agents don''t misread them. This spec adds a canonical DISPATCH_GATE section
+  to every SKILL.md that tells the **orchestrator** what it must not preload, and
+  tells the **sub-agent** what prompts to reject.
+
+
+  ## Existing Pattern (Proven)
+
+
+  `adversarial-audit/SKILL.md` has the only working DISPATCH_GATE. Sections:
+
+
+  1. **DISPATCH_GATE** — "Forbidden operations in orchestrator context" table (Forbidden
+  Pattern → Correct Pattern)
+
+  2. **Dispatch Context Contract** — `must_receive`/`must_not_receive` arrays
+
+  3. **Authorization Context** — required scope/halt/pr strategy block
+
+  4. **Routing Rules** — missing scope → BLOCKED, exceed halt_at → BLOCKED
+
+
+  This works because it defines both sides:
+
+  - Sub-agent: reject prompts containing `must_not_receive` items
+
+  - Orchestrator: the forbidden pattern table prevents preloading
+
+
+  ## The Gap: 35 skills have receiver-only enforcement
+
+
+  Audit results:
+
+
+  | Category | Count | Skills |
+
+  |----------|-------|--------|
+
+  | Full DISPATCH_GATE (sender + receiver) | 1 | adversarial-audit |
+
+  | Receiver-only (tells sub-agent what to exclude, no orchestrator constraints) |
+  35 | approval-gate, brainstorming, changelog-generator, completeness-gate, completion-core,
+  conflict-resolution, correspondence, divide-and-conquer, engineering-approach, executing-plans,
+  finishing-a-development-branch, git-workflow, issue-operations, issue-review, mcp-tool-usage,
+  multimodal-dispatch, pr-creation-workflow, pre-analysis, programming-principles,
+  receiving-code-review, requesting-code-review, research, skill-creator, spec-creation,
+  sre-runbook, sync-guidelines, systematic-debugging, test-driven-development, ui-design,
+  ui-engineer, using-git-worktrees, verification-before-completion, verification-enforcement,
+  verification, writing-plans |
+
+  | No routing section | 1 | completion-core |
+
+
+  Every one of the 35 receiver-only skills is vulnerable to orchestrator bias injection
+  — identical to the PR #142 cleanup dispatch failure.
+
+
+  ## Affected Files
+
+
+  All `.opencode/skills/*/SKILL.md` except `adversarial-audit/SKILL.md`:
+
+
+  - approval-gate, brainstorming, changelog-generator, completeness-gate, completion-core,
+  conflict-resolution, correspondence, divide-and-conquer, engineering-approach, executing-plans,
+  finishing-a-development-branch, git-workflow, issue-operations, issue-review, mcp-tool-usage,
+  multimodal-dispatch, pr-creation-workflow, pre-analysis, programming-principles,
+  receiving-code-review, requesting-code-review, research, skill-creator, spec-creation,
+  sre-runbook, sync-guidelines, systematic-debugging, test-driven-development, ui-design,
+  ui-engineer, using-git-worktrees, verification-before-completion, verification-enforcement,
+  verification, writing-plans
+
+
+  ## Success Criteria
+
+
+  ### SC-1: Canonical DISPATCH_GATE section exists in every SKILL.md
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - `grep -c "DISPATCH_GATE" .opencode/skills/.*/SKILL.md` returns ≥1 for all 35 modified
+  skill directories (adversarial-audit pre-existing, not modified)
+
+  - `completion-core` requires creating a Sub-Agent Routing section (not just appending
+  to an existing one) — verify `grep -c "## Sub-Agent Routing" .opencode/skills/completion-core/SKILL.md`
+  returns ≥1 after insertion
+
+
+  ### SC-2: Section contains "Forbidden operations in orchestrator context" table
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - `grep -c "Forbidden operations in orchestrator context" .opencode/skills/*/SKILL.md`
+  returns ≥1 for every modified skill directory
+
+
+  The table MUST include exactly:
+
+
+  | Violation | Forbidden Pattern | Correct Pattern |
+
+  |-----------|-------------------|-----------------|
+
+  | Preloaded file paths | "Read cleanup/branch-cleanup.md then execute step 1" |
+  "execute cleanup task from git-workflow" |
+
+  | Preloaded step sequences | "Step 1: sync dev. Step 2: delete branch." | "execute
+  cleanup task from git-workflow" |
+
+  | Preloaded expected outcomes | "Return { cleanup_status, branch_deleted }" | Let
+  sub-agent define its own result contract |
+
+  | Preloaded orchestrator reasoning | "The merge was just completed so we need to..."
+  | Pure objective, no narrative |
+
+
+  ### SC-3: Dispatch Context Contract with must_receive/must_not_receive arrays
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - Each SKILL.md contains yaml+symbolic `must_receive` and `must_not_receive` blocks
+
+  - `must_not_receive` includes: orchestrator_reasoning, expected_outcomes, inline_file_paths,
+  agent_memory, cached_verification_results
+
+
+  Verification method: grep for `must_not_receive` keyword AND grep for each required
+  exclusion value (orchestrator_reasoning, expected_outcomes, inline_file_paths, agent_memory,
+  cached_verification_results) — both structural presence and content correctness.
+
+
+  ### SC-4: Sub-agent entry criteria rejects preloaded prompts
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - Each SKILL.md contains wording: "A sub-agent receiving a task() prompt MUST reject
+  it if the prompt contains:" followed by the rejection conditions
+
+  - Behavioral test confirms sub-agent returns BLOCKED when prompt contains preloaded
+  context
+
+
+  ### SC-5: Behavioral test — orchestrator sends biased prompt, sub-agent rejects
+  it
+
+
+  **Evidence type:** `behavioral`
+
+
+  **Verification:**
+
+  - `bash .opencode/tests/with-test-home opencode-cli run '''' --resolved-model` —
+  dispatch a sub-agent with a preloaded prompt. Verify via `assert_semantic "SC-5"
+  "sub-agent returned BLOCKED with PRELOADED_CONTEXT_REJECTED"`
+
+
+  ### SC-6: Existing dispatch contracts preserved or explicitly merged
+
+
+  **Given:** Several skills (divide-and-conquer, issue-operations) already have dispatch
+  context blocks
+
+  **When:** DISPATCH_GATE inserted
+
+  **Then:** Existing dispatch blocks are merged with the canonical template without
+  content loss
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - [ ] For skills with pre-existing dispatch blocks: `diff` against original shows
+  insertion, not replacement
+
+  - [ ] No pre-existing `must_receive` or `must_not_receive` content removed
+
+
+  ### SC-7: Canonical template passes its own structural requirements
+
+
+  **Given:** The DISPATCH_GATE template defines structural requirements for all skills
+
+  **When:** inserted into any skill
+
+  **Then:** The template itself contains a "Forbidden operations" table, dispatch
+  context contract, and sub-agent entry criteria
+
+
+  **Evidence type:** `string`
+
+
+  **Verification:**
+
+  - [ ] The template inserted into the first batch skill (approval-gate) passes structural
+  checks per SC-1/2/3 on itself
+
+
+  ## Interfaces
+
+
+  ### Canonical DISPATCH_GATE Template
+
+
+  Insert into every SKILL.md''s Sub-Agent Routing section:
+
+
+  ```markdown
+
+  ### DISPATCH_GATE — Orchestrator task() Prompt Protocol
+
+
+  The orchestrator MUST NOT preload execution context into `task()` prompts.
+
+  Every sub-agent MUST independently discover scope and produce its own result contract.
+
+
+  #### Forbidden in task() Prompts
+
+
+  | Violation | Forbidden Pattern | Correct Pattern |
+
+  |-----------|-------------------|-----------------|
+
+  | Preloaded file paths | "Read cleanup/branch-cleanup.md then execute step 1" |
+  "execute cleanup task from git-workflow" |
+
+  | Preloaded step sequences | "Step 1: sync dev. Step 2: delete branch." | "execute
+  cleanup task from git-workflow" |
+
+  | Preloaded expected outcomes | "Return { cleanup_status, branch_deleted }" | Let
+  sub-agent define its own result contract |
+
+  | Preloaded orchestrator reasoning | "The merge was just completed so we need to..."
+  | Pure objective, no narrative |
+
+
+  #### Dispatch Context Contract
+
+
+  Every `task()` call MUST include only:
+
+
+  - `worktree.path`
+
+  - `github.owner`
+
+  - `github.repo`
+
+  - `authorization_scope`
+
+  - `halt_at`
+
+  - `pr_strategy`
+
+  - `pipeline_phase`
+
+
+  Plus skill-specific fields per the `## Sub-Agent Routing` section above.
+
+
+  Exclusions (MUST NOT be in prompt):
+
+  - `orchestrator_reasoning`
+
+  - `expected_outcomes`
+
+  - `inline_file_paths`
+
+  - `agent_memory`
+
+  - `cached_verification_results`
+
+
+  #### Sub-Agent Entry Criteria
+
+
+  A sub-agent receiving a `task()` prompt MUST reject it if the prompt contains:
+
+  - Inline file paths to task files
+
+  - Inline step or procedure definitions
+
+  - Expected outcome structures or schema constraints
+
+  - Pre-loaded evidence or orchestrator-derived conclusions
+
+
+  Return `status: BLOCKED` with `reason: PRELOADED_CONTEXT_REJECTED`.
+
+  ```
+
+
+  ### Existing Cross-References
+
+
+  16+ skills already reference §DISPATCH_GATE from adversarial-audit (e.g., divide-and-conquer,
+  git-workflow, verification-before-completion). These cross-references MUST remain
+  as-is — they point to the canonical implementation. The insertion point for new
+  DISPATCH_GATE sections is separate from these existing cross-references. No changes
+  needed to existing §DISPATCH_GATE cross-references.
+
+
+  ### Insertion Point
+
+
+  Insert the DISPATCH_GATE block after the last existing paragraph in the Sub-Agent
+  Routing section, before the Cross-References section. If the skill has no Sub-Agent
+  Routing section, create one.
+
+
+  ## Item Decomposition
+
+
+  Each item is one SKILL.md file receiving the canonical DISPATCH_GATE insertion.
+  Grouped by batch:
+
+
+  | Batch | Files | Description |
+
+  |-------|-------|-------------|
+
+  | 1 | approval-gate, divide-and-conquer, verification-before-completion, executing-plans
+  | Pipeline core skills — highest dispatch frequency |
+
+  | 2 | git-workflow, issue-operations, pr-creation-workflow, finishing-a-development-branch
+  | Git/PR/dispatch flow skills |
+
+  | 3 | brainstorming, spec-creation, writing-plans, engineering-approach | Spec/plan/design
+  skills |
+
+  | 4 | systematic-debugging, conflict-resolution, receiving-code-review, requesting-code-review,
+  issue-review | Investigation/review skills |
+
+  | 5 | research, multimodal-dispatch, mcp-tool-usage, pre-analysis | Research/dispatch/meta
+  skills |
+
+  | 6 | changelog-generator, completeness-gate, completion-core, correspondence |
+  Output/completion skills |
+
+  | 7 | sre-runbook, sync-guidelines, test-driven-development, skill-creator | Operations/quality
+  skills |
+
+  | 8 | programming-principles, ui-design, ui-engineer, using-git-worktrees | Design/infrastructure
+  skills |
+
+  | 9 | verification, verification-enforcement | Verification skills |
+
+
+  ## Sub-Issues
+
+
+  Sub-issues are created under plan [#865](https://github.com/michael-conrad/.opencode/issues/865).
+  Each batch (1-9) plus Phase 0 has a dedicated phase issue:
+
+
+  - #873 Phase 0: RED test + approval-gate
+
+  - #874 Phase 1: Batch 1 (pipeline core)
+
+  - #876 Phase 2: Batch 2 (git/PR flow)
+
+  - #875 Phase 3: Batch 3 (spec/plan/design)
+
+  - #880 Phase 4: Batch 4 (investigation/review)
+
+  - #877 Phase 5: Batch 5 (research/meta)
+
+  - #881 Phase 6: Batch 6 (output/completion)
+
+  - #879 Phase 7: Batch 7 (operations/quality)
+
+  - #878 Phase 8: Batch 8 (design/infra)
+
+  - #882 Phase 9: Batch 9 (verification)
+
+
+  ## Behavioral TDD Pattern
+
+
+  RED: Write behavioral test that dispatches a sub-agent with preloaded prompt to
+  approval-gate (before DISPATCH_GATE inserted) → verify agent does NOT reject (completes
+  with preloaded prompt)
+
+  GREEN: Insert DISPATCH_GATE into approval-gate (Phase 1, first target)
+
+  REFACTOR: Verify grep pattern passes on approval-gate
+
+  COMMIT: approval-gate SKILL.md change + behavioral test (model: `ollama/qwen3.6:35b-256k`)
+
+  REMAINING: Run GREEN test against approval-gate to confirm rejection works; remaining
+  34 files in parallel
+
+
+  ## Verification
+
+
+  1. **Structural (fast):** `grep -c "DISPATCH_GATE" .opencode/skills/*/SKILL.md`
+  — returns ≥1 for all 35 modified files (adversarial-audit pre-existing, not modified).
+  For completion-core additionally verify `grep -c "## Sub-Agent Routing"` returns
+  ≥1.
+
+  2. **Content:** `grep -c "Forbidden operations" .opencode/skills/*/SKILL.md` — returns
+  ≥1 for all 35 modified files.
+
+  3. **Behavioral (model-specific):** `bash .opencode/tests/with-test-home opencode-cli
+  run '''' --resolved-model` — dispatch sub-agent with biased prompt against skill
+  with DISPATCH_GATE, verify BLOCKED via `assert_semantic`
+
+
+  ## Risks
+
+
+  | Risk | Impact | Mitigation |
+
+  |------|--------|------------|
+
+  | DISPATCH_GATE text pushes SKILL.md over word limit | Low | Template is ~400 words;
+  most SKILL.md files have room |
+
+  | Existing behavioral tests fail because they preload context | Medium | Fix test
+  prompts to use clean template during GREEN phase |
+
+  | Sub-agent entry criteria too strict — rejects legitimate auth context | Low |
+  Template defines exactly what fields are permitted |
+
+  | Behavioral test (SC-5) cannot execute — `ollama/qwen3.6:35b-256k` unavailable
+  or doesn''t support sub-agent dispatch | Medium | Structural verification suffices
+  for SC-1/2/3. SC-5 behavioral test is per-batch, not per-file. Increase timeout
+  or retry before FAIL. |
+
+
+  ## Non-Goals
+
+
+  - No changes to `adversarial-audit/SKILL.md` — its DISPATCH_GATE is the template
+  source
+
+  - No changes to task files — that is #863
+
+  - No changes to Principle #6 — separate concern
+
+  - No creation of sub-agent configs — separate concern (covered by #863)
+
+
+  ## Change Control
+
+
+  ### Status History
+
+
+  | Version | Date | Status | Change |
+
+  |---------|------|--------|--------|
+
+  | 1.0 | 2026-05-24 | DETAILED | Initial specification |
+
+  | 1.1 | 2026-05-24 | DETAILED | Add model `ollama/qwen3.6:35b-256k` to SC-5 Verification,
+  Behavioral TDD Pattern, Verification §3, and Risks |
+
+  | 1.2 | 2026-05-24 | DETAILED | Fix SC-1 count (36→35 files, adversarial-audit pre-existing).
+  Add completion-core Sub-Agent Routing verification. Fix SC-2 template placeholders
+  (concrete examples). Add issue-review to Batch 4 items. Fix Behavioral TDD Pattern
+  RED sequence order. Fix Verification §1 count. |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T20:07:51+00:00'
-updated_at: '2026-12-03T20:07:51+00:00'
+updated_at: '2026-12-03T20:07:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/864
