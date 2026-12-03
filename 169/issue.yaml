@@ -1,4 +1,120 @@
 status: closed
 closed_at: '2026-10-06T18:21:33+00:00'
 close_reason: completed
-updated_at: '2026-10-06T18:21:33+00:00'
+updated_at: '2026-12-03T18:38:26+00:00'
+body: '> **Full spec and artifacts: [`.opencode/.issues/169/`](https://github.com/michael-conrad/.opencode/tree/issues-data/169)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/169/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Feature Request: Wiki Operations as a Progressive Skill Card Set (REV 3 — 2026-10-06)
+
+
+  ### Problem Statement
+
+
+  Agents can mechanically edit GitHub and GitBucket wikis — wikis are plain git repos
+  of markdown files (`.wiki.git`), so clone, edit files, commit, and push all work
+  through existing generic mechanisms (`git -C`, standard file tools). What agents
+  lack is the **domain knowledge to do it correctly**: Gollum layout conventions,
+  `[[Page Name]]` link semantics, per-extension rendering formats, platform rendering
+  differences, and the placement and publish discipline a direct-publish, un-reviewable
+  surface demands.
+
+
+  ### Architecture Decision: Progressive Skill Card Set — No Bespoke Tooling
+
+
+  One dispatchable card (`skills/wiki-operations/SKILL.md`) plus referenced detail
+  cards — including a dedicated **remediation detail card** — dispatched by the routing
+  index, admitted through the skill-creator governance gate. **No bespoke tooling**:
+  no MCP server, no `wiki-*` CLI commands, no scripts. Mechanics stay generic: existing
+  file-edit tools, `git -C`, `gh`/`gb`, official gollum Docker image for optional
+  preview.
+
+
+  ### Rule Domains the Card Set Encodes (ten — full detail in `issues-data` branch)
+
+
+  1. Layout conventions (`Home`/`_Sidebar`/`_Footer`; extension controls format)
+
+  2. Link semantics — `[[...]]` + GitHub gotchas + GitBucket sidebar rule (absolute/`[[...]]`
+  links only; gitbucket#2629)
+
+  3. Platform rendering differences (github/markup pre-render vs GitBucket render-time)
+
+  4. Page lifecycle best practices (naming, layout patterns, link hygiene)
+
+  5. Placement & provisioning — **ignored sub-repo default** (never a submodule; `git
+  submodule add` forbidden), gitignore-before-clone, lazy provisioning ladder, kept
+  after use
+
+  6. Checkout currency — sync incl. conflict resolution before any edit; commit+push
+  immediately; never force-push
+
+  7. Inherited submodule wikis — operated in place (observed state, never created/converted)
+
+  8. Remediation detail card — submodule → ignored sub-repo; developer-directed +
+  authorized only; push-local-work-first guard; verified `git rm` semantics; ignore
+  line rides the removal commit
+
+  9. Publish discipline — verify-before-push is the review substitute; gollum preview
+  via official Docker image **opportunistic only** (used when Docker is available,
+  never a blocker when absent); approximation accepted, live page is final look
+
+  10. Maintainer posture — agent is primary maintainer, owns styling and semantic
+  structuring; human edits own content intent (adapt = integrate-and-normalize); **responsive
+  scope only** — no searching for structural debt beyond the task''s footprint
+
+
+  ### Out of Scope
+
+
+  Bespoke tooling of any kind; API-based wiki operations; non-git wiki migration;
+  multi-wiki sync; `tools/md` disposition (`.opencode#2528`); proactive structural
+  audits; generic git/gh/gb instruction.
+
+
+  ### Success Criteria (summary — full spec in `issues-data` branch)
+
+
+  - **SC-1 (structural):** Dispatchable card + routing entry, admitted via skill-creator
+  governance gate
+
+  - **SC-2 (structural):** Card set encodes the ten rule domains, each traceable to
+  the research card (Appendices A–D), a fetched primary source, or a 2026-10-06 developer
+  direction
+
+  - **SC-3 (structural):** No bespoke tooling — diff touches only deck content
+
+  - **SC-4 (behavioral):** Agent session performs a correct wiki edit on a GitBucket
+  wiki on the **local GitBucket container provisioned by the tests-v2 harness** (§12),
+  per the behavioral-testing card''s two-SC pattern
+
+
+  ### References
+
+
+  - Research card: `.opencode/.issues/research-cards/wiki-operations-agent-tools-survey.md`
+  (Appendices A–D)
+
+  - GitHub wiki docs · GitHub Markup library · GitBucket wiki docs · gitbucket#2629
+
+  - tests-v2 harness §12 (local GitBucket container — SC-4''s instrument)
+
+  - Related: `.opencode#2527`, `.opencode#2528`
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/169
