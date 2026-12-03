@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec
 - approved-for-pr
 number: 1674
@@ -7,3 +6,4 @@ title: '[SPEC] Fix implementation pipeline workflow model — delete assemble-wo
   pipeline-executor.md, make SKILL.md dispatch table the single source of truth'
 github_url: https://github.com/michael-conrad/.opencode/issues/1674
 status: closed
+updated_at: '2026-12-03T17:53:33+00:00'
