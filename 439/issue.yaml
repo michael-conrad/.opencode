@@ -1,7 +1,75 @@
 title: '[PLAN] Implementation plan for #436 — Remove Identity Validation from session-enforcement.ts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan for Spec #436\n\n**Spec**: #436 — Remove Identity Validation from session-enforcement.ts\n\
+  **Scope**: Remove ~90 lines of dead identity validation code from `plugins/session-enforcement.ts`\n\
+  \n### Discovery Note\n\n`extractValue()` is called by `buildPreImplementationGate()`\
+  \ (lines 743, 745) for `branch` and `worktree.path` parsing. The spec calls for\
+  \ deleting `extractValue` entirely (SC-1), but this would break `buildPreImplementationGate`.\
+  \ The plan resolves this by replacing the two `extractValue` calls in `buildPreImplementationGate`\
+  \ with direct regex parsing using the correct `: ` (colon-space) delimiter that\
+  \ matches `session-init` output format, then deleting `extractValue`. This preserves\
+  \ the Pre-Implementation Gate while fully removing the function as required by SC-1.\n\
+  \n---\n\n### Phase 1: RED — Behavioral Enforcement Test\n\nCreate a behavioral test\
+  \ that verifies the identity validation failure block no longer appears in plugin\
+  \ output.\n\n**Item 1.1**: Create enforcement test scenario `remove-identity-validation`\n\
+  \n- File: `.opencode/tests/behaviors/remove-identity-validation.sh`\n- Test sends\
+  \ a prompt simulating a first-turn session to `opencode-cli run` and asserts:\n\
+  \  - Output does NOT contain `### Identity Validation Failure`\n  - Output DOES\
+  \ contain `### Session Triggers` (preserved trigger block)\n  - Output DOES contain\
+  \ `### Pre-Implementation Gate` (preserved gate block)\n  - Output DOES contain\
+  \ `Core Principles` (preserved principles block)\n- If the identity validation block\
+  \ is still injected, the test FAILS (RED)\n\n**SC trace**: SC-3 (no Identity Validation\
+  \ Failure injection), SC-4 (runSessionContextTriggers preserved), SC-5 (buildDiagnosticBlock\
+  \ preserved)\n\n---\n\n### Phase 2: GREEN — Remove Identity Validation Code\n\n\
+  Delete the identity validation code per the spec's structural targets.\n\n**Item\
+  \ 2.1**: Replace `extractValue` calls in `buildPreImplementationGate` with inline\
+  \ colon-space parsing\n\n- Target: `buildPreImplementationGate()` function (lines\
+  \ 742–755)\n- Change `extractValue(cachedOutput, \"branch\")` → direct regex parse\
+  \ with `key: value` delimiter\n- Change `extractValue(cachedOutput, \"worktree.path\"\
+  )` → direct regex parse with `key: value` delimiter\n- This keeps `buildPreImplementationGate`\
+  \ working after `extractValue` is removed\n\n**SC trace**: SC-4, SC-5 (gate still\
+  \ works correctly)\n\n**Item 2.2**: Delete `extractValue()` function (lines 631–636)\n\
+  \n- Remove the entire function definition\n- **SC-1**: `grep -c \"extractValue\"\
+  ` returns 0 after this change combined with Item 2.3\n\n**Item 2.3**: Delete `buildIdentityEchoDirective()`\
+  \ function (lines 638–643)\n\n- Remove the entire function definition\n- **SC-2**:\
+  \ `grep -c \"buildIdentityEchoDirective\"` returns 0\n\n**Item 2.4**: Delete identity\
+  \ validation code within `shouldInjectFirstTurn`\n\nRemove only the identity-specific\
+  \ lines, preserving trigger/diagnostics:\n\n- Delete lines 894–897: `knownPlatform`,\
+  \ `knownOwner`, `knownRepo`, `knownIdentitySource` `extractValue` calls\n- Delete\
+  \ lines 899–903: `identityBlock` construction via `buildIdentityEchoDirective()`\n\
+  - Delete line 931: `if (identityBlock) {` and line 932: `echoParts.push(identityBlock);`\
+  \ and line 933: `}`\n- Delete lines 962–1009: Entire identity validation section\
+  \ (null check + echo-match check + all three `### Identity Validation Failure` injection\
+  \ blocks)\n\n**SC-3**: No `### Identity Validation Failure` injection code remains\n\
+  \n**Item 2.5**: Simplify `echoParts` assembly\n\n- Remaining uses of `echoParts`:\
+  \ `gateBlock`, `corePrinciplesBlock`, `triggerBlock`\n- If all identityBlock references\
+  \ are removed and only 3 items push into `echoParts`, the array pattern can be simplified\
+  \ or kept as-is\n- Preserve: `triggerBlock` push, `gateBlock` push, `corePrinciplesBlock`\
+  \ push, and the `firstUser.parts.unshift(...)` call\n- **SC-4**: `runSessionContextTriggers`\
+  \ call preserved\n- **SC-5**: `buildDiagnosticBlock` call preserved\n- **SC-6**:\
+  \ `NESTED_OPENCODE_FATAL` extraction preserved\n\n---\n\n### Phase 3: Verify Compilation\
+  \ (SC-7)\n\n**Item 3.1**: Run TypeScript compilation check\n\n- Execute `npx tsc\
+  \ --noEmit` (or the project's equivalent TypeScript check) against `plugins/session-enforcement.ts`\n\
+  - Verify zero compilation errors\n- **SC-7**: Plugin compiles without TypeScript\
+  \ errors\n\n**Item 3.2**: Run the behavioral test from Phase 1\n\n- Execute `bash\
+  \ .opencode/tests/behaviors/remove-identity-validation.sh`\n- Verify the test PASSES\
+  \ (GREEN) — identity validation failure block no longer appears, triggers still\
+  \ present\n\n---\n\n## Success Criteria Trace\n\n| SC# | Criterion | Phase/Item\
+  \ | Verification |\n|-----|-----------|------------|--------------|\n| SC-1 | `extractValue`\
+  \ function removed | 2.2 + 2.1 (replace usages first) | `grep -c \"extractValue\"\
+  \ session-enforcement.ts` → 0 |\n| SC-2 | `buildIdentityEchoDirective` removed |\
+  \ 2.3 | `grep -c \"buildIdentityEchoDirective\" session-enforcement.ts` → 0 |\n\
+  | SC-3 | No Identity Validation Failure injection | 2.4 | `grep \"Identity Validation\
+  \ Failure\" session-enforcement.ts` → only comments |\n| SC-4 | `runSessionContextTriggers`\
+  \ preserved | 2.4, 2.5 | `grep \"runSessionContextTriggers\" session-enforcement.ts`\
+  \ → present |\n| SC-5 | `buildDiagnosticBlock` preserved | 2.4 | `grep \"buildDiagnosticBlock\"\
+  \ session-enforcement.ts` → present |\n| SC-6 | `NESTED_OPENCODE_FATAL` extraction\
+  \ preserved | 2.4 | `grep \"NESTED_OPENCODE_FATAL\" session-enforcement.ts` → present\
+  \ |\n| SC-7 | Plugin compiles without TS errors | 3.1 | `npx tsc --noEmit` → 0 errors\
+  \ |\n\n## PR Merge Boundaries\n\nNone. This is standalone — no other PR must merge\
+  \ first.\n\n## Revision Notes\n\n- **v1.0** — Initial creation\n\nCo-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:36:35+00:00'
-updated_at: '2026-12-03T19:36:35+00:00'
+updated_at: '2026-12-03T19:36:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/439
