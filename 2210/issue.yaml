@@ -3,8 +3,195 @@ title: '[SPEC] Extract auditor criteria to reference docs — spec-structure-sta
 status: closed
 labels:
 - approved-for-pr
-body: ''
+body: '---
+
+  remote_issue: 2210
+
+  remote_url: https://github.com/michael-conrad/.opencode/issues/2210
+
+  labels: [spec]
+
+  ---
+
+
+  > **Full spec and artifacts: [`.opencode/.issues/2210/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2210)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2210/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Intent and Executive Summary
+
+
+  **Problem Statement:** The spec-audit and plan-fidelity auditors check for structural
+  criteria that the producer templates never told the plan writer to include. This
+  creates a 39-item gap between what producers produce and what auditors check.
+
+
+  **Root Cause / Motivation:** The producer templates (`spec-creation/tasks/create.md`,
+  `writing-plans/tasks/create.md`) hard-code inline section lists that are incomplete.
+  The auditor task files hard-code their own separate criteria lists. These two lists
+  drifted apart over time. The root cause is the absence of a single canonical reference
+  document that both sides read from.
+
+
+  **Approach Chosen:** Create two canonical reference documents (`reference/spec-structure-standards.md`
+  and `reference/plan-structure-standards.md`) that define the required structure
+  for specs and plans. Update the producer templates to read from these reference
+  docs via `Read [Text](path)` instead of hard-coding inline lists. This is Spec A
+  of a two-spec split — Spec B (`.opencode#2211`) updates the auditor task files to
+  read from the same reference docs.
+
+
+  **Alternatives Considered & Why Discarded:**
+
+  1. Manifest approach (producer writes YAML manifest, verifier reads it): Rejected
+  — adds write step, read step, YAML schema, backward-compat handling, and drift risk.
+  Violates `.opencode#2176` ceremony reduction intent.
+
+  2. Cross-reference comments in task files: Rejected — comments are not enforceable
+  and drift silently.
+
+  3. Keep hard-coded criteria but audit them for correctness: Rejected — the 36-item
+  misalignment proves this doesn''t work.
+
+  4. Single monolithic spec: Rejected — split into Spec A (producer side) and Spec
+  B (auditor side) for manageable scope.
+
+
+  **Key Design Decisions:**
+
+  - Reference docs are the single source of truth — both producers and auditors read
+  via `Read [Text](path)`. When structure changes, one doc is updated and both sides
+  adjust on their next read.
+
+  - No new pipeline steps, YAML schemas, manifest write/read operations, or backward-compat
+  handling (aligned with `.opencode#2176` ceremony reduction).
+
+  - The preamble (6 fields) subsumes the old Objective and Background sections.
+
+
+  **User Intent / Original Prompt:** "audit the specs against themselves for requirements
+  for specs" — eat your own dogfood. The specs must follow the canonical structure
+  they define.
+
+
+  ## Not Included
+
+
+  - Changes to auditor task files (handled by `.opencode#2211`)
+
+  - Changes to the audit DiMo chain dispatch
+
+  - Behavioral enforcement test creation
+
+  - Changes to the solve skill or Z3 constraint solver
+
+  - Changes to the approval-gate pipeline
+
+  - Changes to the implementation-pipeline SKILL.md or state machine
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `reference/spec-structure-standards.md` exists and declares the canonical
+  spec required sections: Intent and Executive Summary (6 fields), Not Included, Success
+  Criteria (with Evidence Type column), Requirements (numbered SHALL), Items (per-SC
+  enumeration), Dependencies, Traceability (Req→SC→Phase), Documentation Sources,
+  Enforcement Gate, Cost Frame (per-SC), Edge Cases | string | diff reference doc
+  sections against Phase 1 section list in this spec |
+
+  | SC-2 | `reference/plan-structure-standards.md` exists and declares the canonical
+  plan structure: three-tier layout, per-item daisy chain, dispatch indicators, step
+  format, admonishments, blast radius, phase file sections, prohibited patterns, cost-frame
+  per phase | string | diff reference doc elements against Phase 2 section list in
+  this spec |
+
+  | SC-3 | `spec-creation/tasks/create.md` Step 2 replaces its inline section list
+  with `Read [spec-structure-standards.md](reference/spec-structure-standards.md)`
+  and assembles the spec against it. The preamble (6 fields), Documentation Sources,
+  Enforcement Gate, Cost Frame (per-SC), and Edge Cases are added as required sections.
+  | string | grep for inline section list removed; grep for Read reference; grep for
+  each new required section |
+
+  | SC-4 | `writing-plans/tasks/create.md` references `plan-structure-standards.md`
+  for structural expectations. The three-tier layout, per-item daisy chain, admonishments,
+  blast radius, phase file sections, prohibited patterns, and cost-frame per phase
+  are added as required elements. | string | grep for Read reference; grep for each
+  new required element |
+
+  | SC-5 | No new pipeline steps, YAML schemas, manifest write/read operations, or
+  backward-compat handling introduced | string | grep for manifest, schema, backward-compat
+  patterns |
+
+
+  > **Enforcement gate:** All success criteria must pass before this spec is considered
+  complete. Partial implementation is not permitted.
+
+
+  ## Cost Frame
+
+
+  | SC | Verification Cost | Defect-Discovery Cost | Rationale |
+
+  |----|-------------------|----------------------|-----------|
+
+  | SC-1 | Low (grep diff) | Medium (wrong spec structure propagates to all downstream
+  specs) | A structural grep catches section omissions at near-zero cost. Missing
+  sections in the reference doc would cause every spec created from it to fail audit
+  — a systemic defect. |
+
+  | SC-2 | Low (grep diff) | Medium (wrong plan structure propagates to all downstream
+  plans) | Same rationale as SC-1 — structural verification is cheap, systemic defect
+  cost is high. |
+
+  | SC-3 | Low (grep) | Medium (producer template missing required sections produces
+  defective specs) | Missing sections in the producer template cause every spec created
+  from it to be structurally incomplete. |
+
+  | SC-4 | Low (grep) | Medium (producer template missing required elements produces
+  defective plans) | Same rationale as SC-3 for plan templates. |
+
+  | SC-5 | Low (grep) | Low (ceremony creep is easy to detect but hard to undo) |
+  Verification is a simple grep for prohibited patterns. The cost of adding ceremony
+  later is higher than verifying it wasn''t added now. |
+
+
+  ## Files Affected
+
+
+  - `.opencode/reference/spec-structure-standards.md` — new
+
+  - `.opencode/reference/plan-structure-standards.md` — new
+
+  - `.opencode/skills/spec-creation/tasks/create.md` — update Step 2
+
+  - `.opencode/skills/writing-plans/tasks/create.md` — update Steps 4-8
+
+
+  ## Dependencies
+
+
+  - None — this spec is self-contained within the .opencode submodule
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-07-31T22:25:46+00:00'
-updated_at: '2026-08-09T17:53:04+00:00'
+updated_at: '2026-12-03T18:57:57+00:00'
 number: 2210
 github_url: https://github.com/michael-conrad/.opencode/issues/2210
+remote_url: https://github.com/michael-conrad/.opencode/issues/2210
