@@ -1,8 +1,101 @@
 title: '[SPEC] Orchestrator Context Reduction — Progressive Disclosure for All Guidelines
   and SKILL.md Files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "\n# SPEC: Orchestrator Context Reduction — Progressive Disclosure for All Guidelines\
+  \ and SKILL.md Files\n\n## Problem\n\nThe orchestrator currently loads 67K words\
+  \ of guidelines and 96K words of SKILL.md bodies into its context at runtime. This\
+  \ volume of preloaded knowledge is the mechanism that enables the orchestrator to\
+  \ preload sub-agents with specific file paths, line numbers, and expected outcomes\
+  \ — violating clean-room isolation. If the orchestrator only held a compact index\
+  \ (~2,500 words), it could not over-specify sub-agent instructions because it wouldn&#39;t\
+  \ have the knowledge to do so.\n\n**This is sub-problem (iii) of Gap 7 from the\
+  \ companion paper** (&#34;Do One Thing Well: Unix Philosophy for AI Agent Skill\
+  \ Deck Architecture&#34;): the &#34;progressively reveal paradox&#34; — text bloat\
+  \ is not just a context-budget problem, but the structural enabler of orchestrator\
+  \ pollution.\n\n**Current state:**\n- Guidelines (26 files, 67K words): loaded in\
+  \ full into orchestrator system prompt at session start\n- SKILL.md files (45 files,\
+  \ 96K words): loaded in `` block at session start, with full bodies available on\
+  \ skill invocation\n- Only 2 guideline files (065, 067) have a documented lazy-loading\
+  \ mechanism\n- The orchestrator builds semantic understanding of all rules, which\
+  \ it then injects into sub-agent dispatch\n\n**Target state:**\n- Guideline index:\
+  \ ~1K words (name + trigger-pattern pairs per file) loaded at startup\n- SKILL.md\
+  \ index: ≤600 words per skill (name, description, disjoint trigger pattern, task\
+  \ references)\n- Full bodies lazy-loaded only when enforcement gates fire — and\
+  \ always by sub-agents in their own context windows, never by the orchestrator\n\
+  - Total orchestrator context: ≤2,500 words (indexes + result contracts + work state\
+  \ file)\n\n## Root Cause\n\n**No progressive-disclosure mechanism exists for guidelines.**\
+  \ The `060-tool-usage.md` guideline mentions two lazy-loaded files (065-verification-honesty.md,\
+  \ 067-context-completeness.md) but the remaining 24 guideline files have no lazy-loading\
+  \ trigger mechanism. Similarly, SKILL.md files follow the Agent Skills specification&#39;s\
+  \ progressive-disclosure model (name + description in system prompt, body on invocation),\
+  \ but the orchestrator&#39;s routing logic still loads full SKILL.md bodies to make\
+  \ dispatch decisions — and those bodies exceed the deck&#39;s own 3,000-word atomicity\
+  \ threshold (some exceed 5,000 words).\n\n## Fix Approach\n\n### 1. Guideline Progressive-Disclosure\
+  \ Frontmatter\n\nAdd frontmatter to every guideline file declaring a trigger condition.\
+  \ The orchestrator loads only the index. Full body loads when an enforcement gate\
+  \ fires.\n\n**Frontmatter format:**\n\n```yaml\ntrigger_on: [branch_protection,\
+  \ workspace_safety]\ntier: 1\nload_when: pre_work_gate_fires\n```\n\n**Index format\
+  \ (loaded at startup, ~1K words total):**\n\n```\nGuideline Index:\n  000-critical-rules\
+  \     → branch-protection, no-main-dev-commits, workspace-safety     [Tier 1]\n\
+  \  010-approval-gate      → authorization-required, spec-before-code           \
+  \          [Tier 1]\n  020-go-prohibitions    → halt-format, no-authorization-solicitation\
+  \                   [Tier 2]\n  060-tool-usage         → tool-priority, path-rules,\
+  \ temp-file-rules                   [Tier 1]\n  ...\n```\n\n### 2. SKILL.md Index-Only\
+  \ Reform\n\nEach SKILL.md reduced to ≤600 words containing only:\n- Name\n- Description\
+  \ (one sentence)\n- Disjoint trigger pattern\n- Task references with input/output\
+  \ contracts\n- Dispatch audit table\n\nAll procedural workflow content (how to execute\
+  \ the task) lives in task files, which are loaded by sub-agents in their own context\
+  \ windows.\n\n### 3. Enforcement Gate Trigger Map\n\nMap each guideline file to\
+  \ the pipeline gate(s) that require it:\n\n| Guideline | Loaded When | Loads By\
+  \ |\n|-----------|------------|----------|\n| 000-critical-rules | Pre-work gate,\
+  \ approval gate | Session-enforcement plugin (system prompt injection) |\n| 010-approval-gate\
+  \ | verify-authorization | Analysis sub-agent |\n| 020-go-prohibitions | All halt\
+  \ points | Analysis sub-agent |\n| 060-tool-usage | File operation dispatch | Execution\
+  \ sub-agent |\n| 065-verification-honesty | verification-before-completion | Verification\
+  \ sub-agent |\n| ... | ... | ... |\n\n### 4. Build-Time Validation\n\nAdd a `skildeck\
+  \ lint` rule that verifies:\n- Every guideline file has trigger frontmatter\n- Every\
+  \ SKILL.md does not exceed 600 words\n- The guideline index is ≤1,500 words\n- The\
+  \ skill index is ≤1,000 words\n\n## PR Boundaries\n\n| depends_on | must_be_merged_before_starting\
+  \ | Description |\n|-----------|------|-------------|\n| #296 merged | true | Dispatch-failure\
+  \ gate for honest behavioral verification of SC-8 and SC-9 |\n\n## Success Criteria\n\
+  \n| ID | Criterion |\n|----|-----------|\n| SC-1 | Every guideline file (26 files)\
+  \ has a `trigger_on` and `load_when` frontmatter block |\n| SC-2 | A guideline index\
+  \ file exists at `.opencode/guidelines/INDEX.md` with name + trigger-pattern pairs,\
+  \ ≤1,500 words |\n| SC-3 | Every SKILL.md file (45 files) is ≤600 words and contains\
+  \ only index-level content (no procedural workflow) |\n| SC-4 | The `060-tool-usage.md`\
+  \ lazy-loading section is updated or removed (superseded by universal progressive\
+  \ disclosure) |\n| SC-5 | A `skildeck lint` rule validates guideline frontmatter\
+  \ and SKILL.md word count at build time |\n| SC-6 | The session-enforcement.ts plugin\
+  \ loads only the guideline index and skill index into the orchestrator system prompt\
+  \ |\n| SC-7 | Full guideline bodies are loaded only by sub-agents when enforcement\
+  \ gates fire — never by the orchestrator |\n| SC-8 | Behavioral enforcement test:\
+  \ verify orchestrator context contains ≤2,500 words total (indexes + contracts only,\
+  \ no full guideline or SKILL.md bodies) |\n| SC-9 | Behavioral enforcement test:\
+  \ verify orchestrator does not preload sub-agents with guideline body content or\
+  \ file-level instructions |\n| SC-10 | Content-verification test: confirm all guideline\
+  \ files have frontmatter, all SKILL.md files are ≤600 words, index file exists |\n\
+  \n## Relationship to Existing Issues\n\n- **#274** — Universal Pre-Analysis Gate.\
+  \ This spec addresses sub-problem (iii) of Gap 7: the context reduction that makes\
+  \ pre-analysis structurally enforceable. Without context reduction, the orchestrator\
+  \ still has enough knowledge to bypass the pre-analysis gate.\n- **#106** — Universal\
+  \ Clean-Room Dispatch. This spec adds the dispatch-content enforcement that #106&#39;s\
+  \ structural rules didn&#39;t cover: the orchestrator can&#39;t preload biased context\
+  \ if it doesn&#39;t have the knowledge to do so.\n- **#98** — Clean-Room Sub-Agent\
+  \ Mandate. Predecessor; this spec closes the &#34;progressively reveal&#34; gap\
+  \ that #98 didn&#39;t address.\n\n## Affected Files\n\n- `.opencode/guidelines/*.md`\
+  \ — 26 files: add trigger frontmatter\n- `.opencode/guidelines/INDEX.md` — New:\
+  \ compact guideline index\n- `.opencode/skills/*/SKILL.md` — 45 files: reduce to\
+  \ ≤600 words, index-only content\n- `.opencode/tools/skildeck` — Add lint rule for\
+  \ guideline frontmatter + SKILL.md word count\n- `.opencode/tests/behaviors/` —\
+  \ New behavioral tests (SC-8, SC-9)\n- `.opencode/tests/test-enforcement.sh` — New\
+  \ content-verification scenarios (SC-10)\n- `060-tool-usage.md` — Update or remove\
+  \ lazy-loading section\n\n## Out of Scope\n\n- Changing the opencode CLI harness\
+  \ skill injection mechanism (the `` block)\n- Rewriting task files (task files already\
+  \ loaded by sub-agents per existing architecture)\n- The pre-analysis gate implementation\
+  \ itself (tracked in #274)\n- Verification deep-dive implementation (tracked in\
+  \ #274)\n\n## Revision Notes\n\n- **v1.0** — Initial creation, extracted from Gap\
+  \ 7 sub-problem (iii)\n\nCo-authored with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:22:47+00:00'
-updated_at: '2026-12-03T19:22:47+00:00'
+updated_at: '2026-12-03T19:22:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/276
