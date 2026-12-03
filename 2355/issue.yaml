@@ -3,7 +3,6 @@ title: '[SPEC] Condense 091-incremental-build.md — move per-item TDD detail to
   skill'
 status: closed
 labels:
-- needs-approval
 - spec-draft
 body: '> Full spec and artifacts: [`.opencode/.issues/2355/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2355)
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
@@ -50,7 +49,7 @@ body: '> Full spec and artifacts: [`.opencode/.issues/2355/`](https://github.com
   the canonical home for per-item TDD cycle; `opencode.jsonc` preload retention; `with-test-home`
   harness. - **Action:** Approve to proceed with implementation.'
 created_at: '2026-08-27T03:14:22Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:54:58+00:00'
 remote_issue: 2355
 remote_url: https://github.com/michael-conrad/.opencode/issues/2355
 promoted_at: '2026-08-27T03:25:12.667848+00:00'
