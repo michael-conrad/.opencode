@@ -1,9 +1,32 @@
 title: Superseded ticket — see remote michael-conrad/.opencode#1209
 status: closed
 labels: []
-body: ''
+body: "## Workstream A — YAML Frontmatter Cleanup\n\n**Parent:** #1208\n\n### Scope\n\
+  All 39 SKILL.md files across the skill deck.\n\n### Changes\n\n1. **Remove `Triggers\
+  \ on:` keyword lists** from YAML frontmatter `description:` fields. The pre-response\
+  \ gate matches on NLU semantic intent, not keywords. Keyword lists create maintenance\
+  \ burden and add no routing value.\n\n2. **Remove `provenance: \"\U0001F916 Co-authored\
+  \ with AI: ...\"`** from YAML frontmatter. Provenance is decorative, not functional.\n\
+  \n3. **Remove AI byline signoff lines** from SKILL.md bodies (lines containing `Co-authored\
+  \ with AI:`). These are posted-content attribution patterns that do not belong in\
+  \ instruction cards.\n\n4. **Remove word counts, line counts, or any statistics**\
+  \ from card bodies (e.g., \"≈750 words\" columns in task tables).\n\n5. **Rewrite\
+  \ descriptions** to clean \"Use when...\" NLU prose — semantic, not taxonomic. Examples:\n\
+  \   - Before: `\"Use when creating a branch, committing, pushing, or creating a\
+  \ PR. Also for... Triggers on: branch, commit, push, PR, pull request...\"`\n  \
+  \ - After: `\"Use when performing git operations: creating branches, committing\
+  \ changes, pushing work, managing pull requests, or cleaning up after merges.\"\
+  `\n\n### Files\n- `.opencode/skills/*/SKILL.md` — all 39 files\n\n### SCs\n\n| ID\
+  \ | Criterion | Evidence Type |\n|----|-----------|---------------|\n| SC-A1 | No\
+  \ `Triggers on:` keyword lists remain in any YAML frontmatter | string |\n| SC-A2\
+  \ | No `provenance: \"\U0001F916 Co-authored with AI:\"` lines remain | string |\n\
+  | SC-A3 | No `Co-authored with AI:` byline lines remain in any SKILL.md body | string\
+  \ |\n| SC-A4 | No word count / line count statistics remain in any SKILL.md body\
+  \ | string |\n| SC-A5 | All 39 YAML description fields use clean \"Use when...\"\
+  \ NLU prose | string |\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-09-03T15:51:46+00:00'
-updated_at: '2026-12-03T17:52:05+00:00'
+updated_at: '2026-12-03T18:41:49+00:00'
 closed_at: '2026-09-03T15:51:50+00:00'
 close_reason: duplicate
 duplicate_of: 2433
+remote_url: https://github.com/michael-conrad/.opencode/issues/1209
