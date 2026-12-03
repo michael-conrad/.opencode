@@ -1,8 +1,37 @@
 title: '[SPEC-FIX] import-remote and sync-pull-to-local write remote body to spec.md
   instead of remote.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1154/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1154-spec-fix-import-remote-and-sync-pull-to-local-write-remote-b)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1154/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  Both `import-remote` and `sync-pull-to-local` write the remote API issue body to
+  `spec.md`. The remote body is a condensed exec summary — it should go to `remote.md`
+  alongside `spec.md`, not overwrite the authoritative spec file.
+
+
+  **Changes:**
+
+  1. `import-remote` Step 4: write remote body to `remote.md` instead of `spec.md`
+
+  2. `sync-pull-to-local` Step 3: write remote body to `remote.md` instead of `spec.md`
+
+  3. Update frontmatter reference (use `remote.md` consistently for `remote_issue`,
+  `remote_url`, `last_sync`)
+
+
+  SC-1: import-remote writes remote body to remote.md
+
+  SC-2: sync-pull-to-local writes remote body to remote.md
+
+  SC-3: spec.md is never overwritten by remote body content'
 created_at: '2026-12-03T20:20:16+00:00'
-updated_at: '2026-12-03T20:20:16+00:00'
+updated_at: '2026-12-03T20:20:22+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1154
