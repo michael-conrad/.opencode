@@ -2,7 +2,6 @@ number: 590
 title: '[SPEC] brainstorming — terminal state is user-approved, not auto-detected'
 status: closed
 labels:
-- needs-approval
 - spec
 - skill-deck
 body: '# SPEC: brainstorming — Terminal State Is User-Approved
@@ -84,7 +83,7 @@ body: '# SPEC: brainstorming — Terminal State Is User-Approved
 
   '
 created_at: '2026-05-15T05:29:16Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:42+00:00'
 remote_issue: 590
 remote_url: https://github.com/michael-conrad/.opencode/issues/590
 promoted_at: '2026-08-27T03:25:11.765166+00:00'
