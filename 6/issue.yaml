@@ -1,8 +1,106 @@
 title: '[TRACKING] Mass issue transfer from parent repo — Submodule-specific issues
   to refile'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Issue Transfer Tracking
+
+
+  The following issues from `Brothertown-Language/snea-shoebox-editor` are **submodule-specific**
+  (`.opencode/` content) and must be refiled in `michael-conrad/opencode-config`.
+  This is the master tracking issue for the transfer.
+
+
+  **Rule:** Issues about `.opencode/` skills, guidelines, tools, tests, agent infrastructure
+  belong in `michael-conrad/opencode-config`, NOT `Brothertown-Language/snea-shoebox-editor`.
+
+
+  ---
+
+
+  ### Issues to Transfer (16 total)
+
+
+  | # | Parent Repo Issue | Title | Target Repo | Status |
+
+  |---|---|---|---|---|
+
+  | 1 | #1275 | [SPEC] Cross-Repo Issue Approval and Workflow Tracking for `.opencode/`
+  Submodule | `opencode-config` | ☐ |
+
+  | 2 | #1274 | [SPEC-FIX] Enforce skill dispatch chain — prevent bypassing enforcement
+  gates | `opencode-config` | ☐ |
+
+  | 3 | #1273 | [BUG] Agent bypassed mandatory skill dispatch chain during #1265 implementation
+  | `opencode-config` | ✅ Filed as #4 |
+
+  | 4 | #1270 | [SPEC] Fix: Auto-create `dev` branch when missing from remote | `opencode-config`
+  | ☐ |
+
+  | 5 | #1269 | [BUG] Agent bypassed `git-workflow --task pre-work` and operated on
+  main repo directly | `opencode-config` | ☐ |
+
+  | 6 | #1268 | [PHASE 3] Verification & Documentation | `opencode-config` | ☐ |
+
+  | 7 | #1267 | [PHASE 2] Convert parent repo to submodule | `opencode-config` | ☐
+  |
+
+  | 8 | #1266 | [PHASE 1] Create opencode-config repo with history | `opencode-config`
+  | ☐ |
+
+  | 9 | #1265 | [PLAN] Convert .opencode/ to Git Submodule — opencode-config | `opencode-config`
+  | ☐ |
+
+  | 10 | #1263 | [SPEC] Convert .opencode/ to Git Submodule — opencode-config | `opencode-config`
+  | ☐ |
+
+  | 11 | #1262 | Bug: Agent prompts for authorization after explicit authorization
+  was given | `opencode-config` | ☐ |
+
+  | 12 | #1244 | [FEATURE] Audit skill deck for `!`, `@`, `$ARGUMENTS` dynamic injection
+  adoption | `opencode-config` | ☐ |
+
+  | 13 | #1234 | [FEATURE] Three-agent concern separation for UI implementation: Layout,
+  Wireup, Logic | `opencode-config` | ☐ |
+
+  | 14 | #1224 | [SPEC] PEP 723 Tool Infrastructure — Local Python Tools for Non-Ollama
+  Modalities | `opencode-config` | ☐ |
+
+  | 15 | #1221 | [SPEC] Retroactive Behavioral Validation — Phase 1 Critical Rules
+  | `opencode-config` | ☐ |
+
+  | 16 | #864 | [SPEC] Workflow Philosophy Document — Design Philosophy and Tandem
+  Workflow Reference | `opencode-config` | ☐ |
+
+
+  ---
+
+
+  ## Transfer Protocol
+
+
+  For each issue:
+
+  1. **Read** original issue body from `Brothertown-Language/snea-shoebox-editor`
+
+  2. **Create** new issue in `michael-conrad/opencode-config` with same body + cross-reference
+
+  3. **Add comment** on original issue: "Refiled to `michael-conrad/opencode-config#N`"
+
+  4. **Close** original issue with reference to new issue
+
+
+  ---
+
+
+  ## Cross-Ref Parent Ticket
+
+  - Brothertown-Language/snea-shoebox-editor#1275
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:05:29+00:00'
-updated_at: '2026-12-03T19:05:29+00:00'
+updated_at: '2026-12-03T19:05:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/6
