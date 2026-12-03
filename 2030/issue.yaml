@@ -1,8 +1,97 @@
 title: '[SPEC-FIX] Missing task cards in spec-creation pipeline: research-card-consultation
   and interdependency-check'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/2030/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2030/)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/2030/` — implementation plan, card catalogue, dependency
+  contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The `spec-creation` pipeline (defined in `spec-creation/SKILL.md`) references two
+  sub-tasks in its 25-step pipeline that have no corresponding task card files. When
+  the orchestrator dispatches these steps, the sub-agent has no task file to execute.
+
+
+  ### Missing: `research-card-consultation` (Pipeline Step 4)
+
+
+  Referenced in `spec-creation/SKILL.md` pipeline step 4 and Step-by-Step Contract
+  Table, but no task file exists at `spec-creation-validation/tasks/research-card-consultation.md`.
+
+
+  ### Missing: `interdependency-check` (Pipeline Step 20)
+
+
+  Referenced in `spec-creation/SKILL.md` pipeline step 20 and Step-by-Step Contract
+  Table, but no task file exists at `spec-creation-validation/tasks/interdependency-check.md`.
+
+
+  ### Task Count Discrepancy
+
+
+  `spec-creation/SKILL.md` sub-skills table reports `spec-creation-validation` as
+  having 6 task files but the directory actually contains 9.
+
+
+  ## Root Cause
+
+
+  When the `spec-creation` pipeline was expanded, the pipeline steps and contract
+  table entries were added to `spec-creation/SKILL.md` but the corresponding task
+  card files were never created in `spec-creation-validation/tasks/`.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `spec-creation-validation/tasks/research-card-consultation.md` exists with
+  Purpose, Entry Criteria, Procedure, and Result Contract sections | structural |
+  `ls .opencode/skills/spec-creation-validation/tasks/research-card-consultation.md`
+  |
+
+  | SC-2 | `spec-creation-validation/tasks/interdependency-check.md` exists with Purpose,
+  Entry Criteria, Procedure, and Result Contract sections | structural | `ls .opencode/skills/spec-creation-validation/tasks/interdependency-check.md`
+  |
+
+  | SC-3 | `spec-creation/SKILL.md` sub-skills table reports `spec-creation-validation`
+  task count as 9 (not 6) | string | `grep ''spec-creation-validation'' .opencode/skills/spec-creation/SKILL.md`
+  shows `9 task files` |
+
+  | SC-4 | Both new task files are referenced in the `spec-creation-validation/SKILL.md`
+  Tasks list | string | `grep ''research-card-consultation'' .opencode/skills/spec-creation-validation/SKILL.md`
+  and `grep ''interdependency-check'' .opencode/skills/spec-creation-validation/SKILL.md`
+  both match |
+
+  | SC-5 | This spec is documentation-only — no implementation work is authorized
+  | string | Spec body contains no implementation steps |
+
+
+  ## Anti-Lobotomization
+
+
+  Tests MUST NOT be lobotomized. Removing or weakening a behavioral test assertion
+  to work around a timeout, failure, or infrastructure issue is a CRITICAL VIOLATION.
+  SCs must achieve 100% clean PASS. No SC may be weakened, deferred, or reclassified
+  to a lower evidence type to evade implementation. Load [Test Integrity Mandate](guidelines/080-code-standards.md).
+
+
+  After this spec is approved, invoke `writing-plans` to create `.issues/2030/plan.md`
+  before implementation begins.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:27:42+00:00'
-updated_at: '2026-12-03T20:27:42+00:00'
+updated_at: '2026-12-03T20:27:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2030
