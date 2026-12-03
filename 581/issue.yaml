@@ -1,8 +1,243 @@
 title: '[SPEC] Comprehensive terminology standardization Phase 2: purge all "dispatch",
   "invoke", "load" — only "call" for skill(), only "task()" for sub-agents'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  PR #577 implemented Phase 1 of the terminology standardization from #526 — fixing
+  the most egregious "invoke skill" and "load skill" patterns. However, audit results
+  revealed that the problem is far more pervasive:
+
+
+  1. **"dispatch" is used throughout to mean both `skill()` and `task()`** — creating
+  the same conflation "invoke" did. The proper term for `task(subagent_type="...")`
+  is simply "task()", not "dispatch".
+
+
+  2. **`INVOKE(X)` in YAML+symbolic rules** is machine-readable but LLMs read YAML.
+  Must become `CALL(X)` or `TASK(X)` depending on mechanism.
+
+
+  3. **`assert_skill_invoked` backwards-compat alias** creates confusion. Remove it
+  entirely. Only `assert_skill_called` should exist.
+
+
+  4. **"Sub-agent dispatch" / "dispatch chain" / "dispatch context"** — "dispatch"
+  is not a mechanism name. Sub-agents are launched via `task()`. Replace with "Sub-agent
+  task()" / "pipeline chain" / "task context".
+
+
+  ## Root Cause
+
+
+  The Phase 1 fix (#526/PR #577) targeted the `skill()` conflation ("invoke skill"
+  → "call skill") but left the `task()` side unaddressed. "Dispatch" became the new
+  conflation term — used interchangeably for `skill()` and `task()` in SKILL.md headers,
+  dispatch audit sections, and prose throughout the skill deck.
+
+
+  ## Affected Patterns (Non-Exhaustive)
+
+
+  | Pattern | Current (WRONG) | Correct |
+
+  |---------|----------------|---------|
+
+  | SKILL.md Invocation table header | `Dispatch` | `Run via task()` |
+
+  | Sub-Agent Dispatch Audit section header | `## Sub-Agent Dispatch Audit` | `##
+  Task Dispatch Audit` or `## Sub-Agent Routing` |
+
+  | `All tasks dispatch via task()` | `dispatch` | `run via task()` |
+
+  | `dispatch a sub-agent` | `dispatch` | `run task(subagent_type="...")` |
+
+  | YAML `INVOKE(X)` | `INVOKE` | `CALL(X)` for skills, `TASK(X)` for tasks |
+
+  | `assert_skill_invoked` alias | kept as alias | REMOVED |
+
+  | `dispatch chain` | `dispatch chain` | `pipeline chain` or `task chain` |
+
+  | `dispatch context` | `dispatch context` | `task context` or `call context` |
+
+  | Overview text: "Dispatches two sub-agents" | `Dispatch` | `Uses task() to run
+  two sub-agents` |
+
+  | `pre-analysis` receives only | `dispatch` | `task()` |
+
+  | `clean-room dispatches` | `dispatch` | `clean-room task()` |
+
+  | `Dispatch Rules` section header | `Dispatch Rules` | `Task Rules` |
+
+  | `dispatch_context` | `dispatch_context` | `task_context` |
+
+
+  ## Scale
+
+
+  - 35+ SKILL.md files with Invocation tables, Sub-Agent Dispatch Audit sections,
+  dispatch context tables
+
+  - 200+ task files with dispatch references
+
+  - All guidelines with YAML+symbolic rules (`INVOKE()`)
+
+  - Test infrastructure (helpers.sh, 70+ behavioral tests)
+
+  - Enforcement work state schemas
+
+
+  ## Affected Sections Per SKILL.md
+
+
+  Every SKILL.md has these structural sections that need updating:
+
+
+  1. **Invocation table header**: `| Task | Dispatch |` → `| Task | Invoke |` or `|
+  Task | Call via task() |`
+
+  2. **Sub-Agent Dispatch Audit**: Section header + prose
+
+  3. **Dispatch context tables**: Column headers + prose
+
+  4. **Operating Protocol**: Any reference to "dispatch"
+
+  5. **YAML+symbolic rules**: `INVOKE(X)` → `CALL(X)` or `TASK(X)`
+
+
+  ## Approach
+
+
+  Create a pattern-replacement plan using texted or similar tool across ALL files.
+  Since the replacements are systematic (not contextual judgment), this can be automated
+  per pattern.
+
+
+  ### Pattern Mapping
+
+
+  | Search Pattern | Replacement | File Types | Notes |
+
+  |---------------|-------------|-----------|-------|
+
+  | `All tasks dispatch via` | `Sub-agents run via` | SKILL.md | Already partially
+  done (Phase 1 changed Tasks→Sub-agents, left dispatch) |
+
+  | `Tasks dispatch via` | `Sub-agents run via` | SKILL.md | Same |
+
+  | `dispatch a task:` header | `call via task():` | SKILL.md Invocation tables |
+  |
+
+  | `| Task | Dispatch |` | `| Task | Call via task() |` | SKILL.md Invocation tables
+  | |
+
+  | `dispatch context` | `task context` | All .md | When referring to task() context
+  |
+
+  | `Dispatch Rules` | `Task Rules` | All .md enforcement sections | |
+
+  | `Dispatch Context` section header | `Task Context` section header | All .md |
+  |
+
+  | `dispatch a sub-agent` | `run task(subagent_type=...)` | All .md | |
+
+  | `sub-agent dispatch` | `sub-agent task()` | All .md | |
+
+  | `dispatch chain` | `pipeline chain` | All .md | |
+
+  | `clean-room dispatch` | `clean-room task()` | All .md | |
+
+  | `INVOKE(` (YAML actions) | `CALL(` | YAML+symbolic rules | For skill() actions
+  |
+
+  | `INVOKE(` (YAML actions for tasks) | `TASK(` | YAML+symbolic rules | Context-dependent
+  |
+
+  | `assert_skill_invoked` (function call) | `assert_skill_called` | .sh test files
+  | Remove alias, update callers |
+
+  | `assert_skill_invoked()` (function definition) | REMOVE entirely | helpers.sh
+  | Remove backwards-compat alias |
+
+  | `assert_no_skill_invoked` (function definition + calls) | `assert_no_skill_called`
+  | .sh test files | Rename |
+
+  | `Dispatch` (in dispatch-audit column) | `Run via task()` | SKILL.md | |
+
+  | `dispatched via` | `runs via` | All .md | |
+
+  | `dispatches via` | `runs via` | All .md | |
+
+  | `dispatch to` | `task to` | All .md | |
+
+  | `dispatch of` | `task of` | All .md | |
+
+
+  ### Context-Sensitive Patterns (Need Human/AI Judgment)
+
+
+  | Pattern | Decision Criteria |
+
+  |---------|------------------|
+
+  | `INVOKE(X)` in YAML actions | Is X a skill name? → `CALL(X)`. Is X a task? → `TASK(X)`
+  |
+
+  | `dispatch a <noun>` | If noun is sub-agent → `task()`. If noun is generic process
+  → `run` |
+
+  | `dispatch to sub-agent` | `task to sub-agent` |
+
+  | `dispatch <noun>` where noun is a sub-agent name | `task()` for that sub-agent
+  |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-1 | Zero instances of "dispatch" referring to `skill()` or `task()` in agent-facing
+  docs | `grep -rn -i "dispatch" --include="*.md" .` yields zero results in non-machine
+  contexts |
+
+  | SC-2 | `INVOKE(X)` in YAML replaced with `CALL(X)` or `TASK(X)` | `grep -rn "INVOKE("
+  --include="*.md" .` returns empty |
+
+  | SC-3 | `assert_skill_invoked` function definition removed from helpers.sh | No
+  `assert_skill_invoked()` function exists (only `assert_skill_called`) |
+
+  | SC-4 | `assert_skill_invoked` callers all use `assert_skill_called` | `grep "assert_skill_invoked"
+  .opencode/tests/behaviors/` returns empty |
+
+  | SC-5 | SKILL.md Invocation tables use `call via task()` not `Dispatch` | `grep
+  "| Task | Dispatch |" .opencode/skills/*/SKILL.md` returns empty |
+
+  | SC-6 | "Sub-Agent Dispatch Audit" sections renamed to "Sub-Agent Routing" or similar
+  | No "Dispatch Audit" in section headers |
+
+  | SC-7 | Dispatch context tables use "Task Context" header | No "Dispatch Context"
+  in section headers |
+
+  | SC-8 | "dispatch chain" replaced with "pipeline chain" | No "dispatch chain" in
+  agent-facing docs |
+
+
+  ## Related Issues
+
+
+  - #526 — Original terminology standardization spec (Phase 1, focused on invoke/load)
+
+  - #577 — PR implementing Phase 1
+
+  - #578 — Adversarial audit task card defects (exposed the extent of the problem
+  during audits)
+
+
+  ## Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:48:43+00:00'
-updated_at: '2026-12-03T19:48:43+00:00'
+updated_at: '2026-12-03T19:48:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/581
