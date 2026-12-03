@@ -1,8 +1,105 @@
 title: '[SPEC-FIX] with-test-home Must Seed Model Provider Configuration for Behavioral
   Test Execution'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# SPEC-FIX: with-test-home Must Seed Model Provider Configuration for Behavioral\
+  \ Test Execution\n\n## Problem\n\nThe `with-test-home` wrapper creates bare XDG\
+  \ directories with no `opencode.jsonc` file. Without model provider configuration,\
+  \ `opencode-cli run --model ollama/...` fails with `ProviderModelNotFoundError`\
+  \ before the agent loads. Every test produces empty stdout.\n\n**Evidence:** #274\
+  \ and #276 were closed as completed with claimed behavioral verification. Both were\
+  \ reopened when live model execution was attempted and found impossible. This is\
+  \ a #91-level regression: content-verification masqueraded as behavioral evidence.\n\
+  \n**Blast radius:** Every test dispatches through `with-test-home`:\n\n| Test suite\
+  \ | Dispatch point |\n|------------|----------------|\n| Content-verification `test-enforcement.sh`\
+  \ | line 774 |\n| Verification honesty `test-verification-honesty.sh` | line 83\
+  \ |\n| Behavioral `tests/behaviors/helpers.sh` | line 32 |\n| All individual behavioral\
+  \ tests | via `behavior_run` → `helpers.sh` |\n\n## Root Cause\n\n`with-test-home`\
+  \ creates bare XDG directories only — no `opencode.jsonc`. `opencode-cli` requires\
+  \ `~/.config/opencode/opencode.jsonc` with `provider.ollama.models` entries to resolve\
+  \ `--model` flags.\n\n## Fix Approach\n\nSeed a minimal `opencode.jsonc` into `$TEST_HOME/.config/opencode/`\
+  \ before executing any command. Dynamic from `ollama list` with hardcoded fallback.\n\
+  \nSchema-compliant template (validated against https://opencode.ai/config.json):\n\
+  \n```jsonc\n{\n  \"$schema\": \"https://opencode.ai/config.json\",\n  \"provider\"\
+  : {\n    \"ollama\": {\n      \"options\": {\n        \"baseURL\": \"http://localhost:11434/v1\"\
+  \n      },\n      \"models\": {\n        \"phi4-mini:3.8b\": {},\n        \"llama3.2:3b\"\
+  : {},\n        \"qwen3.5:27b\": {}\n      }\n    }\n  }\n}\n```\n\nIf zero models\
+  \ can be configured, print `HARNESS_FAILURE: no models available` to stderr and\
+  \ exit 2.\n\n## Success Criteria\n\n| ID | Criterion |\n|----|-----------|\n| SC-1\
+  \ | `with-test-home` seeds an `opencode.jsonc` with at least one local model provider\
+  \ |\n| SC-2 | `opencode-cli run \"Say hello\" --model ollama/` produces non-empty\
+  \ stdout |\n| SC-3 | All 4 pre-analysis behavioral tests (#274 SC-7 through SC-10)\
+  \ produce PASS |\n| SC-4 | If no models available, prints `HARNESS_FAILURE` and\
+  \ exits 2 |\n| SC-5 | Seeded config validates against `https://opencode.ai/config.json`\
+  \ schema |\n| SC-B1 | **(RED)** Before implementation, an attempted behavioral RED\
+  \ dispatch produces **INCONCLUSIVE (exit 2)** — `opencode-cli run` fails with `ProviderModelNotFoundError`\
+  \ before the agent loads, confirming the infrastructure gap exists. The INCONCLUSIVE\
+  \ result is honest structural evidence that NO model was dispatched and NO behavioral\
+  \ evidence was collected. Per the paper's structural-enforcement direction and the\
+  \ INCONCLUSIVE escalation protocol in `091-incremental-build.md` §Behavioral Variant:\
+  \ gap confirmed → **escalate to developer and HALT**. Do NOT treat INCONCLUSIVE\
+  \ as RED-complete. The fix cannot be verified as RED (FAIL exit 1) against a live\
+  \ model because the model cannot dispatch — that is the gap itself. Developer confirms\
+  \ the gap and authorizes implementation. |\n| SC-B2 | **(GREEN)** After implementation,\
+  \ the behavioral test produces **PASS (exit 0)** — `opencode-cli run` dispatches\
+  \ successfully with a live model, confirming the seeded config enables the dispatch\
+  \ path. Per `091-incremental-build.md` §Behavioral GREEN: MUST be PASS (exit 0)\
+  \ against live model output. INCONCLUSIVE (exit 2) escalates to developer. |\n\n\
+  ## Affected Files\n\n- `.opencode/tests/with-test-home` — Add config seeding logic\n\
+  \n## PR Boundaries\n\nThis is **PR boundary 0** in the pipeline. No dependencies.\
+  \ Blocks #296 and #309.\n\n| PR | Issue | Depends On | Description |\n|----|-------|------------|-------------|\n\
+  | 0 | #294 | — | Model config seeding |\n| 1 | #296 | #294 merged | Dispatch-failure\
+  \ gate |\n| 2 | #309 sub-spec 1 | #294, #296 merged | Adopt majiayu000 TDD deck\
+  \ |\n| 3 | #309 sub-spec 2 | sub-spec 1 merged | Pipeline + guidelines enforcement\
+  \ |\n| 4 | #309 sub-spec 3 | sub-spec 2 merged | Spec-auditor TDD awareness |\n\
+  | 5 | #309 sub-spec 4 | sub-spec 2 merged | Behavioral enforcement tests |\n\n##\
+  \ Out of Scope\n\n- Fixing #274/#276 deliverables (those are correct; verification\
+  \ was missing)\n- Assertion signal reliability (vacuous PASS on empty stdout) —\
+  \ tracked separately in #296\n- MCP server configuration\n\n## Revision Notes\n\n\
+  - **v1.5** — Revised SC-B1: INCONCLUSIVE confirms gap, triggers escalation, is NOT\
+  \ RED-complete. Removed \"INCONCLUSIVE is acceptable RED\" language. Aligned with\
+  \ the Implementation Plan's CHECKPOINT requirement and the paper's structural-enforcement\
+  \ direction. Added PR boundary declaration.\n- **v1.4** — Added SC-B1 (RED) and\
+  \ SC-B2 (GREEN) behavioral TDD success criteria per `000-critical-rules.md` §Enforcement\
+  \ Test Updates and `091-incremental-build.md` §Behavioral Variant.\n- **v1.2** —\
+  \ Scoped back to model-config seeding only. Broader assertion signal problems filed\
+  \ separately per SCP.\n- **v1.1** — Schema-validated template; fixed `baseURL` path;\
+  \ added SC-5\n- **v1.0** — Initial creation\n\nCo-authored with AI: OpenCode (deepseek-v4-pro)\n\
+  \n## Implementation Plan\n\n**STATUS: 1.4 (REVISED — NEEDS APPROVAL)**\n\n### Goal\n\
+  \nSeed a minimal `opencode.jsonc` with Ollama model provider configuration into\
+  \ isolated test homes created by `with-test-home`.\n\n### Architecture\n\nSingle-script\
+  \ modification: `.opencode/tests/with-test-home` gains a config-seeding function\
+  \ that runs before the primary command. Config is dynamically generated from `ollama\
+  \ list` with a hardcoded fallback. If zero models can be configured, the script\
+  \ exits with status 2.\n\n### File Structure\n\n| File | Action | Responsibility\
+  \ |\n| -- | -- | -- |\n| `.opencode/tests/with-test-home` | Modify | Add `seed_model_config()`\
+  \ function, call before command execution |\n\n### Phase 1: Seed Model Provider\
+  \ Configuration\n\n**Why this phase exists:** This is the entire fix — a single\
+  \ concern. All test dispatch depends on `opencode.jsonc` having model entries.\n\
+  \n**What it must accomplish:**\n- Dynamically discover available Ollama models via\
+  \ `ollama list`\n- Generate schema-compliant `opencode.jsonc` at `$TEST_HOME/.config/opencode/`\n\
+  - Exit 2 with `HARNESS_FAILURE` if zero models available\n\n**How to verify completion:**\n\
+  - Content-verification test passes first (no model dispatch required)\n- Then behavioral\
+  \ GREEN test: `opencode-cli run` dispatches successfully against live model\n\n\
+  **What could go wrong:**\n- `ollama list` returns no models → exit 2 with HARNESS_FAILURE\n\
+  - Schema evolves → template may need updates (validate against https://opencode.ai/config.json)\n\
+  - Snap ollama path differs → use `which ollama` for dynamic path\n\n**Dependencies:**\
+  \ None — standalone fix\n\n#### Task 1: Add Config Seeding to with-test-home\n\n\
+  | Step | Action | Detail |\n| -- | -- | -- |\n| Step 1 | Write behavioral test |\
+  \ Dispatch clean-room `opencode-cli run` against live model. Verify `with-test-home`\
+  \ seeds an `opencode.jsonc`. |\n| Step 2 | Run test, verify RED | CHECKPOINT: attempted\
+  \ dispatch produces INCONCLUSIVE (exit 2) — ProviderModelNotFoundError confirms\
+  \ the gap. Escalate to developer, HALT. Developer confirms gap and authorizes implementation.\
+  \ |\n| Step 3 | Implement `seed_model_config()` | Add function to `.opencode/tests/with-test-home`:\
+  \ probe `ollama list`, generate `opencode.jsonc` with schema-validated template,\
+  \ write to `$TEST_HOME/.config/opencode/opencode.jsonc`. Fallback hardcoded model\
+  \ list. Exit 2 if zero models available. |\n| Step 4 | Run test, verify GREEN |\
+  \ CHECKPOINT: PASS (exit 0) against live model output; INCONCLUSIVE → escalate |\n\
+  | Step 5 | Run content-verification test | `bash .opencode/tests/test-enforcement.sh\
+  \ --scenario with-test-home` passes |\n| Step 6 | Commit | Single commit: `fix:\
+  \ seed model provider config in with-test-home test wrapper` |\n\n### Related Skills\n\
+  \n- `verification-before-completion` — Phase exit verification\n- `test-driven-development`\
+  \ — Behavioral RED/GREEN\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-pro)"
 created_at: '2026-12-03T19:24:22+00:00'
-updated_at: '2026-12-03T19:24:22+00:00'
+updated_at: '2026-12-03T19:24:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/294
