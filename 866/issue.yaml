@@ -2,7 +2,6 @@ number: 866
 title: '[PLAN] #863: Remove task() from sub-agent-readable task files'
 status: closed
 labels:
-- needs-approval
 - plan
 body: "## Plan: Remove `task()` from sub-agent-readable task files\n\n**Spec:** [#863](https://github.com/michael-conrad/.opencode/issues/863)\
   \ — `[SPEC-FIX] Sub-Agent Routing-Bypass: remove task() instructions from sub-agent-readable\
@@ -219,7 +218,7 @@ body: "## Plan: Remove `task()` from sub-agent-readable task files\n\n**Spec:** 
   \ `grep` returns zero | 4 |\n| SC-5 | `behavioral` | `behavior_run \"sub-agent-no-dispatch\"\
   \ \"instructions\" \"ollama/qwen3.6:35b-256k\"` + `assert_semantic` | 4 |\n"
 created_at: '2026-05-24T17:32:31Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:01+00:00'
 remote_issue: 866
 remote_url: https://github.com/michael-conrad/.opencode/issues/866
 promoted_at: '2026-08-27T03:25:12.236419+00:00'
