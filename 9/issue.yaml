@@ -1,7 +1,49 @@
 title: '[SPEC-FIX] Enforce skill dispatch chain — prevent bypassing enforcement gates'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Fix Spec: Enforce Skill Dispatch Chain in Implementation\n\nBug: Brothertown-Language/snea-shoebox-editor#1273\n\
+  \n---\n\n## Problem Statement\n\nThe agent bypassed the mandatory skill dispatch\
+  \ chain during #1265 implementation. When developer authorized full implementation,\
+  \ the agent proceeded to create branches, commit, push, and create PRs manually\
+  \ — WITHOUT invoking ANY required skills.\n\n## Root Cause\n\nThe agent conflated\
+  \ \"authorization\" with \"permission to skip enforcement gates.\" The approval-gate\
+  \ skill cascade mandates specific skill invocations after plan approval. The agent\
+  \ treated these as optional suggestions rather than mandatory checkpoints.\n\n##\
+  \ Fix Approach\n\nAdd a **non-negotiable dispatch enforcement** to the approval-gate\
+  \ skill that **HALTs** the agent if ANY implementation step is executed without\
+  \ the corresponding skill invocation.\n\n---\n\n## Affected Files\n\n| File | Change\
+  \ |\n|---|---|\n| `.opencode/skills/approval-gate/SKILL.md` | Add \"Dispatch Enforcement\"\
+  \ section with mandatory skill checklist |\n| `.opencode/skills/approval-gate/tasks/verify-authorization.md`\
+  \ | Add Step 6: Verify dispatch chain was followed |\n| `.opencode/guidelines/000-critical-rules.md`\
+  \ | Add \"Skill Bypass = Critical Violation\" rule |\n| `.opencode/skills/git-workflow/SKILL.md`\
+  \ | Add \"Pre-work is MANDATORY, not optional\" callout |\n| `.opencode/skills/divide-and-conquer/SKILL.md`\
+  \ | Add \"Inline implementation = Critical Violation\" callout |\n\n---\n\n## Implementation\
+  \ Steps\n\n### Phase 1: Approval-Gate Enforcement (Gated)\n\n1. Update `approval-gate/SKILL.md`\
+  \ → add \"Dispatch Enforcement\" section:\n   - After authorization is verified,\
+  \ the agent MUST invoke skills in sequence\n   - Any deviation from the dispatch\
+  \ chain is a CRITICAL VIOLATION\n   - The agent MUST NOT proceed with ANY implementation\
+  \ until `pre-work` is invoked\n\n2. Update `approval-gate/tasks/verify-authorization.md`\
+  \ → add Step 6:\n   - Before returning \"authorized\", set a session flag `dispatch_chain_required:\
+  \ true`\n   - This flag MUST be checked by every implementation step\n\n### Phase\
+  \ 2: Guideline Update (Gated)\n\n3. Update `000-critical-rules.md` → add:\n   |\
+  \ Mandate | Why |\n   |---|---|\n   | Skill dispatch chain MUST be followed | Without\
+  \ enforcement gates, agents bypass all safety mechanisms |\n\n4. Update `060-tool-usage.md`\
+  \ → add:\n   - \"Direct git commands (`git branch`, `git push`, `git commit`) are\
+  \ PROHIBITED outside skill dispatch\"\n   - \"Direct PR creation (`github_create_pull_request`)\
+  \ is PROHIBITED outside `pr-creation-workflow` skill\"\n\n### Phase 3: Skill Self-Enforcement\
+  \ (Gated)\n\n5. Update `git-workflow/SKILL.md` → add \"MANDATORY pre-work\" callout\n\
+  6. Update `divide-and-conquer/SKILL.md` → add \"NO INLINE IMPLEMENTATION\" callout\n\
+  7. Update `verification-before-completion/SKILL.md` → add \"MUST be invoked before\
+  \ marking complete\"\n8. Update `finishing-a-development-branch/SKILL.md` → add\
+  \ \"MUST be invoked before PR creation\"\n\n---\n\n## Acceptance Criteria\n\n- [x]\
+  \ When agent receives \"approved\", it invokes `git-workflow --task pre-work` FIRST\n\
+  - [x] When agent implements, it dispatches via `divide-and-conquer --task assemble-work`\n\
+  - [x] When agent finishes, it invokes `verification-before-completion`\n- [x] When\
+  \ agent creates PR, it invokes `git-workflow --task review-prep`\n- [x] Manual git\
+  \ commands trigger CRITICAL VIOLATION\n- [x] Manual PR creation triggers CRITICAL\
+  \ VIOLATION\n- [x] The buggy behavior from #1265 is IMPOSSIBLE with new enforcement\n\
+  \n---\n\n**Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1274 (original\
+  \ issue — refiled here)\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:05:51+00:00'
-updated_at: '2026-12-03T19:05:51+00:00'
+updated_at: '2026-12-03T19:05:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/9
