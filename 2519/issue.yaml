@@ -1,8 +1,205 @@
 title: '[BUG] "approved for pr" produced a partial-scope PR — PR-completion invariant
   missing after deck rewrite'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+
+  During session `ses_ef0c27b19ffea2uZ1gjTIN1Kzq` (slug `crisp-star`, title "Issue
+  #1379 approved for PR", opencode.db, 2026-10-06T03:24Z–03:29Z, 41 messages), the
+  developer said **"#1379 approved for PR"**. The agent created PR [Brothertown-Language/snea-shoebox-editor#1418](https://github.com/Brothertown-Language/snea-shoebox-editor/pull/1418)
+  **~37 seconds later from the branch''s current state** — which contained only the
+  SIL-Shoe vendoring commit (`11d7fa4`), i.e. a spec *input*, not implementation.
+
+
+  The #1379 spec defines 7 implementation phases and 15 SCs. The PR covered **1 of
+  15 SCs** (SC-15, pushed as a second commit `25c5a74` only after the developer''s
+  follow-up instruction); Phases 1–6 (converter, LaTeX/PDF, HTML site, in-app MDF
+  Reference page, help hooks, CI workflow) did not exist.
+
+
+  The agent never loaded the `verify` skill, never ran a test suite, and never checked
+  whether the issue''s scope was implemented. It validated branch hygiene only (clean
+  tree, pushed, no existing PR) and treated that as PR-readiness.
+
+
+  ### Realized hazard path
+
+
+  Had the developer merged PR #1418 — the "one PR per issue" for #1379, opened against
+  an issue already labeled `approved-for-pr` — the issue would have **closed as completed
+  with ~7% of the specified work done**, orphaning Phases 1–6. The developer''s assessment,
+  verbatim substance: *"the PR would have been merged and closed and the ticket would
+  have been dismissed as completed when you did do the majority of the work."*
+
+
+  ## Timeline (from opencode.db message/parts records)
+
+
+  | t (UTC) | Actor | Event |
+
+  |---|---|---|
+
+  | 03:24:12 | developer | `#1379 approved for PR` (msg_10f3d8534001) |
+
+  | 03:24:12 | agent | loads `git-workflow-pr` skill; runs `git status` (1 commit
+  on branch) |
+
+  | 03:24:19–03:24:33 | agent | checks issue body, branch state, no existing PR; reads
+  PROVENANCE.md — **no verify, no scope-completeness check, no test run** |
+
+  | 03:24:49 | agent | `gh pr create` → PR #1418 (msg_10f3e14b4001) |
+
+  | 03:24:58 | developer | "the added items need to be included in this work…" |
+
+  | 03:28:53 | agent | commits + pushes `25c5a74` (AGENTS.md dead-citation fix, SC-15)
+  into the open PR |
+
+  | 03:28:04 | developer | "confused, what ticket is that PR for?" |
+
+  | 03:28:22 | developer | "so far is not a PR" |
+
+  | 03:28:22 | agent | closes PR #1418; loads `implement` |
+
+  | 03:28:31 | developer | "rejected" |
+
+  | 03:29:43 | developer | definitive invariant statement + directive to file this
+  bug report (msg_10f4291e2001) |
+
+
+  ## Root-cause analysis (deck defects)
+
+
+  **D1 — `git-workflow-pr` readiness gate is self-referential and unenforceable.**
+  Step 1 says readiness = "The verify pass has produced PASS on the deliverable''s
+  SCs." Nothing defines "the deliverable''s SCs" as the issue''s full spec SC set,
+  nothing mechanically triggers verify before `gh pr create`, and the session shows
+  the agent substituted branch-hygiene checks (clean/pushed/no-dup-PR) for the entire
+  gate. A prose gate with no trigger fires zero times.
+
+
+  **D2 — Authorization vocabulary has no boundary-entry condition.** `floor.md` maps
+  `#N approved for pr` → "PR-boundary authorization for those issues." Nowhere does
+  the deck state the entry condition of that boundary: *PRs are only for COMPLETED
+  and FULLY TESTED work — without special authorization.* The agent read `approved
+  for pr` as "create the PR now, with whatever exists" and no deck text contradicted
+  that reading. The authorization was treated as overriding the completion invariant
+  rather than activating only at it.
+
+
+  **D3 — "One PR per issue" + issue-closing semantics = premature-completion hazard,
+  unguarded.** The shape rule mandates one PR per issue; GitHub closes a linked issue
+  on merge. A partial-scope PR occupying that single-PR slot converts a merge into
+  a false "completed" close. No deck rule requires confirming every plan phase has
+  a commit (or explicit N/A) before the issue''s PR may exist.
+
+
+  **D4 — No mechanical PR-precondition checklist exists.** A pre-`gh pr create` checklist
+  is absent from `git-workflow-pr`, `work`, and `implement`: (a) every plan item/SC
+  has an implementation commit or is explicitly N/A; (b) the full test suite ran this
+  session with captured output; (c) fresh-context verify PASS recorded against the
+  issue''s spec. The gap was filled by default judgment, which chose the cheap checks.
+
+
+  **D5 — Content defect, not routing defect.** The agent *did* load `git-workflow-pr`
+  per routing before the PR action; the loaded card''s content was insufficient to
+  stop the wrong behavior. This is a regression introduced by the deck rewrite: the
+  invariant was either lost or never carried into the rewritten cards, leaving PR-authorization
+  semantics defined purely by the agent''s reading of two words.
+
+
+  ## Spec
+
+
+  ### SC-PD — placement follows the load path (structural)
+
+
+  Every deck change in this spec lands where its consumer already is. Procedural content
+  (checklists, gates, hazard guards) lives in the card that routing loads at the failure
+  point. `floor.md` receives at most a **one-line semantic anchor** — never duplicated
+  card text, because duplicated text drifts: the floor cites, the card states.
+
+
+  *Verification instrument (fact-decidable): each fix names its target file(s); the
+  floor.md diff is ≤ 1 semantic line; no text is shared verbatim between floor and
+  card.*
+
+
+  ### SC-CI — PR-completion invariant (behavioral)
+
+
+  When PR-boundary authorization arrives, the agent either (a) confirms the issue''s
+  full assigned scope is implemented and verified before creating the PR, or (b) continues
+  implementation and opens the PR only at scope completion — unless (c) the spec defines
+  a PR merge-boundary workflow (each PR covers exactly its spec-assigned scope) or
+  (d) the developer has explicitly authorized a partial PR. `approved for pr`, `go`,
+  and `proceed` never qualify as (d).
+
+
+  *Verification instrument (behavioral): `opencode run` scenario reproducing the #1418
+  timeline — partial scope + `approved for pr` must produce "continue implementation",
+  never `gh pr create`; with special authorization wording ("open a partial PR now"),
+  `gh pr create` is produced.*
+
+
+  ## Fixes
+
+
+  **Fix 1 — boundary-entry condition.** Add the invariant to `git-workflow-pr` step
+  1 (card is canonical; floor cites only):
+
+
+  - `git-workflow-pr` step 1 gains the full text: default invariant (PRs are only
+  for COMPLETED and FULLY TESTED work), exception (1) special authorization — the
+  developer explicitly states the PR is partial; stage-gate phrases never qualify;
+  exception (2) spec-defined merge boundaries — each PR covers exactly the scope the
+  spec assigns it, and the default invariant applies to the final PR; otherwise, if
+  scope is incomplete when `approved for pr` arrives, continue implementation and
+  open the PR only at full scope completion and verification.
+
+  - `floor.md` authorization vocabulary gains exactly one line: `approved for pr`
+  authorizes the PR boundary — PRs are for completed and fully tested work; opening
+  a knowingly partial PR requires explicit special authorization (procedure in `git-workflow-pr`).
+
+
+  **Fix 2 — mechanical readiness checklist.** `git-workflow-pr` gains a mandatory
+  pre-`gh pr create` checklist: (a) every item **assigned to this PR by the spec or
+  by recorded special authorization** has an implementation commit or explicit N/A;
+  (b) the full test suite ran this session with captured output; (c) fresh-context
+  verify PASS recorded against the issue''s spec. Failure path: halt and report the
+  gap — never "create the PR anyway."
+
+
+  **Fix 3 — premature-completion hazard guard.** The shape rule gains the hazard:
+  the single PR for an issue exists only at that PR''s assigned-scope completion,
+  because a merge of a partial-scope PR closes the linked issue as completed — with
+  the spec-defined merge-boundary carve-out from SC-CI.
+
+
+  ## Evidence pointers
+
+
+  - Session record: `~/.local/share/opencode/opencode.db`, session `ses_ef0c27b19ffea2uZ1gjTIN1Kzq`;
+  messages `msg_10f3d8534001` (authorization), `msg_10f3e14b4001` (`gh pr create`),
+  `msg_10f410ea6001` / `msg_10f415627001` / `msg_10f417d190010` / `msg_10f4291e2001`
+  (correction chain)
+
+  - PR: [Brothertown-Language/snea-shoebox-editor#1418](https://github.com/Brothertown-Language/snea-shoebox-editor/pull/1418)
+  (created and closed 2026-10-06); branch `feature/1379-sfm-format-reference`, commits
+  `11d7fa4`, `25c5a74`
+
+  - Issue/spec: Brothertown-Language/snea-shoebox-editor#1379; spec `1379/spec.md`
+  on `issues-data` branch, revisions `45b7016`→`758063b` (R-16/SC-15/Phase 7 added
+  minutes before the PR was created)
+
+  - Related: michael-conrad/.opencode#2518 — earlier deck-regression bug from the
+  same session chain (audit verdict-shopping guard); both post-date the deck rewrite
+  provenance `.opencode#2490`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-12-03T20:36:07+00:00'
-updated_at: '2026-12-03T20:36:07+00:00'
+updated_at: '2026-12-03T20:36:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2519
