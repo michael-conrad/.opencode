@@ -1,7 +1,64 @@
 title: '[Task: #777] Phase 3 — Verify-Before-Acceptance Protocol'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #777
+
+  **Parent Spec:** #762
+
+  **Phase:** 3 of 5
+
+
+  ## Objective
+
+
+  Add FAIL status row + Verify-Before-Acceptance protocol (remediation-first, dark-prose-001
+  confirmshaming) to divide-and-conquer enforcement files and dispatch task.
+
+
+  ## SCs Covered
+
+
+  - **SC-5:** `completion-checkpoint.md`, `result-validation.md`, `dispatch.md` contain
+  the Verify-Before-Acceptance protocol: orchestrator MUST NOT accept `status: FAIL`
+  at face value — independently reproduce, re-dispatch on mismatch, double-verify
+  before accepting. Protocol states re-dispatch with remediation instructions first;
+  HALT only on confirmed double-failure.
+
+
+  ## Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/skills/divide-and-conquer/enforcement/completion-checkpoint.md` | Add
+  FAIL status row + Verify-Before-Acceptance protocol + dark-prose-001 |
+
+  | `.opencode/skills/divide-and-conquer/enforcement/result-validation.md` | Add FAIL
+  result status + FAIL Result Validation Protocol (remediation-first) |
+
+  | `.opencode/skills/divide-and-conquer/tasks/dispatch.md` | Add FAIL to status enum,
+  `error_output` field, FAIL checkpoint step, full protocol |
+
+
+  ## TDD
+
+
+  | Phase | Action |
+
+  |-------|--------|
+
+  | RED | Behavioral test `# SC-5` assertions fail |
+
+  | GREEN | Add FAIL protocol to all 3 files |
+
+  | REFACTOR | Verify protocol consistency across files; lint |
+
+  | COMMIT | Test + changes committed together |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:03:23+00:00'
-updated_at: '2026-12-03T20:03:23+00:00'
+updated_at: '2026-12-03T20:03:29+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/779
