@@ -4,7 +4,6 @@ title: '[BUG] completion-core exec-summary posts non-substantive comments — su
 status: closed
 labels:
 - bug
-- needs-approval
 - sub-agent
 body: "## Bug\n\nIn a pipeline session on `viewport-editor` (issue #41), step 2.14\
   \ dispatched a `general` sub-agent to execute the `exec-summary` task from `completion-core`.\
@@ -61,7 +60,7 @@ body: "## Bug\n\nIn a pipeline session on `viewport-editor` (issue #41), step 2.
   \ |\n\n## Labels\n\n`bug`, `sub-agent`, `completion-core`, `substantiveness-gate`\n\
   \n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)"
 created_at: '2026-06-04T05:02:19Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:33+00:00'
 remote_issue: 1012
 remote_url: https://github.com/michael-conrad/.opencode/issues/1012
 promoted_at: '2026-08-27T03:25:12.504960+00:00'
