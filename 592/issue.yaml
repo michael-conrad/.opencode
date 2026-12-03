@@ -3,7 +3,6 @@ title: '[SPEC] executing-plans — progress tracking means verifiable artifacts,
   cached metadata'
 status: closed
 labels:
-- needs-approval
 - spec
 - skill-deck
 body: '# SPEC: executing-plans — Progress Tracking Means Verifiable Artifacts
@@ -71,7 +70,7 @@ body: '# SPEC: executing-plans — Progress Tracking Means Verifiable Artifacts
 
   '
 created_at: '2026-05-15T05:29:16Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:43+00:00'
 remote_issue: 592
 remote_url: https://github.com/michael-conrad/.opencode/issues/592
 promoted_at: '2026-08-27T03:25:11.768291+00:00'
