@@ -435,10 +435,11 @@ body: '## Objective
 
   '
 github_url: https://github.com/michael-conrad/.opencode/issues/2203
-updated_at: '2026-07-30T21:41:41+00:00'
+updated_at: '2026-12-03T18:57:53+00:00'
 labels:
 - spec-passed-review
 title: '[SPEC] Implementation Workflow Reference Card — bake pipeline into self-contained
   plans, deprecate implementation-pipeline as live skill'
 status: closed
 number: 2203
+remote_url: https://github.com/michael-conrad/.opencode/issues/2203
