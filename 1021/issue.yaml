@@ -1,8 +1,86 @@
 title: '[BUG] Z3 solve check never executed — all pipeline step transitions implicitly
   SAT despite violations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The implementation-pipeline SKILL.md mandates Z3 state machine validation at every
+  step transition:
+
+
+  > Step transitions are validated by Z3 via `solve check` against `pipeline-state-machine.yaml`
+
+
+  But `solve check` was never called once across 9 completed steps. The state machine
+  was initialized (`solve state init`) at step 2 (pre-red-baseline) per the skill,
+  but no `solve state update` or `solve check` was executed at any subsequent transition.
+
+
+  ## Root Cause
+
+
+  The pipeline SKILL.md §State Management says:
+
+
+  > `solve state init ./tmp/state/ISSUE_NUM/pipeline/` at `pre-red-baseline` step
+
+  > `solve state update` — 3 calls per step: previous_step, current_step, pipeline_state
+
+  > `solve check` — validates step transitions
+
+
+  But the Invocation section says "Any dispatch step → `task(..., prompt: ''execute
+  <step_label> from implementation-pipeline'')`" without mentioning that state management
+  is the ORCHESTRATOR''s responsibility, not the sub-agent''s. The sub-agent dispatches
+  are silent on state management.
+
+
+  The sub-agent task for `pre-red-baseline` was told to "Initialize pipeline state"
+  and it created `./tmp/state/46/pipeline/` — but no subsequent orchestrator code
+  ever ran `solve check` to validate transitions.
+
+
+  ## Evidence
+
+
+  From viewport-editor #46 conversation:
+
+  - Step 2 template said "Initialize pipeline state" — sub-agent did it
+
+  - Steps 3-9 dispatched via `task()` — no `solve state update` or `solve check` calls
+  anywhere
+
+  - All step transitions implicitly reported as PASS (SAT) even though `solve check`
+  was never run
+
+
+  ## Impact
+
+
+  Step transitions were never validated against the state machine. Invalid transitions
+  (e.g., general-sub-agent for adversarial audit, missing resolve-models step, contaminated
+  preloaded context) could pass through silently because no Z3 constraint check existed
+  to catch them.
+
+
+  All 9 steps should show `solve check` artifacts. None exist.
+
+
+  ## Resolution Needed
+
+
+  - The pipeline SKILL.md must specify that state management (init, update, check)
+  is the ORCHESTRATOR''s responsibility, not deferred to sub-agents
+
+  - Each step template must include explicit orchestrator instructions to run `solve
+  state update` + `solve check` after the sub-agent returns
+
+  - The sub-agent task for pre-red-baseline should NOT initialize state — the orchestrator
+  should
+
+
+  🤖 OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:14:02+00:00'
-updated_at: '2026-12-03T20:14:02+00:00'
+updated_at: '2026-12-03T20:14:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1021
