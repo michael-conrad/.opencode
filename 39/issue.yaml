@@ -1,5 +1,101 @@
 number: 39
 title: '[SPEC] Phase-Checkpoint Git Tags for Multi-Phase Plan Rollback Anchors (parent
   repo)'
-labels: '[[]""'
+labels:
+- spec
 status: closed
+body: "## Summary\n\nExtend the existing `sym-conflicts`, `sym-flow`, `sym-states`,\
+  \ and `sym-complete` analysis scripts and build new analysis passes for the `skildeck\
+  \ lint` command. This issue covers the exhaustive analysis engine that finds conflicts,\
+  \ gaps, ambiguities, and dead states across the entire skill deck.\n\nDepends on:\
+  \ #37 (schema & registry infrastructure must exist first).\n\nPart of [SPEC] Skill\
+  \ Deck Formal Analysis Engine and Rewrite #36.\n\n## Dependency Graph\n\n```\n#37\
+  \ (infrastructure) ──► #39 (this) ──► P0 skill rewrites (#40-#45)\n```\n\n## Scope\n\
+  \n### Current State\n\nThe existing symbolic engine has:\n- `sym-conflicts`: Pairwise\
+  \ SAT checking on **explicitly declared** `conflicts_with` pairs only\n- `sym-flow`:\
+  \ Activation flow graph (triggers/requires edges) with orphan/cycle/unreachable\
+  \ detection\n- `sym-states`: State machine validation (missing start, invalid states,\
+  \ dangling refs, unreachable, cycles)\n- `sym-complete`: Completeness gaps (dangling\
+  \ cross-refs, uncovered normative statements, missing prose sources)\n- `sym-drift`:\
+  \ Timestamp drift between `last_updated` and file mtime\n\n### New Analysis Passes\n\
+  \n| Pass | Method | Finds | Severity |\n|------|--------|-------|----------|\n|\
+  \ **Exhaustive pairwise SAT** | All rule pairs, not just declared conflicts | Undeclared\
+  \ contradictions where two rules say HALT and PROCEED under overlapping conditions\
+  \ | CRITICAL |\n| **Pre/post entailment** | `post(A) ⊨ pre(B)` for chained tasks\
+  \ | Contract gaps — upstream post doesn't satisfy downstream pre | CRITICAL |\n\
+  | **Guard completeness** | `∨ guards ≡ True` at each state | Dead states where no\
+  \ transition fires | HIGH |\n| **Guard disjointness** | `guard_i ∧ guard_j ≡ False`\
+  \ per state | Non-deterministic routing — two transitions can fire simultaneously\
+  \ | HIGH |\n| **Enforcement gap** | Critical rules → skill task mapping | Rules\
+  \ in `000-critical-rules.md` with no enforcement checkpoint | CRITICAL |\n| **Trigger\
+  \ ambiguity** | Keyword → skill mapping, N>1 | Skills claiming same trigger keyword\
+  \ | MEDIUM |\n| **Dead state** | Reachable states with no exit transitions | Stuck\
+  \ pipelines — agent enters state but can't leave | HIGH |\n| **Scope isolation**\
+  \ | `halt_at` creates unreachable transitions | Scope-specific dead ends — transitions\
+  \ unreachable under certain scopes | MEDIUM |\n| **Decomposition bypass** | Missing\
+  \ `mandatory: true` decomposition entries | Dispatch chain steps agents can skip\
+  \ without formal violation | CRITICAL |\n| **Evidence gap** | `gates[].condition`\
+  \ without matching `evidence_artifacts` | Gates that check conditions but don't\
+  \ specify how to verify them | MEDIUM |\n\n### Implementation\n\nEach analysis pass\
+  \ should be a separate module in `.opencode/tools/impl/` following the existing\
+  \ pattern:\n\n- `sym-exhaustive` — Exhaustive pairwise SAT (extends `sym-conflicts`\
+  \ to all pairs, not just declared)\n- `sym-entailment` — Pre/post entailment checking\
+  \ across chained tasks\n- `sym-guards` — Guard completeness and disjointness per\
+  \ state machine\n- `sym-enforcement` — Maps critical rules to skill task enforcement\
+  \ checkpoints\n- `sym-triggers` — Trigger keyword ambiguity detection\n- `sym-decomposition`\
+  \ — Missing mandatory decomposition entries\n\nThe `skildeck lint` command orchestrates\
+  \ all passes and produces a findings report.\n\n### Severity Classification\n\n\
+  | Severity | Criteria |\n|----------|----------|\n| CRITICAL | Rule contradiction,\
+  \ missing enforcement for critical rule, decomposition bypass for dispatch chain\
+  \ step |\n| HIGH | Guard incompleteness, dead state, entailment gap, decomposition\
+  \ bypass for non-dispatch skill |\n| MEDIUM | Trigger ambiguity, scope isolation,\
+  \ evidence gap |\n| LOW | Drift, style inconsistency |\n\n### Report Format\n\n\
+  ```\nskildeck lint\n\nCRITICAL: 3 findings\n  [CRITICAL] Undeclared contradiction:\
+  \ approval-gate-002 (PROCEED) vs go-prohibitions-003 (HALT)\n    Conditions overlap:\
+  \ user says \"approved\" in question format\n    Source: 010-approval-gate.md §Explicit\
+  \ Authorization Priority ↔ 020-go-prohibitions.md §1\n\n  [CRITICAL] Enforcement\
+  \ gap: \"No commits to main or dev\" (000-critical-rules.md)\n    Declared: CRITICAL\n\
+  \    Enforced by: ❌ no skill task checkpoint\n    \n  [CRITICAL] Decomposition bypass:\
+  \ approval-gate/verify-authorization\n    Missing mandatory decomposition for: screen-issue\
+  \ (sub-agent dispatch)\n    Dispatch chain step cannot enforce sub-agent invocation\n\
+  \nHIGH: 5 findings\n  ...\n\nMEDIUM: 8 findings\n  ...\n\nLOW: 2 findings\n  ...\n\
+  \nSummary: 3 CRITICAL, 5 HIGH, 8 MEDIUM, 2 LOW\n```\n\n## Testing (TDD)\n\n### RED\
+  \ (before implementation)\n\n1. `skildeck lint` does not detect undeclared contradictions\
+  \ between approval-gate-002 and go-prohibitions-003 (these overlap in conditions\
+  \ but aren't declared in `conflicts_with`)\n2. `skildeck lint` does not detect enforcement\
+  \ gaps for critical rules like \"No commits to main or dev\"\n3. `skildeck lint`\
+  \ does not detect trigger ambiguity for \"implement\" (claimed by 3 skills)\n4.\
+  \ `skildeck lint` does not detect decomposition bypass for missing mandatory invocations\n\
+  5. `skildeck lint` only checks declared `conflicts_with` pairs (existing behavior)\n\
+  \n**Behavioral test (weak model):** `opencode-cli run \"analyze the skill deck for\
+  \ conflicts\"` — the agent cannot produce findings that don't exist in the data\
+  \ yet. This validates that the analysis engine adds value beyond what's currently\
+  \ detectable.\n\n### GREEN (after implementation)\n\n1. `skildeck lint` detects\
+  \ the known approval-gate-002 / go-prohibitions-003 overlap (conditions satisfiable,\
+  \ actions conflicting)\n2. `skildeck lint` detects enforcement gaps for critical\
+  \ rules without skill checkpoints\n3. `skildeck lint` detects trigger ambiguity\
+  \ for \"implement\" and other multiply-claimed keywords\n4. `skildeck lint` detects\
+  \ decomposition bypass for dispatch chain steps missing mandatory invocations\n\
+  5. `skildeck lint --skill approval-gate` scopes findings to only that skill\n6.\
+  \ `skildeck lint --gate verify-authorization` scopes findings to only that gate\n\
+  7. `skildeck analyze` produces `symbolic-analysis.json` with all new pass results\n\
+  8. Report output includes severity classification (CRITICAL/HIGH/MEDIUM/LOW)\n9.\
+  \ All existing `sym-*` tests continue to pass\n\n**Behavioral test (weak model):**\
+  \ `opencode-cli run \"what conflicts exist in the skill deck\"` — the agent should\
+  \ produce findings matching `skildeck lint` output, demonstrating that the formal\
+  \ model makes conflicts legible and discoverable.\n\n## Acceptance Criteria\n\n\
+  - [ ] Exhaustive pairwise SAT pass detects undeclared contradictions\n- [ ] Pre/post\
+  \ entailment pass detects contract gaps across chained tasks\n- [ ] Guard completeness\
+  \ pass detects dead states\n- [ ] Guard disjointness pass detects non-deterministic\
+  \ routing\n- [ ] Enforcement gap pass maps critical rules to (missing) skill checkpoints\n\
+  - [ ] Trigger ambiguity pass detects multiply-claimed keywords\n- [ ] Decomposition\
+  \ bypass pass detects missing mandatory invocations\n- [ ] Evidence gap pass detects\
+  \ gates without verification methods\n- [ ] `skildeck lint` orchestrates all passes\
+  \ with severity classification\n- [ ] `skildeck lint --skill` and `skildeck lint\
+  \ --gate` scope findings correctly\n- [ ] `skildeck analyze` produces valid `symbolic-analysis.json`\
+  \ with all new findings\n- [ ] All existing `sym-*` tests continue to pass (backward\
+  \ compatibility)\n- [ ] Behavioral RED test validates analysis gap\n- [ ] Behavioral\
+  \ GREEN test validates conflict detection\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/39
+updated_at: '2026-12-03T18:37:20+00:00'
