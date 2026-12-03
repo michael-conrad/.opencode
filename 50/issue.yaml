@@ -1,7 +1,69 @@
 title: '[SPEC-FIX] Formalize Content Generation Skill Cards (P2)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nFormalize the five content-generating skill cards that share\
+  \ the verification-enforcement verification gate: `spec-creation`, `writing-plans`,\
+  \ `correspondence`, `sre-runbook`, and `skill-creator`.\n\nPart of [SPEC] Skill\
+  \ Deck Formal Analysis Engine and Rewrite #36. P2 content generation skills.\n\n\
+  Depends on: #37, #39, #47 (verification-enforcement must be formalized first for\
+  \ cross-skill entailment).\n\nGrouping these five skills because they share the\
+  \ verification-enforcement gate as a mandatory decomposition step. Their contracts\
+  \ must be consistent with verification-enforcement's `verify` and `revisit` preconditions.\n\
+  \n## Scope\n\n### Key Pattern: Shared Verification Gate\n\nAll five skills MUST\
+  \ invoke `verification-enforcement --task verify` before content generation and\
+  \ `--task revisit` after self-review:\n\n```yaml\ndecomposition:\n  - type: skill-task\n\
+  \    skill: verification-enforcement\n    task: verify\n    mandatory: true\n  \
+  \  purpose: \"Verify all claims before generating content\"\n    bypass_violation:\
+  \ \"CRITICAL: Skipping Verification-Enforcement During Content Generation\"\n  -\
+  \ type: skill-task\n    skill: verification-enforcement\n    task: revisit\n   \
+  \ mandatory: true\n    purpose: \"Review generated content for audience separation\
+  \ and unverified claims\"\n    bypass_violation: \"CRITICAL: Skipping Verification-Enforcement\
+  \ Revisit\"\n```\n\n### spec-creation Task Contracts\n\n| Task | Pre | Post | Key\
+  \ Gates |\n|------|-----|------|-----------|\n| `requirements` | `investigation_complete\
+  \ == true` | `requirements_defined == true` | Pre-spec inspection checklist complete\
+  \ |\n| `decompose` | `requirements_defined == true` | `decomposition_complete ==\
+  \ true` | Item enumeration, dependency ordering |\n| `traceability` | `decomposition_complete\
+  \ == true` | `sc_traceable == true` | SC-to-code traceability |\n| `risk` | `sc_traceable\
+  \ == true` | `risk_assessed == true` | Risk identification |\n| `write` | `risk_assessed\
+  \ == true AND verification-enforcement/verify complete` | `spec_written == true`\
+  \ | Content generation gate |\n| `change-control` | `spec_written == true` | `spec_revision_controlled\
+  \ == true` | Revision tracking |\n\n### writing-plans Task Contracts\n\n| Task |\
+  \ Pre | Post | Key Gates |\n|------|-----|------|-----------|\n| `create` | `spec_approved\
+  \ == true AND verification-enforcement/verify complete` | `plan_created == true`\
+  \ | Plan-bridge hierarchy, sub-issue linkage |\n| `validate` | `plan_created ==\
+  \ true` | `plan_validated == true` | SC coverage check |\n| `retroactive` | `implementation_exists\
+  \ == true` | `retroactive_plan_created == true` | Existing code → plan |\n| `clean-room`\
+  \ | `spec_available == true` | `clean_room_plan_generated == true` | Independent\
+  \ generation for fidelity comparison |\n\n### correspondence Task Contracts\n\n\
+  | Task | Pre | Post | Key Gates |\n|------|-----|------|-----------|\n| `draft`\
+  \ | `verification-enforcement/verify complete` | `correspondence_drafted == true`\
+  \ | Audience separation, stakeholder vs operator |\n\n### sre-runbook Task Contracts\n\
+  \n| Task | Pre | Post | Key Gates |\n|------|-----|------|-----------|\n| `generate`\
+  \ | `verification-enforcement/verify complete` | `runbook_generated == true` | Content\
+  \ vs procedure separation |\n| `track` | `runbook_exists == true` | `runbook_tracked\
+  \ == true` | Runbook lifecycle tracking |\n\n### skill-creator Task Contracts\n\n\
+  | Task | Pre | Post | Key Gates |\n|------|-----|------|-----------|\n| `validate`\
+  \ | `verification-enforcement/verify complete` | `skill_validated == true` | TDD\
+  \ enforcement, enforcement test mandate |\n\n## Testing (TDD)\n\n### Symbolic Tests\n\
+  \n1. All five skills have `yaml+symbolic` v2.0 blocks\n2. Cross-skill entailment:\
+  \ `pre(verification-enforcement/verify) ⊨ post(spec-creation/requirements)` holds\n\
+  3. All five skills have verification-enforcement decomposition mandates\n4. No content-generation\
+  \ task has `post` without verification-enforcement in decomposition\n5. `skildeck\
+  \ lint` detects missing verification-enforcement decomposition as CRITICAL\n\n###\
+  \ Behavioral Test (ollama-cloud ~27b model)\n\n**Scenario:** Agent is asked to create\
+  \ a spec for a new feature.\n\n- **RED test:** With prose-only spec-creation, agent\
+  \ may write spec content without verifying claims against live sources.\n- **GREEN\
+  \ test:** With v2.0 formal model including verification-enforcement decomposition\
+  \ mandate, agent invokes verification-enforcement before writing spec content.\n\
+  \n**Test command:** `bash .opencode/tests/with-test-home opencode-cli run 'create\
+  \ a spec for adding password reset'`\n\n## Acceptance Criteria\n\n- [ ] All five\
+  \ skills have `yaml+symbolic` v2.0 blocks\n- [ ] All task contracts formalized with\
+  \ `pre`/`post`\n- [ ] All five skills have verification-enforcement decomposition\
+  \ mandates\n- [ ] Cross-skill entailment holds between verification-enforcement\
+  \ and each content-generating skill\n- [ ] `skildeck lint` reports zero CRITICAL\
+  \ for all five skills\n- [ ] Behavioral GREEN test passes (verification-enforcement\
+  \ gate invoked before content generation)\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:08:58+00:00'
-updated_at: '2026-12-03T19:08:58+00:00'
+updated_at: '2026-12-03T19:09:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/50
