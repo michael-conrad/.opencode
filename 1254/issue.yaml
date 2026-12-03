@@ -1,0 +1,7 @@
+title: '[SPEC] Session init should emit git worktree list for all repos'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:22:43+00:00'
+updated_at: '2026-12-03T20:22:43+00:00'
