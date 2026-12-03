@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] implementation-pipeline: adversarial-audit step must be orchestrator
+  dispatch, not sub-task'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:23:32+00:00'
+updated_at: '2026-12-03T20:23:32+00:00'
