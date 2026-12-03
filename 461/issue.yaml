@@ -1,7 +1,104 @@
 title: '[PLAN] #460 — Gap-fill cascade bypass fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #460
+
+
+  ## Goal
+
+
+  Fix gap-fill cascade bypass in `approval-gate` tasks by adding dedicated path for
+  gap-fill scopes in the path selection table.
+
+
+  ## Architecture
+
+
+  Single file modification: `.opencode/skills/approval-gate/tasks/verify-authorization.md`.
+  Update path selection table to include gap-fill-path for scopes that require gap-fill
+  actions.
+
+
+  ## File Structure
+
+
+  | File | Action | Responsibility |
+
+  |------|--------|----------------|
+
+  | `.opencode/skills/approval-gate/tasks/verify-authorization.md` | Modify | Add
+  gap-fill-path to path selection table |
+
+
+  ## Phase 1: Add Gap-Fill Path to Path Selection Table
+
+
+  **Why this phase exists:** The root cause is that `for_pr` scope with 0 sub-issues
+  matches the fast-path condition, skipping gap-fill-cascade (step 5b.5+5c) entirely.
+  Adding a dedicated gap-fill-path ensures gap-fill scopes trigger the cascade.
+
+
+  **What it must accomplish:**
+
+  - New path added for scopes ∈ {for_pr, for_implementation, for_plan, for_code_review}
+  with 0 sub-issues
+
+  - Gap-fill-path includes steps 0.5, 1, 5b.5+5c, then 6 (skipping sub-issue verification
+  since 0 sub-issues)
+
+  - Fast-path remains for `standard` scope only
+
+
+  **How to verify completion:**
+
+  - Content-verification: path table contains gap-fill-path row
+
+  - Behavioral test: `for_pr` authorization with 0 sub-issues triggers gap-fill-cascade
+
+
+  **What could go wrong:**
+
+  - Path selection logic becomes ambiguous if conditions overlap
+
+  - Missing scope from gap-fill scope set
+
+
+  **Dependencies:** None — standalone fix
+
+
+  ### Task 1: Update Path Selection Table
+
+
+  | Step | Action | Detail |
+
+  |------|--------|--------|
+
+  | Step 1 | Write behavioral test | RED: authorize with `for_pr` scope for spec with
+  no sub-issues, verify agent skips gap-fill-cascade (current behavior) |
+
+  | Step 2 | Run test, verify RED | CHECKPOINT: FAIL (exit code 1) — gap-fill cascade
+  is skipped |
+
+  | Step 3 | Edit verify-authorization.md | Update path table: add gap-fill-path row
+  for gap-fill scopes with 0 sub-issues |
+
+  | Step 4 | Run test, verify GREEN | CHECKPOINT: PASS — gap-fill cascade executes
+  for `for_pr` scope |
+
+  | Step 5 | Run content-verification | `bash .opencode/tests/test-enforcement.sh`
+  passes |
+
+  | Step 6 | Commit | `fix: add gap-fill-path for gap-fill scopes in approval-gate
+  verify-authorization` |
+
+
+  ---
+
+
+  STATUS: 1.0 (APPROVED — for_pr cascade)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:38:20+00:00'
-updated_at: '2026-12-03T19:38:20+00:00'
+updated_at: '2026-12-03T19:38:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/461
