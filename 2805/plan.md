@@ -35,7 +35,7 @@ items act on.
   running session's context; live static deck content never carries a model
   id; the model-id-bearing byline is emitted on runtime-emitted surfaces
   (session start; byline on posted content; commit trailers at commit time).
-  floor.md's stamped footer (line 276) re-stamps to the form  form `🤖 Co-authored with AI`.
+  floor.md's stamped footer (line 276) re-stamps to the constant-free static form `🤖 Co-authored with AI`.
 - **RED:** targeted read of floor.md's Identity section finds none of the
   three statements present, and the census shows floor.md carrying a literal
   `glm-5.3-flash` line.
@@ -57,7 +57,7 @@ items act on.
   `- **Model**: huggingface/zai-org/GLM-5.3-Flash` line → a runtime-derived
   phrasing (model id supplied per session from runtime context, never a deck
   constant); (c) `tests-v2/behaviors/fixtures/issues/2432-sc9-fixture/issue.yaml`'s
-  quoted comment → the model-id-free form; (d) `docs/ragsync-service.md`'s
+  quoted comment → the constant-free form (agent name included); (d) `docs/ragsync-service.md`'s
   footer → the constant-free form. Excluded by surface class: none beyond
   `attic/`; commit history untouched.
 - **RED:** SC-1's census — `git grep -i -I "glm-5.3-flash" -- ':!attic'`

@@ -1,8 +1,124 @@
 number: 60
 title: '[SPEC] Consolidate All Auditor Skills into adversarial-audit with Unified
   Architecture'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}, {"name": "consolidation",
-  "color": "ededed", "description": ""}, {"name": "architecture", "color": "ededed",
-  "description": ""}, {"name": "audit-infrastructure", "color": "ededed", "description":
-  ""}]""'
+labels:
+- spec
 status: closed
+body: '## Objective
+
+
+  Establish a `track/` branch model that keeps `.issues/` files visible in the main
+  working directory, auto-committed, and robust against rejected PRs and abandoned
+  feature branches — while code implementation continues in worktrees on `feature/`
+  branches.
+
+
+  ## Problem
+
+
+  ### Current State
+
+
+  - `.issues/` is worktree-exempt (developer needs to see specs/plans)
+
+  - `.issues/` still requires a feature branch (no direct commits to `dev`/`main`)
+
+  - No mechanism for a feature branch in the main directory without full pair-mode
+
+  - When a `feature/` branch is in a worktree, main directory is on `dev` — `.issues/`
+  edits land on `dev`
+
+  - Pair mode implies synchronous collaboration, not issue-tracking lifecycle
+
+
+  ### Root Cause
+
+
+  Git worktrees cannot have the same branch checked out in two locations. `.issues/`
+  files and code files have different visibility requirements but share one branching
+  mechanism.
+
+
+  ## Fix Approach
+
+
+  ### Track Branch Model
+
+
+  A `track/<N>-<slug>` branch checked out in the main directory, carrying `.issues/`
+  files only. A `feature/<N>-<slug>` branch in a worktree, carrying code only. **Path
+  isolation guarantee**: track branches only touch `.issues/`, feature branches only
+  touch code — merges between them are always clean.
+
+
+  ### Robustness Against PR Rejection
+
+
+  - Track branch persists across PR iterations — it is NOT deleted when a feature
+  PR is rejected
+
+  - Developer revises spec on track branch, creates new feature branch, track merges
+  cleanly
+
+  - Abandoned features: track branch merged to `dev` as spec/draft history, or deleted
+  if truly unwanted
+
+
+  ### Auto-Commit Mechanism
+
+
+  - `session-enforcement.ts` auto-commits `.issues/` changes to track branch before
+  branch switches and on session start
+
+  - Developer can edit `.issues/` files directly — auto-commit on next session or
+  branch switch
+
+
+  ### Workflow Gate Integration
+
+
+  - `pre-work`: merge track → feature (brings `.issues/` into feature base)
+
+  - `review-prep`: merge track → feature (brings latest `.issues/` into PR)
+
+  - `cleanup`: merge track → dev, then delete track branch
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion |
+
+  |----|-----------|
+
+  | SC-1 | `local-issues create` auto-creates `track/<N>-<slug>` branch |
+
+  | SC-2 | `.issues/` edits auto-committed to track branch before branch switches
+  |
+
+  | SC-3 | `.issues/` edits auto-committed on session start |
+
+  | SC-4 | `pre-work` merges track into feature base |
+
+  | SC-5 | `review-prep` merges latest track into feature before push |
+
+  | SC-6 | Rejected PR does not lose `.issues/` history |
+
+  | SC-7 | Abandoned feature preserves `.issues/` history in git |
+
+  | SC-8 | Path isolation: track and feature branches never produce merge conflicts
+  |
+
+  | SC-9 | `session-init` emits `track.branch` when track branch is active |
+
+  | SC-10 | Developer can edit `.issues/` files directly without agent involvement
+  |
+
+
+  Full spec with risk analysis, edge cases, and coexistence with pair mode: see local
+  issue `.issues/open/002-fix-issues-workflow-requires-pair/spec.md`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/60
+updated_at: '2026-12-03T18:37:29+00:00'
