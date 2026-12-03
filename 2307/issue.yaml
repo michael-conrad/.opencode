@@ -1,4 +1,81 @@
 labels:
 - approved-for-pr
 - spec-cleared
-updated_at: '2026-08-21T05:19:22+00:00'
+updated_at: '2026-12-03T18:59:05+00:00'
+body: '> **Full spec and artifacts: [`.opencode/.issues/2307/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2307)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2307/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  `construct_compare_url()` in `skills/git-workflow/enforcement/url_validation.sh`
+  hardcodes `local base="dev"` (line 18), producing compare URLs that target a non-existent
+  `dev` branch instead of the trunk. The repository uses trunk-based development where
+  the default branch is `master` (the remote HEAD branch). This yields incorrect compare/validation
+  URLs for every PR workflow.
+
+
+  ## Scope
+
+
+  - Replace the hardcoded `local base="dev"` with dynamic resolution of the remote
+  HEAD branch (`$DEFAULT_BRANCH`).
+
+  - Preserve the `--base` explicit override so callers can still pass an explicit
+  base.
+
+  - Fall back to `main` when the remote HEAD branch cannot be determined (e.g. no
+  remote).
+
+  - Preserve `set -euo pipefail`, owner/repo character-match verification, and error
+  returns.
+
+
+  **Out of scope:**
+
+  - `validate_pr_body()` — not modified by this fix.
+
+  - URL format changes — the compare URL template is unchanged; only the base default
+  resolution changes.
+
+
+  ## Approach
+
+
+  Replace the static base default with the codebase''s established `DEFAULT_BRANCH`
+  resolution pattern (`git remote show origin 2>/dev/null | sed -n "s/.*HEAD branch:
+  //p"` with a `main` fallback), used across 10+ skill task files. Base resolution
+  order: explicit `--base` override → dynamic remote HEAD branch → `main` fallback.
+  The change is confined to the base defaulting logic in `construct_compare_url()`
+  and is verified behaviorally by sourcing the module and invoking it against a controlled
+  git remote.
+
+
+  ## Impact
+
+
+  - **Risk 1:** Dynamic resolution adds a subprocess call per invocation. Mitigation:
+  acceptable for a validation utility; matches the established pattern.
+
+  - **Risk 2:** `--base` override could be accidentally removed. Mitigation: SC-2
+  behavioral test guards the override.
+
+  - **Risk 3:** Environments without a remote could produce an empty base. Mitigation:
+  SC-3 `main` fallback.
+
+
+  **Dependencies:** None — single-file, single-function change with no in-repo callers.
+
+
+  **Call to action:** Approve this spec to proceed with the fix.
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2307
