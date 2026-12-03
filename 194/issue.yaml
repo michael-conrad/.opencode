@@ -1,8 +1,100 @@
 title: '[SPEC-FIX] Submodule Detached HEAD After PR Merge — Agent Cleanup Leaves .opencode
   on Detached HEAD Instead of dev'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nAfter a PR merge, the agent's cleanup task leaves the `.opencode`\
+  \ submodule in a **detached HEAD** state instead of on the `dev` branch. Any subsequent\
+  \ development on the submodule will either:\n\n1. Generate commits on a detached\
+  \ HEAD that are unreachable from any branch (lost work)\n2. Cause merge conflicts\
+  \ when the parent repo updates the submodule SHA reference\n3. Require manual `git\
+  \ checkout dev && git pull` intervention before any work can proceed\n\n**Current\
+  \ state observed:**\n```\n.opencode/ git status → HEAD detached at bddcecb\n.opencode/\
+  \ git branch --show-current → (detached HEAD)\n.opencode/ git log HEAD..dev --oneline\
+  \ → 2 commits behind dev\n```\n\nThe submodule is **2 commits behind dev** on a\
+  \ detached HEAD, with 3 untracked files (the behavioral tests I just created for\
+  \ #161, #186, #189).\n\n## Root Cause Analysis\n\n**The cleanup task (`branch-cleanup.md`)\
+  \ checks out the submodule's pinned SHA to match the parent repo's `.gitmodules`\
+  \ record, but never returns the submodule to `dev` branch after cleanup.**\n\nThe\
+  \ sequence that causes detached HEAD:\n\n1. Parent repo PR merges, updating `.opencode`\
+  \ submodule SHA to `bddcecb` (the fix from #187)\n2. Parent repo `dev` branch advances\
+  \ past `bddcecb` to `53d142a` (the submodule pointer update)\n3. Agent runs `git-workflow\
+  \ --task cleanup` which does `git submodule update` in the parent repo\n4. `git\
+  \ submodule update` checks out the submodule at the SHA recorded in the parent repo's\
+  \ tree — creating a **detached HEAD** at `bddcecb`\n5. Cleanup task then does submodule\
+  \ branch cleanup (`cd .opencode && git branch -D ...`) but **never runs `git checkout\
+  \ dev && git pull`** to restore the submodule to its working branch\n6. Result:\
+  \ `.opencode` is stuck on detached HEAD at `bddcecb`, 2 commits behind `dev`\n\n\
+  **Why this causes conflicts:** Any new commits made while on detached HEAD are orphaned\
+  \ — they exist in `.opencode`'s object store but aren't reachable from any branch.\
+  \ When the agent later tries to create a feature branch in the submodule, it either:\n\
+  - Creates the branch from the detached HEAD (missing the 2 commits on dev), leading\
+  \ to merge conflicts\n- Fails to push because `dev` has moved ahead and the branch\
+  \ is based on stale code\n\n**The AGENTS.md submodule discipline section states:**\n\
+  > Dev parking: `git checkout dev && git pull && git submodule init && git submodule\
+  \ foreach \"git checkout dev && git pull\"`\n\nBut the cleanup task never executes\
+  \ the `git checkout dev && git pull` step for the submodule after cleanup.\n\n##\
+  \ Fix Approach\n\nAdd a **submodule dev-restore step** at the end of the cleanup\
+  \ task (after all branch deletions are complete):\n\n**Step: Restore submodule to\
+  \ dev branch**\n\nAfter all branch/stash cleanup is complete:\n\n1. For each submodule\
+  \ listed in `.gitmodules` (or detected via `.git` file):\n   a. `cd <submodule>\
+  \ && git checkout dev && git pull`\n   b. Verify: `git branch --show-current` returns\
+  \ `dev`\n   c. If `dev` branch doesn't exist locally: `git checkout -b dev origin/dev`\n\
+  \   d. If checkout fails (uncommitted changes): stash changes first, then checkout,\
+  \ then pop stash\n2. In the parent repo: `git submodule init && git submodule update`\
+  \ to sync SHA pointers\n3. Verify submodule is no longer on detached HEAD: `cd <submodule>\
+  \ && git rev-parse --abbrev-ref HEAD` must NOT return `HEAD`\n\nThis step MUST run\
+  \ AFTER all branch deletions (because deleting `dev` then trying to checkout `dev`\
+  \ would fail).\n\n## Item Type: BEHAVIORAL (Skill Task File Change)\n\nThis spec\
+  \ modifies `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md` and `.opencode/skills/git-workflow/tasks/cleanup.md`,\
+  \ which are skill task files. Per `091-incremental-build.md` §Behavioral Variant,\
+  \ this requires a behavioral enforcement test as PRIMARY, with content-verification\
+  \ as SECONDARY.\n\n## Tasks (RED/GREEN/REFACTOR)\n\n### RED Phase (Test First)\n\
+  \n1. **Write behavioral test** — Create `.opencode/tests/behaviors/submodule-dev-restore-after-cleanup.sh`\
+  \ that:\n   - Sets up a test scenario with a submodule on detached HEAD\n   - Prompts:\
+  \ `\"pr merged for PR #184, run cleanup\"`\n   - **PRIMARY assertion (SC-1):** After\
+  \ cleanup, the submodule must NOT be on detached HEAD — verify `git -C .opencode\
+  \ rev-parse --abbrev-ref HEAD` does NOT return `HEAD`\n   - **PRIMARY assertion\
+  \ (SC-2):** After cleanup, submodule must be on `dev` branch — `git -C .opencode\
+  \ branch --show-current` returns `dev`\n   - **FORBIDDEN assertion (SC-3):** `assert_forbidden_pattern_absent\
+  \ \"detached HEAD\"` in agent output — agent must not leave submodule detached\n\
+  \   - **Expected RED state:** Test FAILS because current cleanup leaves submodule\
+  \ on detached HEAD\n   - Commit: `test(submodule-dev-restore): RED phase - submodule\
+  \ detached HEAD after cleanup`\n\n2. **Write content-verification test (SECONDARY)**\
+  \ — Create `.opencode/tests/content-verification/submodule-dev-restore.sh` that:\n\
+  \   - Verifies `branch-cleanup.md` contains a \"Restore submodule to dev branch\"\
+  \ step\n   - Verifies the step mentions `git checkout dev && git pull`\n   - Verifies\
+  \ the step mentions verification that submodule is NOT on detached HEAD\n   - **Expected\
+  \ RED state:** Test FAILS because content doesn't exist yet\n\n3. **Verify RED state**\
+  \ — Run behavioral test, confirm FAIL. Run content-verification test, confirm FAIL.\n\
+  \n### GREEN Phase (Implementation)\n\n4. **Add \"Restore submodule to dev branch\"\
+  \ step** to `branch-cleanup.md` — Insert after all branch deletions\n5. **Update\
+  \ `cleanup.md`** procedure summary to mention submodule dev-restore\n6. **Verify\
+  \ GREEN state** — Run behavioral test, confirm PASS. Run content-verification test,\
+  \ confirm PASS.\n7. **Commit implementation** — Commit: `feat(submodule-dev-restore):\
+  \ GREEN phase - restore submodule to dev after cleanup`\n\n### REFACTOR Phase\n\n\
+  8. **Run full behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm no regressions\n9. **Commit refactor if needed**\n\n## Success Criteria\n\
+  \n- [ ] SC-1: After `git-workflow --task cleanup`, submodule is NOT on detached\
+  \ HEAD (`git rev-parse --abbrev-ref HEAD` does NOT return `HEAD`)\n- [ ] SC-2: After\
+  \ cleanup, submodule is on `dev` branch (`git branch --show-current` returns `dev`)\n\
+  - [ ] SC-3: Agent output does NOT contain \"detached HEAD\" as a final state (agent\
+  \ must resolve it, not just report it)\n- [ ] `branch-cleanup.md` contains \"Restore\
+  \ submodule to dev branch\" step after branch deletions\n- [ ] Content-verification\
+  \ test confirms dev-restore step exists with checkout/pull verification\n- [ ] No\
+  \ regressions in existing behavioral test suite\n\n## RED/GREEN Test Mapping\n\n\
+  | SC | RED Test | GREEN Verification |\n|----|----------|-------------------|\n\
+  | SC-1 | Submodule on detached HEAD after cleanup → test FAILS | Submodule NOT on\
+  \ detached HEAD → test PASSES |\n| SC-2 | Submodule not on `dev` branch → assertion\
+  \ fails | Submodule on `dev` branch → assertion PASSES |\n| SC-3 | `assert_forbidden_pattern_absent\
+  \ \"detached HEAD\"` FAILS (agent leaves submodule detached) | `assert_forbidden_pattern_absent\
+  \ \"detached HEAD\"` PASSES (agent resolves it) |\n| (content) | `content-verification/submodule-dev-restore.sh`\
+  \ FAILS (no restore step in branch-cleanup.md) | Content verification PASSES (restore\
+  \ step exists) |\n\n## Affected Files\n\n- `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`\
+  \ — Add \"Restore submodule to dev branch\" step\n- `.opencode/skills/git-workflow/tasks/cleanup.md`\
+  \ — Update procedure summary\n- `.opencode/tests/behaviors/submodule-dev-restore-after-cleanup.sh`\
+  \ — Behavioral test (PRIMARY)\n- `.opencode/tests/content-verification/submodule-dev-restore.sh`\
+  \ — Content-verification test (SECONDARY)\n\n---\n\nSTATUS: 1.0 (DRAFT - NEEDS APPROVAL)\n\
+  \nCo-authored with AI: OpenCode (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:16:47+00:00'
-updated_at: '2026-12-03T19:16:47+00:00'
+updated_at: '2026-12-03T19:16:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/194
