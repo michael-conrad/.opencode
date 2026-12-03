@@ -1,7 +1,97 @@
 title: '[SPEC] Unify session-init repo identity output'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\n`session-init` emits repo identity in two disjoint sections with\
+  \ incompatible formats:\n\n1. **Flat dotted keys** (primary): `github.owner`, `github.repo`,\
+  \ `github.platform: github` (hardcoded)\n2. **YAML list** (submodules): `owner`,\
+  \ `repo`, `platform: github.com` (raw hostname) — different key names, different\
+  \ platform value\n\nThree DRY violations drive this:\n- `parse_repo_url()` parses\
+  \ a URL, then `parse_git_remote_url()` and `resolve_identity()` re-parse the same\
+  \ URL through different wrappers\n- `resolve_identity()` hardcodes `\"github\"`\
+  \ instead of using the hostname\n- `emit_subfolder_mappings()` duplicates parsing\
+  \ with yet another code path\n\nAdditional problems:\n- `github.platform` value\
+  \ `\"github\"` is a hardcoded identifier, not the actual hostname from the remote\
+  \ URL\n- The sub-folder section uses different key names (`owner`, `repo`) than\
+  \ the primary section (`github.owner`, `github.repo`)\n- `github.identity_source`\
+  \ is routing logic, not repo identity\n- `gitbucket.*` output conflates credential\
+  \ status with repo identity\n- Credential status is action-oriented (can I make\
+  \ this API call?), not identity — it changes on token rotation\n\n## Current Output\
+  \ (Disjoint)\n\n```\ngithub.owner: michael-conrad\ngithub.repo: opencode-config\n\
+  github.platform: github\ngithub.identity_source: root\ndev.name: Michael Conrad\n\
+  dev.email: m.conrad.202@gmail.com\nbranch: feature/691-816-content-gate-local-issues\n\
+  Remote: git@github.com:michael-conrad/opencode-config.git\ngithub.html_url: https://github.com/\n\
+  Worktrees: .worktrees/main/\nsrclight.project: opencode-config\nSrclight: indexed\n\
+  ## Sub-folder Repo Mappings\nsubmodules:\n  - path: .opencode\n    owner: michael-conrad\n\
+  \    repo: .opencode\n    platform: github.com\n    url: git@github.com:michael-conrad/.opencode.git\n\
+  ```\n\nThree format inconsistencies:\n1. **Layout**: flat `key: value` vs nested\
+  \ YAML list\n2. **Key names**: `github.owner`/`github.repo` vs bare `owner`/`repo`\n\
+  3. **Platform value**: `\"github\"` (hardcoded) vs `\"github.com\"` (raw hostname)\n\
+  \n## Proposed Output (Unified)\n\n```yaml\n## Repo Information\n# Match file path\
+  \ to entry for owner/repo/platform values.\n- path: .\n  owner: michael-conrad\n\
+  \  repo: opencode-config\n  platform: github.com\n  url: git@github.com:michael-conrad/opencode-config.git\n\
+  - path: .opencode\n  owner: michael-conrad\n  repo: .opencode\n  platform: github.com\n\
+  \  url: git@github.com:michael-conrad/.opencode.git\n```\n\nOne section, one schema,\
+  \ bare keys, raw hostname from URL, no nesting, no hardcoded platform identifiers.\n\
+  \n### Design Decisions\n\n| Decision | Choice | Rationale |\n|----------|--------|-----------|\n\
+  | Key format | Bare `owner`, `repo`, `platform` | No fake scope prefix; self-documenting\
+  \ comment handles convention |\n| `platform` value | Raw hostname from URL | No\
+  \ hardcoding; `github.com` not `github` |\n| `branch` | Omitted | Changes during\
+  \ implementation, not a fixed identity field |\n| `identity_source` | Omitted |\
+  \ Routing logic, not repo identity; handled by skills/tasks |\n| Credential status\
+  \ | Omitted | Action-oriented, not identity; tooling handles it |\n| `github.html_url`\
+  \ | Omitted | Derivable from platform+owner+repo |\n| `Remote:` line | Omitted |\
+  \ Redundant with `url` |\n| `srclight.project` | Omitted | Not repo identity; srclight\
+  \ tooling derives it |\n| Format | Flat YAML list with `- path:` entries | No nesting\
+  \ avoids submodule mislabeling |\n| Preamble comment | Two lines explaining the\
+  \ convention | Self-documenting, no separate guideline lookup needed |\n\n## Removed\
+  \ Functions\n\n| Function | Fate | Reason |\n|----------|------|--------|\n| `parse_git_remote_url()`\
+  \ | Remove | Thin wrapper, discards platform |\n| `is_github_remote()` | Remove\
+  \ | Hardcodes platform check |\n| `is_gitbucket_remote()` | Remove | Was `not is_github_remote()`\
+  \ |\n| `resolve_identity()` | Remove | Hardcodes `\"github\"`, re-parses URL |\n\
+  | `parse_gitbucket_url()` | Remove | Special-case with .env base_url lookup |\n\
+  | `get_linked_repo_dirs()` | Fold into unified collector | |\n| `emit_subfolder_mappings()`\
+  \ | Remove | Subsumed by unified section |\n| GitBucket credential probing | Remove\
+  \ from identity output | Credential status is tooling's job |\n\n## Kept Function\n\
+  \n| Function | Change |\n|----------|--------|\n| `parse_repo_url()` | Keep as-is\
+  \ — canonical URL parser, returns `(owner, repo, platform)` correctly from raw hostname\
+  \ |\n\n## New Function\n\n`collect_repo_info()` — single entry point that:\n\n1.\
+  \ **Root entry**: `git remote get-url origin` + `parse_repo_url()`, local-only fallback\
+  \ (`owner: \"(none)\"`, `repo: \"(none)\"`, `platform: \"local\"`, `url: \"(none)\"\
+  `)\n2. **Subdirectory scan**: `os.listdir()` for immediate subdirs with `.git` entries\
+  \ (file or directory), `git -C <dir> remote get-url origin` + `parse_repo_url()`\
+  \ for each, excluding repos with same owner/repo as parent (worktrees)\n3. **Emits**\
+  \ single `## Repo Information` section with preamble comment\n\n## Removed Output\
+  \ Lines\n\n| Old output | Fate |\n|------------|------|\n| `github.owner` / `github.repo`\
+  \ / `github.platform` | Replaced by `owner`/`repo`/`platform` in YAML entries |\n\
+  | `github.html_url` | Remove — derivable |\n| `github.identity_source` | Remove\
+  \ — routing logic, not identity |\n| `gitbucket.*` | Remove — credential status\
+  \ is tooling's job |\n| `## Sub-folder Repo Mappings` section | Replaced by flat\
+  \ YAML list |\n| `Remote:` diagnostic line | Remove — redundant with `url` |\n|\
+  \ `srclight.project` / `Srclight:` | Remove — not repo identity |\n\n## Retained\
+  \ Output (Outside Repo Information)\n\nThese remain as top-level dotted keys — they're\
+  \ developer/workspace identity, not repo identity:\n\n```\ndev.name: Michael Conrad\n\
+  dev.email: m.conrad.202@gmail.com\n```\n\n## Downstream Impact\n\nSkills and guidelines\
+  \ that reference the old `github.owner`/`github.repo`/`github.platform` dotted keys\
+  \ need updating to read from the `## Repo Information` section by matching file\
+  \ path to entry. The skill/task routing layer handles platform-to-tool mapping.\n\
+  \nFiles likely needing updates:\n- `.opencode/guidelines/060-tool-usage.md` §9 (Identity\
+  \ Source Semantics)\n- `.opencode/guidelines/000-critical-rules.md` (submodule routing\
+  \ references)\n- `.opencode/skills/issue-operations/` (platform routing)\n- `.opencode/plugins/session-enforcement.ts`\
+  \ (if it parses session-init output)\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type |\n|----|-----------|---------------|\n| SC-1 | session-init emits\
+  \ single `## Repo Information` section with uniform schema | `string` |\n| SC-2\
+  \ | No `github.*` flat keys in session-init output | `string` |\n| SC-3 | No `##\
+  \ Sub-folder Repo Mappings` section in output | `string` |\n| SC-4 | `platform`\
+  \ values are raw hostnames (e.g., `github.com` not `github`) | `string` |\n| SC-5\
+  \ | `parse_repo_url()` is the only URL parser — all others removed | `string` |\n\
+  | SC-6 | Root repo entry has `path: .` | `string` |\n| SC-7 | Submodule/subdirectory\
+  \ entries have `path:` matching their directory name | `string` |\n| SC-8 | Preamble\
+  \ comment present with routing convention explanation | `string` |\n| SC-9 | No\
+  \ `identity_source`, `branch`, credential status, `html_url`, or `srclight` fields\
+  \ in repo info | `string` |\n| SC-10 | Local-only repo (no remote) produces entry\
+  \ with `owner: \"(none)\"`, `repo: \"(none)\"`, `platform: \"local\"`, `url: \"\
+  (none)\"` | `string + behavioral` |\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5)"
 created_at: '2026-12-03T20:06:46+00:00'
-updated_at: '2026-12-03T20:06:46+00:00'
+updated_at: '2026-12-03T20:06:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/832
