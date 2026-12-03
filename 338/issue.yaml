@@ -1,7 +1,41 @@
 title: '[PHASE] Phase 6: Results Summary and LaTeX Paper'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #300
+
+
+  ## Phase 6: Results Summary and LaTeX Paper
+
+
+  **Why this phase exists:** Raw result files must be aggregated into analysis-ready
+  formats, and the paper must communicate findings to stakeholders. This is the deliverable
+  phase.
+
+
+  **What it must accomplish:**
+
+  - Generate aggregate.jsonl (concatenated results) and summary.json (per-model aggregates)
+
+  - Handle partial results: if &lt;36 results, generate partial-results.md with gap
+  analysis
+
+  - Write LaTeX paper: abstract, methodology, results (tables, charts), analysis,
+  recommendations
+
+  - Compile with xelatex, verify PDF generation
+
+
+  **Dependencies:** Phases 2-5 (all results collected)
+
+
+  **Tasks:**
+
+  - Task 7: Generate Summary Artifacts
+
+  - Task 8: Write LaTeX Paper
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:28:23+00:00'
-updated_at: '2026-12-03T19:28:23+00:00'
+updated_at: '2026-12-03T19:28:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/338
