@@ -1,7 +1,12 @@
 title: '[SPEC] Model Benchmarking for Skill Deck Test Suite — Paper and Infrastructure'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: Superseded by the current behavioral testing approach. The model benchmarking
+  infrastructure envisioned here (test-model.sh, SPECIFY→EXECUTE→JUDGE protocol, scratch
+  git repo pattern) was never implemented. Current behavioral tests use `opencode-cli
+  run` via the `with-test-home` wrapper with `helpers.sh` assertion functions, which
+  covers the practical needs. If benchmarking is needed in the future, a fresh spec
+  should be created.'
 created_at: '2026-12-03T19:24:51+00:00'
-updated_at: '2026-12-03T19:24:51+00:00'
+updated_at: '2026-12-03T19:24:56+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/298
