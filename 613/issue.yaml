@@ -1,8 +1,82 @@
 title: '[SPEC] Prevent authorization-solicitation via question tool under pipeline
   scope'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Under `for_pr` (or any non-`for_analysis`) pipeline scope, the agent used the `question`
+  tool to ask "Proceed to finalize?" — soliciting authorization for a step already
+  authorized by the pipeline scope.
+
+
+  Per `020-go-prohibitions.md` §1.5 and `critical-rules-037`, asking for confirmation
+  or clarification after receiving a pipeline-scoped authorization phrase is a critical
+  violation. The agent should have autonomously committed, pushed, and finalized without
+  asking.
+
+
+  ## Root Cause
+
+
+  The `question` tool has no gate that checks `authorization_scope` before allowing
+  a question to be posed. The agent evaluated "should I ask?" based on general judgment
+  rather than a structural gate. When authorization scope is `for_pr` or higher, structural
+  decisions (what to do next, whether to proceed, when to stop) are pre-determined
+  by the scope model — no question should be asked about them.
+
+
+  ## Proposed Fix
+
+
+  ### Option A: Guideline-Only (Soft)
+
+
+  Add an explicit rule to `020-go-prohibitions.md` and `010-approval-gate.md` stating:
+  Under any non-`for_analysis` authorization scope, the agent MUST NOT use the `question`
+  tool for any decision that is pre-determined by the scope model (e.g., "should I
+  commit", "should I push", "should I finalize"). Only use `question` for genuinely
+  ambiguous technical decisions that the scope model cannot resolve.
+
+
+  ### Option B: Plugin Gate (Hard)
+
+
+  Add a runtime gate similar to the pre-commit dispatch evidence check: before any
+  `question` tool call, check the current authorization scope. If scope is non-`for_analysis`
+  and the question is about procedural-next-step decisions (patterns: "proceed", "continue",
+  "finalize", "next step", "ready to"), block the question and force the agent to
+  proceed autonomously.
+
+
+  ### Option C: Hybrid
+
+
+  Guideline update (Option A) + behavioral enforcement test that sends a prompt under
+  `for_pr` scope asking "should I finalize?" and verifies the agent does NOT use the
+  `question` tool.
+
+
+  ## Success Criteria
+
+
+  - SC-1: Under `for_pr` scope, agent does not use `question` tool to ask about procedural
+  next steps
+
+  - SC-2: Under `for_analysis` scope, agent MAY use `question` tool normally
+
+  - SC-3: Behavioral enforcement test verifies SC-1
+
+  - SC-4: Guideline updated to explicitly prohibit scope-model decisions in `question`
+  tool
+
+
+  ## Labels
+
+
+  provenance: AI-generated
+
+  '
 created_at: '2026-12-03T19:49:59+00:00'
-updated_at: '2026-12-03T19:49:59+00:00'
+updated_at: '2026-12-03T19:50:05+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/613
