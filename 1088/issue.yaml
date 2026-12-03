@@ -1,0 +1,8 @@
+title: '[BUG] Mutation commands validate qualified form but do not route to target
+  repo'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:16:49+00:00'
+updated_at: '2026-12-03T20:16:49+00:00'
