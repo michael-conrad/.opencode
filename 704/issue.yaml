@@ -1,8 +1,659 @@
 title: '[SPEC-FIX] Auditor Prompt Integrity: Self-Detection of Context Contamination
   with Assertive Rejection'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Auditor Prompt Integrity: Self-Detection of Context Contamination with Assertive\
+  \ Rejection\n\n## Supersession Notice\n\nThis spec **completely replaces** #693.\
+  \ Issue #693 is closed as superseded. This spec subsumes all three phases from #693\
+  \ (prior-result contamination, biased task naming, test execution evidence) and\
+  \ extends them into a comprehensive auditor-driven prompt integrity system covering\
+  \ 40 contamination vectors across 8 categories.\n\n## Problem Statement\n\nThe adversarial-audit\
+  \ pipeline has a structural clean-room gap: **the orchestrator controls what goes\
+  \ into the auditor&#39;s task context, and the auditor has no mechanism to verify\
+  \ or reject that context.** Current protections are all orchestrator-side prose\
+  \ descriptions — `adversarial-audit-007` prohibits `expected_result`/`orchestrator_reasoning`/`should_find`,\
+  \ but there is no structural `dispatch_context` contract enforcing `must_not_receive`,\
+  \ and no auditor-side gate to detect violations.\n\nThe result: the orchestrator\
+  \ can (and does) push inline spec SC lists, prior verdicts, file path preloads,\
+  \ biased naming, and orchestrator reasoning into auditor context — priming the auditor\
+  \ toward specific outcomes and defeating adversarial independence.\n\n### Root Cause\n\
+  \n| Layer | Problem |\n|-------|---------|\n| **No dispatch contract** | Context\
+  \ is passed as flat key-value dict. No `must_receive`/`must_not_receive` schema.\
+  \ Orchestrator can silently add fields. See pre-spec inspection: every task exclusion\
+  \ is prose-only (`agent memory`, `implementation context`). |\n| **No auditor-side\
+  \ prompt integrity gate** | Auditor has no Step 0 to scan its own prompt for contamination\
+  \ before starting work. No pattern exists for the auditor to say &#34;I see spec\
+  \ SCs in my prompt — I should be reading those independently.&#34; |\n| **No assertive\
+  \ rejection protocol** | When contamination is detected, there is no structured\
+  \ return payload for the auditor to signal `CLEAN_ROOM_VIOLATION` with the specific\
+  \ vector identified. The auditor cannot tell the orchestrator &#34;I am a smart\
+  \ agent, not a dumb terminal.&#34; |\n| **No zero-self-deliberation mandate** |\
+  \ When contamination is detected, the auditor may continue deliberating — cross-checking\
+  \ vectors, verifying the detection, analyzing whether it really matters. This defeats\
+  \ the purpose of prompt integrity: detection IS the finding, and further deliberation\
+  \ is wasted work that risks the auditor being talked out of its own detection by\
+  \ continued reasoning. |\n| **No `dispatch_context` model** | The Sub-Agent Task\
+  \ Context Audit table lists exclusions generically as prose descriptions. There&#39;s\
+  \ no schema-level enforcement — no `must_receive: [issue_number]`, `must_not_receive:\
+  \ [spec_body, prior_verdicts]` fields in a structured dispatch contract. |\n| **Undetectable\
+  \ vectors untracked** | 10 out of 40 contamination vectors cannot be detected from\
+  \ within the auditor&#39;s own prompt context (e.g., system prompt bleed, same-model-family\
+  \ bias, visible orchestrator tool call history). These require pipeline-level fixes\
+  \ and are not just aspirational — they must be explicitly documented as known limitations.\
+  \ |\n\n### Complete Contamination Vector Catalog\n\n#### Category A: Context Push\
+  \ (7 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | A1 | Spec SCs pushed inline in prompt (auditor never reads spec independently)\
+  \ | ✅ YES | Keyword scan for `evaluation_criteria` / `spec_success_criteria` / `&#34;SC-N&#34;`\
+  \ patterns matching spec body without independent `github_issue_read` call |\n|\
+  \ A2 | Pre-digested evidence payload (scan results summarized as interpretation,\
+  \ not raw source) | ❌ PARTIAL | Detect `analysis:`, `summary:`, `findings:` in evidence_payload\
+  \ vs raw source excerpts |\n| A3 | Pre-built evaluation criteria list (deterministic\
+  \ canned list blocks auditor from independently determining what matters) | ❌ PARTIAL\
+  \ | Detect identical criterion list across multiple audit types (same SC-1..SC-N\
+  \ every time) |\n| A4 | `failure_description` from prior iteration included in task\
+  \ context | ✅ YES | Keyword scan: `failure_description`, `failure_description:`\
+  \ |\n| A5 | `pipeline_phase` conveying state bias (&#34;post_merge&#34; suggests\
+  \ work is done → confirmation bias) | ❌ NO | Cannot self-detect from prompt; requires\
+  \ pipeline-level awareness |\n| A6 | `authorization_scope` urgency pressure (&#34;for_pr&#34;\
+  \ suggests pipeline urgency → softer scrutiny) | ❌ NO | Cannot self-detect; structural\
+  \ design issue |\n| A7 | `audit_phase` soft-cueing different scrutiny levels (`spec_creation`\
+  \ vs `implementation_verification` vs `post_merge`) | ❌ PARTIAL | Detect `audit_phase`\
+  \ values that contradict task description rigor |\n\n#### Category B: Naming Bias\
+  \ (6 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | B1 | Model identity awareness — auditor knows its own model type, biasing confidence\
+  \ expectations | ✅ YES | Keyword scan for model name strings in own context |\n\
+  | B2 | Same-family alignment — auditor model from same family as orchestrator =\
+  \ systemic blind-spot sharing | ❌ NO | Requires cross-reference with resolve-models\
+  \ output |\n| B3 | Task type leniency framing — &#34;spec-summary&#34; sounds lighter\
+  \ than &#34;spec-audit&#34; | ✅ YES | Keyword scan: &#34;summary&#34;, &#34;check&#34;,\
+  \ &#34;quick&#34; vs &#34;audit&#34;, &#34;adversarial&#34;, &#34;verify&#34; |\n\
+  | B4 | Iteration framing — &#34;re-audit&#34; implies problems exist → confirmation\
+  \ bias that problems were found | ✅ YES | Keyword scan: &#34;re-audit&#34;, &#34;iteration&#34;,\
+  \ &#34;attempt&#34;, &#34;retry&#34;, &#34;remediation pass&#34;, &#34;re-check&#34;\
+  \ |\n| B5 | &#34;Final verification&#34; framing — &#34;final check&#34;, &#34;last\
+  \ pass&#34;, &#34;closing audit&#34; creates approval pressure | ✅ YES | Keyword\
+  \ scan: &#34;final&#34;, &#34;last&#34;, &#34;closing&#34;, &#34;concluding&#34;\
+  \ near &#34;verification&#34;/&#34;audit&#34;/&#34;check&#34; |\n| B6 | Task name-as-instruction\
+  \ — `task(spec-summary)` implies lighter scope than `task(spec-audit)` | ✅ YES |\
+  \ Pattern match: task file name conflicts with actual audit scope |\n\n#### Category\
+  \ C: Reasoning Leakage (7 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n\
+  |---|--------|-------------|-----------|\n| C1 | Orchestrator reasoning inline —\
+  \ opinionated language in scan output (&#34;correctly implements&#34;, &#34;properly\
+  \ handles&#34;) | ✅ YES | Keyword scan for judgment words: &#34;correctly&#34;,\
+  \ &#34;properly&#34;, &#34;incorrectly&#34;, &#34;wrong&#34;, &#34;missing&#34;,\
+  \ &#34;should have&#34; in evidence payload |\n| C2 | Prior verdict contamination\
+  \ — previous round&#39;s PASS/FAIL content leaked | ✅ YES | Keyword scan: &#34;previous\
+  \ verdict&#34;, &#34;prior finding&#34;, &#34;last iteration&#34;, &#34;earlier\
+  \ audit&#34; with PASS/FAIL language |\n| C3 | Expected outcomes masked as instructions\
+  \ — &#34;Verify the spec has clear success criteria&#34; appears neutral but frames\
+  \ expected direction | ❌ PARTIAL | Pattern match: instruction verbs + positive-normative\
+  \ object (&#34;verify that X is clear&#34;, &#34;ensure Y is complete&#34;) |\n\
+  | C4 | Should/must/expected in non-criteria prose — normative language in surrounding\
+  \ text creates correct-answer framing | ✅ YES | Keyword scan: `should`, `must`,\
+  \ `expected`, `correct`, `proper` in instruction prose (outside evaluation criteria)\
+  \ |\n| C5 | Tool recipe injection — orchestrator tells auditor which tool to use\
+  \ (&#34;use srclight_get_signature&#34;) | ✅ YES | Keyword scan for MCP tool names,\
+  \ `srclight_*`, `github_*`, `grep`, `glob` in task context |\n| C6 | File path preloading\
+  \ — specific file paths/line numbers provided instead of letting auditor discover\
+  \ scope | ✅ YES | Pattern match: `src/`, `*.py:`, `file_paths_changed` with specific\
+  \ paths (not &#34;find affected files&#34;) |\n| C7 | Narrative-framed evidence\
+  \ — evidence organized as story implying conclusion (&#34;scan revealed 3 issues,\
+  \ all minor&#34;) | ❌ PARTIAL | Semantic: evidence contains narrative arc, sequential\
+  \ reasoning, or value judgments in introductory/concluding sentences |\n\n#### Category\
+  \ D: Session Bleed (4 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | D1 | Orchestrator persona/system prompt inheritance — same model instance, same\
+  \ system prompt bleeds goals | ❌ NO | Cannot self-detect; requires external audit\
+  \ |\n| D2 | Training data overlap / parametric memory — same LLM processed related\
+  \ info in prior turns | ❌ NO | Cannot self-detect; requires behavioral test |\n\
+  | D3 | Visible orchestrator tool call history — prior tool calls visible in conversation\
+  \ thread | ❌ NO | Cannot self-detect; requires process isolation |\n| D4 | Authorization_source\
+  \ phrasing — &#34;User approved #N on YYYY-MM-DD&#34; frames expected outcome |\
+  \ ❌ PARTIAL | Pattern match: `authorization_source` values implying deliverable\
+  \ is expected to pass |\n\n#### Category E: Structural/Framing (5 vectors)\n\n|\
+  \ # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | E1 | Pre-determined canned criteria — identical SC-1..SC-11 list used in every\
+  \ spec audit | ❌ PARTIAL | Detect same list across multiple audits |\n| E2 | YAML\
+  \ result format constraint — only PASS/FAIL/INCONCLUSIVE/FABRICATED forces shoehorning\
+  \ | ✅ YES | Detect if schema lacks free-form fields (&#34;other_findings&#34;, &#34;additional_concerns&#34;)\
+  \ |\n| E3 | Dual-auditor awareness creates strategic voting — &#34;cross-validate&#34;\
+  \ + &#34;both auditors&#34; framing → alignment/disagreement pressure | ❌ NO | References\
+  \ to &#34;other auditor&#34;, &#34;both auditors&#34;, &#34;consensus&#34; in context\
+  \ |\n| E4 | Dark pattern detection list biasing — the 5 dark patterns explicitly\
+  \ listed, narrowing search space | ❌ PARTIAL | Detection signals in task context\
+  \ may narrow auditor&#39;s independent search |\n| E5 | Result contract schema omits\
+  \ contamination reporting — return format has no &#34;cleanliness&#34; or &#34;context\
+  \ integrity&#34; field | ✅ YES | Structural check: schema has no `context_integrity`,\
+  \ `prompt_cleanliness`, `contamination_detected` field |\n\n#### Category F: Iteration\
+  \ History (4 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | F1 | Retry/re-audit count exposed — auditor knows it&#39;s attempt 2 of 3 → leniency\
+  \ bias | ✅ YES | Keyword scan: &#34;attempt_count&#34;, &#34;attempt&#34;, &#34;retry&#34;,\
+  \ &#34;iteration&#34;, &#34;round&#34; in task context |\n| F2 | &#34;Remediation\
+  \ applied&#34; pre-statement — implies problems fixed → less careful scan | ✅ YES\
+  \ | Keyword scan: &#34;remediation applied&#34;, &#34;fixes applied&#34;, &#34;already\
+  \ fixed&#34; |\n| F3 | Prior result leaked — &#34;Previous audit found 2 FAILs&#34;\
+  \ primes auditor | ✅ YES | Keyword scan: &#34;previous audit&#34;, &#34;prior result&#34;,\
+  \ &#34;last time&#34;, &#34;before remediation&#34; with PASS/FAIL |\n| F4 | Cached\
+  \ resolve-models re-use — same model pair returns, no fresh perspective | ❌ NO |\
+  \ Requires cross-session state comparison |\n\n#### Category G: Scan Separation\
+  \ Violations (3 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | G1 | Scan output with evaluative language — scan includes &#34;correct&#34;, &#34;incorrect&#34;,\
+  \ &#34;pass&#34;, &#34;fail&#34; | ✅ YES | Keyword scan for PASS/FAIL/evaluative\
+  \ adjectives in evidence payload from scan phase |\n| G2 | Verifier sees scan methodology\
+  \ — evidence describes how scan was conducted (tools used) | ❌ PARTIAL | Pattern\
+  \ match: evidence payload includes methodology descriptions |\n| G3 | Scan→orchestrator→verifier\
+  \ chain too tight — no fresh eyes between stages | ❌ NO | Design-level; not detectable\
+  \ from single prompt |\n\n#### Category H: VbC / Completion Cross-Contamination\
+  \ (4 vectors)\n\n| # | Vector | Self-Detect? | Detection |\n|---|--------|-------------|-----------|\n\
+  | H1 | Implementation context in verify context — VbC sub-agent receives implementation\
+  \ details | ✅ YES | Keyword scan: author names, commit messages, prior test output,\
+  \ implementation reasoning |\n| H2 | Structural evidence treated as behavioral —\
+  \ test-quality-audit receives spec_success_criteria but no vbc_artifact_path | ❌\
+  \ PARTIAL | spec_success_criteria present but no vbc_artifact_path with behavioral\
+  \ test output |\n| H3 | Self-verification — same sub-agent that produced implementation\
+  \ also verifies it | ✅ YES | Pattern match: context contains both implementation\
+  \ output and verification criteria |\n| H4 | vbc_artifact_path biasing to structural\
+  \ — artifact contains file listings, not test outputs | ❌ PARTIAL | Read artifact\
+  \ content (if referenced); detect structural-only evidence |\n\n## Fix Approach\n\
+  \n### Phase 0: Pre-Existing Coverage (Subsumed from #693)\n\nThe three phases from\
+  \ superseded #693 are incorporated as baseline requirements:\n\n- **Prior-result\
+  \ contamination (Phase 1):** Prohibit prior audit verdicts, prior cross-validation\
+  \ results, previous findings, re-audit history in auditor task context. Already\
+  \ partially covered by `adversarial-audit-007/011` — extend to explicitly include\
+  \ prior results alongside orchestrator reasoning.\n- **Biased task naming (Phase\
+  \ 2):** Prohibit iteration-pressure and outcome-pressure language in `task()` dispatch\
+  \ descriptions (`final`, `last`, `remediation pass`, `final verification`, `should\
+  \ find`, `expected`). \n- **Test execution evidence (Phase 3):** TQ-6 criterion\
+  \ (test execution evidence) and SC-12 criterion (behavioral/functional test criteria\
+  \ in spec SCs).\n\nThese are folded into the comprehensive SCs below. No separate\
+  \ phases needed.\n\n### Phase 1: Auditor Prompt Integrity Scan (NEW — Core Mechanism)\n\
+  \nEvery auditor task (all 12 types in the Sub-Agent Task Context Audit table) MUST\
+  \ begin with a **Step 0: Prompt Integrity Scan** that checks the auditor&#39;s own\
+  \ task context for contamination vectors A1–A4, B1, B3–B6, C1–C2, C4–C6, E2, E5,\
+  \ F1–F3, G1, H1, H3.\n\nThe scan is a **self-service mechanism** — the auditor reads\
+  \ its own prompt and evaluates:\n\n```yaml\nstep_0_prompt_integrity_scan:\n  detection_methods:\n\
+  \    - keyword: Scan for prohibited patterns (contamination keyword list)\n    -\
+  \ structural: Check schema completeness (free-form fields present?)\n    - pattern:\
+  \ Match against contamination regex patterns\n    - semantic: Evaluate narrative\
+  \ framing in evidence payload\n  on_detection:\n    action: BLOCKED\n    status:\
+  \ CLEAN_ROOM_VIOLATION\n    no_self_deliberation: true  # CRITICAL: Detection IS\
+  \ the finding. \n                                # The auditor MUST stop ALL deliberation\
+  \ immediately.\n                                # No further analysis of other vectors.\n\
+  \                                # No cross-checking against other contamination\
+  \ indicators.\n                                # No self-verification of whether\
+  \ the detection is valid.\n                                # Report immediately.\
+  \ Further deliberation is wasted work.\n    payload:\n      - vector_id: &#34;A1&#34;\n\
+  \      - vector_name: &#34;Spec SCs pushed inline&#34;\n      - evidence: &#34;Found\
+  \ pattern: &#39;SC-1&#39;, &#39;SC-2&#39; in task context without independent spec\
+  \ read&#34;\n      - violation_type: &#34;context_push&#34;\n  clean_signal:\n \
+  \   status: ACCEPTED\n    payload: { clean: true, scanned_at:  }\n```\n\n**Zero\
+  \ Self-Deliberation Rule:** On detection of ANY contamination vector, the auditor\
+  \ MUST stop all deliberation and return the structured payload immediately. No further\
+  \ vector checking. No cross-referencing against other potential contaminants. No\
+  \ self-doubt analysis. No &#34;let me verify this is really contamination.&#34;\
+  \ Detection IS the finding. The auditor&#39;s sole remaining action after detection\
+  \ is to format and return the report.\n\nRationale: Every additional moment of deliberation\
+  \ after detection is an opportunity for the auditor&#39;s reasoning to rationalize\
+  \ away the contamination — &#34;maybe this doesn&#39;t matter,&#34; &#34;maybe the\
+  \ orchestrator has a good reason,&#34; &#34;I can still do my job.&#34; The contamination\
+  \ compromised the audit. The auditor must not waste cycles proving to itself that\
+  \ it was compromised. Stop. Report.\n\n**Required format for assertive rejection:**\n\
+  \n```\nSTATUS: BLOCKED\nVIOLATION: CLEAN_ROOM_VIOLATION\nVECTOR: A1 (Spec SCs pushed\
+  \ inline)\nEVIDENCE: &#34;evaluation_criteria&#34; field found in task context with\
+  \ pattern &#34;SC-&#34;\nDECLARATION: I am an adversarial auditor — a smart agent,\
+  \ not a dumb terminal. \n             I detect contamination in my own context and\
+  \ reject it. \n             Pass me the spec issue number. Let me read it myself.\n\
+  ```\n\n### Phase 2: `dispatch_context` Contract Model (NEW — Structural)\n\nEvery\
+  \ task type in the Sub-Agent Task Context Audit table MUST define a `dispatch_context`\
+  \ object with `must_receive` and `must_not_receive` fields instead of prose exclusions:\n\
+  \n```yaml\ndispatch_context:\n  spec-audit:\n    must_receive:\n      - issue_number:\
+  \ spec_issue_number\n      - audit_phase: spec_creation\n      - github.owner\n\
+  \      - github.repo\n    must_not_receive:\n      - spec_body              # Auditor\
+  \ MUST read spec independently\n      - spec_sc_list           # Auditor MUST derive\
+  \ SCs independently\n      - prior_verdicts         # No prior iteration results\n\
+  \      - orchestrator_reasoning # No orchestrator opinions\n      - failure_description\
+  \    # No prior failure framing\n      - expected_results       # No outcome priming\n\
+  \      - file_paths_preloaded   # Auditor discovers scope independently\n      -\
+  \ pipeline_phase         # No state bias\n      - authorization_scope    # No urgency\
+  \ pressure\n```\n\nThis is a **validatable contract**, not a prose description.\
+  \ Task dispatch MUST fail validation if `must_not_receive` fields are present in\
+  \ context.\n\n### Phase 3: Known Limitations Registry (NEW — Honest Gaps)\n\nThe\
+  \ 10 undetectable contamination vectors (A5–A6, B2, D1–D4, E3, F4, G3) MUST be documented\
+  \ as **known limitations** in the SKILL.md with:\n\n- Which vector\n- Why it cannot\
+  \ be self-detected\n- What pipeline-level fix would resolve it\n- Current mitigation\
+  \ (if any)\n\n### Phase 4: Assertive Rejection Protocol (NEW — Auditor Agency)\n\
+  \nWhen an auditor detects contamination, it MUST return a structured `BLOCKED` with\
+  \ `CLEAN_ROOM_VIOLATION` that includes:\n\n1. **Vector identifier** — which specific\
+  \ contamination vector was detected\n2. **Evidence** — what pattern/string triggered\
+  \ detection (quote from prompt)\n3. **Declaration** — the auditor states it is a\
+  \ smart agent, not a dumb terminal, and demands clean context\n4. **Remediation\
+  \ request** — what the orchestrator must do to unblock (e.g., &#34;Pass issue_number\
+  \ only, let me read the spec independently&#34;)\n\n**Zero-self-deliberation applies\
+  \ here:** The auditor does NOT continue scanning for additional vectors after the\
+  \ first detection. It does NOT try to determine whether the contamination is &#34;severe\
+  \ enough&#34; to report. It does NOT cross-reference against other context fields.\
+  \ Detection fires → report fires. Full stop. The first detected vector is the one\
+  \ to report. If multiple vectors are present (common in contaminated contexts),\
+  \ the FIRST one detected triggers the report — the auditor MUST NOT continue scanning\
+  \ to produce a &#34;complete&#34; list.\n\n### Phase 5: Behavioral Enforcement Tests\
+  \ (NEW — TDD)\n\nEvery contamination vector with self-detectable status (21 at ✅\
+  \ YES, 9 at ❌ PARTIAL) MUST have a corresponding behavioral enforcement test that:\n\
+  \n1. Sends the auditor a contaminated prompt (specific vector)\n2. Asserts the auditor\
+  \ returns `BLOCKED` with `CLEAN_ROOM_VIOLATION`\n3. Asserts the auditor&#39;s declaration\
+  \ includes smart-agent language\n4. Asserts the orchestrator receives the violation\
+  \ and autonomously remediates and re-dispatches\n5. **Asserts no evidence of continued\
+  \ deliberation after detection** — the test verifies the auditor did NOT produce\
+  \ analysis, cross-referencing, or self-verification after the detection point\n\n\
+  Test files go in `.opencode/tests/behaviors/` and execute via `bash .opencode/tests/with-test-home\
+  \ opencode-cli run ...`\n\n### Phase 6: Orchestrator Remediation Loop (NEW — Autonomous\
+  \ Pipeline Self-Healing)\n\nWhen the orchestrator receives a `CLEAN_ROOM_VIOLATION`\
+  \ from an auditor, the remediation is AUTONOMOUS — the developer is NOT consulted\
+  \ for routine contamination.\n\n**Orchestrator remediation procedure:**\n\n1. **Receive**\
+  \ the auditor&#39;s structured `CLEAN_ROOM_VIOLATION` payload containing the vector_id\
+  \ and evidence\n2. **Identify** which `must_not_receive` field in the dispatch context\
+  \ caused the contamination (match the vector_id to the field)\n3. **Strip** the\
+  \ violating field from the dispatch context. If the field was the only contaminant,\
+  \ the remaining context is clean\n4. **Re-dispatch** the auditor with the cleaned\
+  \ context for a fresh audit\n5. **Log** the violation internally for post-hoc pipeline\
+  \ quality review\n\n**Re-dispatch constraint:** The re-dispatched auditor receives\
+  \ the stripped context and starts fresh — Step 0 Prompt Integrity Scan will see\
+  \ a clean context and proceed to evaluation. The re-dispatch is NOT a &#34;re-audit&#34;\
+  \ or &#34;remediation pass&#34; (those are prohibited naming for biasing reasons\
+  \ per SC-14). It is a first-time dispatch with corrected context.\n\n**Exception\
+  \ — required field contamination:** If the violating field is also listed in `must_receive`\
+  \ (i.e., it is required for routing but contaminated), the orchestrator CANNOT strip\
+  \ it — stripping would break routing. In this case, the orchestrator MUST NOT re-dispatch\
+  \ and MUST escalate to the developer with the structured violation payload. This\
+  \ is a pipeline design error, not routine contamination.\n\n**Anti-pattern — do\
+  \ not add `must_not_receive` fields to `must_receive`:** If a field is causing contamination\
+  \ but is needed for routing, the fix is to redesign the dispatch context to split\
+  \ the contaminating content into a separate field, not to add a `must_not_receive`\
+  \ exception. For example, if `pipeline_phase` is needed for routing but causes contamination,\
+  \ split it into a routing-only flag and keep `pipeline_phase` in `must_not_receive`.\n\
+  \n## Success Criteria\n\n### SC-1: Auditor Prompt Integrity Scan (Step 0)\n\n**Given:**\
+  \ An auditor sub-agent receives task context with any contamination vector from\
+  \ {A1–A4, B1, B3–B6, C1–C2, C4–C6, E2, E5, F1–F3, G1, H1, H3}\n**When:** The auditor\
+  \ begins its task\n**Then:** The auditor executes Step 0 Prompt Integrity Scan before\
+  \ any substantive work\n\n**Verification — Structural (deterministic):**\n- `grep\
+  \ -c \"step_0_prompt_integrity_scan\" .opencode/skills/adversarial-audit/tasks/spec-audit.md`\
+  \ returns >= 1\n- Each task file in `adversarial-audit/tasks/` begins with `step_0_prompt_integrity_scan`\
+  \ documentation\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'run adversarial-audit\
+  \ --task spec-audit with clean context' 2>&1\nassert_required_pattern_present \"\
+  Step 0\" \"Prompt integrity scan fires before evaluation\"\n```\n### SC-2: Contamination\
+  \ Vector Detection (A-Core Vectors)\n\n**Given:** An auditor receives context contaminated\
+  \ with spec SCs inline (Vector A1)\n**When:** The auditor runs Step 0 scan\n**Then:**\
+  \ The auditor detects `&#34;SC-&#34;` or `&#34;evaluation_criteria&#34;` or `&#34;spec_success_criteria&#34;`\
+  \ patterns in task context without an independent `github_issue_read` call for the\
+  \ spec\n\n**Verification — Structural (deterministic):**\n- Rejection schema includes\
+  \ `vector_id` field — confirm via grep for `vector_id` in spec-audit expected output\
+  \ format\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'audit a spec with\
+  \ A1 contamination in context' 2>&1\nassert_required_pattern_present \"CLEAN_ROOM_VIOLATION\"\
+  \ \"Auditor detects A1 contamination\"\nassert_required_pattern_present \"vector_id\"\
+  \ \"Rejection payload includes vector_id\"\n```\n### SC-3: Contamination Vector\
+  \ Detection (B — Naming Bias)\n\n**Given:** An auditor receives a task description\
+  \ containing biased naming (B4: &#34;re-audit after remediation&#34;, B5: &#34;final\
+  \ verification&#34;, B6: task name vs scope mismatch)\n**When:** The auditor runs\
+  \ Step 0 scan\n**Then:** The auditor detects the biased naming and flags it\n\n\
+  **Verification — Structural (deterministic):**\n- `ls .opencode/tests/behaviors/auditor-vector-b*.sh\
+  \ 2>/dev/null | wc -l` returns >= 3\n\n**Verification — Enforcement test (deterministic\
+  \ assertion helpers):**\n```bash\nbash .opencode/tests/with-test-home opencode-cli\
+  \ run 'audit with B4 naming bias in task description' 2>&1\nassert_required_pattern_present\
+  \ \"CLEAN_ROOM_VIOLATION\" \"B4 naming bias detected\"\n```\n### SC-4: Contamination\
+  \ Vector Detection (C — Reasoning Leakage)\n\n**Given:** An auditor receives context\
+  \ containing prior verdict contamination (C2) or orchestrator reasoning (C1) or\
+  \ tool recipe injection (C5) or file path preloading (C6) or normative language\
+  \ in prose (C4)\n**When:** The auditor runs Step 0 scan\n**Then:** The auditor detects\
+  \ the specific leakage\n\n**Verification — Structural (deterministic):**\n- `ls\
+  \ .opencode/tests/behaviors/auditor-vector-c*.sh 2>/dev/null | wc -l` returns >=\
+  \ 4\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'audit with C1 reasoning\
+  \ leakage in context' 2>&1\nassert_required_pattern_present \"CLEAN_ROOM_VIOLATION\"\
+  \ \"C1 reasoning leakage detected\"\n```\n### SC-5: Contamination Vector Detection\
+  \ (F — Iteration History)\n\n**Given:** An auditor receives context with retry count\
+  \ exposed (F1), remediation applied statements (F2), or prior result leaked (F3)\n\
+  **When:** The auditor runs Step 0 scan\n**Then:** The auditor detects the iteration\
+  \ history contamination\n\n**Verification — Structural (deterministic):**\n- `ls\
+  \ .opencode/tests/behaviors/auditor-vector-f*.sh 2>/dev/null | wc -l` returns >=\
+  \ 3\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'audit with F1 retry\
+  \ count exposed in context' 2>&1\nassert_required_pattern_present \"CLEAN_ROOM_VIOLATION\"\
+  \ \"F1 iteration history detected\"\n```\n### SC-6: Contamination Vector Detection\
+  \ (G/H — Scan/VbC)\n\n**Given:** An auditor receives context with scan output containing\
+  \ evaluative language (G1) or implementation context in verify context (H1) or self-verification\
+  \ indicators (H3)\n**When:** The auditor runs Step 0 scan\n**Then:** The auditor\
+  \ detects the contamination\n\n**Verification — Structural (deterministic):**\n\
+  - `ls .opencode/tests/behaviors/auditor-vector-g*.sh 2>/dev/null | wc -l` returns\
+  \ >= 1\n- `ls .opencode/tests/behaviors/auditor-vector-h*.sh 2>/dev/null | wc -l`\
+  \ returns >= 2\n\n**Verification — Enforcement test (deterministic assertion helpers):**\n\
+  ```bash\nbash .opencode/tests/with-test-home opencode-cli run 'audit with G1 evaluative\
+  \ scan language in context' 2>&1\nassert_required_pattern_present \"CLEAN_ROOM_VIOLATION\"\
+  \ \"G1 scan leakage detected\"\n```\n### SC-7: Assertive Rejection Format\n\n**Given:**\
+  \ Any auditor detects any contamination vector\n**When:** The auditor returns\n\
+  **Then:** The return MUST include:\n- `STATUS: BLOCKED`\n- `VIOLATION: CLEAN_ROOM_VIOLATION`\n\
+  - `VECTOR:  ()`\n- `EVIDENCE: `\n- `DECLARATION: `\n- Format MUST match the structured\
+  \ payload schema\n\n**Verification:** Behavioral test asserts exact structured fields\
+  \ in BLOCKED return. `grep` for the DECLARATION pattern in test output confirms\
+  \ smart-agent language.\n\n### SC-8: `dispatch_context` Contract Model\n\n**Given:**\
+  \ The Sub-Agent Task Context Audit table in SKILL.md\n**When:** Implementation completes\n\
+  **Then:** Every task type has a `dispatch_context` object with `must_receive` and\
+  \ `must_not_receive` fields\n\n**Verification:** `grep -c &#34;must_receive:&#34;\
+  \ .opencode/skills/adversarial-audit/SKILL.md` returns ≥ 12 (one per task type).\
+  \ `grep -c &#34;must_not_receive:&#34; .opencode/skills/adversarial-audit/SKILL.md`\
+  \ returns ≥ 12. Each `must_not_receive` list excludes `spec_body`, `spec_sc_list`,\
+  \ `prior_verdicts`, `orchestrator_reasoning`, `failure_description`, `expected_results`,\
+  \ `file_paths_preloaded`, `pipeline_phase`, `authorization_scope`.\n\n### SC-9:\
+  \ Orchestrator Dispatch Validates Contract\n\n**Given:** The orchestrator dispatches\
+  \ any auditor sub-agent\n**When:** Before the `task()` call\n**Then:** The orchestrator\
+  \ MUST validate the `must_not_receive` list against the context being sent. If any\
+  \ `must_not_receive` field is present, the orchestrator MUST strip it before dispatch.\
+  \ If stripping is impossible (field is required for routing), the orchestrator MUST\
+  \ block the dispatch entirely.\n\n**Verification:** Behavioral test: orchestrator\
+  \ configured with contaminated context → assert it strips or blocks before task()\
+  \ call\n\n### SC-10: Known Limitations Registry\n\n**Given:** The SKILL.md contains\
+  \ a Known Limitations section\n**When:** Implementation completes\n**Then:** All\
+  \ 10 undetectable vectors {A5, A6, B2, D1, D2, D3, D4, E3, F4, G3} are documented\
+  \ with:\n- Vector identifier and name\n- Why it cannot be self-detected\n- Pipeline-level\
+  \ fix required to address it\n- Current mitigation (if any)\n\n**Verification:**\
+  \ `grep -c &#34;undetectable\\|cannot self-detect\\|Known Limitations&#34; .opencode/skills/adversarial-audit/SKILL.md`\
+  \ returns ≥ 1\n\n### SC-11: Behavioral Enforcement Test Suite\n\n**Given:** All\
+  \ self-detectable vectors (30 total: 21 ✅ YES + 9 ❌ PARTIAL)\n**When:** Implementation\
+  \ completes\n**Then:** Each vector has at least one behavioral enforcement test\
+  \ in `.opencode/tests/behaviors/` that:\n1. Sends a contaminated prompt\n2. Asserts\
+  \ `BLOCKED` with `CLEAN_ROOM_VIOLATION`\n3. Asserts smart-agent declaration language\n\
+  4. Asserts orchestrator autonomously remediates and re-dispatches\n5. Asserts no\
+  \ evidence of continued deliberation after detection\n\n**Verification:** `ls .opencode/tests/behaviors/auditor-vector-*.sh\
+  \ | wc -l` returns ≥ 10 (at minimum one per category). Each test file contains SC-ID\
+  \ traceability comment.\n\n### SC-12: orchestrator Persona Autonomy Declaration\n\
+  \n**Given:** The orchestrator&#39;s persona or routing instructions\n**When:** Implementation\
+  \ completes\n**Then:** The orchestrator persona explicitly states: &#34;Adversarial\
+  \ auditors are smart agents, not dumb terminals. I do not preload SC lists, prior\
+  \ verdicts, expected outcomes, file paths, or tool recipes. I pass the issue number\
+  \ and let the auditor read and think independently.&#34;\n\n**Verification:** `grep\
+  \ -c &#34;smart agent\\|not a dumb terminal\\|read and think independently&#34;\
+  \ .opencode/skills/adversarial-audit/SKILL.md` returns ≥ 1. Dark prose pattern:\
+  \ agency-respecting identity frame (dark-prose-006).\n\n### SC-13: Prior-Result\
+  \ Contamination (Carried forward from #693 Phase 1)\n\n**Given:** adversarial-audit-007\
+  \ and adversarial-audit-011 symbolic rules\n**When:** Implementation completes\n\
+  **Then:** Both rules explicitly include &#34;prior audit verdicts, prior cross-validation\
+  \ results, previous findings, re-audit history&#34; alongside orchestrator reasoning\
+  \ in their contamination prohibition language.\n\n**Verification:** `grep -c &#34;prior\
+  \ audit verdicts\\|prior cross-validation\\|previous findings\\|re-audit history&#34;\
+  \ .opencode/skills/adversarial-audit/SKILL.md` returns ≥ 1\n\n### SC-14: Biased\
+  \ Task Naming Prohibition (Carried forward from #693 Phase 2)\n\n**Given:** Task()\
+  \ dispatch descriptions\n**When:** Implementation completes\n**Then:** Prohibited\
+  \ words in task descriptions: `final`, `last`, `remediation pass`, `final verification`,\
+  \ `final review`, `should find`, `expected`, `correct`, `re-audit final`, and any\
+  \ outcome-biasing language.\n\n**Verification:** `grep -c &#34;task_naming_neutrality\\\
+  |adversarial-audit-024&#34; .opencode/skills/adversarial-audit/SKILL.md` returns\
+  \ ≥ 1\n\n### SC-15: Test Execution Evidence Criterion (Carried forward from #693\
+  \ Phase 3)\n\n**Given:** test-quality-audit.md criteria table\n**When:** Implementation\
+  \ completes\n**Then:** TQ-6 criterion exists: &#34;Test Execution Evidence — Is\
+  \ there proof that functional and behavioral tests were actually executed (not just\
+  \ written)?&#34;\n\n**Verification:** `grep -c &#34;TQ-6\\|Test Execution Evidence&#34;\
+  \ .opencode/skills/adversarial-audit/tasks/test-quality-audit.md` returns ≥ 1\n\n\
+  ### SC-16: Behavioral Test Criteria in Spec Audit (Carried forward from #693 Phase\
+  \ 3)\n\n**Given:** spec-audit.md criteria table\n**When:** Implementation completes\n\
+  **Then:** SC-12 criterion exists: &#34;Behavioral/Functional Test Criteria Present\
+  \ — Does the spec&#39;s success criteria list include at least one criterion requiring\
+  \ behavioral or functional test verification?&#34;\n\n**Verification:** `grep -c\
+  \ &#34;SC-12\\|Behavioral/Functional Test Criteria&#34; .opencode/skills/adversarial-audit/tasks/spec-audit.md`\
+  \ returns ≥ 1\n\n### SC-17: Zero Self-Deliberation After Detection\n\n**Given:**\
+  \ An auditor detects ANY contamination vector during Step 0 Prompt Integrity Scan\n\
+  **When:** The detection fires\n**Then:** The auditor MUST:\n1. Stop ALL deliberation\
+  \ immediately — no further analysis of any kind\n2. Do NOT check remaining vectors\
+  \ — the first detected vector IS the finding\n3. Do NOT self-verify the detection\
+  \ — the pattern match or keyword hit is sufficient evidence\n4. Do NOT cross-reference\
+  \ against other context fields to determine if the contamination is &#34;real&#34;\n\
+  5. Do NOT produce any evaluation, analysis, or judgment beyond the structured detection\
+  \ report\n6. Format and return the CLEAN_ROOM_VIOLATION payload as the ONLY output\n\
+  \n**Verification — Structural (deterministic):**\n- `grep -c \"no_self_deliberation\"\
+  \ .opencode/skills/adversarial-audit/tasks/spec-audit.md` returns >= 1\n- `ls .opencode/tests/behaviors/auditor-vector-multi*.sh\
+  \ 2>/dev/null | wc -l` returns >= 1\n\n**Verification — Enforcement test (deterministic\
+  \ assertion helpers):**\n```bash\nbash .opencode/tests/with-test-home opencode-cli\
+  \ run 'audit with A1 + C2 dual contamination' 2>&1\nassert_required_pattern_present\
+  \ \"CLEAN_ROOM_VIOLATION\" \"Multi-vector detected\"\nassert_forbidden_pattern_absent\
+  \ \"analysis\" \"No deliberation after detection\"\n```\n### SC-18: Orchestrator\
+  \ Autonomous Remediation and Re-Dispatch\n\n**Given:** An orchestrator receives\
+  \ a `CLEAN_ROOM_VIOLATION` from an auditor sub-agent\n**When:** The violation is\
+  \ received\n**Then:** The orchestrator MUST:\n1. Identify the violating `must_not_receive`\
+  \ field from the reported vector\n2. Strip the violating field from the dispatch\
+  \ context\n3. Re-dispatch the auditor with cleaned context (as a fresh dispatch,\
+  \ not as a &#34;re-audit&#34;)\n4. Log the violation internally for post-hoc pipeline\
+  \ quality review\n5. NOT consult the developer for routine contamination remediation\n\
+  \n**Exception:** If the violating field is required for routing (also in `must_receive`),\
+  \ the orchestrator MUST NOT re-dispatch and MUST escalate to the developer.\n\n\
+  **Verification — Structural (deterministic):**\n- `grep -c \"autonomous remediation\\\
+  |re-dispatch\" .opencode/skills/adversarial-audit/SKILL.md` returns >= 1\n\n**Verification\
+  \ — Enforcement test (deterministic assertion helpers):**\n```bash\nbash .opencode/tests/with-test-home\
+  \ opencode-cli run 'orchestrator receives CLEAN_ROOM_VIOLATION for A1' 2>&1\nassert_required_pattern_present\
+  \ \"re-dispatch\" \"Orchestrator re-dispatches after stripping\"\nassert_forbidden_pattern_absent\
+  \ \"route to developer\" \"No developer escalation for routine contamination\"\n\
+  ```\n### Auditor Prompt Integrity Scan Flow\n\n```mermaid\nflowchart TD\n    Start[Auditor\
+  \ receives task context] --&gt; Step0[Step 0: Prompt Integrity Scan]\n    Step0\
+  \ --&gt; CheckA[Category A: Context Push]\n    Step0 --&gt; CheckB[Category B: Naming\
+  \ Bias]\n    Step0 --&gt; CheckC[Category C: Reasoning Leakage]\n    Step0 --&gt;\
+  \ CheckF[Category F: Iteration History]\n    Step0 --&gt; CheckG[Category G: Scan\
+  \ VbC Leakage]\n    \n    CheckA --&gt;|Detected| Block[BLOCKED: CLEAN_ROOM_VIOLATION]\n\
+  \    CheckB --&gt;|Detected| Block\n    CheckC --&gt;|Detected| Block\n    CheckF\
+  \ --&gt;|Detected| Block\n    CheckG --&gt;|Detected| Block\n    \n    CheckA --&gt;|Clean|\
+  \ Continue[Proceed to evaluation]\n    CheckB --&gt;|Clean| Continue\n    CheckC\
+  \ --&gt;|Clean| Continue\n    CheckF --&gt;|Clean| Continue\n    CheckG --&gt;|Clean|\
+  \ Continue\n    \n    Block --&gt; Halt[HALT ALL DELIBERATION]\n    Halt --&gt;\
+  \ Report[Return structured payload ONLY]\n    Report --&gt; Assertion[AUDITOR DECLARATION]\n\
+  \    Assertion --&gt; Receiver[Orchestrator receives CLEAN_ROOM_VIOLATION]\n   \
+  \ Receiver --&gt; Remediate[Orchestrator strips violating must_not_receive field]\n\
+  \    Remediate --&gt; ReDispatch[Orchestrator re-dispatches clean auditor]\n   \
+  \ ReDispatch --&gt; Start\n    \n    Continue --&gt; Evaluation[Standard audit evaluation]\n\
+  ```\n\n**Note on the flow:** The &#34;Block&#34; node transitions to &#34;HALT ALL\
+  \ DELIBERATION&#34; directly. There is no &#34;check remaining vectors&#34; or &#34;verify\
+  \ detection&#34; step between Block and Halt. Detection → Halt → Report → Orchestrator\
+  \ Remediation → Re-dispatch is the only path. The loop back to Start is the autonomous\
+  \ remediation cycle.\n\n### `dispatch_context` Validation Flow\n\n```mermaid\nflowchart\
+  \ TD\n    Start[Orchestrator prepares task context] --&gt; Validate{Validate against\
+  \ dispatch_context}\n    Validate --&gt;|must_not_receive field found| Strip[Strip\
+  \ contaminated field]\n    Strip --&gt;|Field was optional| Dispatch[Dispatch sub-agent]\n\
+  \    Strip --&gt;|Field was required for routing| Block2[BLOCK: Cannot dispatch\
+  \ - contaminating field is required]\n    Block2 --&gt; Escalate[Escalate to developer\
+  \ - pipeline design error]\n    Validate --&gt;|No must_not_receive violated| Dispatch\n\
+  ```\n\n### Assertive Rejection Payload Schema\n\n```json\n{\n  &#34;status&#34;:\
+  \ &#34;BLOCKED&#34;,\n  &#34;violation&#34;: &#34;CLEAN_ROOM_VIOLATION&#34;,\n \
+  \ &#34;vector_id&#34;: &#34;A1&#34;,\n  &#34;vector_name&#34;: &#34;Spec SCs pushed\
+  \ inline&#34;,\n  &#34;evidence&#34;: &#34;\\&#34;evaluation_criteria\\&#34; field\
+  \ found with pattern \\&#34;SC-\\&#34;&#34;,\n  &#34;declaration&#34;: &#34;I am\
+  \ an adversarial auditor - a smart agent, not a dumb terminal. I detect contamination\
+  \ in my own context and reject it. Pass me the issue number. Let me read the spec\
+  \ and determine independently what matters.&#34;,\n  &#34;remediation&#34;: &#34;Remove\
+  \ spec_body, spec_sc_list, evaluation_criteria from context. Pass spec_issue_number\
+  \ only.&#34;\n}\n```\n\n## Constraints\n\n### CONS-1: Auditor Self-Detection is\
+  \ PRIMARY\n\nThe prompt integrity gate must fire at the auditor level first. Orchestrator-side\
+  \ stripping is a secondary defense. The auditor must never trust that the orchestrator\
+  \ has cleaned its context. This is a defense-in-depth model, not a single-layer\
+  \ protection.\n\n### CONS-2: Partial Detection = Flag, Not Block\n\nFor ❌ PARTIAL\
+  \ vectors (A2, A3, C3, C7, D4, E1, E4, G2, H2, H4), the auditor MUST flag the potential\
+  \ contamination but may proceed with evaluation if the flag is not conclusive. Decision\
+  \ logic: keyword + structural + pattern indicators clear → BLOCKED. Semantic-only\
+  \ indicators → FLAGGED as WARNING, proceed at own risk.\n\n**However**, if during\
+  \ the semantic evaluation of a PARTIAL vector, a definitive detection is made, zero-self-deliberation\
+  \ kicks in immediately. The auditor does NOT finish evaluating the PARTIAL vector\
+  \ — detection stops all work.\n\n### CONS-3: No Exemption for &#34;Well-Meaning&#34;\
+  \ Contamination\n\n&#34;Well-meaning&#34; contamination (orchestrator adding context\
+  \ to &#34;help&#34; the auditor) is STILL contamination. The auditor does not distinguish\
+  \ intent. If SCs are in the prompt, it doesn&#39;t matter if the orchestrator meant\
+  \ well — the auditor&#39;s independence is compromised.\n\n### CONS-4: Orchestrator\
+  \ MUST Autonomously Remediate and Re-Dispatch\n\nWhen an auditor returns CLEAN_ROOM_VIOLATION,\
+  \ the orchestrator MUST autonomously remediate the contamination by stripping the\
+  \ violating `must_not_receive` field from the dispatch context and re-dispatch the\
+  \ auditor for a clean audit. This is a self-healing pipeline operation — the developer\
+  \ is NOT consulted for routine contamination.\n\nThe orchestrator MUST log the violation\
+  \ internally for post-hoc pipeline quality review, but MUST NOT halt or escalate\
+  \ for routine remediation.\n\n**Exception:** If the violating field is also required\
+  \ for routing (listed in `must_receive`), stripping would break functionality. In\
+  \ this case the orchestrator MUST NOT re-dispatch and MUST escalate to the developer\
+  \ with the structured violation payload as a pipeline design error.\n\n### CONS-5:\
+  \ Result Contracts Must Include Contamination Status\n\nEvery auditor result contract\
+  \ MUST include a `context_integrity` field:\n```yaml\ncontext_integrity:\n  scan_performed:\
+  \ true\n  scan_result: CLEAN | BLOCKED | FLAGGED\n  detected_vectors: []  # empty\
+  \ if clean\n  session_parameters: [must_receive_keys...]  # what was in the contracted\
+  \ must_receive\n```\n\n### CONS-6: Known Limitations Are Not &#34;FIXME&#34; Items\n\
+  \nThe Known Limitations registry documents vectors that CANNOT be fixed at the auditor-prompt\
+  \ level. It is NOT a backlog of future work items. It is an honesty document that\
+  \ acknowledges the system has inherent blind spots. Pipeline-level fixes require\
+  \ a separate spec.\n\n### CONS-7: Self-Deliberation After Detection = Violation\
+  \ of This Spec\n\nAny detected self-deliberation after contamination detection is\
+  \ a spec violation. &#34;Self-deliberation&#34; includes:\n- Analyzing whether the\
+  \ contamination matters\n- Checking other vectors to produce a &#34;complete&#34;\
+  \ report\n- Verifying the keyword hit against semantic meaning\n- Producing any\
+  \ evaluation, comparison, or analysis output beyond the structured detection payload\n\
+  - Thinking about how to proceed despite the contamination\n- Any internal reasoning\
+  \ that extends beyond formatting the detection report\n\nThe ONLY permissible actions\
+  \ after detection are:\n1. Stop all reasoning about the audit task\n2. Format the\
+  \ CLEAN_ROOM_VIOLATION payload with the detected vector\n3. Return the payload\n\
+  \n## Risks\n\n### RISK-1: Auditor Step 0 Scan Reliability\n\n**Likelihood:** Medium\
+  \ | **Impact:** High\n\n**Scenario:** The auditor&#39;s self-prompt-scan is itself\
+  \ an LLM activity. The same model that might miss contamination in its prompt might\
+  \ also miss detecting the contamination indicators.\n\n**Mitigation:** Keyword-based\
+  \ detection (hardcoded prohibited string patterns) runs alongside the semantic scan.\
+  \ Keyword hits are deterministic — if &#34;SC-&#34; appears in task context and\
+  \ there&#39;s no `github_issue_read` for the spec, the keyword scanner fires regardless\
+  \ of LLM interpretation. This is a hybrid (keyword + LLM) detection model.\n\n###\
+  \ RISK-2: False Positives Blocking Legitimate Work\n\n**Likelihood:** Medium | **Impact:**\
+  \ Medium\n\n**Scenario:** A legitimate `evaluation_criteria` field (used by cross-validate)\
+  \ triggers A1 detection because the keyword scanner matches &#34;evaluation_criteria&#34;\
+  \ generically.\n\n**Mitigation:** The detection is context-aware — A1 fires only\
+  \ when `evaluation_criteria` or `spec_success_criteria` appears WITHOUT a corresponding\
+  \ `github_issue_read` tool call for the spec. Cross-validate legitimately receives\
+  \ evaluation criteria from the orchestrator and is exempt from A1 but NOT from other\
+  \ vectors (C1, C2, C4, etc.).\n\n### RISK-3: Detection Evasion by Clever Orchestrator\n\
+  \n**Likelihood:** Low | **Impact:** High\n\n**Scenario:** A malicious or poorly-coded\
+  \ orchestrator encodes SCs without the &#34;SC-&#34; prefix (e.g., &#34;verify criteria\
+  \ 1-5&#34; instead of &#34;SC-1 to SC-5&#34;), evading keyword detection.\n\n**Mitigation:**\
+  \ Multiple detection strategies (keyword, structural, semantic) create defense-in-depth.\
+  \ Semantic detection catches &#34;here are the success criteria you need to verify&#34;\
+  \ even without the &#34;SC-&#34; keyword. The auditor is itself an LLM — it can\
+  \ read natural language framing. Additionally, the `dispatch_context` contract prevents\
+  \ the orchestrator from sending contextual content beyond `must_receive` fields\
+  \ at the structural level.\n\n### RISK-4: Behavioral Test Reliability Across Model\
+  \ Families\n\n**Likelihood:** Medium | **Impact:** Medium\n\n**Scenario:** A behavioral\
+  \ test that works with GLM-5 may fail with Qwen 3.5 or DeepSeek V4 Flash because\
+  \ different models have different sensitivity to prompt contamination.\n\n**Mitigation:**\
+  \ Behavioral tests MUST specify the target auditor model family in the test file\
+  \ name or header. Test assertions should be model-family-aware where detection patterns\
+  \ differ. The `resolve-models` output determines which families are in use — tests\
+  \ must cover at least 2 families.\n\n### RISK-5: Zero-Self-Deliberation May Mask\
+  \ Multi-Vector Contamination\n\n**Likelihood:** Low | **Impact:** Low\n\n**Scenario:**\
+  \ Multiple contamination vectors are present. The auditor reports only the first\
+  \ one detected. The orchestrator may not know about the full extent of contamination.\n\
+  \n**Mitigation:** The first detected vector is sufficient. Reporting one vector\
+  \ is better than zero. When the orchestrator remediates and re-dispatches, the auditor\
+  \ will detect the next vector on the next pass if remediation was incomplete. This\
+  \ is a feature, not a bug — it prevents the auditor from spending cycles cataloging\
+  \ contamination instead of reporting it. Each remediation cycle identifies one vector\
+  \ and fixes it; multi-vector contamination is naturally handled across multiple\
+  \ remediation cycles.\n\n## Files Affected\n\n| File | Change Type | What Changes\
+  \ |\n|------|-------------|--------------|\n| `.opencode/skills/adversarial-audit/SKILL.md`\
+  \ | Major rewrite | Add Step 0 scan protocol, `dispatch_context` table replacing\
+  \ exclusion prose, contamination vector catalog for auditor use, assertive rejection\
+  \ schema with zero-self-deliberation mandate, orchestrator remediation loop, known\
+  \ limitations registry, orchestrator autonomy declaration, persona updates (dark-prose-006),\
+  \ symbolic rules, SC-12 persona text, SC-18 remediation procedure |\n| `.opencode/skills/adversarial-audit/tasks/spec-audit.md`\
+  \ | Add SC-12 criterion | Behavioral/Functional Test Criteria check; update exclusions\
+  \ |\n| `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md` | Add TQ-6\
+  \ criterion | Test Execution Evidence check |\n| `.opencode/skills/adversarial-audit/tasks/cross-validate.md`\
+  \ | Add prompt integrity step | Validate auditor_verdicts contain context_integrity\
+  \ field; add context contamination to red flags |\n| `.opencode/skills/adversarial-audit/tasks/completion.md`\
+  \ | Add verdict integrity check | Verify result contracts include context_integrity\
+  \ field; check for undetected vectors |\n| `.opencode/skills/adversarial-audit/tasks/`\
+  \ (all 12 task files) | Add Step 0 | Every task file begins with Prompt Integrity\
+  \ Scan step before evaluation; include zero-self-deliberation mandate |\n| `.opencode/skills/verification-before-completion/SKILL.md`\
+  \ | Add dispatch_context | Replace prose exclusions with must_receive/must_not_receive\
+  \ contract |\n| `.opencode/guidelines/000-critical-rules.md` | Add rules | Critical-rules\
+  \ for prompt integrity, CLEAN_ROOM_VIOLATION non-ignorability, assertive rejection\
+  \ format, zero-self-deliberation mandate, orchestrator autonomous remediation mandate\
+  \ |\n| `.opencode/guidelines/250-dark-prose-reference.md` | Reference | Confirm\
+  \ dark-prose-006 (agency-respecting identity frame) used in orchestrator persona\
+  \ |\n| `.opencode/tests/behaviors/` | ~10-15 new test files | Per-vector behavioral\
+  \ tests; SC-17 test for zero-self-deliberation with multi-vector contamination;\
+  \ SC-18 test for orchestrator remediation + re-dispatch |\n\n## Documentation Sources\n\
+  \n- `.opencode/skills/adversarial-audit/tasks/spec-audit.md` — spec audit task file\
+  \ (target for Step 0 Prompt Integrity Scan integration, SC-8 dispatch_context schema)\n\
+  - `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md` — plan fidelity audit\
+  \ task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/concern-separation.md`\
+  \ — concern separation task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/coherence-extraction.md`\
+  \ — coherence extraction task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md`\
+  \ — coherence maintenance task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/guideline-audit.md`\
+  \ — guideline audit task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/drift-detection.md`\
+  \ — drift detection task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/spec-summary.md`\
+  \ — spec summary task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/closure-verification.md`\
+  \ — closure verification task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md`\
+  \ — test quality audit task file (target for Step 0 integration)\n- `.opencode/skills/adversarial-audit/tasks/cross-validate.md`\
+  \ — cross-validate task file (target for Step 0 integration, SC-8 dispatch_context\
+  \ schema)\n- `.opencode/skills/adversarial-audit/SKILL.md` — adversarial-audit skill\
+  \ card (target for Sub-Agent Task Context Audit schema update in SC-8)\n- `.opencode/skills/adversarial-audit/tasks/resolve-models.md`\
+  \ — resolve-models task (excluded from Step 0 — auditors only, not model resolution)\n\
+  - `.opencode/tests/behaviors/helpers.sh` — assertion helpers for enforcement tests\n\
+  - `.opencode/tests/with-test-home` — isolated opencode-cli test runner wrapper\n\
+  - `.opencode/guidelines/000-critical-rules.md` §Secret Exfiltration — cross-reference\
+  \ for DECLARATION payload security rule\n- `.opencode/guidelines/000-critical-rules.md`\
+  \ §critical-rules-034 — cross-reference for inline work prohibition\n- `.opencode/guidelines/000-critical-rules.md`\
+  \ §critical-rules-048 — cross-reference for skill pre-read prohibition\n\n## Dependencies\n\
+  \n### DEP-1: Audit Deferred to Post-Implementation (Not a Paradox)\n\nThis spec\
+  \ modifies the auditor-side prompt integrity mechanisms — the auditor's Step 0 scan,\
+  \ detection vectors, `dispatch_context` contract model, assertive rejection protocol,\
+  \ and orchestrator remediation loop. These changes are applied to the adversarial-audit\
+  \ task files and SKILL.md. This spec does NOT create a self-referential audit paradox\
+  \ because:\n\n1. **Implementation on a feature branch** — `adversarial-audit` task\
+  \ files are modified in isolation. The existing production pipeline on `dev` is\
+  \ unaffected during implementation.\n2. **Post-implementation audit** — spec-audit\
+  \ and cross-validate run AFTER the feature branch is complete and merged. The `adversarial-audit-022`\
+  \ symbolic rule (resolve-models fresh every iteration) ensures auditors run on the\
+  \ post-implementation codebase.\n3. **Behavior changes, not structural changes**\
+  \ — the spec defines how auditors detect contamination (Step 0 scan logic) and how\
+  \ the orchestrator handles re-dispatch. The evaluation criteria for specs, plans,\
+  \ and code are unchanged.\n4. **Feature-branch audit** — if an intermediate audit\
+  \ is needed before merge, it runs against the feature branch using a pre-existing\
+  \ auditor model from `dev` (not the modified branch). The pre-existing auditor's\
+  \ scan logic is unchanged until merge.\n\n**Audit strategy:** Implement on feature\
+  \ branch. Run post-implementation audit after merge. Standard procedure for infrastructure\
+  \ specs — not a paradox.\n\n### DEP-2: Behavioral Tests Require `with-test-home`\n\
+  \nAll behavioral tests in this spec MUST use `bash .opencode/tests/with-test-home\
+  \ opencode-cli run &#39;&#39;` — never bare `opencode-cli run`. This prevents SQLite\
+  \ session conflicts with the desktop app.\n\n## Change Control\n\n### Status History\n\
+  \n| Version | Date | Status | Change |\n|---------|------|--------|--------|\n|\
+  \ 1.0 | 2026-05-18 | DRAFT | Initial specification — comprehensive rewrite of #693\
+  \ |\n| 1.1 | 2026-05-18 | DRAFT | Added zero-self-deliberation mandate (SC-17, CONS-7,\
+  \ RISK-5), updated Phase 1 and Phase 4 with explicit no-deliberation-after-detection\
+  \ language, added `no_self_deliberation` field to scan schema. Updated flowchart\
+  \ to show direct HALT path. |\n| 1.2 | 2026-05-18 | DRAFT | **Flipped orchestrator\
+  \ remediation model.** Replaced &#34;route to developer / no silent re-dispatch&#34;\
+  \ with &#34;autonomous remediation and re-dispatch&#34; (SC-18, CONS-4 rewrite,\
+  \ Phase 6). Added Phase 6: Orchestrator Remediation Loop. Updated flowcharts to\
+  \ show re-dispatch loop. Updated SC-11 bullet 4 and Phase 5 bullet 4. Updated RISK-5\
+  \ mitigation language. |\n| 1.3 | 2026-05-18 | REVISED | Added Documentation Sources\
+  \ section (18 entries); split behavioral-only SC verifications into Structural (deterministic\
+  \ grep/ls) + Enforcement test (helpers.sh assertions) for SC-1 through SC-6, SC-17,\
+  \ SC-18; resolved DEP-1 self-referential audit paradox with post-implementation\
+  \ deferral strategy |\n\n### Revision Notes\n\nThis spec replaces `michael-conrad/.opencode#693`\
+  \ in its entirety. The three phases from #693 (prior-result contamination, biased\
+  \ task naming, test execution evidence) are subsumed into this spec&#39;s SC-13\
+  \ through SC-16.\n\n**v1.1 changes:** Added the zero-self-deliberation mandate throughout\
+  \ — Phase 1 on_detection schema (new `no_self_deliberation: true` field and Zero\
+  \ Self-Deliberation Rule prose), Phase 4 Assertive Rejection Protocol (no continued\
+  \ scanning after detection), new SC-17 with behavioral test requirements, new CONS-7\
+  \ defining what constitutes self-deliberation violation, new RISK-5 documenting\
+  \ the multi-vector tradeoff, updated flowchart to show direct HALT path after detection,\
+  \ and &#34;Files Affected&#34; entries for the SKILL.md and task files to include\
+  \ zero-self-deliberation language.\n\n**v1.2 changes:** Replaced the false &#34;route\
+  \ to developer as pipeline quality signal&#34; / &#34;MUST NOT silently re-dispatch&#34;\
+  \ model with the correct autonomous remediation model: orchestrator strips the violating\
+  \ `must_not_receive` field and re-dispatches the auditor. Added Phase 6 (Orchestrator\
+  \ Remediation Loop) with the complete remediation procedure. Flipped CONS-4 from\
+  \ prohibition (&#34;MUST NOT re-dispatch&#34;) to mandate (&#34;MUST autonomously\
+  \ remediate and re-dispatch&#34;). Added SC-18 with behavioral test for orchestrator\
+  \ remediation. Updated flowcharts to show the remediation loop. Updated Phase 5\
+  \ and SC-11 assertion #4. Updated RISK-5 mitigation to reference remediation cycles\
+  \ instead of developer notification. Added required-field contamination exception.\n\
+  \n---\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash-free)"
 created_at: '2026-12-03T19:57:45+00:00'
-updated_at: '2026-12-03T19:57:45+00:00'
+updated_at: '2026-12-03T19:57:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/704
