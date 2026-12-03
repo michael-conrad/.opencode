@@ -2,14 +2,13 @@ number: 999
 title: '[Phase 1.14] search / list / link / renumber / promote: Bulk operations'
 status: closed
 labels:
-- needs-approval
 - sub-issue
 body: '**Parent Plan:** #985
 
 
   Phase 1.14 — search / list / link / renumber / promote: Bulk operations'
 created_at: '2026-06-02T05:10:50Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:51:23+00:00'
 remote_issue: 999
 remote_url: https://github.com/michael-conrad/.opencode/issues/999
 promoted_at: '2026-08-27T03:25:12.475300+00:00'
