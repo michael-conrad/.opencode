@@ -1,8 +1,55 @@
 title: '[BUG] solve state update overwrites all variables instead of merging with
   prior state'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug Report
+
+
+  `solve state update --var-name X --var-value Y` overwrites ALL variables in the
+  state file, dropping any variables set by a prior `solve state init`.
+
+
+  ### Reproduction
+
+
+  ```bash
+
+  solve state init ./state/ --var-name current_step --var-value plan_creation --var-name
+  issue --var-value 1158
+
+  # state.yaml: current_step=plan_creation, issue=1158
+
+
+  solve state update ./state/ --var-name plan_path --var-value plan.md
+
+  # state.yaml: plan_path=plan.md  ← current_step and issue are GONE
+
+  ```
+
+
+  ### Expected Behavior
+
+
+  `state update` should merge the new variable(s) into the existing state, preserving
+  previously set variables. Only if `--replace-all` is passed should it reset.
+
+
+  ### Impact
+
+
+  During plan creation for #1158, the pipeline state lost `current_step` (sentinel
+  value for pipeline progression tracking) because `solve state update` was called
+  with additional metadata variables.
+
+
+  ### Environment
+
+
+  - Tool: `.opencode/tools/solve`
+
+  - Subcommand: `state update`
+
+  - Repository: `.opencode`'
 created_at: '2026-12-03T20:20:33+00:00'
-updated_at: '2026-12-03T20:20:33+00:00'
+updated_at: '2026-12-03T20:20:39+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1159
