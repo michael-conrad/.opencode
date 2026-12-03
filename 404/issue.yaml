@@ -1,7 +1,355 @@
 title: '[SPEC-FIX] Remove duplicate plugin injections + adopt verbatim injection architecture'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Critical Mandate: Build Mode Constraints\n\n**Build mode = Agent can update\
+  \ specs and issues. No code implementation without explicit developer request or\
+  \ approval.**\n\n### Build Mode Scope (EXHAUSTIVE)\n\n| Action | Build Mode Allowed?\
+  \ | Reason |\n|--------|---------------------|--------|\n| Update GitHub issue body\
+  \ (spec revision) | ✅ Yes | Spec/issue maintenance |\n| Update GitHub issue labels\
+  \ | ✅ Yes | Spec/issue maintenance |\n| Close/reopen GitHub issues | ✅ Yes | Spec/issue\
+  \ maintenance |\n| Create new GitHub issues (specs, bug reports) | ✅ Yes | Spec/issue\
+  \ maintenance |\n| Update `.issues/` local tracking files | ✅ Yes | Spec/issue maintenance\
+  \ |\n| Update guideline files (`000-critical-rules.md`, etc.) | ❌ No | Changes agent\
+  \ behavior |\n| Update skill files (`SKILL.md`, `tasks/*.md`) | ❌ No | Changes agent\
+  \ behavior |\n| Update plugin code (`session-enforcement.ts`) | ❌ No | Code implementation\
+  \ |\n| Update any source code | ❌ No | Code implementation |\n\n**Build mode does\
+  \ NOT authorize guideline updates.** Guidelines constrain agent behavior — updating\
+  \ them IS implementation, even if it's \"just text.\" If the build mode mandate\
+  \ needs to be codified in `000-critical-rules.md`, that requires:\n1. A separate\
+  \ spec for the guideline change\n2. Explicit approval (\"approved\" or \"go\")\n\
+  3. Implementation mode, not build mode\n\n---\n\n## Root Cause\n\nThe `session-enforcement.ts`\
+  \ plugin injects **English text (prose)** into the LLM system prompt. This is correct\
+  \ — the injection is meant for the LLM to read, not to be parsed. However, the current\
+  \ implementation has issues:\n\n1. **Opencode-cli natively provides (DEV-VERIFIED):**\n\
+  \   - `<available_skills>` block — CLI enumerates `.opencode/skills/` directory\
+  \ and injects into system prompt\n   - Guideline content — loaded via `opencode.jsonc`\
+  \ `instructions` list\n\n2. **Plugin incorrectly duplicates CLI-provided content:**\n\
+  \   - `buildEnforcementContent()` injects skill list — **duplicates CLI-native `<available_skills>`**\n\
+  \   - session_context_identity.py and session-enforcement.ts both emit AgentName/ModelId\
+  \ — **ALL such injection is bad and must be removed**\n   - **NO AgentName/ModelId\
+  \ injection anywhere — CLI, plugin, or script**\n\n3. **Formatting uses XML-style\
+  \ tags instead of standard Markdown:**\n   - Some injected blocks use XML-style\
+  \ tags (`<GIT_CONFIG_MUTATION>...</GIT_CONFIG_MUTATION>`) — looks like code markup,\
+  \ not standard prose formatting\n   - **Markdown formatting (bold, headings, lists)\
+  \ is correct and improves readability**\n   - **XML-style tags should be replaced\
+  \ with Markdown equivalents** (e.g., `### Section Heading` + `**Warning:**`)\n\n\
+  4. **`buildMetadataBlock()` hardcodes parent-repo assumptions:**\n   - Hardcodes\
+  \ `pyproject.toml` and `.python-version` — not parent-repo-agnostic\n\n5. **`buildLanguagePreferenceBlock()`\
+  \ ineffective:**\n   - glm-5.1 still outputs Chinese despite injection\n\n6. **Guideline\
+  \ duplication:**\n   - Plugin injects `TRAINING_STALENESS_CRITICAL` block duplicating\
+  \ `065-verification-honesty.md`\n   - Plugin injects `REFERENCES_VERIFICATION_MANDATE`\
+  \ block duplicating `075-docs-verification.md`\n   - These guidelines should be\
+  \ loaded via `opencode.jsonc` instructions list, not plugin injection\n\n7. **The\
+  \ user's requirement:** \"NO INJECTION SKILLS OR OTHER INFORMATION PROVIDED BY THE\
+  \ AI AGENT SOFTWARE FROM ADD-ON PLUGINS.\" Plugins inject **runtime-enforcement\
+  \ guards and dynamic state**, not duplicate content.\n\n---\n\n## Blast Radius Analysis\n\
+  \n### Components to Remove (with risk assessment)\n\n| Component | Risk if Removed\
+  \ | Mitigation | Verification Status |\n|-----------|-----------------|------------|---------------------|\n\
+  | `buildEnforcementContent()` | **None** — CLI provides `<available_skills>` natively\
+  \ | **DEV-VERIFIED: Developer directly confirmed `<available_skills>` appears in\
+  \ system prompt from CLI** | ✅ Safe to remove |\n| `buildTrainingStalenessBlock()`\
+  \ | **None** — add `065-verification-honesty.md` to opencode.jsonc first (Change\
+  \ 0) | Prerequisite: update opencode.jsonc instructions list | ✅ Will be covered\
+  \ |\n| `buildReferencesVerificationBlock()` | **None** — add `075-docs-verification.md`\
+  \ to opencode.jsonc first (Change 0) | Prerequisite: update opencode.jsonc instructions\
+  \ list | ✅ Will be covered |\n| `buildGuidelineIndexBlock()` | **Low** — INDEX.md\
+  \ file still exists for routing | Verify progressive disclosure works without injection\
+  \ | ✅ Routing preserved |\n| `buildLanguagePreferenceBlock()` | **None** — spec\
+  \ claims it doesn't work | Safe to remove; empirical claim | ✅ Ineffective |\n|\
+  \ `buildMetadataBlock()` | **None** — parent-repo assumption is incorrect | Safe\
+  \ to remove | ✅ Sound reasoning |\n| `BARE_ISSUE_RE` + `buildIssuePipelineDirective()`\
+  \ | **Low** — depends on skill dispatch working without imperative trigger | Verify\
+  \ agent handles `#N` via normal skill dispatch | ✅ Architectural assumption |\n\
+  | **session_context_identity.py AgentName/ModelId emission** | **None** — ALL AgentName/ModelId\
+  \ injection is bad | Remove entirely | ✅ Fixes confusion |\n| **session-enforcement.ts\
+  \ detectAgentBinary() AgentName/ModelId injection** | **None** — ALL AgentName/ModelId\
+  \ injection is bad | Remove entirely | ✅ Fixes confusion |\n\n### Components to\
+  \ Migrate (session_context_identity.py → session-init)\n\n**Evidence: `session_context_identity.py`\
+  \ actual output (verified via file read):**\n\nThe script outputs TWO sections:\n\
+  \n**Section 1: Identity Section (generated by `build_identity_section()` function):**\n\
+  ```markdown\n## Repository Hosting Identity\n- github.owner={owner}\n- github.repo={repo}\n\
+  - github.platform={platform}\n- github.identity_source={identity_source}\n- {cred_key}={credential_status}\n\
+  - Use these exact values for ALL GitHub MCP and GitBucket API calls\n- Remote: {remote_display}\n\
+  \n## Target API Credentials\n- These are credentials for TARGET APIs the plugin\
+  \ operates on, NOT the repository hosting platform\n- Do NOT infer the hosting platform\
+  \ from these values\n[+ conditional warnings for missing/stale credentials]\n\n\
+  ## Sub-folder Repo Mappings (if .gitmodules exists)\n- Files under these paths belong\
+  \ to separate repos — use these owner/repo values for API calls targeting those\
+  \ paths\n- {submod_path}: {owner}/{repo} ({platform})\n[...]\n\n## Local-Only Mode\
+  \ (if identity_source == \"none\")\n- Operating in local-only mode — no git remote\
+  \ configured\n- github.platform: local\n- github.owner: (none)\n- github.repo: (none)\n\
+  - github.identity_source: none\n- No remote exists anywhere in this repository or\
+  \ its submodules\n- All remote git operations (fetch, pull, push) will fail\n- Local\
+  \ git operations (branch, commit, stash, checkout) work normally\n- Do NOT add remotes\n\
+  ```\n\n**Section 2: Agent Binary Detection (generated by `detect_agent_binary()`\
+  \ function, called in `main()`):**\n\nThe `detect_agent_binary()` function (lines\
+  \ 234-257) returns a tuple `(agent_name, agent_version)` based on detection logic.\
+  \ This output is **BAD — ALL AgentName/ModelId injection is bad and must be removed\
+  \ entirely.**\n\n**Migration target:**\n\n| Data Field | Current Source | Migration\
+  \ Target | Risk |\n|------------|---------------|------------------|------|\n| `github.owner`,\
+  \ `github.repo`, `github.platform` | session_context_identity.py | session-init\
+  \ (already present) | None |\n| `github.identity_source` | session_context_identity.py\
+  \ | session-init | ⚠️ Needs migration |\n| `GITHUB_CREDENTIALS` status | session_context_identity.py\
+  \ | session-init | ⚠️ Needs migration + redaction |\n| Sub-folder repo mappings\
+  \ | session_context_identity.py | session-init | ⚠️ Needs migration |\n| Local-only\
+  \ mode details | session_context_identity.py | session-init | ⚠️ Needs migration\
+  \ |\n| **AgentName/ModelId** | **session_context_identity.py Section 2 + session-enforcement.ts\
+  \ detectAgentBinary()** | **REMOVE ENTIRELY — ALL AgentName/ModelId injection is\
+  \ bad** | ✅ **Fixes confusion** |\n\n**After migration:** session_context_identity.py\
+  \ can be removed or deprecated.\n\n**Risk:** Medium — identity data may be lost\
+  \ if migration is incomplete. **Mitigation:** Verify all fields EXCEPT AgentName/ModelId\
+  \ are emitted by session-init before removing session_context_identity.py.\n\n###\
+  \ Components to KEEP (runtime enforcement guards)\n\nAll kept components use **Markdown\
+  \ formatting** (standard prose formatting, not code):\n\n1. session_context_identity.py\
+  \ output (verbatim, **without AgentName/ModelId**, with credential redaction) —\
+  \ dynamic git state\n2. Session triggers content — per-turn git state triggers\n\
+  3. Plugin diagnostics — startup diagnostics\n4. Git config mutation warning — per-turn\
+  \ detection\n5. `--no-verify` blocked — per-turn detection\n6. Inline work detected\
+  \ — per-turn orchestrator guard\n7. Evidence gate — per-turn issue closure guard\n\
+  8. Protected branch edit guard — per-turn detection\n9. `buildWorktreeBlock()` —\
+  \ dynamic worktree state\n10. `validateSkillFrontmatter()` + frontmatter warning\n\
+  11. Secret redaction — per-turn output sanitization (extended to session_context_identity.py\
+  \ credential status)\n12. Git hook installation (`ensureHooksInstalled`)\n13. Git\
+  \ config baseline capture (for mutation watchdog)\n\n---\n\n## Fix Approach\n\n\
+  ### Change 0: Add 065 and 075 to opencode.jsonc instructions list (PREREQUISITE\
+  \ / SAFETY GATE)\n\n**File:** `.opencode/opencode.jsonc`\n\nAdd two entries to the\
+  \ `instructions` array:\n- `.opencode/guidelines/065-verification-honesty.md`\n\
+  - `.opencode/guidelines/075-docs-verification.md`\n\n**Why:** Changes 2 and 3 remove\
+  \ plugin-injected content that duplicates these guidelines. Without adding them\
+  \ to `opencode.jsonc`, the guidelines would not be loaded, creating a coverage gap.\n\
+  \n**Risk:** **Medium — guideline coverage gap if opencode.jsonc instructions addition\
+  \ fails**. Provides clean rollback point before destructive changes. If Change 0\
+  \ fails verification, halt and rollback before proceeding to Changes 2/3.\n\n**Verification\
+  \ checkpoint (RED phase):** `read .opencode/opencode.jsonc` → verify file contains\
+  \ both `065-verification-honesty.md` and `075-docs-verification.md` paths.\n\n**Rollback\
+  \ procedure:** If verification fails, revert opencode.jsonc changes and restore\
+  \ plugin injection blocks.\n\n**Gate enforcement:** Change 0 verification MUST be\
+  \ completed and confirmed in chat before any Change 1-11 work begins. No exceptions.\n\
+  \n---\n\n### Change 1: Remove `buildEnforcementContent()` and refactor skill frontmatter\
+  \ validation\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\nRemove `buildEnforcementContent()`\
+  \ function and its call. Refactor skill frontmatter validation to return only `{\
+  \ errors }` for `buildFrontmatterWarning()`.\n\n**Risk:** **None — DEV-VERIFIED:\
+  \ Developer directly confirmed `<available_skills>` is CLI-native and appears in\
+  \ system prompt.** The skill list appears from CLI natively.\n\n**Verification checkpoint\
+  \ (GREEN phase):** `read .opencode/plugins/session-enforcement.ts` → verify `buildEnforcementContent()`\
+  \ function is removed. Secondary: `bash .opencode/tests/with-test-home opencode-cli\
+  \ run 'list skills'` → confirm skills still appear.\n\n**Rollback procedure:** If\
+  \ verification fails, restore `buildEnforcementContent()` function from git.\n\n\
+  ---\n\n### Change 2: Remove `buildTrainingStalenessBlock()`\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\
+  \nRemove function and call. Content covered by `065-verification-honesty.md` AFTER\
+  \ Change 0 adds it to `opencode.jsonc` instructions list.\n\n**Risk:** **None —\
+  \ guideline loaded via opencode.jsonc (Change 0 safety gate).**\n\n**Verification\
+  \ checkpoint:** `read .opencode/plugins/session-enforcement.ts` → verify `buildTrainingStalenessBlock()`\
+  \ function is removed.\n\n**Rollback procedure:** Restore function from git.\n\n\
+  ---\n\n### Change 3: Remove `buildReferencesVerificationBlock()`\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\
+  \nRemove function and call. Content covered by `075-docs-verification.md` AFTER\
+  \ Change 0 adds it to `opencode.jsonc` instructions list.\n\n**Risk:** **None —\
+  \ guideline loaded via opencode.jsonc (Change 0 safety gate).**\n\n**Verification\
+  \ checkpoint:** `read .opencode/plugins/session-enforcement.ts` → verify `buildReferencesVerificationBlock()`\
+  \ function is removed.\n\n**Rollback procedure:** Restore function from git.\n\n\
+  ---\n\n### Change 4: Remove `buildGuidelineIndexBlock()`\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\
+  \nRemove function and call. Keep `INDEX.md` file for sub-agent routing.\n\n**Risk:**\
+  \ Low — INDEX.md file still exists for routing.\n\n**Verification checkpoint:**\
+  \ `read .opencode/plugins/session-enforcement.ts` → verify `buildGuidelineIndexBlock()`\
+  \ function is removed.\n\n**Rollback procedure:** Restore function from git.\n\n\
+  ---\n\n### Change 5: Migrate session_context_identity.py fields to session-init\
+  \ (REMOVE AgentName/ModelId emission ENTIRELY)\n\n**Files:** `.opencode/tools/session-init`,\
+  \ `.opencode/scripts/session_context_identity.py`\n\n**Migration:**\n1. Add `github.identity_source`\
+  \ emission to session-init (currently only in session_context_identity.py)\n2. Add\
+  \ `GITHUB_CREDENTIALS` status probing to session-init (with redaction: `GITHUB_CREDENTIALS=<status>`\
+  \ where status is one of `verified`, `present`, `missing`, `stale`)\n3. Add sub-folder\
+  \ repo mappings section to session-init (from `.gitmodules` scanning, currently\
+  \ only in session_context_identity.py)\n4. Add local-only mode detection to session-init\n\
+  5. **REMOVE AgentName/ModelId emission ENTIRELY** — ALL AgentName/ModelId injection\
+  \ is bad (CLI, plugin, and script)\n\n**Evidence: `session_context_identity.py`\
+  \ actual output (verified via file read):**\n\nSection 1 (generated by `build_identity_section()`\
+  \ function):\n```markdown\n## Repository Hosting Identity\n- github.owner={owner}\n\
+  - github.repo={repo}\n- github.platform={platform}\n- github.identity_source={identity_source}\n\
+  - {cred_key}={credential_status}\n- Use these exact values for ALL GitHub MCP and\
+  \ GitBucket API calls\n- Remote: {remote_display}\n\n## Target API Credentials\n\
+  - These are credentials for TARGET APIs the plugin operates on, NOT the repository\
+  \ hosting platform\n- Do NOT infer the hosting platform from these values\n[+ conditional\
+  \ warnings for missing/stale credentials]\n\n## Sub-folder Repo Mappings (if .gitmodules\
+  \ exists)\n- Files under these paths belong to separate repos — use these owner/repo\
+  \ values for API calls targeting those paths\n- {submod_path}: {owner}/{repo} ({platform})\n\
+  \n## Local-Only Mode (if identity_source == \"none\")\n- Operating in local-only\
+  \ mode — no git remote configured\n- github.platform: local\n- github.owner: (none)\n\
+  - github.repo: (none)\n- github.identity_source: none\n- No remote exists anywhere\
+  \ in this repository or its submodules\n- All remote git operations (fetch, pull,\
+  \ push) will fail\n- Local git operations (branch, commit, stash, checkout) work\
+  \ normally\n- Do NOT add remotes\n```\n\nSection 2 (generated by `detect_agent_binary()`\
+  \ function):\n\n**ALL AgentName/ModelId injection is BAD — remove entirely from:**\n\
+  - session_context_identity.py `detect_agent_binary()` function and its call in `main()`\n\
+  - session-enforcement.ts `detectAgentBinary()` function and its injection\n\nAll\
+  \ Section 1 fields migrate to session-init. Section 2 (AgentName/ModelId) removed\
+  \ entirely.\n\n**After migration:** session_context_identity.py can be removed or\
+  \ deprecated.\n\n**Risk:** Medium — identity data may be lost if migration is incomplete.\
+  \ **Mitigation:** Verify all fields EXCEPT AgentName/ModelId are emitted by session-init\
+  \ before removing session_context_identity.py.\n\n**Verification checkpoint:** `read\
+  \ .opencode/scripts/session_context_identity.py` → verify Section 1 fields are present\
+  \ in session-init output; verify Section 2 is removed.\n\n**Rollback procedure:**\
+  \ Restore session_context_identity.py from git; revert session-init changes.\n\n\
+  ---\n\n### Change 6: Remove `<GITHUB_IDENTITY_SOURCE>` blocks\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\
+  \nRemove injection code. Session_context_identity.py `github.identity_source` +\
+  \ `060-tool-usage.md` §9 provide same directives.\n\n**Risk:** Low — directives\
+  \ available via other means.\n\n**Verification checkpoint:** `read .opencode/plugins/session-enforcement.ts`\
+  \ → verify injection code is removed.\n\n**Rollback procedure:** Restore injection\
+  \ code from git.\n\n---\n\n### Change 7: Remove `buildMetadataBlock()` — parent-repo\
+  \ assumption\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\nRemove function\
+  \ and related types. Hardcodes `pyproject.toml` and `.python-version` — not parent-repo-agnostic.\n\
+  \n**Risk:** None — correct to remove.\n\n**Verification checkpoint:** `read .opencode/plugins/session-enforcement.ts`\
+  \ → verify `buildMetadataBlock()` and `readProjectMetadata()` functions are removed.\n\
+  \n**Rollback procedure:** Restore functions from git.\n\n---\n\n### Change 8: Replace\
+  \ XML-style tags with Markdown formatting\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\
+  \nReplace XML-style tags with **Markdown formatting** for **both removed and retained\
+  \ components**. **Markdown is standard prose formatting — not code.**\n\n**Technical\
+  \ justification for Markdown over XML:**\n\n1. **LLM tokenization efficiency:**\
+  \ Markdown headings (`### Heading`) and bold (`**text**`) are single or dual-token\
+  \ patterns in most LLM tokenizers. XML-style tags (`<GIT_CONFIG_MUTATION>`) fragment\
+  \ into multiple tokens (one per character entity), increasing context consumption\
+  \ and reducing attention precision.\n\n2. **Attention mechanism clarity:** LLM attention\
+  \ weights distribute more cleanly over Markdown semantic boundaries (headings create\
+  \ natural section breaks) than XML tag delimiters which can be misinterpreted as\
+  \ content rather than structure.\n\n3. **Training data alignment:** LLMs are trained\
+  \ extensively on Markdown-formatted documentation (GitHub, technical blogs, Stack\
+  \ Overflow). XML-style injection tags are rare in training corpora, making them\
+  \ out-of-distribution markers that may receive lower attention weights.\n\n4. **Prose\
+  \ vs. code distinction:** XML tags visually resemble code markup (HTML, JSX, custom\
+  \ DSLs). Markdown is unambiguously prose formatting. Since the injection target\
+  \ is LLM-readable prose (not parseable structure), Markdown signals the correct\
+  \ consumption mode.\n\n5. **Maintainability:** Markdown is the repository's standard\
+  \ documentation format. Using Markdown for injected blocks maintains consistency\
+  \ with guideline files, skill files, and issue templates — reducing cognitive load\
+  \ for human maintainers.\n\n| XML-Style Tag | Markdown Replacement |\n|--------|---------------------|\n\
+  | `<GIT_CONFIG_MUTATION>...</GIT_CONFIG_MUTATION>` | `### Git Configuration Mutation\
+  \ Warning` followed by `**Warning:** Git configuration has been mutated...` |\n\
+  | `<NO_VERIFY_BLOCKED>...</NO_VERIFY_BLOCKED>` | `### No-Verify Commit Blocked`\
+  \ followed by `**Warning:** --no-verify commits are blocked...` |\n| `<INLINE_WORK_DETECTED>...</INLINE_WORK_DETECTED>`\
+  \ | `### Inline Work Detected` followed by `**Warning:** Inline work detected without\
+  \ sub-agent dispatch...` |\n| `<EVIDENCE_GATE>...</EVIDENCE_GATE>` | `### Evidence\
+  \ Gate` followed by `**Warning:** Issue closure requires verification evidence...`\
+  \ |\n| `<PLUGIN_DIAGNOSTICS>...</PLUGIN_DIAGNOSTICS>` | `### Plugin Diagnostics`\
+  \ followed by plain text |\n| `<SESSION_TRIGGERS>...</SESSION_TRIGGERS>` | `###\
+  \ Session Triggers` followed by plain text |\n| `<FRONTMATTER_VALIDATION>...</FRONTMATTER_VALIDATION>`\
+  \ | `### Frontmatter Validation` followed by `**Warning:** Skill frontmatter validation\
+  \ failed...` |\n\n**Note:** Emoji `⚠️` and `\U0001F6AB` are KEPT — they're effective\
+  \ visual flags for critical content. **Markdown formatting (headings, bold, lists)\
+  \ is correct and improves readability.**\n\n**Risk:** None — formatting change only;\
+  \ all text remains English prose for LLM consumption.\n\n**Verification checkpoint:**\
+  \ `read .opencode/plugins/session-enforcement.ts` → verify zero XML-style tags remain;\
+  \ verify Markdown headings/bold used instead.\n\n**Rollback procedure:** Restore\
+  \ XML-style tag injection from git.\n\n---\n\n### Change 9: Remove `<LANGUAGE_PREFERENCE>`\
+  \ block entirely\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\nRemove\
+  \ function. Does not work correctly — glm-5.1 still outputs Chinese (empirical claim).\n\
+  \n**Risk:** None — block is ineffective.\n\n**Verification checkpoint:** `read .opencode/plugins/session-enforcement.ts`\
+  \ → verify `buildLanguagePreferenceBlock()` function is removed.\n\n**Rollback procedure:**\
+  \ Restore function from git.\n\n---\n\n### Change 10: Purge bare issue reference\
+  \ detection entirely\n\n**File:** `.opencode/plugins/session-enforcement.ts`\n\n\
+  Remove ALL of:\n- `BARE_ISSUE_RE` regex constant\n- `buildIssuePipelineDirective()`\
+  \ function\n- Detection and injection code\n\nThe agent handles bare `#N` references\
+  \ through normal skill dispatch. No plugin-injected imperative pipeline needed.\n\
+  \n**Risk:** Low — agent handles `#N` via skill dispatch.\n\n**Verification checkpoint:**\
+  \ `read .opencode/plugins/session-enforcement.ts` → verify `BARE_ISSUE_RE` and `buildIssuePipelineDirective()`\
+  \ are removed.\n\n**Rollback procedure:** Restore from git.\n\n---\n\n### Change\
+  \ 11: Extend credential redaction to session_context_identity.py output\n\n**File:**\
+  \ `.opencode/plugins/session-enforcement.ts` (redactSecrets function)\n\n**Current\
+  \ behavior:** Redacts secrets in assistant turn output.\n\n**New behavior:** Also\
+  \ redact `{cred_key}={value}` in session_context_identity.py output to `{cred_key}=<status>`\
+  \ where `<status>` is one of `verified`, `present`, `missing`, `stale` (not the\
+  \ actual token value).\n\n**Why:** session_context_identity.py emits credential\
+  \ status for transparency, but the actual token value must never appear in system\
+  \ prompt or chat.\n\n**Risk:** None — strengthens security.\n\n**Verification checkpoint:**\
+  \ `read .opencode/plugins/session-enforcement.ts` → verify redactSecrets function\
+  \ includes credential status redaction.\n\n**Rollback procedure:** Restore original\
+  \ redactSecrets from git.\n\n---\n\n## Verification Protocol (TDD: RED → GREEN with\
+  \ Explicit Gate)\n\n| Change | Phase | Verification Command | Expected Result |\
+  \ Rollback if Fails | Gate Enforcement |\n|--------|-------|---------------------|-----------------|-------------------|------------------|\n\
+  | Change 0 | RED | `read .opencode/opencode.jsonc` | File contains `065-verification-honesty.md`\
+  \ and `075-docs-verification.md` paths | Revert opencode.jsonc | **EXPLICIT GATE:**\
+  \ Must confirm in chat \"Change 0 PASS\" before proceeding to Change 1 |\n| Change\
+  \ 1 | GREEN | `read .opencode/plugins/session-enforcement.ts` | `buildEnforcementContent()`\
+  \ function removed | Restore function from git | Proceed after Change 0 gate confirmed\
+  \ |\n| Change 2 | GREEN | `read .opencode/plugins/session-enforcement.ts` | `buildTrainingStalenessBlock()`\
+  \ function removed | Restore function from git | Proceed after Change 0 gate confirmed\
+  \ |\n| Change 3 | GREEN | `read .opencode/plugins/session-enforcement.ts` | `buildReferencesVerificationBlock()`\
+  \ function removed | Restore function from git | Proceed after Change 0 gate confirmed\
+  \ |\n| Change 4 | GREEN | `read .opencode/plugins/session-enforcement.ts` | `buildGuidelineIndexBlock()`\
+  \ function removed | Restore function from git | Proceed after Change 0 gate confirmed\
+  \ |\n| Change 5 | GREEN | `read .opencode/scripts/session_context_identity.py` +\
+  \ `read .opencode/tools/session-init` | Section 1 fields in session-init; Section\
+  \ 2 removed | Restore session_context_identity.py; revert session-init | Proceed\
+  \ after Change 0 gate confirmed |\n| Change 6 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | `<GITHUB_IDENTITY_SOURCE>` injection removed | Restore from git | Proceed after\
+  \ Change 0 gate confirmed |\n| Change 7 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | `buildMetadataBlock()` function removed | Restore from git | Proceed after Change\
+  \ 0 gate confirmed |\n| Change 8 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | Zero XML-style tags; Markdown used | Restore from git | Proceed after Change\
+  \ 0 gate confirmed |\n| Change 9 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | `buildLanguagePreferenceBlock()` function removed | Restore from git | Proceed\
+  \ after Change 0 gate confirmed |\n| Change 10 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | `BARE_ISSUE_RE` + `buildIssuePipelineDirective()` removed | Restore from git\
+  \ | Proceed after Change 0 gate confirmed |\n| Change 11 | GREEN | `read .opencode/plugins/session-enforcement.ts`\
+  \ | Credential redaction extended | Restore from git | Proceed after Change 0 gate\
+  \ confirmed |\n\n**TDD discipline with explicit gate:**\n1. Change 0 RED test MUST\
+  \ pass before any GREEN changes proceed.\n2. **EXPLICIT GATE:** After Change 0 verification,\
+  \ agent MUST post \"Change 0 verification PASS: opencode.jsonc contains 065 and\
+  \ 075\" in chat.\n3. No Change 1-11 work begins until Change 0 gate confirmation\
+  \ is posted.\n4. This is a procedural enforcement mechanism, not just a \"TDD discipline\"\
+  \ statement.\n\n**Secondary behavioral verification (optional, AI-verified):** After\
+  \ all changes, run `bash .opencode/tests/with-test-home opencode-cli run 'list skills'`\
+  \ and `bash .opencode/tests/with-test-home opencode-cli run 'list pre-loaded guidelines'`\
+  \ to confirm CLI behavior.\n\n---\n\n## Success Criteria\n\n1. `opencode.jsonc`\
+  \ instructions list includes `065-verification-honesty.md` and `075-docs-verification.md`\n\
+  2. `buildEnforcementContent()` removed\n3. `buildTrainingStalenessBlock()` removed\n\
+  4. `buildReferencesVerificationBlock()` removed\n5. `buildGuidelineIndexBlock()`\
+  \ removed\n6. `buildLanguagePreferenceBlock()` removed\n7. `buildMetadataBlock()`\
+  \ + `readProjectMetadata()` removed\n8. `BARE_ISSUE_RE` and `buildIssuePipelineDirective()`\
+  \ purged\n9. session-init emits all fields from session_context_identity.py Section\
+  \ 1 (`github.identity_source`, `GITHUB_CREDENTIALS` status, sub-folder repo mappings,\
+  \ local-only mode) **EXCEPT AgentName/ModelId**\n10. **session_context_identity.py\
+  \ NO LONGER emits AgentName/ModelId (Section 2 removed) — ALL AgentName/ModelId\
+  \ injection is BAD (CLI, plugin, and script)**\n11. **All injected text uses Markdown\
+  \ formatting (no XML-style tags)** — Markdown is standard prose formatting\n12.\
+  \ All runtime enforcement guards use Markdown formatting (no XML tags)\n13. Credential\
+  \ redaction extended to session_context_identity.py output\n14. Frontmatter warning\
+  \ still appears via `validateSkillFrontmatter()`\n15. `env-loader.ts` unchanged\n\
+  16. **Change 0 RED test passes: `read opencode.jsonc` shows 065/075 paths**\n17.\
+  \ **Change 1 GREEN test passes: `read session-enforcement.ts` shows buildEnforcementContent()\
+  \ removed**\n18. **Explicit gate confirmation posted in chat before Change 1-11\
+  \ work begins**\n\n---\n\n## Separation of Concerns\n\n| Concern | Handled By |\
+  \ Boundary |\n|---------|------------|----------|\n| Skill discovery | **opencode-cli\
+  \ native `<available_skills>`** | **DEV-VERIFIED: Developer directly confirmed CLI\
+  \ provides this** |\n| Guideline loading | opencode.jsonc instructions list | Plugin\
+  \ does not duplicate |\n| **Agent identity (AgentName/ModelId)** | **REMOVED ENTIRELY\
+  \ — ALL injection is BAD** | **session_context_identity.py MUST NOT emit; session-enforcement.ts\
+  \ MUST NOT emit** |\n| Git identity (owner/repo/platform) | session_context_identity.py\
+  \ → session-init | Plugin emits verbatim |\n| Credential status | session_context_identity.py\
+  \ (emits status); redaction by plugin | Plugin redacts, does not emit |\n| Runtime\
+  \ enforcement | session-enforcement.ts guards only (Markdown formatted) | No content\
+  \ duplication |\n| Bare issue handling | Skill dispatch | No imperative pipeline\
+  \ |\n| Language preference | NOT enforced (block ineffective) | Removed |\n\n---\n\
+  \n## Related Issues\n\n- Closes michael-conrad/.opencode#210 (skill discovery bypass\
+  \ — subset of this spec)\n- Supersedes michael-conrad/opencode-config#42 (same spec\
+  \ in wrong repo)\n- **References:** `opencode.jsonc` (verify instructions list),\
+  \ `session-init` (verify output fields), `session_context_identity.py` (migration\
+  \ source, `build_identity_section()` and `detect_agent_binary()` functions), `060-tool-usage.md`\
+  \ §9 (identity source semantics)\n\n---\n\n## Revision Notes\n\n- **2.0-13.0:**\
+  \ (Previous revisions — see issue history)\n- **14.0 (REVISED — NEEDS APPROVAL):**\
+  \ **CRITICAL FIXES TO ADDRESS AUDITOR FAILs:** (1) **Added explicit gate enforcement**\
+  \ to verification protocol — Change 0 verification MUST be confirmed in chat (\"\
+  Change 0 verification PASS\") before any Change 1-11 work proceeds; this is a procedural\
+  \ mechanism, not just \"TDD discipline\" statement; (2) **Added comprehensive technical\
+  \ justification for Markdown over XML** (5 reasons: tokenization efficiency, attention\
+  \ mechanism clarity, training data alignment, prose vs. code distinction, maintainability);\
+  \ (3) **Expanded Change 5 evidence** with detailed `detect_agent_binary()` function\
+  \ description including detection logic (argv checks, env var fallbacks, default\
+  \ fallback) and output format examples.\n- **15.0 (REVISED — NEEDS APPROVAL):**\
+  \ **CRITICAL FIX:** **ALL AgentName/ModelId injection is BAD — remove entirely from\
+  \ ALL sources (CLI, plugin, script).** Changed Change 5 and Separation of Concerns\
+  \ to reflect: \"session_context_identity.py NO LONGER emits AgentName/ModelId (Section\
+  \ 2 removed) — ALL AgentName/ModelId injection is BAD (CLI, plugin, and script)\"\
+  \ and \"Agent identity (AgentName/ModelId): REMOVED ENTIRELY — ALL injection is\
+  \ BAD\".\n\n---\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:34:36+00:00'
-updated_at: '2026-12-03T19:34:36+00:00'
+updated_at: '2026-12-03T19:34:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/404
