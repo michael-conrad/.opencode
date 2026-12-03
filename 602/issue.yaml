@@ -2,7 +2,6 @@ number: 602
 title: '[SPEC] Plugin: Replace mode-switch reminders with authorization-gate anchors'
 status: closed
 labels:
-- needs-approval
 - spec
 - approved-for-implementation
 - plugin
@@ -273,7 +272,7 @@ body: "*Migrated from [michael-conrad/opencode-config#69](https://github.com/mic
   \ documentation\n\U0001F916 Revised 2026-05-25: anchor now pairs skill() + task()\
   \ as mandatory dual gate for every workflow"
 created_at: '2026-05-15T21:50:34Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:53+00:00'
 remote_issue: 602
 remote_url: https://github.com/michael-conrad/.opencode/issues/602
 promoted_at: '2026-08-27T03:25:11.812871+00:00'
