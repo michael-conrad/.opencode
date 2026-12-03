@@ -5,4 +5,112 @@ labels:
 - spec
 github_url: https://github.com/michael-conrad/.opencode/issues/676
 status: closed
-updated_at: '2026-12-03T18:19:14+00:00'
+updated_at: '2026-12-03T18:39:28+00:00'
+body: '## Problem
+
+
+  Behavioral testing infrastructure has model discovery paths that bypass the authoritative
+  source:
+
+
+  1. **`seed_model_config()` in `tests/with-test-home`** discovers models via `ollama
+  list` and hardcoded fallbacks (`phi4-mini:3.8b`, `llama3.2:3b`, `qwen3.5:27b`) —
+  generating a test `opencode.jsonc` that may not match what `opencode-cli` actually
+  sees.
+
+  2. **`BEHAVIORAL_MODEL_POOL` in `tests/behaviors/helpers.sh`** sources `ollama_models()`
+  from `with-test-home` — yet another call through `ollama list`.
+
+
+  Both paths bypass the authoritative source: **`opencode-cli models`** — which is
+  what the agent actually sees at runtime. The `seed_model_config()` fallback to `ollama
+  list` and hardcoded models serves no purpose: when `opencode-cli` is unavailable,
+  tests mechanically fail anyway.
+
+
+  **Note:** The former third path (`behavior_resolve_model()` + `ollama-model-resolve`)
+  was removed by #793 as dead code — it produced invalid model tags and no test consumed
+  its output. This spec is now focused on the remaining two paths only.
+
+
+  ## Success Criteria
+
+
+  **SC-1:** `seed_model_config()` in `tests/with-test-home` uses `opencode-cli models`
+  → filter `ollama/*` entries as sole discovery path for the test `opencode.jsonc`
+  `ollama` provider model list. No fallback to `ollama list` or hardcoded model list.
+  When `opencode-cli` is unavailable and returns no models, the existing `HARNESS_FAILURE:
+  no models available` exit 2 fires naturally.
+
+
+  **SC-2:** `BEHAVIORAL_MODEL_POOL` in `tests/behaviors/helpers.sh` populated from
+  `opencode-cli models` → filter `ollama/*`. Remove `source "$_HELPERS_DIR/../with-test-home"`
+  and `ollama_models()` call.
+
+
+  **SC-3:** `ollama_models()` function in `tests/with-test-home` removed entirely
+  — no callers remain after SC-1 and SC-2.
+
+
+  **SC-4:** Update content-verification test assertions referencing the removed code
+  paths.
+
+
+  ## Removed Code
+
+
+  | Code | Location |
+
+  |---|---|
+
+  | `ollama_models()` function | `tests/with-test-home` |
+
+  | `ollama list` + fallback models in `seed_model_config()` | `tests/with-test-home`
+  |
+
+  | `source "$_HELPERS_DIR/../with-test-home"` | `tests/behaviors/helpers.sh` |
+
+  | Hardcoded fallback `models=("phi4-mini:3.8b" ...)` | `tests/with-test-home` |
+
+  | Content-verification assertions on removed code | `632-resolve-models-tool-command-content.sh`
+  |
+
+
+  ## What Stays
+
+
+  | Code | Location | Reason |
+
+  |---|---|---|
+
+  | `ollama list` usage in `helpers.sh` for cloud detection | `tests/behaviors/helpers.sh`
+  | Needed to distinguish cloud (size `"-"`) from local models |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Mitigation |
+
+  |---|---|
+
+  | `opencode-cli models` unavailable | Config gen naturally produces empty model
+  list → `HARNESS_FAILURE` exit 2 on first test run |
+
+  | `ollama list` format change | Cloud detection via size `"-"` is stable across
+  ollama versions |
+
+  | No `ollama/*` models in `opencode-cli models` | `BEHAVIOR_MODEL` falls back to
+  `ollama/glm-5.1:cloud` |
+
+
+  ## Non-Goals
+
+
+  - No changes to individual behavioral test scripts (except content-verification
+  test assertions which must be updated)
+
+  - No explicit `opencode-cli` presence gate (mechanical failure is sufficient)
+
+  - `ollama-model-resolve` is already being removed by #793 — not in scope here'
+remote_url: https://github.com/michael-conrad/.opencode/issues/676
