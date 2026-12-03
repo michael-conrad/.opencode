@@ -4,9 +4,73 @@ status: closed
 labels:
 - approved-for-pr
 - spec-cleared
-body: ''
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2452/
+
+
+  ## Problem
+
+
+  Brainstorming produces a handoff contract (approved design + preliminary artifacts)
+  meant for spec-creation to consume, but the analyze step never reads it — it dispatches
+  with `{issue_number, project_root}` only and sees a title-only issue stub. Live
+  case .opencode#2451: the created spec silently omitted 4 of 6 approved design parts.
+  BLUF: wire the handoff''s consumption so every spec starts from the developer-approved
+  design.
+
+
+  ## Scope
+
+
+  - Thread an optional `brainstorm_handoff_path` through the spec-creation analyze
+  dispatch (TDT context) and have the analyze task card consume it as primary design
+  input
+
+  - Have brainstorming write a handoff pointer file into the local issue directory
+  at issue creation, so any clean-room reader discovers the approved design
+
+  - Analyze fallback discovery of the pointer when the dispatch field is absent (SC-3a);
+  documented no-halt degraded mode when neither channel exists (SC-3b)
+
+
+  **Out of scope:** handoff contract format redesign; spec-to-plan/plan-to-pipeline
+  gates (#1759); retroactive remediation of already-created specs.
+
+
+  ## Approach
+
+
+  Belt-and-suspenders wiring (approved option 3). The dispatch-context field is the
+  deterministic primary channel; the issue-directory pointer (stored on the `issues-data`
+  branch) covers dispatches that pre-date or bypass the field. The handoff.yaml schema
+  stays owned by brainstorming Step 2.5 — the consumer reads read-only. Degraded mode
+  (neither channel) is documented, not an error, preserving all non-brainstorm dispatch
+  paths. 4 behavioral SCs; DAG: SC-3a, SC-3b ← {SC-1, SC-2}.
+
+
+  ## Impact
+
+
+  Top risks:
+
+  1. **Silent spec drift persists if only the dispatch path is fixed** — mitigation:
+  issue-directory pointer covers bypassed dispatches.
+
+  2. **Stale pointer (handoff deleted from tmp/)** — mitigation: analyze records handoff-unavailable
+  and proceeds; no halt.
+
+  3. **Channel conflict (both present)** — mitigation: fixed precedence, dispatch
+  field > pointer.
+
+
+  Key dependency: brainstorming exploration-workflow Step 2.5 handoff contract (exists,
+  verified live 2026-09-17). Call to action: implementation per Items 1–3b in `.opencode/.issues/2452/spec.md`.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-09-17T20:53:29+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T19:00:05+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -16,3 +80,4 @@ sweep_evidence: 'Spec targets the brainstorming skill handoff contract (handoff.
   explore→spec flow has no handoff/analyze machinery to fix.'
 number: 2452
 github_url: https://github.com/michael-conrad/.opencode/issues/2452
+remote_url: https://github.com/michael-conrad/.opencode/issues/2452
