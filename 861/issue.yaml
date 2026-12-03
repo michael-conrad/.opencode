@@ -1,8 +1,79 @@
 title: '[SPEC-FIX] Remediate 3 stale assert_semantic / BEHAVIOR_SEMANTIC_TIMEOUT references
   post-#860'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  PR #860 (`be2c6ad5`) removed `assert_semantic()` from `helpers.sh` (349 lines) and
+  replaced it with the two-tier verification architecture:
+
+  1. **Bash level**: `behavior_run` → `capture_and_cleanup` — captures stdout/stderr
+  to `./tmp/`, no inline semantic assertions
+
+  2. **Orchestrator level**: clean-room adversarial auditors dispatched via `task()`
+  read captured artifacts → PASS/FAIL verdicts
+
+
+  However, 3 files still reference `assert_semantic` or `BEHAVIOR_SEMANTIC_TIMEOUT`
+  as if those still exist. These are documentation/skill drift that must be reconciled.
+
+
+  ## Files to Fix
+
+
+  | # | File | Issue | Type |
+
+  |---|------|-------|------|
+
+  | 1 | `.opencode/guidelines/080-code-standards.md` | 8 stale references to `assert_semantic`
+  as the PRIMARY assertion for behavioral SCs (table rows, descriptions, examples,
+  prohibitions, "Hard Rule" paragraph) | Tier 2 — documentation drift |
+
+  | 2 | `.opencode/skills/approval-gate/tasks/verify-authorization/sc-traceability-check.md`
+  line 14 | Mandates "Behavioral assertions for behavioral SCs MUST use `assert_semantic`"
+  — stale post-#860 | Tier 2 — skill task drift |
+
+  | 3 | `.opencode/tests/behaviors/tier1-behavioral-evidence-classification.sh` line
+  26 | Sets `BEHAVIOR_SEMANTIC_TIMEOUT` env var — no longer referenced anywhere in
+  `helpers.sh` post-#860 (dead config) | Tier 3 — dead config |
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `080-code-standards.md` has zero references to `assert_semantic` as a current
+  function. All references replaced with post-#860 two-tier verification pattern (bash
+  capture + auditor dispatch) | `string` | `grep -c "assert_semantic" .opencode/guidelines/080-code-standards.md`
+  returns 0 |
+
+  | SC-2 | `sc-traceability-check.md` line 14 no longer mandates `assert_semantic`.
+  Replaced with post-#860 pattern: captured evidence → clean-room adversarial auditor
+  dispatch | `string` | `grep -c "assert_semantic" .opencode/skills/approval-gate/tasks/verify-authorization/sc-traceability-check.md`
+  returns 0 |
+
+  | SC-3 | `tier1-behavioral-evidence-classification.sh` no longer sets `BEHAVIOR_SEMANTIC_TIMEOUT`
+  | `string` | `grep -c "BEHAVIOR_SEMANTIC_TIMEOUT" .opencode/tests/behaviors/tier1-behavioral-evidence-classification.sh`
+  returns 0 |
+
+
+  ## Implementation Notes
+
+
+  - This is documentation/skill drift synchronization per `130-authority-source.md`
+  §3 — updating docs to match code reality. Treat as administrative sync, not implementation.
+
+  - Stack on existing `feature/842-verification-gate-red` branch.
+
+  - No behavioral enforcement test needed — these are docs-only fixes, not behavioral
+  rule changes.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T20:07:35+00:00'
-updated_at: '2026-12-03T20:07:35+00:00'
+updated_at: '2026-12-03T20:07:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/861
