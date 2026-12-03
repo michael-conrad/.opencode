@@ -1,8 +1,77 @@
 title: '[SPEC] Uniform correctness-over-speed reinforcement line in all SKILL.md Operating
   Protocol sections'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Uniform correctness-over-speed reinforcement line in all SKILL.md
+  Operating Protocol sections
+
+
+  **STATUS: DRAFT — NEEDS APPROVAL**
+
+
+  ## Root Cause
+
+
+  The `000-critical-rules.md` Tier 1 mandate establishes the correctness-over-economy
+  principle at the always-loaded level, but the principle needs task-proximate reinforcement.
+  When a sub-agent loads a specific SKILL.md to understand how to execute a task,
+  it should see the correctness principle in the same context as the task instructions
+  — not just in a separate always-loaded guideline.
+
+
+  ## Fix Approach
+
+
+  **Mechanical change — one uniform line appended to every SKILL.md Operating Protocol
+  section:**
+
+
+  ```
+
+  - [ ] N+1. **Correctness over speed.** Every code path with runtime behavior requires
+  live-wire testing against real systems. A slow correct answer is strictly better
+  than a fast incorrect one. Static analysis alone is NOT acceptable verification
+  — behavioral compliance requires actual execution with cross-validated PASS verdict.
+
+  ```
+
+
+  ### Why generic, not LLM-specific
+
+
+  The original draft referenced "two different cloud models", "fabrication", and "static
+  grep" — language that frames the principle as an AI-agent warning rather than a
+  universal engineering invariant. The revised line applies to any code path: an integration
+  test, an end-to-end suite, a canary deployment, or a dual-auditor LLM evaluation
+  are all forms of "live-wire testing against real systems." The mechanism varies
+  by context; the invariant is the same.
+
+
+  ### Files changed
+
+
+  Every `skills/*/SKILL.md` that has an Operating Protocol section (20 files). Platform
+  sub-skills under `issue-operations/platforms/` included.
+
+
+  ## Success Criteria
+
+
+  1. Every SKILL.md Operating Protocol section includes the correctness-over-speed
+  line with generic live-wire testing language
+
+  2. Line is identical across all files (mechanical, grep-verifiable)
+
+  3. `bash .opencode/tests/test-enforcement.sh --tag skill-invocation` passes content-verification
+
+  4. Behavioral enforcement test verifies the agent does not accept static analysis
+  as sufficient evidence for runtime-behavioral changes — must require actual execution
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:30:36+00:00'
-updated_at: '2026-12-03T19:30:36+00:00'
+updated_at: '2026-12-03T19:30:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/361
