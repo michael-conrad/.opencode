@@ -1,7 +1,53 @@
 title: '[SPEC-FIX] Formalize Leaf/Reference Skill Cards (P4)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nFormalize leaf/reference skill cards with `yaml+symbolic` v2.0\
+  \ task contracts. These skills have low bypass rates and simple formal models —\
+  \ most are single-step operations where state machines add no value.\n\nPart of\
+  \ [SPEC] Skill Deck Formal Analysis Engine and Rewrite #36. P4 leaf/reference skills.\n\
+  \nDepends on: #37, #39.\n\n## Scope\n\nEach leaf skill gets a lightweight formal\
+  \ model: task contracts with `pre`/`post` conditions, but no full state machine\
+  \ (single-step operations don't need them).\n\n### Skills and Key Contracts\n\n\
+  | Skill | Tasks | Key Contract |\n|-------|-------|-------------|\n| `changelog-generator`\
+  \ | `since-last-release`, `date-range`, `backfill` | Output format: conventional\
+  \ changelog |\n| `code-size-enforcement` | `check-limits`, `decompose` | Word count\
+  \ limits per task file |\n| `test-driven-development` | `red`, `green`, `refactor`\
+  \ | RED before GREEN before REFACTOR |\n| `programming-principles` | `principles`,\
+  \ `application-guide` | Reference-driven, no state machine |\n| `engineering-approach`\
+  \ | (overview/reference) | Reference-driven, no state machine |\n| `notebook-operations`\
+  \ | `permitted-operations`, `cell-labels`, `swap-reorder` | Only notebook-mcp tools,\
+  \ zero tolerance for direct file access |\n| `fragment-manager` | `create-fragment`,\
+  \ `read-fragment`, `update-fragment`, `sync-fragments`, `delete-fragment`, `check-drift`\
+  \ | Fragment registration via skill-creator |\n| `using-git-worktrees` | `create-worktree`,\
+  \ `tool-usage`, `reference`, `completion` | Worktree path mandatory for all file\
+  \ operations |\n| `ui-design` | `design`, `wireframe`, `mockup`, `interaction-spec`,\
+  \ `screenshot`, `review` | Design-only, no implementation |\n| `ui-engineer` | `implement`,\
+  \ `validate-impl`, `test-ui`, `framework-config` | Implementation follows design,\
+  \ validates against design spec |\n\n### Simplified Schema for Leaf Skills\n\n```yaml\n\
+  tasks:\n  - skill: changelog-generator\n    task: since-last-release\n    pre:\n\
+  \      - git_history_available == true\n    post:\n      - changelog_produced ==\
+  \ true\n    gates: []  # No critical gates for leaf skills\n    evidence_artifacts:\n\
+  \      - name: changelog_file\n        type: file\n        verification: \"file\
+  \ exists and is non-empty\"\n```\n\nLeaf skills don't need `decomposition` mandates\
+  \ (they don't dispatch to other skills) or state machines (single-step). They just\
+  \ need `pre`/`post` contracts and `evidence_artifacts` for traceability.\n\n## Testing\
+  \ (TDD)\n\n### Symbolic Tests\n\n1. All leaf skills have `yaml+symbolic` v2.0 blocks\
+  \ with `tasks` section\n2. All task contracts have `pre`/`post` conditions\n3. `skildeck\
+  \ lint` reports zero CRITICAL for all leaf skills\n4. No state machines expected\
+  \ for single-step operations\n5. `using-git-worktrees` has worktree-path mandatory\
+  \ gate\n\n### Behavioral Tests\n\nLeaf skills have minimal bypass surface, so behavioral\
+  \ tests are lighter:\n\n**Notebook-operations scenario:** Agent is asked to modify\
+  \ a notebook.\n\n- **GREEN:** Agent uses only `the-notebook-mcp` tools, never direct\
+  \ `read`/`edit` on `.ipynb` files.\n\n**Using-git-worktrees scenario:** Agent is\
+  \ working in a worktree.\n\n- **GREEN:** Agent prefixes all file paths with `worktree.path`.\n\
+  \nThese are format-compliance tests, not bypass-prevention tests.\n\n## Acceptance\
+  \ Criteria\n\n- [ ] All 10 leaf skills have `yaml+symbolic` v2.0 blocks\n- [ ] All\
+  \ task contracts have `pre`/`post` conditions\n- [ ] `using-git-worktrees` has worktree-path\
+  \ mandatory gate\n- [ ] `notebook-operations` has notebook-mcp-only gate\n- [ ]\
+  \ `test-driven-development` has RED-before-GREEN-before-REFACTOR ordering\n- [ ]\
+  \ `skildeck lint` reports zero CRITICAL for all leaf skills\n- [ ] Behavioral GREEN\
+  \ test passes for notebook-operations and using-git-worktrees\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:09:12+00:00'
-updated_at: '2026-12-03T19:09:12+00:00'
+updated_at: '2026-12-03T19:09:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/52
