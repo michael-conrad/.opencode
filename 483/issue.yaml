@@ -1,8 +1,115 @@
 title: '[SPEC] Add Evidence Authenticity Gate + Reality-Verification Mandate to adversarial-audit
   and clean up stale cross-references'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '---
+
+  type: SPEC
+
+  status: SUPERSEDED
+
+  version: 2.1
+
+  created: 2026-05-07
+
+  updated: 2026-07-01
+
+  labels: [SPEC, consolidation, architecture, audit-infrastructure, reality-verification,
+  branch-verification]
+
+  priority: high
+
+  superseded_by: "#1644, #1645, #1646"
+
+  supersession_reason: "Consolidation work completed; remaining valid gaps extracted
+  as focused specs"
+
+  ---
+
+
+  # [SPEC] Consolidate All Auditor Skills into adversarial-audit — SUPERSEDED
+
+
+  ## Supersession Notice
+
+
+  This spec is **partially implemented / partially superseded**.
+
+
+  ### What was completed (no further action needed)
+
+
+  - **Consolidation** — 6 auditor skills merged into `adversarial-audit`; 5 deprecated
+  skills deleted
+
+  - **Cleanroom dispatch pattern** — pre-flight gates, scan sub-agents, dual verifiers
+  in all task files
+
+  - **Evidence type matrix enforcement** — `cross-validate.md` has full evidence type
+  gate (further refined by #1567)
+
+  - **Documentation source verification** — `spec-audit.md` Step 2 does live source
+  verification
+
+  - **Content-audit** — `content-audit.md` exists with FABRICATED verdict
+
+  - **Agent card updates** — 4 auditor cards exist with reality-verification carve-out
+
+
+  ### What was superseded by later issues
+
+
+  | Element | Superseded By | Status |
+
+  |---|---|---|
+
+  | Semantic audit dimensions (reality-verification, evidence authenticity) | #1641
+  — Semantic Audit Depth (9 dimensions) | Superseded — #1641 covers this with more
+  structure |
+
+  | Dual-auditor fallback chain assumptions | #1555 — Remove auditor unavailable escape
+  hatch | Foundation changed |
+
+  | Evidence type gate logic | #1567 — Cross-validate evidence type gate fix | Foundation
+  changed |
+
+  | Cross-validate FAIL as advisory | #1448 — Cross-validate FAIL hard gate | Foundation
+  changed |
+
+  | Self-enforcement assumptions | #1406 — Dispatch-gate bypass prevention | Foundation
+  changed |
+
+
+  ### What remains valid — extracted as replacement specs
+
+
+  | Gap | Replacement Spec | URL |
+
+  |---|---|---|
+
+  | Branch-Verification Mandate (step 0 branch check) | #1644 | https://github.com/michael-conrad/.opencode/issues/1644
+  |
+
+  | Baseline generation (first-run snapshots) | #1645 | https://github.com/michael-conrad/.opencode/issues/1645
+  |
+
+  | Pipeline touchpoint verification (auto-invocation) | #1646 | https://github.com/michael-conrad/.opencode/issues/1646
+  |
+
+
+  ### Why superseded
+
+
+  The issue body was too large, too stale, and too misaligned with the current codebase
+  to serve as an actionable spec. Its title no longer matched its content, its SCs
+  referenced a pre-consolidation world, and its architecture assumptions were modified
+  by 4+ later SPEC-FIX issues. The remaining valid work is better served by the three
+  focused replacement specs above.
+
+
+  🤖 OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:39:58+00:00'
-updated_at: '2026-12-03T19:39:58+00:00'
+updated_at: '2026-12-03T19:40:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/483
