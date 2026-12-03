@@ -1,4 +1,65 @@
 labels:
 - approved-for-pr
 - spec-cleared
-updated_at: '2026-08-21T05:19:28+00:00'
+updated_at: '2026-12-03T18:59:08+00:00'
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/2309/
+
+
+  ## Problem
+
+
+  The "Guard checks" docstring in `tools/session-init` (line 36) references a `dev
+  branch: Create from origin/dev or main/master if missing` guard check that no longer
+  exists. The `_ensure_dev_branch()` function was removed in #1657 and the worktree
+  bootstrap in #1659, but the docstring was never updated to reflect the removed behavior.
+
+
+  ## Scope
+
+
+  - Correct the stale "Guard checks" docstring in `tools/session-init` to remove the
+  non-existent `dev branch` guard check.
+
+  - Remove the stale `.worktrees/main/` bootstrap line.
+
+  - Preserve the still-current `.env gitignore` guard check line.
+
+
+  **Out of scope:**
+
+  - `scripts/validate-submodule-refs.sh` (hardcoded `dev` default)
+
+  - `scripts/session_context_triggers.py` (diffs against `origin/dev`)
+
+  - Re-introducing a `$DEFAULT_BRANCH`-based branch-creation guard check
+
+
+  ## Approach
+
+
+  Documentation-only correction. The docstring is edited to enumerate only the guard
+  checks `run_guard_checks()` actually performs. No runtime behavior, function signatures,
+  or output formats change. The issue''s proposed `$DEFAULT_BRANCH` fix presumes code
+  that no longer exists; the correct fix is docstring correction.
+
+
+  ## Impact
+
+
+  - **Risk 1:** Accidentally removing the still-current `.env gitignore` line. Mitigation:
+  structural assertion in SC-1 verifies it remains.
+
+  - **Risk 2:** Scope creep into `scripts/` files with the same hardcoded-dev pattern.
+  Mitigation: R-4 constrains the fix to `tools/session-init`.
+
+  - **Risk 3:** Re-introducing a dev-branch guard check. Mitigation: R-5 forbids it.
+
+
+  **Dependencies:** None — single-file docstring change.
+
+
+  **Call to action:** Approve this spec to proceed with the docstring correction.
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2309
