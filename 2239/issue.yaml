@@ -1,7 +1,9 @@
 title: '[SPEC] Remove redundant check-pr task, fix cleanup processing order'
 status: closed
 labels:
-- approved-for-for_pr,spec-draft
+- spec-draft
+- spec-cleared
+- approved-for-for_pr
 body: "---\nplan_schema_version: \"1.0\"\nissue: 2239\ntitle: \"Remove redundant check-pr\
   \ task, fix cleanup processing order\"\nauthorization_scope: for_implementation\n\
   pr_strategy: stacked\nphase_count: 3\n---\n\n# Implementation Plan — #2239 — Remove\
@@ -51,7 +53,7 @@ body: "---\nplan_schema_version: \"1.0\"\nissue: 2239\ntitle: \"Remove redundant
   \ 4 lists submodules before parent in repo verification list\n- [ ] C8. Dispatching\
   \ \"check pr\" routes to `git-workflow-cleanup --task cleanup` (not `check-pr`)\n"
 created_at: '2026-08-03T14:15:47+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:58:21+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -61,3 +63,4 @@ sweep_evidence: 'All targets are attic-only or nonexistent live: .opencode/skill
   ceremony retired in the reorg.'
 number: 2239
 github_url: https://github.com/michael-conrad/.opencode/issues/2239
+remote_url: https://github.com/michael-conrad/.opencode/issues/2239
