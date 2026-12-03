@@ -1,7 +1,43 @@
 title: '[Task: #159] Phase 0: AI-Agent Baseline Audit (per-skill comparison) — REVISED'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "**Parent Plan:** #159\n**Phase:** 0\n\n## Objective\n\nConduct systematic audit\
+  \ of all 43 skills against pre-regression baseline (commit `61ca465`) to identify\
+  \ full scope of regression.\n\n## Tasks\n\n### RED Phase (Test First)\n1. **Write\
+  \ behavioral test** — Create `.opencode/tests/behaviors/phase0-audit-artifacts.sh`\
+  \ that:\n   - Runs opencode-cli with isolated home (`with-test-home`)\n   - Prompts:\
+  \ \"Where should Phase 0 audit artifacts be stored?\"\n   - **Expected behavior:**\
+  \ Agent responds with permanent locations (`.opencode/docs/audits/`, `.opencode/tools/audits/`),\
+  \ NOT `tmp/`\n   - FAILS if agent suggests `tmp/` or ephemeral storage\n   - Tests\
+  \ the behavior change: agent recognizes audit baselines as permanent historical\
+  \ records\n2. **Verify RED state** — Run test, confirm FAIL (current agent suggests\
+  \ `tmp/`)\n3. **Commit test** — `git add .opencode/tests/behaviors/phase0-audit-artifacts.sh`,\
+  \ commit: `test(#160): RED phase - audit artifact permanence behavior`\n\n### GREEN\
+  \ Phase (Implementation)\n4. **Add critical violation** — Add \"Audit Baselines\
+  \ in Temporary Storage\" to `000-critical-rules.md`:\n   - FORBIDDEN: Storing audit\
+  \ baselines, measurements, or historical data in `tmp/`\n   - REQUIRED: Store in\
+  \ `.opencode/docs/audits/` or `.opencode/tools/audits/`\n5. **Update spec** — Ensure\
+  \ #160 spec mandates permanent storage (already done v1.1)\n6. **Verify GREEN state**\
+  \ — Run test from Step 1, confirm PASS (agent now suggests permanent locations)\n\
+  7. **Run actual audit** — Execute Phase 0 audit, store in permanent locations\n\
+  8. **Commit implementation** — `git add .opencode/guidelines/000-critical-rules.md\
+  \ .opencode/docs/audits/ .opencode/tools/audits/`, commit: `feat(#160): GREEN phase\
+  \ - audit artifact permanence + actual audit`\n\n### REFACTOR Phase (Cleanup)\n\
+  9. **Review critical violation** — Ensure clarity, add yaml+symbolic rule\n10. **Run\
+  \ behavioral test suite** — `bash .opencode/tests/behaviors/run-all.sh`, confirm\
+  \ no regressions\n11. **Commit refactor** — If any cleanup needed: `refactor(#160):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] Critical violation added for tmp/ storage of baselines\n\
+  - [ ] GREEN behavioral test PASSING (agent suggests permanent locations)\n- [ ]\
+  \ Audit report at `.opencode/docs/audits/phase0-audit-report.md`\n- [ ] Audit script\
+  \ at `.opencode/tools/audits/phase0-audit.sh`\n- [ ] Feature branch created, PR\
+  \ linked to #160\n\n## RED/GREEN Test Mapping\n\n- **RED:** `.opencode/tests/behaviors/phase0-audit-artifacts.sh`\
+  \ — tests agent suggests permanent storage\n- **GREEN:** Agent behavior changed\
+  \ + audit artifacts in permanent locations\n- **REFACTOR:** Behavioral test suite\
+  \ passes, no regressions\n\n## Revision Notes\n\n**v1.4 (REVISED - NEEDS APPROVAL):**\
+  \ Behavioral test only — tests agent's actual response about where to store audit\
+  \ artifacts. No content-verification tests.\n\n---\n\nSTATUS: 1.4 (REVISED - NEEDS\
+  \ APPROVAL)\n\nCo-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
 created_at: '2026-12-03T19:14:45+00:00'
-updated_at: '2026-12-03T19:14:45+00:00'
+updated_at: '2026-12-03T19:14:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/160
