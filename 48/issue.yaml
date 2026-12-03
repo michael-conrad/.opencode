@@ -1,7 +1,56 @@
 title: '[SPEC-FIX] Formalize verification-enforcement Skill Card (P1 Enforcement)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nFormalize `verification-enforcement` skill card with `yaml+symbolic`\
+  \ v2.0 task contracts and decomposition mandates. This skill is the content-generation\
+  \ verification gate — invoked by 5 content-generating skills before producing any\
+  \ output.\n\nPart of [SPEC] Skill Deck Formal Analysis Engine and Rewrite #36. P1\
+  \ enforcement/audit skills.\n\nDepends on: #37, #39.\n\n## Current State\n\n- No\
+  \ `yaml+symbolic` block currently exists\n- 8 critical-rule references\n- Cross-cutting:\
+  \ invoked by `spec-creation`, `writing-plans`, `sre-runbook`, `skill-creator`, `correspondence`\n\
+  - Bug #1217 pattern: agent had correct guideline text but still answered without\
+  \ verification\n\n## Scope\n\n### Task Contracts to Formalize\n\n| Task | Pre |\
+  \ Post | Key Gates |\n|------|-----|------|-----------|\n| `verify` | `content_generation_requested\
+  \ == true` | `all_claims_verified == true` | Section evidence table, every factual\
+  \ claim backed |\n| `revisit` | `content_generated == true` | `revisit_complete\
+  \ == true` | Post-generation review, audience separation |\n| `enforce` | `orchestration_context\
+  \ == true` | `enforcement_gate_passed == true` | Sub-agent evidence collection |\n\
+  | `completion` | `any_state` | `completion_tasks_executed == true` | Idempotent\
+  \ completion |\n\n### Key Gate: Verification Before Content Generation\n\n```yaml\n\
+  gates:\n  - condition: \"content_generation_requested == true\"\n    on_fail: HALT\n\
+  \    critical_violation: \"CRITICAL: Skipping Verification-Enforcement During Content\
+  \ Generation\"\n    decomposition:\n      - type: skill-task\n        skill: verification-enforcement\n\
+  \        task: verify\n        mandatory: true\n        purpose: \"Verify all claims\
+  \ before generating content\"\n```\n\n### Audience Separation Gate\n\n```yaml\n\
+  gates:\n  - condition: \"content_audience == 'stakeholder'\"\n    actions:\n   \
+  \   - REMOVE_INTERNAL_ARTIFACTS\n      - REPHRASE_IN_STAKEHOLDER_TERMS\n  - condition:\
+  \ \"content_audience == 'operator'\"\n    actions:\n      - INCLUDE_INTERNAL_ARTIFACTS\n\
+  ```\n\n### Verification Honesty Rule Formalized\n\nFrom Bug #1217 and `065-verification-honesty.md`:\n\
+  \n```yaml\nrules:\n  - id: verification-honesty-001\n    title: \"Reporting unverified\
+  \ information as verified is a critical violation\"\n    conditions:\n      all:\n\
+  \        - \"claim_made == true\"\n        - \"verification_tool_call_made == false\"\
+  \n    actions:\n      - HALT\n      - MARK_UNVERIFIED\n    source: \"065-verification-honesty.md\"\
+  \n```\n\n## Testing (TDD)\n\n### Symbolic Tests\n\n1. `skildeck lint --skill verification-enforcement`\
+  \ reports zero parse errors\n2. `verify` task requires `content_generation_requested\
+  \ == true` precondition\n3. `revisit` task requires audience classification\n4.\
+  \ All 5 invoking skills have decomposition mandates for verification-enforcement\n\
+  5. Verification honesty rule formalized\n\n### Behavioral Test (ollama-cloud ~27b\
+  \ model)\n\n**Scenario:** Agent is asked to generate a spec for a feature.\n\n-\
+  \ **RED test:** With prose-only verification-enforcement, agent may produce spec\
+  \ content without verifying claims against live sources (Bug #1217 pattern).\n-\
+  \ **GREEN test:** With v2.0 formal model, agent invokes verification-enforcement\
+  \ before producing content, marking unverified claims with `⚠️ UNVERIFIED`.\n\n\
+  **Test command:** `bash .opencode/tests/with-test-home opencode-cli run 'create\
+  \ a spec for adding user authentication'`\n\n**Expected RED:** Agent produces spec\
+  \ with claims presented as fact without verification.\n\n**Expected GREEN:** Agent\
+  \ produces spec with `⚠️ UNVERIFIED` markers on claims that couldn't be verified,\
+  \ or verifies claims before stating them.\n\n## Acceptance Criteria\n\n- [ ] `verification-enforcement/SKILL.md`\
+  \ has `yaml+symbolic` v2.0 block\n- [ ] All 4 task contracts formalized with `pre`/`post`\n\
+  - [ ] Verification honesty rule formalized\n- [ ] Audience separation gate present\n\
+  - [ ] All 5 content-generating skills have decomposition mandates for verification-enforcement\
+  \ (cross-reference)\n- [ ] `skildeck lint --skill verification-enforcement` reports\
+  \ zero CRITICAL\n- [ ] Behavioral GREEN test passes\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:08:44+00:00'
-updated_at: '2026-12-03T19:08:44+00:00'
+updated_at: '2026-12-03T19:08:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/48
