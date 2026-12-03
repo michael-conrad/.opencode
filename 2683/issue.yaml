@@ -5,8 +5,152 @@ labels:
 - spec
 - regression
 - skills
-body: ''
+body: '### Problem
+
+
+  The deck''s standing submodule discipline — when the parent repository records a
+  submodule pointer, the submodule commit is first tagged with a parent-prefixed hash-permanence
+  tag, the tag is pushed to the submodule''s remote, and the pointer records that
+  tagged commit — stopped being followed.
+
+
+  Observed as of 2026-10-28 (verified against both repositories this session):
+
+
+  - The three mainline parent pointer bumps since 2026-09-28 (`ecfc2190`→`8e1861ad2`,
+  `86bf9569`→`c6beaeedd`, `b0bf104d`→`e1b41776`, the last still the recorded pointer)
+  each record an untagged SHA that **no** tag reaches.
+
+  - No `opencode-config/*` tag has been created or pushed since `opencode-config/2489`
+  (2026-10-02); the deck trunk is now 204 commits past it.
+
+  - The discipline''s canonical text survives only under `attic/` (Tag Convention
+  (Canonical), the idempotent tag-if-untagged rule, the pre-work tagged-pointer flow).
+  The live floor and cards carry none of it, and the live release rule ("a submodule
+  repository never hosts its own release PR … or tag") names release tags with no
+  hash-permanence carve-out — a deck-loaded agent is not merely missing the rule,
+  it has near-miss wording against it.
+
+  - Two orphaned script instruments survive (`scripts/validate-release-tags.sh`, `scripts/validate-submodule-refs.sh`
+  — the latter still defaulting to the retired `dev` branch), referenced only by `README.md`
+  table rows.
+
+
+  Root cause: the rip-and-replace (#2490) retired the always-injected surface that
+  carried the discipline, and the replacement submodule rule set (#2563) re-authored
+  pointer semantics around the remote trunk tip without re-admitting the tag layer.
+
+
+  ### Requirements
+
+
+  Developer framing for this remediation: restore the discipline holistically; deliver
+  it only through the skill cards it impacts (progressive disclosure — nothing new
+  in `floor.md`, parent `AGENTS.md`, or `guidelines/`); no static brittle scripts.
+
+
+  - **R-1** — The pointer-capture rules (`git-workflow-branch`, `git-workflow-commit`)
+  require the tagged-SHA pointer flow: before a parent commit records a submodule
+  pointer, the recorded SHA carries a pushed annotated hash-permanence tag `<parent-repo>/<issue-number>-<submodule-dir>`
+  — the agent creates the tag if the commit is untagged, pushes it, and verifies it
+  on the remote.
+
+  - **R-2** — The PR gate (`git-workflow-pr`) blocks a parent-repo PR carrying submodule
+  pointer bumps until each recorded pointer SHA''s tag is verifiably on the submodule''s
+  remote; the Submodule-bump body section names the tag for each bump.
+
+  - **R-3** — The cleanup backstop (`git-workflow-cleanup`): before feature-branch
+  deletion, the idempotent tag-if-untagged check runs; every discipline tag is pushed
+  (push reconciliation).
+
+  - **R-4** — Release wording (`release-promoter`, `git-workflow-pr` §3): hash-permanence
+  tags on submodule commits are agent discipline, not release artifacts — the carve-out
+  reads both ways, so the release-artifact rule neither revives scripted validators
+  nor prohibits discipline tags.
+
+  - **R-5** — The two orphaned validator scripts are retired through the deck governance
+  retirement gate; no new script surface (`scripts/`, `tools/`, `hooks/`) carries
+  this discipline.
+
+  - **R-6** — Current-state repair: the currently recorded pointer (`e1b41776`) carries
+  a pushed hash-permanence tag before this work''s PR merges, and every currently
+  local-only tag on the `michael-conrad/.opencode` remote is pushed (seven as of 2026-10-28,
+  including `pre-rip`, the load-bearing attic source anchor).
+
+
+  ### Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The tagged-SHA pointer-capture rule is present in `git-workflow-branch`
+  and `git-workflow-commit` §5, stating format, create-if-untagged, push, and remote
+  verification | structural | card-text inspection |
+
+  | SC-2 | `git-workflow-pr` carries the tag-pushed pre-create gate, per-bump tag
+  naming, and the two-way release carve-out (with `release-promoter`) | structural
+  | card-text inspection |
+
+  | SC-3 | `git-workflow-cleanup` carries the idempotent tag backstop and push reconciliation
+  before branch deletion | structural | card-text inspection |
+
+  | SC-4 | Both validator scripts deleted, README rows removed; no new script surface;
+  `floor.md`, `guidelines/`, and parent `AGENTS.md` untouched by the change | structural
+  | worktree diff + file-tree check |
+
+  | SC-5 | A supervised behavioral run that performs a parent-repo pointer capture
+  tags the submodule commit, pushes the tag, records the tagged SHA, and clears the
+  pre-PR tag gate | behavioral | tests-v2 harness scenario |
+
+  | SC-6 | A pointer capture lacking the pushed tag is caught before PR creation (negative
+  path) | behavioral | tests-v2 harness scenario |
+
+  | SC-7 | The recorded pointer''s tag is on the submodule remote, and the live remote''s
+  local-only tag count is zero | structural | `git ls-remote --tags` vs local tag
+  list |
+
+
+  ### Impact
+
+
+  Every parent/submodule family the deck''s git-workflow cards govern. Pointer captures
+  gain one tag+push+verify step; parent PR creation gains a tag gate; cleanup gains
+  a backstop. Consumers: the agent (rule to follow at the decision moment), the developer
+  (hash permanence — every recorded pointer stays name-reachable, and rollback/archeology
+  survives branch cleanup), the release flow (gate semantics unchanged). Risks: tag-name
+  collisions (mitigated — idempotent verification, never re-creation); pull-only submodule
+  origins (the #2667 judgment path applies — report, never improvised push); minor
+  added friction at PR creation (bounded — the tag exists by the time the pointer
+  bump lands when the flow is followed). Recovery: additive tags and text changes
+  only — no history rewrite; the pre-break text remains under `attic/`.
+
+
+  ### Out of scope
+
+
+  - Deletion of the superseded parent branch `feature/2489-pointer-discipline-fix`
+  — its delta is superseded by this remediation; deletion is a cleanup-stage matter,
+  and the branch is never merged.
+
+  - Retroactive tags for superseded historical pointers (`8e1861ad2`, `c6beaeedd`)
+  — no active gitlink records them.
+
+  - Any hook change, new tool, new command, or threshold.
+
+  - The dated `opencode-config/v*-submodule` tag flavor — an observed pre-break variant,
+  not adopted.
+
+  - Changes to `tests-v2` beyond the two scenarios this spec calls for.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2683/
+
+
+  Artifacts for agents: `.opencode/.issues/2683/`.`'
 created_at: '2026-10-29T03:10:00+00:00'
-updated_at: '2026-12-03T17:58:44+00:00'
+updated_at: '2026-12-03T19:03:38+00:00'
 closed_at: '2026-10-29T22:47:02+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2683
