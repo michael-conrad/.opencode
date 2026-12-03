@@ -1,0 +1,8 @@
+title: '[BUG] git-workflow-pr canonical dispatch string routes to nonexistent task
+  card create.md — non-deterministic sub-agent routing'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:35:25+00:00'
+updated_at: '2026-12-03T20:35:25+00:00'
