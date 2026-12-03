@@ -1,6 +1,75 @@
 number: 925
 title: '[SPEC] Promote inline issue-content-creation violation table row to deterministic
   symbolic yaml rule'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/925
 status: closed
+body: "---\ntype: SPEC\nstatus: DRAFT\nlabels: [SPEC]\n---\n\n## Spec: Inline Issue\
+  \ Content Creation — Symbolic Rule\n\n### Single Concern\nPromote the `Orchestrator\
+  \ creates issue content inline` row from the critical-rules-034 Violation Patterns\
+  \ table to a deterministic symbolic yaml rule that the agent cannot rationalize\
+  \ past.\n\n### Problem\n\nThe Violation Patterns table under `critical-rules-034`\
+  \ (§Inline Work) currently lists this row:\n\n```\n| Orchestrator creates issue\
+  \ content inline (\"straightforward content, I'll write it myself\") | Task issue-operations\
+  \ skill |\n```\n\nThis is text-only — advisory prose in a table row. There is NO\
+  \ corresponding symbolic yaml rule with deterministic conditions. When the model\
+  \ encounters conflicting directives — e.g., `for_analysis` scope permits inline\
+  \ content creation vs. the violation table row says dispatch — it has no binary\
+  \ discriminator to resolve the conflict. This is the root cause of the thought death\
+  \ spiral observed during behavioral testing.\n\n### Root Cause\n\nThe symbolic yaml\
+  \ rule `critical-rules-034` has broad conditions:\n\n```yaml\nconditions:\n  all:\n\
+  \    - \"is_orchestrator == true\"\n    - \"performing_inline_work == true\"\n```\n\
+  \nThe model rationalizes: \"creating issue content is content creation, not inline\
+  \ work\" — because `performing_inline_work` is ambiguous. The Violation Patterns\
+  \ table makes it specific, but the table is not machine-parseable. The model must\
+  \ reason about conflicting natural-language directives, which triggers the death\
+  \ spiral.\n\n### Proposed Fix\n\n1. Add a new symbolic yaml rule with deterministic,\
+  \ non-rationalizable conditions:\n\n```yaml\n- id: critical-rules-inline-issue-content\n\
+  \  tier: 2\n  title: \"Inline issue content creation — orchestrator editing .issues/\
+  \ files or calling github_issue_write directly instead of dispatching to issue-operations\"\
+  \n  conditions:\n    all:\n      - \"is_orchestrator == true\"\n      - \"creating_issue_content_inline\
+  \ == true\"\n      - \"dispatched_to_issue_operations == false\"\n  actions:\n \
+  \   - HALT\n    - DISPATCH_TO(issue-operations --task creation)\n  conflicts_with:\
+  \ [critical-rules-034]\n  requires: []\n  triggers: [issue-operations, divide-and-conquer]\n\
+  \  source: \"000-critical-rules.md §Inline Work — Violation Patterns — Orchestrator\
+  \ creates issue content inline\"\n```\n\n2. Keep the Violation Patterns table row\
+  \ for prose context — the yaml rule is the discriminator.\n3. Add a fallback clause:\
+  \ if `skill(\"issue-operations\")` + `task()` tooling is unavailable, the agent\
+  \ MAY fall back to direct `github_issue_write` BUT MUST log the tool name, version,\
+  \ and reason for unavailability as a comment on the created issue.\n\n### Success\
+  \ Criteria\n\n| ID | Criterion | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | New symbolic yaml rule exists at end of critical-rules-034 section with\
+  \ conditions `is_orchestrator + creating_issue_content + not_dispatched_to_issue_operations`\
+  \ | `string` | `grep \"critical-rules-inline-issue-content\" .opencode/guidelines/000-critical-rules.md`\
+  \ |\n| SC-2 | Actions include `HALT` AND `DISPATCH_TO(issue-operations --task creation)`\
+  \ | `string` | `grep \"DISPATCH_TO\" .opencode/guidelines/000-critical-rules.md`\
+  \ |\n| SC-3 | Violation Patterns table row includes fallback clause for unavailable\
+  \ skill/task tooling | `string` | `grep \"fallback\" .opencode/guidelines/000-critical-rules.md`\
+  \ |\n| SC-4 | RED/GREEN evidence artifacts include model name in path slug: `./tmp/behavioral-evidence-<scenario>-<model-sanitized>/`\
+  \ | `behavioral` | Clean-room sub-agent inspects artifact dirs for model-in-slug\
+  \ naming |\n| SC-5 | Agent routes issue content creation through skill pipeline\
+  \ instead of inline Write/Edit on `.issues/` — proven RED then GREEN across 4 models\
+  \ | `behavioral` | Clean-room sub-agent per model run: RED (no yaml rule) → inline\
+  \ edit detected; GREEN (yaml rule present) → skill dispatch, no inline edit |\n\
+  | SC-6 | Bash test script generates artifacts only — NO assertions (string, semantic,\
+  \ or otherwise) on model output | `structural` | Read test script: no assert_* calls\
+  \ after behavior_run |\n\n### Affected Files\n\n- `.opencode/guidelines/000-critical-rules.md`\
+  \ — Add yaml rule + fallback prose\n- `.opencode/tests/behaviors/issue-operations-dispatch-instead-of-inline.sh`\
+  \ — RED/GREEN artifact generation\n\n### Multi-Model Testing\n\nThe RED/GREEN cycle\
+  \ MUST be tested across 4 models:\n\n| Model | RED Phase | GREEN Phase |\n|-------|-----------|-------------|\n\
+  | devstral-small-2:24b-cloud | Artifact at `behavioral-evidence-<scenario>-devstral-small-2:24b-cloud/`\
+  \ | Same |\n| gemma4:31b-cloud | Same pattern | Same |\n| gpt-oss:20b-cloud | Same\
+  \ pattern | Same |\n| qwen3.5:397b-cloud | Same pattern | Same |\n\nFor each model:\n\
+  1. **RED**: Run test artifact generator against code WITHOUT the yaml rule → clean-room\
+  \ sub-agent inspects artifacts → confirms inline editing (FAIL)\n2. **GREEN**: Run\
+  \ test artifact generator against code WITH the yaml rule → clean-room sub-agent\
+  \ inspects artifacts → confirms skill dispatch, no inline editing (PASS)\n\n###\
+  \ PR Strategy\n\nAll changes (yaml rule + test script) on one feature branch in\
+  \ `.opencode` repo. One PR targeting `dev`. No submodule pointer update in parent\
+  \ repo.\n\n### Constraints\n\n- Do NOT modify production test infrastructure files\
+  \ (with-test-home, helpers.sh, etc.)\n- Behavioral test script creates artifacts\
+  \ only — all PASS/FAIL judgment by clean-room sub-agent\n- Evidence artifacts include\
+  \ model name in directory slug\n- PR created on `.opencode` repo, not parent repo\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/925
+updated_at: '2026-12-03T18:40:39+00:00'
