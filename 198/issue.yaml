@@ -1,7 +1,52 @@
 title: 'Plan #192: Auto submodule-sync PR after cleanup to prevent detached HEAD'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Implementation Plan for #192\n\n**Spec:** #192  \n**Type:** Feature (submodule\
+  \ discipline)  \n**Scope:** Multi-phase implementation with behavioral enforcement\
+  \ test  \n\n---\n\n## Phase 1: Cleanup Task Modification — Add Submodule-Sync Step\n\
+  \n### Step 1: Write Behavioral Test (RED Phase)\n- Create test scenario in `.opencode/tests/behaviors/`\
+  \ that verifies no detached HEAD after cleanup\n- Test must: simulate PR merge,\
+  \ run cleanup, verify `.opencode` branch state, verify parent repo submodule pointer\n\
+  - Expected: RED (test fails because cleanup doesn't sync submodule pointer)\n\n\
+  ### Step 2: Verify RED State\n- Run behavioral test suite\n- Confirm test fails\
+  \ with detached HEAD state\n- Document failure mode in test output\n\n### Step 3:\
+  \ Implement Cleanup Modification (GREEN Phase)\n- Modify `git-workflow/tasks/cleanup.md`\
+  \ to add submodule-sync step after dev parking\n- Add step: `git submodule update\
+  \ --remote` for each submodule\n- Add step: commit and push submodule pointer update\
+  \ if changed\n- Add step: create dependency-sync PR if submodule pointer changed\n\
+  \n### Step 4: Verify GREEN State\n- Run behavioral test suite\n- Confirm test passes\
+  \ (no detached HEAD, submodule pointer matches)\n- Verify cleanup task produces\
+  \ dependency-sync PR when needed\n\n### Step 5: Add yaml+symbolic to Cleanup Task\n\
+  - Add submodule-sync step to yaml+symbolic block in cleanup task\n- Include conditions\
+  \ for when sync is required\n- Include actions for sync PR creation\n\n---\n\n##\
+  \ Phase 2: Behavioral Enforcement Test — Submodule Sync Verification\n\n### Step\
+  \ 1: Write Test for Submodule Sync Detection\n- Create test that verifies `git submodule\
+  \ update --remote` is invoked when submodule dev HEAD differs from parent pointer\n\
+  - Test must detect when sync is needed vs when already in sync\n\n### Step 2: Verify\
+  \ RED State\n- Run test without sync logic\n- Confirm test fails (sync not detected)\n\
+  \n### Step 3: Implement Sync Detection Logic\n- Add logic to detect submodule pointer\
+  \ mismatch\n- Add conditional branch: if mismatch detected, invoke dependency-sync\
+  \ sub-agent\n\n### Step 4: Verify GREEN State\n- Run test with sync logic\n- Confirm\
+  \ test passes (sync detected and executed)\n\n### Step 5: Clean-Room Sub-Agent Dispatch\
+  \ Verification\n- Verify dependency-sync sub-agent receives minimal context (submodule\
+  \ path, expected branch, PR branch name)\n- Verify no implementation context from\
+  \ cleanup phase is passed\n- Verify sub-agent produces result contract with sync\
+  \ status\n\n---\n\n## Acceptance Criteria\n\n- [ ] **AC1:** After cleanup, `cd .opencode\
+  \ && git branch --show-current` returns `dev` (no detached HEAD)\n- [ ] **AC2:**\
+  \ After cleanup, parent repo's `.opencode` reference matches `.opencode`'s dev HEAD\n\
+  - [ ] **AC3:** If pointer mismatch exists, dependency-sync PR is auto-created targeting\
+  \ `dev`\n- [ ] **AC4:** Sync runs in clean sub-agent with minimal context (no implementation\
+  \ context pollution)\n- [ ] **AC5:** `git submodule update --remote` pulls latest\
+  \ dev tip from remotes\n- [ ] **AC6:** Behavioral enforcement test verifies no detached\
+  \ HEAD states after cleanup\n- [ ] **AC7:** yaml+symbolic block in cleanup task\
+  \ includes submodule-sync step\n- [ ] **AC8:** Test suite includes RED/GREEN verification\
+  \ for both cleanup modification and sync detection\n\n---\n\n## Execution Order\n\
+  \n1. Phase 1, Steps 1-2 (RED test for cleanup modification)\n2. Phase 1, Steps 3-5\
+  \ (Implement cleanup modification + yaml+symbolic)\n3. Phase 2, Steps 1-2 (RED test\
+  \ for sync detection)\n4. Phase 2, Steps 3-5 (Implement sync detection + verify\
+  \ clean-room dispatch)\n5. Final verification: Run full behavioral test suite\n\n\
+  ---\n\n**STATUS: 1.0 (READY FOR REVIEW)**  \n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/glm-5)"
 created_at: '2026-12-03T19:17:01+00:00'
-updated_at: '2026-12-03T19:17:01+00:00'
+updated_at: '2026-12-03T19:17:06+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/198
