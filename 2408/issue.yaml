@@ -1,8 +1,74 @@
 title: '[BUG] skildeck CLI tooling defects: missing sym-* modules break 8 actions;
   validate/lint false positives'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2408/
+
+
+  ## Problem
+
+
+  Three confirmed defects in the `skildeck` CLI tooling degrade deck-validation reliability
+  for every agent that uses it:
+
+
+  1. **8 of 17 documented actions are broken** — `skildeck analyze`, `skildeck export`,
+  and the `exhaustive|entailment|guards|enforcement|triggers|decomposition` sub-actions
+  all crash or fail because the `sym-*` analysis modules they dispatch to do not exist
+  in `.opencode/tools/impl/`. The `sym-*` backing scripts were deleted as part of
+  a removed analysis engine system.
+
+  2. **`skildeck validate` produces false `MISSING_DISPATCH_TABLE` verdicts** — it
+  hard-codes `## Trigger Dispatch Table` as the only recognized dispatch-table heading,
+  while `reference/skill-card-schema.md` documents `## Workflows` as the canonical
+  format. 14 skills are flagged.
+
+  3. **`skildeck lint` fires `MISSING_SKILL_MD_FOR_TASKS_DIR` on 46/51 skills** —
+  the rule requires a `SKILL.md` inside every `tasks/` directory, but zero skills
+  have one.
+
+
+  ## Scope
+
+
+  - **A1 — Dead `sym-*` analysis dispatch entries.** Remove the `ANALYSIS` dict, the
+  help text section listing analysis modules, the `if action in ANALYSIS` dispatch
+  block, and `_load_module("sym-extract")` calls from `analyze`/`export`/`watch`.
+
+  - **A2 — `skildeck validate` false positives.** Accept `## Workflows` as a valid
+  dispatch-table heading alongside the legacy `## Trigger Dispatch Table`.
+
+  - **A3 — `skildeck lint` noise rule.** Remove the `MISSING_SKILL_MD_FOR_TASKS_DIR`
+  check entirely.
+
+
+  **Out of scope:** A4 lint noise, Section B broken dispatch references, Section C
+  TDT/Invocation incompleteness, Section D workflow/contract lint findings, Section
+  E guideline broken references.
+
+
+  ## Approach
+
+
+  - **A1:** Remove dead `ANALYSIS` dict entries, the help text section listing analysis
+  modules, the `if action in ANALYSIS` dispatch block, and `_load_module("sym-extract")`
+  calls.
+
+  - **A2:** Update `skildeck-validate` to accept both `## Workflows` (canonical) and
+  the legacy `## Trigger Dispatch Table`.
+
+  - **A3:** Remove the `MISSING_SKILL_MD_FOR_TASKS_DIR` check — it encodes a structure
+  the deck never uses.
+
+
+  ## Impact
+
+
+  Top risks: crashes/false verdicts mask genuine deck defects, legacy `## Trigger
+  Dispatch Table` decks could regress, and concurrent skildeck specs (#1213, #1208,
+  #1222) touch the same linter code. Rollback: A2 backward-compat is natural (old
+  heading still accepted); A1/A3 are pure-removal with no side effects — revert file
+  changes if regressions occur.'
 created_at: '2026-12-03T20:33:28+00:00'
-updated_at: '2026-12-03T20:33:28+00:00'
+updated_at: '2026-12-03T20:33:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2408
