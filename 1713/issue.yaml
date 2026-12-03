@@ -5,3 +5,7 @@ title: '[PLAN] #1712 — PR creation flow re-uses closed PRs instead of creating
   ones'
 github_url: https://github.com/michael-conrad/.opencode/issues/1713
 status: closed
+body: 'Spec #1712 approved → plan #1713 auto-approved via spec-to-plan cascade (faithful
+  to spec SC table and pipeline gate table).'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1713
+updated_at: '2026-12-03T18:50:02+00:00'
