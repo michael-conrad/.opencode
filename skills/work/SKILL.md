@@ -2,12 +2,12 @@
 name: work
 description: "Load before any file modification, branch creation, or implementation start in any repo. Routes every change through spec → plan → implement → PR — the short path when the change meets the short-path criteria stated in this card, the full path otherwise — and checks authorization at each stage boundary. Load when the developer's request names a stage — a spec, a plan, a discussion, or approval before implementation: that stage runs before implementing. Also load when unsure which stage applies: halt with an open-ended clarification request rather than guess — that is, when the request does not say what to build at all."
 license: MIT
-provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; delivered-record routing default, .opencode#2797
+provenance: AI-authored, .opencode#2490; #2525 pipeline continuation; recomposition void, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 self-certification observed in two runs of 2026-10-31); agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; directive-carries-publication + built-in-gate precedence + revision-iteration, .opencode#2791
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2525 pipeline continuation on terminal authorization; recomposition void in the authorization check, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 observed in two runs of 2026-10-31); triage-conversion spec-stage entry, .opencode#2707; agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; delivered-record routing default, .opencode#2797 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2525 pipeline continuation on terminal authorization; recomposition void in the authorization check, .opencode#2661; #2657 path selection, criteria set, and work record; criterion-assessment binding, #2657 (RC-2 observed in two runs of 2026-10-31); triage-conversion spec-stage entry, .opencode#2707; agent-resolved choice-fact class + developer-stated-resolution standard, .opencode#2726; directive-carries-publication + built-in-gate precedence + revision-iteration, .opencode#2791 -->
 
 # work — the change gate
 
@@ -81,7 +81,19 @@ Consult before touching files.
 
    **No ceremony, and no waived stage.** The agent performs no evidence hunt,
    archaeology, or card load the developer's instruction already satisfied,
-   and the agent does not re-ask for what the instruction carries. The agent
+   and the agent does not re-ask for what the instruction carries. An explicit
+   developer directive to file or publish a report carries the publication
+   authorization, including the drafted title and body content: the agent
+   drafts and publishes in the same workflow, reports the resulting URL
+   afterward, and inserts no content-confirmation request for content the
+   directive already carries (.opencode#2791). Platform-bundled (built-in)
+   skill instructions carrying unconditional confirmation or publication
+   gates — the report flow's "Do not publish an issue without user
+   confirmation" is the witnessed instance — serve undecided content and do
+   not override the no-re-ask rule for directive-carried content. A developer
+   statement revising an unfiled report's drafted content is handled by
+   iterating the draft — applying the stated revisions — before the filing
+   completes. The agent
    waives no stage on either path: on the short path a stage's artifact takes
    the collapsed form rule 4 names, and a missing artifact is produced
    cheaply; on the full path each stage produces its own artifact.
