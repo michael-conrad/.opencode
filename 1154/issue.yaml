@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] import-remote and sync-pull-to-local write remote body to spec.md
+  instead of remote.md'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:20:16+00:00'
+updated_at: '2026-12-03T20:20:16+00:00'
