@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] resolve-models outputs invalid auditor names — restore auditor
+  cards + scanner-based name resolution'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:57:05+00:00'
+updated_at: '2026-12-03T19:57:05+00:00'
