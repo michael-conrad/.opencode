@@ -1,7 +1,51 @@
 title: 'Phase 1: Critical Rules Terminology Fix'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent plan: #572
+
+
+  ## Phase 1: Critical Rules Terminology Fix
+
+
+  **Concern:** Fix the primary source of conflation — `000-critical-rules.md` and
+  `060-tool-usage.md`. These are the files the agent reads first and learns wrong
+  mappings from.
+
+
+  ### Files to Modify
+
+  - `guidelines/000-critical-rules.md`
+
+  - `guidelines/060-tool-usage.md`
+
+
+  ### Dependencies
+
+  None — Phase 1 has no dependencies.
+
+
+  ### Key Changes
+
+  1. Fix `000-critical-rules.md`: "invoke task()" → "dispatch task()" (line 486+)
+
+  2. Fix `000-critical-rules.md`: "load the skill" → "call the skill" (line 539)
+
+  3. Fix `000-critical-rules.md`: "invoke skill" → "call skill" + "skill_dispatched"
+  → "skill_called" (prose + symbolic)
+
+  4. Fix `060-tool-usage.md`: §8 Skill Dispatch Principle terminology
+
+
+  ### SC Coverage
+
+  SC-1, SC-2, SC-5
+
+
+  ### Verification
+
+  Content-verification grep per task. Behavioral test at end of all phases.
+
+  '
 created_at: '2026-12-03T19:48:03+00:00'
-updated_at: '2026-12-03T19:48:03+00:00'
+updated_at: '2026-12-03T19:48:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/573
