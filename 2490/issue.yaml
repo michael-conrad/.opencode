@@ -1,7 +1,20 @@
 title: '[BUG] test-driven-development/tasks/post-regression.md missing from deck'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Multiple dispatches this session (2026-10-02, repo NewSRX-Tech-LLC/ClinicalTrialsAactDbScraper,
+  issue #39 pipeline) used the dispatch string ''execute phase-4 task from test-driven-development''
+  with task file post-regression.md referenced by plan steps; the file does not exist
+  under .opencode/skills/test-driven-development/tasks/ — the actual card is phase-4.md
+  (Post-Regression Verification). Sub-agents fell back to phase-4.md each time and
+  flagged it per critical-rules-074. Fix: either add post-regression.md (alias/rename
+  of phase-4.md) or update plan-creation templates/skill cards to reference phase-4.md.
+
+
+  Evidence: three independent sub-agents reported the missing file during the #39
+  execution (post-regression steps for SC-1/SC-11/SC-15).
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-12-03T20:35:34+00:00'
-updated_at: '2026-12-03T20:35:34+00:00'
+updated_at: '2026-12-03T20:35:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2490
