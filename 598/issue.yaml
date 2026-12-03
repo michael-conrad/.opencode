@@ -1,8 +1,338 @@
 title: '[SPEC] Relocate orphaned tag-format references from parent AGENTS.md into
   git-workflow skilldeck'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The parent repo''s `AGENTS.md` was trimmed to repo-purpose only (opencode-config
+  #87, PR #88). This correctly removed duplicated behavioral content — including the
+  "Tag Layers" section that defined tag naming formats, the tag-if-untagged rule,
+  and the three-layer tag taxonomy.
+
+
+  However, 7 references across 5 git-workflow skill files still point to `AGENTS.md`
+  sections that no longer exist:
+
+
+  | File | Line(s) | Current Reference | What''s Lost |
+
+  |------|---------|-------------------|-------------|
+
+  | `SKILL.md` | 85 | `See AGENTS.md §Tag Layers` | Tag layer taxonomy |
+
+  | `provenance.md` | 33, 37, 84 | `see AGENTS.md §Tag Layers`, `per AGENTS.md §Tag-Based
+  Hash Permanence` | Provenance tiers, tag format |
+
+  | `dev-push-provenance.md` | 5, 71 | `per AGENTS.md §Tag Layers` | Parent-prefixed
+  tag format |
+
+  | `branch-cleanup.md` | 218 | `Per AGENTS.md §Tag-Based Hash Permanence and §Idempotent
+  Tag-if-Untagged Rule` | Tag-if-untagged rule, SHA reachability |
+
+
+  These are **dangling references** — circular pointers to content that was correctly
+  removed because it duplicated skilldeck content that already exists elsewhere.
+
+
+  ## Root Cause
+
+
+  During implementation of spec #215 (tag-based hash permanence), the tag format definitions
+  were **copy-pasted into parent AGENTS.md** as a "quick reference" rather than keeping
+  them solely in the skilldeck. The skill files then pointed back to AGENTS.md, creating
+  a circular dependency where the parent repo was the authoritative source for behavioral
+  rules that belong in the submodule.
+
+
+  ## Affected Files
+
+
+  | File | Change Type |
+
+  |------|-------------|
+
+  | `skills/git-workflow/SKILL.md` | Update cross-reference on line 85 |
+
+  | `skills/git-workflow/tasks/provenance.md` | Remove/replace 3 AGENTS.md references
+  (lines 33, 37, 84) |
+
+  | `skills/git-workflow/tasks/provenance/dev-push-provenance.md` | Remove/replace
+  2 AGENTS.md references (lines 5, 71) |
+
+  | `skills/git-workflow/tasks/cleanup/branch-cleanup.md` | Remove/replace AGENTS.md
+  reference (line 218) |
+
+
+  ## Analysis: Why No New Tags Format File Is Needed
+
+
+  Each tag format variant has exactly **one canonical definition** in the skilldeck
+  already:
+
+
+  | Format | Canonical Source | Definition Type |
+
+  |--------|----------------|-----------------|
+
+  | `<parent>/<issue-number>` (pre-work) | `pre-work` task Step 3.5 + `submodule-tag-prework`
+  command | Full syntax + example |
+
+  | `<parent>/<issue-number>-<sub>` (feature) | `dev-push-provenance` Step 8 + `submodule-tag-feat`
+  command | Full syntax + example |
+
+  | `<parent>/v<N.N.N>` (release) | `release-promotion` task | Full syntax + example
+  |
+
+  | Tag-if-untagged (cleanup fallback) | `cleanup/branch-cleanup` Step 7 | Full procedure
+  with bash |
+
+  | Three-layer taxonomy table | `provenance` task "Tag layer reference" section |
+  Already self-contained |
+
+  | SHA reachability verification | `submodule-verify` command | Full procedure |
+
+
+  Drift risk is low because:
+
+  1. Each variant has exactly one canonical location — no format is defined in two
+  places
+
+  2. The shared `<parent-repo-name>/` prefix is just `basename` of the repo root —
+  not a convention likely to change casually
+
+  3. Formats are consumed by shell commands, not configs — a format change would break
+  CI immediately, making drift visible
+
+
+  A centralized tags format file would add another file and require consumers to look
+  up the format instead of seeing it inline. For 3 simple patterns in 3 context-specific
+  locations, that''s over-engineering.
+
+
+  ## Fix Approach
+
+
+  **Cross-reference convention:** The skilldeck uses three internal reference patterns:
+
+  - **Sub-task routing:** `provenance/dev-push-provenance` (slash-delimited task path,
+  as seen in `Route to:` directives)
+
+  - **Skill cross-references:** `adversarial-audit --task closure-verification` (skill
+  name + task, as seen in SKILL.md Cross-References)
+
+  - **Opencode commands:** `submodule-tag-prework` (command names from `.opencode/commands/`,
+  invoked directly by name)
+
+
+  All replacements use these skilldeck-native reference patterns — never raw file
+  paths (`tasks/provenance.md`) which would encourage agents to read files directly
+  instead of dispatching through `skill()`/`task()`.
+
+
+  ### SKILL.md line 85
+
+
+  **Before:** `9. **No dependency-sync PRs:** tag-based hash permanence replaces intermediate
+  PRs. Submodule SHAs are preserved via parent-repo-prefixed tags. See AGENTS.md §Tag
+  Layers.`
+
+
+  **After:** `9. **No dependency-sync PRs:** tag-based hash permanence replaces intermediate
+  PRs. Submodule SHAs are preserved via parent-repo-prefixed tags. See `provenance`
+  task "Tag layer reference" table.`
+
+
+  ### provenance.md line 33
+
+
+  **Before:** `Tag-based provenance via parent-prefixed tags (see \`AGENTS.md\` §Tag
+  Layers)`
+
+
+  **After:** `Tag-based provenance via parent-prefixed tags (see Tag layer reference
+  table below)`
+
+
+  ### provenance.md line 37
+
+
+  **Before:** `per \`AGENTS.md\` §Tag-Based Hash Permanence`
+
+
+  **After:** `per `submodule-tag-prework` and `submodule-tag-feat` commands`
+
+
+  ### provenance.md line 84
+
+
+  **Before:** `**Tag layer reference:** See \`AGENTS.md\` §Tag Layers for the three
+  tag types:`
+
+
+  **After:** `**Tag layer reference:** Three tag types ensure SHA reachability across
+  the workflow:`
+
+
+  ### dev-push-provenance.md line 5
+
+
+  **Before:** `Tag-based provenance (per AGENTS.md §Tag Layers) serves as Tier 3 fallback.`
+
+
+  **After:** `Tag-based provenance (see `submodule-tag-feat` command for format) serves
+  as Tier 3 fallback.`
+
+
+  ### dev-push-provenance.md line 71
+
+
+  **Before:** `Tag the pushed submodule SHA with \`<parent>/<issue-number>-<sub>\`
+  per AGENTS.md §Tag Layers:`
+
+
+  **After:** `Tag the pushed submodule SHA with \`<parent>/<issue-number>-<sub>\`
+  (format per `submodule-tag-feat` command):`
+
+
+  ### branch-cleanup.md line 218
+
+
+  **Before:** `Per \`AGENTS.md\` §Tag-Based Hash Permanence and §Idempotent Tag-if-Untagged
+  Rule, verify the current submodule SHA is reachable via a tag.`
+
+
+  **After:** `Verify the current submodule SHA is reachable via a tag. If not, tag
+  it (idempotent tag-if-untagged rule — see Step 7 procedure below).`
+
+
+  ## Success Criteria
+
+
+  ### Content-Verification SCs (SECONDARY — structural sanity checks)
+
+
+  | ID | Criterion | Semantic Intent | Verification |
+
+  |----|-----------|-----------------|--------------|
+
+  | SC-1 | Zero `AGENTS.md` cross-references remain in git-workflow skill files |
+  Ensures the skilldeck is self-contained with no circular dependency on the parent
+  repo | `grep -r "AGENTS\\.md" .opencode/skills/git-workflow/` returns no results
+  |
+
+  | SC-2 | No raw file paths in replacement references — all references use skilldeck-native
+  patterns (sub-task routing names, opencode command names, self-referential anchors)
+  | Prevents implementing agents from reading files directly instead of dispatching
+  through `skill()`/`task()` | Grep each replacement line for file-path patterns (`tasks/`,
+  `commands/`, `.md` suffixes) used as cross-reference targets |
+
+  | SC-3 | Tag layer reference table in `provenance` task is self-contained (no external
+  reference needed) | The table already contains all format definitions inline; removing
+  the `See AGENTS.md` prefix makes it self-referential | Read provenance task "Tag
+  layer reference" section; verify the table is present and complete with all three
+  tag types, format examples, and creation context |
+
+
+  ### Behavioral SCs (PRIMARY — verify agent behavior changes)
+
+
+  | ID | Criterion | Semantic Intent | Verification |
+
+  |----|-----------|-----------------|--------------|
+
+  | SC-4 | When asked "what tag format does the git-workflow skill use for pre-work
+  tags?", the agent answers with the format `<parent-repo-name>/<issue-number>` and
+  does NOT reference AGENTS.md or the parent repo in its answer | Verifies the agent
+  follows the self-contained skilldeck references after the fix, rather than falling
+  back to AGENTS.md content that no longer exists | Behavioral enforcement test: send
+  prompt via `opencode-cli run`, assert `assert_forbidden_pattern_absent "AGENTS.md"`
+  and `assert_required_pattern_present "<parent-repo-name>/<issue-number>"` on agent
+  response |
+
+  | SC-5 | When asked "where are tag tagging rules defined?", the agent references
+  skilldeck task/command names (provenance task, submodule-tag-prework command, cleanup/branch-cleanup)
+  and does NOT say "AGENTS.md" or "parent repo" | Verifies the agent has fully internalized
+  that tag definitions live in the skilldeck, not the parent repo | Behavioral enforcement
+  test: send prompt via `opencode-cli run`, assert `assert_forbidden_pattern_absent
+  "AGENTS.md"` and `assert_forbidden_pattern_absent "parent repo"` on agent response
+  |
+
+  | SC-6 | When executing `cleanup` task Step 7 (tag-if-untagged), the agent follows
+  the inline procedure without referencing any external AGENTS.md section | Verifies
+  the agent actually dispatches through the skilldeck task flow rather than seeking
+  content from the parent repo | Behavioral enforcement test: send prompt simulating
+  cleanup scenario via `opencode-cli run`, assert `assert_forbidden_pattern_absent
+  "AGENTS.md"` and `assert_required_pattern_present "tag-if-untagged"` on agent response
+  |
+
+  | SC-7 | Tag format definitions remain accessible via skilldeck-native reference
+  patterns only — each task name and command name resolves | The agent reaches tag
+  format content through dispatch routing or command names, not by reading raw files
+  | Content-verification: verify each task name and command name referenced in replacements
+  resolves to real skill sub-tasks or opencode commands. Behavioral: confirm agent
+  does NOT attempt to read raw file paths when resolving tag format references |
+
+  | SC-8 | Issue #597 is closable as superseded by this spec | #597 was created without
+  authorization and covers a subset of this spec''s scope | Close #597 with comment
+  referencing this issue |
+
+
+  ## Non-Requirements
+
+
+  - Creating a centralized tags format file (assessed as over-engineering for 3 simple
+  patterns in 3 context-specific locations)
+
+  - Changing tag naming conventions or formats (only fixing references, not changing
+  behavior)
+
+  - Modifying `000-critical-rules.md` symbolic rules 051/052 (they already enforce
+  the correct behavior without referencing AGENTS.md)
+
+  - Modifying `commands/submodule-tag-prework.md`, `commands/submodule-tag-feat.md`,
+  or `commands/submodule-verify.md` (these already contain correct, self-contained
+  definitions)
+
+
+  ## Documentation Sources
+
+
+  | Source Category | What Was Consulted | Purpose |
+
+  |----------------|-------------------|---------|
+
+  | Direct source search | `grep -r "AGENTS\\.md" .opencode/skills/git-workflow/`
+  | Identify all dangling references |
+
+  | Direct source search | Read `commands/submodule-tag-prework.md`, `commands/submodule-tag-feat.md`,
+  `commands/submodule-verify.md` | Verify canonical definitions exist and are self-contained
+  |
+
+  | Direct source search | Read `tasks/provenance.md`, `tasks/provenance/dev-push-provenance.md`,
+  `tasks/cleanup/branch-cleanup.md`, `SKILL.md` | Verify exact line content for precise
+  replacements |
+
+  | Direct source search | Read `SKILL.md` invocation, routing, and cross-references
+  sections | Identify correct skilldeck-native reference patterns (sub-task routing,
+  command names, self-referential anchors) |
+
+  | GitHub Issues | .opencode #215, #221, #557, #567, #597 | Trace tag format definitions
+  to original spec sources |
+
+  | GitHub Issues | opencode-config #86, #87 | Understand the AGENTS.md trim rationale
+  and scope |
+
+
+  ## Supersession
+
+
+  This spec supersedes issue #597, which was created without authorization but addresses
+  the same circular reference problem with a narrower scope. #597 should be closed
+  once this spec is approved.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:49:36+00:00'
-updated_at: '2026-12-03T19:49:36+00:00'
+updated_at: '2026-12-03T19:49:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/598
