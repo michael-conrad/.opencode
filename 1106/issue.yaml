@@ -83,4 +83,9 @@ body: '# [SPEC-FIX] Issue Comment Churn Regression — restore channel-routing, 
 
   | SC-8 | The `issue-operations/tasks/comment.md` substantive gate is evaluated by
   callers BEFORE the caller commits to posting, not after | `behavioral` |'
-updated_at: '2026-06-11T03:11:12+00:00'
+updated_at: '2026-12-03T18:41:06+00:00'
+status: closed
+labels:
+- spec-fix
+- approved-for-pr
+remote_url: https://github.com/michael-conrad/.opencode/issues/1106
