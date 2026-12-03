@@ -1,8 +1,95 @@
 title: '[SPEC-FIX] local-issues: replace global-state chdir design with PROJECT_DIR-anchored
   operations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  `_resolve_repo_name()` at `tools/local-issues:1167` resolves the repo name by walking
+  up the **script''s** parent directories looking for `.gitmodules`. This fails when
+  operating inside a submodule (`.opencode`): `.gitmodules` only exists in the root
+  repo, so it returns `opencode-config` instead of `.opencode`.
+
+
+  ## Fix
+
+
+  Replace global-state chdir design with PROJECT_DIR-anchored operations. 7 phases
+  plus additional phases for code quality and bug fixes.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | `create --number .opencode#N` creates at correct path with correct label
+  | `behavioral` | enforcement test |
+
+  | SC-2 | Zero `os.chdir()` calls in file | `string` | grep count = 0 |
+
+  | SC-3 | `_resolve_repo_name()` resolves correctly for all repo types | `behavioral`
+  | enforcement test |
+
+  | SC-4 | No bare `except Exception: pass` remains | `string` | grep count = 0 |
+
+  | SC-5 | Walk-up-to-`.opencode` method used for PROJECT_DIR | `string` | grep pattern
+  match |
+
+  | SC-6 | list/search/read correct qualifiers | `behavioral` | enforcement test |
+
+  | SC-7 | Bare `create --number N` works in current repo | `behavioral` | enforcement
+  test |
+
+  | SC-8 | sync/init function across root+child repos | `behavioral` | enforcement
+  test |
+
+  | SC-9 | Worktree/auto-commit emit diagnostics on failure | `string` | grep diagnostic
+  pattern |
+
+  | SC-10 | Zero hardcoded `".issues"` strings (uses ISSUES_DIR constant) | `string`
+  | grep count = 1 (only the constant definition) |
+
+  | SC-11 | No uber-methods >40 lines | `string` | function size analysis |
+
+  | SC-12 | `create` rejects number that has ANY existing directory (issue.yaml or
+  not) | `behavioral` | mkdir empty dir, try create same number |
+
+
+  ## Phases
+
+
+  ### Phase 1-7: Original plan (PROJECT_DIR, resolve_repo_name, remove chdir, ISSUES_DIR
+  anchoring, bare except, worktree error handling, integration)
+
+
+  ### Phase 8: Eliminate hardcoded `".issues"` strings
+
+  Replace all bare `".issues"` literals with `ISSUES_DIR` constant. Only the constant
+  definition at line 43 remains.
+
+
+  ### Phase 9: Decompose uber-methods
+
+  Decompose functions exceeding 40 lines into single-concern helpers.
+
+
+  ### Phase 10: Fix `issue_exists` to check directory existence
+
+  `issue_exists()` previously returned False for empty or partial directories that
+  lack `issue.yaml` or `spec.md`, allowing `create` to overwrite them. Fix: return
+  True whenever the directory exists at all, regardless of contents.
+
+
+  ## Labels
+
+
+  `SPEC-FIX`, `bug`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:18:37+00:00'
-updated_at: '2026-12-03T20:18:37+00:00'
+updated_at: '2026-12-03T20:18:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1128
