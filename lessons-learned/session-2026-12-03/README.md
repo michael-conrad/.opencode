@@ -76,3 +76,22 @@ classes complete in dedicated, smaller sessions.
 
 - `artifacts/`: census JSON snapshots, sweep + recovery + verification
   scripts, their logs, and the three filed-ticket bodies.
+
+consumed: 2026-12-03 (bug-fix issues filed same session: #2807 tool root
+cause; #2808 mirror-absent class; #2809 divergence class)
+
+## Addendum — same-day follow-up session (create-time label re-injection repaired)
+
+The three tickets filed by this catalog were created through
+`local-issues create` after the R-1 sweep's post-verify, so the still-live
+create-time `needs-approval` injection (the root cause recorded in #2807)
+re-carried the stale label onto their local records.
+
+- **Pre-repair state:** local labels `[needs-approval]` on #2807/#2808/#2809;
+  remote twins clean (`bug` only).
+- **Repair:** local-only label parity to the remote twin via
+  `local-issues update --labels bug`; three auto-commits pushed; remote
+  untouched.
+- **Post-repair verify:** `validate-yaml` exit 0 (both stores); `doctor`
+  HEALTHY both stores, merge-base delta 0/0; worktrees clean.
+- The injection class recurs at every `create` until #2807's tool fix lands.
