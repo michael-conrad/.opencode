@@ -2,7 +2,6 @@ number: 2360
 title: '[SPEC] Create shared ref: attribution-provenance.md'
 status: closed
 labels:
-- needs-approval
 - spec-draft
 body: '> **Full spec and artifacts: [`.opencode/.issues/2360/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2360)**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
@@ -77,7 +76,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2360/`](https://github.c
 
   '
 created_at: '2026-08-27T03:14:37Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:55:08+00:00'
 remote_issue: 2360
 remote_url: https://github.com/michael-conrad/.opencode/issues/2360
 promoted_at: '2026-08-27T03:25:12.677158+00:00'
