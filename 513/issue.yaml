@@ -1,7 +1,11 @@
 title: '[PLAN-PHASE] Phase 1: Add Documentation Sources to spec template'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Sub-issue of #501 (Plan: Implement Documentation Sources Section).
+
+
+  Add Documentation Sources as content coverage checklist item + example table to
+  `guidelines/143-planning-spec-templates.md`.'
 created_at: '2026-12-03T19:42:30+00:00'
-updated_at: '2026-12-03T19:42:30+00:00'
+updated_at: '2026-12-03T19:42:36+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/513
