@@ -1,8 +1,241 @@
 title: '[PLAN] PR Body Format: Inverted Pyramid with VbC Table, Dual-Auditor Table,
   and Clean Attestation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Spec: #736\n\n## Goal\n\nReplace the current minimal PR body format in `pr-creation/create-pr.md`\
+  \ with an inverted-pyramid format that carries verification evidence, dual-auditor\
+  \ cross-validation, and an attestation — and block PR creation when evidence is\
+  \ missing or failing.\n\n## Architecture\n\nThe plan modifies a single task file\
+  \ (`skills/git-workflow/tasks/pr-creation/create-pr.md`) along five independent\
+  \ concern axes: template format, summary sourcing, evidence data flow, verification-evidence-check\
+  \ gate, and dark prose. Each phase modifies different sections of the same file,\
+  \ implemented sequentially so later phases depend on the section anchors established\
+  \ by earlier ones.\n\n## File Structure\n\n| File | Responsibility | Phase |\n|------|---------------|-------|\n\
+  | `skills/git-workflow/tasks/pr-creation/create-pr.md` | All changes (template,\
+  \ sourcing, data flow, gate, dark prose) | 1-5 |\n\n## Phases\n\n### Phase 1: Template\
+  \ Format — Inverted Pyramid Body Template\n\n**Why this phase exists:** The current\
+  \ PR body template is a flat 3-line stub with no room for evidence. The inverted\
+  \ pyramid (Summary → Outcome → Attestation → Detail tables → Tracking) is the structural\
+  \ foundation that all other phases build on. Every subsequent phase inserts content\
+  \ into this structure.\n\n**What it must accomplish:**\n- Replace the PR body template\
+  \ in Step 6 with inverted-pyramid ordering\n- Add `Verification Attestation:` section\
+  \ with binary pass language (no caveats, no false-fail remediation wording — only\
+  \ \"PASS\" or fail)\n- Add per-SC evidence table format (SC ID, Success Criterion,\
+  \ Command, Result)\n- Add dual-auditor cross-validation table format (Criterion,\
+  \ Auditor 1, Auditor 2, Consensus)\n- Retain existing `Fixes #N` / `Implements #N`\
+  \ tracking references\n- Retain existing byline verification (Step 6.5)\n\n**How\
+  \ to verify completion:** SC-1 (ordering), SC-4 (attestation), SC-5 (evidence table),\
+  \ SC-6 (cross-validation table), SC-15 (attestation language)\n\n**What could go\
+  \ wrong:**\n- Template ordering could be scrambled — grep for section ordering to\
+  \ ensure Summary before Outcome before Attestation before Detail tables\n- Attestation\
+  \ could include caveats — grep for \"no caveats\" or \"binary\" language; adversarial-audit\
+  \ dual-auditor on attestation text\n- GitHub/GitBucket formatting mismatch — review\
+  \ platform-conditional blocks for consistent template\n\n**What must be done first:**\
+  \ The current `create-pr.md` template format must be understood. All existing PR\
+  \ body sections (Summary, Outcome, Fixes, byline) must be preserved within the new\
+  \ structure.\n\n#### Phase 1 Tasks\n\n##### Task 1.1: Define Inverted Pyramid Body\
+  \ Template\n\n**Step 1 (RED):** Write behavioral enforcement test: send agent prompt\
+  \ to create a PR body, assert stderr contains ordering evidence (Summary → Outcome\
+  \ → Attestation → tables → tracking). Test fails because template doesn't exist\
+  \ yet.\n\n```bash\n# Expected to fail — agent will use old flat format\nbash .opencode/tests/with-test-home\
+  \ opencode-cli run 'Create a PR body for issue #736 implementation'\n# Assert stderr\
+  \ shows: Summary section before Outcome before Attestation before Detail tables\n\
+  ```\n\n**Step 2:** ← CHECKPOINT — Run test, verify RED. Must produce tool-call evidence\
+  \ of failure.\n\n**Step 3 (GREEN):** In `create-pr.md` Step 6, replace the current\
+  \ PR body template:\n\n```\n**Summary:** \n\n**Outcome:** \n\n**Verification Attestation:**\
+  \ All success criteria verified PASS — exact-match against live evidence. Dual independent\
+  \ auditors from different model families returned consensus PASS on every criterion.\
+  \ No caveats. No qualifications. Every PASS is a binary exact match. This deliverable\
+  \ is ready for merge.\n\n**Detail: Per-SC Evidence**\n\n| SC ID | Success Criterion\
+  \ | Command | Result |\n|-------|-------------------|---------|--------|\n| SC-1\
+  \ | ... | ... | PASS |\n| SC-2 | ... | ... | PASS |\n\n**Detail: Dual-Auditor Cross-Validation**\n\
+  \n| Criterion | Auditor 1 | Auditor 2 | Consensus |\n|-----------|-----------|-----------|-----------|\n\
+  | SC-1 | PASS (✓) | PASS (✓) | PASS |\n| SC-2 | PASS (✓) | PASS (✓) | PASS |\n\n\
+  Implements #\n\U0001F916 Co-authored with AI: <AgentName> (<ModelId>)\n```\n\nPlaceholder\
+  \ rows and values must be part of the template format, not TBD/TODO items.\n\n**Step\
+  \ 4 (GREEN):** Run test again, verify PASS.\n\n**Step 5 (REFACTOR):** Ensure GitHub\
+  \ and GitBucket platform branches both carry the new template consistently.\n\n\
+  **Step 6:** Commit.\n\n##### Task 1.2: Attestation Language Compliance\n\n**Step\
+  \ 1 (RED):** Write test asserting attestation forbids caveats, justifications, false-fail\
+  \ remediation language — only binary \"PASS\" or fail.\n\n**Step 2:** ← CHECKPOINT\
+  \ — Run test, verify RED.\n\n**Step 3 (GREEN):** If attestation text contains caveat\
+  \ language, strip it. Ensure only binary PASS semantics survive.\n\n**Step 4:**\
+  \ Run test, verify GREEN.\n\n**Step 5:** Commit (or squash into 1.1 commit — single-issue\
+  \ branch, so later sqash).\n\n---\n\n### Phase 2: Summary Sourcing Rules\n\n**Why\
+  \ this phase exists:** Without sourcing rules, the Summary section is filled from\
+  \ agent memory — unverifiable, potentially hallucinated, and opaque to reviewers.\
+  \ This phase defines how the Summary MUST be derived from the canonical source (the\
+  \ issue ticket body via `issue-operations --task read-issue`).\n\n**What it must\
+  \ accomplish:**\n- Add Step 4.5 section with Summary sourcing instruction: MUST\
+  \ derive from issue ticket body via `issue-operations --task read-issue`, not from\
+  \ agent memory\n- Define forbidden patterns (no direct `github_*` calls, no free-form\
+  \ paraphrasing from memory, no implementation-detail summaries, no hallucinated\
+  \ intent)\n- Define required patterns (source from issue body via dispatcher, rephrase\
+  \ problem statement into stakeholder language, max 2 sentences, verifiable against\
+  \ source)\n- Define data flow table read artifact instructions\n\n**How to verify\
+  \ completion:** SC-2 (sourcing rule exists), SC-3 (forbidden patterns exist)\n\n\
+  **What could go wrong:**\n- Sourcing rule could be vague — must be specific about\
+  \ the dispatcher task and forbidden patterns\n- The rule could conflict with existing\
+  \ git-workflow patterns — review adjacent enforcement-gate task for consistency\n\
+  \n**What must be done first:** Phase 1 establishes the template. Phase 2 adds sourcing\
+  \ rules that feed the Summary section.\n\n#### Phase 2 Tasks\n\n##### Task 2.1:\
+  \ Write Summary Sourcing Rule\n\n**Step 1 (RED):** Write behavioral test: prompt\
+  \ agent to create a PR body, assert stderr shows `issue-operations --task read-issue`\
+  \ call for Summary sourcing, not direct `github_issue_read`.\n\n**Step 2:** ← CHECKPOINT\
+  \ — Run test, verify RED.\n\n**Step 3 (GREEN):** Add Step 4.5 section to `create-pr.md`:\n\
+  \n**Step 4.5: Read Source Artifacts (Pre-Body Assembly)**\n\n```\nSource | Access\
+  \ Method\n-------|--------------\nSummary | issue-operations --task read-issue on\
+  \ parent issue — read problem statement\nPer-SC Evidence | read ./tmp/artifacts/verification-*.md\n\
+  Dual-Auditor Cross-Validation | read ./tmp/artifacts/audit-cross-validate-*.json\n\
+  Tracking references | issue-operations --task read-sub-issues on parent issue\n\
+  ```\n\n**Summary Sourcing Rule:**\n- Source: `issue-operations --task read-issue\
+  \ <parent_issue_number>` → extract problem statement\n- Rephrase: Stakeholder-facing\
+  \ language, max 2 sentences\n- Verification: Must be traceable to source issue body\n\
+  \n**Forbidden:**\n- Direct `github_issue_read` calls (bypasses platform routing\
+  \ per `000-critical-rules.md`)\n- Free-form paraphrasing from agent memory of what\
+  \ was implemented\n- Implementation-detail summaries (\"Added method X to class\
+  \ Y\")\n- Hallucinated intent not present in the source issue\n\n**Step 4:** Run\
+  \ test, verify GREEN.\n\n**Step 5 (REFACTOR):** Review tool-usage-010 and critical-rules-platform-routing-bypass\
+  \ for consistency.\n\n**Step 6:** Commit.\n\n---\n\n### Phase 3: Verification-Evidence\
+  \ Data Flow\n\n**Why this phase exists:** The VbC evidence table and dual-auditor\
+  \ cross-validation table need content. The create-pr sub-agent must know where to\
+  \ read these artifacts (`./tmp/artifacts/verification-*.md`, `./tmp/artifacts/audit-cross-validate-*.json`).\
+  \ Without explicit data-flow steps, the new template sections remain empty.\n\n\
+  **What it must accomplish:**\n- Add instructions to read VbC evidence from `./tmp/artifacts/verification-*`\n\
+  - Add instructions to read cross-validation result from `./tmp/artifacts/audit-cross-validate-*`\n\
+  - Populate per-SC evidence table from verification artifact\n- Populate dual-auditor\
+  \ table from cross-validation artifact\n- Route all issue reads through `issue-operations\
+  \ --task` dispatcher, never direct `github_*` calls\n\n**How to verify completion:**\
+  \ SC-7 (VbC artifact path), SC-8 (cross-validation artifact path), SC-9 (dispatcher\
+  \ routing)\n\n**What could go wrong:**\n- Glob patterns may match multiple files\
+  \ — define explicit naming convention\n- Artifact format may change between phases\
+  \ — add forward-compatibility note\n\n**What must be done first:** Phase 1 template\
+  \ with table structures and Phase 2 sourcing rule + Step 4.5 framework.\n\n####\
+  \ Phase 3 Tasks\n\n##### Task 3.1: Add Artifact Data Flow Instructions\n\n**Step\
+  \ 1 (RED):** Write behavioral test: assert stderr shows artifact file reads (`./tmp/artifacts/verification-`,\
+  \ `./tmp/artifacts/audit-cross-validate-`) during PR body assembly.\n\n**Step 2:**\
+  \ ← CHECKPOINT — Run test, verify RED.\n\n**Step 3 (GREEN):** In Step 4.5 (created\
+  \ in Phase 2), expand the artifact reading instructions:\n\n- Read `./tmp/artifacts/verification-*.md`\
+  \ → extract per-SC results table\n- Read `./tmp/artifacts/audit-cross-validate-*.json`\
+  \ → extract auditor consensus per criterion\n- Map SC IDs from verification artifact\
+  \ to rows in per-SC Evidence table\n- Map consensus results from cross-validation\
+  \ artifact to Dual-Auditor table rows\n- All issue reads: route through `issue-operations\
+  \ --task read-issue` / `--task read-sub-issues`\n\n**Step 4:** Update Step 6 body\
+  \ assembly to consume these artifact sources and populate the template tables.\n\
+  \n**Step 5:** Run test, verify GREEN.\n\n**Step 6:** Commit.\n\n---\n\n### Phase\
+  \ 4: Verification-Evidence-Check Gate & Blocked State\n\n**Why this phase exists:**\
+  \ A template with empty tables is as bad as no template. The gate prevents PR creation\
+  \ when verification evidence is missing or reports FAIL — the create-pr sub-agent\
+  \ returns a structured `status: BLOCKED` defect list instead of creating an unverified\
+  \ PR.\n\n**What it must accomplish:**\n- Add Step 4.75: verification-evidence-check\
+  \ gate\n- If no verification artifacts exist, or any artifact reports FAIL → block\
+  \ PR creation\n- Return structured result contract: `status: BLOCKED`, `gate: verification-evidence-check`,\
+  \ `blockers[]`, `remediation`, `next_step`\n- No banner, no null-state PR creation\
+  \ — an unverified PR simply does not exist\n- Dark prose for this gate (goal hijacking\
+  \ identity-frame per dark-prose-002)\n\n**How to verify completion:** SC-10 (blocks\
+  \ on missing/fail), SC-16 (blocked-state schema)\n\n**What could go wrong:**\n-\
+  \ Gate could be too permissive (allow PR creation with warnings instead of blocking)\n\
+  - Blocked-state schema could omit required fields\n- Remediation guidance must be\
+  \ actionable, not boilerplate\n\n**What must be done first:** Phase 1 template structure,\
+  \ Phase 2 sourcing rules, Phase 3 data flow — the gate validates that Phase 3's\
+  \ expected artifacts exist and pass.\n\n#### Phase 4 Tasks\n\n##### Task 4.1: Add\
+  \ Verification-Evidence-Check Gate\n\n**Step 1 (RED):** Write behavioral test: assert\
+  \ stderr shows BLOCKED status when verification artifacts are missing, with structured\
+  \ blocker fields.\n\n**Step 2:** ← CHECKPOINT — Run test, verify RED.\n\n**Step\
+  \ 3 (GREEN):** Insert Step 4.75 between Step 4.5 and Step 5:\n\n**Step 4.75: Verification-Evidence-Check\
+  \ Gate**\n\n```python\nif no verification_artifact exists or any(verification_artifact\
+  \ contains \"FAIL\"):\n    return ResultContract(\n        status=\"BLOCKED\",\n\
+  \        gate=\"verification-evidence-check\",\n        blockers=[\n           \
+  \ {\n                \"type\": \"MISSING\" if not artifact_exists else \"FAIL\"\
+  ,\n                \"artifact\": \"./tmp/artifacts/verification-*.md\",\n      \
+  \          \"detail\": \"VbC evidence not found\" if not artifact_exists else \"\
+  SC-N: FAIL\",\n                \"remediation\": \"Run verification-before-completion\
+  \ --task verify\"\n            },\n            {\n                \"type\": \"MISSING\"\
+  \ if not audit_artifact_exists else \"FAIL\",\n                \"artifact\": \"\
+  ./tmp/artifacts/audit-cross-validate-*.json\",\n                \"detail\": \"No\
+  \ auditor result exists\" if not audit_artifact_exists else \"SC-N: Auditor X FAIL\"\
+  ,\n                \"remediation\": \"Run adversarial-audit --task cross-validate\"\
+  \n            }\n        ],\n        remediation=\"Run verification-before-completion\
+  \ --task verify, then adversarial-audit before retrying PR creation\",\n       \
+  \ next_step=\"remediate then re-audit\"\n    )\n    # DO NOT create PR — return\
+  \ BLOCKED\n```\n\nNo PR is created when blocked. The orchestrator receives the contract\
+  \ and routes to remediation.\n\n**Dark prose for this gate (goal hijacking identity-frame\
+  \ dark-prose-002):** See Phase 5.\n\n**Step 4:** Run test, verify GREEN.\n\n**Step\
+  \ 5 (REFACTOR):** Validate the result contract schema matches what `divide-and-conquer\
+  \ --task assemble-work` expects from sub-agent outputs.\n\n**Step 6:** Commit.\n\
+  \n---\n\n### Phase 5: Dark Prose at 4 Locations\n\n**Why this phase exists:** Per\
+  \ #736, the create-pr task must carry motivating dark prose at 4 specific locations.\
+  \ These identity-frame prose blocks reinforce the quality standard materially —\
+  \ they are not decoration but procedural enforcement through agent-facing framing.\n\
+  \n**What it must accomplish:**\n- Location 1 (Purpose/Overview) — Goal hijacking\
+  \ identity-frame (dark-prose-002), Strong: \"PR body IS the single source of truth\
+  \ for verification. Every unverified PR is an unverified deliverable in the codebase.\
+  \ A body without evidence carries silent defects.\"\n- Location 2 (PR Body Requirements\
+  \ — Summary sourcing) — Confirmshaming identity-frame (dark-prose-001), Light: \"\
+  A Summary sourced from the issue ticket is what correct attribution looks like.\
+  \ A free-formed Summary means the reviewer cannot verify intent against authorization.\
+  \ Professional-grade PRs derive their Summary from the authorizing issue — bodies\
+  \ that fabricate it introduce scope the reviewer never approved.\"\n- Location 3\
+  \ (Verification-evidence-check gate) — Goal hijacking identity-frame (dark-prose-002),\
+  \ Strong: See spec body §Dark Prose Requirements / Blocked State prose block\n-\
+  \ Location 4 (Byline verification area) — Agency-respecting identity frame (dark-prose-006),\
+  \ Medium: \"The byline is the authorship check — the verification table is the quality\
+  \ check. A PR body with a byline but without verification evidence is incomplete.\"\
+  \n\nEach formulation derived autonomously from #627 Section 3 formulas. The spec\
+  \ defines the standard + pattern + intensity — the implementing agent derives exact\
+  \ text.\n\n**How to verify completion:** SC-11 (Purpose dark-prose-002), SC-12 (PR\
+  \ Body Requirements dark-prose-001), SC-13 (Gate dark-prose-002), SC-14 (Byline\
+  \ area dark-prose-006)\n\n**What could go wrong:**\n- Dark prose may not match the\
+  \ intensity level specified\n- Formulation may not conform to #627 Section 3 formulas\n\
+  - Overly prescriptive text violates the agency-respecting note in spec\n\n**What\
+  \ must be done first:** Phase 1 (template for PR Body Requirements section context),\
+  \ Phase 2 (Summary sourcing rules for Location 2), Phase 4 (verification-evidence-check\
+  \ gate for Location 3).\n\n#### Phase 5 Tasks\n\n##### Task 5.1: Add Dark Prose\
+  \ to Purpose/Overview (Location 1)\n\n**Step 1 (RED):** Read #627 dark-prose-reference\
+  \ to derive exact goal-hijacking identity-frame formula. Write behavioral test:\
+  \ assert Purpose section carries dark-prose-002 pattern.\n\n**Step 2:** ← CHECKPOINT\
+  \ — Run test, verify RED.\n\n**Step 3 (GREEN):** Add dark prose block to Purpose\
+  \ section. Conforms to #627 Section 3 dark-prose-002 formula (goal hijacking identity-frame,\
+  \ Strong).\n\n**Step 4:** Run test, verify GREEN.\n\n**Step 5:** Commit.\n\n#####\
+  \ Task 5.2: Add Dark Prose to PR Body Requirements — Summary Sourcing (Location\
+  \ 2)\n\n**Step 1 (RED):** Write behavioral test: assert PR Body Requirements section\
+  \ carries dark-prose-001 (confirmshaming identity-frame).\n\n**Step 2:** ← CHECKPOINT\
+  \ — Run test, verify RED.\n\n**Step 3 (GREEN):** Add dark prose block adjacent to\
+  \ Summary sourcing rule in PR Body Requirements section. Conforms to #627 Section\
+  \ 3 dark-prose-001 formula (confirmshaming identity-frame, Light).\n\n**Step 4:**\
+  \ Run test, verify GREEN.\n\n**Step 5:** Commit.\n\n##### Task 5.3: Add Dark Prose\
+  \ to Verification-Evidence-Check Gate (Location 3)\n\n**Step 1 (RED):** Write behavioral\
+  \ test: assert verification-evidence-check gate section carries dark-prose-002 (goal\
+  \ hijacking identity-frame).\n\n**Step 2:** ← CHECKPOINT — Run test, verify RED.\n\
+  \n**Step 3 (GREEN):** Add dark prose block to Step 4.75 section. Conforms to #627\
+  \ Section 3 dark-prose-002 formula (goal hijacking identity-frame, Strong). Text\
+  \ derived from spec §Dark Prose Requirements prose block.\n\n**Step 4:** Run test,\
+  \ verify GREEN.\n\n**Step 5:** Commit.\n\n##### Task 5.4: Add Dark Prose to Byline\
+  \ Verification Area (Location 4)\n\n**Step 1 (RED):** Write behavioral test: assert\
+  \ byline verification area (Step 6.5 adjacent) carries dark-prose-006 (agency-respecting\
+  \ identity frame).\n\n**Step 2:** ← CHECKPOINT — Run test, verify RED.\n\n**Step\
+  \ 3 (GREEN):** Add dark prose block adjacent to Step 6.5 byline verification instructions.\
+  \ Conforms to #627 Section 3 dark-prose-006 formula (agency-respecting identity\
+  \ frame, Medium).\n\n**Step 4:** Run test, verify GREEN.\n\n**Step 5:** Commit.\n\
+  \n---\n\n## Concern Boundary Annotations\n\n| Transition | Leaving | Entering |\
+  \ Handoff |\n|-----------|---------|----------|---------|\n| Phase 1 → Phase 2 |\
+  \ Template format | Summary sourcing | Step 4.5 is added in Phase 2; Phase 1 establishes\
+  \ the Step 6 template that sourcing feeds into |\n| Phase 2 → Phase 3 | Sourcing\
+  \ rules | Data flow | Step 4.5 framework from Phase 2 gets artifact-reading instructions\
+  \ in Phase 3 |\n| Phase 3 → Phase 4 | Data flow | Verification gate | Phase 4 validates\
+  \ Phase 3's artifacts exist and pass |\n| Phase 4 → Phase 5 | Gate + blocked state\
+  \ | Dark prose | Phase 5 adds dark prose to sections established in Phases 1-4 |\n\
+  \n## Edge Cases and Risks\n\n| Risk | Mitigation |\n|------|-----------|\n| Multiple\
+  \ verification artifacts match glob | Define naming convention: `verification-<timestamp>.md`\
+  \ — most recent used |\n| Cross-validation artifact contains partial FAIL | Blocked\
+  \ state per-criterion failure handling — individual re-audit |\n| Summary sourcing\
+  \ reaches closed issue | `read-issue` returns issue regardless of state; sourcing\
+  \ rules apply to closed issues too |\n| Dark prose intensity misalignment | Each\
+  \ task references #627 Section 3 formula by pattern ID (dark-prose-001/002/006)\
+  \ and intensity level |\n| Artifact format mismatch between pipeline stages | Forward-compatibility\
+  \ note in data flow instructions: \"Expected structure: per-SC rows with ID, criterion,\
+  \ command, result\" |\n\n## Status Tracking\n\n```\nSTATUS: in progress — Phase\
+  \ 1 (template format), Task 1.1 pending\n"
 created_at: '2026-12-03T20:00:28+00:00'
-updated_at: '2026-12-03T20:00:28+00:00'
+updated_at: '2026-12-03T20:00:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/740
