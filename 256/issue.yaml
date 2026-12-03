@@ -1,7 +1,72 @@
 title: '[Task: #251] Phase 6: REFACTOR — Tracking Update'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #251
+
+
+  ## Phase 6: REFACTOR — Tracking Update
+
+
+  **Why this phase exists:** Update `.issues/` tracking to document the fix and superseded
+  issues. This is administrative cleanup — no code changes, no behavioral impact.
+
+
+  **What it must accomplish:** `.issues/` spec-fix file references all fixed files
+  and superseded issues (#150, #234, #239). Ensure traceability from the fix back
+  to all affected artifacts.
+
+
+  **How to verify completion:** SC-14 — `.issues/` file exists with complete references.
+
+
+  **What could go wrong:** Nothing — this phase is purely administrative. If `.issues/`
+  directory doesn''t exist, create it.
+
+
+  **What must be done first:** Phase 5 must pass (enforcement suite green) — only
+  document a fix that is proven to work.
+
+
+  ### Task 9: Update .issues/ tracking
+
+
+  **Deliverable:** `.issues/` tracking file updated with Spec #249, all fixed files,
+  and superseded refs.
+
+
+  **TDD Steps:**
+
+
+  - **Step 1:** Create or update `.issues/` tracking file referencing Spec #249, all
+  fixed files, and superseded issues (#150, #234, #239).
+
+  - **Step 2:** Verify SC-14 — read file, confirm superseded refs present and all
+  fixed files listed.
+
+  - **Step 3:** Commit with message: `update .issues/ tracking for walk-up root detection
+  fix -- supersedes #150, #234, #239`
+
+
+  ### Files Modified
+
+
+  `.issues/` tracking file
+
+
+  ### Success Criteria
+
+
+  | SC | Verification |
+
+  |----|-------------|
+
+  | SC-14 | Read `.issues/` file --> all fixed files + superseded refs present |
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (unknown)'
 created_at: '2026-12-03T19:20:49+00:00'
-updated_at: '2026-12-03T19:20:49+00:00'
+updated_at: '2026-12-03T19:20:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/256
