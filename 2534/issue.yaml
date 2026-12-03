@@ -1,7 +1,6 @@
 title: Deck-debt ledger — cross-deployment evidence base
 status: closed
 labels:
-- needs-approval
 - governance
 body: "Standing ledger per the skill-creator governance card: usage observations,\
   \ governance decisions, and retirement candidates are recorded here — the cross-deployment\
@@ -132,7 +131,7 @@ body: "Standing ledger per the skill-creator governance card: usage observations
   \ no script decides them.\n- **Spec:** .opencode/.issues/2606/spec.md.\n- **PR:**\
   \ https://github.com/michael-conrad/.opencode/pull/2607\n"
 created_at: '2026-10-07T12:24:35+00:00'
-updated_at: '2026-10-14T21:13:44+00:00'
+updated_at: '2026-12-03T17:56:33+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2534
 remote_url: https://github.com/michael-conrad/.opencode/issues/2534
 closed_at: '2026-10-14T21:13:44+00:00'
