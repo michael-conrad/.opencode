@@ -1,7 +1,20 @@
 title: 'Phase 3: Update skills/spec-creation/tasks/write.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3 of Issue #499
+
+
+  Update spec-creation write task template to include Documentation Sources.
+
+
+  - Add Documentation Sources as structured section in Step 1 (assemble spec)
+
+  - Document source categories
+
+
+  **Sub-issue of:** #501
+
+  '
 created_at: '2026-12-03T19:45:43+00:00'
-updated_at: '2026-12-03T19:45:43+00:00'
+updated_at: '2026-12-03T19:45:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/553
