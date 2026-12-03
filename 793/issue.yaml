@@ -1,8 +1,9 @@
 title: '[SPEC] Remove dead behavioral test model resolution code and broken ollama-model-resolve
   tool'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: Superseded by [#1832](https://github.com/michael-conrad/.opencode/issues/1832).
+  Scope absorbed into consolidated test environment spec. No further action needed.
 created_at: '2026-12-03T20:04:59+00:00'
-updated_at: '2026-12-03T20:04:59+00:00'
+updated_at: '2026-12-03T20:05:04+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/793
