@@ -1,0 +1,7 @@
+title: '[SPEC] Fix _resolve_repo_name to resolve from CWD instead of script path (#1127)'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:18:54+00:00'
+updated_at: '2026-12-03T20:18:54+00:00'
