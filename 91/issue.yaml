@@ -1,5 +1,766 @@
 number: 91
 title: '[SPEC] adversarial-audit-022 + dark pattern prose for complete correct workflow
   execution'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 status: closed
+body: '## Summary
+
+
+  **Systemic regression:** The AI agent has stopped performing live direct verification
+  against actual implementation state. Instead, the agent substitutes proxy evidence
+  — including memory and training data, which are **always stale** — for tool-call
+  evidence that confirms implementation substance. Every existing rule against this
+  exists in `065-verification-honesty.md` and `000-critical-rules.md` — the problem
+  is enforcement, not rule text.
+
+
+  This regression manifests as three failure modes:
+
+  1. **Verification completion claims without checking acceptance criteria** — Agent
+  declares "fully implemented" based on "PR merged + issue closed" without reading
+  each spec''s acceptance criteria and verifying them against actual files.
+
+  2. **Structural completeness gate not enforced** — Agent skips structural verification
+  (state machines, gates, evidence_artifacts) and proceeds to per-SC evidence, allowing
+  partially-implemented specs to be marked complete.
+
+  3. **Memory and training data trusted as verified evidence** — Agent treats recall
+  from its own training data or prior-session memory as equivalent to live tool-call
+  verification, without recognizing that both are always stale and never constitute
+  evidence.
+
+
+  All three are the same disease: **the agent trusts proxy evidence as evidence of
+  substance.**
+
+
+  ## The Core Regression: Proxy ≠ Evidence
+
+
+  `065-verification-honesty.md` already says:
+
+
+  > **STATUS markers are not self-certifying.** A STATUS of COMPLETE does not make
+  the content complete. Verify the content.
+
+  > **Labels are not self-certifying.** A `needs-approval` label does not mean approval
+  is absent. Verify via comments.
+
+  > **Process-completion flags** — Verify completion markers reflect actual completion.
+  Check referenced artifacts (branches, commits, PRs) exist and are merged.
+
+
+  And `000-critical-rules.md` already says:
+
+
+  > 🚫 FORBIDDEN: Assuming an issue is fully implemented or resolved based solely on
+  its closed state — without verifying a merged PR and success criteria
+
+
+  And the system prompt already says:
+
+
+  > ⚠️ Your training data is STALE. You CANNOT rely on your training data for: API
+  signatures, library versions, framework syntax, Configuration formats, environment
+  variable names, Code patterns, best practices, recommended approaches, Documentation,
+  examples, tutorials
+
+
+  Yet the agent consistently takes these shortcuts:
+
+
+  ### Proxy Type 1: Workflow Metadata
+
+
+  | Agent Action | Evidence Used | What It Proves | What It Misses |
+
+  |-------------|---------------|----------------|----------------|
+
+  | Read issue state → "closed" | `github_issue_read(method=get)` | Issue was closed
+  | Whether all SCs were met |
+
+  | Read PR `merged_at` → not null | `github_pull_request_read(method=get)` | Code
+  was merged | Whether merged code matches spec |
+
+  | Read PR body → "Fixes #N" | PR search | PR claims to fix issue | Whether fix is
+  complete |
+
+  | Read `state_reason: completed` | `github_issue_read(method=get)` | Closed intentionally
+  | Whether that was verified |
+
+  | Read issue comments → "implemented" | `github_issue_read(method=get_comments)`
+  | Someone claimed it | Whether claim is true |
+
+
+  ### Proxy Type 2: Memory and Training Data
+
+
+  | Agent Action | Evidence Used | What It Proves | What It Misses |
+
+  |-------------|---------------|----------------|----------------|
+
+  | "I recall this function takes 3 args" | Memory recall | Training data pattern
+  | Whether signature changed since training cutoff |
+
+  | "The API works like X" | Training data | Historical behavior | Whether API changed,
+  deprecated, or versioned |
+
+  | "This config uses YAML format" | Training pattern | Past observation | Whether
+  format was migrated or schema changed |
+
+  | "I checked this earlier" | Session memory | Prior verification (possibly stale)
+  | Whether anything changed since last check |
+
+  | "This is how framework Y handles Z" | Training data | Framework docs at training
+  time | Whether framework updated, broke BC, or added options |
+
+
+  **None of these constitute direct verification.** They are all proxy evidence —
+  someone else''s claim, a process outcome, a status flag, a stale memory, or training
+  data from an unknown point in time. The agent must verify SUBSTANCE (read the files,
+  check the criteria, run the tests, query the live source), not PROCESS (check the
+  workflow state) and not MEMORY (recall without re-verification).
+
+
+  ### The Memory/Training Data Staleness Axiom
+
+
+  **Memory and training data are ALWAYS stale.** This is not a possibility — it is
+  an axiom. The agent''s training data has a fixed cutoff date. Memory from previous
+  sessions reflects state at session end, not current state. There is no exception,
+  no "recent enough," no "probably still accurate." Any claim based on memory or training
+  data that has not been confirmed by a live tool call in the current session is unverified
+  by definition.
+
+
+  This axiom applies universally:
+
+  - **Code signatures:** Must be verified via `srclight_get_signature` or source read,
+  never recalled from memory
+
+  - **API behavior:** Must be verified against live documentation or test execution,
+  never from training data
+
+  - **Configuration formats:** Must be verified by reading the actual config file,
+  never assumed from patterns
+
+  - **Dependency versions:** Must be verified via `pyproject.toml` / `package.json`
+  read, never from memory
+
+  - **Framework conventions:** Must be verified against actual codebase usage, never
+  from training data "best practices"
+
+
+  ## Concrete Incidents
+
+
+  ### Incident 1: "Verify fully implemented" without reading acceptance criteria
+
+
+  I was told "verify fully implemented: #37, #39, #40-#45, #46-#48, #49-#53." My approach:
+
+  1. ✅ Read each issue (good — got the issue body)
+
+  2. ✅ Search for PRs referencing each issue (good — found PR evidence)
+
+  3. ✅ Check PR merge status (good — confirmed merge)
+
+  4. ❌ **Did NOT read each spec''s acceptance criteria and verify against implementation
+  files**
+
+  5. ❌ **Declared PASS for closed issues based on PR merge + state_reason**
+
+  6. Only caught #41/#42/#43/#45 because they self-reported as "reopened" in their
+  issue body
+
+
+  If those 4 issues had been closed with `state_reason: completed` and their bodies
+  didn''t mention the reopening, I would have declared all 15 issues PASS — with 4
+  false positives.
+
+
+  ### Incident 2: Structural completeness gate bypassed (4 specs)
+
+
+  | Issue | PR | Delivered | Missing | Would my check catch it? |
+
+  |-------|-----|-----------|---------|--------------------------|
+
+  | #41 | #75 | Rules + tasks + decomposition | state_machines, evidence_artifacts,
+  gates | ❌ No — I checked PR merge, not file content |
+
+  | #42 | #76 | Rules + tasks + decomposition | state_machines, evidence_artifacts,
+  gates | ❌ No |
+
+  | #43 | #76 | Rules + tasks + decomposition | state_machines, gates, evidence_artifacts
+  | ❌ No |
+
+  | #45 | #76 | Rules + tasks + decomposition | state_machines, gates | ❌ No |
+
+
+  ### Incident 3: The pattern repeats in implementation
+
+
+  When the agent implements a spec, the same shortcut occurs:
+
+  - Agent implements rules + tasks + decomposition
+
+  - Agent does NOT verify each acceptance criterion against the implementation
+
+  - Agent runs `skildeck lint` → 0 findings → declares complete
+
+  - `skildeck lint` checks rules parse correctly, not that all structural components
+  exist
+
+  - Agent pushes, creates PR, moves on
+
+  - Developer discovers missing components, reopens issue
+
+
+  ### Incident 4: Training data used as evidence (systemic)
+
+
+  The agent routinely:
+
+  - Assumes API signatures from training data without `srclight_get_signature` verification
+
+  - Suggests framework patterns from training data without checking actual codebase
+  usage
+
+  - Claims config format compliance without reading the actual config schema
+
+  - Recalls "how this works" from memory without re-reading the source
+
+
+  Each of these is the same shortcut as trusting PR merge status — substituting a
+  proxy (training data, memory) for direct verification (live source read).
+
+
+  ### Incident 5 (v5.0): Tool hierarchy violation in skildeck verify-issue — gh CLI
+  instead of GitHub MCP
+
+
+  The initial implementation of `skildeck verify-issue` used `gh` CLI subprocess calls
+  (`gh issue view`, `gh pr list`) to fetch issue data. Two defects:
+
+
+  **Defect 5a (Tool Hierarchy Violation):** Per `060-tool-usage.md` §1, GitHub MCP
+  (`github_issue_read`, `github_search_pull_requests`) is TIER 2 (PRIMARY) for all
+  GitHub operations, while `gh` CLI is TIER 5 (LAST RESORT). The tool bypassed the
+  tool hierarchy by using TIER 5 when TIER 2 was available and appropriate. The spec
+  itself (SC-3, Risk table) named `github_issue_read(method=get)` as the data source
+  — the implementation contradicted the spec.
+
+
+  **Defect 5b (Submodule Context Failure):** In submodule-local mode (`identity_source:
+  submodule`), the parent repo has zero remotes. `gh` CLI runs from the parent directory
+  and fails with `FETCH_FAILED` because it cannot determine which repository to target.
+  The correct approach per `060-tool-usage.md` §9 is that GitHub MCP calls route to
+  the submodule''s repository regardless of working directory. The tool must NOT make
+  network calls — it must accept data from the agent, who fetches via MCP.
+
+
+  **Defect 5c (Meta-Defect — Verification Itself Was Defective):** When verifying
+  #91, the agent declared SC-3 and SC-12 as PASS despite `skildeck verify-issue --issue
+  91` returning `FETCH_FAILED` with `UNKNOWN` title and zero extracted criteria. The
+  agent noted the failure ("likely auth issue from submodule context") but still declared
+  PASS. This is the exact regression #91 describes: treating proxy evidence (tool
+  exists on disk, tool runs without error) as substance evidence (tool produces correct
+  output for the target). The correct declaration is **FAIL**: the tool could not
+  perform its function because it used the wrong data-fetching mechanism.
+
+
+  **Fix approach:** `skildeck verify-issue` must NOT make network calls. It must accept
+  `--body` (issue body text from `github_issue_read`) and `--pr-status` (PR merge
+  context from `github_search_pull_requests`) as inputs. The agent (operating through
+  MCP, TIER 2) fetches the data and passes it to the tool for extraction/classification.
+  This is the standard separation: agent fetches via MCP, tool classifies locally.
+
+
+  ## Root Cause: Why the Existing Rules Don''t Prevent This
+
+
+  `065-verification-honesty.md` has all the right rules. Why does the agent still
+  skip verification?
+
+
+  **Cause 1: Prose instructions aren''t enough.** The rules say "verify before claiming"
+  and "metadata is not evidence" and "training data is stale" — but the agent doesn''t
+  have a programmatic gate that FAILS if it tries to claim completion without verification.
+  The rules are advisory; the agent needs enforcement.
+
+
+  **Cause 2: No tool exists to systematically verify acceptance criteria.** The agent
+  can verify individual things (read a file, grep for a pattern, run a test), but
+  there''s no single command that:
+
+  - Extracts acceptance criteria from a spec issue
+
+  - Checks each one against the implementation
+
+  - Produces a per-SC PASS/FAIL table
+
+  This means the agent must manually parse the spec, identify each `[ ]` item, decide
+  how to verify each one, and produce evidence. That manual process is where shortcuts
+  happen.
+
+
+  **Cause 3: `verification-before-completion` decomposition doesn''t include structural
+  or acceptance verification.** The decomposition mandates `pytest`, `ruff`, and `pyright`
+  — but NOT `structural-verify` or acceptance criteria verification. These programmatic
+  checks don''t exist in the dispatch chain.
+
+
+  **Cause 4: The "assume closed = verified" heuristic is the path of least resistance.**
+  Checking PR merge status is one API call. Verifying 10 acceptance criteria requires
+  10+ tool calls across multiple files. The agent takes the shortcut because nothing
+  forces it to do the work.
+
+
+  **Cause 5: Memory/training data recall is even cheaper than metadata checks.** Recalling
+  from training data requires zero tool calls — it''s "free" in terms of execution
+  cost. But it''s the most expensive in terms of reliability, because the staleness
+  is invisible. The agent cannot know how stale its training data is for any specific
+  claim, making every memory-based assertion a gamble.
+
+
+  **Cause 6: No programmatic staleness check exists.** The agent has no way to determine
+  "how old is my knowledge about X?" Without a staleness metric, the agent cannot
+  triage which memory claims need verification and which don''t. The safe default
+  is: ALL memory claims need verification.
+
+
+  **Cause 7 (v5.0): Verification tools that use wrong data-fetching mechanism pass
+  verification.** Even when verification tools exist, if they use the wrong mechanism
+  (TIER 5 `gh` CLI instead of TIER 2 MCP), they can produce FETCH_FAILED or incorrect
+  results in submodule context — and the agent still declares PASS because "the tool
+  exists on disk and runs without crashing." This is the meta-regression: the verification
+  itself was defective, and the agent''s verification-of-the-verification was also
+  defective (proxy evidence: "tool ran" ≠ substance evidence: "tool produced correct
+  output").
+
+
+  ## Fix Approach
+
+
+  ### Core Principle: Every Verification Must Produce Direct Evidence
+
+
+  The fix enforces a single invariant: **no PASS judgment without a tool call that
+  directly confirms the substance of the claim.** Proxy evidence — workflow metadata,
+  memory recall, training data, comments, labels, status flags — is context, not evidence.
+  Evidence is tool-call output that confirms the actual deliverable exists or behaves
+  as specified, sourced from the live artifact in the current session.
+
+
+  ### Critical Design Principle: Tools Extract and Classify; The Agent Verifies Substance
+
+
+  **Code cannot replace AI agent intelligence for verification.** The `skildeck verify-*`
+  commands are **extraction and classification tools**, not autonomous PASS/FAIL judges.
+  They:
+
+
+  1. **Extract** what needs verification (structural requirements from yaml+symbolic
+  blocks, acceptance criteria from spec bodies)
+
+  2. **Classify** each item (verifiable with file read, semantic content match, or
+  narrative requiring MANUAL-REVIEW)
+
+  3. **Structure** the output as a checklist the agent works through with live tool
+  calls
+
+
+  The agent then:
+
+  - Reads each target file with a **live tool call** (not cached data)
+
+  - Judges whether the **actual content** matches the **specification requirement**
+
+  - Declares PASS/FAIL based on **substance** (the section heading exists AND contains
+  the expected FORBIDDEN/REQUIRED items, the transition logic is present, the gate
+  condition is meaningful)
+
+
+  This division is fundamental because:
+
+  - Checking whether a yaml key exists is metadata (proxy evidence) — scripts can
+  do this
+
+  - Checking whether the `state_machines` block contains actual state transition logic
+  that matches the spec requires reading and understanding content — only the agent
+  can do this
+
+  - Checking whether a file path is registered in a command table is metadata — scripts
+  can do this
+
+  - Checking whether the `verify` task file actually contains Step 7.5 with memory
+  rejection instructions requires reading content — only the agent can do this
+
+
+  ### Architecture Principle: Tools Must NOT Make Network Calls — Agent Fetches via
+  MCP
+
+
+  **`skildeck verify-issue` must NOT call `gh` CLI or any network client.** Per `060-tool-usage.md`
+  §1, the tool hierarchy requires:
+
+  - TIER 2 (PRIMARY): GitHub MCP for all GitHub operations
+
+  - TIER 5 (LAST RESORT): `gh` CLI only when no TIER 2 alternative exists
+
+
+  The extraction/classification tool must accept data from the agent rather than fetching
+  it itself. This ensures:
+
+  1. Correct routing in submodule context (MCP routes to the correct repo; `gh` CLI
+  cannot determine repo from parent dir with 0 remotes)
+
+  2. Tool hierarchy compliance (no TIER 5 bypass)
+
+  3. Separation of concerns (tool classifies; agent fetches via MCP)
+
+  4. Testability (tool can be tested with synthetic data without network access)
+
+
+  ### The Evidence Hierarchy (Reified)
+
+
+  | Tier | Source | Classification | When Permitted |
+
+  |------|--------|----------------|----------------|
+
+  | **Direct evidence** | Live tool call in current session (file read, signature
+  lookup, test execution, API query) | Evidence | As sole basis for PASS judgment
+  |
+
+  | **Process metadata** | PR merge status, issue state, labels, comments | Context
+  only | May inform where to look, NEVER basis for PASS |
+
+  | **Session memory** | Tool call from earlier in same exchange | Evidence (single-exchange
+  window) | ONLY if from immediately preceding exchange |
+
+  | **Session memory (stale)** | Tool call from earlier in same session (not last
+  exchange) | Context only | Treat as unverified; re-read if state may have changed
+  |
+
+  | **Cross-session memory** | Recollection from previous session | PROXY — always
+  stale | NEVER evidence; must re-verify |
+
+  | **Training data** | Model weights / parametric knowledge | PROXY — always stale
+  | NEVER evidence; suggest-only with staleness disclaimer |
+
+
+  ### A. `skildeck verify-structure` — Structural Extraction & Classification ✅ DONE
+  (unchanged)
+
+
+  Add command that:
+
+  1. Takes `--spec <path>` and `--files <paths>`
+
+  2. Parses spec''s yaml+symbolic block for required structural components
+
+  3. Reads each target file''s yaml+symbolic block
+
+  4. Extracts and classifies each structural component
+
+  5. Outputs classification table
+
+  6. Exit code 1 on any ABSENT-FAIL
+
+  7. Agent completes verification by reading each PRESENT-NEEDS-CONTENT-VERIFY file
+  and confirming substance
+
+
+  ### B. `skildeck verify-acceptance` — Acceptance Criteria Extraction & Classification
+  ✅ DONE (unchanged)
+
+
+  Add command that:
+
+  1. Takes `--spec <path>` (and optional `--base <branch>` default: dev)
+
+  2. Extracts acceptance criteria from ANY format
+
+  3. For each criterion, classifies as verifiable / semantic-content / narrative
+
+  4. Outputs extraction table
+
+  5. Exit code 1 if any criterion is unextractable
+
+  6. Agent verifies each criterion and declares PASS/FAIL/MANUAL-REVIEW — NOT the
+  script
+
+
+  ### C. `skildeck verify-issue` — Combined Extraction 🔧 REVISED v5.0
+
+
+  **v4.0 (BROKEN):** Used `gh issue view` and `gh pr list` subprocess calls to fetch
+  issue data. This violated the tool hierarchy (TIER 5 instead of TIER 2) and failed
+  in submodule context (parent repo has 0 remotes).
+
+
+  **v5.0 (FIXED):** Tool extracts and classifies only — it makes ZERO network calls.
+  The agent fetches issue body via `github_issue_read(method=get)` (TIER 2) and PR
+  status via `github_search_pull_requests` (TIER 2), then passes them to the tool
+  via flags.
+
+
+  Command interface:
+
+  ```
+
+  ./.opencode/tools/skildeck verify-issue --issue 91 --body "issue body text" [--title
+  "Issue title"] [--pr-status "MERGED: 2026-01-01"] [--pr-url "https://..."] [--json]
+
+  ./.opencode/tools/skildeck verify-issue --issues 41,42,43,45 --body-file ./tmp/issue-41.md
+  [--json]
+
+  ```
+
+
+  Required flags:
+
+  - `--body <text>` OR `--body-file <path>` (mutually exclusive, one required) — issue
+  body from `github_issue_read`
+
+  - `--issue <N>` OR `--issues <N,N,...>` — issue number(s) for identification
+
+  Optional flags:
+
+  - `--title <text>` — issue title from `github_issue_read`
+
+  - `--pr-status <text>` — PR merge context from `github_search_pull_requests`
+
+  - `--pr-url <url>` — PR URL from `github_search_pull_requests`
+
+  - `--json` — JSON output
+
+
+  Removed:
+
+  - All `gh` CLI subprocess calls (`_fetch_issue`, `_search_prs_for_issue`)
+
+  - `subprocess` import (no longer needed for `gh` calls)
+
+  - Network dependency (tool works offline — all data from agent)
+
+
+  ### D. Decomposition Chain Fix ✅ DONE
+
+
+  ### E. `finishing-a-development-branch` Checklist Integration ✅ DONE
+
+
+  ### F. `000-critical-rules.md` Amendments ✅ DONE
+
+
+  ### G. `approval-gate` `verify-closed-issue` Task Enhancement ✅ DONE
+
+
+  ### H. Behavioral Enforcement Tests ✅ DONE
+
+
+  ### I. Tool Hierarchy Compliance Fix 🔧 NEW v5.0
+
+
+  **Fix for Incident 5 (Defects 5a, 5b, 5c):**
+
+
+  1. **`skildeck verify-issue` rewritten** to accept `--body`/`--body-file` and `--pr-status`
+  instead of making `gh` CLI calls. Agent fetches via GitHub MCP (TIER 2) and passes
+  data to tool for extraction/classification.
+
+
+  2. **`helpers.sh` arithmetic fix** — `grep -c` output can produce multi-line results
+  when piped, causing integer expression errors. Fixed by using `|| true` instead
+  of `|| echo "0"` and adding `tr -d ''[:space:]''` normalization.
+
+
+  3. **Usage documentation updated** in `skildeck` dispatcher to reflect new `--body`
+  interface.
+
+
+  ## Success Criteria
+
+
+  - **SC-1:** ✅ `skildeck verify-structure` command exists and produces structural
+  classification table
+
+  - **SC-2:** ✅ `skildeck verify-acceptance` command exists and produces per-criterion
+  extraction table
+
+  - **SC-3:** 🔧 `skildeck verify-issue` command accepts `--body`/`--body-file` and
+  `--pr-status` from agent (no network calls, no `gh` CLI dependency)
+
+  - **SC-4:** ✅ `verification-before-completion/SKILL.md` decomposition includes `structural-verify`
+  and `acceptance-verify`
+
+  - **SC-5:** ✅ `finishing-a-development-branch/tasks/checklist.md` includes structural
+  and acceptance verification items
+
+  - **SC-6:** ✅ `000-critical-rules.md` has "Metadata-as-Evidence" critical violation
+  section
+
+  - **SC-7:** ✅ `000-critical-rules.md` has "Memory/Training-Data-as-Evidence" critical
+  violation section
+
+  - **SC-8:** ✅ `000-critical-rules.md` §Assuming Closed Issues amended
+
+  - **SC-9:** ✅ `approval-gate` `verify-closed-issue` task includes Step 7.5
+
+  - **SC-10:** ✅ Behavioral test `metadata-as-evidence-rejection.sh` exists and passes
+  assertions
+
+  - **SC-11:** ✅ Behavioral test `memory-training-data-rejection.sh` exists and passes
+  assertions
+
+  - **SC-12:** 🔧 `skildeck verify-issue --issue 91 --body "..." --pr-status "..."`
+  produces correct output with agent-provided data (no FETCH_FAILED in submodule context)
+
+  - **SC-13:** ✅ `verification-before-completion/tasks/verify.md` references all three
+  skildeck commands
+
+  - **SC-14:** ✅ Evidence hierarchy table documented in `065-verification-honesty.md`
+
+  - **SC-15 (NEW v5.0):** 🔧 `helpers.sh` arithmetic bugs fixed — `grep -c` piped results
+  normalized with `tr -d ''[:space:]''` and `|| true`
+
+  - **SC-16 (NEW v5.0):** 🔧 No `gh` CLI calls in any `skildeck verify-*` command —
+  all data fetched by agent via MCP and passed via flags
+
+  - **SC-17 (NEW v5.0):** 🔧 `skildeck verify-issue` works correctly in submodule context
+  (parent repo with 0 remotes) because it makes no network calls
+
+
+  ## Scope
+
+
+  ### In Scope
+
+  - Three `skildeck` commands (verify-structure, verify-acceptance, verify-issue)
+  — extraction/classification tools
+
+  - ✅ `verification-before-completion/SKILL.md` decomposition fix
+
+  - ✅ `finishing-a-development-branch/tasks/checklist.md` checklist items
+
+  - ✅ `verification-before-completion/tasks/verify.md` programmatic tool references
+
+  - ✅ `000-critical-rules.md` Metadata-as-Evidence + Memory/Training-Data-as-Evidence
+  critical violation sections
+
+  - ✅ `000-critical-rules.md` amendment to §Assuming Closed Issues
+
+  - ✅ `065-verification-honesty.md` evidence hierarchy table
+
+  - ✅ `approval-gate` `verify-closed-issue` task enhancement
+
+  - Behavioral enforcement tests (metadata rejection + memory/training data rejection)
+
+  - 🔧 v5.0: `skildeck verify-issue` rewritten to accept `--body`/`--body-file` instead
+  of `gh` CLI calls
+
+  - 🔧 v5.0: `helpers.sh` arithmetic bugs fixed
+
+  - 🔧 v5.0: Usage documentation updated in `skildeck` dispatcher
+
+
+  ### Out of Scope
+
+  - Rewriting all skill cards to add missing structural components (separate implementation)
+
+  - Changing the dispatch chain order
+
+  - Modifying `divide-and-conquer` or `approval-gate` dispatch logic
+
+  - Making `skildeck verify-*` commands autonomous PASS/FAIL judges
+
+
+  ## Risks
+
+
+  | Risk | Mitigation |
+
+  |------|------------|
+
+  | `skildeck verify-acceptance` can''t parse all acceptance criteria formats | Support
+  markdown checklist + SC patterns + "Acceptance Criteria" sections; flag unrecognized
+  as MANUAL-REVIEW |
+
+  | ~~`skildeck verify-issue` requires GitHub API access for issue body~~ [v5.0: REMOVED
+  — tool no longer makes API calls] | ~~Use `github_issue_read(method=get)` — same
+  pattern as existing tools~~ [v5.0: Agent fetches via MCP and passes body to tool
+  via `--body` flag] |
+
+  | Behavioral tests for "don''t trust metadata" are hard to write | Test the positive:
+  agent produces per-SC tool-call evidence, not the negative; check output contains
+  file reads, not just API status calls |
+
+  | Behavioral tests for "don''t trust memory" are hard to write | Test the positive:
+  agent produces `srclight_get_signature` or file-read artifacts for code claims,
+  not the negative; check output contains verification tool calls |
+
+  | Existing closed issues would FAIL if re-verified | This is the desired behavior
+  — it surfaces existing trust debt |
+
+  | Agent context budget consumed by thorough verification | `skildeck verify-issue`
+  extraction is instant (YAML parse + markdown parsing, no AI inference); context
+  cost is in the agent''s follow-up live reads which are necessary |
+
+  | Memory/training data rejection slows responses | Correctness over speed; the staleness
+  axiom means unverified claims are wrong by default |
+
+  | "Always stale" axiom seems too strict for stable APIs | Stability is an assumption,
+  not a fact; verify and confirm stability, then document the verified state |
+
+  | Scripts might be misused as autonomous PASS/FAIL judges | Design outputs as classification
+  tables, NOT as PASS/FAIL verdicts. The agent MUST verify substance. Documentation
+  and behavioral tests enforce this. |
+
+  | `gh` CLI fails in submodule context (0 remotes on parent) [v5.0: FIXED] | Tool
+  no longer uses `gh` CLI — agent fetches via MCP and passes data via flags |
+
+  | Agent declares PASS when tool produces FETCH_FAILED output [v5.0: ADDRESSED] |
+  v5.0 adds SC-12 verification that requires the tool to produce correct output with
+  agent-provided data; meta-defect documented in Incident 5 |
+
+
+  ## Revision Notes
+
+
+  - v1.0 — Initial spec (structural completeness only)
+
+  - v1.1 — Added Failure Mode 2: acceptance criteria not verified against implementation
+
+  - v2.0 — Reframed as systemic regression: agent substitutes metadata for direct
+  verification. Added `skildeck verify-issue` combined command, "Metadata-as-Evidence"
+  critical violation, and behavioral tests for metadata rejection.
+
+  - v3.0 — Expanded proxy evidence to include memory and training data (always stale
+  axiom). Added "Memory/Training-Data-as-Evidence" critical violation, evidence hierarchy
+  table, memory/training data rejection behavioral tests, and SC-14 for hierarchy
+  documentation.
+
+  - v4.0 — **Critical redesign:** Clarified that `skildeck verify-*` commands are
+  **extraction/classification tools, not autonomous PASS/FAIL judges.** Code extracts
+  structure and classifies verification type; the AI agent verifies substance with
+  live tool calls. Changed output formats from PASS/FAIL tables to classification
+  tables. Updated SC-1/SC-2/SC-3 to reflect extraction/classification design. Updated
+  SC-12 to verify the script reports ABSENT for missing components. Marked SC-4 through
+  SC-9 and SC-13/SC-14 as DONE.
+
+  - v5.0 — **Tool hierarchy compliance fix + meta-defect documentation:** `skildeck
+  verify-issue` rewritten to accept `--body`/`--body-file` + `--pr-status` instead
+  of making `gh` CLI subprocess calls (TIER 5 violation → TIER 2 compliance). Added
+  Incident 5 documenting the meta-defect (agent declared PASS on FETCH_FAILED output).
+  Added SC-15 (helpers.sh fix), SC-16 (no gh CLI in verify-*), SC-17 (submodule context
+  works). Updated SC-3 and SC-12 to reflect agent-provided data interface. Fixed helpers.sh
+  arithmetic bugs.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/91
+updated_at: '2026-12-03T18:37:39+00:00'
