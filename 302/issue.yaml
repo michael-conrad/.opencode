@@ -1,8 +1,14 @@
 number: 302
 title: '[BUG] Agent Made Unauthorized File Edits During Discussion/Feedback Mode'
-labels: '[{"name": "bug", "color": "d73a4a", "description": "Something isn''t working"},
-  {"name": "SPEC-FIX", "color": "ededed", "description": ""}]
-
-  '
+labels:
+- bug
+- spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/302
 status: closed
+body: 'Closing: This bug is already fixed. The approval-gate enforcement in `020-go-prohibitions.md`
+  and `010-approval-gate.md` now explicitly prohibits treating developer feedback
+  or discussion as authorization. Critical rule critical-rules-028 ("Offer-to-Edit
+  Bypass") and critical-rules-027 ("Confirmation ≠ Authorization") cover this exact
+  pattern. No residual bug remains.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/302
+updated_at: '2026-12-03T18:38:44+00:00'
