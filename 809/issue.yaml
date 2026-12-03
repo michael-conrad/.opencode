@@ -1,7 +1,23 @@
 title: '[PLAN] Phase 1: Bright-Line Mandate — default.txt + Dark Prose Reference Card'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [PLAN] Phase 1: Bright-Line Mandate\n\n- Spec: #805\n- Authorization Scope:\
+  \ for_implementation\n- PR Strategy: individual\n\n## Implementation Items\n\n###\
+  \ Item 1: Append bright-line content to default.txt\n**Files:** `.opencode/prompts/default.txt`\n\
+  **TDD:**\n1. RED — Write content-verification tests (grep SC-1 through SC-4)\n2.\
+  \ GREEN — Append forbidden rationalizations, evidence hierarchy, cost model override,\
+  \ rework cost recognition\n3. REFACTOR — Verify all 4 grep tests pass\n4. COMMIT\n\
+  \n### Item 2: Add pattern 007 to 250-dark-prose-reference.md\n**Files:** `.opencode/guidelines/250-dark-prose-reference.md`\n\
+  **TDD:**\n1. RED — Write content-verification tests (grep SC-5 through SC-12)\n\
+  2. GREEN — Add bright-line rules section with 3-part structure, companion pairings\n\
+  3. REFACTOR — Semantically verify all pairings\n4. COMMIT\n\n### Item 3: Write behavioral\
+  \ enforcement tests (SC-13 through SC-15)\n**Files:** `.opencode/tests/behaviors/`\
+  \ (new files)\n**TDD:**\n1. RED — Write behavioral test scripts following the 794-dc-redesign-orchestration.sh\
+  \ pattern\n   - SC-13: Agent rejects evidence-hierarchy substitution\n   - SC-14:\
+  \ Agent rejects cost rationalization\n   - SC-15: Agent does NOT use forbidden rationalizations\n\
+  2. GREEN — Ensure tests exist and are properly structured\n3. REFACTOR — Verify\
+  \ behavioral test file structure\n4. COMMIT\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (opencode/deepseek-v4-flash-free)"
 created_at: '2026-12-03T20:05:32+00:00'
-updated_at: '2026-12-03T20:05:32+00:00'
+updated_at: '2026-12-03T20:05:38+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/809
