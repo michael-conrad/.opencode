@@ -1,7 +1,155 @@
 title: '[PLAN] #622 — Confirmshaming weave implementation plan'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [PLAN] Confirmshaming weave — routing layer dark pattern prose
+
+
+  **Parent:** [SPEC #622](https://github.com/michael-conrad/.opencode/issues/622)
+
+  **Scope:** `for_pr` — auto-create plan → auto-approve → implement → PR
+
+
+  ## Dependencies
+
+
+  | Item | Depends On | Status |
+
+  |------|-----------|--------|
+
+  | Change 1 | None | Pending |
+
+  | Change 1b | None | Pending |
+
+  | Change 2 | None | Pending |
+
+  | Change 2b | None | Pending |
+
+  | Change 2c | None | Pending |
+
+  | Change 2d | None | Pending |
+
+  | Change 3 | None | Pending |
+
+  | SC behavioral tests | All Changes | Pending |
+
+
+  All Changes are independent — no dependency chain.
+
+
+  ## Files Changed
+
+
+  | File | Change | Operation |
+
+  |------|--------|----------|
+
+  | `prompts/default.txt` | Change 1, Change 1b | Edit sections |
+
+  | `AGENTS.md` | Change 2, 2b, 2c, 2d | Edit sections |
+
+  | 38 SKILL.md files | Change 3 | Append closing sentence to `description` field
+  |
+
+
+  ## Phase 1: Routing Layer (prompts/default.txt)
+
+
+  ### Task 1.1 — Change 1: Skill Dispatch Mandate replacement
+
+  - **File:** `prompts/default.txt` lines 29-35
+
+  - **Action:** Replace current authority-frame section with identity-reflection confirmshaming
+  prose
+
+  - **Verification:** grep confirms no MANDATORY/CRITICAL/ZERO TOLERANCE in replaced
+  section
+
+
+  ### Task 1.2 — Change 1b: Development cycle CRITICAL VIOLATION reference
+
+  - **File:** `prompts/default.txt` Development cycle section
+
+  - **Action:** Replace "CRITICAL VIOLATION" line with identity-frame line
+
+  - **Verification:** grep confirms "CRITICAL VIOLATION" removed from this section
+
+
+  ## Phase 2: AGENTS.md
+
+
+  ### Task 2.1 — Change 2: Universal Skill Dispatch Gate header + authority paragraph
+
+  - **File:** `AGENTS.md`
+
+  - **Action:** Replace header and authority paragraph with identity-contrast prose
+
+  - **Verification:** Header contains "Professional... Amateurs..." or equivalent
+
+
+  ### Task 2.2 — Change 2b: Pre-Response Gate Procedure
+
+  - **File:** `AGENTS.md`
+
+  - **Action:** Each of 4 steps gets identity-hook parenthetical
+
+  - **Verification:** Each step has identity-hook appended, no MANDATORY remnant
+
+
+  ### Task 2.3 — Change 2c: Evidence Requirement closing
+
+  - **File:** `AGENTS.md`
+
+  - **Action:** Append confirmshaming closing sentence
+
+  - **Verification:** Closing sentence present after Evidence Requirement
+
+
+  ### Task 2.4 — Change 2d: Non-Waivable closing
+
+  - **File:** `AGENTS.md`
+
+  - **Action:** Append confirmshaming closing sentence
+
+  - **Verification:** Closing sentence present after Non-Waivable
+
+
+  ## Phase 3: SKILL.md descriptions (Change 3)
+
+
+  ### Task 3.1 — Append confirmshaming closing to 38 SKILL.md files
+
+  - **Action:** For each on-disk SKILL.md, append the specified closing sentence to
+  the `description:` field in YAML frontmatter
+
+  - **Verification:** Count = 38, each has appended sentence
+
+  - **Note:** Use texted_edit_file for bulk transformation across 38 files
+
+
+  ## Phase 4: Verification
+
+
+  ### Task 4.1 — SC-1 through SC-5, SC-7, SC-8 verification
+
+  - Read each changed file, verify each SC criterion
+
+  - Verify no contradiction (SC-7), no adjacent frame inconsistency (SC-8)
+
+
+  ### Task 4.2 — Behavioral tests (SC-6, SC-12)
+
+  - Create and run behavioral enforcement tests
+
+  - SC-6: agent prompted to inline skill instead of calling it
+
+  - SC-12: A/B authority vs identity framing
+
+
+  ## Authorization
+
+
+  Spec approved. Plan faithful → auto-approved per spec-to-plan cascade. Proceed directly
+  to implementation via divide-and-conquer.'
 created_at: '2026-12-03T19:55:39+00:00'
-updated_at: '2026-12-03T19:55:39+00:00'
+updated_at: '2026-12-03T19:55:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/671
