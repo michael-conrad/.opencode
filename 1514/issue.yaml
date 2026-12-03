@@ -1,5 +1,4 @@
 labels:
-- needs-approval
 - spec-fix
 number: 1514
 title: '[SPEC-FIX] gitbucket-api: NO_TDT + narrative-only content (D3=NO_TDT, D4=FAIL)'
@@ -8,3 +7,4 @@ status: closed
 sweep_verdict: SUPERSEDED
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: current gb-cli description already operational'
+updated_at: '2026-12-03T17:52:42+00:00'
