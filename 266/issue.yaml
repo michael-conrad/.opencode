@@ -1,7 +1,255 @@
 title: '[PLAN] .issues/ Tracking Convention — Internal Artifacts and Auto-Commit'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Overview
+
+
+  Standardize `.issues/<N>/` as the canonical internal tracking layer — always present,
+  always auto-committed, permanently live in the working tree. This separates internal
+  artifacts (TDD evidence, workflow state, analysis notes, design decisions) from
+  stakeholder-visible GitHub Issues, and provides a local `spec.md` mirror for API
+  outage resilience.
+
+
+  ## Phases
+
+
+  ### Phase 1: spec.md Mirror Infrastructure
+
+
+  Establish the `spec.md` local mirror in `issue-operations`. Every successful `github_issue_read(method=get)`
+  writes `.issues/<N>/spec.md` with a sync timestamp header. On API failure (network
+  error, rate limit, auth failure), the agent falls back to reading `spec.md` from
+  disk and notes staleness.
+
+
+  **Files**: `.opencode/skills/issue-operations/SKILL.md`, `.opencode/skills/issue-operations/platforms/github-mcp/`
+
+
+  **Success Criteria**:
+
+  - [ ] `github_issue_read(method=get)` success → write `.issues/<N>/spec.md` with
+  `# Synced from GitHub Issue #N at <timestamp>`
+
+  - [ ] `github_issue_read(method=get)` repeated → overwrite `spec.md` with updated
+  timestamp
+
+  - [ ] API unreachable → read `spec.md` from disk, note staleness in chat
+
+  - [ ] Staleness detection: timestamp >24h old or mismatch with last known API state
+  → agent reports staleness
+
+  - [ ] No sync-back — agent never edits `spec.md`; writes go to API only
+
+
+  ### Phase 2: Directory Initialization at Pre-Work
+
+
+  `git-workflow --task pre-work` creates `.issues/<N>/` directory, fetches spec from
+  API (triggering Phase 1 mirror), writes `state.md` with initial workflow state,
+  and auto-commits with `docs(issues):` prefix.
+
+
+  **Files**: `.opencode/skills/git-workflow/tasks/pre-work.md`
+
+
+  **Success Criteria**:
+
+  - [ ] `git-workflow --task pre-work` creates `.issues/<N>/` directory
+
+  - [ ] Fetches spec from API → `spec.md` mirror written (Phase 1)
+
+  - [ ] `state.md` initialized with current phase, branch, and workflow metadata
+
+  - [ ] Auto-committed with `docs(issues): <N> - spec: mirrored from GitHub Issue
+  #<N>` or `docs(issues): <N> - state: pre-work initialization`
+
+
+  ### Phase 3: Auto-Commit at Checkpoint Boundaries
+
+
+  Establish auto-commit trigger points for `.issues/<N>/` changes. The `review-prep`
+  task auto-commits any dirty `.issues/<N>/` files before push. Additional trigger
+  points (pre-switch, session start) are documented as a convention in the relevant
+  skill files.
+
+
+  **Files**: `.opencode/skills/git-workflow/tasks/review-prep.md`
+
+
+  **Success Criteria**:
+
+  - [ ] `git-workflow --task review-prep` auto-commits dirty `.issues/<N>/` files
+  with `docs(issues):` prefix before push
+
+  - [ ] `.issues/<N>/` commits ride along with feature PR — no separate PR required
+
+  - [ ] `.issues/<N>/` commits require no additional approval — covered by feature
+  branch authorization
+
+
+  ### Phase 4: TDD Evidence (test-results.md)
+
+
+  `test-driven-development` skill appends RED and GREEN checkpoint results to `.issues/<N>/test-results.md`.
+  Each entry records: command, exit code, key output, timestamp, pass/fail.
+
+
+  **Files**: `.opencode/skills/test-driven-development/SKILL.md`
+
+
+  **Success Criteria**:
+
+  - [ ] TDD RED checkpoint appends to `.issues/<N>/test-results.md` with tool-call
+  evidence
+
+  - [ ] TDD GREEN checkpoint appends to `.issues/<N>/test-results.md` with tool-call
+  evidence
+
+  - [ ] No TDD pass/fail tables appear in GitHub Issue comments
+
+
+  ### Phase 5: Analysis & Brainstorming Artifacts
+
+
+  `brainstorming` skill writes pre-spec investigation findings to `.issues/<N>/analysis.md`
+  and exploration notes to `.issues/<N>/brainstorm.md`. `issue-review` skill writes
+  analysis findings during `analyze-and-spec`.
+
+
+  **Files**: `.opencode/skills/brainstorming/SKILL.md`
+
+
+  **Success Criteria**:
+
+  - [ ] `brainstorming --task explore` writes code inspection findings to `analysis.md`
+
+  - [ ] `brainstorming --task explore` writes exploration notes to `brainstorm.md`
+
+  - [ ] `issue-review --task analyze-and-spec` writes analysis findings to `analysis.md`
+
+
+  ### Phase 6: Cleanup Revision — Remove Directory Deletion
+
+
+  Remove the `.issues/<N>/` deletion step from `git-workflow --task cleanup/branch-cleanup`.
+  After merge, the directory persists permanently in `dev`. The final `state.md` content
+  was committed during implementation and survives as immutable history.
+
+
+  **Files**: `.opencode/skills/git-workflow/tasks/cleanup/branch-cleanup.md`
+
+
+  **Success Criteria**:
+
+  - [ ] `.issues/<N>/` directory persists in working tree after cleanup
+
+  - [ ] No deletion step in branch-cleanup task
+
+  - [ ] Cleanup verifies directory exists in `dev` after merge sync
+
+
+  ### Phase 7: Behavioral Enforcement Tests
+
+
+  New behavioral test(s) in `.opencode/tests/behaviors/` that verify the complete
+  lifecycle:
+
+
+  **Files**: `.opencode/tests/behaviors/`
+
+
+  **Success Criteria**:
+
+  - [ ] Auto-commit triggers at pre-work — `.issues/<N>/` directory created, `spec.md`
+  and `state.md` written, committed
+
+  - [ ] `spec.md` mirror sync on `github_issue_read` success and fallback on API failure
+
+  - [ ] TDD RED/GREEN checkpoint writes to `test-results.md` with tool-call evidence
+
+  - [ ] `.issues/<N>/` directory persists after cleanup — no deletion
+
+  - [ ] `.issues/<N>/` auto-commit at review-prep checkpoint
+
+
+  ## Files Not Requiring Code Changes
+
+
+  | File | Reason |
+
+  |------|--------|
+
+  | `approach-notes.md` | Convention-level — implementation sub-agents write design
+  decisions per spec §Remaining File Lifecycle. No specific skill file modification
+  needed. |
+
+  | `fresh-start.md` | Convention-level — orchestrator writes at session start. No
+  specific skill file modification needed. |
+
+
+  ## Session Restart Behavior
+
+
+  When a session restarts:
+
+  1. Agent reads `.issues/<N>/state.md` → resumes from last checkpoint
+
+  2. If GitHub API unreachable, agent reads `.issues/<N>/spec.md` → notes staleness,
+  proceeds with cached spec
+
+  3. `.issues/<N>/` is in the working tree on `dev` — no checkout needed, files are
+  live
+
+
+  ## Out of Scope
+
+
+  - `local-issues` CLI changes (separate concern)
+
+  - `.issues/` archival/compaction (persists permanently by design)
+
+  - Migration of existing chat-context-only state
+
+  - Migration of already-closed issues'' directories from Gate 1 (`#244` was deleted
+  at cleanup — historical gap accepted)
+
+  - `session-enforcement.ts` plugin changes
+
+  - UI/dashboard for `.issues/<N>/` directory contents
+
+
+  ## Dependency Order
+
+
+  ```
+
+  Phase 1 (spec.md mirror) → Phase 2 (pre-work init) → Phase 3 (auto-commit RP) →
+  Phase 4 (TDD evidence) → Phase 5 (brainstorming) → Phase 6 (cleanup revision) →
+  Phase 7 (enforcement tests)
+
+  ```
+
+
+  Phases 4 and 5 are independent of each other (both depend on Phases 1-2). Phase
+  6 depends on Phase 2. Phase 7 depends on all preceding phases.
+
+
+  ## Related
+
+
+  - Spec: [#258](https://github.com/michael-conrad/.opencode/issues/258)
+
+  - #244: Gate 1 spec (established `.issues/` convention)
+
+  - #248: Gate dependency tree (uses `.issues/242/` for tracking)
+
+  - #57: Submodule-aware session identity
+
+  - #60: Track branch model (alternative — superseded)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:21:56+00:00'
-updated_at: '2026-12-03T19:21:56+00:00'
+updated_at: '2026-12-03T19:22:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/266
