@@ -101,9 +101,6 @@ not distributed through every tracked file.
    and the deck's own drift proves the constant class survives re-stamping.
 4. Removing file-footer attribution from ALL repositories including
    consuming ones — rejected: the developer named stamps as required in
-   consuming repos ("byline stamping must happen in all non-.opencode
-   sub-repos; but not in .opencode"); removing the consuming-repo rule would
-   discard provenance and contract with #2402's rationale.
 
 **Key Design Decisions.**
 
