@@ -1,7 +1,6 @@
 title: '[SPEC-FIX] Restore already-implemented closure decision routing in pre-implementation-analysis'
-status: open
-labels:
-- needs-approval
+status: closed
+labels: []
 body: "## Summary\n\nThe pre-image of `pre-implementation-analysis.md` (before commit\
   \ `a92978eb` Phase 3 decomposition) contained an \"Already-Implemented Closure Decision\"\
   \ table that specified how to close already-implemented issues. This was lost during\
@@ -51,5 +50,5 @@ body: "## Summary\n\nThe pre-image of `pre-implementation-analysis.md` (before c
   \ is only called when Step 5d exists.\n\n## Environment\n\n- Repo: `michael-conrad/.opencode`\n\
   - Branch: `feature/pre-impl-closure-routing`\n\n"
 created_at: '2026-12-03T04:13:39+00:00'
-updated_at: '2026-12-03T04:14:08+00:00'
+updated_at: '2026-12-03T18:41:18+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/1188
