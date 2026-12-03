@@ -1,7 +1,74 @@
 title: '[SPEC] Promote viewport-editor to default tool for all file operations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nPromote the viewport-editor MCP tool to the default for all file\
+  \ operations (read, edit, write), replacing the built-in opencode tools as TIER\
+  \ 1. The built-in `read`/`write`/`edit` tools become TIER 2 fallback.\n\n## Motivation\n\
+  \nThe built-in `edit` tool has structural weaknesses: stateless string matching\
+  \ requires exact `oldString` context, has no staging/preview, and for large files\
+  \ that don't fit in agent context it causes repeated read-retry cycles that pollute\
+  \ the agent's working memory. The viewport-editor sidesteps these via buffer-based\
+  \ editing with staged diffs, scrollable viewports, and jump-to-line navigation —\
+  \ eliminating context pollution from file contents.\n\nThe `read` tool similarly\
+  \ requires the agent to hold file content in context. Viewport-editor opens files\
+  \ into viewports where content is navigated without persisting in the agent's reasoning\
+  \ context.\n\n## Scope\n\nSingle concern: reorder the tool priority hierarchy for\
+  \ file operations (read, edit, write). `glob`/`grep` remain built-in (no viewport-editor\
+  \ equivalent). Notebook operations remain `the-notebook-mcp` mandatory.\n\n## Files\
+  \ to Change\n\n| File | Changes |\n|------|---------|\n| `.opencode/skills/mcp-tool-usage/SKILL.md`\
+  \ | Tier reorder, tool table update for read/write/edit |\n| `.opencode/skills/mcp-tool-usage/tasks/selection-guide.md`\
+  \ | Decision tree updates for file operations |\n| `.opencode/guidelines/060-tool-usage.md`\
+  \ | Tier summary, worktree path resolution table, PROHIBITED section |\n| `.opencode/guidelines/016-srclight-preference.md`\
+  \ | Tool tables, decision tree, examples |\n\n## Success Criteria\n\n| ID | Criterion\
+  \ | Evidence Type | Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | mcp-tool-usage SKILL.md hierarchy shows viewport-editor as TIER 1 for read/write/edit\
+  \ | `string` | grep for viewport-editor in TIER 1 section |\n| SC-2 | mcp-tool-usage\
+  \ selection-guide decision trees recommend viewport-editor for read/write/edit |\
+  \ `string` | grep decision tree leaf nodes |\n| SC-3 | 060-tool-usage.md tier summary\
+  \ lists viewport-editor as TIER 1 for read/write/edit | `string` | grep tier summary\
+  \ |\n| SC-4 | 060-tool-usage.md worktree path resolution table includes viewport-editor\
+  \ row | `string` | grep for worktree path section |\n| SC-5 | 016-srclight-preference.md\
+  \ tool tables list viewport-editor as primary | `string` | grep tool tables |\n\
+  | SC-6 | Agent behavior: when asked to edit a file, agent dispatches viewport-editor\
+  \ tool (not built-in `edit`) | `behavioral` | `opencode-cli run` → stderr inspection\
+  \ for tool call |\n| SC-7 | Agent behavior: when asked to read a file, agent dispatches\
+  \ viewport-editor viewport tool (not built-in `read`) | `behavioral` | `opencode-cli\
+  \ run` → stderr inspection |\n| SC-8 | Agent behavior: when asked to create a new\
+  \ file, agent dispatches viewport-editor (not built-in `write`) | `behavioral` |\
+  \ `opencode-cli run` → stderr inspection |\n| SC-9 | Built-in `edit` and `read`\
+  \ remain listed as TIER 2 fallback (not removed) | `string` | grep for TIER 2 section\
+  \ |\n\n## Affected Files Detail\n\n### mcp-tool-usage/SKILL.md\n\nCurrent:\n```\n\
+  TIER 1 — PRIMARY: opencode built-in tools (read/write/edit/glob/grep)\n```\n\nChanges:\n\
+  - Add viewport-editor as TIER 1 primary for read/write/edit\n- Move built-in `read`/`write`/`edit`\
+  \ to TIER 2\n- `glob`/`grep` remain TIER 1 (no viewport-editor equivalent)\n- Add\
+  \ viewport-editor rows to TIER 1 tool table\n- Add note that built-in read/write/edit\
+  \ are fallback when viewport-editor unavailable\n\n### mcp-tool-usage/tasks/selection-guide.md\n\
+  \nCurrent decision tree shows `opencode \\`read\\`` and `opencode \\`edit\\`` for\
+  \ file operations.\n\nChanges:\n- READ FILE: viewport-editor viewport tool → built-in\
+  \ `read` (fallback)\n- EDIT FILE: viewport-editor edit → built-in `edit` (fallback)\
+  \  \n- WRITE FILE: viewport-editor file:save-as/viewport-editor viewport → built-in\
+  \ `write` (fallback)\n\n### 060-tool-usage.md\n\nCurrent tier summary:\n```\nTIER\
+  \ 1 — PRIMARY: opencode built-in tools (read/write/edit/glob/grep)\nTIER 2 — PRIMARY:\
+  \ Domain MCP (srclight, the-notebook-mcp, GitHub MCP)\n```\n\nChanges:\n- TIER 1:\
+  \ viewport-editor for read/write/edit + built-in glob/grep\n- TIER 2: built-in read/write/edit\
+  \ (fallback) + Domain MCP (srclight, the-notebook-mcp, GitHub MCP)\n- Update worktree\
+  \ path resolution table: add viewport-editor rows\n- Update PROHIBITED section to\
+  \ clarify viewport-editor is the default\n\n### 016-srclight-preference.md\n\nChanges:\n\
+  - Update Tier 2 (opencode built-in tools) table to note they're fallback for read/write/edit\n\
+  - Update decision tree to show viewport-editor for read/write/edit\n- Update examples\
+  \ (Example 6: Edit a Python File) to show viewport-editor\n- Update Summary table\n\
+  \n## Constraints\n\n- No changes to notebook file handling — `the-notebook-mcp`\
+  \ remains mandatory for `.ipynb`\n- `glob` and `grep` remain built-in — no viewport-editor\
+  \ equivalent exists\n- Built-in tools are NOT removed — demoted to TIER 2 fallback\
+  \ for when viewport-editor is unavailable\n- The viewport-editor MCP server is already\
+  \ configured in `.opencode/opencode.jsonc` — no config changes needed\n\n## Risk\
+  \ Analysis\n\n| Risk | Impact | Likelihood | Mitigation |\n|------|--------|------------|------------|\n\
+  | viewport-editor MCP fails to load on some environments | Agent falls through to\
+  \ built-in tools | Low | Built-in tools kept as TIER 2 fallback |\n| Behavioral\
+  \ tests fail because agent still uses built-in tools | Pipeline halts | Medium |\
+  \ Clear TIER 1 designation with behavioral enforcement tests |\n| Selection-guide\
+  \ decision trees missed in update | Mixed behavior | Low | All 4 files updated in\
+  \ scope"
 created_at: '2026-12-03T20:15:35+00:00'
-updated_at: '2026-12-03T20:15:35+00:00'
+updated_at: '2026-12-03T20:15:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1074
