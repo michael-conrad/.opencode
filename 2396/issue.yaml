@@ -1,7 +1,73 @@
 title: Release PR blocked by pre-push hook despite release carve-out
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  The pre-push hook blocks submodule-pointer-only pushes, but the pr-creation.md task
+  explicitly includes a release carveout that permits this for release PRs.
+
+
+  ## Steps to Reproduce
+
+
+  1. Pull all submodules to remote trunk tip
+
+  2. Create a release branch with only submodule pointer updates
+
+  3. Attempt to push the branch
+
+  4. Pre-push hook blocks with: ''Submodule-pointer-only push prevented''
+
+
+  ## Expected Behavior
+
+
+  Release PRs with submodule pointer updates should be allowed per the release carveout
+  in pr-creation.md entry criteria:
+
+
+  > **release carve-out:** dirty/staged submodule pointers are EXPECTED and permitted
+  in a parent-repo release (per AGENTS.md Release discipline and create-pr.md Step
+  6.8 --release Mode). The ''no uncommitted submodule changes'' check SHALL NOT block
+  the release path.
+
+
+  ## Actual Behavior
+
+
+  The pre-push hook blocks the push before the agent can even reach the pr-creation
+  task, making the release carveout unreachable.
+
+
+  ## Root Cause
+
+
+  The pre-push hook operates at the git level and cannot distinguish between:
+
+  - Non-release submodule-pointer-only pushes (should be blocked)
+
+  - Release submodule-pointer-only pushes (should be allowed)
+
+
+  ## Suggested Fix
+
+
+  Either:
+
+  1. Make the pre-push hook aware of branch naming conventions (e.g., allow  branches)
+
+  2. Or move the enforcement to the pr-creation task''s enforcement-gate sub-task
+  instead of the pre-push hook
+
+
+  ## Environment
+
+
+  - Branch: release/submodule-pointer-updates
+
+  - Submodules updated: CharsetUtils, CrossrefApi, DaoCore2, NewsRxUI, ProcessFinishedNotify,
+  xBaseJ, xBaseJ-annotations, xBaseJ-annotations-processor'
 created_at: '2026-12-03T20:32:04+00:00'
-updated_at: '2026-12-03T20:32:04+00:00'
+updated_at: '2026-12-03T20:32:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2396
