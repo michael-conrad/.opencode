@@ -1,7 +1,19 @@
 title: 'Phase 1: Regression tests — SC-2, SC-6'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "Parent: #897\n\n## Concern\nRegression tests that verify existing pre-commit\
+  \ Gate 4 behavior is preserved.\n\n## Success Criteria\n- SC-2: Pre-commit hook\
+  \ allows commit where staged changes include a non-submodule-pointer file alongside\
+  \ a submodule pointer\n- SC-6: Gate 4 does NOT fire on repos without `.gitmodules`\n\
+  \n## Files\n- `tests/behaviors/gate4-submodule-pointer-commit-blocker.sh` (create)\n\
+  \n## TDD Items\n\n**Item 1: Regression behavioral test script**\n1. Copy template\
+  \ from `tests/behaviors/template.sh`\n2. Write test with `behavior_run` + assertions:\n\
+  \   - `assert_stderr_pattern_present \"Gate 4 (submodule pointer): passed\" \"Gate\
+  \ 4 allows mixed commits\"`\n   - `assert_forbidden_pattern_absent \"submodule-pointer-only\
+  \ commit blocked\" \"Gate 4 did not block\"`\n   - `assert_required_pattern_present\
+  \ \"passed\" \"pre-commit succeeded\"`\n3. Run test — verify PASS (regression, no\
+  \ change needed)\n4. Commit\n\n## Dependencies\nNone — Phase 1 is the first phase.\n\
+  \n\U0001F916 Co-authored with AI: deepseek-v4-flash-free (opencode/deepseek-v4-flash-free)"
 created_at: '2026-12-03T20:08:39+00:00'
-updated_at: '2026-12-03T20:08:39+00:00'
+updated_at: '2026-12-03T20:08:45+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/898
