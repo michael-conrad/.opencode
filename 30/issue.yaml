@@ -1,8 +1,56 @@
 title: 'Bug: Identity-echo directive instructs trigger acknowledgment, violating no-echo
   rule'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Bug: Agent Wastes Context Echoing Trigger Warnings
+
+
+  **Triggered by:** User report in chat.
+
+
+  **Symptom:**
+
+  Every session start, the agent outputs a wasted confirmation like:
+
+
+  > "I have noted the trigger warning about changes on dev without a worktree or pair-mode
+  prefix. I will not make any edits to dev directly."
+
+
+  **Root Cause:**
+
+  The `IDENTITY_ECHO` directive in `.opencodes/plugins/session-enforcement.ts` (`buildIdentityEchoDirective()`,
+  line ~875) includes the instruction:
+
+
+  > "After the identity echo, acknowledge any trigger warnings from the `SESSION_TRIGGERS`
+  block above."
+
+
+  This directly contradicts `117-session-trigger-behavior.md` §No-Echo Rule (Tier
+  1 Mandate):
+
+
+  > "The agent MUST NOT print `<SESSION_TRIGGERS>` content verbatim in chat output...
+  Acknowledging triggers with a ''Session triggers acknowledged'' section is forbidden."
+
+
+  **Impact:**
+
+  1. Wastes context tokens on every session with no stakeholder value.
+
+  2. Trains the agent to parrot triggers instead of processing them silently per the
+  behavior map.
+
+  3. Violates the Tier 1 No-Echo mandate.
+
+
+  **Location:**
+
+  - `.opencodes/plugins/session-enforcement.ts` — `buildIdentityEchoDirective()`
+
+  - `.opencodes/guidelines/117-session-trigger-behavior.md` — No-Echo Rule (already
+  correct, but contradicted by the directive).'
 created_at: '2026-12-03T19:07:36+00:00'
-updated_at: '2026-12-03T19:07:36+00:00'
+updated_at: '2026-12-03T19:07:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/30
