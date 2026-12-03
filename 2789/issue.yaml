@@ -1,7 +1,8 @@
 title: '[SPEC] deck: accuracy-primacy binding over directive-tenor inference; stage-mandated
   card loads never suppressible'
-status: open
+status: closed
 labels:
+- delivered
 - spec
 - deck-behavior
 body: '## Problem
