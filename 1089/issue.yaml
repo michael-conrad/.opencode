@@ -1,8 +1,40 @@
 title: '[BUG] Mutation commands operate on CWD after validating qualified form - repo
   routing missing'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Already filed as #1088.
+
+
+  Mutations (`update`, `close`, `delete`, `promote`) in `tools/local-issues` validate
+  the qualified `{repo}#{N}` form via `_require_qualified()` but discard `_repo_name`
+  and operate on CWD only. A qualified form like `child-repo#7` is accepted, confirmed
+  to be qualified, then silently operates on `#7` in the current repo.
+
+
+  Additionally, `cmd_comment` does not call `_require_qualified()` at all — no qualified-form
+  enforcement exists for comments.
+
+
+  ## Affected commands
+
+
+  - `cmd_update` — calls `_require_qualified`, discards `_repo_name`
+
+  - `cmd_close` — same
+
+  - `cmd_delete` — same
+
+  - `cmd_promote` — same
+
+  - `cmd_comment` — no qualified-form check at all. Undocumented behavior gap.
+
+
+  ## Fix needed
+
+
+  After extracting `_repo_name` from `_require_qualified()` OR `_parse_qualified()`,
+  resolve the repo path and `os.chdir()` into it before operating. For the current
+  repo, no change needed.'
 created_at: '2026-12-03T20:16:57+00:00'
-updated_at: '2026-12-03T20:16:57+00:00'
+updated_at: '2026-12-03T20:17:03+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1089
