@@ -4,3 +4,14 @@ number: 1723
 title: '[Phase 2] Create DiMo Role-Differentiated Auditor Card'
 github_url: https://github.com/michael-conrad/.opencode/issues/1723
 status: closed
+body: "## Phase 2 of #1672 — Create DiMo Role-Differentiated Auditor Card\n\n**Depends\
+  \ on:** Phase 1\n**SCs:** SC-4\n\n### Steps\n1. Create `.opencode/agents/auditor-role.md`\
+  \ with all 4 DiMo roles:\n   - Generator: Produces initial answer/verdict\n   -\
+  \ Evaluator: Assesses correctness, identifies gaps\n   - Knowledge Supporter: Retrieves\
+  \ and validates evidence\n   - Path Provider: Constructs reasoning chains\n2. Define\
+  \ both interaction protocols: Divergent mode and Logical mode\n3. Define Judger\
+  \ role for cross-validate integration\n4. Verify file exists (SC-4)\n\n### Verification\n\
+  - SC-4: `auditor-role.md` exists at `.opencode/agents/`\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1723
+updated_at: '2026-12-03T18:50:16+00:00'
