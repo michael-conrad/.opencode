@@ -4,4 +4,20 @@ number: 1632
 title: '[SPEC] Redesign pre-push Gate 1 for trunk-based development (supersedes #1356)'
 github_url: https://github.com/michael-conrad/.opencode/issues/1632
 status: closed
-updated_at: '2026-12-03T17:53:30+00:00'
+updated_at: '2026-12-03T18:48:50+00:00'
+body: '## Superseded
+
+
+  This spec has been subsumed by **#1817** — the holistic trunk-based development
+  branch name remediation spec. The pre-push Gate 1 redesign is now Phase 1 of that
+  spec.
+
+
+  See https://github.com/michael-conrad/.opencode/issues/1817
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1632
