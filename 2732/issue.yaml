@@ -2,8 +2,129 @@ title: '[SPEC] Mandate semver versioning across release and dev PR tracks for ma
   repos'
 status: closed
 labels: []
-body: ''
+body: "## Problem\n\nThe deck mandates a semver tag format for releases (`v{semver}`,\n\
+  release-promoter operating protocol) but never mandates that managed\nrepositories\
+  \ carry semver or adopt it. A managed parent repository with no\nsemver release\
+  \ history (observed: DoiUpdaterCurrent — only date-based tags\n`v-2020-09-21-1600702240`,\
+  \ no version property in build metadata, changelog\nentirely under `[Unreleased]`)\
+  \ reaches its release run with an undefined\nrelease version: release-promoter's\
+  \ tag format assumes a version exists,\nversion-manager derives the bump level from\
+  \ the changelog (requires a prior\nrelease), and programming-principles' versioning\
+  \ discipline is general\npractice, not a mandate. No card settles the first-semver\
+  \ numbering, so the\nrelease halts mid-pipeline for a decision the deck should produce\
+  \ by rule.\nVerified by deck-wide grep 2026-11-12.\n\nThe developer's triage clarification\
+  \ widens the intended scope: semver\ngoverns both release PRs (tagged with a release\
+  \ indicator) and regular PRs\n(tagged with a dev indicator), with the indicator\
+  \ carrying the version —\nregular PRs display the in-progress version (`X.Y.Z-dev.N`),\
+  \ not merely a\nclassification. No OSS convention stamps literal versions on ordinary\
+  \ PRs\n(verified 2026-11-12 against release-please, changesets, Conventional\nCommits,\
+  \ PEP 440, Maven, Cargo, Go modules); the documented precedent keeps\nthe dev version\
+  \ in-tree, which this spec adopts as the canonical-state model\nwhile placing the\
+  \ version display on the PR title.\n\n## Scope\n\n- `skills/programming-principles/references/practices.md`\
+  \ — the\n  versioning-discipline section gains the two-track mandate (R-1).\n- `skills/version-manager/SKILL.md`\
+  \ — gains the dev-line mechanics, the\n  first-semver adoption rule, and the numbering-authority\
+  \ rule (R-2, R-3,\n  R-6).\n- `skills/release-promoter/references/operating-protocol.md`\
+  \ — gains the\n  release-conversion rule (R-4).\n- `skills/git-workflow-pr/SKILL.md`\
+  \ — gains the PR title version-token form\n  (R-5).\n\n## Requirements\n\n- R-1:\
+  \ The deck SHALL mandate that every repository it manages carries\n  semver versioning\
+  \ covering both tracks: release PRs carry the release\n  version, regular PRs carry\
+  \ the in-progress dev version.\n- R-2: version-manager SHALL carry the dev-line\
+  \ mechanics: the repo's\n  canonical version declaration carries `X.Y.Z-dev.N` between\
+  \ releases; a\n  merge that changes the versioned surface (the surface version-manager\n\
+  \  already bumps) advances N; docs-only and CI-only changes display the\n  current\
+  \ version without advancing N; N is derived from existing dev tags\n  (highest `v<base>-dev.*`\
+  \ tag + 1), not stored separately; the dev base\n  targets the next release and\
+  \ is re-derived by the agent when accumulated\n  changelog categories outgrow it.\n\
+  - R-3: version-manager SHALL carry the first-semver adoption rule: a managed\n \
+  \ repo without a semver history adopts semver at its next versioned change\n  or\
+  \ release; the agent selects and justifies the first version from\n  repository\
+  \ evidence — 0.x for initial-development repos, 1.0.0-family for\n  production-history\
+  \ repos — and an explicit developer version directive\n  overrides the selection.\
+  \ Date-based historical tags remain untouched.\n- R-4: release-promoter SHALL carry\
+  \ the release conversion: the release PR\n  strips the dev suffix and carries the\
+  \ bare version; the release number is\n  re-derived from the changelog (authoritative\
+  \ over the dev base's claim);\n  the release tag `v{semver}` follows the human merge\
+  \ per the existing\n  protocol.\n- R-5: git-workflow-pr SHALL carry the PR title\
+  \ form: the version token\n  leads the title — bare `vX.Y.Z` on release PRs (the\
+  \ release indicator),\n  `vX.Y.Z-dev.N` on dev PRs (the dev indicator) — with the\
+  \ remainder of the\n  title following the deck's commit-message shape (`type(#issue):\
+  \ summary`,\n  the convention git-workflow-commit defines for commit messages, applied\
+  \ to\n  PR titles). The deck states no PR-title convention today; this rule\n  establishes\
+  \ the title form.\n- R-6: version-manager SHALL carry the numbering-authority rule:\
+  \ the agent\n  selects and justifies every version number — counter advance, base\n\
+  \  selection, first base — in the work record; an explicit developer version\n \
+  \ directive overrides any derivation.\n\n## Approach\n\nThe delegated numbering\
+  \ design (agent-owned per the triage addendum; any\npart falls to developer directive):\n\
+  \n1. **One version line, two states** — the canonical declaration reads\n   `X.Y.Z-dev.N`\
+  \ between releases; the suffix state is the indicator (bare =\n   release, `-dev.N`\
+  \ = dev); no separate indicator vocabulary.\n2. **The tree owns the number; PRs\
+  \ display it** — canonical state in-tree\n   (Maven SNAPSHOT / PEP 440 / Cargo precedent),\
+  \ so parallel PRs cannot\n   collide; the PR title leads with the version token,\
+  \ and squash-merge\n   carries it into the commit message where changelog-generator\
+  \ already\n   reads.\n3. **Advance rule** — a merge changing the versioned surface\
+  \ advances N;\n   docs/CI-only merges do not.\n4. **Derivable counter** — next N\
+  \ = highest existing `v<base>-dev.*` tag +\n   1; the declaration and tags are the\
+  \ only state; drift self-heals by\n   recomputation.\n5. **Dev merges get tagged**\
+  \ — `v1.3.0-dev.N` on the squashed merge commit,\n   agent-applied post-merge, making\
+  \ points diffable.\n6. **Base = next-release target** (Maven semantics) — the line\
+  \ opens\n   targeting the next release; the agent re-derives the base when\n   accumulated\
+  \ changelog categories outgrow it; the release PR's\n   changelog-derived number\
+  \ is the verdict over the dev base's claim.\n7. **First-semver adoption** — the\
+  \ agent establishes the line at the repo's\n   next versioned change or release;\
+  \ the base is justified from repo\n   evidence (0.x initial-development; 1.0.0-family\
+  \ production history — the\n   repro case selects `1.0.0-dev.0`); date tags remain\
+  \ history.\n8. **Authority** — the agent selects and justifies every number in the\
+  \ work\n   record; a developer version directive overrides.\n\nDesign evidence:\
+  \ semver.org §9–§11 (pre-release syntax and precedence — the\nconversion is semver-native);\
+  \ release-please's Maven snapshot strategy\n(in-tree dev state); Go's date-tag-to-1.0.0\
+  \ precedent against the 0.1.0\ninitial-development convention; PEP 440's epoch mechanism\
+  \ considered and\nrejected as unnecessary.\n\n## Success criteria\n\n- SC-1 (content):\
+  \ `practices.md`'s versioning-discipline section states the\n  two-track mandate.\
+  \ Instrument: read the section; the mandate sentences\n  naming both tracks are\
+  \ present.\n- SC-2 (content): `version-manager/SKILL.md` states the dev-line mechanics\n\
+  \  of R-2 — in-tree declaration, versioned-surface advance rule, docs/CI-only\n\
+  \  non-advance, tag-derived counter, base targeting with agent\n  re-derivation.\
+  \ Instrument: read the file; each mechanic is stated.\n- SC-3 (content): `version-manager/SKILL.md`\
+  \ states the first-semver\n  adoption rule of R-3 — adoption trigger, agent-justified\
+  \ selection,\n  developer-directive override, date tags untouched. Instrument: read\
+  \ the\n  file; each element is stated.\n- SC-4 (content): `release-promoter`'s operating\
+  \ protocol states the release\n  conversion of R-4 — dev-suffix strip, changelog-derived\
+  \ release number\n  authoritative over the dev base claim, `v{semver}` tag. Instrument:\
+  \ read\n  the tag-and-release section; each element is stated.\n- SC-5 (content):\
+  \ `git-workflow-pr/SKILL.md` states the PR title form of\n  R-5 — version token\
+  \ leading, bare on release PRs, `-dev.N` on dev PRs,\n  remainder following the\
+  \ commit-message shape. Instrument: read the file;\n  the form is stated.\n- SC-6\
+  \ (content): the numbering-authority rule of R-6 is stated where R-2\n  and R-3\
+  \ land — agent selects and justifies every version number in the\n  work record;\
+  \ developer directive overrides. Instrument: read\n  version-manager SKILL.md; the\
+  \ authority rule is stated.\n\n## Success-criteria table\n\n| ID | Criterion | Class\
+  \ | Instrument |\n|----|-----------|-------|------------|\n| SC-1 | Two-track semver\
+  \ mandate in the versioning discipline | content | read `practices.md` versioning\
+  \ section |\n| SC-2 | Dev-line mechanics in version-manager | content | read `version-manager/SKILL.md`\
+  \ |\n| SC-3 | First-semver adoption rule in version-manager | content | read `version-manager/SKILL.md`\
+  \ |\n| SC-4 | Release conversion in release-promoter protocol | content | read `operating-protocol.md`\
+  \ tag-and-release section |\n| SC-5 | PR title version-token form in git-workflow-pr\
+  \ | content | read `git-workflow-pr/SKILL.md` |\n| SC-6 | Numbering-authority rule\
+  \ stated with override | content | read `version-manager/SKILL.md` |\n\n## Out of\
+  \ scope\n\n- changelog-generator content — release-scoped entries unchanged.\n-\
+  \ Historical tag migration or epoch machinery — date-based tags remain as\n  history.\n\
+  - Build or publish tooling for dev builds — the dev track tags commits; no\n  artifact\
+  \ publishing is specced.\n- The human-merge boundary — unchanged (floor structural\
+  \ rule).\n- Any change outside the `.opencode` repository.\n\n## Impact\n\n- Every\
+  \ managed repo's PR surface gains a leading version token — mechanical\n  title\
+  \ churn on every PR from adoption onward.\n- The release pipeline's first-semver\
+  \ halt is removed: the agent selects and\n  justifies instead of halting.\n- Agents\
+  \ gain version-selection authority bounded by developer directive\n  override —\
+  \ the delegation the triage addendum states.\n- The deck's own repository already\
+  \ carries a semver release line (`v0.1.0`,\n  `v0.1.1`, `v0.2.0` — latest `v0.2.0`),\
+  \ so it is not a first-semver\n  adoption case; its next release continues from\
+  \ `v0.2.0` under the existing\n  version-manager rules.\n- Risk: a stale dev base\
+  \ can misstate the target between re-derivations —\n  bounded by R-4: the release\
+  \ PR's changelog-derived number is authoritative.\n\n> Full spec and plan artifacts:\
+  \ https://github.com/michael-conrad/.opencode/tree/issues-data/2732/\n\n`.opencode/.issues/2732/`\n\
+  \n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-11-12T17:16:20+00:00'
-updated_at: '2026-12-03T17:59:04+00:00'
+updated_at: '2026-12-03T19:04:16+00:00'
 closed_at: '2026-11-12T18:08:51+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2732
