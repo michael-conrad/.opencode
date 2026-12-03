@@ -1,4 +1,78 @@
 status: closed
 closed_at: '2026-10-26T17:40:17+00:00'
 close_reason: completed
-updated_at: '2026-10-26T17:40:17+00:00'
+updated_at: '2026-12-03T19:03:24+00:00'
+body: "## Problem\n\nThe deck has no card for working with Zola static sites; Zola-repo\n\
+  sessions reconstruct the site workflow from each consuming root's\n`AGENTS.md` alone,\
+  \ and the deck-wide root-agnostic layer (site creation,\nbuild debugging, authoring,\
+  \ static i18n, existing-site modify/review,\nbounded theme override) is missing.\
+  \ The developer directed adding the\nCodeSigils/zola-skill card set with two adaptations:\
+  \ fit to the live\n(pinned) Zola the deck must serve, and no agent-surfaced deployment\
+  \ path\n(no provider, no publish). Survey evidence (store research card,\nfetched\
+  \ live this session): the Zola project publishes nothing\nagent-structured; `CodeSigils/zola-skill`\
+  \ is the only serious\npurpose-built card in the wild (MIT, agentskills.io v1-spec,\
+  \ v1.0.0\npinned tag `6b279b3`; 5 KB router + six workflows + six references; it\n\
+  already refuses deployment as a mode).\n\n## Scope\n\nAdd `.opencode/skills/zola/`\
+  \ — router `SKILL.md` plus `references/` —\nadapted from CodeSigils/zola-skill v1.0.0.\
+  \ No other deck content\nchanges.\n\n## Requirements\n\n- **R-1 (card set + structure)**\
+  \ — the card set under\n  `.opencode/skills/zola/` with a lean router `SKILL.md`\
+  \ and content one\n  level deep in `references/` (upstream's second workflows tier\
+  \ merged\n  in; nothing upstream silently dropped); MIT license, retained upstream\n\
+  \  attribution, provenance line naming the pinned upstream commit.\n- **R-2 (description\
+  \ in deck router dialect)** — `description` leads\n  with load triggers in deck\
+  \ form, covers both abstraction levels, adds\n  the pushy implementation-level trigger\
+  \ (\"before any Zola/Tera file\n  edit, however small\") and the failure trigger\
+  \ (\"when any Zola/Tera\n  build, serve, or template behavior fails\"), quotes no\
+  \ user phrases,\n  carries no authorization predicate (the floor's vocabulary governs\n\
+  \  authorization), and retains the explicit negative gate (not general\n  writing\
+  \ / CMS / backend / full theme authoring, and never deployment).\n- **R-3 (version\
+  \ targeting to the live Zola)** — content written for the\n  Tera/Zola 0.22 line\
+  \ as default semantics (live instance pins 0.22.1 as\n  of 2026-10-24; upstream\
+  \ current is 0.23.6 with Tera v2); any ≥0.23\n  behavior named only as version-dependent\
+  \ with explicit as-of dating;\n  the version-aware source-registry reference retained\
+  \ for other pins.\n- **R-4 (no deployment surface)** — no publish/deploy/provider\
+  \ steps or\n  guidance anywhere in the card set; workflows terminate at the PR\n\
+  \  boundary; publish happens through CI after a human merge, in\n  deck-generic\
+  \ terms.\n- **R-5 (root-agnostic)** — no root-repo name, absolute path, `~/`\n \
+  \ path, or per-root pinned value in any card file; per-root facts stay\n  in the\
+  \ consuming repo's `AGENTS.md`/session-init.\n- **R-6 (cross-reference conformance)**\
+  \ — all in-card deck\n  cross-references use the `Read [Text](path)` load-directive\
+  \ form with\n  deck-relative paths, and resolve.\n- **R-7 (preservation)** — no\
+  \ pre-existing deck file outside\n  `.opencode/skills/zola/` changes.\n\n## Success\
+  \ criteria\n\n| ID | Criterion | Class | Instrument |\n|---|---|---|---|\n| SC-1\
+  \ | SKILL.md exists; frontmatter parses (`name: zola` = folder, `description`, `license:\
+  \ MIT`, provenance naming the upstream pin) | structural | file-existence + frontmatter\
+  \ parse + grep |\n| SC-2 | Each of the 12 upstream files (6 workflows + 6 references)\
+  \ maps to a card file (merges allowed, each mapping named in provenance notes);\
+  \ no card file empty | structural | upstream tree manifest vs `zola/` listing; size\
+  \ > 0 |\n| SC-3 | Card name unique in the deck | structural | `ls .opencode/skills/`\
+  \ membership |\n| SC-4 | Description begins with a load-trigger clause, single paragraph,\
+  \ negative gate present, no authorization predicate | structural | frontmatter extraction\
+  \ + grep |\n| SC-5 | Zero root-repo names / absolute paths / `~/` paths / per-root\
+  \ pinned values in card files | structural | scripted pattern scan; zero matches\
+  \ |\n| SC-6 | Every `Read [Text](path)` cross-reference resolves | structural |\
+  \ reference-integrity check |\n| SC-7 | No deployment surface; workflows end at\
+  \ the PR boundary; refusal statement present | behavioral | fresh-context reviewer\
+  \ reads the card set (never a token scan) |\n| SC-8 | Semantics match Zola 0.22.x/Tera-v1\
+  \ defaults; every ≥0.23 mention version-flagged + as-of dated | behavioral | reviewer\
+  \ vs live 0.22/0.23 docs |\n| SC-9 | A fresh opencode session lists `zola` in the\
+  \ available-skills listing | behavioral | `opencode run` smoke probe after config\
+  \ restart |\n| SC-10 | Deck diff touches only `.opencode/skills/zola/**` (+ repo-convention\
+  \ bookkeeping); pre-existing cards untouched | structural | git diff path filter\
+  \ |\n\nFull instrument and traceability detail: local `.issues/{N}/spec.md`\n(authoritative).\n\
+  \n## Impact\n\nEvery session in every root consuming the deck gains one skill-listing\n\
+  description line (352 chars measured upstream — within the 300–500-char\nband of\
+  \ the deck's 35 cards); Zola roots additionally load the ~5 KB\nrouter on invoke\
+  \ with ~36 KB parked behind it. Static text — no runtime\ndependency. Net addition;\
+  \ no card displaced (justification: the\ndeck-wide Zola gap recorded in the research\
+  \ card; per-root facts remain\nroot-local per R-5).\n\n## Approach\n\nPin upstream\
+  \ v1.0.0; flatten to the deck two-tier layout; rewrite the\ndescription per R-2;\
+  \ version-flag pass (R-3) and deployment-strip pass\n(R-4); mechanical root-agnostic\
+  \ scrub (R-5); reference-integrity\nverification (R-6). Implementation itself is\
+  \ out of scope for this\nspec-stage filing — it follows on separate pipeline authorization.\n\
+  \n## Out of scope\n\nImplementation beyond this filing; cards for other static-site\n\
+  generators; per-root `AGENTS.md` rework; deployment/provider/MCP\nintegration; upstream\
+  \ contribution to CodeSigils; Tera-v2 migration\nguidance; deck governance-process\
+  \ changes.\n\n---\n*\U0001F916 OpenCode (ollama-cloud/glm-5.3-flash)*"
+labels: []
+remote_url: https://github.com/michael-conrad/.opencode/issues/2666
