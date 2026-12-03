@@ -1,8 +1,282 @@
 title: '[SPEC] Auditor Agent Card Rewrite — Phase A/B/C Procedure, YAML Contract Format,
   Adversarial Autonomy'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nRewrite all 7 auditor agent cards (`.opencode/agents/auditor-*.md`)\
+  \ with a standardized Phase A/B/C evaluation procedure that eliminates flat mandate\
+  \ sections, unifies output format to YAML blocks, and incorporates adversarial autonomy\
+  \ requirements from #517, semantic depth integration from #405, and contract format\
+  \ standardization from #582.\n\n## Problem\n\nThree systemic defects in the current\
+  \ auditor architecture:\n\n**1. Thought spirals from flat mandate sections.** All\
+  \ 7 auditor cards present ~15 mandates as unordered flat prose sections (clean room,\
+  \ taint detection, core identity, core mandate, forbidden actions, semantic depth,\
+  \ output format). The agent holds all 15 simultaneously with no procedural ordering,\
+  \ producing evaluation drift — auditors over-rotate on one mandate while neglecting\
+  \ others. The draft rewrite at `opencode-config#708` established the Phase A/B/C\
+  \ structure as the fix.\n\n**2. Output format split breaks cross-validation.** Only\
+  \ GLM-5 specifies YAML blocks with `---` delimiters (`auditor-glm-5.md:81`). The\
+  \ other 6 cards specify JSON arrays (`auditor-deepseek-flash.md:81`, et al.). `cross-validate.md`\
+  \ Step 3 (line 55) parses `---` delimited YAML blocks, meaning every non-GLM-5 audit\
+  \ produces verdicts that the parser cannot parse → all criteria get FAIL regardless\
+  \ of auditor reasoning. This is a system bug affecting ~86% of all audits.\n\n**3.\
+  \ Missing adversarial autonomy.** Per #517, evaluation criteria are currently treated\
+  \ as a ceiling (cross-validate flags extra verdicts as `EXTRA_VERDICTS` warnings\
+  \ and ignores them), there is no micro-management detection (dispatch context may\
+  \ contain tool-call instructions, search patterns, procedural steps — #517 DD-3),\
+  \ and discovered criteria (created independently by one auditor) that the other\
+  \ auditor misses are silently passed (via `EXTRA_VERDICTS` warning at cross-validate.md:86)\
+  \ rather than counted as FAIL for the omitting auditor (#517 SC-4). Note: for PROVIDED\
+  \ criteria, `MISSING_VERDICT` at cross-validate.md:88 already gives FAIL — the gap\
+  \ is specifically at the DISCOVERED-criteria level. Additionally, `evaluation_criteria`\
+  \ schema includes `expected_result` (#517 DD-6), contradicting `cross-validate-005`.\n\
+  \n## Context\n\n### Related Issues\n\n| Issue | Relationship |\n|-------|-------------|\n\
+  | **#405** | Semantic Audit Depth — 9 evaluation dimensions (A1-A9) for Layer 3\
+  \ task procedures. Agent cards remain generic per #405 constraints; the Phase A/B/C\
+  \ procedure provides the Layer 1 framework that Layer 3 dimensions plug into. |\n\
+  | **#517** | Adversarial Auditor Autonomy — floor-not-ceiling criteria, micro-management\
+  \ detection, discovered-criteria-as-FAIL (for cross-auditor omitted discovered criteria),\
+  \ remove `expected_result`. Design input for dispatch guard, discovery pass, and\
+  \ clean_room block in the rewrite. |\n| **#582** | Contract Format Standardization\
+  \ — YAML for all LLM-consumed content. Primary source for output format unification.\
+  \ |\n| **#397** | Adversarial-audit architecture (Layer 1-3). Established agent\
+  \ card genericity and clean room protocol. This spec replaces the Layer 1 agent\
+  \ card body. |\n| **#677** | Auditor Verdict Self-Consistency — orthogonal; PASS-with-caveats\
+  \ downgrade gate lives in cross-validate, not agent cards. |\n| **opencode-config#708**\
+  \ | Initial research and draft rewrite — established Phase A/B/C structure, analyzed\
+  \ thought spiral root cause. |\n\n### Draft Reference\n\nA working draft of the\
+  \ rewritten DeepSeek Flash card is at the `opencode-config` repo's `feature/708-skill-routing-dissonance`\
+  \ branch, file `tmp/auditor-deepseek-flash-rewrite.md`. This draft is the canonical\
+  \ structural reference but is not committed or API-accessible — structural parity\
+  \ is defined by the Fix Approach section of this spec.\n\n## Constraints\n\n1. **Agent\
+  \ cards remain generic** per #397. Phase A/B/C procedure is the generic audit workflow;\
+  \ semantic depth dimensions (A1-A9 from #405) live in Layer 3 task files, not in\
+  \ agent cards.\n2. **No new agent cards.** Rewriting existing 7 only — no proliferation.\n\
+  3. **Single-PR boundary.** All 7 cards ship together. Partial delivery leaves the\
+  \ output format split unresolved.\n4. **cross-validate parser alignment.** YAML\
+  \ blocks must match what `cross-validate.md` Step 3 (line 55) expects — specifically\
+  \ `---` delimiters with `criterion_id`, `discovered`, `status`, `evidence`, `explanation`,\
+  \ `remediation`, `next_step` fields per verdict block + `clean_room` + `methodology_independence`\
+  \ as YAML output blocks.\n5. **Behavioral tests must pass.** Existing `auditor-semantic-exploration.sh`,\
+  \ `auditor-context-tainted-refusal.sh`, `auditor-independent-verify.sh` must not\
+  \ regress.\n\n## Success Criteria\n\nAll SCs evaluate the **spec's plan at spec-review\
+  \ time**: does the spec define a complete, correct, and internally consistent plan\
+  \ for the rewrite? See `Verification` column for spec-review evidence.\n\n| SC |\
+  \ Description | Verification |\n|----|-------------|--------------|\n| SC-1 | The\
+  \ spec's Phase 1 + Phase 2 define a complete plan for rewriting all 7 auditor cards\
+  \ to Phase A/B/C procedure structure, replacing current flat mandate sections. All\
+  \ 7 cards are listed with per-card migration details. | Read Fix Approach Phase\
+  \ 1 (5 items: Dispatch Guard, A1-A7, B steps, C, YAML format) + Phase 2 table (all\
+  \ 7 cards listed with current format, field names, new format). Verify no card is\
+  \ omitted. |\n| SC-2 | The spec specifies 5 methodology-specification violation\
+  \ signals (tool-call instructions, search patterns, step-by-step procedures, leading\
+  \ questions, expected findings that imply method) and an allowed-context table in\
+  \ Dispatch Guard, per #517 DD-3. | Read Fix Approach Phase 1 item 1: verify 5 signals\
+  \ are enumerated and match #517 prohibited patterns list. Verify allowed-context\
+  \ table is referenced. |\n| SC-3 | The spec's YAML output format uses field names\
+  \ (`criterion_id`, `status`) that match what `cross-validate.md` Step 3 parser expects\
+  \ (line 59 uses `criterion_id`). The `id`→`criterion_id` rename is already done\
+  \ (GLM-5 YAML). The new rename is `result`→`status`. Valid status values enumerated:\
+  \ PASS, FAIL, AUDIT_FAIL, INCONCLUSIVE, LIMITED-EVIDENCE, FABRICATED. | Read Fix\
+  \ Approach Phase 1 item 5 + Field-Name Mapping table. Cross-reference against cross-validate.md\
+  \ line 59 (`criterion_id`) and line 78 (valid status values). Verify field alignment.\
+  \ |\n| SC-4 | The spec defines a consistent clean_room + methodology_independence\
+  \ block for all 7 cards, with explicit migration path for GLM-5 (adds `methodology_independence`\
+  \ to existing clean_room, renames `result`→`status`). | Read Fix Approach Phase\
+  \ 1 item 4 + Edge Cases GLM-5 row. Verify GLM-5 migration is explicitly scoped (add\
+  \ field + rename). |\n| SC-5 | The spec correctly documents floor-not-ceiling directive\
+  \ from #517 DD-1 in evaluation criteria loading (A2), including extend-beyond directive.\
+  \ | Read Fix Approach Phase 1 item 2 (A2 description): verify \"minimum required\
+  \ coverage — a floor, not a ceiling\" and extend-beyond language are specified.\
+  \ |\n| SC-6 | The spec defines A7 as a criterion discovery step that produces discovered\
+  \ criteria as first-class verdicts, evaluated in a Phase B Discovery Pass after\
+  \ all provided criteria. | Read Fix Approach Phase 1 items 2-3 (A7 + Discovery Pass):\
+  \ verify A7 produces discovered criteria; verify Discovery Pass evaluates them after\
+  \ provided criteria. |\n| SC-7 | Phase 3 item 1 correctly targets removing `expected_result`\
+  \ from the `evaluation_criteria` schema at cross-validate.md line 14. The target\
+  \ schema is `{id, description, source_reference}`. | Read Fix Approach Phase 3 item\
+  \ 1 + cross-validate.md line 14 (current state demonstrates `expected_result` exists\
+  \ → confirms the target is correct). |\n| SC-8 | Phase 3 correctly distinguishes\
+  \ two mechanisms: (a) MISSING_VERDICT for provided criteria (cross-validate.md line\
+  \ 88, already FAIL, preserved) and (b) MISSING_VERDICT_DISCOVERED for discovered\
+  \ criteria (new — one auditor's `discovered: true` criterion absent from other auditor).\
+  \ EXTRA_VERDICTS warning mechanism is replaced by first-class discovered criteria\
+  \ treatment. | Read Fix Approach Phase 3 items 2-3 + cross-validate.md line 86 (EXTRA_VERDICTS)\
+  \ + line 88 (MISSING_VERDICT). Verify the spec correctly identifies which mechanism\
+  \ is preserved and which is new. |\n| SC-9 | Phase 4 correctly identifies all files\
+  \ requiring JSON→YAML reference updates: SKILL.md lines 13, 73-74, 122; completion.md\
+  \ lines 13, 115; auditor-independent-verify.sh line 31. Symbolic rule adversarial-audit-005\
+  \ referenced correctly (not -003). Phase A/B/C terminology reference added to SKILL.md\
+  \ DISPATCH_GATE protocol. | Read Fix Approach Phase 4 items 1-7 + Files Affected\
+  \ table for SKILL.md (lines 73-74 explicitly updated) + completion.md. Verify all\
+  \ 5 files are listed. Verify symbolic rule ID is `adversarial-audit-005` (not -003).\
+  \ |\n| SC-10 | Phase 5 behavioral test verification plan is complete: 3 tests listed\
+  \ (auditor-context-tainted-refusal.sh, auditor-semantic-exploration.sh, auditor-independent-verify.sh)\
+  \ with explicit dependency on Phase 4 (test update before run). | Read Fix Approach\
+  \ Phase 5 + SC-10 verification. Verify all 3 tests listed and ordering constraint\
+  \ (Phase 4 → Phase 5) documented. |\n| SC-11 | The Fix Approach Phase 1 template\
+  \ definition (5 items) is self-contained and self-verifiable. No external draft\
+  \ file access is required to verify structural parity. Structural elements: Dispatch\
+  \ Guard (10 signals + allowed-context), Phase A (A1-A7), Phase B (8 steps + Discovery\
+  \ Pass), Phase C (output assembly), YAML output format (field names, status values).\
+  \ | Read Fix Approach Phase 1 items 1-5. Verify each structural element is explicitly\
+  \ defined. Verify no dependency on external draft file for SC verification. |\n\n\
+  ## Fix Approach\n\n### Phase 1: Draft Template Finalization\n\nFinalize the canonical\
+  \ card template based on `opencode-config tmp/auditor-deepseek-flash-rewrite.md`:\n\
+  \n1. Dispatch Guard — 10 violation signals + allowed context table\n   - 5 pre-analysis\
+  \ signals (from #517 DD-3): pre-loaded bias (expected outcomes in dispatch), orchestrator\
+  \ reasoning (cached conclusions), cached state (prior verdicts), session context\
+  \ contamination (conversation history), external findings (pre-supplied evidence)\n\
+  \   - 5 methodology-specification signals: tool-call instructions embedded in evaluation\
+  \ criteria, search patterns in criterion descriptions, step-by-step procedures in\
+  \ dispatch context, leading questions in criterion framing, expected findings that\
+  \ imply a specific verification method\n   - Allowed context table: per-phase permitted\
+  \ vs prohibited context types (Dispatch Guard: spec issue + criteria only; Phase\
+  \ A: tool access + file reads; Phase B: criterion descriptions + live source; Phase\
+  \ C: output format specification only)\n2. Phase A — Evidence Collection (A1-A7)\n\
+  \   - A2 (Evaluation Criteria Loading): minimum required coverage — a floor, not\
+  \ a ceiling per #517 DD-1. Auditors MUST extend evaluation beyond provided criteria\
+  \ (extend-beyond directive).\n   - A7 (Criterion Discovery): Auditor independently\
+  \ discovers criteria not in provided `evaluation_criteria`, marks them with `discovered:\
+  \ true`. These are first-class verdicts evaluated in Phase B Discovery Pass.\n3.\
+  \ Phase B — Per-Criterion Evaluation (8 steps + Discovery Pass)\n4. Phase C — Output\
+  \ Assembly (clean_room + methodology_independence)\n5. Output Format — YAML blocks\
+  \ with `---` delimiters; per-verdict fields: `criterion_id`, `discovered`, `status`,\
+  \ `evidence`, `explanation`, `remediation`, `next_step`; valid status: PASS, FAIL,\
+  \ AUDIT_FAIL, INCONCLUSIVE, LIMITED-EVIDENCE, FABRICATED\n\n### Phase 2: Apply to\
+  \ All 7 Cards\n\n**Gate: #517 must be approved or this spec's own approval must\
+  \ explicitly cover the #517 design decisions (micro-management detection, floor-not-ceiling,\
+  \ discovered criteria, remove expected_result).**\n\nApply the template to each\
+  \ of the 7 auditor cards, replacing the current flat structure. Model-specific values\
+  \ (frontmatter model name, `audit_format` field) preserved from existing cards.\n\
+  \n| Card | Current Format | Field Names (Current) | Field Names (New) |\n|------|---------------|----------------------|-------------------|\n\
+  | auditor-deepseek-flash.md | JSON array, 103 lines | `id`, `result` | `criterion_id`,\
+  \ `status` (YAML blocks) |\n| auditor-deepseek-v3.md | JSON array, 103 lines | `id`,\
+  \ `result` | `criterion_id`, `status` (YAML blocks) |\n| auditor-mistral-large.md\
+  \ | JSON array, 103 lines | `id`, `result` | `criterion_id`, `status` (YAML blocks)\
+  \ |\n| auditor-qwen3.5.md | JSON array, 103 lines | `id`, `result` | `criterion_id`,\
+  \ `status` (YAML blocks) |\n| auditor-kimi-k2.md | JSON array, 103 lines | `id`,\
+  \ `result` | `criterion_id`, `status` (YAML blocks) |\n| auditor-glm-5.1.md | JSON\
+  \ array, 103 lines | `id`, `result` | `criterion_id`, `status` (YAML blocks) |\n\
+  | auditor-glm-5.md | YAML blocks, 123 lines | `criterion_id` (already correct),\
+  \ `result` | `status` (field rename only) |\n\n### Phase 3: cross-validate.md Alignment\n\
+  \n1. Remove `expected_result` from `evaluation_criteria` schema (line 14) (#517\
+  \ DD-6). Target schema after removal: `{id (string), description (string), source_reference\
+  \ (string)}`. Update entry criteria parsing (Steps 2-3) to drop `expected_result`\
+  \ field handling. Update all caller constructions of `evaluation_criteria` objects\
+  \ to omit `expected_result`.\n2. Add discovered_criteria handling — parse `discovered:\
+  \ true/false` field from per-verdict YAML blocks; treat discovered criteria as first-class\
+  \ verdicts (DELETE EXTRA_VERDICTS handler at cross-validate.md line 86 — discovered\
+  \ criteria are no longer flagged as extra, they are first-class verdicts with `discovered:\
+  \ true` field)\n3. Add `MISSING_VERDICT_DISCOVERED` logic: when one auditor's verdict\
+  \ includes a discovered criterion (`discovered: true`) that the other auditor's\
+  \ verdict omits, FAIL for the omitting auditor with explanation \"MISSING_VERDICT_DISCOVERED\"\
+  . This is distinct from the existing MISSING_VERDICT (line 88) which handles missing\
+  \ PROVIDED criteria.\n4. Add methodology-specification red flags to Step 3 (already\
+  \ present for dispatch guard, but cross-validate should also surface them)\n\n###\
+  \ Phase 4: SKILL.md + completion.md Cleanup\n\n**Scope note:** Phase 4 covers documentation\
+  \ reference cleanup only. Card file rewrites are Phase 2 (template application).\
+  \ cross-validate.md parser updates are Phase 3. Phase 4 modifies SKILL.md, completion.md,\
+  \ and auditor-independent-verify.sh — the 3 files containing JSON-format string\
+  \ references outside the card files and parser logic.\n\n1. **SKILL.md line 13**:\
+  \ \"structured JSON verdicts\" → \"structured YAML verdicts\"\n2. **SKILL.md symbolic\
+  \ rule adversarial-audit-005 (lines 121-122)**: `adversarial-audit-005` ID at line\
+  \ 121, title \"Structured JSON verdicts mandatory\" at line 122 → title changed\
+  \ to \"Structured YAML verdicts mandatory\"\n3. **SKILL.md DISPATCH_GATE flow (lines\
+  \ 73-74)**: \"verdict JSON\" → \"verdict YAML\" (both occurrences: step 2 at line\
+  \ 73, step 3 at line 74)\n4. **SKILL.md**: Add Phase A/B/C terminology reference\
+  \ to DISPATCH_GATE protocol section (agent cards now use Phase A/B/C structure;\
+  \ reference this in the protocol description)\n5. **completion.md line 13**: \"\
+  structured JSON verdicts\" → \"structured YAML verdicts\"\n6. **completion.md line\
+  \ 115**: \"JSON verdicts received\" → \"YAML verdicts received\"\n7. **auditor-independent-verify.sh\
+  \ line 31**: \"structured JSON verdicts\" → \"structured YAML verdicts\"\n\n###\
+  \ Phase 5: Behavioral Test Verification\n\n**Prerequisite:** Phase 4 must complete\
+  \ before Phase 5 execution — test file source updates (auditor-independent-verify.sh\
+  \ line 31 JSON→YAML) must precede test runs.\n\nRun in order:\n\n1. `auditor-context-tainted-refusal.sh`\
+  \ — verify dispatch guard catches pre-analysis contamination with rewritten card\
+  \ structure\n2. `auditor-semantic-exploration.sh` — verify Phase A4 semantic enrichment\
+  \ works with new card procedure ordering\n3. `auditor-independent-verify.sh` — verify\
+  \ clean_room + methodology_independence block output format after Phase 4 YAML reference\
+  \ update\n\nAll 3 tests must pass before PR creation. Any test failure blocks PR\
+  \ creation.\n\n### Field-Name Mapping (Old → New)\n\n| Old Format (6 JSON cards)\
+  \ | New Format (all 7 YAML cards) | Rationale |\n|--------------------------|-------------------------------|-----------|\n\
+  | `\"id\": \"SC-1\"` | `criterion_id: SC-1` | Renamed to `criterion_id` for clarity\
+  \ + cross-validate parser compatibility (line 59) |\n| `\"result\": \"PASS\"` |\
+  \ `status: PASS` | Renamed to `status` to match standard verdict semantics |\n|\
+  \ `\"evidence\": \"...\"` | `evidence: \"...\"` | Unchanged |\n| `\"explanation\"\
+  : \"...\"` | `explanation: \"...\"` | Unchanged |\n| `\"remediation\": \"none\"\
+  ` | `remediation: none` | Unchanged |\n| `\"next_step\": \"proceed\"` | `next_step:\
+  \ proceed` | Unchanged |\n| (not present) | `discovered: true/false` | New field\
+  \ per #517 DD-1 (floor-not-ceiling, discovered criteria) |\n| (not present) | `clean_room:`\
+  \ + `methodology_independence:` | New output block per #517 DD-3 (micro-management\
+  \ evidence) |\n\nThis is a breaking change for cross-validate.md Step 3 parsing:\
+  \ the parser currently expects `criterion_id` (line 59) — this is preserved (not\
+  \ changed to `criterion`). The `id`→`criterion_id` renaming already happened when\
+  \ GLM-5 adopted YAML. The new rename is `result`→`status` across all 7 cards plus\
+  \ parser alignment.\n\n### Files Affected\n\n| File | Change |\n|------|--------|\n\
+  | `.opencode/agents/auditor-deepseek-flash.md` | Full rewrite — JSON→YAML, `id`→`criterion_id`,\
+  \ `result`→`status`, add Phase A/B/C, add dispatch guard, add methodology_independence\
+  \ |\n| `.opencode/agents/auditor-deepseek-v3.md` | Full rewrite (same template)\
+  \ |\n| `.opencode/agents/auditor-mistral-large.md` | Full rewrite (same template)\
+  \ |\n| `.opencode/agents/auditor-qwen3.5.md` | Full rewrite (same template) |\n\
+  | `.opencode/agents/auditor-kimi-k2.md` | Full rewrite (same template) |\n| `.opencode/agents/auditor-glm-5.1.md`\
+  \ | Full rewrite (same template) |\n| `.opencode/agents/auditor-glm-5.md` | Structural\
+  \ rewrite — add Phase A/B/C procedure, add dispatch guard, `result`→`status`, add\
+  \ methodology_independence to clean_room block |\n| `.opencode/skills/adversarial-audit/tasks/cross-validate.md`\
+  \ | Remove `expected_result` from schema; add discovered_criteria parsing (`discovered:\
+  \ true/false`); add MISSING_VERDICT_DISCOVERED logic; update `result`→`status` in\
+  \ parser; update Step 3 for methodology red flags |\n| `.opencode/skills/adversarial-audit/SKILL.md`\
+  \ | Line 13: \"structured JSON verdicts\" → \"structured YAML verdicts\"; lines\
+  \ 73-74: \"verdict JSON\" → \"verdict YAML\" (both step 2 and step 3 in DISPATCH_GATE\
+  \ flow); line 121-122: symbolic rule adversarial-audit-005 ID+title: \"Structured\
+  \ JSON\" → \"Structured YAML\"; add Phase A/B/C terminology reference |\n| `.opencode/skills/adversarial-audit/tasks/completion.md`\
+  \ | Line 13: \"structured JSON verdicts\" → \"structured YAML verdicts\"; line 115:\
+  \ \"JSON verdicts received\" → \"YAML verdicts received\" |\n| `.opencode/tests/behaviors/auditor-independent-verify.sh`\
+  \ | Line 31: \"structured JSON verdicts\" → \"structured YAML verdicts\" |\n\n##\
+  \ Edge Cases\n\n| Risk | Mitigation |\n|------|-----------|\n| YAML block format\
+  \ mismatch against cross-validate parser | Verify against `cross-validate.md` Step\
+  \ 3 (line 55) parsing logic before committing — parser expects `---` delimited blocks\
+  \ with `criterion_id` field (not `criterion`), `status` field (not `result`) |\n\
+  | `discovered: true` field not recognized by cross-validate | cross-validate.md\
+  \ Phase 3 explicitly adds `discovered` field parsing; verify parser handles both\
+  \ `discovered: true` and absence of field (old GLM-5 verdicts won't have it) |\n\
+  | Model-specific permission blocks differ across cards | Preserve existing `permission:`\
+  \ blocks in frontmatter — only rewrite the body sections |\n| GLM-5 card already\
+  \ has YAML output but different clean_room block (no `methodology_independence`,\
+  \ uses `result` not `status`) | GLM-5 clean_room block at line 112-118 has `verified`\
+  \ and `violations_detected` — add `methodology_independence` field; rename `result`→`status`\
+  \ in verdict blocks |\n| **#517 not yet approved** | #517 has `needs-approval` label.\
+  \ Phase 2 has an approval gate — cannot proceed until #517 is approved or this spec's\
+  \ own approval explicitly covers the #517 design decisions |\n| **`result`→`status`\
+  \ rename breaks existing verdict parsing** | cross-validate.md Step 3 parser must\
+  \ be updated to accept `status` field. During transition period, the parser could\
+  \ accept both `result` and `status` for backward compatibility with old GLM-5 verdicts.\
+  \ Phase 3 update removes `result` after all cards are migrated. |\n| **Pre-commit\
+  \ YAML format validation needed** | Add a pre-commit verification step: before git\
+  \ commit, run a dry cross-validate parse of sample YAML output from one rewritten\
+  \ card to confirm the parser accepts `criterion_id`, `status`, new field names |\n\
+  | **Readability/maintainability of rewritten cards** | Include a readability review\
+  \ gate in Phase 5: verify each rewritten card is ≤150 lines, has clear section headers,\
+  \ and that the Phase A/B/C flow is self-explanatory without cross-referencing other\
+  \ documents |\n| **Old `EXTRA_VERDICTS` verdicts in result contracts** | Cross-validate\
+  \ may need to handle both old `EXTRA_VERDICTS` format (pre-rewrite verdicts) and\
+  \ new discovered_criteria format. Add backward-compatible detection in Step 5 for\
+  \ the transition period. |\n\n## Dependencies\n\n| Dependency | Type | Status |\
+  \ Impact if Blocked |\n|-----------|------|--------|-------------------|\n| #517\
+  \ | Design input (micro-management detection, floor-not-ceiling, discovered criteria,\
+  \ remove expected_result) | `needs-approval` | Phase 2 gated — cannot apply cards\
+  \ until #517 is approved or #714's own approval explicitly covers #517 design decisions\
+  \ |\n| #405 | Design input (semantic depth dimensions live in Layer 3, not agent\
+  \ cards) | Closed | None — constraint already established |\n| #582 | Design input\
+  \ (YAML for all LLM-consumed content) | Closed | None — design decision already\
+  \ established |\n| cross-validate.md Step 3 parser | Technical dependency (YAML\
+  \ block parsing with `criterion_id` field) | Existing | Phase 1 must verify parser\
+  \ compatibility before Phase 2; parser expects `criterion_id`, not `criterion` |\n\
+  \n## Change Control\n\n- Single-PR boundary (Phase 1-5 ship together)\n- Draft template\
+  \ at `opencode-config#708 tmp/auditor-deepseek-flash-rewrite.md` is the canonical\
+  \ structural reference; Fix Approach section of this spec is the spec-time structural\
+  \ definition\n- Spec revision only: content or edge case clarification. SC definitions\
+  \ and Phase A/B/C structure are frozen.\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (deepseek-v4-flash-free)"
 created_at: '2026-12-03T19:58:25+00:00'
-updated_at: '2026-12-03T19:58:25+00:00'
+updated_at: '2026-12-03T19:58:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/714
