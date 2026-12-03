@@ -1,0 +1,7 @@
+title: '[FEATURE] Pre-push hook and session-enforcement check for remote branch topology'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:18:11+00:00'
+updated_at: '2026-12-03T19:18:11+00:00'
