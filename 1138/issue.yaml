@@ -1,7 +1,49 @@
 title: '[PLAN] Add ## Local Issue Artifacts section to session-init output'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Implements spec #1136: add a `## Local Issue Artifacts` section to `session-init`
+  output.
+
+
+  ## Implementation
+
+
+  Single file: `tools/session-init`
+
+
+  ### Items
+
+
+  1. Add `collect_issue_artifact_paths()` function — iterates `collect_repo_info()`
+  entries, checks `.issues/` directory existence, emits `path` + `issues` + optional
+  `setup` keys
+
+  2. Emit `## Local Issue Artifacts` section in `main()` between `## Repo Information`
+  and `## Agent Tools`
+
+
+  ### Status
+
+
+  Implementation is complete on submodule branch `feature/1136-local-issue-artifacts`
+  (commit `348ffabb`).
+
+
+  ## Dependency
+
+
+  - Submodule feature PR → PR in `.opencode` repo
+
+  - Parent pointer update → stacked PR in `opencode-config` repo
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:19:10+00:00'
-updated_at: '2026-12-03T20:19:10+00:00'
+updated_at: '2026-12-03T20:19:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1138
