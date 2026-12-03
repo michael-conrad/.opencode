@@ -1,9 +1,49 @@
 title: '[ENHANCEMENT] Deck guidance for links to private-repo GitHub surfaces: open
   via xdg-open (system browser) — desktop 2.4.0 routes chat links into the unauthenticated
   in-app pane'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Observed behavior
+
+
+  A freshly created PR on a private GitHub repo (hermes-ingest-pubmed PR #338, 2026-12-02)
+  was reported to the developer as a URL. Clicking it opened the desktop app''s built-in
+  browser pane (OpenCode desktop v2.4.0 behavior, #63002: "chat links open in the
+  browser pane"), which had no GitHub session — GitHub returns its signed-out 404
+  for private-repo PR/repo URLs. The developer was blocked until the URL was opened
+  via `xdg-open` (system default browser). No deck guidance states which channel a
+  repo-web-surface link should travel through.
+
+
+  Reproduction (2026-12-02):
+
+  - in-app pane: `https://github.com/NewsRx/hermes-ingest-pubmed/pull/338` → "Page
+  not found · GitHub"
+
+  - same pane: `https://github.com/notifications` → "Sign in to GitHub" (no session
+  at all)
+
+  - authenticated CLI: `gh pr view 338` → OPEN, URL resolves
+
+  - `xdg-open <same URL>` → exit 0, renders signed-in in the system browser
+
+
+  ## Expected behavior
+
+
+  The deck states, somewhere the link-handling session finds it (browser card or platform
+  guidance): for private repositories'' web surfaces (PRs, issues, wiki), agents open
+  links via `xdg-open <url>` (system default browser), or the agent hands over the
+  URL together with the xdg-open fallback note — instead of relying on a clickable
+  chat link that the desktop 2.4.0+ browser pane renders unauthenticated.
+
+
+  ## Affected component
+
+
+  `browser` card / platform guidance (deck); desktop external-link routing is the
+  upstream OpenCode surface (Settings → Browser toggle, modifier-click) if the fix
+  belongs there.'
 created_at: '2026-12-03T20:37:05+00:00'
-updated_at: '2026-12-03T20:37:05+00:00'
+updated_at: '2026-12-03T20:37:12+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2800
