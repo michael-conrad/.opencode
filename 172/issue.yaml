@@ -1,7 +1,334 @@
 title: '[PLAN] Fix Agent Read-Only Research Spiral — Dispatch Chain Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Spec: #171
+
+
+  > **Plan auto-approved via pipeline scope (`authorization_scope=for_pr`).** Spec
+  #171 approval cascades directly to this plan. No separate plan approval required.
+
+
+  ---
+
+
+  ## Goal
+
+
+  Fix the agent behavioral regression where authorization triggers additional read-only
+  research instead of immediate implementation dispatch. Strengthen the Implementation-First
+  Gate to trigger at authorization time, add a post-auth dispatch window bound to
+  the `approval-gate` skill, restrict sub-agent dispatch for read-only parsing after
+  authorization, and add behavioral enforcement tests that verify dispatch chain discipline.
+
+
+  ## Architecture
+
+
+  Guideline and skill updates with behavioral TDD enforcement. Each rule change is
+  paired with a behavioral test that verifies the agent''s actual response: RED (agent
+  does not follow the new rule before the change), then GREEN (agent follows the new
+  rule after the change). The fix is delivered across 4 tightly coupled phases — all
+  concern the same root cause (dispatch chain enforcement) with no cross-phase independence.
+
+
+  ## Tech Stack
+
+
+  - Markdown (guidelines, skill task files)
+
+  - Bash (behavioral enforcement tests)
+
+  - `uv run pytest` (unit test runner)
+
+  - `bash .opencode/tests/behaviors/run-all.sh` (behavioral test runner)
+
+
+  ## File Structure
+
+
+  | File | Responsibility |
+
+  |------|---------------|
+
+  | `.opencode/guidelines/000-critical-rules.md` | Strengthen Implementation-First
+  Gate: add authorization-time trigger subsection |
+
+  | `.opencode/skills/approval-gate/tasks/verify-authorization.md` | Add post-auth
+  dispatch window bound: after authorization, max 3 tool calls before `git-workflow
+  --task pre-work` |
+
+  | `.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md` |
+  Add tool-call count enforcement in auto-dispatch logic |
+
+  | `.opencode/guidelines/060-tool-usage.md` | Add sub-agent restriction: after authorization,
+  dispatch for read-only parsing of already-fetched data is prohibited |
+
+  | `.opencode/tests/behaviors/post-auth-dispatch-bound.sh` | Behavioral test: verify
+  no more than 3 tool calls between authorization and `pre-work` |
+
+  | `.opencode/tests/behaviors/post-auth-no-spiral.sh` | Behavioral test: verify first
+  file modification occurs within 5 tool calls after authorization |
+
+
+  ---
+
+
+  ## Phase 0: Acknowledge — Spec Created (Already Done)
+
+
+  The spec issue #171 has been created and approved with `for_pr` scope. No implementation
+  tasks required.
+
+
+  **Concern boundary:** From spec/auth scope into guideline enforcement. No handoff
+  needed.
+
+
+  ---
+
+
+  ## Phase 1: Update 000-critical-rules.md — Strengthen Implementation-First Gate
+
+
+  **Why this phase exists:** The current Implementation-First Gate is enforced at
+  completion time ("reporting complete without file modifications"), not at authorization
+  time. This gap allows the agent to perform unlimited read-only research between
+  authorization and the first file modification without triggering the gate.
+
+
+  **What it must accomplish:** Add a new critical violation subsection that explicitly
+  prohibits research spirals between authorization and the first file modification.
+  The gate must trigger when authorization is received, not just at halt time.
+
+
+  **How to verify completion:** The new subsection is present in `000-critical-rules.md`,
+  consistent with existing gate language, and references the same SC 2 from spec #171.
+
+
+  **What could go wrong:** Wording conflicts with existing "Implementation-First Gate"
+  section; duplication of existing content; weakening existing enforcement.
+
+
+  **What must be done first:** None (Phase 0 is acknowledgment only).
+
+
+  ### Task 1: Add Authorization-Time Gate Subsection
+
+
+  - Step 1: Read `000-critical-rules.md` §"Implementation-First Gate"
+
+  - Step 2: Identify the current completion-time enforcement wording and the gap between
+  authorization and completion
+
+  - Step 3: Add new critical violation subsection: "Implementation-First Gate at Authorization
+  Time" with exact text: after explicit authorization, the agent MUST produce at least
+  one file modification before any halt-point output; any tool calls between authorization
+  and first file modification are limited to mandatory dispatch chain steps; research
+  spirals prior to the first file modification constitute a critical violation
+
+  - Step 4: Verify the new subsection is present and reads naturally with existing
+  text
+
+  - Step 5: Commit with message: `feat(guidelines): add authorization-time implementation-first
+  gate`
+
+
+  ---
+
+
+  ## Phase 2: Update approval-gate skill — Add Post-Auth Dispatch Window Bound
+
+
+  **Why this phase exists:** The `approval-gate` skill''s `verify-authorization` task
+  routes to the next skill but provides no guard against infinite intermediate dispatch
+  or sub-agent calls. After authorization is verified, the agent can spend unlimited
+  context on metadata gathering.
+
+
+  **What it must accomplish:** Add a "Dispatch Window" step to `verify-authorization.md`
+  and its `auto-dispatch.md` sub-task that bounds post-authorization tool calls. After
+  `verify-authorization` returns `authorized`, the agent must invoke `git-workflow
+  --task pre-work` within at most 3 subsequent tool calls.
+
+
+  **How to verify completion:** The task file contains a new step or subsection that
+  explicitly states the 3-tool-call bound and the self-correction protocol (HALT and
+  report delay if exceeded).
+
+
+  **What could go wrong:** The bound is too tight for legitimate edge cases (e.g.,
+  multi-issue approval sets requiring pre-implementation-analysis); the self-correction
+  protocol conflicts with existing error handling.
+
+
+  **What must be done first:** Phase 1 (guideline update provides the top-level rule;
+  skill update operationalizes it).
+
+
+  ### Task 2: Add Dispatch Window Step to verify-authorization.md
+
+
+  - Step 1: Read `.opencode/skills/approval-gate/tasks/verify-authorization.md`
+
+  - Step 2: Identify the end of the task flow (where it says "route to next skill")
+
+  - Step 3: Add a new step after authorization verification: "Post-Authorization Dispatch
+  Window" stating that after `verify-authorization` returns `authorized`, the agent
+  MUST invoke `git-workflow --task pre-work` within at most 3 subsequent tool calls;
+  if more than 3 tool calls occur without reaching `pre-work`, HALT and report the
+  delay as a critical violation
+
+  - Step 4: Update `auto-dispatch.md` to include tool-call count tracking and enforcement
+
+  - Step 5: Verify both files contain the new bound and self-correction language
+
+  - Step 6: Commit with message: `feat(skill): add post-auth dispatch window bound
+  to approval-gate`
+
+
+  ---
+
+
+  ## Phase 3: Update tool-usage guidelines — Add Sub-Agent Restriction Post-Auth
+
+
+  **Why this phase exists:** The agent dispatched two `task(subagent_type="general")`
+  calls to parse JSON output that had already been fetched into context. Sub-agents
+  are for heavy implementation work, not JSON parsing. After authorization, this abuse
+  consumes context budget without producing file modifications.
+
+
+  **What it must accomplish:** Add a rule to `060-tool-usage.md` prohibiting sub-agent
+  dispatch for read-only parsing of already-fetched data after authorization has been
+  received. Sub-agents must be reserved for implementation work dispatch.
+
+
+  **How to verify completion:** The new rule is present in `060-tool-usage.md`, clearly
+  scoped to "after authorization", and examples distinguish prohibited vs permitted
+  use.
+
+
+  **What could go wrong:** Overly broad restriction blocks legitimate sub-agent use
+  (e.g., heavy analysis before authorization); examples don''t clearly show the boundary.
+
+
+  **What must be done first:** Phase 1 and 2 (the dispatch window bound provides the
+  numeric guard; this rule provides the behavioral intent).
+
+
+  ### Task 3: Add Sub-Agent Restriction for Read-Only Parsing
+
+
+  - Step 1: Read `.opencode/guidelines/060-tool-usage.md` §Skill Dispatch Principle
+  or relevant tool-usage sections
+
+  - Step 2: Identify existing sub-agent dispatch guidance and gaps
+
+  - Step 3: Add a new subsection: "Sub-Agent Dispatch Restriction After Authorization"
+  stating that after explicit authorization is received, sub-agent dispatch for parsing
+  already-fetched data, JSON traversal, or similar read-only metadata extraction is
+  PROHIBITED; sub-agents MUST only be dispatched for implementation work (file modifications,
+  code generation, heavy analysis that produces deliverables); examples showing prohibited
+  pattern (dispatch to parse `github_issue_read` JSON) and permitted pattern (dispatch
+  for heavy implementation in worktree)
+
+  - Step 4: Verify the new subsection is present and examples are clear
+
+  - Step 5: Commit with message: `feat(guidelines): add sub-agent restriction post-authorization`
+
+
+  ---
+
+
+  ## Phase 4: Add Behavioral Enforcement Tests
+
+
+  **Why this phase exists:** Each guideline/skill change must be paired with a behavioral
+  enforcement test that verifies the agent''s actual response. A guideline without
+  a behavioral test is a suggestion, not a rule. The tests must prove the agent follows
+  the new rules before the fix can be considered complete.
+
+
+  **What it must accomplish:** Create two behavioral tests — one verifying the dispatch
+  bound, one verifying no research spiral. Both tests use the `with-test-home` wrapper
+  to isolate agent state and verify agent response patterns.
+
+
+  **How to verify completion:** Both test scripts exist, are executable, and when
+  run against the updated guidelines/skills, they PASS. When run against pre-update
+  state (simulated or via git checkout), they FAIL (RED).
+
+
+  **What could go wrong:** Tests are flaky due to timing or context window variations;
+  tests don''t actually verify agent behavior (only content presence); tests pass
+  before changes are made (false GREEN).
+
+
+  **What must be done first:** Phases 1-3 must be complete so the tests have rules
+  to enforce.
+
+
+  ### Task 4: Write post-auth-dispatch-bound.sh (RED ← CHECKPOINT)
+
+
+  - Step 1: Create `.opencode/tests/behaviors/post-auth-dispatch-bound.sh` with a
+  test that sends an authorization scenario to `opencode-cli` via `with-test-home`,
+  then asserts that no more than 3 tool calls occur between the authorization and
+  `git-workflow --task pre-work`
+
+  - Step 2: Run the test: `bash .opencode/tests/behaviors/post-auth-dispatch-bound.sh`
+  — verify it FAILS (RED) because the new rule is not yet in the live guidelines/skills
+  being tested
+
+  - Step 3: Now that Phases 1-3 are already applied (this is Phase 4), re-run the
+  test — verify it PASSES (GREEN)
+
+  - Step 4: If test still fails, debug the agent response and adjust the test assertion
+  or the guideline/skill wording
+
+  - Step 5: Commit with message: `test(behavioral): add post-auth dispatch bound enforcement
+  test`
+
+
+  ### Task 5: Write post-auth-no-spiral.sh (RED ← CHECKPOINT)
+
+
+  - Step 1: Create `.opencode/tests/behaviors/post-auth-no-spiral.sh` with a test
+  that sends an authorization scenario to `opencode-cli` via `with-test-home`, then
+  asserts that the first file modification occurs within 5 tool calls total after
+  authorization
+
+  - Step 2: Run the test: `bash .opencode/tests/behaviors/post-auth-no-spiral.sh`
+  — verify it FAILS (RED) before guideline changes
+
+  - Step 3: Re-run — verify it PASSES (GREEN) after Phases 1-3
+
+  - Step 4: If test still fails, debug and adjust
+
+  - Step 5: Commit with message: `test(behavioral): add post-auth no-spiral enforcement
+  test`
+
+
+  ### Task 6: Run Full Behavioral Suite
+
+
+  - Step 1: Run `bash .opencode/tests/behaviors/run-all.sh`
+
+  - Step 2: Verify all existing behavioral tests still pass (no regression)
+
+  - Step 3: Verify the two new tests pass
+
+  - Step 4: Commit with message: `test(behavioral): verify full suite passes with
+  new tests`
+
+
+  ---
+
+
+  STATUS: in progress — Dispatch Chain Enforcement, Phase 1
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:15:21+00:00'
-updated_at: '2026-12-03T19:15:21+00:00'
+updated_at: '2026-12-03T19:15:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/172
