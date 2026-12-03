@@ -1,7 +1,20 @@
 title: '[Task: #1324] Phase 4 — Fix git-workflow task files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #1324
+
+
+  Fix `git-workflow/tasks/` files to use correct `gb` commands:
+
+  - `check-pr.md` — `list-pull-requests` → `gb pr list`, `get-pull-request` → `gb
+  pr view`
+
+  - `pr-creation/create-pr.md` — verify uses `gb pr create`
+
+  - `provenance/platform-detection.md` — `get-repo` → `gb repo view`
+
+  - `cleanup/issue-closure.md` — remove raw `gitbucket_api_post()` Python call, replace
+  with `gb issue comment`'
 created_at: '2026-12-03T20:26:27+00:00'
-updated_at: '2026-12-03T20:26:27+00:00'
+updated_at: '2026-12-03T20:26:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1331
