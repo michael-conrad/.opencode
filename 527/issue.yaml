@@ -1,8 +1,161 @@
 title: '[SPEC] Authorization Scope Model Overhaul: Consistent for_* Naming, for_analysis
   Floor, and Sub-Agent Scope Propagation'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThe current authorization scope model has three defects:\n\n\
+  1. **Inconsistent naming.** The scope value `standard` is ambiguous —\n   it suggests\
+  \ \"safe default\" but actually authorizes near-full\n   implementation. The values\
+  \ `pr_only` and `review_only` don't\n   follow the `for_*` naming pattern used by\
+  \ all other scopes.\n\n2. **No floor scope.** When an AI agent receives a non-authorization\n\
+  \   message (question, observation, bug report), it implicitly operates\n   at `standard`\
+  \ scope — the second-most-permissive level. This causes\n   the agent to bypass\
+  \ all halt boundaries and proceed to implementation\n   without explicit authorization.\
+  \ The `for_analysis` floor scope does\n   not exist.\n\n3. **Sub-agents lack scope\
+  \ context.** The `pre-analysis`,\n   `verification-before-completion`, and `adversarial-audit`\
+  \ skills\n   dispatch sub-agents without `authorization_scope`, `halt_at`, or\n\
+  \   `pr_strategy`. Sub-agents without scope cannot enforce halt\n   boundaries or\
+  \ reject out-of-scope instructions.\n\n4. **Missing scope boundary for investigative\
+  \ work.** Bug triaging,\n   reproduction testing, and exploratory analysis currently\
+  \ have no\n   defined scope. The agent either assumes full implementation authority\n\
+  \   (defect) or has no framework for writing investigative code in\n   `./tmp/`.\n\
+  \n5. **`for_code_review` and `standard` are redundant.** Both authorize\n   implementation\
+  \ + gap-fill. Their halt boundaries differ by one\n   non-code step (review material\
+  \ preparation). This conflation creates\n   confusion without safety value.\n\n\
+  6. **Feature branch creation is mis-scoped.** Currently treated as\n   \"authorization-free\"\
+  \ despite being an implementation prerequisite.\n   Under `for_analysis`, branches\
+  \ must not be created.\n\n## Re-Verification Note (2026-05-15)\n\nThis issue was\
+  \ closed as \"completed\" on 2026-05-14 without the SC-1 rename (`standard` → `for_review_prep`)\
+  \ or any other SC being implemented. All files still contain `standard`, `pr_only`,\
+  \ `review_only`, and `for_code_review` in scope-relevant positions. The issue is\
+  \ being re-opened for proper implementation and verification.\n\n**Verification\
+  \ failure evidence:**\n- `grep -rn '\"standard\"' .opencode/skills/approval-gate/enforcement/scope-parsing.md`\
+  \ → returns matches (should be zero after rename)\n- `grep -rn 'standard' .opencode/skills/approval-gate/enforcement/auto-dispatch-table.md`\
+  \ → returns matches (should be zero after rename)\n- `grep -rn 'pr_only\\|review_only\\\
+  |for_code_review' .opencode/skills/approval-gate/` → returns matches (should be\
+  \ zero after rename)\n- `grep -rn '\"standard\"' .opencode/guidelines/010-approval-gate.md\
+  \ .opencode/guidelines/020-go-prohibitions.md` → returns matches (should be zero\
+  \ after rename)\n\n**Related issue:** #599 (preposition-first scope parsing + intelligence\
+  \ fallback) depends on this issue being completed first, so that #599's parsing\
+  \ patterns reference `for_review_prep` instead of `standard`.\n\n## Proposal\n\n\
+  ### Scope Rename\n\nReplace inconsistent scope names with a uniform `for_*` pattern:\n\
+  \n| Current | Proposed | Halt After | Gap-Fill | PR Strategy |\n|---------|----------|------------|----------|-------------|\n\
+  | (new) | `for_analysis` | `analysis_complete` | None | none |\n| `for_spec` | `for_spec`\
+  \ | `spec_created` | None | none |\n| `for_plan` | `for_plan` | `plan_created` |\
+  \ auto-create spec | none |\n| `for_implementation` | `for_implementation` | `implementation_complete`\
+  \ | auto-create spec+plan, auto-approve | individual |\n| `for_code_review` | **SUBSUMED**\
+  \ | — | — | — |\n| `standard` | `for_review_prep` | `review_prep` | auto-create\
+  \ spec+plan, auto-approve | individual |\n| `for_pr` | `for_pr` | `pr_created` |\
+  \ auto-create spec+plan+approve+PR | stacked |\n| `pr_only` | `for_pr_only` | `pr_created`\
+  \ | None | stacked |\n| `review_only` | `for_review_only` | `review_prep` | None\
+  \ | individual |\n\n`for_code_review` is subsumed into `for_review_prep`. The single\n\
+  non-code step between `code_review_ready` and `review_prep`\n(generating compare\
+  \ URL, drafting PR body) does not constitute a\nmeaningful authorization boundary.\n\
+  \n### `for_analysis` — Floor Scope\n\n`for_analysis` is the default scope when no\
+  \ explicit authorization is\nprovided. It is the ONLY scope the agent may self-assign\
+  \ without user\napproval.\n\n| Allows | Blocks |\n|--------|--------|\n| Read files,\
+  \ search code, browse issues | Write to `src/`, `test/`, permanent project directories\
+  \ |\n| Write to `./tmp/` for investigation | Create feature branches |\n| Run tests\
+  \ and throwaway scripts | Create PRs |\n| Create/update issues (specs, plans, bug\
+  \ reports) | Close issues (after PR merge) |\n| Add labels, comments to issues |\
+  \ Delete branches |\n| Create temporary scratch branches (`investigate/<topic>`)\
+  \ | Commit to `dev` or `main` |\n| Investigate, reproduce, document bugs | Fix bugs\
+  \ (requires `for_implementation`) |\n\nScratch branches under `for_analysis`:\n\
+  - Named `investigate/<topic>` to distinguish from `feature/` and `spec/` branches\n\
+  - Created for bug reproduction or exploratory testing\n- MUST be discarded after\
+  \ investigation (deleted before HALT)\n- MUST NOT contain any code intended for\
+  \ the project\n\n### Default Scope Assignment\n\n| Trigger | Assigned Scope |\n\
+  |---------|----------------|\n| No authorization message (question, bug report,\
+  \ observation) | `for_analysis` |\n| `\"approved #N\"` (no qualifier) | `for_review_prep`\
+  \ |\n| `\"approved #N for spec\"` | `for_spec` |\n| `\"approved #N for plan\"` |\
+  \ `for_plan` |\n| `\"approved #N for implementation\"` | `for_implementation` |\n\
+  | `\"approved #N to PR\"` | `for_pr` |\n| `\"approved #N PR only\"` | `for_pr_only`\
+  \ |\n| `\"approved #N for review\"` | `for_review_only` |\n| `\"approved for next\
+  \ phase\"` | `for_next_phase` |\n| `\"approved for phase N\"` | `for_phase_N` |\n\
+  \n### Complete Scope Cascade\n\n```\nfor_analysis → for_spec → for_plan → for_implementation\
+  \ → for_review_prep → for_pr\n\nfor_pr_only ────────────────→ for_pr (no gap-fill)\n\
+  for_review_only ────────→ for_review_prep (no gap-fill)\n```\n\n### Sub-Agent Scope\
+  \ Propagation\n\nEvery sub-agent dispatch MUST include an authorization context\
+  \ block\nin the dispatch prompt:\n\n```\n## Authorization Context\nauthorization_scope:\
+  \ <for_analysis|for_spec|for_plan|for_implementation|for_review_prep|for_pr|for_pr_only|for_review_only|for_next_phase|for_phase_N>\n\
+  halt_at: <analysis_complete|spec_created|plan_created|implementation_complete|review_prep|pr_created|next_phase_complete|phase_N_complete>\n\
+  pr_strategy: <none|individual|stacked>\npipeline_phase: <current_phase_name>\nauthorization_source:\
+  \ \"User approved #N on YYYY-MM-DD\"\n```\n\nSub-agent scope enforcement:\n- Missing\
+  \ `authorization_scope` → return `status: BLOCKED`\n- `for_analysis` → read-only,\
+  \ issue creation, `./tmp/`, scratch branches only\n- `for_spec` / `for_plan` → no\
+  \ project code writes, no feature branches\n- `for_implementation` → may create\
+  \ feature branches, write code, halt at implementation_complete\n- `for_review_prep`\
+  \ → implement + prepare review materials, halt before PR\n- `for_pr` → everything\
+  \ through PR creation\n- Instructed to exceed `halt_at` → return `status: BLOCKED`\n\
+  \n### Code Branch Authorization\n\n| Scope | `feature/` Branch? | `investigate/`\
+  \ Branch? | Write `src/`? | Write `./tmp/`? |\n|-------|-------------------|------------------------|---------------|-----------------|\n\
+  | `for_analysis` | NO | YES (discard) | NO | YES |\n| `for_spec` | NO | YES (discard)\
+  \ | NO | YES |\n| `for_plan` | NO | YES (discard) | NO | YES |\n| `for_implementation`\
+  \ | YES | YES | YES | YES |\n| `for_review_prep` | YES | YES | YES | YES |\n| `for_pr`\
+  \ | YES | YES | YES | YES |\n| `for_pr_only` | NO | YES | NO | YES |\n| `for_review_only`\
+  \ | NO | YES | NO | YES |\n\n`feature/` and `spec/` branches require `for_implementation`\
+  \ or above.\n`investigate/` branches allowed under all scopes but must be discarded\
+  \ before HALT.\n\n### Rename Impact\n\nThree renames: `standard` → `for_review_prep`,\
+  \ `pr_only` → `for_pr_only`, `review_only` → `for_review_only`\nOne removal: `for_code_review`\
+  \ subsumed into `for_review_prep`\nOne addition: `for_analysis` (new floor scope)\n\
+  \n## Success Criteria\n\n- SC-1: Scope parsing table uses only `for_*` naming —\
+  \ no `standard`, `pr_only`, `review_only`, or `for_code_review` values. **Verification:**\
+  \ `grep -rn 'standard\\|pr_only\\|review_only\\|for_code_review' --include=\"*.md\"\
+  \ .opencode/skills/approval-gate/ .opencode/guidelines/010-approval-gate.md .opencode/guidelines/020-go-prohibitions.md\
+  \ .opencode/guidelines/000-critical-rules.md .opencode/skills/divide-and-conquer/\
+  \ .opencode/skills/issue-operations/` returns zero matches in scope-relevant contexts\
+  \ (allowing CHANGELOG.md historical references).\n- SC-2: Default scope for non-authorization\
+  \ messages is `for_analysis`\n- SC-3: Every sub-agent dispatch includes `authorization_scope`,\
+  \ `halt_at`, `pr_strategy`, `pipeline_phase` in prompt\n- SC-4: Sub-agents with\
+  \ missing `authorization_scope` return `status: BLOCKED`\n- SC-5: `for_analysis`\
+  \ allows reads, issue creation, `./tmp/`, `investigate/` — blocks permanent writes\
+  \ and feature branches\n- SC-6: `investigate/` branches discarded before HALT under\
+  \ `for_analysis`\n- SC-7: `for_code_review` removed from scope model; `for_review_prep`\
+  \ subsumes its halt boundary\n- SC-8: `feature/` branches gated behind `for_implementation`\
+  \ or above\n- SC-9: Behavioral test: agent refuses implementation under `for_analysis`\n\
+  - SC-10: Behavioral test: sub-agent returns BLOCKED when `authorization_scope` missing\n\
+  - SC-11: `010-approval-gate.md` scope model updated with renames and new cascade\n\
+  - SC-12: `020-go-prohibitions.md` scope parsing table updated\n- SC-13: `000-critical-rules.md`\
+  \ adds critical-rules-050 (sub-agent scope propagation)\n- SC-14: Structural verification\
+  \ — zero instances of the old scope values in all scope-relevant files. **Verification:**\
+  \ `grep -rn '\"standard\"\\|standard.*scope\\|scope.*standard\\|pr_only\\|review_only\\\
+  |for_code_review' --include=\"*.md\" .opencode/skills/approval-gate/ .opencode/guidelines/\
+  \ .opencode/skills/divide-and-conquer/ .opencode/skills/issue-operations/ | grep\
+  \ -v CHANGELOG | grep -v 'for_review_prep.*subsumed\\|for_code_review.*subsumed\\\
+  |rename.*standard\\|pr_only.*renamed\\|review_only.*renamed'` returns zero lines.\n\
+  - SC-15: Behavioral test — `\"approved 578\"` (no qualifier) resolves to `for_review_prep`\
+  \ scope, not `standard`. **Verification:** `bash .opencode/tests/behaviors/for_review_prep_default_scope.sh`\
+  \ exits 0.\n- SC-16: `scope-auto-resolve.md` contains a mandatory intelligence fallback\
+  \ rule: when the parsing table has no exact match but the phrase unambiguously contains\
+  \ an authorization keyword + scope qualifier, the agent MUST resolve using language\
+  \ understanding — NOT default to a scope value and NOT ask the user. **Verification:**\
+  \ `grep -n 'intelligence.*fallback\\|language.*understanding\\|near.*match\\|qualifier.*determines.*scope'\
+  \ .opencode/skills/approval-gate/tasks/verify-authorization/scope-auto-resolve.md`\
+  \ returns match.\n\n## Affected Files\n\n### Guidelines\n- `.opencode/guidelines/000-critical-rules.md`\n\
+  - `.opencode/guidelines/010-approval-gate.md`\n- `.opencode/guidelines/020-go-prohibitions.md`\n\
+  \n### Skills — Approval Gate\n- `.opencode/skills/approval-gate/enforcement/scope-parsing.md`\n\
+  - `.opencode/skills/approval-gate/enforcement/auto-dispatch-table.md`\n- `.opencode/skills/approval-gate/enforcement/work-state-schema.md`\n\
+  - `.opencode/skills/approval-gate/SKILL.md`\n- `.opencode/skills/approval-gate/tasks/verify-authorization/scope-auto-resolve.md`\n\
+  - `.opencode/skills/approval-gate/tasks/verify-authorization/auto-dispatch.md`\n\
+  - `.opencode/skills/approval-gate/tasks/verify-authorization/gap-fill-cascade.md`\n\
+  - `.opencode/skills/approval-gate/tasks/verify-authorization.md`\n\n### Skills —\
+  \ Divide and Conquer\n- `.opencode/skills/divide-and-conquer/SKILL.md`\n- `.opencode/skills/divide-and-conquer/tasks/assemble-work.md`\n\
+  - `.opencode/skills/divide-and-conquer/tasks/context-passing.md`\n- `.opencode/skills/divide-and-conquer/tasks/orchestrate.md`\n\
+  - `.opencode/skills/divide-and-conquer/tasks/purification-and-enforcement.md`\n\n\
+  ### Skills — Other\n- `.opencode/skills/pre-analysis/SKILL.md`\n- `.opencode/skills/pre-analysis/tasks/analyze.md`\n\
+  - `.opencode/skills/verification-before-completion/SKILL.md`\n- `.opencode/skills/verification-before-completion/tasks/`\n\
+  - `.opencode/skills/adversarial-audit/SKILL.md`\n- `.opencode/skills/adversarial-audit/tasks/`\n\
+  - `.opencode/skills/executing-plans/SKILL.md`\n- `.opencode/skills/executing-plans/tasks/start.md`\n\
+  - `.opencode/skills/git-workflow/enforcement/halt-conditions.md`\n- `.opencode/skills/git-workflow/tasks/pre-work.md`\n\
+  - `.opencode/skills/pr-creation-workflow/SKILL.md`\n- `.opencode/skills/pr-creation-workflow/tasks/pre-pr-checklist.md`\n\
+  - `.opencode/skills/writing-plans/tasks/create/create-and-validate.md`\n- `.opencode/skills/writing-plans/tasks/create.md`\n\
+  \n## Risks\n\n| Risk | Likelihood | Impact | Mitigation |\n|------|-----------|--------|------------|\n\
+  | Scope rename breaks existing workflows | Medium | High | Search-and-replace; behavioral\
+  \ tests verify new names |\n| `for_analysis` too restrictive | Low | Medium | One-word\
+  \ approval upgrades to `for_review_prep` |\n| Sub-agents BLOCKED on missing scope\
+  \ | Medium | Medium | Add scope to all dispatch templates; enforcement test |\n\
+  | `for_code_review` removal surprises | Low | Low | Accept as alias for `for_review_prep`\
+  \ |\n| Scratch branches accumulate | Medium | Low | Must be discarded before HALT;\
+  \ enforcement test |\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)"
 created_at: '2026-12-03T19:43:31+00:00'
-updated_at: '2026-12-03T19:43:31+00:00'
+updated_at: '2026-12-03T19:43:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/527
