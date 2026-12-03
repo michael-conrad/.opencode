@@ -1,2 +1,8 @@
-body: 'Local-only tracking artifact. Original GitHub Issue closed per convention: plans and phases are local .issues/ artifacts only.'
-updated_at: '2026-07-11T00:00:00+00:00'
+body: 'Local-only tracking artifact. Original GitHub Issue closed per convention:
+  plans and phases are local .issues/ artifacts only.'
+updated_at: '2026-12-03T18:39:45+00:00'
+status: closed
+labels:
+- plan
+- sub-issue
+remote_url: https://github.com/michael-conrad/.opencode/issues/750
