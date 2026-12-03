@@ -1,7 +1,37 @@
 title: '[PLAN-PHASE] Phase 2: WORKTREE_BRANCH fix + repo discovery + recursive _ensure_worktree'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2: WORKTREE_BRANCH Fix + Repo Discovery + Recursive _ensure_worktree
+
+
+  **Parent plan:** [#1078](https://github.com/michael-conrad/.opencode/issues/1078)
+
+  **Spec:** [#1059](https://github.com/michael-conrad/.opencode/issues/1059)
+
+
+  **SC coverage:** SC-1, SC-2
+
+
+  **Goal:** Change WORKTREE_BRANCH constant, add _discover_repos(), make _ensure_worktree()
+  recursive.
+
+
+  ### Items
+
+
+  - Item 2.1: Change WORKTREE_BRANCH from "issues" to "issues-data"
+
+  - Item 2.2: Add _discover_repos() scanning .gitmodules + child .git dirs
+
+  - Item 2.3: Make _ensure_worktree() recursive over all discovered repos
+
+
+  ### Exit Criteria
+
+
+  - SC-1 behavioral test PASS (multi-repo worktree creation)
+
+  - SC-2 behavioral test PASS (WORKTREE_BRANCH = issues-data)'
 created_at: '2026-12-03T20:16:25+00:00'
-updated_at: '2026-12-03T20:16:25+00:00'
+updated_at: '2026-12-03T20:16:31+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1081
