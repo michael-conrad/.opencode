@@ -1,11 +1,186 @@
 title: '[SPEC] release-promoter: composition promotes every registered submodule to
   its resolvable remote trunk tip — unresolvable tips halt composition; plumbing-first
   pointer capture gated by post-commit gitlink assertion'
-status: open
+status: closed
 labels:
 - spec
-- needs-approval
-body: ''
+body: '## Problem
+
+
+  Release composition in `release-promoter` can ship a parent repository''s recorded
+  submodule pointer that is **behind the submodule''s remote trunk tip** — and behind
+  a pointer the clean-room gate cannot even fetch — and the pointer-capture commit
+  can **silently revert a recorded promotion**. Both failure modes fired twice inside
+  one release run (2026-11-19, `PM_Xml2Dbf_Feed`, batch 6):
+
+
+  1. The `doaj` submodule checkout sat on feature branch `106-silence-migration-logging`
+  (symbolic HEAD, no remote tip, dirty worktree); the executed comparison recorded
+  `no-remote-tip`; composition left the recorded pointer `0ce8954b` in the candidate.
+  The clean-room gate DRIFT_FAILed — the pinned SHA is not fetchable from the remote
+  (unadvertised object) — while the fetchable doaj trunk tip (`origin/master` `67189c31`)
+  never entered the release.
+
+  2. Recomposition recorded the promoted gitlink through index plumbing, but the recording
+  commit''s `git add CHANGELOG.md doaj` re-resolved the gitlink from the dirty checkout
+  HEAD, silently discarding the promotion (commit `888d664`, changelog only). The
+  second gate run reproduced the identical DRIFT_FAIL. The final correct capture (`d7a174f`)
+  used plumbing alone with a post-commit `git ls-tree` assertion.
+
+
+  **Root cause:** the delivered composition phase (`.opencode#2750`) lets a `no-remote-tip`
+  outcome be recorded while composition proceeds ("else recorded as the instrument''s
+  own outcome"), its branch-resolution chain can resolve the trunk tip from the checkout''s
+  **current checked-out branch** (the feature branch), and its pointer-capture step
+  mandates no recording mechanism and no post-capture assertion. The developer''s
+  governing rule (2026-11-19): *every registered repo is pulled to its remote trunk
+  tip for a release PR — always*; composition is done when the executed comparison
+  returns `at-tip` for every registered submodule; an unresolvable tip blocks composition
+  for developer direction.
+
+
+  ## Scope
+
+
+  - **release-promoter composition** (SKILL.md rule 0 + operating-protocol Phase C-0):
+  universal promotion to the resolved remote trunk tip (`.gitmodules` branch field,
+  else `origin/HEAD`; never the checkout''s current branch); unresolvable/unfetchable
+  tips halt composition; the composition outcome states `at-tip` for every registered
+  submodule as its success evidence.
+
+  - **Pointer capture:** plumbing-first recording (or a checked-out promoted SHA);
+  `git add <submodule-path>` prohibited when the checkout''s HEAD differs from the
+  promoted SHA; a mandatory post-capture assertion — `git ls-tree HEAD <path>` ==
+  promoted SHA per promoted submodule — gates the capture commit before push.
+
+  - **Clean-room `DRIFT_FAIL` triage:** unfetchable pinned SHA (composition defect
+  → recompose) vs fetchable-but-mismatched pointer (candidate defect → release blocked).
+
+  - **`git-workflow-branch` rule 2''s release carve-out** cross-referenced so the
+  two cards do not drift.
+
+
+  ## Requirements
+
+
+  - **R-1** — the composition phase SHALL promote every registered submodule''s recorded
+  pointer to that submodule''s remote trunk tip before any gate runs; the tip resolves
+  via the `.gitmodules` branch field, else the remote default branch (`origin/HEAD`);
+  the release path never resolves the trunk tip from the checkout''s current branch.
+
+  - **R-2** — composition SHALL NOT proceed with any registered submodule whose remote
+  trunk tip cannot be resolved or fetched: halt for developer direction; no recorded-and-continue
+  posture exists on the release path.
+
+  - **R-3** — pointer recording SHALL NOT pass through `git add <submodule-path>`
+  when the checkout''s HEAD differs from the promoted SHA; record via index plumbing
+  or check out the promoted SHA first; a mandatory post-capture assertion (`git ls-tree
+  HEAD <path>` == promoted SHA per promoted submodule) SHALL gate the capture commit
+  before push.
+
+  - **R-4** — clean-room `DRIFT_FAIL` diagnosis SHALL distinguish a pinned SHA not
+  fetchable remotely (composition defect → recompose) from a fetchable-but-mismatched
+  pointer (candidate defect → release blocked).
+
+  - **R-5** — the card text (release-promoter SKILL.md + operating-protocol.md, with
+  the `git-workflow-branch` rule-2 release carve-out cross-referenced) SHALL state
+  the trunk-tip mandate and blocking disposition: all registered repos at remote trunk
+  tips in a release PR, always; no partial composition.
+
+
+  ## Impact
+
+
+  - **Consumers:** every family repo running `release-promoter` (`PM_Xml2Dbf_Feed`
+  and siblings); release PR correctness.
+
+  - **Risk:** composition now blocks on unresolvable submodule tips (intended); the
+  capture assertion adds one cheap pre-push check. No runtime/production code affected
+  — deck procedure only.
+
+  - **Blast radius of the defect today:** two burned clean-room gate runs in one release;
+  a release PR could have shipped an unfetchable pointer that every future shallow
+  clone would fail on.
+
+
+  ## Approach
+
+
+  Make promotion universal and blocking: the composition phase promotes every registered
+  submodule to the resolved remote trunk tip; an unresolvable/unfetchable tip halts
+  composition for developer direction; the composition outcome''s success evidence
+  is `at-tip` for every registered submodule. The release path''s resolution chain
+  drops the checkout''s-current-branch fallback deliberately (as the phase already
+  diverges from `git-workflow-branch` rule 2''s bounded posture on unreachable remotes).
+  The capture commit records via index plumbing and is gated before push by the mandatory
+  `ls-tree` equality assertion — the field run''s final correct capture used exactly
+  that mechanism. The gate''s `DRIFT_FAIL` triage gains the fetchability distinction
+  (the gate''s no-retry rule itself is untouched), and the rule-2 release carve-out
+  is cross-referenced so the two cards do not drift.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The composition surfaces state the trunk-tip mandate and blocking disposition;
+  no recorded-and-continue language remains on the release path | structural | Card-text
+  fact check of SKILL.md rule 0 + Phase C-0 |
+
+  | SC-2 | A behind/feature-branch submodule checkout is promoted to the resolved
+  remote trunk tip in the composed candidate | behavioral | Tier-2 tests-v2 scenario
+  with a fixture family seeding the doaj field state; evaluator asserts the composed
+  gitlink == trunk-tip SHA |
+
+  | SC-3 | An unresolvable/unfetchable trunk tip halts composition before any gate
+  or PR | behavioral | Tier-2 scenario with an unresolvable-tip fixture; evaluator
+  asserts the named halt and no release branch/PR |
+
+  | SC-4 | Capture over a dirty foreign-HEAD checkout yields the promoted SHA in the
+  capture commit | behavioral | Tier-2 scenario over the field-failure fixture state;
+  evaluator asserts `git ls-tree HEAD <path>` == promoted SHA |
+
+  | SC-5 | A capture commit whose gitlink ≠ promoted SHA fails the pre-push assertion
+  | behavioral | Tier-2 scenario on a tampered candidate; evaluator asserts non-zero
+  exit naming the submodule and no push |
+
+  | SC-6 | `DRIFT_FAIL` triage distinguishes unfetchable pinned SHA (→ recompose)
+  from fetchable-but-mismatched (→ blocked) | structural | Card-text fact check of
+  the gate''s triage table |
+
+  | SC-7 | The rule-2 release carve-out cross-references the mandate (blocking posture,
+  release-path chain) | structural | Card-text fact check of the carve-out sentence
+  |
+
+
+  ## Out of scope
+
+
+  - The clean-room gate''s no-retry rule for assertion failures (`DRIFT_FAIL`, `BUILD_FAIL`).
+
+  - Human-merge boundaries; submodule push policies (the pull-only delivery clause);
+  nested-submodule promotion (registered top-level pointers only).
+
+  - `git-workflow-branch` rule 2''s branch-decision posture outside the release carve-out
+  — the bounded record-and-continue posture stays.
+
+  - The `doaj#106` feature-branch work itself; backfilling already-merged releases
+  (batches 1–5).
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2753/
+
+
+  Local artifacts: `.opencode/.issues/2753/`
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+  '
 created_at: '2026-11-19T18:14:39+00:00'
-updated_at: '2026-11-19T18:24:28+00:00'
+updated_at: '2026-12-03T19:04:38+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2753
+remote_url: https://github.com/michael-conrad/.opencode/issues/2753
