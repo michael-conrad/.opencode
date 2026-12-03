@@ -5,3 +5,19 @@ number: 1511
 title: '[SPEC] Fix: writing-plans Skill Description Compliance'
 github_url: https://github.com/michael-conrad/.opencode/issues/1511
 status: closed
+body: '**Defects:** D2 FAIL (description doesn''t enumerate TDT''s create/retroactive/completion)
+  | D3 INCOMPLETE
+
+
+  **Current:** "Use when creating an implementation plan from an approved spec. Plans
+  are REQUIRED."
+
+
+  **Proposed:** "Use when creating new plans from approved specs, handling retroactive
+  plan updates, and completing the writing-plans workflow — plans are required before
+  any implementation work begins."
+
+
+  **Required action:** Update SKILL.md frontmatter description field.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1511
+updated_at: '2026-12-03T18:46:18+00:00'
