@@ -1,7 +1,138 @@
 title: '[PLAN] SC Enforcement Gate — #673'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Spec:** #673
+
+  **Authorization Scope:** for_implementation
+
+
+  ---
+
+
+  ## Summary
+
+
+  Single-phase implementation plan for the SC Enforcement Gate. Creates a fragment
+  master, injects enforcement language into spec writer, plan writer, and auditor
+  task files, registers in registry.yaml, and adds 4 behavioral enforcement tests.
+  Execution follows RED → fragment → task updates → GREEN per the spec''s execution
+  order.
+
+
+  ## Affected Files
+
+
+  | # | File | Change |
+
+  |---|------|--------|
+
+  | 1 | `.opencode/.guidelines/sc-enforcement-gate.md` | Create — fragment master
+  with all-or-nothing gate, 4-column SC table, remediation-first language |
+
+  | 2 | `.opencode/.guidelines/registry.yaml` | Register fragment `sc-enforcement-gate`
+  with 4 destinations |
+
+  | 3 | `spec-creation/tasks/write.md` | Step 3: embed fragment format as SC structure;
+  Step 4: add gate-presence sub-check |
+
+  | 4 | `writing-plans/tasks/create/plan-structure.md` | Step 1: extract gate from
+  spec, flag SPEC_GAP if missing |
+
+  | 5 | `adversarial-audit/tasks/spec-audit.md` | Step 2: add SC-12 criterion (gate
+  presence + format) |
+
+  | 6 | `adversarial-audit/tasks/plan-fidelity.md` | Step 3: add PF-7 (gate preservation),
+  update PF-3 with "ALL" language |
+
+  | 7 | `tests/behaviors/sc-enforcement-gate-spec-writer.sh` | Behavioral test 1 |
+
+  | 8 | `tests/behaviors/sc-enforcement-gate-plan-writer.sh` | Behavioral test 2 |
+
+  | 9 | `tests/behaviors/sc-enforcement-gate-spec-auditor.sh` | Behavioral test 3
+  |
+
+  | 10 | `tests/behaviors/sc-enforcement-gate-plan-fidelity.sh` | Behavioral test
+  4 |
+
+
+  ---
+
+
+  ## Phase 1: Implement SC Enforcement Gate (Continuous Pipeline)
+
+
+  Single uninterrupted pipeline. TDD cycle: RED (behavioral tests) → implement all
+  structural changes → GREEN (verify all tests pass).
+
+
+  ### Sub-issues (TDD Items)
+
+
+  | Item | Action | SC |
+
+  |------|--------|-----|
+
+  | RED-1 | Create `sc-enforcement-gate-spec-writer.sh` test, verify RED | SC-9 |
+
+  | RED-2 | Create `sc-enforcement-gate-plan-writer.sh` test, verify RED | SC-9 |
+
+  | RED-3 | Create `sc-enforcement-gate-spec-auditor.sh` test, verify RED | SC-9 |
+
+  | RED-4 | Create `sc-enforcement-gate-plan-fidelity.sh` test, verify RED | SC-9
+  |
+
+  | GREEN-1 | Create `.opencode/.guidelines/sc-enforcement-gate.md` fragment with
+  remediation-first gate language | SC-1, SC-10 |
+
+  | GREEN-2 | Register fragment in `.opencode/.guidelines/registry.yaml` | SC-2 |
+
+  | GREEN-3 | Update `spec-creation/tasks/write.md` Steps 3 & 4 | SC-3, SC-4 |
+
+  | GREEN-4 | Update `writing-plans/tasks/create/plan-structure.md` Step 1 | SC-5
+  |
+
+  | GREEN-5 | Update `adversarial-audit/tasks/spec-audit.md` Step 2 (SC-12) | SC-6
+  |
+
+  | GREEN-6 | Update `adversarial-audit/tasks/plan-fidelity.md` Step 3 (PF-7, PF-3
+  update) | SC-7 |
+
+  | VERIFY | Run all 4 behavioral tests — assert GREEN (OVERALL_RESULT=0); run content-verification
+  commands per SC-1 through SC-10; run lints | SC-8, SC-9, SC-10 |
+
+
+  ### Execution Order
+
+
+  1. **RED sub-phase**: Create 4 behavioral test scripts, each verified RED against
+  current state
+
+  2. **Fragment**: Write master file + register in registry.yaml
+
+  3. **Task file updates**: write.md → plan-structure.md → spec-audit.md → plan-fidelity.md
+  (in dependency order)
+
+  4. **GREEN sub-phase**: Re-run all 4 behavioral tests, verify all PASS; run content-verification
+  commands per SC-1 through SC-10
+
+  5. **Final**: Structural lints and type checks
+
+
+  ### Halt Boundary
+
+
+  HALT after all tests pass GREEN and final checks complete. No developer prompts
+  at any intermediate step. Authorization scope `for_implementation` covers the entire
+  pipeline.
+
+
+  ---
+
+
+  **Created from [SPEC #673](https://github.com/michael-conrad/.opencode/issues/673)**
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:02:36+00:00'
-updated_at: '2026-12-03T20:02:36+00:00'
+updated_at: '2026-12-03T20:02:42+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/773
