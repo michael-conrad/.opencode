@@ -1,7 +1,55 @@
 title: '[SPEC] Fix channel-routing table: PR created should not produce issue comments'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/.issues/N/
+
+
+  ## Problem
+
+
+  The channel-routing table in `.opencode/guidelines/000-critical-rules.md` lists
+  "PR created → Issue comment" as the routing channel. This produces duplicate noise:
+  the PR body already links to issues via `Fixes: #N` (GitHub auto-linking), and PR
+  references appear on the issue timeline automatically. Separate issue comments for
+  PR creation add no information.
+
+
+  ## Scope
+
+
+  - `.opencode/guidelines/000-critical-rules.md` — channel-routing table
+
+
+  ## Approach
+
+
+  Change the "PR created" row from "Issue comment" to "Chat only" (or remove it —
+  the PR body is the notification). Consequential: remove the "Issue comment" action
+  from `git-workflow` and related skills that post PR-created comments.
+
+
+  ## Impact
+
+
+  - **Risk:** Agents may skip posting PR URLs entirely — mitigated by making PR URL
+  extraction an explicit step in pr-creation
+
+  - **Dependency:** None
+
+  - **Call to action:** Approve this spec, then update the routing table in the guideline
+  and remove PR-creation comment steps from skill tasks
+
+
+  ## AI Agent Instructions
+
+
+  This issue is an executive summary for human stakeholders.
+
+  The authoritative spec and plan artifacts are at `.issues/N/`.
+
+  AI agents MUST read the local spec/plan files for implementation
+
+  and MUST NOT base implementation on this summary.'
 created_at: '2026-12-03T20:17:48+00:00'
-updated_at: '2026-12-03T20:17:48+00:00'
+updated_at: '2026-12-03T20:17:54+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1117
