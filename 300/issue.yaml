@@ -169,4 +169,9 @@ body: '# [SPEC-FIX] Remediate .opencode#2076 implementation audit FAILs
   behavioral test |
 
   '
-updated_at: '2026-07-23T04:49:38+00:00'
+updated_at: '2026-12-03T18:38:41+00:00'
+status: closed
+labels:
+- plan
+- approved-for-implementation
+remote_url: https://github.com/michael-conrad/.opencode/issues/300
