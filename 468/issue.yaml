@@ -1,7 +1,124 @@
 title: '[REGRESSION] Submodule-Bump-Only PRs Being Created Despite Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Evidence
+
+
+  **12 submodule-only PRs created May 5-8, 2026:**
+
+
+  | PR | Created | Files Changed | Branch |
+
+  |----|---------|---------------|--------|
+
+  | #41 | 2026-05-05T23:26:19Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #44 | 2026-05-06T16:35:48Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #45 | 2026-05-06T18:15:48Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #48 | 2026-05-07T01:43:20Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #50 | 2026-05-07T03:00:53Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #53 | 2026-05-07T03:48:59Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #54 | 2026-05-07T13:35:24Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #55 | 2026-05-07T13:53:19Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #58 | 2026-05-07T20:08:00Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #59 | 2026-05-08T02:42:44Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #61 | 2026-05-08T05:07:48Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+  | #63 | 2026-05-08T05:16:24Z | `.opencode` only | feature/update-submodule-pointer-...
+  |
+
+
+  All created in parent repo: `michael-conrad/opencode-config`
+
+
+  ## Previous Fixes (Now Regressed)
+
+
+  - **#414** — prohibit submodule-bump-only parent PRs (CLOSED)
+
+  - **#224** — no separate pointer-bump PRs (CLOSED)
+
+  - **#225** — release-promotion advisory (CLOSED)
+
+  - **#51** — stale_submodule trigger removal (CLOSED)
+
+
+  ## Root Cause
+
+
+  **Enforcement gate exists but is NOT being invoked:**
+
+
+  1. `pr-creation/enforcement-gate.md` has Step 0.5 (submodule-bump-only PR gate)
+
+  2. Agent bypasses enforcement by going directly to GitHub API
+
+  3. No behavioral test catches this violation
+
+
+  **Why Step 0.5 isn''t firing:**
+
+
+  The agent has `github.identity_source: root` and `.gitmodules` exists, so Step 0.5
+  should activate. But it appears the agent is:
+
+  - Creating PRs without calling `git-workflow --task pr-creation`
+
+  - Not route through `pr-creation-workflow` skill
+
+  - Directly using GitHub MCP tools
+
+
+  ## Implementation Spec
+
+
+  **Parent repo issue:** michael-conrad/opencode-config#445
+
+
+  **Solution Phases:**
+
+
+  1. **Phase 1:** Add behavioral test `submodule-bump-only-pr-blocked.sh`
+
+  2. **Phase 2:** Strengthen `pr-creation-workflow/SKILL.md` with block section
+
+  3. **Phase 3:** Add pre-commit hook defense-in-depth
+
+
+  ## Authority
+
+
+  - Issues #414, #224, #225, #51 — submodule-bump-only PR prohibition
+
+  - Issue #221 — tag-based hash permanence workflow
+
+  - `000-critical-rules.md` §Implementation Without Spec
+
+
+  ---
+
+
+  🤖 OpenCode (ollama-cloud/glm-5) working'
 created_at: '2026-12-03T19:38:35+00:00'
-updated_at: '2026-12-03T19:38:35+00:00'
+updated_at: '2026-12-03T19:38:40+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/468
