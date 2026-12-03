@@ -6,4 +6,24 @@ github_url: https://github.com/michael-conrad/.opencode/issues/1570
 status: closed
 closed_at: '2026-10-17T05:17:32+00:00'
 close_reason: not_planned
-updated_at: '2026-10-17T05:17:32+00:00'
+updated_at: '2026-12-03T18:47:39+00:00'
+body: "## Problem\n\nThree test scenarios in `test-enforcement.sh` consistently fail\
+  \ because the model (`ollama-cloud/glm-5.1`) does not dispatch the expected skills:\n\
+  \n| Scenario | Expected Skill | Result |\n|----------|---------------|--------|\n\
+  | `bug-report` | `systematic-debugging` | FAIL (no skills detected) |\n| `bug-discovery-no-auth`\
+  \ | `systematic-debugging` | FAIL (no skills detected) |\n| `create-spec` | `brainstorming`\
+  \ | FAIL (no skills detected) |\n\n## Root Cause\n\nThe model is not dispatching\
+  \ skills for these prompts. The plugin loads successfully (42 skills discovered),\
+  \ but the model's output doesn't contain skill invocation strings in stderr. This\
+  \ may be a model behavior issue (the model doesn't recognize the trigger patterns)\
+  \ or a prompt design issue (the test prompts don't match the skill's trigger keywords).\n\
+  \n## Evidence\n\n```\n=== Testing scenario: bug-report ===\nMessage: I found a bug\
+  \ in the parser — it crashes on empty input\nExpected skill: systematic-debugging\n\
+  \  Plugin loaded: 1\n  Skills discovered: 42\n  Skills invoked: none detected\n\
+  \  Infrastructure: PASS\n  Skill invocation: FAIL (no skills detected)\n```\n\n\
+  ## Classification\n\nPre-existing — these failures were present before any Phase\
+  \ 5 changes.\n\n## Suggested Fix\n\nInvestigate whether the test prompts need updating\
+  \ to better match the skill's trigger keywords, or whether the model needs a different\
+  \ prompt format to trigger skill dispatch.\n\n\U0001F916 Co-authored with AI: OpenCode\
+  \ (ollama-cloud/deepseek-v4-flash)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1570
