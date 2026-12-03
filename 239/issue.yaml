@@ -1,8 +1,230 @@
 title: '[SPEC-FIX] Shell scripts use hardcoded ../.. depth instead of 210-scripting.md
   walk-up pattern'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Shell scripts in `.opencode/` resolve the project root via hardcoded `../..` relative
+  traversals from `BASH_SOURCE`/`SCRIPT_DIR`, which is off-by-one when `.opencode/`
+  is a git submodule. The Python scripts already follow `210-scripting.md` correctly
+  using a walk-up `_find_project_root()` pattern, but **zero shell scripts implement
+  the mandated walk-up**.
+
+
+  ### Current State
+
+
+  | Strategy | Files | Status |
+
+  |---|---|---|
+
+  | Python `_find_project_root()` walk-up (210-scripting.md) | 3 Python files | Correct
+  |
+
+  | Shell `../..` from `tests/` (2 levels) | 7 files | **BROKEN** — resolves to submodule
+  root |
+
+  | Shell `../../..` from `tests/behaviors/` (3 levels) | ~15 files | Works by accident
+  — hardcodes depth |
+
+  | Shell wrong depth (`../../../../../`) | 1+ files | **BROKEN** — over-traverses
+  |
+
+
+  ### Broken Files (resolve to submodule root instead of parent repo root)
+
+
+  - `tests/behaviors/helpers.sh:19` — `PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+  && pwd)"`
+
+  - `tests/test-enforcement.sh:18` — same pattern
+
+  - `tests/test-enforcement-phase1-scoped.sh:16` — same
+
+  - `tests/test-enforcement-phase2-scoped.sh:19` — same
+
+  - `tests/test-enforcement-phase3-scoped.sh:19` — same
+
+  - `tests/test-enforcement-phase4-scoped.sh:21` — same
+
+  - `tests/test-verification-honesty.sh:15` — same
+
+  - `tools/audits/phase0-audit.sh:33` — `SCRIPT_DIR/../..`
+
+  - `tests/behaviors/identity-source-submodule-no-remote.sh:14` — `SCRIPT_DIR/../..`
+
+  - `tests/behaviors/degraded-mode-session-identity.sh:18` — `SCRIPT_DIR/../..`
+
+  - `tests/behaviors/local-issue-routing.sh:14` — `SCRIPT_DIR/../..`
+
+
+  ### Accidentally-Correct Files (work only because they hardcode 3 levels from `behaviors/`)
+
+
+  ~15 behavioral test files using `SCRIPT_DIR/../../..` — these happen to resolve
+  correctly but will break if the test files are ever moved to a different nesting
+  depth.
+
+
+  - `behaviors/git-config-watchdog-detection.sh:18`
+
+  - `behaviors/post-dispatch-output-guarantee.sh:14`
+
+  - `behaviors/question-response-gate.sh:16`
+
+  - `behaviors/spec-auditor-tdd-discipline.sh:17`
+
+  - `behaviors/spec-creation-red-gate-removal.sh:17`
+
+  - `behaviors/halt-blockers-section.sh:20`
+
+  - `behaviors/issue-operations-routing-gate.sh:16`
+
+  - `behaviors/plan-issue-closure-after-sub-issues.sh:18`
+
+  - `behaviors/git-no-verify-local-allowed.sh:16`
+
+  - `behaviors/session-enforcement-no-1pct.sh:16`
+
+  - `behaviors/issue-closure-phase-completion.sh:17`
+
+  - `behaviors/multimodal-dispatch-schema.sh:16`
+
+  - `behaviors/multimodal-verification-research.sh:17`
+
+  - `behaviors/multimodal-dispatch-cache.sh:22`
+
+  - `behaviors/wrong-api-routing-submodule.sh:16`
+
+  - `behaviors/header-verification-checkpoint.sh:23`
+
+  - `behaviors/issue-operations-submodule-routing.sh:17`
+
+
+  ### Over-Traversing File
+
+
+  - `behaviors/for-pr-no-halt-after-analysis.sh:13` — `SCRIPT_DIR/../../../` (4 levels
+  from `behaviors/`)
+
+
+  ## Root Cause
+
+
+  `210-scripting.md` mandates a shell walk-up pattern (line 7):
+
+
+  ```bash
+
+  _root="$(cd "$(dirname "$0")" && while [ "$(pwd)" != "/" ]; do [ "$(basename "$(pwd)")"
+  = ".opencode" ] && echo "$(dirname "$(pwd)")" && break; cd ..; done)"
+
+  ```
+
+
+  No shell script implements this. All use hardcoded `../..` depth counting, which
+  is:
+
+  1. **Fragile** — different nesting depths require different `..` counts
+
+  2. **Wrong** — 2 levels up from `tests/behaviors/` lands in `.opencode/` (submodule
+  root), not the parent repo
+
+  3. **Inconsistent** — Python scripts follow 210-scripting.md; shell scripts don''t
+
+
+  ## Fix Approach
+
+
+  1. Create a shared shell function file `tests/behaviors/_find_project_root.sh` that
+  implements the walk-up pattern per `210-scripting.md`
+
+  2. Replace all `PROJECT_DIR`/`WORKTREE_ROOT`/`PROJECT_ROOT`/`BASE_DIR` hardcoded
+  traversals with `source` of the shared function
+
+  3. The shared function mirrors the Python `_find_project_root()` logic: walk up
+  from script location until `basename(pwd) == ".opencode"`, return its parent
+
+  4. Update `helpers.sh` to use the shared function instead of `../..`
+
+  5. All behavioral test files source `helpers.sh` already — most can use `PROJECT_DIR`
+  from helpers instead of computing their own `WORKTREE_ROOT`
+
+  6. Files that need a different root (e.g., worktree root) source the shared function
+  directly
+
+
+  ## Success Criteria
+
+
+  - [ ] SC-1: Shared shell function `_find_project_root.sh` exists and implements
+  walk-up pattern per `210-scripting.md`
+
+  - [ ] SC-2: `helpers.sh` sources `_find_project_root.sh` and uses it for `PROJECT_DIR`
+  — no `../..` traversal
+
+  - [ ] SC-3: All 7+ broken shell files (listed above) no longer use hardcoded `../..`
+  for root resolution
+
+  - [ ] SC-4: `test-enforcement.sh` uses shared function instead of `../..`
+
+  - [ ] SC-5: All ~15 accidentally-correct behavioral tests use shared function instead
+  of hardcoded `../../..`
+
+  - [ ] SC-6: `for-pr-no-halt-after-analysis.sh` uses shared function instead of `../../../../../`
+
+  - [ ] SC-7: Content-verification test confirms zero remaining `../..` or `../../..`
+  patterns used for root resolution in test/tool shell scripts
+
+  - [ ] SC-8: Behavioral test `mandatory-invocation.sh` PASSES (currently FAILS because
+  `helpers.sh` resolves wrong root)
+
+
+  ## Exemption
+
+
+  Content-verification test at `tests/test-pep723-tools.sh:157` already checks for
+  `rev-parse --show-toplevel` usage in tools/scripts — that test remains unchanged.
+
+
+  ## RED/GREEN Test Mapping
+
+
+  | SC | RED Test | GREEN Verification |
+
+  |----|----------|-------------------|
+
+  | SC-1 | `_find_project_root.sh` does not exist | File exists and contains walk-up
+  pattern |
+
+  | SC-2 | `helpers.sh:19` still uses `../..` | `helpers.sh` sources shared function
+  |
+
+  | SC-3 | Broken files still have `../..` | Broken files use shared function or `$PROJECT_DIR`
+  |
+
+  | SC-4 | `test-enforcement.sh:18` still uses `../..` | Uses shared function |
+
+  | SC-5 | Behavioral files still use `../../..` | Use shared function or `$PROJECT_DIR`
+  from helpers |
+
+  | SC-6 | `for-pr-no-halt` still over-traverses | Uses shared function |
+
+  | SC-7 | `grep -rn ''\.\./\.\.'' tests/ tools/` returns hits | Zero hits for root-resolution
+  traversals |
+
+  | SC-8 | `mandatory-invocation.sh` FAILS on SC-2 | `mandatory-invocation.sh` PASSES
+  all assertions |
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)'
 created_at: '2026-12-03T19:19:16+00:00'
-updated_at: '2026-12-03T19:19:16+00:00'
+updated_at: '2026-12-03T19:19:21+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/239
