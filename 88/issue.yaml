@@ -1,7 +1,136 @@
 title: '[SPEC-FIX] #87: Clean-Room Verification and Structural Completeness'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Fix `verification-before-completion` to prevent premature completion claims by adding
+  clean-room sub-agent isolation, structural completeness verification, and RED test
+  isolation.
+
+
+  ## Parent Bug
+
+
+  #87 — Verification-before-completion passes incomplete implementations — no clean-room
+  isolation
+
+
+  ## Root Cause (from #87)
+
+
+  1. **No clean-room isolation**: Same agent that implements also verifies — context
+  saturated with work product
+
+  2. **No structural completeness check**: VbC checks per-SC evidence but NOT structural
+  components (state machines, evidence artifacts, gates)
+
+  3. **RED test contamination**: Behavioral tests in same context as implementation
+  agent
+
+  4. **Context budget exhaustion**: Agents ship partial work and "verify" it as complete
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Clean-Room Verification Sub-Agent
+
+
+  **Target:** `.opencode/skills/verification-before-completion/SKILL.md` and `tasks/verify.md`
+
+
+  Add a `structural-verify` task that is dispatched as a sub-agent receiving ONLY:
+
+  - Spec acceptance criteria (SC list)
+
+  - File paths to verify
+
+  - Expected structural components list
+
+
+  The sub-agent reads files fresh (no implementation context) and checks:
+
+  1. Each SC has a corresponding implementation artifact
+
+  2. Structural components exist (state_machines, evidence_artifacts, gates, decomposition)
+
+  3. Content matches spec requirements (not just "file exists")
+
+
+  ### Phase 2: Structural Completeness Gate
+
+
+  **Target:** `.opencode/skills/verification-before-completion/SKILL.md` yaml+symbolic
+  block and `tasks/verify.md`
+
+
+  Add a pre-check in `verify` task that parses the `yaml+symbolic` block in target
+  skill files and verifies ALL structural components listed in the spec are present.
+  This gate runs BEFORE per-SC evidence verification — if structural completeness
+  fails, the entire verification fails without checking individual SCs.
+
+
+  Structural components to verify:
+
+  - `state_machines` with `decomposition_guard` fields
+
+  - `evidence_artifacts` sections
+
+  - `gates` sections
+
+  - `decomposition` sections
+
+  - `tasks` with `mandatory`, `bypass_violation` fields
+
+
+  ### Phase 3: RED Test Isolation
+
+
+  **Target:** `.opencode/skills/verification-before-completion/SKILL.md` — add rule
+  + new behavioral test
+
+
+  Add a rule that behavioral RED tests for a skill change MUST execute in isolated
+  sub-agent sessions (not the same context as the implementation agent). The `verify`
+  task must check that the enforcement test for the change was run in an isolated
+  session via `with-test-home`.
+
+
+  ## Success Criteria
+
+
+  | SC | Criterion | Verification Method |
+
+  |----|-----------|-------------------|
+
+  | SC-1 | `structural-verify` task exists in VbC SKILL.md tasks table and tasks/
+  directory | `ls .opencode/skills/verification-before-completion/tasks/structural-verify.md`
+  |
+
+  | SC-2 | VbC SKILL.md yaml+symbolic block has `verification-before-completion-005`
+  rule for structural completeness | `grep` for rule id in SKILL.md |
+
+  | SC-3 | VbC SKILL.md yaml+symbolic block has `verification-before-completion-006`
+  rule for RED test isolation | `grep` for rule id in SKILL.md |
+
+  | SC-4 | `tasks/verify.md` includes Step for structural completeness gate BEFORE
+  per-SC evidence check | `grep` for structural completeness in verify.md |
+
+  | SC-5 | Behavioral enforcement test exists: `clean-room-structural-verify.sh` in
+  `.opencode/tests/behaviors/` | `ls` file exists |
+
+  | SC-6 | `structural-verify.md` task receives spec SC list + file paths (NOT implementation
+  context) | Read task file and verify input schema |
+
+  | SC-7 | VbC SKILL.md yaml+symbolic `tasks` section includes `structural-verify`
+  task with `mandatory: true` | `grep` in SKILL.md yaml block |
+
+
+  ## STATUS: 1.0 (DRAFT)
+
+
+  🤖 Co-authored with AI: unknown (version detection failed)'
 created_at: '2026-12-03T19:11:04+00:00'
-updated_at: '2026-12-03T19:11:04+00:00'
+updated_at: '2026-12-03T19:11:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/88
