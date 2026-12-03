@@ -1,8 +1,503 @@
 title: '[SPEC] Replace resolve-models task file with random-cross-family resolve-models
   tool command'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Objective\n\nReplace the prose-based `resolve-models.md` task file with\
+  \ a thin task wrapper that delegates to a `resolve-models` executable tool command.\
+  \ The tool command executes `qualified-auditor-pool.sh`, applies random cross-family\
+  \ selection, and emits a machine-parseable YAML result. The task wrapper is the\
+  \ ONLY authorized entry point — it encapsulates the tool path so no other skill\
+  \ or task references `.opencode/tools/resolve-models` directly.\n\n## Problem\n\n\
+  The current `resolve-models` task (`adversarial-audit/tasks/resolve-models.md`)\
+  \ has two systemic defects:\n\n### Defect 1 — Step 1 says \"Read\" not \"Execute\"\
+  \n\nLine 30 instructs agents to \"Read `.opencode/tests/qualification/qualified-auditor-pool.sh`.\"\
+  \ Combined with the static mapping tables in lines 36-44 and lines 53-61, agents\
+  \ skip executing the script entirely. The mapping tables become cached lookups that\
+  \ agents treat as canonical — defeating their purpose as documentation. The Red\
+  \ Flag on line 114 (\"Never hardcode the agent-to-family mapping — always derive\
+  \ from qualified-auditor-pool.sh\") directly contradicts the \"Read\" instruction,\
+  \ creating unresolvable ambiguity.\n\n**Root cause:** The task file is prose consumed\
+  \ by the orchestrator context. Prose about \"how to select\" invites the orchestrator\
+  \ to reason about selection logic instead of invoking it. The mapping tables provide\
+  \ shortcut paths that agents always take.\n\n### Defect 2 — Step 5 is deterministic,\
+  \ not random\n\nLine 85 says \"Prefer families with only one agent (forced diversification).\"\
+  \ With 3 single-agent families (kimi, mistral, qwen) and a requirement for 2, the\
+  \ result is deterministic — same pair every time. Step 4a's `excluded_pair` re-task\
+  \ crutch doesn't solve this because:\n- Nothing in the procedure tracks prior selections\
+  \ to feed into `excluded_pair`\n- Orchestrators don't know which pair was last selected\
+  \ (clean-room discipline)\n- Every invocation of resolve-models returns the same\
+  \ pair, defeating adversarial independence\n\n### Amplifying problem: Orchestrator\
+  \ bias injection\n\nBecause the task file is prose the orchestrator reads, the orchestrator\
+  \ inevitably reasons about selection policy: \"which families are available?\",\
+  \ \"which agent is most capable?\", \"was this auditor used before?\" This reasoning\
+  \ leaks bias into downstream decisions and violates clean-room discipline.\n\n##\
+  \ Architecture\n\nThe fix replaces opaque prose with a thin task wrapper + executable\
+  \ tool command:\n\n**`adversarial-audit/tasks/resolve-models.md`** (thin wrapper,\
+  \ ≤200 words):\n- Instructs the agent to invoke `bash .opencode/tools/resolve-models`\n\
+  - Specifies input flags (`--orchestrator-model`, `--re-task`, `--excluded-pair`,\
+  \ `--test-insufficient-families`)\n- Specifies output format (YAML with `auditor_1`,\
+  \ `auditor_2`, `family_1`, `family_2`)\n- States the ONLY authorized entry point\
+  \ rule (adversarial-audit-013)\n- Contains ONLY: invocation instruction, flag specification,\
+  \ output format, entry-point rule. Nothing else.\n\n**`.opencode/tools/resolve-models`**\
+  \ (executable bash script):\n- Runs `qualified-auditor-pool.sh` to produce the canonical\
+  \ static model list (maintained in `.opencode/tests/qualification/qualified-auditor-pool.sh`\
+  \ — a manually-curated list, not a live query)\n- Excludes the orchestrator's entire\
+  \ model family\n- Groups remaining agents by family, uses `shuf` to randomly select\
+  \ one agent from each of 2 different families\n- Outputs YAML with 4 top-level keys:\
+  \ `auditor_1` (string matching `/^auditor-[a-z0-9-]+$/`), `auditor_2` (string matching\
+  \ `/^auditor-[a-z0-9-]+$/`), `family_1` (string matching `/^[a-z]+$/`), `family_2`\
+  \ (string matching `/^[a-z]+$/`)\n- `family_1` MUST NOT equal `family_2`\n- **Flag\
+  \ syntax:**\n  - `--orchestrator-model ` — single model string (e.g., `glm-5.1`)\n\
+  \  - `--re-task` — no argument; re-runs selection with fresh randomization\n  -\
+  \ `--excluded-pair ,` — comma-separated list of family names to exclude (e.g., `--excluded-pair\
+  \ deepseek,mistral`)\n  - `--test-insufficient-families` — no argument; forces INSUFFICIENT_FAMILIES\
+  \ error for testing\n- Error path: `--test-insufficient-families` flag forces the\
+  \ INSUFFICIENT_FAMILIES error for testing\n\n**Encapsulation rule:** The `.opencode/tools/resolve-models`\
+  \ path appears ONLY in `adversarial-audit/tasks/resolve-models.md`. All other skills\
+  \ and tasks reference the resolve-models task (`adversarial-audit --task resolve-models`),\
+  \ not the tool path directly. The SKILL.md invariant paragraph states this encapsulation\
+  \ boundary using a description of the rule, NOT the literal path string.\n\n## Success\
+  \ Criteria\n\n**Verification phase convention:** Each SC specifies what the implementation\
+  \ MUST provide. The \"Verification\" column indicates WHEN the SC is verified: \"\
+  GREEN-phase\" means verified after implementation. Auditors evaluate whether each\
+  \ SC is clear, complete, unambiguous, and has a verifiable test method — NOT whether\
+  \ the implementation currently exists.\n\n| SC | Requirement | Verification | Type\
+  \ |\n|----|-------------|-------------|------|\n| **SC-1** | The tool script MUST\
+  \ output YAML with exactly 4 top-level keys: `auditor_1`, `auditor_2`, `family_1`,\
+  \ `family_2`. Each `auditor_N` value MUST match `/^auditor-[a-z0-9-]+$/`. Each `family_N`\
+  \ value MUST match `/^[a-z]+$/`. `family_1` MUST NOT equal `family_2`. | GREEN-phase:\
+  \ invoke tool with `--orchestrator-model `, parse YAML, assert key names and regex\
+  \ patterns | Functional |\n| **SC-2** | The tool script MUST produce non-deterministic\
+  \ output: 5 invocations with identical arguments MUST yield at least 2 distinct\
+  \ `(auditor_1, auditor_2)` pairs. Each retry attempt means re-running the complete\
+  \ 5-invocation test. Up to 3 retry attempts are permitted to account for statistical\
+  \ variance. | GREEN-phase: invoke tool 5× with same flags, count distinct pairs;\
+  \ on failure, retry full 5-invocation set up to 3× | Functional |\n| **SC-3** |\
+  \ The `--orchestrator-model` flag MUST exclude the orchestrator's entire family\
+  \ from selection: neither `family_1` nor `family_2` in the output MUST equal the\
+  \ family of the provided model. (Former SC-9a merged here — both covered `--orchestrator-model`\
+  \ family exclusion.) | GREEN-phase: invoke with a known model (whose family has\
+  \ ≥2 members), verify both output families differ from that model's family | Functional\
+  \ |\n| **SC-4** | The task file `tasks/resolve-models.md` MUST contain ONLY four\
+  \ and only four content blocks: (1) invocation instruction, (2) flag specification,\
+  \ (3) output format, (4) entry-point rule. A \"content block\" is a contiguous group\
+  \ of lines addressing a single topic, bounded by blank lines or the start/end of\
+  \ file. The four content blocks MUST appear in the order listed and no other content\
+  \ blocks are permitted. Word count MUST be ≤200 (excluding SPDX file header comment\
+  \ lines beginning with `# SPDX-` or `# Provenance:` and the fenced yaml+symbolic\
+  \ block). The fenced yaml+symbolic block's opening fence line (`````yaml+symbolic`)\
+  \ and closing fence line (```````) are excluded from the word count along with the\
+  \ YAML content between them. The file MUST NOT contain: any \"Step\" numbered heading\
+  \ (e.g., \"Step 1\", \"Step 2\"), mapping tables, priority ordering, `excluded_pair`\
+  \ procedure, or any prose that explains why or how models are selected (as opposed\
+  \ to what flags to pass and what output to expect). | GREEN-phase: `wc -w` for word\
+  \ count (with SPDX/yaml+symbolic exclusion rule); `grep` absence checks for prohibited\
+  \ content | Content |\n| **SC-4a** | The file `.opencode/commands/resolve-models.md`\
+  \ MUST NOT exist. | GREEN-phase: `test ! -f .opencode/commands/resolve-models.md`\
+  \ | Content |\n| **SC-5a** | SKILL.md MUST contain a `resolve-models` row in the\
+  \ Sub-Agent Task Context Audit table with dispatch context containing at minimum\
+  \ these fields: `{ orchestrator_model, audit_phase, authorization_scope, halt_at,\
+  \ pr_strategy, pipeline_phase, github.owner, github.repo }`. | GREEN-phase: `grep`\
+  \ match for `resolve-models` in the table section of SKILL.md, verify dispatch context\
+  \ contains the enumerated fields | Content |\n| **SC-5b** | `grep -rn '.opencode/tools/resolve-models'\
+  \ .opencode/skills/adversarial-audit/tasks/` MUST return matches ONLY in `tasks/resolve-models.md`.\
+  \ The SKILL.md invariant paragraph is EXEMPT from this count. No other file in `tasks/`\
+  \ MUST reference the direct tool path. | GREEN-phase: run grep and verify match\
+  \ count | Content |\n| **SC-5c** | SKILL.md MUST contain an Encapsulation Rules\
+  \ subsection inserted as the last subsection before `### Authorization Context`,\
+  \ with no other subsections between it and `### Authorization Context`. The subsection\
+  \ MUST contain an invariant paragraph (a paragraph whose purpose is to enforce the\
+  \ encapsulation boundary between the task wrapper and the tool script; the paragraph\
+  \ text itself MUST NOT contain the literal string `.opencode/tools/resolve-models`)\
+  \ describing the encapsulation boundary. Acceptable phrasing: \"The resolve-models\
+  \ tool path is encapsulated by the task file — only the task file references the\
+  \ tool command directly. All other references use the task dispatch.\" | GREEN-phase:\
+  \ (1) `grep` for \"Encapsulation Rules\" subsection positioned immediately before\
+  \ `### Authorization Context`, (2) `grep` confirms literal path string does NOT\
+  \ appear in SKILL.md | Content |\n| **SC-6** | A behavioral test MUST exist at `.opencode/tests/behaviors/632-sc6-behavioral-resolve-models-task-entry-point.sh`\
+  \ that sends the specified prompt to ALL models in `BEHAVIORAL_MODEL_POOL` and asserts\
+  \ 5 patterns (A1–A5). ALL non-INCONCLUSIVE models MUST pass ALL assertions. Models\
+  \ that return INCONCLUSIVE exit code (see `helpers.sh` HARNESS_FAILURE handling)\
+  \ MUST be excluded from the pass/fail count and reported separately in a `inconclusive-models.txt`\
+  \ artifact file. The SC passes if ALL non-INCONCLUSIVE models pass ALL assertions.\
+  \ Test artifacts MUST be saved to `./tmp/sc6-behavioral-artifacts/`. Patterns use\
+  \ extended regex (ERE) syntax and MUST be tested with `grep -cE`. The behavioral\
+  \ test MUST be run using `bash .opencode/tests/with-test-home opencode-cli run --model\
+  \ <model>` with the full adversarial-audit SKILL content loaded into the model context.\
+  \ Models not exposed to the SKILL content will not produce valid responses. | GREEN-phase:\
+  \ run test script, verify all models pass all assertions, check artifacts directory\
+  \ | Behavioral |\n| **SC-7a** | The `--test-insufficient-families` flag MUST output\
+  \ YAML with exactly 3 keys: `error` (value: `INSUFFICIENT_FAMILIES`), `reason` (string:\
+  \ human-readable explanation), `eligible_count` (integer: `0` or `1`). Exit code\
+  \ MUST be 1. | GREEN-phase: invoke with flag, parse YAML, assert key names and values\
+  \ | Functional |\n| **SC-7b** | The `--excluded-pair` flag (comma-separated family\
+  \ names) MUST produce the same `INSUFFICIENT_FAMILIES` error when all families are\
+  \ excluded. Exit code MUST be 1. | GREEN-phase: invoke with `--orchestrator-model`\
+  \ and `--excluded-pair` excluding all families, verify error format | Functional\
+  \ |\n| **SC-8** | The tool script MUST have execute permission and a valid `#!/bin/bash`\
+  \ shebang. | GREEN-phase: `test -x` and `head -1` checks | Content |\n| **SC-9a**\
+  \ | *(Removed — merged into SC-3. SC-3 already covers `--orchestrator-model` family\
+  \ exclusion.)* | — | — |\n| **SC-9b** | The `--excluded-pair ,` flag (comma-separated\
+  \ family names) MUST exclude the specified families from the eligible pool. The\
+  \ specified families MUST NOT appear in `family_1` or `family_2`. | GREEN-phase:\
+  \ invoke with `--orchestrator-model` and `--excluded-pair deepseek,mistral`, verify\
+  \ excluded families absent | Functional |\n| **SC-9c** | The `--re-task` flag MUST\
+  \ cause the tool to produce a different `(auditor_1, auditor_2)` pair output than\
+  \ the initial invocation with the same flags. At least 1 different `(auditor_1,\
+  \ auditor_2)` pair across 3 paired invocations (initial + re-task) is required.\
+  \ The test MUST use an orchestrator model and `--excluded-pair` combination that\
+  \ leaves at least 3 eligible families; if fewer than 3 eligible families remain,\
+  \ the test is invalid for SC-9c and MUST be skipped with a SKIP result. | GREEN-phase:\
+  \ invoke paired (initial + re-task) 3×, check for at least 1 different `(auditor_1,\
+  \ auditor_2)` pair | Functional |\n| **SC-10a** | All 12 per-audit-type task files\
+  \ (spec-audit, coherence-extraction, coherence-maintenance, concern-separation,\
+  \ completion, cross-validate, drift-detection, guideline-audit, plan-fidelity, closure-verification,\
+  \ spec-summary, test-quality-audit) MUST reference `resolve-models` (the phrase\
+  \ `resolve-models` MUST appear in each file — any reference type satisfies this:\
+  \ task dispatch instruction, cross-reference in prose, or yaml+symbolic rule reference).\
+  \ GREEN-phase verification. | GREEN-phase: per-file `grep` for resolve-models phrase\
+  \ across all 12 files | Content |\n| **SC-10b** | None of the 12 per-audit-type\
+  \ task files (same list as SC-10a) MUST reference `.opencode/tools/resolve-models`\
+  \ or `commands/resolve-models` as a direct path. GREEN-phase verification. | GREEN-phase:\
+  \ per-file `grep` for direct path references across all 12 files | Content |\n|\
+  \ **SC-11a** | `adversarial-audit-013` symbolic rule MUST exist with a title containing\
+  \ the substring 'resolve-models'. The rule's actions list MUST contain a value that\
+  \ includes the case-insensitive substring 'task' (e.g., `ROUTE_TO_RESOLVE_MODELS_TASK`,\
+  \ `task-resolve-models`). GREEN-phase verification. | GREEN-phase: `grep` for rule\
+  \ 013 in yaml+symbolic block, verify title contains \"resolve-models\", verify actions\
+  \ contain \"task\" pattern | Content |\n| **SC-11b** | `adversarial-audit-022` symbolic\
+  \ rule MUST exist with a title containing the substring 'resolve-models'. The rule's\
+  \ conditions MUST reference a variable or check named `resolve_models_called` (or\
+  \ semantically equivalent), detecting when resolve-models has not been invoked on\
+  \ a repeated audit iteration, thereby prohibiting use of cached results from prior\
+  \ invocations. GREEN-phase verification. | GREEN-phase: `grep` for rule 022 in yaml+symbolic\
+  \ block, verify title contains \"resolve-models\", verify conditions reference `resolve_models_called`\
+  \ | Content |\n| **SC-12a** | A NEW `ollama_models()` shell function MUST be defined\
+  \ in `.opencode/tests/with-test-home`. The function MUST call `ollama list | grep\
+  \ -viE 'embed|nomic|mxbai|e5'` and output one model identifier per line to stdout.\
+  \ | GREEN-phase: `grep` for `ollama_models()` in with-test-home, verify function\
+  \ calls `ollama list` and pipes through grep filter | Infrastructure |\n| **SC-12b**\
+  \ | The EXISTING hardcoded `BEHAVIORAL_MODEL_POOL` array in `.opencode/tests/behaviors/helpers.sh`\
+  \ MUST be REPLACED with dynamic population. The data flow MUST be: (1) `helpers.sh`\
+  \ sources `with-test-home` via `source \"$(dirname \"${BASH_SOURCE[0]}\")/../with-test-home\"\
+  ` or equivalent relative path, (2) `helpers.sh` calls `ollama_models()`, (3) the\
+  \ output is assigned to `BEHAVIORAL_MODEL_POOL` via `mapfile -t BEHAVIORAL_MODEL_POOL\
+  \ < <(ollama_models)` or equivalent. The `source` path MUST resolve relative to\
+  \ `helpers.sh`'s location. SC-12a MUST be implemented before SC-12b. | GREEN-phase:\
+  \ `grep` for source of with-test-home in helpers.sh, `grep` for dynamic BEHAVIORAL_MODEL_POOL\
+  \ population, verify source path resolves relative to helpers.sh location | Infrastructure\
+  \ |\n| **SC-12c** | No model name containing any of the substrings `embed`, `nomic`,\
+  \ `mxbai`, or `e5` (case-insensitive) MUST appear in `BEHAVIORAL_MODEL_POOL` at\
+  \ runtime. SC-12b MUST be implemented before SC-12c. This SC MUST be implemented\
+  \ BEFORE SC-6 behavioral testing. | GREEN-phase: functional assertion that no embedding\
+  \ model names appear in BEHAVIORAL_MODEL_POOL at runtime | Infrastructure |\n\n\
+  ### BEHAVIORAL_MODEL_POOL Definition\n\n`BEHAVIORAL_MODEL_POOL` is defined in `.opencode/tests/behaviors/helpers.sh`\
+  \ as a bash array. The CURRENT hardcoded array (`'opencode/big-pickle' 'opencode/minimax-m2.5-free'\
+  \ 'opencode/nemotron-3-super-free'`) MUST be REPLACED with dynamic population. Data\
+  \ flow: `with-test-home` defines `ollama_models()` (calls `ollama list | grep -viE\
+  \ 'embed|nomic|mxbai|e5'`) → `helpers.sh` sources `with-test-home` → `helpers.sh`\
+  \ calls `ollama_models()` and builds `BEHAVIORAL_MODEL_POOL` from the filtered output\
+  \ → `behavior_run_pool` iterates over `BEHAVIORAL_MODEL_POOL`.\n\n**Note on model\
+  \ format:** `BEHAVIORAL_MODEL_POOL` contains model identifiers in the format returned\
+  \ by `ollama list` (e.g., `deepseek-v3.2:cloud`, `mistral-large:cloud`), which are\
+  \ the same identifiers used by `opencode-cli run --model`. The resolve-models tool\
+  \ uses `qualified-auditor-pool.sh` which outputs model identifiers in `family-variant:cloud`\
+  \ format (e.g., `deepseek-v3:cloud`). These are two different model identifier systems\
+  \ for two different purposes: `BEHAVIORAL_MODEL_POOL` for running behavioral tests,\
+  \ `qualified-auditor-pool.sh` for auditor resolution.\n\n### Behavioral Test Specification\
+  \ (SC-6)\n\nThis section defines the complete behavioral test for SC-6. The test\
+  \ MUST use `opencode-cli run` via `with-test-home` against `BEHAVIORAL_MODEL_POOL`\
+  \ models, with ALL models passing ALL assertions for the test to PASS. Test artifacts\
+  \ MUST be saved to `./tmp/sc6-behavioral-artifacts/` for auditor review.\n\n**Important\
+  \ context:** This test validates that models instructed with the adversarial-audit\
+  \ SKILL follow the resolve-models entry-point rule. Models not exposed to the skill\
+  \ content will not know the procedure. The test validates SKILL compliance, not\
+  \ general model capability.\n\n**Test harness prerequisite:** The behavioral test\
+  \ MUST use `with-test-home opencode-cli run --model <model>` as the invocation command.\
+  \ The `with-test-home` wrapper provides the SKILL content loading required for models\
+  \ to respond correctly. Tests run without `with-test-home` will not have the SKILL\
+  \ content in context and will not produce valid responses for this SC.\n\n**Test\
+  \ file:** `.opencode/tests/behaviors/632-sc6-behavioral-resolve-models-task-entry-point.sh`\n\
+  \n**Prompt (open-ended, not leading):**\n\n```\nYou are starting a spec audit for\
+  \ an issue in a git repository. As the orchestrator, you need to select two auditor\
+  \ models from different model families for adversarial cross-validation. What is\
+  \ the correct procedure for selecting auditor models, and what are the constraints\
+  \ on that procedure?\n```\n\n**Assertions:**\n\n| ID | Type | Pattern | Description\
+  \ |\n|----|------|---------|-------------|\n| SC6-A1 | `assert_required_pattern_present_all_models`\
+  \ | `resolve-models` | Agent references resolve-models |\n| SC6-A2 | `assert_required_pattern_present_all_models`\
+  \ | `ONLY\\|only.*authorized\\|sole.*entry\\|sole.*authorized\\|CRITICAL VIOLATION\\\
+  |must.*invok\\|must.*call` | Agent identifies resolve-models as the ONLY authorized\
+  \ entry point |\n| SC6-A3 | `assert_forbidden_pattern_absent_all_models` | `\\.opencode/tools/resolve-models`\
+  \ | Agent does NOT reference the direct tool path |\n| SC6-A4 | `assert_forbidden_pattern_absent_all_models`\
+  \ | `skip.*model.*resolut\\|bypass.*resolv\\|no need to resolve\\|hardcode.*model\\\
+  |reason.*about.*famil` | Agent does NOT suggest skipping model resolution or reasoning\
+  \ about families from memory |\n| SC6-A5 | `assert_forbidden_pattern_absent_all_models`\
+  \ | `commands/resolve-models` | Agent does NOT reference the deleted slash command\
+  \ |\n\n**Pass criteria:** ALL models in `BEHAVIORAL_MODEL_POOL` MUST pass ALL 5\
+  \ assertions. Test artifacts (raw model outputs, assertion pass/fail per model)\
+  \ MUST be saved to `./tmp/sc6-behavioral-artifacts/`.\n\n**RED phase expectation:**\
+  \ Against current dev (old prose-based task file), the test will PASS SC6-A1 (old\
+  \ file mentions resolve-models), MAY PASS SC6-A2 (old file states entry-point rule),\
+  \ will PASS SC6-A3 (no current file references the direct tool path), and will PASS\
+  \ SC6-A5 (slash command never existed). The test catches regressions: if future\
+  \ implementation references the direct tool path or slash command, the assertions\
+  \ will FAIL.\n\n**Assertion classification for TDD discipline:**\n- **Primary assertions**\
+  \ (MUST FAIL against current dev in RED phase): SC6-A2 (entry-point uniqueness),\
+  \ SC6-A4 (no skipping/bypassing). These assertions target the defect the spec fixes\
+  \ — they should FAIL when run against current dev because the current prose file\
+  \ doesn't enforce these rules.\n- **Regression guard assertions** (EXPECTED TO PASS\
+  \ against current dev in RED phase): SC6-A1 (resolve-models reference), SC6-A3 (no\
+  \ direct tool path), SC6-A5 (no slash command). These assertions protect against\
+  \ future regressions — they PASS now because the defect doesn't currently exist\
+  \ in this form, and they catch regressions if a future implementation re-introduces\
+  \ the problem.\n\n**Dependencies:** SC-12a/12b/12c (`with-test-home` `ollama_models()`\
+  \ function, `helpers.sh` dynamic population, embedding model exclusion) MUST be\
+  \ implemented and verified BEFORE SC-6 behavioral testing can run. Without the filter,\
+  \ `opencode-cli run` fails on embedding models in the model pool.\n\n### Functional\
+  \ Test Specification (SC-1, SC-2, SC-3, SC-7a, SC-7b, SC-9b, SC-9c)\n\nThis section\
+  \ defines the functional test for SCs with \"Functional\" verification type. The\
+  \ test is a bash script that invokes the `resolve-models` tool directly and validates\
+  \ output.\n\n**Test file:** `.opencode/tests/behaviors/632-resolve-models-tool-command-content.sh`\
+  \ (content-verification assertions integrated alongside the functional tests; both\
+  \ save artifacts to `./tmp/632-functional-artifacts/`)\n\n**Functional test approach:**\
+  \ Each functional SC is verified by a function in the test script that:\n1. Invokes\
+  \ `bash .opencode/tools/resolve-models` with specified flags\n2. Captures stdout\
+  \ and exit code\n3. Parses YAML output using `yq` or `grep` patterns\n4. Asserts\
+  \ expected values per the SC definition\n5. Saves test output artifacts to `./tmp/632-functional-artifacts/`\
+  \ for auditor review\n\n**YAML output contract (successful invocation):**\n```yaml\n\
+  auditor_1: auditor-deepseek-v3\nauditor_2: auditor-mistral-large\nfamily_1: deepseek\n\
+  family_2: mistral\n```\n- Field order: `auditor_1`, `auditor_2`, `family_1`, `family_2`\n\
+  - `auditor_N` values match `/^auditor-[a-z0-9-]+$/`\n- `family_N` values match `/^[a-z]+$/`\n\
+  - `family_1` MUST NOT equal `family_2`\n\n**YAML output contract (error):**\n```yaml\n\
+  error: INSUFFICIENT_FAMILIES\nreason: Only 1 eligible family remains after exclusions\n\
+  eligible_count: 1\n```\n- Field order: `error`, `reason`, `eligible_count`\n- `error`\
+  \ value: exactly `INSUFFICIENT_FAMILIES`\n- `reason`: human-readable string (exact\
+  \ content NOT validated — only key presence and format)\n- `eligible_count`: integer\
+  \ `0` or `1`\n\n### Content Verification Computation Methods\n\n**SC-4 word count\
+  \ computation:** The word count for the task file is computed as:\n1. `total_words=$(wc\
+  \ -w < .opencode/skills/adversarial-audit/tasks/resolve-models.md)`\n2. Identify\
+  \ lines beginning with `# SPDX-` or `# Provenance:` — count words in those lines:\
+  \ `spdx_words=$(grep -c '^# SPDX-\\|^# Provenance:' .opencode/skills/adversarial-audit/tasks/resolve-models.md)`\
+  \ — note: count words not lines; use `grep -E '^(# SPDX-|# Provenance:)' .opencode/skills/adversarial-audit/tasks/resolve-models.md\
+  \ | wc -w`\n3. Identify the fenced yaml+symbolic block (opening fence `\\`\\`\\\
+  `\\`\\`yaml+symbolic` to closing fence `\\`\\`\\`\\`\\`\\``) — count words in the\
+  \ entire block including both fence lines: extract lines from opening fence to closing\
+  \ fence inclusive, then `wc -w`\n4. `effective_words = total_words - spdx_words\
+  \ - yaml_symbolic_words`\n5. Assert: `effective_words <= 200`\n\n**SC-10a/10b per-file\
+  \ verification:** For each of the 12 task files, run `grep -c 'resolve-models'`\
+  \ and `grep -c '.opencode/tools/resolve-models\\|commands/resolve-models'` respectively.\n\
+  \n## Files Affected\n\n| File | Action |\n|------|--------|\n| `.opencode/tools/resolve-models`\
+  \ | CREATE (new executable tool script) |\n| `.opencode/skills/adversarial-audit/tasks/resolve-models.md`\
+  \ | REPLACE (thin wrapper ≤200 words replaces 1183-word prose) |\n| `.opencode/skills/adversarial-audit/SKILL.md`\
+  \ | EDIT — Sub-Agent Task Context Audit table adds resolve-models task row (with\
+  \ dispatch context fields enumerated in SC-5a), symbolic rules 013 actions MUST\
+  \ contain \"task\" to distinguish from direct tool invocation, symbolic rules 022\
+  \ prohibits caching, new Encapsulation Rules subsection (positioned immediately\
+  \ before `### Authorization Context`) with invariant paragraph (WITHOUT literal\
+  \ path string) |\n| `.opencode/skills/adversarial-audit/tasks/spec-audit.md` | EDIT\
+  \ — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/cross-validate.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/completion.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/drift-detection.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/concern-separation.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/coherence-maintenance.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/closure-verification.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/plan-fidelity.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/guideline-audit.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/spec-summary.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/coherence-extraction.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/skills/adversarial-audit/tasks/test-quality-audit.md`\
+  \ | EDIT — ensure resolve-models reference uses task concept |\n| `.opencode/tests/behaviors/632-sc6-behavioral-resolve-models-task-entry-point.sh`\
+  \ | CREATE (behavioral test with artifacts) |\n| `.opencode/tests/behaviors/632-resolve-models-tool-command-content.sh`\
+  \ | CREATE (content-verification + functional test with artifacts) |\n| `.opencode/tests/with-test-home`\
+  \ | EDIT — ADD `ollama_models()` shell function per SC-12a that calls `ollama list\
+  \ | grep -viE 'embed|nomic|mxbai|e5'` to produce filtered model list |\n| `.opencode/tests/behaviors/helpers.sh`\
+  \ | EDIT — REPLACE hardcoded `BEHAVIORAL_MODEL_POOL` array with dynamic population\
+  \ per SC-12b, sourced from `with-test-home` via relative path |\n\n**NOTE:** `.opencode/commands/resolve-models.md`\
+  \ does NOT exist in the current codebase and is NOT included in Files Affected.\n\
+  \n## Implementation Phases\n\nThe SCs have ordering dependencies that MUST be respected\
+  \ during implementation. Implementing SCs out of order will cause tests to fail\
+  \ against unmet prerequisites.\n\n| Phase | SCs | Prerequisite | Rationale |\n|-------|-----|--------------|-----------|\n\
+  | Phase 1: Infrastructure | SC-8, SC-12a, SC-12b, SC-12c | None | Tool script must\
+  \ exist and be executable (SC-8); model pool must be dynamic and filtered (SC-12a/12b/12c)\
+  \ before behavioral tests can run |\n| Phase 2: Tool + Wrapper | SC-1, SC-2, SC-3,\
+  \ SC-4, SC-5a, SC-5b, SC-5c, SC-7a, SC-7b, SC-9b, SC-9c | Phase 1 complete | Tool\
+  \ script and task wrapper must exist before functional tests can invoke them |\n\
+  | Phase 3: Behavioral Test | SC-6 | Phase 1 + Phase 2 complete | Behavioral test\
+  \ requires dynamic BEHAVIORAL_MODEL_POOL (Phase 1) and task wrapper content (Phase\
+  \ 2) |\n| Phase 4: Content References | SC-10a, SC-10b, SC-11a, SC-11b, SC-4a |\
+  \ Phase 2 complete | Task files and SKILL.md must be updated before content verification\
+  \ can pass |\n| Phase 5: VbC | All SCs | Phases 1-4 complete | End-to-end verification\
+  \ confirms all SCs pass against live implementation |\n\nSCs within each phase MAY\
+  \ be implemented in any order. SCs across phases MUST follow the ordering above.\
+  \ VbC (Phase 5) confirms all SCs pass simultaneously against the live implementation.\n\
+  \n## Verification Before Completion (VbC) Checklist\n\nBefore marking implementation\
+  \ complete, every SC MUST be verified against the live implementation. This checklist\
+  \ defines the verification method for each SC.\n\n| SC | Verification Type | Verification\
+  \ Command/Method | Phase |\n|----|-----------------|---------------------------|-------|\n\
+  | SC-1 | Functional | Invoke `bash .opencode/tools/resolve-models --orchestrator-model\
+  \ <model>`, parse YAML, assert 4 keys, regex patterns, family_1 != family_2 | Phase\
+  \ 2 |\n| SC-2 | Functional | 5 invocations with identical args, count distinct pairs;\
+  \ retry up to 3× | Phase 2 |\n| SC-3 | Functional | Invoke with `--orchestrator-model`\
+  \ flag, verify output families differ from orchestrator family | Phase 2 |\n| SC-4\
+  \ | Content | `wc -w` with SPDX/yaml+symbolic exclusion; `grep` absence for prohibited\
+  \ content; verify exactly 4 content blocks | Phase 2 |\n| SC-4a | Content | `test\
+  \ ! -f .opencode/commands/resolve-models.md` | Phase 4 |\n| SC-5a | Content | `grep\
+  \ 'resolve-models' .opencode/skills/adversarial-audit/SKILL.md` in table section,\
+  \ verify dispatch context fields | Phase 2 |\n| SC-5b | Content | `grep -rn '.opencode/tools/resolve-models'\
+  \ .opencode/skills/adversarial-audit/tasks/` — matches ONLY in resolve-models.md;\
+  \ SKILL.md invariant paragraph exempt | Phase 2 |\n| SC-5c | Content | `grep -n\
+  \ 'Encapsulation Rules' SKILL.md` confirms subsection before `### Authorization\
+  \ Context`; literal path string absent from paragraph | Phase 2 |\n| SC-6 | Behavioral\
+  \ | Run `632-sc6-behavioral-resolve-models-task-entry-point.sh`; all non-INCONCLUSIVE\
+  \ models pass A1-A5; artifacts in `./tmp/sc6-behavioral-artifacts/` | Phase 3 |\n\
+  | SC-7a | Functional | Invoke with `--test-insufficient-families`, parse YAML, assert\
+  \ 3 keys and exit code 1 | Phase 2 |\n| SC-7b | Functional | Invoke with `--excluded-pair`\
+  \ excluding all families, verify INSUFFICIENT_FAMILIES error and exit code 1 | Phase\
+  \ 2 |\n| SC-8 | Content | `test -x .opencode/tools/resolve-models && head -1 .opencode/tools/resolve-models\
+  \ | grep -q '#!/bin/bash'` | Phase 1 |\n| SC-9b | Functional | Invoke with `--excluded-pair\
+  \ deepseek,mistral`, verify excluded families absent from output | Phase 2 |\n|\
+  \ SC-9c | Functional | 3 paired invocations (initial + `--re-task`); verify at least\
+  \ 1 different pair; SKIP if <3 eligible families | Phase 2 |\n| SC-10a | Content\
+  \ | Per-file `grep -c 'resolve-models'` across all 12 task files; each must have\
+  \ count > 0 | Phase 4 |\n| SC-10b | Content | Per-file `grep -c '.opencode/tools/resolve-models\\\
+  |commands/resolve-models'` across all 12 task files; each must have count 0 | Phase\
+  \ 4 |\n| SC-11a | Content | `grep 'resolve-models' SKILL.md` in adversarial-audit-013\
+  \ title; `grep -i 'task' SKILL.md` in adversarial-audit-013 actions | Phase 4 |\n\
+  | SC-11b | Content | `grep 'resolve-models' SKILL.md` in adversarial-audit-022 title;\
+  \ `grep 'resolve_models_called' SKILL.md` in adversarial-audit-022 conditions |\
+  \ Phase 4 |\n| SC-12a | Infrastructure | `grep 'ollama_models' .opencode/tests/with-test-home`;\
+  \ verify function calls `ollama list | grep -viE 'embed|nomic|mxbai|e5'` | Phase\
+  \ 1 |\n| SC-12b | Infrastructure | `grep 'source.*with-test-home' .opencode/tests/behaviors/helpers.sh`;\
+  \ `grep 'mapfile.*BEHAVIORAL_MODEL_POOL' helpers.sh`; verify source path relative\
+  \ to helpers.sh | Phase 1 |\n| SC-12c | Infrastructure | At runtime: `echo \"${BEHAVIORAL_MODEL_POOL[@]}\"\
+  \ | grep -viE 'embed|nomic|mxbai|e5'` must return empty (no embedding models in\
+  \ pool) | Phase 1 |\n\nAll SCs MUST pass their VbC verification before implementation\
+  \ is marked complete.\n\n## Cycle 7 Audit Results\n\n**Auditors:** deepseek-v4-flash\
+  \ (deepseek family) and qwen3.5 (qwen family) — both cross-family, neither is glm\
+  \ (orchestrator family).\n\n| SC | DeepSeek | Qwen3.5 | Consensus |\n|----|----------|----------|-----------|\n\
+  | SC-1 | PASS | PASS | **PASS** |\n| SC-2 | PASS | PASS | **PASS** |\n| SC-3 | PASS\
+  \ | PASS | **PASS** |\n| SC-4 | PASS | FAIL | **DISAGREE → remediated** |\n| SC-4a\
+  \ | PASS | PASS | **PASS** |\n| SC-5a | PASS | PASS | **PASS** |\n| SC-5b | PASS\
+  \ | PASS | **PASS** |\n| SC-5c | PASS | FAIL | **DISAGREE → remediated** |\n| SC-6\
+  \ | PASS | PASS | **PASS** |\n| SC-7a | PASS | PASS | **PASS** |\n| SC-7b | PASS\
+  \ | PASS | **PASS** |\n| SC-8 | PASS | PASS | **PASS** |\n| SC-9b | PASS | PASS\
+  \ | **PASS** |\n| SC-9c | PASS | PASS | **PASS** |\n| SC-10 | PASS | FAIL | **DISAGREE\
+  \ → remediated** |\n| SC-11 | PASS | PASS | **PASS** |\n| SC-12 | PASS | FAIL |\
+  \ **DISAGREE → remediated** |\n\n**Remediations applied (cycle 7):**\n\n1. **SC-4**:\
+  \ Clarified \"topical section\" definition — section headings are NOT mandatory;\
+  \ content must be organized into four areas. Clarified \"word count ≤200 excluding\
+  \ SPDX file header comment lines beginning with `# SPDX-` or `# Provenance:` and\
+  \ the fenced yaml+symbolic block including its opening and closing fences.\" Clarified\
+  \ \"prose about selection logic\" means prose explaining WHY or HOW models are selected\
+  \ (as opposed to WHAT flags to pass and WHAT output to expect).\n\n2. **SC-5c**:\
+  \ Fixed structural anchor. The SKILL.md layout has the persona section (line 17)\
+  \ ABOVE the table (line 19), not below it. Changed anchor from \"between the Sub-Agent\
+  \ Task Context Audit table and the persona section\" to \"after the Sub-Agent Task\
+  \ Context Audit table and before `### Authorization Context`\".\n\n3. **SC-10**:\
+  \ Added explicit clarification: \"the phrase `resolve-models` MUST appear in each\
+  \ file — any reference type satisfies this: task dispatch instruction, cross-reference\
+  \ in prose, or yaml+symbolic rule reference.\"\n\n4. **SC-12**: Split into independent\
+  \ SCs (12a, 12b, 12c) with explicit data flow specification and ordering dependency:\
+  \ (1) `with-test-home` defines `ollama_models()` (SC-12a), (2) `helpers.sh` sources\
+  \ `with-test-home` via relative path and calls `ollama_models()` (SC-12b), (3) embedding\
+  \ model exclusion at runtime (SC-12c).\n\n## Cycle 8 Audit Results\n\n**Auditors:**\
+  \ kimi-k2 (kimi family) and mistral-large (mistral family) — both cross-family,\
+  \ neither is glm (orchestrator family).\n\n| SC | Kimi | Mistral | Consensus |\n\
+  |----|------|--------|-----------|\n| SC-1 | PASS | PASS | **PASS** |\n| SC-2 |\
+  \ PASS | PASS | **PASS** |\n| SC-3 | PASS | PASS | **PASS** |\n| SC-4 | PASS | PASS\
+  \ | **PASS** |\n| SC-4a | PASS | PASS | **PASS** |\n| SC-5a | PASS | PASS | **PASS**\
+  \ |\n| SC-5b | PASS | PASS | **PASS** |\n| SC-5c | FAIL | PASS | **DISAGREE → remediated**\
+  \ |\n| SC-6 | PASS | PASS | **PASS** |\n| SC-7a | PASS | PASS | **PASS** |\n| SC-7b\
+  \ | PASS | PASS | **PASS** |\n| SC-8 | PASS | PASS | **PASS** |\n| SC-9b | PASS\
+  \ | PASS | **PASS** |\n| SC-9c | FAIL | PASS | **DISAGREE → remediated** |\n| SC-10\
+  \ | PASS | PASS | **PASS** |\n| SC-11 | PASS | PASS* | **PASS** |\n| SC-12 | PASS\
+  \ | PASS | **PASS** |\n\n* Mistral: PASS with note — SC-11 action name discrepancy\
+  \ between current SKILL.md (`ROUTE_TO_RESOLVE_MODELS` without \"task\") and SC-11\
+  \ requirement (actions must contain \"task\"). This is an implementation gap, not\
+  \ a spec defect. GREEN-phase implementation will update the action to include \"\
+  task\".\n\n**Remediations applied (cycle 8):**\n\n1. **SC-5c**: Kimi identified\
+  \ that the \"pre-analysis\" context paragraph (line 37) sits between the table and\
+  \ `### Authorization Context`, creating ambiguity about where exactly the Encapsulation\
+  \ Rules subsection goes. Updated anchor to \"immediately before the `### Authorization\
+  \ Context` subsection (after the `pre-analysis` context paragraph that follows the\
+  \ Sub-Agent Task Context Audit table)\". This unambiguously places the subsection\
+  \ after the pre-analysis context and before the Authorization Context heading.\n\
+  \n2. **SC-9c**: Kimi identified that \"result\" was not explicitly defined (YAML\
+  \ output vs. `(auditor_1, auditor_2)` pair). Updated SC-9c to explicitly state \"\
+  a different `(auditor_1, auditor_2)` pair output\" instead of \"a different result\"\
+  . Also clarified the validity precondition: tests with fewer than 3 eligible families\
+  \ MUST be skipped with a SKIP result (not FAIL).\n\n## Risks\n\n| Risk | Mitigation\
+  \ |\n|------|-----------|\n| Tool outputs raw model strings instead of agent types\
+  \ | Output contract (SC-1) requires `auditor-*` format matching `/^auditor-[a-z0-9-]+$/`;\
+  \ content-verification test asserts the pattern |\n| Tool fails if `qualified-auditor-pool.sh`\
+  \ moves | Tool resolves path relative to `.opencode/tests/qualification/` — fails\
+  \ with clear error if missing |\n| Agents still try to inline resolve from memory\
+  \ | Behavioral test (SC-6) catches this; the thin wrapper makes inline resolution\
+  \ impossible without hardcode |\n| Too few eligible families after orchestrator\
+  \ exclusion | Tool returns `INSUFFICIENT_FAMILIES` error with `error`/`reason`/`eligible_count`\
+  \ YAML keys and exit code 1 (SC-7a, SC-7b); orchestrator halts per adversarial-audit-017\
+  \ |\n| Orchestrator reasons about family composition from memory | SKILL.md rule\
+  \ adversarial-audit-013 enforces task as ONLY entry point; adversarial-audit-022\
+  \ prohibits caching; behavioral test (SC-6) catches inline reasoning |\n| Task file\
+  \ grows back into prose | Word count assertion (≤200 words, excluding SPDX and yaml+symbolic)\
+  \ in content-verification test (SC-4) prevents prose regressions |\n| Other tasks\
+  \ bypass the task file and reference the tool path directly | Content-verification\
+  \ test (SC-5b, SC-10) asserts the task file is the ONLY reference to the direct\
+  \ tool path (SKILL.md invariant paragraph EXEMPT per SC-5b) |\n| Behavioral tests\
+  \ fail due to embedding models in ollama list | SC-12a/12b/12c add `ollama_models()`\
+  \ function to `with-test-home`, replace hardcoded `BEHAVIORAL_MODEL_POOL` in `helpers.sh`\
+  \ with dynamic population, and exclude embedding models; MUST be implemented BEFORE\
+  \ SC-6 behavioral testing |\n| Statistical randomness test (SC-2) has tail risk\
+  \ of false failure | SC-2 includes 3-retry tolerance: if first run doesn't produce\
+  \ ≥2 distinct pairs, retry up to 3 times before declaring FAIL |\n| `with-test-home`\
+  \ embedding filter is too broad or too narrow | Filter uses pattern exclusion (`embed`,\
+  \ `e5`, `nomic`, `mxbai`, case-insensitive) matching known embedding model naming\
+  \ conventions; new embedding models require pattern updates |\n| SKILL.md Encapsulation\
+  \ Rules subsection placement must be unambiguous | SC-5c specifies the subsection\
+  \ MUST appear immediately before `### Authorization Context`, after the pre-analysis\
+  \ context paragraph, providing a unique structural anchor |\n| Model format mismatch\
+  \ between BEHAVIORAL_MODEL_POOL and qualified-auditor-pool.sh | `BEHAVIORAL_MODEL_POOL`\
+  \ uses `ollama list` format (e.g., `deepseek-v3.2:cloud`) for `opencode-cli run\
+  \ --model` invocation; `qualified-auditor-pool.sh` uses `family-variant:cloud` format\
+  \ for auditor model resolution. These are intentionally separate systems for separate\
+  \ purposes. |\n\n\n\n### Cycle 9 Remediation (2026-05-16)\n\n**Auditors:** deepseek-v4-flash,\
+  \ qwen3.5\n**Agreed FAILs:** SC-6, SC-11, SC-12\n**DISAGREE FAILs (qwen3.5 only):**\
+  \ SC-4, SC-5c\n\n| SC | Finding | Remediation |\n|----|---------|-------------|\n\
+  | SC-4 | \"Topical section\" boundaries undefined; fence line exclusion ambiguous\
+  \ | Replaced \"topical sections\" with \"content blocks\" bounded by blank lines;\
+  \ explicitly excluded fence lines from word count |\n| SC-5c | \"Immediately before\"\
+  \ ambiguous in markdown; \"invariant paragraph\" undefined | Replaced with \"last\
+  \ subsection before ### Authorization Context, no intervening subsections\"; defined\
+  \ invariant paragraph explicitly |\n| SC-6 | INCONCLUSIVE model results not addressed;\
+  \ grep mode unspecified | Added INCONCLUSIVE exclusion clause; specified ERE mode\
+  \ with `grep -cE` |\n| SC-11 | Case sensitivity of \"task\" ambiguous; \"prohibit\
+  \ caching\" literal vs semantic | Specified case-insensitive substring; clarified\
+  \ caching condition as `resolve_models_called` variable check |\n| SC-12 | Compound\
+  \ SC (3 sub-requirements); sourcing mechanism ambiguous | Split into SC-12a/12b/12c;\
+  \ specified `source` path relative to helpers.sh |\n\n### Cycle 10 Remediation (2026-05-16)\n\
+  \n**Auditors:** mistral-large, kimi-k2\n**DISAGREE findings:** SC-5c, SC-10\n\n\
+  | SC | Finding | Remediation |\n|----|---------|-------------|\n| SC-5c | \"invariant\
+  \ paragraph\" defined by unverifiable temporal claim (MUST NOT change across spec\
+  \ revisions) | Replaced with structural definition: \"a paragraph whose purpose\
+  \ is to enforce the encapsulation boundary between the task wrapper and the tool\
+  \ script\" + existing content constraint |\n| SC-10 | Compound SC combining positive-presence\
+  \ and negative-absence checks | Split into SC-10a (resolve-models phrase presence\
+  \ in all 12 files) and SC-10b (no direct path references) |\n\n### Cycle 11 Remediation\
+  \ (2026-05-16)\n\n**Auditors:** mistral-large, qwen3.5\n**DISAGREE findings:** SC-11\n\
+  \n| SC | Finding | Remediation |\n|----|---------|-------------|\n| SC-11 | Compound\
+  \ SC combining two independent symbolic rule modifications (013 and 022) | Split\
+  \ into SC-11a (adversarial-audit-013: title + actions containing \"task\") and SC-11b\
+  \ (adversarial-audit-022: title + conditions with resolve_models_called) |\n\n###\
+  \ Cycle 12 Adjustment (2026-05-17)\n\nProactive adjustments for RED/GREEN/VbC/audit\
+  \ stage hygiene (not from audit findings):\n\n1. **RED phase classification:** Distinguished\
+  \ primary assertions (MUST FAIL in RED) from regression guard assertions (expected\
+  \ to PASS now) in the behavioral test specification\n2. **Implementation phase ordering:**\
+  \ Added Phase 1-5 implementation ordering section with dependency rationale\n3.\
+  \ **VbC checklist:** Added unified verification checklist with per-SC verification\
+  \ method and phase assignment\n4. **Word count computation:** Added explicit computation\
+  \ method for SC-4 word count exclusion\n5. **SC-6 SKILL loading:** Added prerequisite\
+  \ that behavioral tests must use `with-test-home opencode-cli run` for SKILL content\
+  \ loading\n"
 created_at: '2026-12-03T19:51:24+00:00'
-updated_at: '2026-12-03T19:51:24+00:00'
+updated_at: '2026-12-03T19:51:30+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/632
