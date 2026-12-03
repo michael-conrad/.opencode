@@ -101,6 +101,15 @@ not distributed through every tracked file.
    and the deck's own drift proves the constant class survives re-stamping.
 4. Removing file-footer attribution from ALL repositories including
    consuming ones — rejected: the developer named stamps as required in
+   consuming repos ("byline stamping must happen in all non-.opencode
+   sub-repos; but not in .opencode/"); removing the consuming-repo rule would
+   discard provenance and the #2402 auto-fix contract.
+5. Revision 1's constant-free static stamp (`🤖 Co-authored with AI`),
+   landed 2026-12-03 on this branch — superseded by this revision: it removes
+   identity but preserves the staleness/cargo-cult class the report targets;
+   the developer's same-day directive names it defective. It remains on the
+   branch as the prior revision's work; this revision removes the stamps it
+   introduced.
 
 **Key Design Decisions.**
 
