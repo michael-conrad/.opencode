@@ -2,7 +2,6 @@ number: 889
 title: '[SPEC-FIX] Agent failed to install project-local tooling per 085 mandate'
 status: closed
 labels:
-- needs-approval
 - spec-fix
 body: '## [SPEC-FIX] Agent failed to install project-local tooling per 085 mandate
 
@@ -82,7 +81,7 @@ body: '## [SPEC-FIX] Agent failed to install project-local tooling per 085 manda
 
   '
 created_at: '2026-05-25T15:46:48Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:11+00:00'
 remote_issue: 889
 remote_url: https://github.com/michael-conrad/.opencode/issues/889
 promoted_at: '2026-08-27T03:25:12.272857+00:00'
