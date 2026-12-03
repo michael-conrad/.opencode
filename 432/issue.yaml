@@ -1,7 +1,210 @@
 title: '[SPEC] Pre-Implementation Gate — Dynamic Runtime Guard for First-Turn Enforcement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nAdd dynamic runtime guard blocks injected into the first user\
+  \ message that enforce the pre-implementation sequence (authorization → pre-work\
+  \ → sub-agent dispatch) and core behavioral principles before the agent responds.\
+  \ Unlike existing guidelines (passive text) and reactive guards (post-hoc warnings),\
+  \ these guards are proactive — the agent reads them before its first tool call.\n\
+  \n## Root Cause\n\nAll current enforcement mechanisms in `session-enforcement.ts`\
+  \ are reactive:\n- Inline work detector fires **after** edits already happened\n\
+  - Identity echo validation fires **after** first response\n- Evidence gate fires\
+  \ **after** closure already attempted\n- Git config mutation watchdog fires **after**\
+  \ config changed\n\nThere is no proactive guard that says \"before you act, follow\
+  \ this sequence.\" When the agent ignores guideline text, nothing at the plugin\
+  \ level stops it.\n\n## Fix Approach\n\nAdd four new functions and restructure the\
+  \ injection pipeline for first-turn sessions.\n\n### Block 1: `buildPreImplementationGate()`\
+  \ — Procedural Sequence (Primary Only)\n\nCompact procedural block for the orchestrator:\
+  \ what sequence to follow before touching files.\n\n### Block 2: `buildCorePrinciplesBlock()`\
+  \ — Zero-Tolerance Principles (Primary)\n\n8 compact rules the agent keeps violating.\
+  \ Injected into first turn.\n\n### Block 3: `buildSubAgentPrinciplesBlock()` — Lighter\
+  \ Principles (All Sub-Agents)\n\nCompact 5-rule version of core principles for sub-agents.\
+  \ Same block for ALL sub-agent types (general, explore, auditor-*). This is intentional\
+  \ — the lighter block is harmless to auditors and keeps the injection simple.\n\n\
+  ### Block 4: `getWorkingTreeStatus()` — Git Status Helper (Supporting)\n\nNew helper\
+  \ function for the Gate block. Isolated error handling with timeout.\n\n### Injection\
+  \ Order (Primary Agent)\n\n```\n1. Identity echo directive (existing)\n2. Pre-Implementation\
+  \ Gate (procedural — primary only)\n3. Core Principles, Zero Tolerance (8 rules\
+  \ — primary only)\n4. Session Triggers (existing — primary only)\n5. Plugin diagnostics\
+  \ (existing — primary only)\n6. NESTED_OPENCODE_FATAL (existing — primary only)\n\
+  ```\n\n### Injection Order (Sub-Agent)\n\n```\n(system prompt: session-init, worktree,\
+  \ frontmatter as existing)\n1. Sub-Agent Core Principles (lighter 5 rules — ALL\
+  \ sub-agents)\n   - Injected as first text part in firstUser.parts\n   - No identity\
+  \ echo, no session triggers, no diagnostics\n```\n\n### Block Content (Primary Gate\
+  \ — Procedural Sequence)\n\n```\n### Pre-Implementation Gate\n\n**Current state:**\
+  \ branch=<branch>, tree=<tree-status>, worktree=<worktree-path>\n\n**MANDATORY pre-implementation\
+  \ sequence (Tier 1 — HALT if not met):**\n1. Invoke `/skill approval-gate --task\
+  \ verify-authorization`\n2. Invoke `/skill git-workflow --task pre-work`\n3. ALL\
+  \ file modifications go through `/skill divide-and-conquer --task assemble-work`\n\
+  4. Direct edit/write tool calls in the orchestrator context are a CRITICAL VIOLATION\n\
+  ```\n\nFallback values when data unavailable: `branch=unknown`, `tree=unavailable`,\
+  \ `worktree=none`.\n\n### Block Content (Primary Core Principles)\n\n```\n### Core\
+  \ Principles (Zero Tolerance)\n\n1. **FAIL=FAIL** — No soft-passing, \"functionally\
+  \ equivalent,\" or justifying FAIL→PASS.\n2. **Auth gate** — Every change requires\
+  \ approved spec/plan. No exception, no matter how trivial.\n3. **Mandatory skills**\
+  \ — `/skill git-workflow`, `/skill divide-and-conquer`, `/skill verification-before-completion`,\
+  \ `/skill adversarial-audit`. Not optional.\n4. **TDD Red/Green** — Approval→pre-work→audit\
+  \ spec/plan→RED(test+audit; fail→fix, pass→commit)→GREEN(impl+audit; fail→fix+restart,\
+  \ pass→commit)→final spec/plan audit.\n5. **Feedback ≠ Auth** — Feedback/clarification/technical\
+  \ input → update understanding, discuss, HALT. Never proceed to implementation.\n\
+  6. **Orchestrator = pure router** — Zero inline file work. Sub-agents do ALL ops,\
+  \ clean-room discipline.\n7. **Sub-agents are INTELLIGENT** — No bot-splaining,\
+  \ no tool-recipe dispatch. They read specs and use skills autonomously.\n8. **Verify\
+  \ LIVE** — Never trust training data, memory, or metadata. Always verify via live\
+  \ docs, direct inspection, and verified test results.\n```\n\n### Block Content\
+  \ (Sub-Agent Core Principles — Lighter, ALL sub-agent types)\n\n```\n### Core Principles\
+  \ (Sub-Agent)\n\n1. **FAIL=FAIL** — No soft-passing. Verify against live sources.\
+  \ Report PASS/FAIL truthfully.\n2. **TDD discipline** — RED phase tests before GREEN\
+  \ phase implementation.\n3. **Clean-room** — No inline fallback. If dispatch context\
+  \ is contaminated (pre-determined findings, expected outcomes, orchestrator reasoning,\
+  \ tool recipes, line numbers), HALT and notify parent.\n4. **Independent intelligence**\
+  \ — You are an autonomous agent. If the task contains excessive bot-splaining, rote\
+  \ instructions, or leading questions where your own analysis should apply, HALT\
+  \ and notify parent.\n5. **Verify LIVE** — Never trust training data, memory, or\
+  \ metadata. Verify against live docs, direct inspection of source code/configs,\
+  \ and verified test results.\n```\n\n### Contamination Self-Check (All Sub-Agents)\n\
+  \nSub-agents receive the lighter principles block as a self-check mandate. Before\
+  \ beginning work, scan dispatch context for contamination signals:\n\n- Pre-determined\
+  \ findings or expected outcomes\n- Step-by-step MCP tool recipes instead of task\
+  \ objectives\n- Excessive boilerplate instructions for things the agent should do\
+  \ autonomously\n- Line numbers or pre-selected file paths as edit targets\n\nIf\
+  \ contamination detected → return `status: CONTAMINATED` to parent.\n\nThis is an\
+  \ **agent-intelligence self-check** — it cannot be scripted or enforced by the plugin\
+  \ at runtime. The plugin injects the instruction; the sub-agent enforces it autonomously\
+  \ via semantic judgment. **Limitation acknowledged**: if the sub-agent ignores the\
+  \ instruction, there is no plugin-level backup enforcement. This is an accepted\
+  \ trade-off — adding a programmatic contamination detector would require parsing\
+  \ and validating all dispatch context, which is infeasible given current plugin\
+  \ architecture. The self-check relies on the sub-agent model's instruction-following\
+  \ capability.\n\n### Auditor Sub-Agents\n\nAuditor-* sub-agents (read-only leaf\
+  \ evaluators with `edit: deny`, `bash: deny`, `task: deny`) receive the **same lighter\
+  \ principles block** as all other sub-agents. The principles are harmless to them\
+  \ and they may benefit from the FAIL=FAIL and verification rules. No exemption.\n\
+  \n### Data Sources\n\n| Field | Source | Cost |\n|---|---|---|\n| `branch` | `extractValue(cachedOutput,\
+  \ \"branch\")` or `getCurrentBranch()` | Already cached (free) |\n| `worktree.path`\
+  \ | `extractValue(cachedOutput, \"worktree.path\")` | Already cached (free) |\n\
+  | Working tree status | New `getWorkingTreeStatus()` helper (see below) | New sync\
+  \ call, 5s timeout, first-turn only |\n\n### Error Handling for `getWorkingTreeStatus()`\n\
+  \nThis is a **new** helper function. The plugin has 9 existing `execSync` call sites\
+  \ (7 with `{ timeout: 5000 }`, 2 with `{ timeout: 30000 }` for session-init and\
+  \ trigger scripts). This new call follows the 5000ms pattern:\n\n- **Timeout**:\
+  \ 5000ms (matching 7 existing git-command calls)\n- **Git unavailable**: `catch`\
+  \ → return `\"unavailable\"` as fallback\n- **Non-repo directory**: `catch` → return\
+  \ `\"unavailable\"` as fallback\n- **Large repos with many untracked files**: The\
+  \ 5000ms timeout prevents indefinite blocking. If timeout fires, fallback to `\"\
+  unavailable\"`.\n- **Empty repo (no commits)**: `git status --short` returns empty\
+  \ string → return `\"clean\"` (empty output = no changes)\n\n```\nfunction getWorkingTreeStatus(projectDir:\
+  \ string): string {\n  try {\n    const status = execSync(\"git status --short\"\
+  , {\n      cwd: projectDir,\n      timeout: 5000,\n      encoding: \"utf-8\",\n\
+  \    }).trim();\n    return status || \"clean\";\n  } catch {\n    return \"unavailable\"\
+  ;\n  }\n}\n```\n\n### Context Window Overhead\n\n**Primary agent**: Gate block (~60\
+  \ tokens) + Core Principles block (~200 tokens) = ~260 additional tokens per session.\
+  \ This is negligible relative to typical session context (128k+).\n\n**Sub-agent\
+  \ sessions**: Lighter block (~120 tokens) per session. For deeply nested dispatches,\
+  \ this compounds linearly with sub-agent count. At 10 concurrent sub-agents, overhead\
+  \ is ~1,200 tokens — still negligible. At 50 sub-agents, overhead is ~6,000 tokens\
+  \ — worth monitoring but well within budget. **Mitigation**: if context pressure\
+  \ becomes a concern, reduce the sub-agent block to 3 rules (FAIL=FAIL, Verify LIVE,\
+  \ Clean-room) at the cost of losing the TDD discipline and independent intelligence\
+  \ reminders.\n\n### Trigger Condition\n\n- **Pre-Implementation Gate**: First turn\
+  \ of primary sessions (`isFirstTurn && !isSubAgent`)\n- **Core Principles (Primary)**:\
+  \ First turn of primary sessions (`isFirstTurn && !isSubAgent`)\n- **Core Principles\
+  \ (Sub-Agent)**: First turn of sub-agent sessions (`isFirstTurn && isSubAgent`)\n\
+  \n### Sub-Agent Type Detection\n\nThe plugin (`session-enforcement.ts`) currently\
+  \ stores only a binary `Set` via `subAgentSessions`, populated in `system.transform`\
+  \ by checking `sessionResult.data?.parentID`. There is **no type information stored**\
+  \ — the plugin cannot distinguish `general` sub-agents from `auditor-*` sub-agents.\n\
+  \n**Design decision**: Accept same-block-for-all. All sub-agent types receive the\
+  \ same lighter Core Principles block. This is acceptable because:\n- The lighter\
+  \ block imposes no restrictions that conflict with any sub-agent type\n- The FAIL=FAIL,\
+  \ verification, and contamination detection rules apply universally\n- Auditor sub-agents\
+  \ with `edit: deny` will ignore the \"clean-room\" and \"independent intelligence\"\
+  \ instructions harmlessly\n- Keeping the injection uniform avoids the need for sub-agent\
+  \ type detection infrastructure\n\nIf differentiation becomes necessary in the future,\
+  \ upgrade `subAgentSessions` from `Set` to `Map` and probe `sessionResult.data`\
+  \ for additional metadata fields — no new hook needed if the session API returns\
+  \ type info.\n\n### Existing Infrastructure (verified against live source)\n\nThese\
+  \ functions and patterns already exist in `session-enforcement.ts`:\n\n| Item |\
+  \ Line(s) | Notes |\n|------|---------|-------|\n| `getCurrentBranch()` | 705-717\
+  \ | Returns `string \\| null`, 5000ms timeout |\n| `extractValue()` | 631-636 |\
+  \ Regex-based extraction from session output |\n| `subAgentSessions` | 295 (declare),\
+  \ 769 (add), 836 (has) | `Set<string>`, no type info |\n| `shouldInjectFirstTurn`\
+  \ gate | 837 | `isFirstTurn && !isSubAgent` |\n| `firstUser.parts.unshift()` | 881\
+  \ | Identity echo injection |\n| `firstUser.parts.push()` | 887, 894 | Session triggers,\
+  \ diagnostics |\n| Identity echo directive | 846-852 | `buildIdentityEchoDirective()`\
+  \ |\n| `execSync` calls | 9 total | 7 at 5000ms (git commands), 2 at 30000ms (session-init,\
+  \ triggers) |\n\n### Proposed Additions (to be implemented)\n\nThese functions do\
+  \ NOT exist yet and are the implementation deliverables:\n\n| Function | Purpose\
+  \ | Lines (est.) |\n|----------|---------|--------------|\n| `getWorkingTreeStatus(projectDir)`\
+  \ | Git status helper with 5000ms timeout + catch | ~10 |\n| `buildPreImplementationGate(cachedOutput,\
+  \ projectDir)` | Procedural gate block (primary only) | ~15 |\n| `buildCorePrinciplesBlock()`\
+  \ | 8-rule primary principles block | ~10 |\n| `buildSubAgentPrinciplesBlock()`\
+  \ | 5-rule lighter block for sub-agents | ~10 |\n| Sub-agent first-turn injection\
+  \ block | `if (isFirstTurn && isSubAgent)` section | ~10 |\n\nTotal: ~55-65 lines\
+  \ added to `session-enforcement.ts`.\n\nNo guideline file changes, no skill file\
+  \ changes.\n\n## Testing Strategy\n\nThis is a plugin-level change that requires\
+  \ behavioral verification — unit tests alone cannot confirm the injection works\
+  \ correctly in the opencode runtime.\n\n### Unit Tests (verify function output)\n\
+  \n- `buildPreImplementationGate()` returns correct block with branch/tree/worktree\
+  \ values\n- `buildPreImplementationGate()` returns correct fallback values when\
+  \ data unavailable\n- `buildCorePrinciplesBlock()` returns the exact 8-rule block\
+  \ content\n- `buildSubAgentPrinciplesBlock()` returns the exact 5-rule block content\n\
+  - `getWorkingTreeStatus()` returns status, \"clean\", or \"unavailable\" per error\
+  \ handling spec\n\n### Behavioral Tests (verify runtime injection)\n\nUse `bash\
+  \ .opencode/tests/with-test-home opencode-cli run '<message>'` to verify:\n\n- Primary\
+  \ agent first-turn message contains Gate block before Core Principles block\n- Primary\
+  \ agent first-turn message contains all 8 Core Principles rules\n- Sub-agent first-turn\
+  \ message contains lighter 5-rule block as first text part\n- Sub-agent first-turn\
+  \ message does NOT contain identity echo or session triggers\n- Gate block populates\
+  \ branch, tree status, and worktree values from live state\n- Gate block shows `branch=unknown`\
+  \ when branch data is unavailable\n- Plugin does not crash when `git status --short`\
+  \ times out or fails\n\n## Success Criteria\n\n### Implementation Requirements (verify\
+  \ after implementation)\n\n1. `buildPreImplementationGate()` function exists and\
+  \ is called in primary first-turn section\n2. `buildCorePrinciplesBlock()` function\
+  \ exists and is called in primary first-turn section\n3. `buildSubAgentPrinciplesBlock()`\
+  \ function exists and is called in sub-agent first-turn section\n4. Primary injection\
+  \ order: identity echo → Gate → Core Principles → Session Triggers → Diagnostics\n\
+  5. Sub-agent injection: lighter principles block is first (and only injected) user\
+  \ message part\n\n### Behavior Requirements (verify against spec content)\n\n6.\
+  \ Branch, tree status, worktree path populated from session-init cache + `getWorkingTreeStatus()`\
+  \ for Gate block\n7. Empty/null values produce graceful fallback: `branch=unknown`,\
+  \ `tree=unavailable`, `worktree=none`\n8. Block content matches the 8-rule primary\
+  \ and 5-rule sub-agent content above\n9. Contamination self-check instruction present\
+  \ in sub-agent lighter block (principles #3-4)\n10. `getCurrentBranch()` or branch\
+  \ from session-init cache provides the branch value\n11. `getWorkingTreeStatus()`\
+  \ uses 5000ms timeout and catches errors, returning `\"unavailable\"` on failure\n\
+  12. Gate block template uses `key=value` format consistently (no `key: value` /\
+  \ `key=value` mismatch)\n13. Behavioral test via `opencode-cli run` confirms primary\
+  \ first-turn injection contains Gate + Core Principles (not just function existence)\n\
+  \n## Relationship to Existing Specs\n\n| Issue | Repo | Relevance |\n|---|---|---|\n\
+  | #38 | opencode-config | Read-Only Default Agent Mode — structural alternative\
+  \ |\n| #37 | opencode-config | Shell Composition — architectural alternative |\n\
+  \n## References\n\n### Existing Infrastructure (in `plugins/session-enforcement.ts`)\n\
+  \n- `messages.transform` first-turn injection logic\n- `getCurrentBranch()` function\
+  \ (lines 705-717)\n- `extractValue()` function (lines 631-636)\n- Identity echo\
+  \ directive injection pattern (lines 846-881)\n- `subAgentSessions` Set (line 295,\
+  \ populated at line ~769, consumed at line ~836)\n- `shouldInjectFirstTurn` gate\
+  \ (line 837)\n- 9 `execSync` call sites: 7 at 5000ms timeout (git commands), 2 at\
+  \ 30000ms (session-init, triggers)\n\n### Proposed Additions (to be implemented\
+  \ — do NOT exist yet)\n\n- `getWorkingTreeStatus(projectDir: string): string`\n\
+  - `buildPreImplementationGate(cachedOutput, projectDir): string`\n- `buildCorePrinciplesBlock():\
+  \ string`\n- `buildSubAgentPrinciplesBlock(): string`\n- Sub-agent first-turn injection\
+  \ block (`isFirstTurn && isSubAgent`)\n\n## Revision Log\n\n### Revision 1 (2026-05-07,\
+  \ Audit Round 1: Mistral + DeepSeek-Flash)\n\n1. Fixed false `git status --short`\
+  \ claim — corrected from \"pattern used by existing guards\" to new `execSync` call\
+  \ following established pattern\n2. Added `getWorkingTreeStatus()` with 5000ms timeout\
+  \ and comprehensive error handling\n3. Added Testing Strategy section (unit tests\
+  \ + behavioral tests via `opencode-cli run`)\n4. Resolved `key=value` vs `key: value`\
+  \ format ambiguity — unified to `key=value`\n5. Added Context Window Overhead quantification\n\
+  6. Added explicit contamination self-check unverifiability limitation\n\n### Revision\
+  \ 2 (2026-05-07, Audit Rounds 2-4: Qwen3.5, DeepSeek-v3, GLM-5)\n\n1. Corrected\
+  \ execSync count: 9 (not 10) — 7 at 5000ms, 2 at 30000ms\n2. Separated \"Existing\
+  \ Infrastructure\" from \"Proposed Additions\" in References and added a dedicated\
+  \ existing infrastructure table\n3. Split Success Criteria into \"Implementation\
+  \ Requirements\" (SCs 1-5, verify after implementation) and \"Behavior Requirements\"\
+  \ (SCs 6-13, verify against spec content)\n4. Updated line reference for `subAgentSessions.has()`\
+  \ from ~830 to ~836 (matches `shouldInjectFirstTurn`)\n\n---\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed"
 created_at: '2026-12-03T19:36:12+00:00'
-updated_at: '2026-12-03T19:36:12+00:00'
+updated_at: '2026-12-03T19:36:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/432
