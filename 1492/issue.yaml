@@ -5,3 +5,18 @@ number: 1492
 title: '[SPEC] Fix: gitbucket-api Skill Description Compliance'
 github_url: https://github.com/michael-conrad/.opencode/issues/1492
 status: closed
+body: '**Defects:** NO_TDT, D4 FAIL, D5 FAIL
+
+
+  Current: "Use when GitBucket platform operations are needed..." → Proposed: "Use
+  when GitBucket platform operations are needed for GitHub Issue tracking. Routes
+  to gb CLI command reference for all GitBucket API calls. REQUIRED before any GitBucket
+  operation — always use the platform-aware routing."
+
+
+  **Required action:** Update SKILL.md description + add Trigger Dispatch Table.
+
+
+  🤖 Co-authored with AI: <AgentName> (<ModelId>)'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1492
+updated_at: '2026-12-03T18:45:40+00:00'
