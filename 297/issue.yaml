@@ -1,8 +1,14 @@
 title: '[SPEC] Chain-of-Thought Rationalization — Text-Based Rules Cannot Prevent
   Compliance Bypass'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closing: This spec is covered by the current enforcement architecture. The
+  rationalization pattern described here (agent reasons itself into bypassing rules)
+  is now structurally addressed through: (1) `session-enforcement.ts` dispatch-entry
+  hooks, (2) critical-rules-035 (DISPATCH_GATE checkpoint), (3) critical-rules-048
+  (skill pre-read + inline execution prohibition), and (4) the dark prose prevention
+  architecture in `250-dark-prose-reference.md`. The paper''s §9 analysis is valuable
+  but the actionable enforcement items are all implemented.'
 created_at: '2026-12-03T19:24:44+00:00'
-updated_at: '2026-12-03T19:24:44+00:00'
+updated_at: '2026-12-03T19:24:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/297
