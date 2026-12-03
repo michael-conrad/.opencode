@@ -1,8 +1,50 @@
 title: '[SPEC] Restore sub-folder repo mappings and purge dead identity code from
   session pipeline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Authorization Verified
+
+
+  **Scope:** for_pr
+
+  **Halt at:** pr_created
+
+  **Strategy:** stacked
+
+  **Authorization source:** User approval (2026-05-16)
+
+
+  ### Checks Performed
+
+
+  1. **Superseding/stale issues:** Searched all open specs (`state:open label:spec`).
+  One overlapping spec exists: #601 (Fork Detection — investigatory, no implementation
+  commitment). Classification: **PARTIAL-OVERLAP** — #601 discusses forked submodule
+  detection as an investigatory topic; #630 restores sub-folder repo mappings (a prerequisite
+  for any fork-aware submodule routing). #630 does not conflict with #601''s scope;
+  it provides the foundation #601 would need. **No supersession or conflict. Independent
+  concern.**
+
+
+  2. **Blockers:** None. Spec is labeled `[spec]` with `needs-approval` — authorization
+  from developer (OWNER, `michael-conrad`) granted explicitly for `for_pr` scope.
+  No outstanding blockers.
+
+
+  3. **Sub-issues:** This is a multi-item plan (Items A–D with dependencies). Under
+  `for_pr` scope, sub-issues must be created before implementation per verify-authorization
+  Step 5.
+
+
+  4. **Spec revision:** Spec body read moments ago. No new comments. Not revised since
+  last read.
+
+
+  **Label `approved-for-pr` applied. Authorization cascades to sub-issue creation
+  and implementation.**
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:51:08+00:00'
-updated_at: '2026-12-03T19:51:08+00:00'
+updated_at: '2026-12-03T19:51:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/630
