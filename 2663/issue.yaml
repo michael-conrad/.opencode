@@ -4,10 +4,132 @@ status: closed
 labels:
 - spec
 - tracking
-body: ''
+body: "## Problem\n\nA behavioral run whose turn ends at the harness's per-turn output\
+  \ cap cannot\nbe resumed, judged, or made to produce its artifact. Three defects\
+  \ sit on\nthat path, and the third is still open:\n\n1. **The resume gives the model\
+  \ no state anchor.** The cap-hit resume sent\n   \"Continue the task from where\
+  \ you left off.\" The model then re-derives the\n   session's history from a long\
+  \ context, spends the whole per-turn budget\n   re-deriving, and issues no tool\
+  \ call — the resume makes no progress and the\n   run exhausts the cap-resume ceiling\
+  \ with no artifact. The deck records this\n   in its own correction catalogue (`.opencode/.issues/lessons-learned/session-2026-10-20/README.md`\n\
+  \   LL-3, observed on the `#2639` recovery path).\n2. **The determination gate cannot\
+  \ see the record.** The gate scans the\n   Docker tier's staging root and the run's\
+  \ behaviour-test directory. The\n   determination record is written to the run's\
+  \ artifact directory, which is\n   neither — so the gate refused every cap-hit resume\
+  \ with `determination.yaml\n   not found in any scenario evidence dir` (observed\
+  \ 2026-10-23).\n3. **The gate still blocks a capped run whose monitor could not\
+  \ judge it.**\n   The gate permits a resume only when the home's determination record\n\
+  \   carries a non-undetermined classification or a valid recorded orchestrator\n\
+  \   decision. A capped run's monitor frequently classifies the attempt\n   `undetermined`\
+  \ without a `MONITOR-HALTED` marker, so no decision is\n   recorded and the gate\
+  \ blocks. `tests-v2/with-test-home`'s gate comment\n   describes a `finish=length`\
+  \ exemption that the function does not\n   implement, and `tests-v2/AGENTS.md` §10.7\
+  \ row 6 states that an unmonitored\n   run's record carries a recorded orchestrator\
+  \ decision — the record is\n   flag-gated on `BEHAVIOR_SEMANTIC_MONITOR=1`, so an\
+  \ unmonitored run writes\n   no record at all.\n\nUntil this is fixed, no behavioral\
+  \ criterion that depends on a run surviving\nits first turn is measurable, and every\
+  \ such criterion is judged from a run\nthat produced nothing.\n\n## Scope\n\nThe\
+  \ behavioral harness's cap-hit resume path and the determination gate that\nguards\
+  \ it:\n\n- `tests-v2/behaviors/helpers.sh` — the cap-hit resume's message and the\n\
+  \  post-run ordering that makes the record available before the resume.\n- `tests-v2/docker/docker-harness.sh`\
+  \ — the Docker resume launcher's default\n  message and the scan roots it names.\n\
+  - `tests-v2/with-test-home` — the determination gate's scan roots and its\n  treatment\
+  \ of a capped run.\n- `tests-v2/AGENTS.md` §10.7 and §14 and `skills/behavioral-testing/SKILL.md`\n\
+  \  rule 9 — the surfaces that state the gate's behaviour.\n\nThe per-turn output\
+  \ cap's default (4,000) and the probe scenario's deliberate\n150 override are untouched.\n\
+  \n## Requirements\n\n- **R-1** — The cap-hit resume's message is composed from the\
+  \ run's own\n  session database: the agent's last recorded reasoning, and the recorded\n\
+  \  in-flight tool call when there is one. Both resume paths use it — the host\n\
+  \  path in `tests-v2/behaviors/helpers.sh` and the Docker launcher's own\n  default\
+  \ in `tests-v2/docker/docker-harness.sh` — so a caller that passes no\n  message\
+  \ does not reintroduce the anchorless form. The anchorless literal\n  survives in\
+  \ comments only.\n- **R-2** — The determination gate permits the cap-hit resume.\
+  \ The record for\n  a capped attempt is written when the attempt ends, which is\
+  \ after the\n  resume it would have permitted, so the gate must not block that case:\
+  \ it\n  permits the resume when the target home's own session record shows the last\n\
+  \  assistant turn ended with `finish=length`. The cap-resume ceiling bounds\n  that\
+  \ cycle, so permitting it cannot produce an unbounded loop.\n- **R-3** — The gate\
+  \ finds the record. Its scan roots are the runner's\n  `TMP_DIR` plus every root\
+  \ the launcher names in\n  `BEHAVIOR_DETERMINATION_SCAN_DIR` — a colon-separated\
+  \ list carrying the\n  run's evidence directory and the run's artifact directory,\
+  \ which is where\n  the harness writes the determination record and, on the monitor's\
+  \ halt-class\n  path, the orchestrator decision. The Docker tier's `TMP_DIR` is\
+  \ the staging\n  root and does not contain it.\n- **R-4** — The record and the decision\
+  \ exist before the resume. The\n  monitored post-run block writes the determination\
+  \ record for every\n  monitored run, appends the orchestrator decision only on the\
+  \ monitor's\n  halt-class path (the poll log's `MONITOR-HALTED` marker), and runs\
+  \ the\n  cap-hit resume after both. A record is written only under\n  `BEHAVIOR_SEMANTIC_MONITOR=1`;\
+  \ an unmonitored run writes no record, and the\n  §10.5 full re-run fallback remains\
+  \ its recovery.\n- **R-5** — The surfaces that state the gate's behaviour state\
+  \ it truthfully:\n  `tests-v2/AGENTS.md` §10.7 and §14 and `skills/behavioral-testing/SKILL.md`\n\
+  \  rule 9 describe the scan roots, the cap-hit exemption, the decision the\n  gate\
+  \ accepts, and the unmonitored path's actual behaviour. The per-turn\n  output cap's\
+  \ default stays 4,000 on every surface that sets it, and\n  `2646-sc-cap-resume-probe.sh`\
+  \ keeps its deliberate 150 override.\n\n## Success criteria\n\n- **SC-1 (structural)**\
+  \ — The resume message is tail-derived in both resume\n  paths, and the anchorless\
+  \ literal appears in executable code in neither\n  file. *Instrument:* read `tests-v2/behaviors/helpers.sh`\
+  \ and\n  `tests-v2/docker/docker-harness.sh`; grep the anchorless literal in both.\n\
+  - **SC-2 (structural)** — The gate permits a resume whose home's last\n  assistant\
+  \ turn ended with `finish=length`, and the gate is not neutered: a\n  home without\
+  \ that signal and without a record still fails fast. *Instrument:*\n  two synthetic\
+  \ homes through `tests-v2/with-test-home --resume-home` — one\n  whose session database\
+  \ carries an assistant message with `finish=length`\n  (must not emit the gate's\
+  \ FATAL), one without (must emit it).\n- **SC-3 (structural)** — The gate's scan\
+  \ roots include the run's artifact\n  directory, the launcher names it, the record\
+  \ is written before the resume,\n  and the decision is appended only on the halt-class\
+  \ path. *Instrument:*\n  read the three harness files; the ordering is visible at\
+  \ the post-run\n  block's call sites.\n- **SC-4 (structural)** — The three documentation\
+  \ surfaces state the gate's\n  scan coverage, the cap-hit exemption, the decision\
+  \ the gate accepts, and\n  the unmonitored path truthfully. *Instrument:* read `tests-v2/AGENTS.md`\n\
+  \  §10.7 and §14 and `skills/behavioral-testing/SKILL.md` rule 9.\n- **SC-5 (structural)**\
+  \ — The per-turn output cap's default is 4,000 on every\n  surface that sets it,\
+  \ and `2646-sc-cap-resume-probe.sh` still carries its\n  deliberate override. *Instrument:*\
+  \ grep every `OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX`\n  surface.\n\n| ID | Criterion\
+  \ | Class | Instrument |\n|----|-----------|-------|------------|\n| SC-1 | Resume\
+  \ message tail-derived in both paths; anchorless literal in comments only | structural\
+  \ | read + grep the two harness files |\n| SC-2 | Gate permits a `finish=length`\
+  \ cap-hit resume; still fails fast without it | structural | two synthetic homes\
+  \ through `with-test-home --resume-home` |\n| SC-3 | Gate's scan roots include the\
+  \ artifact directory; record before resume; decision on the halt path only | structural\
+  \ | read the three harness files |\n| SC-4 | The three documentation surfaces state\
+  \ the gate truthfully | structural | read the three surfaces |\n| SC-5 | Cap default\
+  \ 4,000; probe override untouched | structural | grep the cap surfaces |\n\n## Impact\n\
+  \n**Consumers.** Every behavioral scenario in `tests-v2/behaviors/`, and every\n\
+  behavioral criterion in the deck that is judged from a run — the criteria of\nthis\
+  \ repository's other issues included. A criterion that needs a run to\nsurvive its\
+  \ first turn is unmeasurable while the cap-hit resume is blocked.\n\n**Risk — the\
+  \ gate is a safety precondition.** The gate stops a resume whose\nhome has no valid\
+  \ determination, so that a run judged off-track does not\ncontinue. The exemption\
+  \ is narrow: it applies only to a home whose last\nassistant turn ended at the output\
+  \ cap, and the cap-resume ceiling bounds the\ncycle. The negative control in SC-2\
+  \ keeps the gate's blocking behavior\nobservable.\n\n**Blast radius.** `tests-v2/behaviors/helpers.sh`,\n\
+  `tests-v2/docker/docker-harness.sh`, `tests-v2/with-test-home`,\n`tests-v2/AGENTS.md`\
+  \ §10.7 and §14, `skills/behavioral-testing/SKILL.md`\nrule 9. Nothing else in the\
+  \ harness: the isolation contract, the default\nmodel, the change-control rules,\
+  \ and the per-turn output cap are unchanged.\n\n## Out of scope\n\n- The per-turn\
+  \ output cap's default and the probe scenario's deliberate\n  override.\n- The harness's\
+  \ isolation contract, its default model, and its change-control\n  rules.\n- The\
+  \ monitor's classification quality, the undetermined-cycle ceiling, and\n  the orchestrator's\
+  \ decision semantics — this change makes the existing\n  semantics reachable at\
+  \ the cap-hit resume, and does not change them.\n- The deck's own path-selection\
+  \ rules, which are the subject of\n  `.opencode#2657`.\n\n## Approach\n\nRepair\
+  \ the path rather than relax the gate. The resume message is composed\nfrom the\
+  \ session database the harness already exports, so the model resumes on\nthe recorded\
+  \ tail instead of re-deriving its history. The gate keeps its\nblocking rule and\
+  \ gains exactly one exemption, keyed on the same\n`finish=length` signal the harness\
+  \ already reads to detect the cap hit, so\nthe cap-hit resume is permitted while\
+  \ an unjustified resume still fails fast.\nThe launcher names the artifact directory\
+  \ among the gate's scan roots, so the\nrecord is found where it is written. The\
+  \ three documentation surfaces then\nstate what the code does — including the unmonitored\
+  \ path's real behavior.\n\n## Related\n\n- `.opencode#2657` — the deck's path-selection\
+  \ work, whose behavioral\n  criteria depend on this capability.\n- `.opencode#2456`\
+  \ — the determination record and the gate this change\n  extends.\n- `.opencode#2646`\
+  \ — the cap-resume mechanism whose anchorless default this\n  change replaces.\n\
+  \n---\n\nLocal artifacts: `.opencode/.issues/2663/`\n\n> Full spec and plan artifacts:\
+  \ https://github.com/michael-conrad/.opencode/tree/issues-data/2663/\n"
 created_at: '2026-10-24T04:57:41+00:00'
-updated_at: '2026-12-03T17:58:25+00:00'
+updated_at: '2026-12-03T19:03:18+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2663
-remote_url: git@github.com:michael-conrad/.opencode.git
+remote_url: https://github.com/michael-conrad/.opencode/issues/2663
 closed_at: '2026-10-30T02:31:50+00:00'
 close_reason: completed
