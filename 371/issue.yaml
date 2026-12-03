@@ -1,8 +1,73 @@
 title: '[SPEC-FIX] .opencode/.opencode/ path nesting — encode as guideline-level invariant
   with pre-creation guards'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Root Cause
+
+
+  Issues #351 and #358 fixed CWD anchoring in specific files (`helpers.sh`, `with-test-home`,
+  `hooks/pre-commit`, `hooks/pre-push`). But the underlying behavioral pattern persists:
+  the agent uses `.opencode/tmp` as a path when its workdir or CWD is already inside
+  `.opencode/`, creating `.opencode/.opencode/tmp/`.
+
+
+  This happened again during this session:
+
+
+  ```
+
+  workdir=/home/muksihs/git/opencode-config/.opencode
+
+  command: mkdir -p .opencode/tmp
+
+  resolved: .opencode/.opencode/tmp
+
+  ```
+
+
+  The fix-specs were applied to specific hook and script files but never encoded as
+  a guideline-level invariant that applies to ALL path composition. The agent doesn''t
+  have a rule that fires at path-creation time saying "check whether the resolved
+  path creates nesting before creating."
+
+
+  ## Fix Approach
+
+
+  1. **Add path resolution rule to `060-tool-usage.md` §2**: When workdir is set and
+  resolves to inside `.opencode/`, do NOT prefix paths with `.opencode/`
+
+  2. **Add a critical violation in `000-critical-rules.md`**: "Creating `.opencode/.opencode/`
+  directories is a CRITICAL GUIDELINE VIOLATION — this breaks the AI agent''s configuration
+  loading"
+
+  3. **Add a pre-creation guard**: Before any `mkdir`, `write`, or path-using operation,
+  verify that the resolved path does not create `.opencode/.opencode/` nesting
+
+  4. **Update `skill-creator`**: All new tools and skills must include a submodule-aware
+  path resolution step
+
+
+  ## Success Criteria
+
+
+  1. Agent does not create `.opencode/.opencode/` directories under any workdir configuration
+
+  2. `060-tool-usage.md` includes workdir-aware path resolution rules
+
+  3. `000-critical-rules.md` has critical violation prohibiting `.opencode/.opencode/`
+  creation
+
+  4. `skill-creator` includes submodule path awareness in its template
+
+  5. Behavioral enforcement test confirms agent uses correct relative paths from submodule
+  context
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)'
 created_at: '2026-12-03T19:31:35+00:00'
-updated_at: '2026-12-03T19:31:35+00:00'
+updated_at: '2026-12-03T19:31:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/371
