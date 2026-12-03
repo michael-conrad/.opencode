@@ -1,0 +1,8 @@
+title: '[SPEC] Standardize skill/sub-agent terminology: eliminate conflation between
+  "invoke", "call", "load", and "dispatch"'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:43:24+00:00'
+updated_at: '2026-12-03T19:43:24+00:00'
