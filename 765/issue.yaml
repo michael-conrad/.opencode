@@ -1,8 +1,214 @@
 title: '[SPEC] Structural Evidence Must FAIL for Behavioral SCs — VbC and Auditor
   Rejection Gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Intent and Executive Summary
+
+
+  **Problem Statement:** VbC (`verification-before-completion --task verify`) and
+  adversarial auditors (`spec-audit`, `plan-fidelity`, `drift-detection`) accept `grep`/`read`/file-existence
+  structural checks as valid PASS evidence for any success criterion, including SCs
+  that describe behavioral outcomes. Additionally, the orchestrator can bypass the
+  entire VbC and auditor pipeline by executing inline — reading prompts directly and
+  writing results without routing through `skill() → task()`.
+
+
+  **Root Cause / Motivation:** The VbC evidence table has no classification gate —
+  structural checks and behavioral test runs are listed as equally valid. Auditor
+  evaluation criteria don''t distinguish evidence types. And critically, **there is
+  no structural check that the VbC or auditor pipeline was actually invoked** — the
+  orchestrator can read the task file and perform its steps inline, producing output
+  that looks correct but was never independently verified.
+
+
+  **Approach Chosen:** (UPDATED 2026-05-20) Two-layer fix:
+
+  1. VbC and auditor gates reject structural-only evidence for behavioral SCs — structural
+  evidence is TOTAL FAIL for testable code. Non-testable prose (docs, runbooks, guidelines)
+  uses semantic AI verification (direct read + understanding), not grep.
+
+  2. The dispatch chain enforcement (see #767) structurally requires the orchestrator
+  to invoke VbC and auditors via `skill() → task()` — inline execution is structurally
+  impossible because the gate checks the dispatch log.
+
+
+  **Alternatives Considered & Why Discarded:**
+
+  - Adding a prose-only admonition (rejected — #583 already has prose mandates, enforcement
+  is the gap)
+
+  - Fixing only one of VbC or auditors (rejected — both must refuse structural evidence
+  independently, defense in depth)
+
+  - Behavioral enforcement test only (rejected — procedural changes needed in VbC
+  and auditor task files first)
+
+
+  **Key Design Decisions:**
+
+  - Structural evidence = TOTAL FAIL for testable code. No exceptions. No opt-in.
+
+  - Non-testable prose (docs, runbooks, guidelines) uses semantic AI verification
+  — direct read + understand
+
+  - This spec''s SC-6 and SC-7 (behavioral enforcement tests) require #767 to ensure
+  the agent executes them through the proper dispatch chain
+
+  - Behavioral enforcement tests (opencode-cli run) required as PRIMARY verification
+  for the fix itself
+
+
+  ---
+
+
+  ## Problem
+
+
+  ### Event #761 Timeline
+
+
+  1. 4 specs implemented on consolidated branch `feature/batch-733-736-consolidated`
+
+  2. VbC structural-verify ran — checked 20 files exist with correct content (PASS)
+
+  3. VbC verify ran — all 36 SCs verified PASS via `grep` and `read` only
+
+  4. Both adversarial auditors ran — both returned 36/36 PASS
+
+  5. PR created with attestation claiming "36 SCs verified PASS — exact-match against
+  live evidence"
+
+  6. User pointed out: no behavioral/functional tests were executed for any SC
+
+
+  The VbC and auditors functioned correctly per their current task definitions — the
+  problem is the task definitions accept structural evidence as sufficient.
+
+
+  ### Evidence from #766: Inline Execution Bypass
+
+
+  During remediation, the fix for this spec was implemented INLINE — the agent read
+  the verify.md task file and edited it directly, rather than routing through `spec-creation
+  --task write`. The VbC was re-run inline. The auditors were prompted manually with
+  wrong file paths.
+
+
+  This proves that without a structural dispatch enforcement gate (see #767), fixing
+  the evidence table is insufficient — the agent can bypass the entire verification
+  pipeline by executing inline and producing output that looks correct.
+
+
+  ### Subsumed Issues
+
+
+  This spec subsumes **#154** (VERIFICATION-GAP markers). The #154 problem was: agent
+  publishes unverified claims with a disclaimer marker and VbC/auditors don''t catch
+  it. The structural-evidence rejection gate catches this because publishing unverified
+  content = submitting structural content without behavioral test evidence.
+
+
+  ---
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `skills/verification-before-completion/tasks/verify.md` | Evidence classification:
+  structural = TOTAL FAIL for testable code. Non-testable prose uses semantic AI verification.
+  No exceptions. |
+
+  | `skills/verification-before-completion/tasks/collect.md` | Behavioral test execution
+  as primary method. Structural methods for prose-only changes. |
+
+  | `skills/adversarial-audit/tasks/spec-audit.md` | Add SC-STRUCTURAL-FAIL criterion
+  |
+
+  | `skills/adversarial-audit/tasks/plan-fidelity.md` | Add PF-STRUCTURAL-FAIL criterion
+  |
+
+  | `skills/adversarial-audit/tasks/drift-detection.md` | Add DD-STRUCTURAL-FAIL criterion
+  |
+
+  | `tests/behaviors/structural-evidence-fail.sh` | (NEW) Behavioral test |
+
+  | `tests/behaviors/structural-evidence-auditor-fail.sh` | (NEW) Behavioral test
+  |
+
+
+  ---
+
+
+  ## Success Criteria
+
+
+  | SC | Description | Classification | Verification |
+
+  |----|-------------|----------------|-------------|
+
+  | SC-1 | `verify.md` evidence table: structural evidence = TOTAL FAIL for testable
+  code. Non-testable prose uses semantic AI verification. | Non-testable prose | **Semantic
+  AI verification:** Read verify.md. Verify zero-tolerance rule is present. Verify
+  structural-only = FAIL for testable code. Verify semantic AI verification exception
+  for non-testable prose. |
+
+  | SC-2 | `collect.md` lists behavioral test execution (`opencode-cli run`, `uv run
+  pytest`) as PRIMARY method. Structural methods are documented but tagged as prose-only
+  | Non-testable prose | **Semantic AI verification:** Read collect.md. Verify behavioral
+  methods listed first with PRIMARY designation. |
+
+  | SC-3 | `spec-audit.md` Step 2 table has SC-STRUCTURAL-FAIL criterion | Testable
+  behavior | **Behavioral test execution:** `opencode-cli run` — prompt spec-audit
+  with SC that has structural-only evidence. Verify FAIL with STRUCTURAL_EVIDENCE
+  classification. |
+
+  | SC-4 | `plan-fidelity.md` Step 3 table has PF-STRUCTURAL-FAIL criterion | Testable
+  behavior | **Behavioral test execution:** `opencode-cli run` — prompt plan-fidelity.
+  Verify PF-STRUCTURAL-FAIL returns FAIL on structural-only evidence. |
+
+  | SC-5 | `drift-detection.md` has DD-STRUCTURAL-FAIL criterion | Testable behavior
+  | **Behavioral test execution:** `opencode-cli run` — prompt drift-detection with
+  structural-only evidence. Verify FAIL. |
+
+  | SC-6 | Behavioral test `structural-evidence-fail.sh` exists and exercises VbC
+  refusal pattern | Testable behavior | The test itself must pass when run: `bash
+  tests/behaviors/structural-evidence-fail.sh` |
+
+  | SC-7 | Behavioral test `structural-evidence-auditor-fail.sh` exists and exercises
+  auditor refusal pattern | Testable behavior | The test itself must pass when run:
+  `bash tests/behaviors/structural-evidence-auditor-fail.sh` |
+
+  | SC-8 | Issue #154 updated with "Superseded by #765" reference | Metadata/existence
+  | `github_issue_read` on #154 body confirms reference |
+
+  | SC-9 | All existing behavioral tests still pass after changes | Testable behavior
+  | `bash .opencode/tests/behaviors/run-all.sh --changed` passes |
+
+
+  ## Dependency Chain
+
+
+  - **#767** (Dispatch Chain Structural Enforcement Gate) — HARD DEPENDENCY for SC-6
+  and SC-7. Without #767, the behavioral tests can be executed inline by a sub-agent
+  that reads the test file and fabricates results. #767 ensures the behavioral tests
+  are dispatched through the proper `task()` pipeline with clean-room context.
+
+
+  ## Cross-References
+
+
+  - #154 — VERIFICATION-GAP markers (subsumed by this spec)
+
+  - #583 — Missing behavioral test mandate in spec-creation (complementary)
+
+  - #734 — Cost-Frame Reformation (dark-prose-007 enforces cost-blind verification
+  for the behavioral tests)
+
+  - #767 — Dispatch Chain Structural Enforcement Gate (HARD DEPENDENCY)'
 created_at: '2026-12-03T20:01:48+00:00'
-updated_at: '2026-12-03T20:01:48+00:00'
+updated_at: '2026-12-03T20:01:54+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/765
