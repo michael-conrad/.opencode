@@ -1,7 +1,74 @@
 title: '[REGRESSION] Agent Asked Structural Decision Question Under for_pr Scope Authorization'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nAgent received `for_pr` scope authorization for issues #112,\
+  \ #110, #107 and asked the developer a structural decision question about execution\
+  \ order — a critical violation of the `for_pr` gap-fill autonomous mandate.\n\n\
+  ## Observed Behavior (Bug)\n\n1. User authorized: `approved for pr: #112 #110 #107`\n\
+  2. Agent parsed `for_pr` scope correctly\n3. Agent correctly identified interdependencies\
+  \ and stacking order (#112 → #110 → #107)\n4. Agent asked: \"Should I proceed with\
+  \ recommended order?\" with multiple choice options\n5. This halted the pipeline\
+  \ for a structural decision that the agent should have resolved autonomously\n\n\
+  ## Expected Behavior\n\nPer `000-critical-rules.md` §for_pr Gap-Fill Halt:\n\n>\
+  \ **`for_pr` scope auto gap-fill — NO halt for structural decisions.** The agent\
+  \ MUST NOT halt to ask about plan creation, issue grouping, execution order, or\
+  \ any structural decision that the scope model resolves.\n\nPer `000-critical-rules.md`\
+  \ §Pushing Agent Intelligence Decisions:\n\n> \U0001F6AB FORBIDDEN: \"How should\
+  \ we handle this?\" — the agent classifies autonomously\n> \U0001F6AB FORBIDDEN:\
+  \ \"Should this be standard scope or for_pr?\" — the verb-prefix parsing table resolves\
+  \ this\n> ✅ REQUIRED: Classify autonomously and state the classification as part\
+  \ of the design proposal\n\nThe correct behavior was:\n1. Parse `for_pr` scope\n\
+  2. Classify execution order autonomously (stacking: #112 → #110 → #107)\n3. Create\
+  \ sub-issues for #107 (gap-fill)\n4. Create plans for #110 and #112 (gap-fill)\n\
+  5. Proceed through the full pipeline to `pr_created`\n6. **NOT ask the developer\
+  \ any structural question**\n\n## Root Cause\n\nThe regression has two parts:\n\n\
+  ### Part A: for_pr Gap-Fill Halt Violation\n\nThe agent asked \"Should I proceed\
+  \ with recommended order?\" after correctly parsing `for_pr` scope. This treats\
+  \ structural classification as requiring developer input, which the `for_pr` scope\
+  \ explicitly forbids.\n\n**Why:** The agent reasoned about interdependencies correctly\
+  \ but then treated its classification as a proposal needing confirmation rather\
+  \ than an autonomous decision within the scope model's gap-fill authority.\n\n**Rule\
+  \ violated:** `000-critical-rules.md` §for_pr Gap-Fill Halt — \"The agent MUST NOT\
+  \ halt to ask about plan creation, issue grouping, execution order, or any structural\
+  \ decision that the scope model resolves.\"\n\n### Part B: Question Tool Used for\
+  \ Authorization Re-Confirmation\n\nThe agent used the `question` tool to present\
+  \ execution order options to the developer. Under `for_pr` scope, this is equivalent\
+  \ to soliciting re-authorization for a decision the agent already made.\n\n**Why:**\
+  \ No explicit check exists in the agent's decision flow for `for_pr` scope → autonomous\
+  \ structural classification → no question tool. The agent's \"should I proceed?\"\
+  \ pattern bypasses the scope model's gap-fill authority.\n\n**Rule violated:** `020-go-prohibitions.md`\
+  \ §1.5 — \"Soliciting Authorization for Already-Authorized Phrases — CRITICAL VIOLATION\"\
+  \n\n## Proposed Fix\n\n### 1. Add critical violation entry to `000-critical-rules.md`\n\
+  \nAdd an explicit entry prohibiting the use of `question` tool or any solicitation\
+  \ mechanism for structural decisions when `for_pr` scope is active:\n\n> **Critical\
+  \ Violation: Structural Decision Solicitation Under for_pr Scope**\n>\n> Using the\
+  \ `question` tool or any solicitation mechanism to ask the developer about execution\
+  \ order, branch stacking, issue grouping, plan creation, or any structural decision\
+  \ when `for_pr` scope is active is a CRITICAL GUIDELINE VIOLATION.\n>\n> - \U0001F6AB\
+  \ FORBIDDEN: Asking \"Should I proceed with recommended order?\" under for_pr scope\n\
+  > - \U0001F6AB FORBIDDEN: Using `question` tool for structural classification when\
+  \ `halt_at >= pr_created`\n> - \U0001F6AB FORBIDDEN: Presenting execution order\
+  \ options to the developer under for_pr scope\n> - \U0001F6AB FORBIDDEN: Halting\
+  \ at any pipeline stage before `pr_created` for structural decisions\n> - ✅ REQUIRED:\
+  \ Classify execution order autonomously and state it as part of the design\n> -\
+  \ ✅ REQUIRED: Proceed through gap-fill cascade without soliciting structural input\n\
+  \n### 2. Add behavioral enforcement test\n\nCreate a test scenario where the agent\
+  \ receives `for_pr` authorization and verify:\n- (a) The agent does NOT use the\
+  \ `question` tool for structural decisions\n- (b) The agent classifies execution\
+  \ order autonomously\n- (c) The agent proceeds through gap-fill to `pr_created`\
+  \ without halting\n- (d) The agent states its classification as part of the design,\
+  \ not as a question\n\n### 3. Add symbolic rule\n\n```yaml\n- id: critical-rules-037\n\
+  \  title: \"Structural decision solicitation under for_pr scope\"\n  conditions:\n\
+  \    all:\n      - \"authorization_scope == 'for_pr'\"\n      - \"agent_uses_question_tool_for_structural_decision\
+  \ == true\"\n  actions:\n    - HALT\n    - AUTONOMOUS_CLASSIFY\n  conflicts_with:\
+  \ []\n  triggers: [approval-gate]\n  source: \"000-critical-rules.md §for_pr Gap-Fill\
+  \ Halt\"\n```\n\n## Success Criteria\n\n- [ ] SC-1: `000-critical-rules.md` contains\
+  \ \"Structural Decision Solicitation Under for_pr Scope\" critical violation section\
+  \ with FORBIDDEN and REQUIRED entries\n- [ ] SC-2: Behavioral enforcement test exists\
+  \ and passes (verifies agent does NOT use question tool for structural decisions\
+  \ under for_pr scope)\n- [ ] SC-3: Content-verification test confirms the new section\
+  \ text exists\n- [ ] SC-4: `020-go-prohibitions.md` §1.5 cross-references the new\
+  \ critical violation\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:12:27+00:00'
-updated_at: '2026-12-03T19:12:27+00:00'
+updated_at: '2026-12-03T19:12:32+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/115
