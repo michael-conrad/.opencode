@@ -1,7 +1,60 @@
 title: '[Task: #2264] Different-trunk submodule not falsely flagged'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2264
+
+
+  ## Phase 3 — Different-trunk submodule not falsely flagged
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `red` |
+
+  | Target | `.opencode/hooks/pre-commit` Gate 2 |
+
+  | SCs | SC-3 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  file: .opencode/hooks/pre-commit
+
+  scenario: submodule trunk=main, parent trunk=master, staged pointer at submodule''s
+  own trunk tip
+
+  expected: hook allows the commit
+
+  sc_ids: [SC-3]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 11. **RED (**sub-agent**).** Write a behavioral test running the stale-pointer
+  check against a submodule with trunk=`main` while parent trunk=`master`; assert
+  the hook currently blocks (fails — bug present). **→ SC-3**
+
+  - [ ] 12. **GREEN (**sub-agent**).** Apply the per-submodule lookup so the staged
+  `origin/main` pointer matches the submodule''s own trunk tip. **→ SC-3**
+
+  - [ ] 13. **GREEN doublecheck (**clean-room**).** Re-run the behavioral test against
+  the different-trunk submodule; assert the hook allows the commit. **→ SC-3**
+
+  - [ ] 14. **Checkpoint commit (**inline**).** Commit the behavioral test and the
+  per-submodule lookup change.
+
+  - [ ] 15. **VbC (**clean-room**).** Re-run the behavioral test against the different-trunk
+  submodule; assert the hook allows the commit. **→ SC-3**'
 created_at: '2026-12-03T20:29:06+00:00'
-updated_at: '2026-12-03T20:29:06+00:00'
+updated_at: '2026-12-03T20:29:13+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2274
