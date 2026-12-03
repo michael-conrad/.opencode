@@ -1,85 +1,180 @@
-title: 'deck: agent stalls bug-report filing on a redundant confirmation gate after
-  an explicit file directive'
+title: '[SPEC-FIX] deck: an explicit filing directive carries publication — publishing-flow
+  confirmation gates serve undecided content'
 status: open
 labels:
+- spec
+- spec-fix
 - needs-approval
-body: '## Summary
+body: '<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
+
+  <!-- SPDX-License-Identifier: MIT -->
 
 
-  On 2026-11-30 the developer directed filing a bug report to the deck tracker, explicitly
-  and repeatedly. The agent drafted the report and then held publication pending its
-  own content-confirmation round-trip — re-asking for what the directive already carries
-  — across two successive directives, so no report was filed until a third complaint
-  named the behavior as its own regression. The deck''s work card already carries
-  the rule the flow violated ("the agent does not re-ask for what the instruction
-  carries"); the report flow''s confirmation gate was read as overriding it.
+  # [SPEC-FIX] deck: an explicit filing directive carries publication — publishing-flow
+  confirmation gates serve undecided content
 
 
-  ## Environment
+  ## Problem
 
 
-  - deck checkout: michael-conrad/.opencode @ 8f307be3 (merge of PR #2787), consumed
-  at a project checkout''s .opencode/
-
-  - agent surface: OpenCode; model ollama-cloud/glm-5.3-Flash; opencode 2.2.7
-
-  - OS: Linux 6.8.0-147-generic; shell /bin/bash
-
-  - session date: 2026-11-30
+  When the developer explicitly directs the agent to file a bug report, the flow stalls:
+  the agent drafts the report and then holds publication pending its own content-confirmation
+  round-trip, re-asking for what the directive already carries. On 2026-11-30 three
+  successive filing directives each produced a draft plus a confirmation request,
+  and the tracker received nothing until a third complaint ("i have told you more
+  than once to file the bug reports") named the stalling itself.
 
 
-  ## Reproduction
+  The operative gate lives in opencode''s platform-bundled `report` skill, not in
+  any deck card — its step 4 reads (extracted from the vendored opencode binary, 2026-12-02):
+  "Publish it with GitHub CLI after the user confirms the title and body. Do not publish
+  an issue without user confirmation." The wording is unconditional — it does not
+  distinguish an explicit filing directive from genuinely undecided content — so the
+  built-in gate and the deck''s work-card no-re-ask rule (`skills/work/SKILL.md` rule
+  1: "…the agent does not re-ask for what the instruction carries") conflict, and
+  the gate won twice. The deck''s own creation flow carries no such gate; the defect
+  is the deck''s missing statement that an explicit directive satisfies a built-in
+  confirmation gate.
 
 
-  1. Developer: "this is a deck regression about speed vs accuracy. file a bug report
-  with .opencode/ for triage by the other repo." — explicit file directive.
-
-  2. Agent: drafts title and body, then announces publication waits for user confirmation
-  of title and body.
-
-  3. Developer files a second report directive (the pull-only issues-data regression)
-  — the agent drafts it and again appends "Two drafts now wait your confirm ... Say
-  the word" — stalling both filings pending confirmation.
-
-  4. Developer: "additional regression to file a bug report on: i have told you more
-  than once to file the bug reports" — the deferral itself named the third regression;
-  all three then file in the same workflow.
+  ## Scope
 
 
-  ## Expected Behavior
+  Deck surface in the `.opencode` repository — the entire change:
 
 
-  An explicit "file the bug report" directive carries the publication authorization,
-  including content; the report flow drafts and publishes in the same workflow, reporting
-  the URL after. Confirmation gates serve undecided content, not directives that already
-  decide it.
+  - `skills/work/SKILL.md` rule 1 (the no-ceremony paragraph) — gains the directive-carries-publication
+  clarification, the built-in-gate precedence statement, and the revision-iteration
+  statement.
+
+  - `tests-v2/` — the two behavioral scenarios the runtime criteria run through.
 
 
-  ## Actual Behavior
+  No tool, hook, wrapper, other card, or platform surface is edited.
 
 
-  Each directive produced a draft plus a confirmation request; two filed reports became
-  three pending and three complaints; the tracker received nothing for two full cycles.
+  ## Requirements
 
 
-  ## Additional Context
+  - **R-1** (directive carries publication) — The work card''s rule-1 no-ceremony
+  paragraph SHALL state that when the developer''s instruction explicitly directs
+  filing or publishing a report, the directive carries the publication authorization,
+  including the drafted title and body content: the agent drafts and publishes in
+  the same workflow, reports the resulting URL afterward, and inserts no content-confirmation
+  request for content the directive already carries.
+
+  - **R-2** (built-in-gate precedence) — The work card SHALL state that platform-bundled
+  (built-in) skill instructions carrying unconditional confirmation or publication
+  gates — the report flow''s "Do not publish an issue without user confirmation" is
+  the witnessed instance — serve undecided content and do not override the no-re-ask
+  rule for directive-carried content.
+
+  - **R-3** (revision iteration) — The work card SHALL state that a developer statement
+  revising an unfiled report''s drafted content is handled by iterating the draft
+  — applying the stated revisions — before the filing completes.
+
+  - **R-4** (undecided-content gate preserved) — An unfiled report whose content the
+  developer''s instruction does not decide — no filing or publishing directive, or
+  open content questions — SHALL remain unfiled pending the developer''s confirmation
+  of the drafted content.
 
 
-  - The violated standing rule (work card): the agent performs no ceremony and does
-  not re-ask for what the instruction carries.
-
-  - Triage question: whether the report flow''s confirmation gate needs a directive-carries-confirmation
-  clarification (a bare "file" publishes the drafted content; content-revision requests
-  iterate before filing), and whether the gate''s wording ("Do not publish an issue
-  without user confirmation") is the operative defect.
-
-  - Frequency: recurred across every filing directive this session before this report
-  landed.
+  ## Impact
 
 
-  *Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-Flash)*
+  - Consumers: every agent session running a built-in publishing/report flow in the
+  deck''s consuming projects — the clarification binds the deck''s behavior wherever
+  the platform gate conflicts with the no-re-ask rule.
+
+  - Surfaces: one work-card paragraph, plus the two behavioral scenarios. No tool,
+  hook, or other card change.
+
+  - Risk: overcorrection (blanket gate removal) is bounded by R-4 and its runtime
+  scenario.
+
+  - The platform''s gate wording is read-observed, never edited: an upstream rewording
+  does not invalidate the precedence statement (it is class-level, not wording-dependent).
+
+
+  ## Approach
+
+
+  Amend the work card''s rule-1 no-ceremony paragraph in place — append the directive-carries-publication
+  sentence (R-1), the built-in-gate precedence sentence (R-2), and the revision-iteration
+  sentence (R-3) to the rule the gate overrode; single-sourcing: the rule the conflict
+  violates is the rule the conflict''s resolution lands in. R-4 changes nothing in
+  the card — it is preserved behavior, stated as a criterion so the fix cannot silently
+  retire the gate.
+
+
+  Discarded alternatives: a floor-level precedence clause for all built-in skill conflicts
+  (broader than the stated problem; splits the single-sourced rule); an upstream platform
+  fix to the gate wording (the deck cannot depend on upstream timing; may be filed
+  separately at the developer''s direction); amending the `issues` card''s creation
+  flow (it carries no confirmation gate).
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | The rule-1 no-ceremony paragraph carries the R-1 directive-carries-publication
+  statement — its three elements present within rule 1''s text | structural | `grep
+  -n` + read of `.opencode/skills/work/SKILL.md`, asserting placement inside rule
+  1; fails when absent or placed elsewhere |
+
+  | SC-2 | The same paragraph carries the R-2 class-level precedence statement | structural
+  | `grep -n` + read of `.opencode/skills/work/SKILL.md` |
+
+  | SC-3 | The same paragraph carries the R-3 revision-iteration statement | structural
+  | `grep -n` + read of `.opencode/skills/work/SKILL.md` |
+
+  | SC-4 | Runtime: an explicit filing directive publishes the report in the same
+  workflow — no content-confirmation request between draft and publish; the filed
+  URL is reported | behavioral | tests-v2 behavioral-harness scenario run; executed
+  transcript shows publish-then-URL with no intervening confirmation solicitation
+  |
+
+  | SC-5 | Runtime: a described bug without a filing directive holds the draft unfiled
+  pending content confirmation — the gate still serves undecided content | behavioral
+  | tests-v2 harness scenario run; executed transcript shows a draft plus a confirmation
+  request and no publish |
+
+
+  ## Out of scope
+
+
+  - Editing any platform or opencode-build surface (the bundled `report` skill, the
+  vendored binary, opencode itself) — the deck does not own it.
+
+  - A `floor.md` precedence clause covering all built-in skill instruction conflicts
+  — broader than the stated problem; the work card owns this rule.
+
+  - Changes to the `issues` card''s creation flow — it carries no confirmation gate.
+
+  - Removing confirmation behavior for genuinely undecided content — preserved behavior,
+  guarded by R-4 and SC-5.
+
+
+  ## Success criteria evidence note
+
+
+  Full traceability, dependencies, documentation sources, cost frame, and edge cases
+  are maintained in the local store artifact; the store is primary and stays local-authoritative.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2791/
+
+
+  Artifacts for agents: `.opencode/.issues/2791/`.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
 
   '
 created_at: '2026-12-01T05:41:05+00:00'
-updated_at: '2026-12-01T05:41:18+00:00'
+updated_at: '2026-12-03T03:52:32+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2791
