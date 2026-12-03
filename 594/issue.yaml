@@ -2,7 +2,6 @@ number: 594
 title: '[SPEC] Phase-level plans with TDD as mandate (not micromanagement script)'
 status: closed
 labels:
-- needs-approval
 - spec
 - writing-plans
 - plan-autonomy
@@ -265,7 +264,7 @@ body: '## Objective
 
   - No external dependencies — all files are in `michael-conrad/.opencode`'
 created_at: '2026-05-15T05:47:12Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:47:47+00:00'
 remote_issue: 594
 remote_url: https://github.com/michael-conrad/.opencode/issues/594
 promoted_at: '2026-08-27T03:25:11.774777+00:00'
