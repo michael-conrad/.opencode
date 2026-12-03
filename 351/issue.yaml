@@ -1,8 +1,44 @@
 title: '[SPEC-FIX] Relative Path CWD Bug in Behavioral Test Infrastructure Creates
   Nested .opencode/ Directory'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe behavioral test infrastructure (`helpers.sh` → `with-test-home`\
+  \ → `opencode-cli run`) creates a nested `.opencode/.opencode/` directory when CWD\
+  \ diverges from project root, causing total AI agent failure by breaking the skill\
+  \ loading system.\n\n## Root Cause\n\nTwo runtime scripts use relative paths with\
+  \ no CWD anchoring:\n\n1. **`.opencode/tests/behaviors/helpers.sh:15`** — `BEHAVIOR_LOG_DIR`\
+  \ defaults to a bare relative path:\n   ```\n   BEHAVIOR_LOG_DIR=\"${BEHAVIOR_LOG_DIR:-.opencode/tmp/behavior-test-$(date\
+  \ +%Y%m%d-%H%M%S)}\"\n   ```\n   This resolves relative to CWD. When CWD is `.opencode/`,\
+  \ it creates `.opencode/.opencode/tmp/`.\n\n2. **`.opencode/tests/with-test-home:162`**\
+  \ — The wrapped command dispatch inherits CWD:\n   ```\n   env -i HOME=\"$TEST_HOME\"\
+  \ ... \"$@\"\n   ```\n   No `cd \"$PROJECT_DIR\"` before dispatching `opencode-cli\
+  \ run`, so the CLI starts with the caller's CWD.\n\nWhen CWD is `.opencode/` (which\
+  \ can happen when behavioral tests are run from within that directory), the chain\
+  \ creates `.opencode/.opencode/tmp/`, and `opencode-cli run` then resolves instruction\
+  \ paths like `.opencode/AGENTS.md` relative to CWD as `.opencode/.opencode/AGENTS.md`\
+  \ (missing), breaking the entire skill loading system.\n\n## Fix Approach\n\nTwo-line\
+  \ mechanical fix — no behavioral logic changes.\n\n**File 1: `.opencode/tests/behaviors/helpers.sh:15`**\n\
+  \nMake the `BEHAVIOR_LOG_DIR` default use the already-computed `PROJECT_DIR`:\n\
+  ```\n-BEHAVIOR_LOG_DIR=\"${BEHAVIOR_LOG_DIR:-.opencode/tmp/behavior-test-$(date\
+  \ +%Y%m%d-%H%M%S)}\"\n+BEHAVIOR_LOG_DIR=\"${BEHAVIOR_LOG_DIR:-$PROJECT_DIR/.opencode/tmp/behavior-test-$(date\
+  \ +%Y%m%d-%H%M%S)}\"\n```\n\n**File 2: `.opencode/tests/with-test-home:162`**\n\n\
+  Anchor CWD to project root before dispatching the wrapped command:\n```\n+cd \"\
+  $PROJECT_DIR\"\n env -i HOME=\"$TEST_HOME\" ... \"$@\"\n```\n\nBoth `PROJECT_DIR`\
+  \ variables already exist in their respective files and are correctly computed via\
+  \ walk-up logic.\n\n## Success Criteria\n\n- SC-1: Behavioral test infrastructure\
+  \ functions correctly when called from a non-project-root CWD\n- SC-2: No nested\
+  \ `.opencode/.opencode/` directory is created during behavioral test execution\n\
+  - SC-3: Existing behavioral tests continue to pass unchanged\n- SC-4: `opencode-cli\
+  \ run` correctly resolves skill/guideline paths regardless of caller CWD\n\n**Fix**:\
+  \ 2 files, 2 lines | **Type**: runtime path anchoring | **Risk**: minimal (mechanical,\
+  \ PROJECT_DIR already computed correctly)\n\n## Files Changed\n\n| File | Line |\
+  \ Change |\n|------|------|--------|\n| `.opencode/tests/behaviors/helpers.sh` |\
+  \ 15 | Use `$PROJECT_DIR` prefix for BEHAVIOR_LOG_DIR default |\n| `.opencode/tests/with-test-home`\
+  \ | 162 | `cd \"$PROJECT_DIR\"` before dispatching wrapped command |\n\n## Regression\
+  \ Impact\n\nThe PROJECT_DIR walk-up logic is identical in both files and has been\
+  \ verified correct for the normal case (CWD = project root). The fix only changes\
+  \ behavior when CWD ≠ project root, which is currently a silent failure mode. No\
+  \ existing test paths change.\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
 created_at: '2026-12-03T19:29:50+00:00'
-updated_at: '2026-12-03T19:29:50+00:00'
+updated_at: '2026-12-03T19:29:57+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/351
