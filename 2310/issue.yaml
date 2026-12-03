@@ -1,4 +1,83 @@
 labels:
 - approved-for-pr
 - spec-cleared
-updated_at: '2026-08-21T05:19:53+00:00'
+updated_at: '2026-12-03T18:59:11+00:00'
+body: '> **Full spec and artifacts: [`.opencode/.issues/2310/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2310)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2310/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  `build_pair_mode_resume()` in `scripts/session_context_triggers.py` line 70 runs
+  `git diff --stat origin/dev..HEAD`. Repos using trunk-based development on `master`
+  or `main` (with `dev` removed) cause this command to fail, so the pair-mode resume
+  trigger silently omits its diff-stat summary.
+
+
+  ## Scope
+
+
+  - Resolve the trunk branch dynamically via `git remote show origin` HEAD branch
+  in `build_pair_mode_resume()`.
+
+  - Add a `get_default_branch()` helper with a `main` fallback when the remote HEAD
+  branch cannot be resolved.
+
+  - Preserve existing pair-mode resume behavior (summary appended only when a diff
+  exists).
+
+  - Keep the `build_pair_mode_resume(branch: str) -> str` signature and trigger structure
+  unchanged.
+
+
+  **Out of scope:**
+
+  - Feedback boundary detection (`check_feedback_in_recent_commits`) — unchanged.
+
+  - Nested opencode detection (`has_nested_opencode`) — unchanged.
+
+  - Trigger emitter structure and exit codes — unchanged.
+
+  - Any other hardcoded refs — only the diff-stat ref is addressed.
+
+
+  ## Approach
+
+
+  Add a `get_default_branch()` helper that parses the `HEAD branch:` line from `git
+  remote show origin` output, falling back to `main` on any failure. `build_pair_mode_resume()`
+  uses the resolved branch to compute the diff stat, replacing the hardcoded `origin/dev`.
+  The fix reuses the existing `run_git()` helper, follows the canonical trunk-resolution
+  pattern already present in 5 task files, and introduces no external dependencies
+  (PEP 723 `dependencies = []` preserved).
+
+
+  ## Impact
+
+
+  - **Risk: Remote HEAD branch unresolvable** — mitigated by the `main` fallback.
+
+  - **Risk: Local-only repo (no remote)** — mitigated by omitting the diff stat gracefully
+  via `run_git()` returning `None`.
+
+  - **Risk: Behavior regression in pair-mode resume** — mitigated by preserving the
+  existing summary-append-only-when-diff-exists logic and keeping the function signature
+  unchanged.
+
+
+  **Dependencies:** Canonical trunk-resolution pattern in `.opencode/skills/completion-core/completion-core.md`
+  and 4 other task files (satisfied).
+
+
+  **Call to action:** Review and approve this spec for implementation.
+
+  '
+status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2310
