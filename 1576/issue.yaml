@@ -4,4 +4,57 @@ labels: []
 status: closed
 closed_at: '2026-10-07T12:53:31+00:00'
 close_reason: completed
-updated_at: '2026-10-07T12:53:31+00:00'
+updated_at: '2026-12-03T18:47:51+00:00'
+body: '## Observed Behavior
+
+
+  Running `./.opencode/tools/local-issues link --help` returns:
+
+
+  ```
+
+  Error: invalid issue number
+
+  ```
+
+
+  Running `./.opencode/tools/local-issues link` returns:
+
+
+  ```
+
+  Error: issue number required
+
+  ```
+
+
+  Neither invocation shows usage/help text.
+
+
+  ## Expected Behavior
+
+
+  `--help` should print the `link` subcommand''s usage: required arguments, optional
+  flags, and examples.
+
+
+  ## Steps to Reproduce
+
+
+  1. `./.opencode/tools/local-issues link --help`
+
+  2. Observe: `Error: invalid issue number`
+
+
+  ## Component
+
+
+  `.opencode/tools/local-issues` — `link` subcommand
+
+
+  ## Severity
+
+
+  Medium — blocks automated sub-issue linking workflows. User must guess argument
+  format.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1576
