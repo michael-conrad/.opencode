@@ -4,3 +4,13 @@ number: 1332
 title: '[Task: #1324] Phase 7 — Update test infrastructure'
 github_url: https://github.com/michael-conrad/.opencode/issues/1332
 status: closed
+body: '**Parent Plan:** #1324
+
+
+  Update test infrastructure:
+
+  - Update `test-pep723-tools.sh` — remove `gitbucket-api` from validation list
+
+  - Update any other test references to the bespoke tool'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1332
+updated_at: '2026-12-03T18:42:50+00:00'
