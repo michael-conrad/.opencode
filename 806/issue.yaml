@@ -2,7 +2,6 @@ number: 806
 title: '[SPEC] Phase 2: Bright-Line Audit — Rewrite All Guidelines'
 status: closed
 labels:
-- needs-approval
 - spec
 body: '# [SPEC] Phase 2: Bright-Line Audit — Rewrite All Guidelines
 
@@ -555,7 +554,7 @@ body: '# [SPEC] Phase 2: Bright-Line Audit — Rewrite All Guidelines
 
   🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-05-22T02:42:47Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:49:14+00:00'
 remote_issue: 806
 remote_url: https://github.com/michael-conrad/.opencode/issues/806
 promoted_at: '2026-08-27T03:25:12.101491+00:00'
