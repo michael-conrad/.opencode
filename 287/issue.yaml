@@ -1,7 +1,19 @@
 title: 'Phase 8: Clean Up 060-tool-usage.md — Remove Superseded Lazy-Loading Section'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Update or remove §0 "Lazy-Loaded Guidelines" in 060-tool-usage.md — superseded by
+  universal progressive disclosure from Phases 2-5. Replace with a one-line reference
+  to the guideline index at `.opencode/guidelines/INDEX.md`.
+
+
+  Depends on Phase 5 (session-enforcement plugin must handle progressive disclosure
+  for all guidelines before the old section can be removed).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:23:45+00:00'
-updated_at: '2026-12-03T19:23:45+00:00'
+updated_at: '2026-12-03T19:23:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/287
