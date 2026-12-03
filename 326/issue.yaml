@@ -1,8 +1,56 @@
 title: '[PHASE] Guideline & Enforcement Test Update — Update 210-scripting.md and
   tests for root-guard mandate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 3 of #320
+
+
+  **Parent Plan:** #320 — Walk-up root detection loops — add filesystem-root guards
+  and migrate .git-walking files
+
+
+  **Parent Spec:** #317 — Walk-up root detection loops lack filesystem-root guard
+
+
+  ### Scope
+
+
+  Update the canonical guideline and enforcement test to mandate root-guards.
+
+
+  ### Dependencies
+
+
+  Depends on **BOTH** Phase 1 and Phase 2 completing first.
+
+
+  #### Item 3.1 — Update `guidelines/210-scripting.md`
+
+
+  Acceptance Criteria:
+
+  - **SC-3.1a**: Canonical shell walk-up pattern includes root-guard check
+
+  - **SC-3.1b**: Canonical Python walk-up pattern includes root-guard check
+
+  - **SC-3.1c**: Prohibited Patterns section explicitly lists missing root-guard as
+  prohibited
+
+
+  #### Item 3.2 — Update `tests/test-pep723-tools.sh`
+
+
+  Acceptance Criteria:
+
+  - **SC-3.2a**: Enforcement test detects missing root-guard in walk-up loops
+
+  - **SC-3.2b**: Enforcement test passes against files with root-guard present
+
+
+  ---
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:27:02+00:00'
-updated_at: '2026-12-03T19:27:02+00:00'
+updated_at: '2026-12-03T19:27:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/326
