@@ -1,7 +1,45 @@
 title: '[PHASE 2] Convert parent repo to submodule'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 1 Complete ✅
+
+
+  Tracked `.opencode/` removed from `snea-shoebox-editor` and replaced with submodule
+  pointer.
+
+
+  **Verification:**
+
+  - Feature branch: `feature/opencode-submodule` pushed to origin
+
+  - `.opencode/` removed: 446 tracked files deleted from index (64,086 deletions)
+
+  - `.gitmodules` created with `[submodule "opencode-config"]` entry
+
+  - Submodule mode: `160000` confirmed via `git ls-files --stage`
+
+  - No orphaned tracked `.opencode/` files remain
+
+  - Submodule checkout: all 446 files present in `.opencode/`
+
+  - PR created: Brothertown-Language/snea-shoebox-editor#1271 targeting `dev`
+
+
+  **Note on PR creation:** PR #1271 was created during the implementation workflow.
+  It is ready for human review and merge.
+
+
+  Phase 3 (Verification & Documentation) is blocked until PR #1271 is merged to `dev`.
+
+
+  ---
+
+
+  **Cross-Ref:** Brothertown-Language/snea-shoebox-editor#1267 (original issue — refiled
+  here)
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/kimi-k2.6:cloud)'
 created_at: '2026-12-03T19:06:40+00:00'
-updated_at: '2026-12-03T19:06:40+00:00'
+updated_at: '2026-12-03T19:06:44+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/18
