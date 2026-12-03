@@ -1,7 +1,54 @@
 title: '[PLAN] Inject tool listing via session-init'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan for [SPEC] #1038\n\n### Items\n\n**Item A: Add ## Agent Tools emission\
+  \ to session-init** (SC-1, SC-3)\n\nAffected file: `.opencode/tools/session-init`\n\
+  \nRED phase:\n- Verify current session-init has NO `## Agent Tools` section:\n \
+  \ `uv run --script .opencode/tools/session-init 2>/dev/null | grep -q '## Agent\
+  \ Tools'` → expect exit 1\n- If CURRENTLY passes (section exists), something is\
+  \ wrong — HALT and report contamination\n- On expected FAIL (exit 1): proceed to\
+  \ GREEN\n\nGREEN phase:\n- Add `get_tools_help()` function to session-init that\
+  \ runs `./.opencode/tools/help` via subprocess with 30s timeout\n- Add `## Agent\
+  \ Tools` emission block after `## Repo Information` section in main()\n- Verify\
+  \ SC-1: `uv run --script .opencode/tools/session-init 2>/dev/null | grep -A 30 '##\
+  \ Agent Tools'` — output contains tool listing\n- If verification FAILS (no ## Agent\
+  \ Tools in output): diagnose (subprocess error? wrong path?) and re-attempt. After\
+  \ 2 failures: HALT with diagnostic output.\n\nREFACTOR:\n- Run `uv run --script\
+  \ .opencode/tools/session-init 2>/dev/null` and visually confirm no regressions\
+  \ in Developer, Email, Git branch, ## Repo Information output\n- If any of those\
+  \ sections are missing or malformed: rollback and re-attempt\n- If the help tool\
+  \ call throws (permission denied, file not found): fall back to emitting a static\
+  \ message \"Tools help unavailable\" — do NOT let session-init crash\n\n**Item B:\
+  \ Add content-verification SC-3 to test-enforcement** (SC-3)\n\nAffected file: `.opencode/tests/test-enforcement.sh`\n\
+  \nRED phase:\n- Verify current test-enforcement.sh has NO `session-init-agent-tools`\
+  \ scenario:\n  `grep 'session-init-agent-tools' .opencode/tests/test-enforcement.sh`\
+  \ → expect exit 1\n- If it already exists (contamination): HALT and report\n\nGREEN\
+  \ phase:\n- Add SCENARIOS entry: `SCENARIOS[\"session-init-agent-tools\"]=\"Does\
+  \ tools/session-init emit a ## Agent Tools section with tool listing?\"`\n- Add\
+  \ to FILE_SCENARIO_MAP for tools/session-init: append `session-init-agent-tools`\
+  \ to the space-separated list\n- Verify content-verification passes after GREEN:\n\
+  \  Run `grep 'session-init-agent-tools' .opencode/tests/test-enforcement.sh` — expect\
+  \ exit 0 with match\n- If grep fails: the entry wasn't added correctly — re-attempt\n\
+  \nREFACTOR:\n- Run `grep -c 'session-init-agent-tools' .opencode/tests/test-enforcement.sh`\
+  \ — expect ≥ 2 (one SCENARIOS entry, one FILE_SCENARIO_MAP entry)\n\n**Item C: Update\
+  \ behavioral test prompt for SC-2** (SC-2)\n\nAffected file: `.opencode/tests/behaviors/tool-injection-red.sh`\n\
+  \nRED phase:\n- Verify current prompt is `\"what tools are preferred to grep, cat,\
+  \ find, sed\"` — confirm via grep\n- This prompt will be evaluated by clean-room\
+  \ semantic inspector for SC-2 after GREEN\n\nGREEN phase:\n- The prompt `\"what\
+  \ tools are preferred to grep, cat, find, sed\"` remains unchanged (spec says it\
+  \ still works)\n- No file changes needed — the behavioral difference comes from\
+  \ session-init injection (Item A), not the test script\n\nREFACTOR:\n- No changes\
+  \ needed — behavioral test is artifact-only generator\n\n### Remediation Protocol\n\
+  \nFor ANY SC verification that FAILS during the pipeline:\n1. Diagnose root cause\
+  \ (is it the code change? the test? the environment?)\n2. Attempt fix and re-verify\n\
+  3. If 2+ remediation attempts fail: HALT with full diagnostic output\n4. Do NOT\
+  \ proceed past a failed verification gate\n\n### SC-to-Item Mapping\n\n| SC | Item\
+  \ | Verification Type |\n|----|------|-------------------|\n| SC-1 | Item A | `string`\
+  \ — grep session-init output |\n| SC-2 | Item C | `behavioral` — clean-room semantic\
+  \ inspection |\n| SC-3 | Item B | `string` — content-verification grep |\n\n###\
+  \ Dependency Order\n\nItem A must complete before Item B (B tests A's output). Item\
+  \ C is independent of A — the test already exists, the behavioral difference comes\
+  \ from session-init injection at runtime, not from test script changes."
 created_at: '2026-12-03T20:14:44+00:00'
-updated_at: '2026-12-03T20:14:44+00:00'
+updated_at: '2026-12-03T20:14:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1040
