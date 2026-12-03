@@ -1,7 +1,339 @@
 title: '[SPEC] New Skill Creation Protocol — dark-prose-aware skill templates'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] New Skill Creation Protocol — dark-prose-aware skill templates
+
+
+  ## Prerequisites
+
+
+  - **#627** — Dark Prose Reference Card (Selection Matrix, pattern definitions, anti-pattern
+  rules)
+
+  - **#641** — Dark Prose Compliance Gate (adversarial-audit compliance task)
+
+  - **#625** — Skill body confirmshaming (establishes Persona prose pattern)
+
+  - **#643** — Backfill (all existing task files brought to standard)
+
+
+  ## Problem
+
+
+  #627 Section 8 defines how to add new *patterns* (dark-prose-006+) but does not
+  define how to create a new skill that conforms to existing dark prose standards.
+  The Selection Matrix tells an implementer *which* pattern to use per content type,
+  but there is no structured workflow or template that produces a new skill with consistent
+  identity-framing from the start.
+
+
+  Currently, creating a new skill (via `skill-creator`) produces a minimal template
+  with section stubs:
+
+
+  ```markdown
+
+  ## Overview
+
+
+  [description]
+
+
+  ## Persona
+
+
+  [role description]
+
+
+  ## Tasks
+
+
+  [table]
+
+
+  ## Invocation
+
+
+  [instructions]
+
+  ```
+
+
+  The implementer then manually adds dark prose per the Selection Matrix — a process
+  that relies on the implementer remembering to consult #627, apply the correct pattern
+  per section, avoid blame-adjacent language, and verify against the compliance gate.
+  In practice, this produces inconsistent results and requires multiple audit cycles.
+
+
+  ## Solution
+
+
+  This spec does NOT prescribe exact prose. It does NOT say "add this confirmshaming
+  sentence to the Persona." It defines the **intent, constraints, and verification
+  criteria** that an implementing AI agent must analyze and apply autonomously using
+  the dark prose guidelines as its source of truth.
+
+
+  ### Principle
+
+
+  The implementing agent must:
+
+  1. Load and read the relevant sections of #627 (dark prose reference card)
+
+  2. For each content type in the new skill, determine the correct pattern from the
+  Selection Matrix
+
+  3. Generate appropriate identity-framing prose for each section using the canonical
+  formulas from #627 Section 3
+
+  4. Self-verify against anti-pattern rules (no blame-adjacent, no competing standards)
+
+  5. Run the compliance gate (#641) to confirm
+
+
+  The spec defines WHAT the output must satisfy — not HOW to write it.
+
+
+  ### Content Type Mapping (from #627 Selection Matrix)
+
+
+  When creating a new skill, these content types are generated:
+
+
+  | Skill Section | #627 Content Type | Pattern Required | Implementer''s Task |
+
+  |--------------|-------------------|-----------------|-------------------|
+
+  | SKILL.md Overview | SKILL.md Overview section | Procedural only (no dark prose)
+  | Write neutral procedural description of what the skill does |
+
+  | SKILL.md Persona | SKILL.md Persona section | Confirmshaming (dark-prose-001)
+  | Generate a role name + focus statement + consequence-assertion closing sentence
+  using the 001 formula |
+
+  | SKILL.md `description` field | YAML frontmatter description | Confirmshaming (dark-prose-001)
+  | Append a closing sentence following the pattern from #622 Change 3 |
+
+  | Task file ## Purpose | Task file headers | Goal hijacking (dark-prose-002) | Add
+  identity-frame language to the purpose paragraph |
+
+  | Task file ## Entry Criteria | Task file headers | Goal hijacking (dark-prose-002)
+  | Add verification-fusion framing to header |
+
+  | Task file ## Exit Criteria | Task file headers | Goal hijacking (dark-prose-002)
+  | Add verification-fusion framing to header |
+
+  | Task file section intros | Task file headers | Confirmshaming (dark-prose-001)
+  | Add consequence-assertion to prose paragraphs before step lists |
+
+  | Task file procedure steps | — | Procedural only | No dark prose — keep step-by-step
+  instructions factual |
+
+
+  ### Template Evolution
+
+
+  The current `skill-creator` template is extended to include **annotation comments**
+  that tell the implementing agent which pattern to apply where, rather than pre-populated
+  prose:
+
+
+  ```markdown
+
+  ---
+
+  name: skill-name
+
+  description: [description]. <!-- Append confirmshaming closing sentence per #622
+  Change 3 -->
+
+  type: [discipline-enforcing|operational]
+
+  ---
+
+  ```
+
+
+  ```markdown
+
+  ## Overview
+
+
+  [Procedural description of what this skill does. No dark prose.]
+
+
+  ## Persona
+
+
+  [Identity-framed role description following dark-prose-001 formula:
+
+  - Role name (e.g., "X Specialist")
+
+  - Focus statement
+
+  - Consequence-assertion closing sentence
+
+  See #627 Section 3 dark-prose-001 formula.]
+
+  ```
+
+
+  The annotations are **not instructions to the implementer** — they are references
+  to the source guidelines that the implementer must consult and apply autonomously.
+
+
+  ### Workflow
+
+
+  When `skill-creator` creates a new skill:
+
+
+  1. Generate structure with annotation comments as shown above
+
+  2. Implementer reads #627 Selection Matrix and Section 3 formulas
+
+  3. Implementer generates prose for each annotated section
+
+  4. Implementer runs `adversarial-audit --task dark-prose-compliance` on each generated
+  file
+
+  5. If compliance gate passes → commit. If fails → revise and re-verify.
+
+
+  ### Implementation Guidance for the Implementer
+
+
+  The following is NOT a step-by-step procedure. It is context for the implementing
+  agent to understand what the template annotations mean:
+
+
+  **Persona formula (dark-prose-001):**
+
+  The confirmshaming pattern follows `[Professional identity claim] + [Action without
+  skill] means [quality consequence]`. For a persona, this translates to: a role statement,
+  a focus statement, then a sentence about what happens when the skill''s discipline
+  is skipped.
+
+
+  Example (for context — not a template to copy):
+
+  - role: "Bug Investigator"
+
+  - focus: "reproduce first, diagnose root cause, then fix — never guess"
+
+  - consequence: "Patching without diagnosis is guessing — systematic debugging finds
+  root causes, guesswork produces recurrent failures."
+
+
+  The implementing agent MUST derive its own prose from the #627 formulas — not copy
+  examples from other skills.
+
+
+  **Anti-pattern rules (mandatory):**
+
+  - No blame-adjacent language: "you chose to skip", "you are lazy", "cutting corners",
+  "could not be bothered"
+
+  - No competing standards: exactly one pattern per location (confirmshaming OR goal
+  hijacking OR authority frame — never mixed)
+
+  - Proportional consequences: a skipped verification means unverified results, not
+  project destruction
+
+  - Positive identity anchoring: describe what professional agents achieve, not what
+  bad agents do
+
+
+  ## Files Changed
+
+
+  - `.opencode/skills/skill-creator/tasks/create.md` — Replace section stub text with
+  annotated template showing pattern references
+
+
+  The existing task file template is already a stub generator. The change replaces
+  inline stub text with annotation comments that reference #627.
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | `skill-creator/tasks/create.md` template includes annotation comments referencing
+  #627 for Persona, description field, Purpose, Entry Criteria, Exit Criteria, and
+  section intros | Read template — each content type from the mapping table has a
+  corresponding annotation comment |
+
+  | SC-2 | Annotation comments reference the correct dark prose pattern per #627 Selection
+  Matrix — confirmshaming for Persona, goal hijacking for task headers, procedural-only
+  for Overview | Cross-reference each annotation against #627 Section 2 |
+
+  | SC-3 | Annotation comments do NOT contain pre-written dark prose — only references
+  to #627 and formula names | grep for confirmshaming sentences, identity-frame language,
+  or consequence-assertion patterns in annotation comments returns 0 |
+
+  | SC-4 | Overview section annotation explicitly states "no dark prose" — prevents
+  accidental application | Read Overview annotation |
+
+  | SC-5 | Procedure step lists have no annotation — implementer leaves them as procedural
+  only | Read step list section annotations — none present or explicitly marked procedural
+  |
+
+  | SC-6 | No blame-adjacent patterns in any annotation text | grep for blame patterns
+  on create.md returns 0 |
+
+  | SC-7 | Behavioral test: agent using skill-creator to generate a new skill consults
+  #627 and produces prose that passes the compliance gate (#641) | Run opencode-cli
+  run ''Create a new skill called performance-profiling with tasks for collect, analyze,
+  report'' → assert the generated files pass `adversarial-audit --task dark-prose-compliance`
+  |
+
+
+  ## Risk Analysis
+
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | Agent ignores annotations and writes default neutral prose | Medium | Medium —
+  new skill lacks dark prose | SC-7 behavioral test catches this. Compliance gate
+  (#641) blocks non-compliant prose. |
+
+  | Agent copies example prose from other skills instead of deriving from #627 formulas
+  | Medium | Medium — prose is derivative, not original | SC-7 test must verify the
+  generated prose is NOT identical to any existing skill''s prose. The test includes
+  a uniqueness check against a corpus of existing Persona texts. |
+
+  | Annotation comments are mistaken for implementation instructions | Low | High
+  — agent treats "see #627" as "skip" | SC-3 ensures annotations contain no executable
+  instruction (no "add this", "replace with", "insert"). Only references to #627.
+  |
+
+  | New skill has no task files (reference-only skill) | Low | Low — empty template
+  still valid | The template should have conditional sections. If task count is 0,
+  task-related annotations are absent. |
+
+
+  ## Out of Scope
+
+
+  - Changes to the SKILL.md format or structure — template sections remain as-is
+
+  - Pre-populated dark prose — annotations are references, not prose
+
+  - Behavioral compliance gate creation — covered by #641
+
+  - Pattern definition — covered by #627
+
+  - Existing skill backfill — covered by #643
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:52:40+00:00'
-updated_at: '2026-12-03T19:52:40+00:00'
+updated_at: '2026-12-03T19:52:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/644
