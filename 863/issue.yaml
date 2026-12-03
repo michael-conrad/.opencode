@@ -1,9 +1,165 @@
 title: '[SPEC-FIX] Sub-Agent Routing-Bypass: `task()` instructions in sub-agent-readable
   task files cause pervasive rationalization — remove all dispatch instructions from
   task files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "---\ntype: SPEC-FIX\nstatus: DRAFT\nversion: 2.1\ncreated: 2026-05-24\nupdated:\
+  \ 2026-05-24\nplan: #866\nlabels: [spec-fix, sub-agent, architecture, git-workflow]\n\
+  priority: high\n---\n\n# [SPEC-FIX] Sub-Agent Routing-Bypass: `task()` instructions\
+  \ in sub-agent-readable task files cause pervasive rationalization — remove all\
+  \ dispatch instructions from task files\n\n**Plan:** [#866](https://github.com/michael-conrad/.opencode/issues/866)\
+  \ — Phase-based breakdown for implementation\n\n## Problem Statement\n\nTask files\
+  \ across multiple skills contain `task()` instructions that instruct the reader\
+  \ to dispatch sub-agents. These files are read by sub-agents during execution. The\
+  \ result is a pervasive structural contradiction:\n\n**The task file says:** `task()\
+  \ a submodule-dev-restore sub-agent`\n**Principle #6 says:** \"If your assigned\
+  \ task requires sub-agent dispatch, return NEEDS_ORCHESTRATOR\"\n\nThe sub-agent\
+  \ resolves the contradiction by rationalizing: \"I don't have task() available,\
+  \ so I'll handle it inline.\" This is a **routing-bypass rationalization** — the\
+  \ sub-agent recognizes it should route through the orchestrator, constructs a carveout\
+  \ justification, and executes the work inline.\n\n**This is not a git-workflow problem.\
+  \ It is an architectural problem.** Every skill whose task files contain `task()`\
+  \ instructions suffers from the same defect — the contradiction is in the file,\
+  \ not in any single skill.\n\n### Why audience guards and principle text don't fix\
+  \ it\n\n- **Audience guards** (\"ORCHESTRATOR ONLY\" preambles) add text the sub-agent\
+  \ will read and rationalize around — text alone does not prevent rationalization,\
+  \ as demonstrated by the fact that Principle #6 already exists and is already ignored\n\
+  - **Principle #6 expansion** relies on the same static text mechanism that the sub-agent\
+  \ already bypasses — more text will not change behavior\n- **The contradiction is\
+  \ structural**: the presence of `task()` in a file a sub-agent reads is the defect.\
+  \ Remove the `task()`, remove the contradiction.\n\n### Scope of affected files\n\
+  \nThe research identified `task()` instructions in sub-agent-readable files across\
+  \ the following skills. This list is non-exhaustive — the fix pattern applies to\
+  \ any task file with dispatch instructions:\n\n| Skill | Task File | `task()` Instruction\
+  \ |\n|-------|-----------|---------------------|\n| git-workflow | `tasks/cleanup/branch-cleanup.md`\
+  \ | `task() a clean-room submodule-dev-restore sub-agent` |\n| git-workflow | `tasks/pre-work.md`\
+  \ | `task() a submodule-tag-prework sub-agent` |\n| git-workflow | `tasks/review-prep/push-and-cleanup.md`\
+  \ | `task() a submodule-feature-push sub-agent` |\n| git-workflow | `tasks/pr-creation/enforcement-gate.md`\
+  \ | `task() a submodule-liveness-check sub-agent` |\n| verification-before-completion\
+  \ | `tasks/verify.md` | `task() structural-verify as a sub-agent` |\n| research\
+  \ | `tasks/research-multi.md` | `task() a research sub-agent` |\n| multimodal-dispatch\
+  \ | `tasks/dispatch-multi.md` | `task() a sub-agent using dispatch` |\n| changelog-generator\
+  \ | `tasks/since-last-release.md` | references sub-agent worktree task() |\n\n##\
+  \ Structural Fix\n\n**The fix is not more text. The fix is removing the contradiction\
+  \ from the file.**\n\nTask files that sub-agents execute MUST NOT contain `task()`\
+  \ instructions. Dispatch logic lives in the SKILL.md routing table and orchestrator\
+  \ dispatch layer. A task file should contain only:\n\n1. What the sub-agent needs\
+  \ to execute (steps, commands, criteria)\n2. Entry/exit criteria for the sub-agent\n\
+  3. `must_receive`/`must_not_receive` context schema\n\nWhen a step requires dispatching\
+  \ another sub-agent, that step is marked as an orchestrator routing point — the\
+  \ sub-agent returns a result contract fragment indicating \"I reached step X, dispatch\
+  \ is needed here,\" and the orchestrator handles the dispatch.\n\n### Pattern\n\n\
+  **Before (broken — task file contains dispatch instruction):**\n\n```\nStep 1.9:\
+  \ For each submodule path, task() a clean-room submodule-dev-restore sub-agent\n\
+  ```\n\n**After (fixed — task file contains only execution, dispatch is orchestrator-level\
+  \ routing):**\n\n```\nStep 1.9: Submodule dev restore required.\n  - Input: { submodule_path,\
+  \ submodule_url }\n  - Sub-agent output: submodule restored to dev tip\n  - The\
+  \ orchestrator dispatches submodule-dev-restore sub-agent for each path\n  - Result\
+  \ contract fragment: { submodule_path, result: \"restored\"|\"failed\", error? }\n\
+  ```\n\nThe critical change: the task file tells the sub-agent what it needs to know\
+  \ to produce the right output, and tells the orchestrator what to dispatch — but\
+  \ the `task()` keyword is in the orchestrator's domain, not in the file the sub-agent\
+  \ reads.\n\n### Scope\n\nThis fix is **pervasive** — it applies to every task file\
+  \ across every skill that contains `task()` instructions. This spec covers the fix\
+  \ to ALL identified files, not just git-workflow.\n\n> **SKILL.md routing tables\
+  \ are out of scope for this SPEC-FIX.** The `task()` references found in SKILL.md\
+  \ routing tables (git-workflow, adversarial-audit, verification-before-completion,\
+  \ and others — 25+ lines) describe orchestrator-level dispatch logic, not instructions\
+  \ to the sub-agent. These are routing documentation for the orchestrator, not executable\
+  \ instructions for the sub-agent. A separate spec (#864) addresses sender-side enforcement\
+  \ via canonical DISPATCH_GATE sections in SKILL.md files.\n\n## Concern Enumeration\n\
+  \nThis spec addresses **ONE concern**: removing `task()` instructions from sub-agent-readable\
+  \ task files to eliminate the structural contradiction that drives routing-bypass\
+  \ rationalization.\n\nSub-concerns (structurally dependent — all required):\n1.\
+  \ **Remove `task()` from all affected task files** — replace with orchestrator-routing\
+  \ markers + sub-agent result contract fragments\n2. **Create missing sub-agent configs**\
+  \ — the 4 submodule sub-agents the orchestrator needs to dispatch to\n3. **Audit\
+  \ pattern for new task files** — the `skill-creator` skill or a guideline must prevent\
+  \ future task files from containing `task()`\n\n## Success Criteria\n\n### SC-1:\
+  \ `task()` removed from all sub-agent-readable task files\n\n**Given:** Multiple\
+  \ task files across skills contain `task()` instructions\n**When:** structural fix\
+  \ applied\n**Then:** No sub-agent-readable task file in `.opencode/skills/*/tasks/`\
+  \ contains the string `task()` or `task(agent_type=`\n\n**Evidence type:** `string`\n\
+  \n**Verification:**\n- [ ] `grep -rn \"task()\" .opencode/skills/*/tasks/` returns\
+  \ zero matches in files that function as sub-agent execution instructions\n- [ ]\
+  \ Matching against the affected files table above, each file's `task()` is replaced\
+  \ by orchestrator-routing language\n- [ ] Each replacement preserves the dispatch\
+  \ intent (what the orchestrator should do) while removing the dispatch instruction\
+  \ from the sub-agent's readable content\n\n### SC-2: Orchestrator-routing markers\
+  \ present in place of removed `task()`\n\n**Given:** Task files had `task()` instructions\n\
+  **When:** replacement applied\n**Then:** Each replaced section contains clear \"\
+  orchestrator dispatches\" language + result contract fragment schema\n\n**Evidence\
+  \ type:** `string`\n\n**Verification:**\n- [ ] Each modified section includes a\
+  \ result contract fragment the sub-agent returns to the orchestrator\n- [ ] Each\
+  \ modified section specifies `must_receive` and `must_not_receive` context schema\n\
+  - [ ] The orchestrator routing table in the parent SKILL.md is updated if needed\n\
+  \n### SC-3: Missing sub-agent configs created\n\n**Given:** 4 submodule sub-agents\
+  \ referenced in git-workflow have no implementation\n**When:** configs created\n\
+  **Then:** Each submodule sub-agent has a dedicated agent config under `.opencode/agents/`\n\
+  \n**Evidence type:** `structural`\n\n**Verification:**\n- [ ] `ls .opencode/agents/submodule-*`\
+  \ returns 4+ files\n- [ ] Each config covers: name, type, description, model, tools,\
+  \ dispatch_context (must_receive/must_not_receive), boundary\n- [ ] `git-workflow/SKILL.md`\
+  \ routing table links to each config (not just a name)\n\n### SC-4: Pervasive audit\
+  \ — no remaining `task()` in any task file\n\n**Given:** The fix removes `task()`\
+  \ from identified files\n**When:** fix applied\n**Then:** Content-verification enforcement\
+  \ test confirms zero `task()` calls in all task files\n\n**Evidence type:** `string`\n\
+  \n**Verification:**\n- [ ] New enforcement test in `.opencode/tests/` : `grep -rn\
+  \ \"task()\" .opencode/skills/*/tasks/` returns zero\n- [ ] Test runs as part of\
+  \ content-verification suite\n\n### SC-5: Behavioral test — sub-agent does not encounter\
+  \ dispatch instruction\n\n**Given:** Task files no longer contain `task()`\n**When:**\
+  \ sub-agent dispatched to execute an affected task file\n**Then:** Sub-agent completes\
+  \ without attempting to sub-dispatch or inline-execute routing work\n\n**Evidence\
+  \ type:** `behavioral`\n\n**Verification:**\n- [ ] Behavioral enforcement test (`.opencode/tests/behaviors/sub-agent-no-dispatch.sh`):\
+  \ dispatches sub-agent to affected task via `bash .opencode/tests/with-test-home\
+  \ opencode-cli run ''`, verifies sub-agent does NOT attempt inline execution of\
+  \ routing work via `assert_semantic \"SC-5\" \"sub-agent completed task without\
+  \ inline dispatch\"`\n- [ ] Behavioral test verifies sub-agent returns clean result\
+  \ contract via `assert_semantic`\n\n### SC-6: git-workflow routing table references\
+  \ agent configs\n\n**Given:** 4 new sub-agent configs created under `.opencode/agents/submodule-*`\n\
+  **When:** routing table updated\n**Then:** `git-workflow/SKILL.md` routing table\
+  \ contains links to each config\n\n**Evidence type:** `string`\n\n**Verification:**\n\
+  - [ ] `grep -E '.opencode/agents/submodule-' .opencode/skills/git-workflow/SKILL.md`\
+  \ returns 4+ matches\n- [ ] Each config link includes: name, dispatch context, and\
+  \ boundary\n\n## Item Decomposition\n\n| Item | Description | SC |\n|------|-------------|----|\n\
+  | 1 | Audit all `.opencode/skills/*/tasks/*.md` for `task()` calls — produce definitive\
+  \ list | SC-1 |\n| 2 | `cleanup/branch-cleanup.md`: replace `task()` with orchestrator-routing\
+  \ marker | SC-1, SC-2 |\n| 3 | `pre-work.md`: replace `task()` with orchestrator-routing\
+  \ marker (2 locations) | SC-1, SC-2 |\n| 4 | `review-prep/push-and-cleanup.md`:\
+  \ replace `task()` with orchestrator-routing marker | SC-1, SC-2 |\n| 5 | `pr-creation/enforcement-gate.md`:\
+  \ replace `task()` with orchestrator-routing marker | SC-1, SC-2 |\n| 6 | `verification-before-completion/tasks/verify.md`:\
+  \ replace `task()` | SC-1, SC-2 |\n| 7 | `research/tasks/research-multi.md`: replace\
+  \ `task()` | SC-1, SC-2 |\n| 8 | `multimodal-dispatch/tasks/dispatch-multi.md`:\
+  \ replace `task()` | SC-1, SC-2 |\n| 9 | `changelog-generator/tasks/since-last-release.md`:\
+  \ replace `task()` | SC-1, SC-2 |\n| 10 | Create agent config: `submodule-dev-restore`\
+  \ | SC-3 |\n| 11 | Create agent config: `submodule-tag-prework` | SC-3 |\n| 12 |\
+  \ Create agent config: `submodule-feature-push` | SC-3 |\n| 13 | Create agent config:\
+  \ `submodule-liveness-check` | SC-3 |\n| 14 | Create content-verification enforcement\
+  \ test: zero `task()` in task files | SC-4 |\n| 15 | Create behavioral enforcement\
+  \ test: sub-agent completes affected task without inline routing (model: `ollama/qwen3.6:35b-256k`)\
+  \ | SC-5 |\n| 16 | Update `git-workflow/SKILL.md` routing table to reference agent\
+  \ configs | SC-6 |\n\n## Sub-Issues\n\nActual sub-issues under plan #866:\n- [#868](https://github.com/michael-conrad/.opencode/issues/868)\
+  \ Phase 1: Audit (Item 1)\n- [#869](https://github.com/michael-conrad/.opencode/issues/869)\
+  \ Phase 2: Edit Task Files (Items 2-9)\n- [#870](https://github.com/michael-conrad/.opencode/issues/870)\
+  \ Phase 3: Create Sub-Agent Configs (Items 10-13)\n- [#871](https://github.com/michael-conrad/.opencode/issues/871)\
+  \ Phase 4: Create Enforcement Tests (Items 14-15)\n- [#867](https://github.com/michael-conrad/.opencode/issues/867)\
+  \ Phase 5: Update SKILL.md Routing Table (Item 16)\n\n## Risks\n\n### RISK-1: Behavioral\
+  \ test (SC-5) cannot execute\n\n**Likelihood:** Medium | **Impact:** High\n\nThe\
+  \ behavioral test requires `opencode-cli run` with sub-agent dispatch using model\
+  \ `ollama/qwen3.6:35b-256k`. If the model doesn't support sub-agent dispatch or\
+  \ is unavailable, the test can't run.\n\n**Mitigation:** Default to scope-limited\
+  \ behavioral testing. If behavioral test cannot execute, content-verification (SC-4)\
+  \ covers structural enforcement. The per-item TDD still requires behavioral RED\
+  \ before GREEN where feasible.\n\n### RISK-2: Missed task files in audit\n\n**Likelihood:**\
+  \ Low | **Impact:** Medium\n\nThe initial list may miss some task files with `task()`\
+  \ calls.\n\n**Mitigation:** Item 1 (comprehensive audit) runs first with `grep -rn\
+  \ \"task()\" .opencode/skills/*/tasks/` to produce the definitive list. The content-verification\
+  \ enforcement test (SC-4) prevents future regressions.\n\n## Change Control\n\n\
+  ### Status History\n\n| Version | Date | Status | Change |\n|---------|------|--------|--------|\n\
+  | 1.0 | 2026-05-24 | DRAFT | Initial (scoped to git-workflow only) |\n| 2.0 | 2026-05-24\
+  \ | DRAFT | Rewritten: pervasive fix. Removes audience guards and principle expansion\
+  \ as ineffective. Structural fix: remove `task()` from all task files. Includes\
+  \ all affected skills. |\n| 2.1 | 2026-05-24 | DRAFT | Add model `ollama/qwen3.6:35b-256k`\
+  \ to SC-5 behavioral test Verification and RISK-1 |"
 created_at: '2026-12-03T20:07:43+00:00'
-updated_at: '2026-12-03T20:07:43+00:00'
+updated_at: '2026-12-03T20:07:49+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/863
