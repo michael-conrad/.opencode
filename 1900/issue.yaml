@@ -134,7 +134,7 @@ body: "# Plan: Pre-Response Gate Restructure\n\n**Issue:** #1900\n**Status:** Dr
   \ → 7 files | ✅ |\n| default.txt Pre-Response Gate at lines 5-16 | Spec §Root Cause\
   \ Analysis | ✅ |\n| spec-audit.md Step 0a at lines 90-92 | Spec §Proposed Changes\
   \ | ✅ |\n| AGENTS.md Step 1 at lines 30-40 | Spec §Root Cause Analysis | ✅ |\n"
-updated_at: '2026-12-03T17:53:49+00:00'
+updated_at: '2026-12-03T18:53:07+00:00'
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -144,3 +144,4 @@ sweep_evidence: 'Targets retired old-deck ceremony: the live prompts/default.txt
   is gone, and live AGENTS.md is a pointer-only file with no ''Evaluate the user message''
   Step 1. The restructuring work has no remaining target in the live deck.'
 github_url: https://github.com/michael-conrad/.opencode/issues/1900
+remote_url: https://github.com/michael-conrad/.opencode/issues/1900
