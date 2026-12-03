@@ -1,7 +1,46 @@
 title: '[PLAN] Fix _resolve_repo_name resolution (#1127)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan for #1127 (Fix _resolve_repo_name)
+
+
+  Source spec: #1131
+
+
+  ## Phases
+
+
+  ### Phase 1: Implement the fix
+
+
+  **Item:** Change `_resolve_repo_name()` to resolve from CWD instead of script path.
+
+
+  **File:** `tools/local-issues:1167-1180`
+
+
+  **Change:**
+
+  1. Replace the script-path-based `.gitmodules` walk with a CWD-based `.git` walk
+
+  2. Walk up from CWD, look for `.git` (dir or file with `gitdir:`)
+
+  3. Return the parent directory name of the first `.git` found
+
+
+  **Verification:**
+
+  - Run `local-issues create --number 0 --title "test-local-issues-repo" --dry-run`
+  from root → should use `opencode-config`
+
+  - Run `local-issues create --number .opencode#0 --title "test-submodule" --dry-run`
+  → should use `.opencode`
+
+
+  Labels: `plan`, `fix`
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:19:02+00:00'
-updated_at: '2026-12-03T20:19:02+00:00'
+updated_at: '2026-12-03T20:19:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1132
