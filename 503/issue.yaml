@@ -1,7 +1,11 @@
 title: '[PLAN-PHASE] Phase 2: Create tasks/anti-patterns.md for TDD'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Completed via PR #515. `tasks/anti-patterns.md` exists with 5 anti-patterns
+  and alternatives, language-agnostic.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:41:13+00:00'
-updated_at: '2026-12-03T19:41:13+00:00'
+updated_at: '2026-12-03T19:41:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/503
