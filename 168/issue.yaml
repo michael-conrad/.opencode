@@ -1,4 +1,38 @@
 number: 168
 title: 'SPEC: .opencode/tools/plan — unified-planning PEP 723 tool'
-labels: '[[{"name": "[SPEC]", "color": "ededed", "description": ""}]"'
+labels: []
 status: closed
+body: "**Parent Plan:** #159\n**Phase:** 6\n\n## Objective\n\nAdd behavioral and content-verification\
+  \ enforcement tests to prevent regression recurrence.\n\n## Tests to Add\n\n1. `.opencode/tests/behaviors/mandatory-skill-invocation.sh`\
+  \ — Verify agent mandates TDD/audit skills (Phase 1)\n2. `.opencode/tests/behaviors/build-test-gate.sh`\
+  \ — Verify agent mandates build/test before completion (Phase 4)\n3. `.opencode/tests/behaviors/live-output-verification.sh`\
+  \ — Verify agent performs live verification for runnable artifacts (Phase 4)\n\n\
+  ## Tasks\n\n### RED Phase (Test First)\n1. **Write test integration test** — Create\
+  \ `.opencode/tests/behaviors/enforcement-suite-complete.sh` that:\n   - Runs `bash\
+  \ .opencode/tests/behaviors/run-all.sh --list`\n   - Verifies all 10+ behavioral\
+  \ tests are present and listed\n   - **Expected behavior:** Test suite lists all\
+  \ tests from Phases 0-6\n   - FAILS if any test is missing from the suite\n2. **Verify\
+  \ RED state** — Run test, confirm FAIL (tests don't exist yet)\n3. **Commit test**\
+  \ — `git add .opencode/tests/behaviors/enforcement-suite-complete.sh`, commit: `test(#168):\
+  \ RED phase - enforcement test suite`\n\n### GREEN Phase (Implementation)\n4. **Consolidate\
+  \ all behavioral tests from Phases 0-5:**\n   - phase0-audit-artifacts.sh (Phase\
+  \ 0)\n   - mandatory-invocation.sh (Phase 1)\n   - task-file-thickness.sh (Phase\
+  \ 2)\n   - skill-card-diagrams.sh (Phase 2.5)\n   - deliverable-diagrams.sh (Phase\
+  \ 2.6)\n   - dispatch-chain-gates.sh (Phase 3)\n   - build-test-gate.sh (Phase 4)\n\
+  \   - live-output-verification.sh (Phase 4)\n   - critical-violation-enforcement.sh\
+  \ (Phase 5)\n5. **Update run-all.sh** to include all tests\n6. **Verify GREEN state**\
+  \ — Run test from Step 1, confirm PASS (all tests listed and runnable)\n7. **Commit\
+  \ implementation** — `git add .opencode/tests/behaviors/`, commit: `feat(#168):\
+  \ GREEN phase - complete enforcement test suite`\n\n### REFACTOR Phase (Cleanup)\n\
+  8. **Run full behavioral suite** — `bash .opencode/tests/behaviors/run-all.sh`,\
+  \ confirm all tests PASS\n9. **Commit refactor** — If any cleanup needed: `refactor(#168):\
+  \ <description>`\n\n## Success Criteria\n\n- [ ] RED behavioral test written and\
+  \ verified FAILING\n- [ ] All 9 behavioral tests from Phases 0-5 consolidated\n\
+  - [ ] GREEN behavioral test PASSING (full suite runs, all tests listed)\n- [ ] Tests\
+  \ integrated into behaviors/run-all.sh\n\n## RED/GREEN Test Mapping\n\n- **RED:**\
+  \ `.opencode/tests/behaviors/enforcement-suite-complete.sh` — verifies all tests\
+  \ exist and are listed\n- **GREEN:** All 9 behavioral tests consolidated and runnable\n\
+  - **REFACTOR:** Full behavioral suite passes\n\n---\n\nSTATUS: 1.4 (REVISED - NEEDS\
+  \ APPROVAL)\n\nCo-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/168
+updated_at: '2026-12-03T18:38:23+00:00'
