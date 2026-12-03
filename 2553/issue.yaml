@@ -3,8 +3,50 @@ title: '[SPEC-FIX] Test-contract currency: behavior changes update dependent tes
 status: closed
 labels:
 - SPEC-FIX
-body: ''
+body: '> **Full spec and artifacts:** [`.opencode/.issues/{N}/`](https://github.com/michael-conrad/.opencode/tree/issues-data/{N})
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/{N}/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Summary
+
+
+  The trunk test suite has been red since the #2546 merge (`8f59c96b`, issue #2543)
+  and the #2490 deck rip: PR #2546 removed `.counter`/`_next_number` per its spec
+  but left `tests/test_local_issues/test_counter_targeting.py` in the suite; the #2490
+  attic removed `skills/skill-creator/scripts/validate_skill_cards.py` but left `tests/test_skill_creator/test_condensation_gate.py`
+  (a RED-phase test for a gate never implemented); `test_validate_yaml_scoped.py::test_scoped_fail_fast_on_absent_target`
+  still asserts the pre-#2543 fail-fast contract the tool no longer honors. PR #2552
+  inherited and shipped this failing suite — the PR-completion invariant ("full test
+  suite ran this session") passed a red suite through because the failures pre-existed
+  and no card requires remediating or dispositioning them.
+
+
+  ## Fix direction
+
+
+  1. **Deck cards:** `implement` / `references/implementation-workflow.md` and `git-workflow-pr`
+  carry the test-contract-currency rule — a behavior change updates its dependent
+  tests in the same cycle, and the full suite must be green (failures remediated or
+  dispositioned via a filed fix) before PR creation; pre-existing red is a defect
+  to file, never a pass-through.
+
+  2. **Tests:** delete the two obsolete test files (counter targeting; condensation
+  gate), update the scoped-validate absent-target test to the #2543 contract (exit
+  0 + `no-local-records:`).
+
+
+  Stacked onto `feature/2548-issues-store-friction` / PR #2552.
+
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)'
 created_at: '2026-10-07T19:10:50+00:00'
-updated_at: '2026-12-03T17:56:49+00:00'
+updated_at: '2026-12-03T19:01:20+00:00'
 closed_at: '2026-10-07T19:15:13+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2553
