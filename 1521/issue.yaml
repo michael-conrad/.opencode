@@ -8,4 +8,30 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: 'pr-creation-workflow retired (live: git-workflow-pr)'
 closed_at: '2026-10-05T00:00:00+00:00'
-updated_at: '2026-12-03T17:52:56+00:00'
+updated_at: '2026-12-03T18:46:38+00:00'
+body: '## Defects
+
+
+  - D2 FAIL — description "asking about when to create a PR" doesn''t enumerate TDT''s
+  pre-pr-checklist/sub-issue-collection/completion tasks
+
+  - D3 INCOMPLETE — omits mandatory authorization verification language
+
+
+  ## Current → Proposed
+
+
+  **Current:** "Use when asking about when to create a PR or whether PR creation is
+  authorized. Every PR MUST be an authorized, intentional delivery."
+
+
+  **Proposed:** "Use when verifying authorization state via pre-pr checklist and sub-issue
+  collection before creating any PR — always verify authorization state first."
+
+
+  ## Required Action
+
+
+  Update `.opencode/skills/pr-creation-workflow/SKILL.md` frontmatter `description`
+  field with proposed text.'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1521
