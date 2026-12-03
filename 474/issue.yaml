@@ -1,7 +1,165 @@
 title: 'Phase 5: Enforcement Tests'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Phase 5: Enforcement Tests
+
+
+  Parent: #469 ([PLAN] Consolidate Auditor Skills)
+
+
+  ## STATUS: 1.0 (NEEDS APPROVAL)
+
+
+  ## Why this phase exists
+
+
+  Verification. Behavioral tests enforce that the unified architecture works correctly
+  across all touchpoints, consensus gates, and deprecation paths.
+
+
+  ## What it must accomplish
+
+
+  - Create 15 behavioral test scenarios under `tests/behaviors/scenarios/`
+
+  - Test: unified invocation (`--task audit --type spec-audit`)
+
+  - Test: cleanroom dispatch (scan sub-agent has no verifier context)
+
+  - Test: consensus gates (PASS/FAIL/DISAGREE outcomes)
+
+  - Test: pipeline touchpoints (7 integration tests)
+
+  - Test: deprecated skill redirect
+
+  - Test: bidirectional finding handling
+
+
+  ## How to verify completion
+
+
+  - **SC-5-1:** Test count: `ls .opencode/tests/behaviors/scenarios/*-audit-*.sh |
+  wc -l` returns 15
+
+  - **SC-5-2:** Behavioral tests: `bash .opencode/tests/behaviors/run-all.sh --tag
+  audit` returns 0
+
+  - **SC-5-3:** Content check: all 15 test files present and properly formatted
+
+  - **SC-5-4:** Coverage: all 8 touchpoints + unified invocation + cleanroom + consensus
+  + deprecation + bidirectional tested
+
+
+  ## What could go wrong
+
+
+  - **Risk-5-1:** Behavioral test returns INCONCLUSIVE → escalate per #296 protocol
+
+  - **Risk-5-2:** Touchpoint integration test fails → verify dispatch context and
+  audit_phase
+
+  - **Risk-5-3:** Deprecated skill redirect not triggered → check SKILL.md deprecation
+  error
+
+
+  ## Dependencies
+
+
+  Phases 1-4 (infrastructure, deprecation, integration, rules must be in place).
+
+
+  ## Concern Boundary
+
+
+  **Leaving:** Enforcement rule definitions (Phase 4 complete)
+
+  **Entering:** Verification (behavioral enforcement of architecture)
+
+  **Handoff:** All tests must pass before merging
+
+
+  ## Files Affected
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/tests/behaviors/scenarios/audit-unified-invocation.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-cleanroom-dispatch.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-consensus-pass.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-consensus-fail.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-consensus-disagree.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-spec-creation.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-plan-creation.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-sub-issue.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-coherence.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-implementation.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-pr-creation.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-touchpoint-post-merge.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-deprecated-redirect.sh` | Create |
+
+  | `.opencode/tests/behaviors/scenarios/audit-bidirectional-finding.sh` | Create
+  |
+
+  | `.opencode/tests/behaviors/scenarios/audit-multi-type-invocation.sh` | Create
+  |
+
+
+  ## Test Scenarios
+
+
+  1. **Unified invocation**: `adversarial-audit --task audit --type spec-audit` dispatches
+  correctly
+
+  2. **Cleanroom dispatch**: scan sub-agent receives no verifier context
+
+  3. **Consensus PASS**: both auditors return PASS → finding confirmed
+
+  4. **Consensus FAIL**: any auditor returns FAIL → finding flagged
+
+  5. **Consensus DISAGREE**: auditors disagree → presented with revision options
+
+  6. **Touchpoint 1**: spec-creation invokes spec-audit automatically
+
+  7. **Touchpoint 2**: writing-plans invokes plan-fidelity + concern-separation
+
+  8. **Touchpoint 3**: issue-operations invokes concern-separation
+
+  9. **Touchpoint 4**: divide-and-conquer invokes coherence
+
+  10. **Touchpoint 5**: verification-before-completion invokes cross-validate
+
+  11. **Touchpoint 6**: pr-creation-workflow invokes spec-summary
+
+  12. **Touchpoint 7**: git-workflow invokes closure-verification
+
+  13. **Deprecated redirect**: `/skill spec-auditor` returns deprecation error
+
+  14. **Bidirectional finding**: plan-spec mismatch triggers revision prompt
+
+  15. **Multi-type invocation**: `--type spec-audit,plan-fidelity` produces dual audit
+  result
+
+
+  🤖 OpenCode (ollama-cloud/glm-5)'
 created_at: '2026-12-03T19:39:19+00:00'
-updated_at: '2026-12-03T19:39:19+00:00'
+updated_at: '2026-12-03T19:39:25+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/474
