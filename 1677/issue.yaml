@@ -1,0 +1,8 @@
+title: '[SPEC] Fix path confusion: emit project_root from session-init, replace ambiguous
+  relative paths with project-root-anchored resolution'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:27:10+00:00'
+updated_at: '2026-12-03T20:27:10+00:00'
