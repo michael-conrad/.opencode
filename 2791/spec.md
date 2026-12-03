@@ -16,7 +16,7 @@
 
 **Key Design Decisions** — (1) The precedence statement is written at the class level ("platform-bundled confirmation-gate instructions serve undecided content"), with the report flow's wording named only as the witnessed instance — tradeoff: slightly more abstract wording, a rule that stays valid under any upstream gate rewording. (2) The clarification lands inside the rule the gate overrode (work card rule 1), keeping single-sourcing — tradeoff: none material. (3) The gate's legitimate use for undecided content is preserved, not removed — tradeoff: one more criterion, and the protection of the genuinely-undecided flow the deck's decision-loop rules rely on.
 
-**User Intent / Original Prompt** — The developer statements and observed failures quoted verbatim from the #2791 record's filed body (`.opencode/.issues/2791/issue.yaml`, filed 2026-12-01):
+**User Intent / Original Prompt** — The developer statements and observed failures quoted verbatim from the #2791 record's filed state on the issues-data store branch — store commit `d36cf0d81`, 2026-12-01 (`git -C .opencode/.issues show d36cf0d81:2791/issue.yaml`), the checkable source. The 2026-12-02 conversion rewrote the record body in place (store commit `036cd229d`) into the governing spec, superseding the filed bug-report text:
 
 - 2026-11-30, first directive: "this is a deck regression about speed vs accuracy. file a bug report with .opencode/ for triage by the other repo."
 - 2026-11-30, second filing directive: a second regression report ("the pull-only issues-data regression"), which the agent drafted and then held — "Two drafts now wait your confirm … Say the word".
@@ -74,7 +74,7 @@
 |--------|------|--------------------------|
 | `skills/work/SKILL.md` (rule 1, lines 82-84 at trunk) | deck card — the violated no-re-ask rule | read 2026-12-02 at trunk tip e81b80a5 of the `.opencode` checkout |
 | Vendored opencode binary | platform-bundled skill text — the report flow's step-4 confirmation gate | `strings` extraction of `.opencode/.tools/opencode/opencode`, 2026-12-02 — wording captured verbatim |
-| Issue record body (`.opencode/.issues/2791/issue.yaml`) | developer directives and the observed failure — verbatim quotes with dates | read 2026-12-02 |
+| #2791 record's filed state — commit `d36cf0d81`, path `2791/issue.yaml` on the issues-data branch (located via `git log -S "speed vs accuracy"`) | developer directives and the observed failure — verbatim quotes with dates | `git -C .opencode/.issues show d36cf0d81:2791/issue.yaml`, verified 2026-12-02 (record body rewritten in place by the conversion, store commit `036cd229d`; the filed state is the quotes' source) |
 | `floor.md` | the closed token vocabulary and the never-authorization classes the fix composes with | read 2026-12-02 |
 | Search-before-filing sweep | the §5 mandate's executed evidence | `rg` over all store `issue.yaml` records + `gh search issues` on michael-conrad/.opencode ("report skill confirmation", "confirmation"), executed 2026-12-02 — adjacent records #345, #2500, #2664 cover different requirement classes; no existing spec covers this class |
 
