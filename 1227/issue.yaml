@@ -1,8 +1,157 @@
 title: '[SPEC-FIX] Sub-agent dispatch prompts must direct sub-agents to read skill
   task files independently'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1227/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1227)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1227/` — implementation plan, card catalogue, dependency
+  contracts, research, designs, audit findings
+
+
+  ## Root Cause
+
+
+  Bug #1212 plan was non-compliant because the dispatched sub-agent never read `writing-plans/tasks/create.md`
+  — the sub-agent started clean-room with no way to discover the task''s mandated
+  requirements (16-gate dispatch tables, pipeline-readiness gate, checklist generation,
+  adversarial audit).
+
+
+  The orchestrator loaded `writing-plans` skill into its own context but the clean-room
+  sub-agent had zero access to that context. The prompt `"execute create task from
+  writing-plans"` was correct per DISPATCH_GATE protocol (no preloading), but insufficient
+  — the sub-agent needed a pointer to discover requirements independently.
+
+
+  ## Fix
+
+
+  Update the DISPATCH_GATE protocol everywhere it appears to add a new rule: **every
+  skill task dispatch prompt MUST include a directive for the sub-agent to read the
+  task file that defines the task requirements.**
+
+
+  ### Required Pattern Change
+
+
+  **Before (current):**
+
+  > "execute create task from writing-plans"
+
+
+  **After (fixed):**
+
+  > "Execute the create task from writing-plans. First read `.opencode/skills/writing-plans/tasks/create.md`
+  to determine the full requirements before executing."
+
+
+  This is NOT preloading content — it''s telling the sub-agent *where to look* for
+  requirements. The sub-agent reads independently (clean-room), discovers the 16-gate
+  dispatch tables, pipeline-readiness gate, checklist generation, adversarial audit,
+  and other mandates.
+
+
+  ### Files to Update
+
+
+  All DISPATCH_GATE protocol blocks in these skills'' SKILL.md files need a new row
+  in the "Forbidden in task() Prompts" table and a new "Required" pattern:
+
+
+  | File | Section |
+
+  |------|---------|
+
+  | `.opencode/skills/approval-gate/SKILL.md` | DISPATCH_GATE section |
+
+  | `.opencode/skills/git-workflow/SKILL.md` | DISPATCH_GATE section |
+
+  | `.opencode/skills/writing-plans/SKILL.md` | DISPATCH_GATE section |
+
+  | `.opencode/skills/brainstorming/SKILL.md` | DISPATCH_GATE section |
+
+  | `.opencode/skills/implementation-pipeline/SKILL.md` | DISPATCH_GATE section (if
+  present) |
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | DISPATCH_GATE section (if present)
+  |
+
+  | `.opencode/skills/issue-operations/SKILL.md` | DISPATCH_GATE section (if present)
+  |
+
+  | `.opencode/skills/verification-before-completion/SKILL.md` | DISPATCH_GATE section
+  (if present) |
+
+
+  ### New Rule for DISPATCH_GATE
+
+
+  Add to the "Correct Pattern" column:
+
+
+  | Forbidden | Correct |
+
+  |-----------|---------|
+
+  | Task result contract with no requirement discovery directive | "Execute task from
+  SKILL. Read `.opencode/skills/SKILL/tasks/TASK.md` to determine full requirements
+  before executing." |
+
+
+  ### New Required Pattern
+
+
+  ```
+
+  ## Required: Sub-agent Task File Discovery Directive
+
+
+  Every sub-agent dispatch prompt MUST include a directive telling the sub-agent
+
+  where to find the task file that defines the requirements. Format:
+
+
+  "Execute the <task> task from <skill>. First read `<path/to/task.md>`
+
+  to determine the full requirements before executing."
+
+
+  The sub-agent reads the task file independently (clean-room), discovers all
+
+  mandated requirements, and produces a compliant result contract.
+
+  ```
+
+
+  ### SCs
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-F1 | DISPATCH_GATE protocol in ALL skill SKILL.md files includes the "Sub-agent
+  Task File Discovery Directive" rule | string |
+
+  | SC-F2 | Orchestrator prompts for skill tasks include task file discovery directive
+  (verified by grep of task() calls) | behavioral |
+
+  | SC-F3 | Sub-agent that receives no discovery directive returns BLOCKED with `PRELOADED_CONTEXT_REJECTED`
+  | behavioral |
+
+
+  ### Trigger
+
+
+  The agent loads this fix spec when dispatching a skill task sub-agent. If the prompt
+  does not include a "read the task file" directive, halt and reject.
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:21:55+00:00'
-updated_at: '2026-12-03T20:21:55+00:00'
+updated_at: '2026-12-03T20:22:01+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1227
