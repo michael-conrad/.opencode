@@ -1,7 +1,80 @@
 title: '[SPEC-FIX] Remove texted MCP plugin, add viewport-editor as replacement'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/937/`](https://github.com/michael-conrad/.opencode/tree/issues-data/937)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/937/spec-artifacts/` — implementation plan, card
+  catalogue, dependency contracts, research, designs, audit findings
+
+
+  ## Summary
+
+
+  Replace the `texted` MCP plugin in `opencode.jsonc` with the `viewport-editor` MCP
+  server (https://github.com/michael-conrad/viewport-editor). The texted plugin duplicates
+  functionality already available through opencode''s built-in tool suite. The `viewport-editor`
+  provides viewport-based editing, staged buffers, diff review, and session isolation
+  — capabilities the built-in tools do not offer.
+
+
+  ## Problem
+
+
+  The `texted` MCP plugin provides tools (`texted_edit_file`, `texted_texted_doc`,
+  `texted_texted_eval`) that duplicate opencode''s built-in `edit`/`write`/`read`
+  tools. The `tools/run-texted-mcp` script is unused and dead config.
+
+
+  However, there is a genuine need for advanced editing: viewports (focused windows,
+  scoped replaces), staged buffers (edit without disk write, review diff before save),
+  session isolation, and delta diffs. The `viewport-editor` MCP server fills this
+  gap.
+
+
+  ## Change
+
+
+  1. **`opencode.jsonc`** — Replace `"texted"` MCP plugin block (`.opencode/tools/run-texted-mcp`)
+  with `"viewport-editor"` block using `uvx --from git+https://github.com/michael-conrad/viewport-editor@v0.2.0
+  viewport-editor`
+
+  2. **`tools/run-texted-mcp`** — Delete this file
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | `"texted"` block removed from `opencode.jsonc` `mcp` section | `string`
+  |
+
+  | SC-2 | `"viewport-editor"` block exists in `opencode.jsonc` `mcp` section with
+  correct `uvx` command | `string` |
+
+  | SC-3 | `.opencode/tools/run-texted-mcp` does not exist | `structural` |
+
+  | SC-4 | `opencode.jsonc` remains valid JSONC after the change | `string` |
+
+
+  ## Relationship to Existing Tools
+
+
+  The `viewport-editor` complements built-in Read/Edit/Write tools — it does not replace
+  them. Use built-in tools for simple whole-file operations, viewport-editor for complex
+  windowed editing.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:11:03+00:00'
-updated_at: '2026-12-03T20:11:03+00:00'
+updated_at: '2026-12-03T20:11:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/937
