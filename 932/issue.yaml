@@ -1,7 +1,6 @@
 title: '[SPEC] Auditor Disk-Offload — YAML artifacts on disk, frugal result contracts'
-status: open
-labels:
-- needs-approval
+status: closed
+labels: []
 body: "## Problem\n\nAuditor sub-agents and cross-validate pass full verdict content\
   \ (raw_verdict YAML with per-SC evidence, explanations, remediation text) through\
   \ the orchestrator's result contracts. The orchestrator context holds this content\
@@ -126,5 +125,5 @@ body: "## Problem\n\nAuditor sub-agents and cross-validate pass full verdict con
   \ | string | grep for `write:` in `.opencode/agents/auditor-*.md` → 0 matches |\n\
   \n\U0001F916 \n"
 created_at: '2026-12-03T04:13:41+00:00'
-updated_at: '2026-12-03T04:14:10+00:00'
+updated_at: '2026-12-03T18:40:41+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/932
