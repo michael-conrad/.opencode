@@ -1,7 +1,59 @@
 title: '[Task: #2271] Fix cross-reference'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #2271
+
+
+  ## Phase 3 — Fix cross-reference
+
+
+  | Field | Value |
+
+  |-------|-------|
+
+  | Skill | `test-driven-development` |
+
+  | Task | `green` |
+
+  | Target | `.opencode/skills/git-workflow-pr/SKILL.md` |
+
+  | SCs | SC-3 |
+
+  | Depends On | 1 |
+
+
+  **Context:**
+
+  ```yaml
+
+  reference_line: ".opencode/skills/git-workflow-pr/SKILL.md line 74"
+
+  reference_text: "Read [critical-rules-PR-ORG](guidelines/000-critical-rules.md)
+  for stacked PR strategy"
+
+  target_rule: critical-rules-PR-ORG in .opencode/guidelines/000-critical-rules.md
+
+  sc_ids: [SC-3]
+
+  ```
+
+
+  **Procedure:**
+
+  - [ ] 9. **RED (**sub-agent**).** Write a failing enforcement test asserting the
+  cross-reference at `.opencode/skills/git-workflow-pr/SKILL.md` line 74 resolves
+  to the actual `critical-rules-PR-ORG` rule location. **→ SC-3**
+
+  - [ ] 10. **GREEN (**sub-agent**).** Fix the cross-reference so it points to the
+  now-existing rule in `.opencode/guidelines/000-critical-rules.md`. **→ SC-3**
+
+  - [ ] 11. **GREEN doublecheck (**clean-room**).** Verify the reference resolves
+  to the real rule and the enforcement test passes. **→ SC-3**
+
+  - [ ] 12. **Checkpoint commit (**inline**).** Commit the cross-reference fix and
+  its enforcement test together as one atomic slice.
+
+  '
 created_at: '2026-12-03T20:29:31+00:00'
-updated_at: '2026-12-03T20:29:31+00:00'
+updated_at: '2026-12-03T20:29:37+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2277
