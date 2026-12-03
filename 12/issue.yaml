@@ -1,8 +1,129 @@
 title: '[FEATURE] Three-agent concern separation for UI implementation: Layout (multi-modal),
   Wireup (multi-modal), Logic (standard)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Feature Request: Three-Agent Concern Separation for UI Implementation\n\n\
+  STATUS: 1.0  \nCREATED: 2026-04-23  \n\n---\n\n## Objective\n\nImprove the `divide-and-conquer`\
+  \ sub-agent dispatch model to support a **three-agent concern separation** pattern\
+  \ for UI implementation work, where the decomposition explicitly separates UI concerns\
+  \ into three distinct agents with different model requirements.\n\n---\n\n## Problem\
+  \ Statement\n\nCurrently, `divide-and-conquer` dispatches sub-agents based on task/phase\
+  \ boundaries from the implementation plan. Each sub-agent receives the same model\
+  \ configuration and treats its assigned work as a monolithic unit. For UI implementation,\
+  \ this creates several problems:\n\n1. **Mixed concern coupling:** UI layout (visual\
+  \ structure), UI wireup (event binding, state connections, data flow), and backing\
+  \ logic (business rules, data operations) are interleaved in the same agent's context.\
+  \ An agent working on \"implement the upload review page\" must simultaneously reason\
+  \ about visual layout, callback wiring, and service-layer logic — three fundamentally\
+  \ different cognitive tasks.\n\n2. **Model capability mismatch:** UI layout benefits\
+  \ from multi-modal capabilities (understanding visual hierarchy, spatial relationships,\
+  \ design mockups). Backing logic does not — it needs strong code generation and\
+  \ reasoning. A single agent model is either over-provisioned for logic or under-provisioned\
+  \ for layout.\n\n3. **Context window waste:** All three concerns compete for context\
+  \ space in a single agent. Layout artifacts (component trees, visual hierarchy)\
+  \ consume context that logic doesn't need, while logic reasoning about service interfaces\
+  \ doesn't benefit the layout agent.\n\n4. **Wireup coupling risk:** The wireup agent\
+  \ (event binding, state management, data flow) depends on outputs from both layout\
+  \ and logic. If these are produced by the same agent, wireup concerns get baked\
+  \ into the layout or logic pass rather than being a deliberate integration layer.\n\
+  \n---\n\n## Proposed Architecture\n\n### Three-Agent Model (Framework-Agnostic)\n\
+  \nThe concern separation is **agnostic to any specific UI framework** (Streamlit,\
+  \ Gradio, React, etc.). The three agents represent architectural concerns, not framework-specific\
+  \ patterns:\n\n| Agent | Concern | Model Type | Produces | Dependencies |\n|-------|---------|-----------|----------|-------------|\n\
+  | **Layout** | Visual structure, component hierarchy, spatial arrangement, responsive\
+  \ design | Multi-modal | Component structure, layout definitions, style specifications\
+  \ | Interface contract only |\n| **Wireup** | Event binding, state connections,\
+  \ data flow routing, callback wiring | Multi-modal | Integration glue, event handlers,\
+  \ state bindings | Layout output + Logic API surface |\n| **Logic** | Business rules,\
+  \ data operations, service interfaces, state management | Standard code | Service\
+  \ APIs, data contracts, business logic modules | Interface contract only |\n\n###\
+  \ Contract-First Execution Order\n\n```\nPhase 1: Define shared interface contract\
+  \ (layout surfaces + logic APIs)\nPhase 2: Layout agent + Logic agent in PARALLEL\
+  \ (both work against the contract)\nPhase 3: Wireup agent stitches against the contract\
+  \ (not against raw output)\n```\n\nThe **interface contract** is the key architectural\
+  \ artifact. Without it, wireup becomes a coupling magnet that must reconcile mismatched\
+  \ assumptions. With it, each agent has a clear, independently verifiable deliverable.\n\
+  \n### When to Reduce to Two Agents\n\nIf the interface contract between layout and\
+  \ logic is simple enough that wireup is trivial (a few event bindings, straightforward\
+  \ state wiring), combine layout+wireup into one multi-modal agent. The coordination\
+  \ cost of a separate wireup agent only pays off when the integration surface is\
+  \ genuinely complex.\n\n### Agent Routing in divide-and-conquer\n\n1. **assess**\
+  \ task gains a concern-classification step: for each sub-task, classify whether\
+  \ it involves UI layout, UI wireup, backing logic, or a combination.\n2. **decompose**\
+  \ task maps concern classifications to agent configurations:\n   - Layout-concerned\
+  \ work → multi-modal agent with visual/UI context\n   - Wireup-concerned work →\
+  \ multi-modal agent with integration context\n   - Logic-concerned work → standard\
+  \ agent with code/service context\n   - Combined work → split into separate concern\
+  \ slices before dispatch\n3. **dispatch** task receives the agent type along with\
+  \ the scoped instructions\n4. **assemble-work** task gains contract-first orchestration:\
+  \ Layout and Logic agents run in parallel; Wireup agent runs after both complete,\
+  \ stitching against the interface contract\n\n---\n\n## Success Criteria\n\n1. ✅\
+  \ `divide-and-conquer --task assess` can classify sub-tasks by UI concern type (layout,\
+  \ wireup, logic, or combination)\n2. ✅ `divide-and-conquer --task decompose` produces\
+  \ sub-task specifications that include agent type (multi-modal vs standard) and\
+  \ concern classification\n3. ✅ Layout and Logic agents can execute in parallel when\
+  \ they share an interface contract\n4. ✅ Wireup agent receives both layout output\
+  \ and logic API surfaces as input context\n5. ✅ When wireup is trivial (determined\
+  \ by integration surface complexity), the system reduces to a two-agent model automatically\n\
+  6. ✅ The dispatch context contract (`context-passing` task) includes fields for\
+  \ `interface_contract` and `concern_type`\n7. ✅ Existing non-UI sub-agent dispatch\
+  \ (single concern, standard agent) continues to work unchanged\n\n---\n\n## Constraints\n\
+  \n| Constraint Type | Details |\n|-----------------|---------|\n| Backward compatibility\
+  \ | Existing `divide-and-conquer` task flow must work unchanged for non-UI work\
+  \ |\n| Framework agnostic | Three-agent pattern must not hard-code Streamlit, Gradio,\
+  \ React, or any specific framework assumptions |\n| Model flexibility | Agent type\
+  \ (multi-modal vs standard) must be configurable, not hard-coded to specific model\
+  \ names |\n| Contract-first | Interface contract is mandatory for parallel execution;\
+  \ no parallel dispatch without shared contract |\n| Stacking prerequisite | Stacking\
+  \ discipline still applies — dependent branches must be sequenced even with three-agent\
+  \ parallelism |\n\n---\n\n## Edge Cases\n\n1. **Pure logic task (no UI):** Single\
+  \ standard agent, no concern classification needed. Existing flow works.\n2. **Simple\
+  \ UI with trivial wireup:** Two-agent model (layout+wireup combined, logic separate).\
+  \ Automatic reduction.\n3. **Complex UI with deep integration surface:** Full three-agent\
+  \ model. Wireup agent handles event binding, state routing, data flow between layout\
+  \ and logic.\n4. **Wireup agent receives mismatched interface surfaces:** Contract\
+  \ mismatch detected during Phase 1 is a halting condition — the contract must be\
+  \ resolved before dispatch.\n5. **Sub-agent signals OVERFLOW during concern-specific\
+  \ work:** Standard overflow handling applies — orchestrator re-decomposes the concern\
+  \ slice, not the whole task.\n\n---\n\n## Risk Assessment\n\n| Risk | Probability\
+  \ | Impact | Mitigation |\n|------|-------------|--------|------------|\n| Over-decomposition\
+  \ for simple UI | Medium | Low (wasted dispatch overhead) | Automatic two-agent\
+  \ reduction for trivial wireup |\n| Interface contract mismatch between agents |\
+  \ Medium | High (integration failures) | Contract-first Phase 1 with validation\
+  \ before parallel dispatch |\n| Context window pressure on wireup agent (receives\
+  \ both outputs) | Medium | Medium | Wireup agent receives only contract + API surfaces,\
+  \ not full layout/logic output |\n| Model availability (multi-modal not always available)\
+  \ | Low | Medium | Fallback to standard model with degraded visual reasoning |\n\
+  | Sub-agent ordering complexity with three agents | Low | Low | Phase 1→2→3 ordering\
+  \ is deterministic, no deadlock possible |\n\n---\n\n## Phase 1: Extend Dispatch\
+  \ Context Contract (Gated)\n\n### Steps\n\n1. ☐ Add `concern_type` field to dispatch\
+  \ context contract (values: `layout`, `wireup`, `logic`, `combined`)\n2. ☐ Add `agent_model_type`\
+  \ field to dispatch context contract (values: `multi-modal`, `standard`, `auto`)\n\
+  3. ☐ Add `interface_contract` field to dispatch context contract (shared surfaces\
+  \ between concerns)\n4. ☐ Add `parallel_group` field for grouping parallel-dispatchable\
+  \ sub-tasks\n5. ☐ Update `context-passing` task to document new fields\n\n---\n\n\
+  ## Phase 2: Concern Classification in Assessment (Gated)\n\n### Steps\n\n1. ☐ Add\
+  \ concern classification step to `assess` task\n2. ☐ Define heuristics for classifying\
+  \ sub-tasks: layout (visual, spatial, component), wireup (binding, state, data flow),\
+  \ logic (business rules, data ops, services)\n3. ☐ Add integration-surface complexity\
+  \ estimation to determine two-agent vs three-agent reduction\n4. ☐ Add fallback:\
+  \ if concern classification is ambiguous, treat as `combined` (single agent, standard\
+  \ model)\n\n---\n\n## Phase 3: Contract-First Dispatch in Assemble-Work (Gated)\n\
+  \n### Steps\n\n1. ☐ Add Phase 1 (contract definition) to `assemble-work` before\
+  \ parallel dispatch\n2. ☐ Add Phase 2 (parallel dispatch of layout + logic agents)\n\
+  3. ☐ Add Phase 3 (sequential wireup dispatch after layout + logic complete)\n4.\
+  \ ☐ Add contract validation: if interface surfaces don't match, halt before dispatch\n\
+  5. ☐ Add automatic two-agent reduction when wireup is trivial\n\n---\n\n## Related\
+  \ Issues\n\n| Issue | Summary | Relevance |\n|-------|---------|-----------|\n|\
+  \ #1233 | Agent with for_pr produces zero deliverables | Context exhaustion from\
+  \ monolithic sub-agents — three-agent separation reduces per-agent context pressure\
+  \ |\n| #1232 | Agent halts after process overhead | Concern separation allows agents\
+  \ to produce focused deliverables rather than exhausting context on mixed concerns\
+  \ |\n\n---\n\n## Scope Classification\n\nMulti-task (3 phases)\n\n---\n\n> **Approval\
+  \ Tracking**: Approvals are tracked via GitHub Issue comments (e.g., `AI:  ✅ Approved:\
+  \ Phase 1`), NOT in the issue body. Issue body edits destroy history.\n\n**Cross-Ref:**\
+  \ Brothertown-Language/snea-shoebox-editor#1234 (original issue — refiled here)\n\
+  \nCo-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:06:05+00:00'
-updated_at: '2026-12-03T19:06:05+00:00'
+updated_at: '2026-12-03T19:06:10+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/12
