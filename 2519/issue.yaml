@@ -1,0 +1,8 @@
+title: '[BUG] "approved for pr" produced a partial-scope PR — PR-completion invariant
+  missing after deck rewrite'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T20:36:07+00:00'
+updated_at: '2026-12-03T20:36:07+00:00'
