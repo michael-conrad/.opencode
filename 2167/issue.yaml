@@ -183,4 +183,8 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2167/`](https://github.c
   spec-creation revise pipeline |
 
   '
-updated_at: '2026-07-27T18:21:38+00:00'
+updated_at: '2026-12-03T18:57:22+00:00'
+status: closed
+labels:
+- approved-for-pr
+remote_url: https://github.com/michael-conrad/.opencode/issues/2167
