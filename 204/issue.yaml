@@ -1,8 +1,118 @@
 title: '[SPEC-FIX] Audit #158 Restoration — Word-Count Proxy Is Insufficient, Per-Skill
   Baseline Comparison Required'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# Spec-Fix: Audit #158 Restoration — Word-Count Proxy Is Insufficient, Per-Skill\
+  \ Baseline Comparison Required\n\nSTATUS: 1.0 (DRAFT - NEEDS APPROVAL)\nCREATED:\
+  \ 2026-04-28\nUPSTREAM-OF: N/A — audit of existing work\nREGRESSION-OF: #158 (Skill\
+  \ Deck Architectural Regression)\n\n---\n\n## Problem\n\nThe restoration work applied\
+  \ under #158 (specifically #162 Phase 2) used **word counts and extraction ratios**\
+  \ as the primary metric for determining which skills needed editing and whether\
+  \ the editing was sufficient. This approach is fundamentally flawed:\n\n1. **Quantity\
+  \ does not equal correctness.** A task file with 500+ words of restored content\
+  \ may still be missing critical workflow steps, gating language, or verification\
+  \ commands that existed in the baseline.\n2. **Extraction ratio is a screening heuristic,\
+  \ not a completion metric.** The ratio `task_words / SKILL_words > 2.0` identifies\
+  \ skills that *may* have been over-extracted — it does not confirm that the *right*\
+  \ content was restored.\n3. **No individual baseline comparison was performed.**\
+  \ Each skill card was \"restored\" based on aggregate metrics, not by comparing\
+  \ each task file line-by-line against commit `61ca465` to verify that the specific\
+  \ workflow, gating, and disciplinary content was correctly restored.\n4. **Duplication\
+  \ risk.** Restoring content by inflating word counts can introduce unnecessary duplication\
+  \ between SKILL.md and task files, violating the sub-agent dispatch model where\
+  \ SKILL.md is a routing document and task files contain the detailed workflows.\n\
+  \n### Concrete Failure Modes\n\n| Failure Mode | Word-Count Metric | Actual Problem\
+  \ |\n|---|---|---|\n| Missing gating step | File has 500+ words ✅ | Mandatory invocation\
+  \ gate absent, agent can skip the skill ❌ |\n| Restored wrong content | File has\
+  \ 500+ words ✅ | Principles section restored but verification commands missing ❌\
+  \ |\n| Duplication introduced | File has 500+ words ✅ | SKILL.md and task file now\
+  \ contain identical workflow text ❌ |\n| Project-specific language | File has 500+\
+  \ words ✅ | Restored content references `pytest`, `ruff`, `uv` instead of project-agnostic\
+  \ language ❌ |\n| Missing mermaid diagram | File has 500+ words ✅ | No workflow\
+  \ flowchart per #158 Phase 2.5 requirement ❌ |\n\nEach of these failure modes passes\
+  \ the word-count metric but fails the architectural intent of #158.\n\n---\n\n##\
+  \ Root Cause\n\nThe #158 spec itself defined success criteria using quantitative\
+  \ metrics:\n\n- \"All 11 priority skills restored to 500-600 words per task\"\n\
+  - \"Extraction ratio < 2.0x for all restored skills\"\n\nThese are **necessary but\
+  \ insufficient** — they filter candidates and set a floor, but they do NOT verify\
+  \ that the restored content matches the pre-regression baseline in **intent, workflow,\
+  \ gating, and structure**.\n\nThe spec's Phase 0 (Systematic Audit) was intended\
+  \ to produce per-skill findings against the baseline, but the implementation skipped\
+  \ this individual comparison in favor of bulk word-count restoration.\n\n---\n\n\
+  ## Objective\n\nAudit every skill card and task file restored under #158 (#162 Phase\
+  \ 2 and any subsequent phases) against the pre-regression baseline (commit `61ca465`)\
+  \ to verify that:\n\n1. **Workflow completeness**: Each task file contains the complete\
+  \ workflow from the baseline (principles, steps, verification, edge cases) — not\
+  \ just word-count-equivalent content\n2. **Gating correctness**: Mandatory invocation\
+  \ language is restored (no \"optional\", \"contextual\", \"NOT mandatory\" in discipline-enforcing\
+  \ skills)\n3. **No unnecessary duplication**: SKILL.md routing content is not duplicated\
+  \ in task files; task files contain detail that SKILL.md references but doesn't\
+  \ repeat\n4. **Mermaid diagrams**: Skill cards have workflow flowcharts per Phase\
+  \ 2.5\n5. **Project-agnostic language**: No hardcoded tool references (`pytest`,\
+  \ `ruff`, `uv run`, `sbt`) in generic skills\n6. **Structural intent preserved**:\
+  \ The architectural purpose of each skill (dispatch, enforcement, verification)\
+  \ is intact, not just the word count\n\n---\n\n## Approach\n\n### Per-Skill Baseline\
+  \ Comparison Audit\n\nFor each of the 11 priority skills restored under #162 (and\
+  \ any other skills touched under #158):\n\n1. **Extract baseline content** from\
+  \ commit `61ca465`:\n   - `git show 61ca465:skills/<skill>/SKILL.md` — capture the\
+  \ SKILL.md as it existed before regression\n   - `git show 61ca465:skills/<skill>/tasks/*.md`\
+  \ — capture each task file before regression (if tasks/ existed)\n\n2. **Read current\
+  \ content** for the same skill:\n   - Current `skills/<skill>/SKILL.md`\n   - Current\
+  \ `skills/<skill>/tasks/*.md`\n\n3. **Perform intent comparison** for each skill\
+  \ (NOT line count comparison):\n\n| Check | What to Verify | Failure Condition |\n\
+  |---|---|---|\n| **Workflow steps** | Each workflow step from baseline exists in\
+  \ current version | Step present in baseline but missing in current |\n| **Gating\
+  \ language** | Mandatory invocation is present where baseline had it | \"optional\"\
+  , \"contextual\", \"NOT mandatory\" in current where baseline had \"MANDATORY\"\
+  \ |\n| **Verification commands** | Specific verification commands from baseline\
+  \ are present | Baseline had `git diff --stat` checks, current just says \"verify\
+  \ changes\" |\n| **Principles section** | Key principles from baseline are preserved\
+  \ | Principle present in baseline but absent in current |\n| **Cross-references**\
+  \ | References to other skills/tasks from baseline are intact | Baseline referenced\
+  \ specific task file, current drops the reference |\n| **Duplication** | SKILL.md\
+  \ routing content is not repeated verbatim in task files | Paragraph in SKILL.md\
+  \ also appears word-for-word in a task file |\n| **Mermaid diagrams** | SKILL.md\
+  \ has at least one mermaid flowchart | No mermaid diagram present |\n| **Project-agnostic**\
+  \ | No hardcoded tool references in generic skills | `pytest`, `ruff`, `uv run`,\
+  \ `sbt` in skills not specific to that project |\n\n4. **Classify each finding**:\n\
+  \   - **CORRECT**: Baseline content is faithfully restored with correct intent\n\
+  \   - **PARTIAL**: Content exists but is incomplete or has wrong emphasis\n   -\
+  \ **WRONG**: Content exists but conveys different intent than baseline\n   - **MISSING**:\
+  \ Baseline content is absent from current version\n   - **DUPLICATED**: Content\
+  \ appears in both SKILL.md and task file verbatim\n\n5. **Produce per-skill audit\
+  \ report** with:\n   - Skill name and extraction ratio\n   - Classification per\
+  \ check (CORRECT/PARTIAL/WRONG/MISSING/DUPLICATED)\n   - Specific findings with\
+  \ baseline vs. current excerpts\n   - Restoration priority (P0: wrong/missing gating,\
+  \ P1: missing workflow, P2: duplication/agnostic)\n\n---\n\n## Priority Skills to\
+  \ Audit (Per #162)\n\nThese are the 11 skills that were restored under #162 with\
+  \ their extraction ratios:\n\n| Skill | Extraction Ratio | Word-Count Restoration\
+  \ |\n|---|---|---|\n| `fragment-manager` | 4.22x | Highest priority — most extracted\
+  \ |\n| `multimodal-dispatch` | 3.61x | |\n| `programming-principles` | 3.49x | |\n\
+  | `git-workflow` | 3.25x | |\n| `divide-and-conquer` | 3.08x | |\n| `approval-gate`\
+  \ | 2.41x | |\n| `verification` | 2.37x | |\n| `executing-plans` | 2.21x | |\n|\
+  \ `research` | 2.12x | |\n| `sync-guidelines` | 2.06x | |\n| `test-driven-development`\
+  \ | (identified separately) | |\n\nAdditionally, verify skills restored under other\
+  \ #158 phases:\n- `spec-auditor` / `guideline-auditor` (Phase 1: mandatory invocation)\n\
+  - `skill-creator` / `sre-runbook` / `issue-review` (Phase 1: mandatory invocation)\n\
+  - `verification-before-completion` (Phase 4: build/test gate)\n- `spec-creation`\
+  \ / `writing-plans` (Phase 2.6: mermaid diagrams)\n- `brainstorming` (Phase 2.5:\
+  \ mermaid flowchart)\n\n---\n\n## Success Criteria\n\n- [ ] Per-skill audit report\
+  \ produced with baseline vs. current content comparison\n- [ ] Every priority skill\
+  \ classified as CORRECT, PARTIAL, WRONG, MISSING, or DUPLICATED per check\n- [ ]\
+  \ No skill passes based on word count alone — intent comparison is the gate\n- [\
+  \ ] Findings categorized by restoration priority (P0/P1/P2)\n- [ ] Duplication findings\
+  \ identified with specific SKILL.md/task file overlap passages\n- [ ] Project-specific\
+  \ language findings identified with specific tool references\n\n---\n\n## Files\
+  \ Affected\n\n**Audit targets** (not modification targets — this is an audit spec):\n\
+  - All `skills/*/SKILL.md` files (43 skills)\n- All `skills/*/tasks/*.md` files (~200\
+  \ task files)\n- Git baseline: commit `61ca465`\n\n**Output artifact**:\n- Audit\
+  \ report stored in `.opencode/docs/audits/` (permanent storage, NOT `tmp/`)\n- Per-skill\
+  \ findings posted as sub-issues under the plan\n\n---\n\n## Related Issues\n\n-\
+  \ #158 — Original spec: Skill Deck Architectural Regression (parent)\n- #162 — Phase\
+  \ 2: Restore Workflows (the restoration work being audited)\n- #159 — Phase 1 Plan\
+  \ (mandatory invocation language)\n- #192 — Auto submodule-sync PR after cleanup\
+  \ (workflow fix)\n- #197 — for_prr continuation gate (workflow fix)\n\n\U0001F916\
+  \ Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:17:36+00:00'
-updated_at: '2026-12-03T19:17:36+00:00'
+updated_at: '2026-12-03T19:17:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/204
