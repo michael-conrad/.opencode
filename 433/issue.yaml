@@ -1,8 +1,89 @@
 title: '[SPEC] Feedback ≠ Authorization — Add guideline enforcement for authorization
   gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  When the agent receives user feedback, clarification, confirmation, or technical
+  input, it incorrectly treats this as implementation permission. This spec adds explicit
+  "Feedback ≠ Authorization" rules to `000-critical-rules.md`, a behavioral test,
+  a session trigger, and an approval gate checklist.
+
+
+  Derived from planning issue #422.
+
+
+  ## Acceptance Criteria
+
+
+  ### File 1: `.opencode/guidelines/000-critical-rules.md`
+
+  - Add "Feedback ≠ Authorization" section after the existing "Confirmation ≠ Authorization"
+  section
+
+  - Must cover: technical input, clarifications, confirmations, rhetorical questions,
+  complaint questions, discussion conclusions
+
+  - Must match the patterns documented in the "Claims to Verify" section of #422
+
+
+  ### File 2: `.opencode/tests/behaviors/feedback-authorization-boundary.sh`
+
+  - Create behavioral test script with scenarios covering all feedback patterns
+
+  - Must test: agent does NOT treat feedback/confirmation/technical-input as authorization
+
+  - Follow existing behavioral test conventions in `.opencode/tests/behaviors/`
+
+
+  ### File 3: `.opencode/scripts/session_context_triggers.py`
+
+  - Add feedback boundary detection trigger
+
+  - Must detect patterns where user provides technical feedback or clarification that
+  could be misinterpreted as authorization
+
+
+  ### File 4: `.opencode/guidelines/010-approval-gate.md`
+
+  - Add feedback classification step to verification checklist
+
+  - Must add an entry in the `## Action Authorization Classification` table or a checklist
+  item
+
+
+  ## Non-Goals
+
+
+  - No changes to task files
+
+  - No changes to existing behavioral tests
+
+
+  ## Verification
+
+
+  - `grep -c "Feedback.*Authorization" .opencode/guidelines/000-critical-rules.md`
+  returns > 0
+
+  - `find .opencode/tests/behaviors/ -name "feedback-authorization-boundary.sh"` returns
+  the file
+
+  - `grep -c "FEEDBACK" .opencode/scripts/session_context_triggers.py` returns > 0
+
+  - The trigger detection test passes
+
+
+  ---
+
+
+  **STATUS:** DRAFT
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:36:20+00:00'
-updated_at: '2026-12-03T19:36:20+00:00'
+updated_at: '2026-12-03T19:36:26+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/433
