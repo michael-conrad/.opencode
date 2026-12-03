@@ -1,7 +1,58 @@
 title: '[Phase 2] All linters advisory-only'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2 of #1238
+
+
+  Add critical rule that all linters are advisory-only, update AGENTS.md, and update
+  all skill task files that invoke `ruff check --fix` or `ruff format`.
+
+
+  ### Changes
+
+  - Add critical rule to `000-critical-rules.md`: all linters are advisory only, no
+  auto-modify
+
+  - Update `AGENTS.md`: `ruff check --fix` → `ruff check`, `ruff format` → `ruff format
+  --check`
+
+  - Update 6 skill task files to use advisory equivalents
+
+  - Update structural-checks gate in pipeline-executor.md
+
+
+  ### Files
+
+  - `.opencode/guidelines/000-critical-rules.md`
+
+  - `.opencode/AGENTS.md`
+
+  - `.opencode/skills/requesting-code-review/tasks/prepare.md`
+
+  - `.opencode/skills/executing-plans/tasks/progress.md`
+
+  - `.opencode/skills/executing-plans/tasks/verify.md`
+
+  - `.opencode/skills/finishing-a-development-branch/tasks/prepare.md`
+
+  - `.opencode/skills/finishing-a-development-branch/tasks/checklist.md`
+
+  - `.opencode/skills/verification-before-completion/tasks/collect.md`
+
+  - `.opencode/skills/implementation-pipeline/tasks/pipeline-executor.md`
+
+
+  ### SCs
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-5 | No linter runs in auto-modify mode in any pipeline gate — all linters use
+  read-only/report-only flags | behavioral |
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T20:22:27+00:00'
-updated_at: '2026-12-03T20:22:27+00:00'
+updated_at: '2026-12-03T20:22:33+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1242
