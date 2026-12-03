@@ -1,8 +1,111 @@
 title: '[SPEC-FIX] Remove description truncation from buildSkillIndex() and all plugin/tool
   outputs'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '> **Full spec and artifacts: [`.issues/1124-spec-fix-remove-description-truncation-from-buildskillindex/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1124-spec-fix-remove-description-truncation-from-buildskillindex)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.issues/1124-spec-fix-remove-description-truncation-from-buildskillindex/spec-artifacts/`
+  — implementation plan
+
+
+  ## Exec Summary
+
+
+  The `buildSkillIndex()` function in `plugins/session-enforcement.ts:568` truncates
+  all skill descriptions to the first sentence only via `s.description.split(".")[0].trim()
+  + "."`. This silently removes the routing mandate and procedural instructions from
+  skill descriptions in the `available_skills` index that the system prompt shows
+  to AI agents, causing them to bypass mandatory routing gates like `issue-operations`.
+
+
+  ### Scope of the problem
+
+
+  The truncation affects the system prompt `## Skill Index` table, not the `## Available
+  Skills` list. The Available Skills list shows full descriptions (loaded by the client
+  runtime), but the Skill Index table is built by the plugin and truncated.
+
+
+  Skills where the second sentence contains routing/mandate information that gets
+  lost:
+
+
+  | Skill | Lost content |
+
+  |-------|-------------|
+
+  | **issue-operations** | "Routes to GitHub MCP or GitBucket API based on github.platform."
+  — the routing mandate |
+
+  | **git-workflow** | "Also for rebase/merge conflicts (invoke conflict-resolution).
+  Also for check pr..." — broader scope |
+
+  | **using-git-worktrees** | "Always invoke before git-workflow pre-work." — ordering
+  requirement |
+
+  | **adversarial-audit** | "Unaudited work carries undiscovered defects. Audits are
+  not optional..." — enforcement tone |
+
+
+  Search for any other truncation patterns in the plugin directory (`plugins/session-enforcement.ts`)
+  and any tool scripts in `tools/` that truncate descriptions, output, or data. If
+  found, include them in scope.
+
+
+  ### Fix
+
+
+  1. Remove the truncation line at `session-enforcement.ts:568`
+
+  2. Use the full `s.description` instead of `shortDesc`
+
+  3. If the description is too long for the table format, use a different approach
+  (e.g., show full description in a separate section, or word-wrap in the table cell)
+  — never truncate with `split(".")`
+
+  4. Search and eliminate any similar truncation patterns in `plugins/` and `tools/`
+
+
+  ### Constraints
+
+
+  - Do NOT change the table format — just show the full description text in the Description
+  column
+
+  - Do NOT change any other behavior of `buildSkillIndex()` or related functions
+
+
+  ### Success Criteria
+
+
+  | ID | Criterion | Evidence Type |
+
+  |----|-----------|---------------|
+
+  | SC-1 | No `split(".")[0]` or equivalent first-sentence truncation exists in any
+  `.ts` plugin file | `string` |
+
+  | SC-2 | No first-sentence truncation exists in any `tools/` script output | `string`
+  |
+
+  | SC-3 | `buildSkillIndex()` uses full `s.description` instead of `shortDesc` |
+  `string` |
+
+
+  ### AI Agent Instructions
+
+
+  This issue is an executive summary for human stakeholders. The authoritative spec
+  and plan artifacts are at `.issues/1124-spec-fix-remove-description-truncation-from-buildskillindex/`.
+  AI agents MUST read the local spec/plan files for implementation and MUST NOT base
+  implementation on this summary.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)'
 created_at: '2026-12-03T20:18:12+00:00'
-updated_at: '2026-12-03T20:18:12+00:00'
+updated_at: '2026-12-03T20:18:19+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1124
