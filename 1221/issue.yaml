@@ -1,7 +1,16 @@
 title: '[TASK] Phase 2: cleanup.md + sub-tasks'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Phase 2 of #1217
+
+
+  Replace `.gitmodules` detection in `cleanup.md` Step 0 with glob scan; update `branch-cleanup.md`
+  Step 1.9 collection; `issue-closure.md` Step 8.5 fallback uses glob-based `submodule_paths`.
+
+
+  **SCs covered:** SC-1, SC-3, SC-4, SC-9
+
+  **Files:** `tasks/cleanup.md`, `tasks/cleanup/branch-cleanup.md`, `tasks/cleanup/issue-closure.md`'
 created_at: '2026-12-03T20:21:47+00:00'
-updated_at: '2026-12-03T20:21:47+00:00'
+updated_at: '2026-12-03T20:21:53+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1221
