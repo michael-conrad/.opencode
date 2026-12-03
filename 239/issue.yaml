@@ -1,0 +1,8 @@
+title: '[SPEC-FIX] Shell scripts use hardcoded ../.. depth instead of 210-scripting.md
+  walk-up pattern'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-03T19:19:16+00:00'
+updated_at: '2026-12-03T19:19:16+00:00'
