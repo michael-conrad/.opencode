@@ -1,8 +1,7 @@
 title: '[SPEC-FIX] 22 dangling references to removed spec-auditor skill across 12
   files (referers not updated after #469 consolidation)'
 status: closed
-labels:
-- needs-approval
+labels: []
 body: "> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2326/\n\
   \n## Problem\n\nA skill named `spec-auditor` is referenced 22 times across 12 files\
   \ in the agent deck, but no such skill exists on disk. It was deleted in commit\
@@ -96,7 +95,7 @@ body: "> Full spec and plan artifacts: https://github.com/michael-conrad/.openco
   \ remediation. Classification: INDEPENDENT.\n\n---\n\n\U0001F916 OpenCode (opencode/x-preview-f-free)\
   \ created\n"
 created_at: '2026-08-26T03:24:21+00:00'
-updated_at: '2026-08-26T03:24:46Z'
+updated_at: '2026-12-03T17:54:34+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2326
 remote_url: https://github.com/michael-conrad/.opencode/issues/2326
 number: 2326
