@@ -1,8 +1,70 @@
 number: 2084
 title: '[SPEC] New explore skill — standalone codebase exploration for AI agents'
-labels: '[{"name": "[SPEC]", "color": "ededed", "description": ""}]'
+labels:
+- SPEC
 github_url: https://github.com/michael-conrad/.opencode/issues/2084
 status: closed
 sweep_verdict: SUPERSEDED
 closed_at: '2026-10-05T00:00:00+00:00'
 sweep_evidence: 'semantic pass: explore skill already shipped and routed'
+body: "# [SPEC] New `explore` skill — standalone codebase exploration for AI agents\n\
+  \n## Problem Statement\n\nMultiple skills need to explore the codebase before acting:\
+  \ writing-plans needs to find file paths, patterns, and analogous features before\
+  \ writing a plan; spec-creation needs to understand existing code before writing\
+  \ a spec; audit needs to verify claims against live code. Currently each skill does\
+  \ its own ad-hoc exploration inline, duplicating effort and producing inconsistent\
+  \ results.\n\nA standalone `explore` skill provides a single, reusable, clean-room\
+  \ codebase exploration step that any skill can dispatch to. It returns raw findings\
+  \ only — no plan, no tests, no implementation steps. This is the pattern validated\
+  \ by the research: `flagrare/codebase-explore` is consumed by `atdd-plan`, `codebase-exploration`\
+  \ is consumed by `implementation-planning`, and `explore-codebase` is explicitly\
+  \ \"Step 1 of the implementation workflow: Explore → Plan → Review → Execute.\"\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type | Verification Method\
+  \ |\n|---|---|---|---|\n| SC-1 | SKILL.md exists at `skills/explore/SKILL.md` with\
+  \ semantic router description | `structural` | File exists, description describes\
+  \ codebase exploration intent |\n| SC-2 | One task file: `tasks/explore.md` | `structural`\
+  \ | File exists at `skills/explore/tasks/explore.md` |\n| SC-3 | Two contract templates\
+  \ (input + output) | `structural` | Files exist at `skills/explore/contracts/` |\n\
+  | SC-4 | explore.md checks for prior attempts (branches, PRs, commits) | `behavioral`\
+  \ | Dispatch explore → verify git branch/log/PR search in stderr |\n| SC-5 | explore.md\
+  \ identifies feature area (entry point, data flow, dependencies) | `behavioral`\
+  \ | Dispatch explore → verify file path discovery in output |\n| SC-6 | explore.md\
+  \ finds analogous features (similar patterns in codebase) | `behavioral` | Dispatch\
+  \ explore → verify analogous feature references |\n| SC-7 | explore.md maps conventions\
+  \ (file organization, naming, testing style, error handling) | `behavioral` | Dispatch\
+  \ explore → verify convention documentation |\n| SC-8 | explore.md inventories reusable\
+  \ pieces (utilities, helpers, shared components) | `behavioral` | Dispatch explore\
+  \ → verify reusable utility list |\n| SC-9 | explore.md checks constraints (lint\
+  \ rules, type system, feature flags, project guidelines) | `behavioral` | Dispatch\
+  \ explore → verify constraint documentation |\n| SC-10 | explore.md returns raw\
+  \ findings only — no plan, no tests, no implementation steps | `behavioral` | Dispatch\
+  \ explore → verify output contains no plan/test/implementation sections |\n| SC-11\
+  \ | explore.md writes findings to `{issues_prefix}/{N}/artifacts/exploration.yaml`\
+  \ | `behavioral` | Dispatch explore → verify exploration.yaml exists on disk |\n\
+  | SC-12 | Result contract returns `{status, artifact_path, finding_summary}` | `structural`\
+  \ | Contract template matches frugal format |\n\n## Task Card: explore.md\n\n**Purpose:**\
+  \ Explore the codebase to map conventions, reusable utilities, analogous features,\
+  \ and data flows relevant to a planned change. Returns raw findings — no plan, no\
+  \ tests, no implementation steps.\n\n**Entry Criteria:**\n- Issue number `{N}` is\
+  \ provided\n- Project root and issues prefix are set\n- Spec file exists at `{issues_prefix}/{N}/spec.md`\
+  \ (or problem statement is provided)\n\n**Procedure:**\n1. Check for prior attempts\
+  \ — search branches, PRs, and commits related to this work\n2. Identify the feature\
+  \ area — determine which directories and files the change will touch\n3. Find analogous\
+  \ features — search for similar patterns the codebase already solved\n4. Map conventions\
+  \ — file organization, naming patterns, testing style, error handling, i18n, imports\n\
+  5. Inventory reusable pieces — utilities, helpers, shared components, test helpers\n\
+  6. Check constraints — lint rules, type system, build/bundling, feature flags, project\
+  \ guidelines\n7. Write findings to `{issues_prefix}/{N}/artifacts/exploration.yaml`\n\
+  8. Return result contract\n\n**Exit Criteria:**\n- Prior attempts checked (or \"\
+  none found\" documented)\n- Feature area mapped with file paths\n- Analogous features\
+  \ identified\n- Conventions documented\n- Reusable utilities listed\n- Constraints\
+  \ checked\n- Exploration findings written to disk\n\n**Result Contract:**\n```yaml\n\
+  status: DONE | BLOCKED\nfinding_summary: \"<1-3 sentences summarizing exploration\
+  \ scope and key findings>\"\nartifact_path: \"<{issues_prefix}/{N}/artifacts/exploration.yaml>\"\
+  \nblocker_reason: \"<reason if BLOCKED>\"\n```\n\n## File Structure\n\n```\nskills/explore/\n\
+  \  SKILL.md\n  tasks/\n    explore.md\n  contracts/\n    explore-input-template.yaml\n\
+  \    explore-output-template.yaml\n```\n\n## Cross-References\n\nConsumed by: `writing-plans`\
+  \ (structure step), `spec-creation` (analyze step), `audit` (verification step).\
+  \ Skills: `writing-plans`, `spec-creation`, `audit`."
+remote_url: https://github.com/michael-conrad/.opencode/issues/2084
+updated_at: '2026-12-03T18:55:41+00:00'
