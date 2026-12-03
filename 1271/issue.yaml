@@ -1,9 +1,73 @@
 number: 1271
 title: '[SPEC] Research card catalogue: .issues/research-cards/ for persistent agent
   research memory'
-labels: '[{"name": "spec", "color": "ededed", "description": ""}]'
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/1271
 status: closed
 closed_at: '2026-10-17T03:31:05+00:00'
 close_reason: completed
-updated_at: '2026-10-17T03:31:05+00:00'
+updated_at: '2026-12-03T18:42:27+00:00'
+body: "## Problem\n\nWhen a sub-agent finishes research, its findings live in the\
+  \ result contract (a few sentences) and are then discarded. The next time a similar\
+  \ question arises, the agent re-dispatches and re-researches from scratch. There\
+  \ is no persistent store of \"we already looked into X and found Y.\"\n\nThe discussion-mode\
+  \ mandates in #1270 say: research before answering, dispatch sub-agents, accept\
+  \ the delay. But without a persistent catalogue, every research cycle is cold —\
+  \ no way to check whether a finding already exists before dispatching.\n\n## Design\n\
+  \n### Folder\n\n`.issues/research-cards/` in the parent repo (opencode-config root).\
+  \ Not in the `.opencode` submodule. The parent repo is simpler, avoids submodule\
+  \ branch discipline, and the `local-issues` sync already covers the parent's `.issues/`.\n\
+  \nThe agent owns this folder completely — direct file operations (create, edit,\
+  \ delete, move). No human workflow to learn.\n\n### Card Format\n\nEach card is\
+  \ a `.md` file with YAML frontmatter. The frontmatter is the structured index; the\
+  \ body is the narrative. The agent evolves the frontmatter fields over time by adding\
+  \ new ones — old cards without the new field get a default. No schema migration\
+  \ needed.\n\n```markdown\n---\nid: rc-20260617-001\nquestion: \"What does srclight_get_signature\
+  \ return for ambiguous symbol names?\"\ncreated: 2026-06-17T22:30:00Z\nupdated:\
+  \ 2026-06-17T22:35:00Z\nconfidence: high\nsources:\n  - tool: srclight_get_signature\n\
+  \    args: { name: \"resolve_models\" }\n    result: \"Returns all matches, not\
+  \ just first\"\ntags: [srclight, tool-behavior, code-analysis]\nstatus: active\n\
+  ---\n\n## Findings\n\n`srclight_get_signature` returns ALL matches when multiple\
+  \ symbols share a name. ...\n\n## Related Cards\n\n- rc-20260617-002 (srclight fallback\
+  \ behavior)\n```\n\n### Reorganization\n\nThe agent reorganizes via direct file\
+  \ operations:\n\n| Operation | What the agent does |\n|-----------|-------------------|\n\
+  | Create | Write new `.md` file |\n| Update | Edit frontmatter/body, bump `updated`\
+  \ |\n| Split | Create 2+ new cards, set old card `status: archived`, add `superseded_by`\
+  \ refs |\n| Merge | Create combined card, set originals `status: archived`, add\
+  \ `superseded_by` |\n| Archive | Set `status: archived` (keep file, don't delete)\
+  \ |\n| Stale detection | Agent checks `updated` vs current date during research\
+  \ cycle |\n\nNo index file — the agent globs `*.md` and greps frontmatter at runtime.\n\
+  \n### Discovery Protocol\n\nBefore dispatching research, the agent checks the catalogue:\n\
+  1. Glob `.issues/research-cards/*.md`\n2. Grep frontmatter `question` and `tags`\
+  \ fields for match\n3. If match found with `status: active` and acceptable `confidence`:\
+  \ use existing finding, skip dispatch\n4. If no match or stale/archived: dispatch\
+  \ research, create/update card on return\n\n### Registration\n\nAdded to `020-go-prohibitions.md`\
+  \ §1.6 Discussion Mode Mandates (the #1270 section) as a new rule:\n\n```\n####\
+  \ ✅ ALWAYS: check research card catalogue before dispatching\n\nBefore dispatching\
+  \ a research sub-agent, check `.issues/research-cards/` for existing findings. Glob\
+  \ `*.md` and grep frontmatter `question` and `tags` fields. If an active card with\
+  \ acceptable confidence exists, use it instead of re-researching. Create or update\
+  \ cards when new research completes.\n```\n\n## Affected Files\n\n| File | Change\
+  \ |\n|------|--------|\n| `.opencode/guidelines/020-go-prohibitions.md` | Add research\
+  \ card catalogue rule to §1.6 |\n| `.issues/research-cards/` | Create directory\
+  \ (empty, agent populates) |\n\n## Success Criteria\n\n| ID | Criterion | Evidence\
+  \ Type |\n|----|-----------|---------------|\n| SC-1 | `020-go-prohibitions.md`\
+  \ §1.6 contains the research card catalogue rule | string |\n| SC-2 | Agent checks\
+  \ `.issues/research-cards/` before dispatching research sub-agent | behavioral |\n\
+  | SC-3 | Agent creates/updates cards in `.issues/research-cards/` when research\
+  \ completes | behavioral |\n| SC-4 | Agent reorganizes cards (split, merge, archive)\
+  \ as needs shift | behavioral |\n| SC-5 | Agent uses existing card finding instead\
+  \ of re-dispatching when match found | behavioral |\n\n## Labels\n\n- `spec`\n\n\
+  ---\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n\n## Reconciliation\
+  \ & Closure (2026-10-16)\n\nImplemented pre-deck-rewrite (commit `b7014d07`); the\
+  \ #2490 deck rewrite carried the intent into the live deck — `skills/research/SKILL.md`\
+  \ items 1 and 5 (check the catalogue before dispatching; record findings back as\
+  \ cards). SC-2/SC-3/SC-5 satisfied and in live use (19 cards in the parent store,\
+  \ 12 in the submodule store; live deck content cites cards). SC-1's registration\
+  \ target (`020-go-prohibitions.md` §1.6) was retired to `attic/` with the old deck\
+  \ — superseded by the research card. SC-4 (split/merge/archive lifecycle) was dropped\
+  \ in the condensation; flagged residual, not a blocker. Closed verified-resolved.\n\
+  \n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/1271/\n\
+  \n`.opencode/.issues/1271/`\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1271
