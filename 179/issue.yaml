@@ -1,8 +1,458 @@
 title: '[SPEC] Global Audit — Prose Over Static Templates (Testing, Implementation,
   Specs, Plans, Skills)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Static templates (yaml+symbolic blocks, fixed test structures, rigid task formats)
+  encourage mechanical compliance over genuine understanding. Agents fill in template
+  slots without reasoning about whether the content actually makes sense for the specific
+  context.
+
+
+  **Prose-driven approach:** Natural language descriptions force the agent to reason
+  about what behavior to verify, what steps to take, what success looks like — not
+  just fill in blanks.
+
+
+  **Current gap:** Templates are embedded throughout the skill deck — tests, task
+  files, skill cards, specs, plans. No mandate exists to replace them with prose-driven
+  approaches.
+
+
+  ## Objective
+
+
+  Conduct a global audit of all skill deck artifacts and replace static templates
+  with prose-driven descriptions wherever templates encourage mechanical compliance
+  over reasoning.
+
+
+  ## Scope
+
+
+  This audit applies to:
+
+  - ALL skill cards (SKILL.md files)
+
+  - ALL task files (tasks/*.md)
+
+  - ALL enforcement tests (behaviors/, content-verification/)
+
+  - ALL spec and plan templates
+
+  - ALL yaml+symbolic blocks (where they encode rigid structure vs. machine-verifiable
+  rules)
+
+  - ALL checklist formats
+
+  - ALL "fill in the blank" patterns
+
+
+  ## What Stays as Templates
+
+
+  Templates are acceptable when they encode **machine-verifiable structure**:
+
+
+  | Template Type | Keep? | Why |
+
+  |--------------|-------|-----|
+
+  | yaml+symbolic rules (machine-verifiable) | ✅ Keep | Enables skildeck lint, automated
+  enforcement |
+
+  | STATUS markers (☐/☑, version numbers) | ✅ Keep | Machine-parsable state tracking
+  |
+
+  | Trace links (parent/child issue references) | ✅ Keep | Machine-verifiable relationships
+  |
+
+  | File paths, command names | ✅ Keep | Factual data, not reasoning |
+
+
+  ## What Becomes Prose
+
+
+  Templates are replaced with prose when they encode **reasoning or behavior**:
+
+
+  | Template Pattern | Replace with Prose? | Why |
+
+  |-----------------|---------------------|-----|
+
+  | "Describe the behavior to verify: [blank]" | ✅ Replace | Forces reasoning about
+  what behavior matters |
+
+  | "Expected agent response: [blank]" | ✅ Replace | Agent must determine what response
+  is expected |
+
+  | "Success criteria: [checkbox list]" | ✅ Replace | Agent must articulate what success
+  means |
+
+  | "Test structure: [fixed bash template]" | ✅ Replace | Test mechanism should follow
+  from behavior |
+
+  | "Task steps: 1. [blank] 2. [blank]" | ✅ Replace | Steps should be described, not
+  enumerated mechanically |
+
+  | "RED phase: [fixed pattern]" | ✅ Replace | RED phase varies by what''s being tested
+  |
+
+
+  ## Audit Criteria
+
+
+  For each artifact, classify:
+
+
+  | Question | If YES → | If NO → |
+
+  |----------|----------|---------|
+
+  | Does this template encode machine-verifiable structure? | Keep as template | Next
+  question |
+
+  | Does this template force reasoning about behavior? | Replace with prose | Next
+  question |
+
+  | Does this template describe what to think? | Replace with prose | Next question
+  |
+
+  | Is this template a "fill in the blank" pattern? | Replace with prose | Keep as
+  template |
+
+
+  ## Proposed Changes
+
+
+  ### 1. Add Critical Violation to 000-critical-rules.md
+
+
+  **"Static Templates Over Prose — Mechanical Compliance Over Reasoning"**
+
+
+  - 🚫 FORBIDDEN: Using static templates where prose descriptions are required
+
+  - 🚫 FORBIDDEN: "Fill in the blank" patterns that encourage slot-filling without
+  reasoning
+
+  - 🚫 FORBIDDEN: Fixed test templates that don''t vary by behavior being tested
+
+  - 🚫 FORBIDDEN: Checklist success criteria without prose explanation of what success
+  means
+
+  - ✅ REQUIRED: Prose descriptions for behavior verification, task workflows, success
+  criteria
+
+  - ✅ REQUIRED: Templates only for machine-verifiable structure (yaml+symbolic, STATUS,
+  trace links)
+
+  - ✅ REQUIRED: Test descriptions in natural language — mechanism follows from behavior
+
+
+  ### 2. Update skill-creator/SKILL.md
+
+
+  **Add "Prose Over Templates" mandate:**
+
+
+  ```markdown
+
+  ## Prose Over Templates (MANDATORY)
+
+
+  When creating or updating skills:
+
+
+  **Use prose for:**
+
+  - Task descriptions (what to do, why, how to verify)
+
+  - Behavioral test descriptions (what behavior, how to trigger, what to verify)
+
+  - Success criteria (what success means, not just checkboxes)
+
+  - Workflow descriptions (how steps flow, decision points)
+
+
+  **Use templates for:**
+
+  - yaml+symbolic blocks (machine-verifiable rules)
+
+  - STATUS markers (version, state)
+
+  - Trace links (parent/child, spec/plan references)
+
+  - Factual data (file paths, command names)
+
+
+  **Do NOT use:**
+
+  - "Fill in the blank" patterns
+
+  - Fixed bash/test templates
+
+  - Checkbox-only success criteria
+
+  - Rigid step enumeration without prose explanation
+
+  ```
+
+
+  ### 3. Update spec-creation/SKILL.md
+
+
+  **Replace template patterns with prose requirements:**
+
+
+  ```markdown
+
+  ## Spec Structure (Prose-Driven)
+
+
+  **Describe in natural language:**
+
+
+  1. **Objective** — What problem does this solve? Why does it matter?
+
+  2. **Scope** — What''s included, what''s excluded? What are the boundaries?
+
+  3. **Success criteria** — What does success look like? How do we know when we''re
+  done? (Not just checkboxes — describe what each criterion means)
+
+  4. **Dependencies** — What does this depend on? How do those dependencies affect
+  the implementation?
+
+  5. **Tradeoffs** — What approaches were considered? Why was this approach chosen?
+
+
+  **Do NOT use:**
+
+  - Checkbox-only success criteria without prose explanation
+
+  - Template sentences with blanks to fill
+
+  - Fixed section structures that don''t vary by spec content
+
+  ```
+
+
+  ### 4. Update writing-plans/SKILL.md
+
+
+  **Replace template patterns with prose requirements:**
+
+
+  ```markdown
+
+  ## Plan Structure (Prose-Driven)
+
+
+  **Describe in natural language:**
+
+
+  1. **Implementation approach** — How will this be implemented? Why this approach?
+
+  2. **Phase structure** — How is the work decomposed? Why these phases? What are
+  the dependencies between phases?
+
+  3. **Per-phase description** — For each phase: what does this phase accomplish?
+  Why is it a separate phase? What are the entry/exit criteria?
+
+  4. **Risk analysis** — What could go wrong? How do we detect problems early? What''s
+  the rollback plan?
+
+
+  **Do NOT use:**
+
+  - Fixed phase templates (Phase 1: [blank], Phase 2: [blank])
+
+  - Checkbox-only task lists without prose explanation
+
+  - Rigid step enumeration without describing why steps are ordered this way
+
+  ```
+
+
+  ### 5. Update 091-incremental-build.md
+
+
+  **Replace template patterns with prose requirements:**
+
+
+  ```markdown
+
+  ## Item Decomposition (Prose-Driven)
+
+
+  **For each item, describe:**
+
+
+  1. **What this item does** — What behavior changes? What code is modified?
+
+  2. **Why this is a separate item** — Why can''t this be combined with other items?
+
+  3. **Dependencies** — What items must come before this? Why?
+
+  4. **How to verify** — What test verifies this item? What behavior does the test
+  check?
+
+
+  **Do NOT use:**
+
+  - Fixed item templates (Item 1: [blank], Item 2: [blank])
+
+  - Checkbox-only verification without describing what the test verifies
+
+  ```
+
+
+  ### 6. Update approval-gate/SKILL.md
+
+
+  **Replace template patterns with prose requirements:**
+
+
+  ```markdown
+
+  ## Authorization Verification (Prose-Driven)
+
+
+  **Describe in natural language:**
+
+
+  1. **What is authorized** — What work does this authorization cover?
+
+  2. **Scope boundaries** — What is NOT authorized? Where does authorization stop?
+
+  3. **Gap-fill actions** — What intermediate artifacts are gap-filled? Why are they
+  gap-filled?
+
+  4. **Halt condition** — Where does the agent halt? Why there?
+
+
+  **Do NOT use:**
+
+  - Fixed authorization phrases without explaining what they mean
+
+  - Checkbox verification without describing what each check verifies
+
+  ```
+
+
+  ### 7. Global Audit Procedure
+
+
+  **Phase 1: Inventory**
+
+  1. List all SKILL.md files
+
+  2. List all task/*.md files
+
+  3. List all behavioral tests
+
+  4. List all spec/plan templates
+
+
+  **Phase 2: Classification**
+
+  5. For each artifact, classify: template appropriate (machine-verifiable) or prose
+  required (reasoning/behavior)?
+
+  6. Create audit spreadsheet with classification and rationale
+
+
+  **Phase 3: Replacement**
+
+  7. For each "prose required" artifact, rewrite to remove static templates
+
+  8. Verify rewrite still enforces the same discipline (templates didn''t encode essential
+  structure)
+
+
+  **Phase 4: Enforcement**
+
+  9. Add critical violation for static template misuse
+
+  10. Update skill-creator to mandate prose for new skills
+
+
+  ## Success Criteria
+
+
+  - [ ] Critical violation added to 000-critical-rules.md
+
+  - [ ] skill-creator/SKILL.md updated with prose-over-templates mandate
+
+  - [ ] spec-creation/SKILL.md updated with prose-driven structure
+
+  - [ ] writing-plans/SKILL.md updated with prose-driven structure
+
+  - [ ] 091-incremental-build.md updated with prose-driven decomposition
+
+  - [ ] approval-gate/SKILL.md updated with prose-driven authorization
+
+  - [ ] All 43 SKILL.md files audited and updated where needed
+
+  - [ ] All task files audited and updated where needed
+
+  - [ ] All behavioral tests audited — prose descriptions, not static templates
+
+  - [ ] All spec/plan templates audited and updated
+
+
+  ## Implementation Plan
+
+
+  ### Phase 1: Mandate Definition (Issues #179-#185)
+
+  1. Add critical violation
+
+  2. Update skill-creator, spec-creation, writing-plans, 091-incremental-build, approval-gate
+
+
+  ### Phase 2: Skill Card Audit (Issues #186-#228)
+
+  3. Audit and update all 43 SKILL.md files
+
+
+  ### Phase 3: Task File Audit (Issues #229-#XXX)
+
+  4. Audit and update all task/*.md files
+
+
+  ### Phase 4: Test Audit (Issues #XXX-#YYY)
+
+  5. Audit and update all behavioral tests
+
+
+  ### Phase 5: Spec/Plan Template Audit (Issues #YYY-#ZZZ)
+
+  6. Audit and update spec/plan templates
+
+
+  ## RED/GREEN Test Mapping
+
+
+  - **RED:** Behavioral test for this mandate — agent rejects static templates where
+  prose is required
+
+  - **GREEN:** All skill files updated, critical violation added, prose-driven approach
+  documented
+
+  - **REFACTOR:** Existing artifacts audited and templates replaced with prose where
+  appropriate
+
+
+  ---
+
+
+  STATUS: 1.0 (DRAFT - NEEDS APPROVAL)
+
+
+  Co-authored with AI: OpenCode (ollama-cloud/qwen3.5:397b)'
 created_at: '2026-12-03T19:15:50+00:00'
-updated_at: '2026-12-03T19:15:50+00:00'
+updated_at: '2026-12-03T19:15:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/179
