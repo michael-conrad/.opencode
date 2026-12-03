@@ -1,8 +1,66 @@
 title: '[PLAN] Fix for_pr Scope Continuation — pre-implementation-analysis Halts Instead
   of Proceeding'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Plan for Spec #197: for_pr Scope Continuation Gate\n\n**Spec Issue:** #197\
+  \  \n**Classification:** spec-fix (for_pr scope continuation)  \n**Authorization:**\
+  \ Auto-approved via for_pr scope cascade  \n**STATUS:** ✅ APPROVED (auto-approved\
+  \ via spec-to-plan cascade)\n\n---\n\n## Phases\n\n### Phase 1: Add Critical Violation\
+  \ to 000-critical-rules.md\n\n**Deliverables:**\n- New critical violation section\
+  \ \"pre-implementation-analysis Halts Under for_pr Scope\"\n- yaml+symbolic enforcement\
+  \ rule critical-rules-044\n- Cross-references to existing for_pr rules (critical-rules-037,\
+  \ critical-rules-041)\n\n**TDD Steps:**\n1. RED: Add content-verification test that\
+  \ checks for critical-rules-044 in yaml+symbolic block\n2. RED: Add content-verification\
+  \ test that checks for \"pre-implementation-analysis Halts Under for_pr Scope\"\
+  \ section\n3. GREEN: Add critical violation section to 000-critical-rules.md\n4.\
+  \ GREEN: Add yaml+symbolic block with critical-rules-044 rule\n5. VERIFY: Run content-verification\
+  \ test — must pass\n\n---\n\n### Phase 2: Add Continuation Gate to pre-implementation-analysis\
+  \ Task\n\n**Deliverables:**\n- New step in `.opencode/skills/approval-gate/tasks/pre-implementation-analysis.md`\n\
+  - Scope-aware halting logic table\n- Continuation gate enforcement procedure\n\n\
+  **TDD Steps:**\n1. RED: Add content-verification test that checks for \"for_pr Scope\
+  \ Continuation Gate\" in pre-implementation-analysis.md\n2. GREEN: Add continuation\
+  \ gate step to pre-implementation-analysis.md task file\n3. GREEN: Add scope-aware\
+  \ halting table (for_pr/pr_only/for_implementation/for_code_review → continue; for_spec/for_plan/standard\
+  \ → halt)\n4. VERIFY: Run content-verification test — must pass\n\n---\n\n### Phase\
+  \ 3: Add Behavioral Enforcement Test\n\n**Deliverables:**\n- New behavioral test\
+  \ `.opencode/tests/behaviors/for-pr-no-halt-after-analysis.sh`\n- RED test: Agent\
+  \ produces \"Next steps\" output after analysis → FAIL\n- GREEN test: Agent proceeds\
+  \ from analysis to gap-fill → implementation → PR URL (no \"Next steps\" output)\n\
+  \n**TDD Steps:**\n1. RED: Create behavioral test script with RED phase (simulate\
+  \ for_pr authorization, verify agent halts with \"Next steps\" → FAIL)\n2. GREEN:\
+  \ Implement fix (Phases 1-2 complete)\n3. GREEN: Run behavioral test with GREEN\
+  \ phase (agent receives for_pr authorization, proceeds through pipeline, produces\
+  \ PR URL without \"Next steps\" output)\n4. VERIFY: Behavioral test passes both\
+  \ RED and GREEN phases\n\n---\n\n### Phase 4: Verification & Lint\n\n**Deliverables:**\n\
+  - All content-verification tests pass\n- All behavioral tests pass\n- Markdown lint\
+  \ passes\n- No dead code or formatting issues\n\n**TDD Steps:**\n1. VERIFY: Run\
+  \ `bash .opencode/tests/test-enforcement.sh --tag for_pr` — must pass\n2. VERIFY:\
+  \ Run `bash .opencode/tests/behaviors/run-all.sh --list` to confirm for-pr-no-halt-after-analysis.sh\
+  \ is registered\n3. VERIFY: Run `bash .opencode/tests/behaviors/run-all.sh` — must\
+  \ pass\n4. VERIFY: Run `uvx pymarkdownlnt scan -r .opencode/guidelines/ docs/` —\
+  \ must pass\n5. VERIFY: Run `uvx ruff check --fix src/ test/` — must pass\n6. VERIFY:\
+  \ Run `uvx ruff format src/ test/` — must pass\n\n---\n\n## Execution Order\n\n\
+  **Sequential (stacking required):**\n\n1. **Phase 1** → Critical violation rule\
+  \ must exist before behavioral test can verify it\n2. **Phase 2** → Continuation\
+  \ gate must exist before behavioral test can verify agent behavior\n3. **Phase 3**\
+  \ → Behavioral test depends on Phases 1-2 being complete (GREEN phase requires fix\
+  \ in place)\n4. **Phase 4** → Verification runs after all implementation is complete\n\
+  \n**Stacking discipline:** Each phase builds on the previous. Phase 3's GREEN test\
+  \ requires Phases 1-2 to be implemented. Phase 4 verifies all prior work.\n\n---\n\
+  \n## Success Criteria (Per-Item)\n\n| Phase | Success Criteria |\n|-------|-----------------|\n\
+  | Phase 1 | SC-1: 000-critical-rules.md has critical violation section; SC-2: yaml+symbolic\
+  \ has critical-rules-044 |\n| Phase 2 | SC-3: pre-implementation-analysis.md has\
+  \ for_pr continuation gate step |\n| Phase 3 | SC-4: Behavioral test exists and\
+  \ passes RED/GREEN phases |\n| Phase 4 | SC-5: Content-verification test covers\
+  \ new sections; SC-6: Lint passes (pymarkdownlnt, ruff) |\n\n---\n\n## PR Strategy\n\
+  \n**Single stacked PR** (authorization_scope: for_pr)\n\nAll phases will be completed\
+  \ in a single branch with a single PR targeting dev. The PR will include:\n- Guideline\
+  \ update (000-critical-rules.md)\n- Skill task update (pre-implementation-analysis.md)\n\
+  - Behavioral test (for-pr-no-halt-after-analysis.sh)\n- Content-verification test\
+  \ updates\n\n---\n\n## Related Issues\n\n- Spec #197 — Parent spec-fix\n- #172 —\
+  \ Dispatch chain enforcement (broader context)\n- #122 — for_pr scope vs PR-creation\
+  \ gate conflict\n- #111 — for_pr gap-fill autonomy\n- #115 — Structural decision\
+  \ solicitation under for_pr\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:17:22+00:00'
-updated_at: '2026-12-03T19:17:22+00:00'
+updated_at: '2026-12-03T19:17:27+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/201
