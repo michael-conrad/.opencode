@@ -1,7 +1,27 @@
 title: 'Phase 5: Dark Prose at 4 Locations'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #740
+
+
+  Add dark prose per #627 Section 3 formulas at 4 locations:
+
+  1. Purpose/Overview — goal hijacking identity-frame (dark-prose-002, Strong)
+
+  2. PR Body Requirements / Summary sourcing — confirmshaming identity-frame (dark-prose-001,
+  Light)
+
+  3. Verification-evidence-check gate — goal hijacking identity-frame (dark-prose-002,
+  Strong)
+
+  4. Byline verification area — agency-respecting identity frame (dark-prose-006,
+  Medium)
+
+
+  Each formulation derived autonomously from #627 Section 3 formulas.
+
+
+  SC-11, SC-12, SC-13, SC-14'
 created_at: '2026-12-03T20:01:08+00:00'
-updated_at: '2026-12-03T20:01:08+00:00'
+updated_at: '2026-12-03T20:01:14+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/745
