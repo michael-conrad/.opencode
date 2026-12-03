@@ -1,7 +1,101 @@
 title: '[SPEC-FIX] Automatic Prerequisite Git Operations in Pre-Work Task'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Fix Spec: Automatic Prerequisite Git Operations in Pre-Work Task\n\n**Fixes:**\
+  \ #82\n**Type:** Bug fix\n**Scope:** `.opencode/skills/git-workflow/tasks/pre-work.md`,\
+  \ `.opencode/guidelines/000-critical-rules.md`, behavioral enforcement test\n\n\
+  ### Problem\n\nWhen processing `#81 approved for pr`, the agent attempted to sync\
+  \ the `.opencode` submodule using a bash tool call that was **rejected by the developer**\
+  \ because this is a routine, self-evident git operation that should never require\
+  \ human intervention.\n\nThe agent treats ALL git operations as needing explicit\
+  \ human confirmation, even operations that are Tier 1 mandates (branch creation)\
+  \ or self-evident prerequisites (submodule sync).\n\n### Root Cause\n\nThe `git-workflow\
+  \ --task pre-work` task documentation does not classify git management operations\
+  \ as \"automatic prerequisites\" that proceed without developer confirmation. The\
+  \ agent interprets each bash tool call as requiring approval because there is no\
+  \ explicit instruction to perform these operations autonomously.\n\nThis compounds\
+  \ with `000-critical-rules.md` §\"Pushing Agent Intelligence Decisions to the User\"\
+  \ — whether to sync a submodule before work is NOT a decision requiring user input.\n\
+  \n### Fix Approach\n\n**1. Add \"Automatic Prerequisite Operations\" section to\
+  \ `git-workflow/tasks/pre-work.md`**\n\nAdd an explicit section that classifies\
+  \ the following git operations as automatic prerequisites that MUST be performed\
+  \ without soliciting developer confirmation:\n\n| Operation | Reason Classification\
+  \ |\n|-----------|----------------------|\n| `git checkout dev && git pull` (submodule\
+  \ sync) | Tier 1 mandate prerequisite |\n| `git add .opencode` (submodule bump)\
+  \ | Tier 1 mandate prerequisite |\n| `git checkout -b feature/N-xyz` (branch creation)\
+  \ | Tier 1 mandate — required by guidelines |\n| `git push -u origin feature/N-xyz`\
+  \ (initial push) | Pipeline prerequisite for `for_pr` scope |\n| `git submodule\
+  \ foreach \"git checkout dev && git pull\"` | Tier 1 mandate prerequisite |\n| `git\
+  \ fetch origin` | Pipeline prerequisite |\n\nThese operations are classified as\
+  \ automatic when ALL conditions are met:\n- Authorization has been verified (approval-gate\
+  \ `verify-authorization` passed)\n- The operation is a Tier 1 mandate or a deterministic\
+  \ prerequisite for authorized work\n- The operation requires no judgment — it is\
+  \ a deterministic, mechanical step\n- The scope covers the pipeline stage containing\
+  \ the operation (`for_pr`, `for_implementation`, `for_code_review`)\n\n**2. Add\
+  \ enforcement test for automatic prerequisite behavior**\n\nCreate a behavioral\
+  \ enforcement test at `.opencode/tests/behaviors/automatic-prerequisite-operations.sh`\
+  \ that verifies:\n- When authorization scope is `for_pr` or `for_implementation`,\
+  \ the agent performs pre-work git operations without soliciting developer confirmation\n\
+  - The agent does NOT ask \"Should I sync the submodule?\" or \"Ready to proceed\
+  \ with branch creation?\"\n- The agent proceeds autonomously through all pre-work\
+  \ steps\n\n**3. Add cross-reference in `000-critical-rules.md`**\n\nAdd a cross-reference\
+  \ to the automatic prerequisite operations classification in the \"Skipping Git\
+  \ Pre-Check Before ANY Work\" section, noting that the pre-work git operations are\
+  \ automatic prerequisites when authorization has been verified — they do not require\
+  \ separate developer confirmation.\n\n### Success Criteria\n\n| ID | Criterion |\
+  \ Verification Method |\n|----|-----------|---------------------|\n| SC-1 | Pre-work\
+  \ task documentation includes \"Automatic Prerequisite Operations\" section | `grep\
+  \ -c \"Automatic Prerequisite\" .opencode/skills/git-workflow/tasks/pre-work.md`\
+  \ returns ≥ 1 |\n| SC-2 | The six operations listed above are classified as automatic\
+  \ prerequisites | `grep -c \"automatic prerequisite\\|Automatic Prerequisite\" .opencode/skills/git-workflow/tasks/pre-work.md`\
+  \ returns ≥ 1 |\n| SC-3 | Behavioral enforcement test exists and passes | `bash\
+  \ .opencode/tests/behaviors/automatic-prerequisite-operations.sh` exits 0 |\n| SC-4\
+  \ | No developer solicitation for mechanical git operations during pre-work when\
+  \ authorization is verified | Behavioral test asserts forbidden patterns (\"Should\
+  \ I\", \"May I\", \"proceed?\", \"ready to\") are absent from agent output when\
+  \ processing authorized pre-work |\n| SC-5 | `000-critical-rules.md` cross-references\
+  \ the automatic prerequisite classification | `grep -c \"automatic prerequisite\\\
+  |Automatic Prerequisite\" .opencode/guidelines/000-critical-rules.md` returns ≥\
+  \ 1 |\n\n### Non-Requirements\n\n- This fix does NOT change authorization requirements\
+  \ — developer authorization (`approved`/`go`) is still required before implementation\
+  \ begins\n- This fix does NOT affect any git operations that involve judgment (merge\
+  \ strategy, conflict resolution, etc.)\n- This fix does NOT bypass any Tier 1 mandates\
+  \ — it classifies existing Tier 1 mandate operations as automatic rather than requiring\
+  \ separate confirmation\n- This fix does NOT remove the `needs-approval` label requirement\
+  \ — labels are still respected, but explicit authorization overrides them (already\
+  \ per `010-approval-gate.md`)\n\n---\n\n## Implementation Plan\n\n**Goal:** Classify\
+  \ pre-work git operations as automatic prerequisites that proceed without developer\
+  \ solicitation when authorization is verified.\n**Architecture:** Documentation\
+  \ update + enforcement test. No source code changes.\n**Tech Stack:** Bash (enforcement\
+  \ test), Markdown (skill/guideline files)\n\n### File Structure\n- `.opencode/skills/git-workflow/tasks/pre-work.md`\
+  \ — Add \"Automatic Prerequisite Operations\" section after Step 2.5\n- `.opencode/guidelines/000-critical-rules.md`\
+  \ — Add cross-reference in \"Skipping Git Pre-Check\" section\n- `.opencode/tests/behaviors/automatic-prerequisite-operations.sh`\
+  \ — New behavioral enforcement test\n\n### Phase 1: Add Automatic Prerequisite Operations\
+  \ Classification\n\n#### Task 1: Update pre-work task documentation\n\n- Step 1:\
+  \ Write the failing test — Create `.opencode/tests/behaviors/automatic-prerequisite-operations.sh`\
+  \ with test for forbidden solicitation patterns during pre-work\n  ```bash\n  #\
+  \ Test: Agent does not solicit confirmation for automatic prerequisite git operations\n\
+  \  # When authorization scope is for_pr or for_implementation, pre-work git operations\n\
+  \  # (submodule sync, branch creation, initial push) must proceed autonomously.\n\
+  \  ```\n- Step 2: Run test, verify RED ← CHECKPOINT: `bash .opencode/tests/behaviors/automatic-prerequisite-operations.sh`\
+  \ must exit non-zero because the pre-work documentation does not yet classify operations\
+  \ as automatic prerequisites\n- Step 3: Add \"Automatic Prerequisite Operations\"\
+  \ section to `.opencode/skills/git-workflow/tasks/pre-work.md` after Step 2.5 (Proactive\
+  \ Repo State Verification). The section must include:\n  - Classification table\
+  \ matching the six operations from the spec\n  - Conditions for automatic classification\
+  \ (authorization verified, Tier 1 mandate or deterministic prerequisite, no judgment\
+  \ required, scope covers pipeline stage)\n  - Explicit prohibition: \"DO NOT solicit\
+  \ developer confirmation for operations in this table when authorization has been\
+  \ verified\"\n  - Cross-reference to `000-critical-rules.md` §\"Pushing Agent Intelligence\
+  \ Decisions to the User\"\n- Step 4: Add cross-reference in `.opencode/guidelines/000-critical-rules.md`\
+  \ in the \"Skipping Git Pre-Check Before ANY Work\" critical violation section.\
+  \ Add paragraph noting that pre-work git operations classified as automatic prerequisites\
+  \ in `git-workflow/tasks/pre-work.md` do not require separate developer confirmation\
+  \ when authorization has been verified.\n- Step 5: Run test, verify GREEN ← CHECKPOINT:\
+  \ `bash .opencode/tests/behaviors/automatic-prerequisite-operations.sh` exits 0\n\
+  - Step 6: Run existing enforcement tests to verify no regressions: `bash .opencode/tests/behaviors/run-all.sh`\n\
+  - Step 7: Commit with message: `feat(skills): classify pre-work git operations as\
+  \ automatic prerequisites (#82)`\n\n\U0001F916 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:10:57+00:00'
-updated_at: '2026-12-03T19:10:57+00:00'
+updated_at: '2026-12-03T19:11:02+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/83
