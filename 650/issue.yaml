@@ -1,8 +1,77 @@
 title: '[PLAN] Replace resolve-models task file with random-cross-family resolve-models
   tool command'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan: Replace resolve-models task file (Spec #632)
+
+
+  **Parent Spec:** [#632](https://github.com/michael-conrad/.opencode/issues/632)
+
+
+  ### Implementation Strategy
+
+
+  Replace the prose-based `resolve-models.md` task file with a thin task wrapper delegating
+  to an executable `resolve-models` tool script that performs random cross-family
+  auditor selection. The 21 SCs are organized into 5 sequential phases with ordering
+  dependencies.
+
+
+  | Phase | SCs | Prerequisite | Description |
+
+  |-------|-----|--------------|-------------|
+
+  | Phase 1: Infrastructure | SC-8, SC-12a, SC-12b, SC-12c | None | Tool script +
+  dynamic model pool |
+
+  | Phase 2: Tool + Wrapper | SC-1,2,3,4,5,7,9 | Phase 1 | Executable tool + thin
+  task wrapper |
+
+  | Phase 3: Behavioral Test | SC-6 | Phase 1+2 | Behavioral enforcement test |
+
+  | Phase 4: Content References | SC-10, SC-11, SC-4a | Phase 2 | Update all 12 task
+  files + SKILL.md |
+
+  | Phase 5: VbC | All SCs | Phases 1-4 | End-to-end verification |
+
+
+  ### Affected Files
+
+
+  | File | Action |
+
+  |------|--------|
+
+  | `.opencode/tools/resolve-models` | CREATE |
+
+  | `.opencode/skills/adversarial-audit/tasks/resolve-models.md` | REPLACE (thin wrapper)
+  |
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | EDIT (table entry, symbolic rules,
+  encapsulation rules) |
+
+  | 12 task files in `tasks/` | EDIT (resolve-models references) |
+
+  | `.opencode/tests/with-test-home` | EDIT (ollama_models function) |
+
+  | `.opencode/tests/behaviors/helpers.sh` | EDIT (dynamic BEHAVIORAL_MODEL_POOL)
+  |
+
+  | `.opencode/tests/behaviors/632-sc6-behavioral-*.sh` | CREATE (2 test scripts)
+  |
+
+
+  ### Authorization Cascade
+
+
+  Per `for_pr` scope gap-fill: this plan is auto-approved via spec-to-plan cascade
+  (spec #632 approved). Sub-issues for each phase are created under this plan. Implementation
+  proceeds sequentially through all 5 phases.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/deepseek-v4-flash)
+
+  '
 created_at: '2026-12-03T19:53:19+00:00'
-updated_at: '2026-12-03T19:53:19+00:00'
+updated_at: '2026-12-03T19:53:24+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/650
