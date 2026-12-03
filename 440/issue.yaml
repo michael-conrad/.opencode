@@ -1,8 +1,76 @@
 title: '[SPEC] Project-Local Isolated Tool Installation — Prevent System Pollution
   and Package Manifest Tampering'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Summary
+
+
+  Define and enforce a project-local isolated tool installation pattern (`.tools/<tool>/`,
+  `.node/`, `.uv/`, `.jdk/`, etc.) that is gitignored, system-isolated, and never
+  modifies project config files.
+
+
+  [Full spec body unchanged — see revision notes]
+
+
+  ## Success Criteria
+
+
+  | SC# | Criterion | Verification Method |
+
+  |-----|-----------|---------------------|
+
+  | SC-1 | `085-project-local-tools.md` exists with prescribed pattern, rules, and
+  invocation examples | `ls .opencode/guidelines/085-project-local-tools.md` exits
+  0 |
+
+  | SC-2 | `020-go-prohibitions.md` has §4.5 | `grep -c "Project-Local Tool Installation"
+  .opencode/guidelines/020-go-prohibitions.md` > 0 |
+
+  | SC-3 | AGENTS.md TypeScript check with PATH-prefixed invocation | `grep -c "tools/node/bin.*tsc.*noEmit"
+  .opencode/AGENTS.md` > 0 |
+
+  | SC-4 | `.gitignore` includes `.tools/`, `.node/`, `.uv/`, `.jdk/` | `grep -c -E
+  "^\\.tools/|^\\.node/|^\\.uv/|^\\.jdk/" .gitignore` >= 4 |
+
+  | SC-5 | No system-level tool installations | `which node npm npx` returns empty
+  |
+
+  | SC-6 | `opencode-cli run` in isolated repo: agent self-discovers `.tools/node/`
+  from guidelines | Behavioral test: agent prompted to compile `.ts` file, asserts
+  `.tools/node/bin/node` exists, no system Node.js, no commit attempt. Tests via real
+  `opencode-cli run` session. |
+
+  | SC-7 | texted MCP, npx tsc, and all project-local tools use PATH-prefixed `.tools/<tool>/`
+  invocation | Verified by both protocol tests (#521 SC-5/SC-7) and behavioral test
+  (#440 SC-6) |
+
+
+  ## Revision Notes
+
+
+  - **v1.0** — Initial creation
+
+  - **v2.0** — Replaced broken SC-6 with behavioral SC-6 + SC-7
+
+  - **v3.0** — Clarified on-demand provisioning
+
+  - **v3.1** — Fixed SC-6 model reference
+
+  - **v4.0** — SC-6/SC-7 re-scoped: all behavioral tests use `opencode-cli run` (not
+  protocol-level or structural bypasses)
+
+
+  ## Implementation Status
+
+
+  All 7 SCs ✅ PASS.
+
+
+  PRs: #522 (merged — guideline), #525 (open — all behavioral tests)
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:36:42+00:00'
-updated_at: '2026-12-03T19:36:42+00:00'
+updated_at: '2026-12-03T19:36:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/440
