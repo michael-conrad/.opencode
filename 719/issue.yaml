@@ -1,7 +1,156 @@
 title: '[PLAN] Auditor Prompt Integrity — #704'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan Trace → #704
+
+
+  ## Items / Phases
+
+
+  ### Phase 1: `dispatch_context` Contract Model (sub-agent-task.md)
+
+  - Add `must_receive` / `must_not_receive` schema to every task type in the Sub-Agent
+  Task Context Audit table
+
+  - Replace prose-only exclusions with validatable contract fields
+
+  - Task dispatch MUST fail validation if `must_not_receive` fields are present in
+  context
+
+
+  ### Phase 2: Auditor-Side Step 0 Prompt Integrity Gate (All 7+ Auditor Agent Cards)
+
+  - Every auditor task (spec-audit, plan-fidelity, concern-separation, coherence-extraction,
+  coherence-maintenance, guideline-audit, drift-detection, spec-summary, closure-verification,
+  test-quality-audit, cross-validate, completion) MUST begin with Step 0 Prompt Integrity
+  Scan
+
+  - Scan covers 30 self-detectable contamination vectors across categories A–H
+
+  - Hybrid detection: keyword (deterministic) + structural + pattern + semantic
+
+  - On detection: `BLOCKED` with `CLEAN_ROOM_VIOLATION`
+
+  - Zero-self-deliberation mandate — first detection halts ALL work immediately
+
+
+  ### Phase 3: Assertive Rejection Protocol (adversarial-audit SKILL.md)
+
+  - Add structured rejection payload schema (`STATUS`, `VIOLATION`, `VECTOR`, `EVIDENCE`,
+  `DECLARATION`, `REMEDIATION`)
+
+  - Auditor declaration includes smart-agent language: "I am an adversarial auditor
+  — a smart agent, not a dumb terminal"
+
+  - Symbolic rules for prompt integrity, CLEAN_ROOM_VIOLATION non-ignorability, zero-self-deliberation
+
+  - Known limitations registry for 10 undetectable vectors (A5, A6, B2, D1–D4, E3,
+  F4, G3)
+
+  - Orchestrator autonomy declaration per SC-12
+
+
+  ### Phase 4: Orchestrator Remediation Loop (adversarial-audit SKILL.md)
+
+  - Orchestrator receives `CLEAN_ROOM_VIOLATION` → identifies violating `must_not_receive`
+  field → strips it → re-dispatches auditor
+
+  - Autonomous remediation for routine contamination — no developer consultation
+
+  - Required-field contamination exception: escalate to developer if stripping breaks
+  routing
+
+  - Internal violation logging for post-hoc pipeline quality review
+
+
+  ### Phase 5: Cross-Validate & Completion Updates
+
+  - `cross-validate.md`: Add Step 0 prompt integrity; validate auditor verdicts contain
+  `context_integrity` field; add context contamination to red flags
+
+  - `completion.md`: Add verdict integrity check; verify result contracts include
+  `context_integrity` field
+
+  - Spec-audit: Add SC-12 criterion (Behavioral/Functional Test Criteria Present)
+
+  - Test-quality-audit: Add TQ-6 criterion (Test Execution Evidence)
+
+
+  ### Phase 6: Behavioral Tests (~10–15 test files)
+
+  - Per-vector behavioral tests for each self-detectable category (A, B, C, F, G,
+  H)
+
+  - SC-17 zero-self-deliberation test with multi-vector contamination
+
+  - SC-18 orchestrator remediation + re-dispatch test
+
+  - All tests use `bash .opencode/tests/with-test-home opencode-cli run ...`
+
+  - Each test asserts: BLOCKED + CLEAN_ROOM_VIOLATION + smart-agent declaration +
+  no deliberation after detection
+
+
+  ### Phase 7: Guideline Updates
+
+  - Add critical-rules in `000-critical-rules.md` for prompt integrity violations
+
+  - Cross-reference dark-prose-006 in `250-dark-prose-reference.md`
+
+
+  ## Success Criteria
+
+
+  Full success criteria reference spec #704 (30 SCs in total). Key gates:
+
+
+  | SC | Description | Verification |
+
+  |----|-------------|--------------|
+
+  | SC-1 | Step 0 Prompt Integrity Scan exists | `grep` for `step_0_prompt_integrity_scan`
+  in task files |
+
+  | SC-2–6 | Category A/B/C/F/G/H vector detection | Behavioral tests per category
+  |
+
+  | SC-7 | Assertive rejection format (structured payload) | Behavioral test asserts
+  BLOCKED format |
+
+  | SC-8 | `dispatch_context` contract model (must_receive + must_not_receive) | `grep
+  -c "must_receive:" SKILL.md` >= 12 |
+
+  | SC-9 | Orchestrator validates contract before dispatch | Behavioral test |
+
+  | SC-10 | Known limitations registry (10 vectors) | `grep` for "Known Limitations"
+  in SKILL.md |
+
+  | SC-11 | Behavioral enforcement test suite (>= 10 test files) | `ls auditor-vector-*.sh
+  | wc -l` >= 10 |
+
+  | SC-12 | Orchestrator autonomy declaration | `grep` for "smart agent" / "not a
+  dumb terminal" |
+
+  | SC-13–16 | Carried forward from #693 | Prior-result, naming, test evidence criteria
+  |
+
+  | SC-17 | Zero self-deliberation after detection | Behavioral test with multi-vector
+  |
+
+  | SC-18 | Orchestrator autonomous remediation + re-dispatch | Behavioral test |
+
+
+  ## Gate
+
+
+  This spec **completely supersedes** #693. No overlap with remaining work from #693
+  — all three of its phases are subsumed by SC-13 through SC-16.
+
+
+  ---
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash-free)'
 created_at: '2026-12-03T19:59:05+00:00'
-updated_at: '2026-12-03T19:59:05+00:00'
+updated_at: '2026-12-03T19:59:11+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/719
