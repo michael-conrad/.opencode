@@ -1,8 +1,26 @@
 title: '[PLAN-SUB] Phase 2: Skill-Creator Path Awareness — submodule path resolution
   in validation gate'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Sub-issue for plan #376 Phase 2.
+
+
+  Parent plan: #376
+
+  Specs: #369, #371
+
+
+  Implements Item 2.1 (skill-creator/SKILL.md validation gate update for submodule
+  path awareness).
+
+
+  Depends on: Phase 1 (#376 sub-issue 1).
+
+
+  STATUS: pending
+
+
+  🤖 Co-authored with AI: OpenCode (unknown (version detection failed))'
 created_at: '2026-12-03T19:32:13+00:00'
-updated_at: '2026-12-03T19:32:13+00:00'
+updated_at: '2026-12-03T19:32:18+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/378
