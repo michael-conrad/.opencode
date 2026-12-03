@@ -1,7 +1,12 @@
 title: '[SPEC] Identity Fusion: Verification IS Completion (Goal Hijacking Weave)'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closed by merged PR #792 (batch: #762, #673, #626, #603, #698, #769, #764,
+  #763, #759). `implementation_complete` → `verification_complete` rename complete,
+  all behavioral tests PASS.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed'
 created_at: '2026-12-03T19:50:45+00:00'
-updated_at: '2026-12-03T19:50:45+00:00'
+updated_at: '2026-12-03T19:50:50+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/626
