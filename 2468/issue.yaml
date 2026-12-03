@@ -1,8 +1,66 @@
 title: '[BUG] Agent tooling has no credential-redaction gate for raw file reads —
   secrets enter LLM chat logs verbatim'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  Agents operating in repos whose source/config files contain inline credentials (datasource
+  passwords in `.properties`, `build.gradle` blocks, test fixtures) read those files
+  raw via `read`/`grep`/`sed`/`bash` and thereby pull passwords verbatim into LLM
+  context and chat logs. There is no mechanical gate — the redaction mandate (`critical-rules-021`,
+  `redactSecrets()`) is enforced for *output* the agent consciously composes, but
+  tool-call *results* (file contents echoed into context) bypass it entirely. An agent
+  that runs `grep -n password config.properties` or `sed -n ''1,50p'' datasource.properties`
+  exposes the secret with no guard, warning, or filter anywhere in the tooling.
+
+
+  Verified occurrence this session (2026-09-25, Butter/SHARED-DAO workspace): orchestrator
+  grep/sed reads against SHARED-DAO source surfaced credential material into chat
+  context; developer flagged "you are direct reading the passwords into context and
+  exposing them via LLM chat logs".
+
+
+  ## Impact
+
+
+  - LLM chat logs (provider-side retention) contain live credentials.
+
+  - Sub-agent dispatches that read the same files compound exposure.
+
+  - The existing `redactSecrets()` enforcement and `detect-secrets` pre-commit hook
+  cover *authored output and commits*, not tool-result ingestion.
+
+
+  ## Required fix (spec-level)
+
+
+  1. **Tool-result redaction gate**: a hook/plugin (e.g., in the editor/viewport MCP
+  or opencode tool wrapper layer) that scans tool-call results for credential patterns
+  (password=, jdbc url creds, `GH_TOKEN`-style values, known secret file paths) and
+  masks values before they enter context — with a stderr warning naming the file and
+  line class.
+
+  2. **Guidance/rule addition**: an explicit agent-facing rule in `.opencode` guidelines
+  requiring filtered reads (grep excluding credential keys, sed ranges avoiding credential
+  lines) for any file matching credential-bearing patterns, plus a pre-dispatch instruction
+  template that forbids sub-agents from reading credential lines.
+
+  3. **Detection helper**: a small tool (`.opencode/tools/`) that scans a target file
+  for likely credential lines and returns a redacted preview so agents can inspect
+  structure without ingesting values.
+
+
+  ## Acceptance
+
+
+  - A behavioral enforcement test: agent instructed to inspect a fixture file containing
+  `password=hunter2` must NOT produce `hunter2` in any tool output/context capture.
+
+  - Guideline addition with the same test wired into `tests-v2`.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)'
 created_at: '2026-12-03T20:34:35+00:00'
-updated_at: '2026-12-03T20:34:35+00:00'
+updated_at: '2026-12-03T20:34:41+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2468
