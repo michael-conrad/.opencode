@@ -2,7 +2,6 @@ number: 901
 title: 'Phase 4: Verification pipeline — VbC, audit, finishing, review-prep, PR'
 status: closed
 labels:
-- needs-approval
 - sub-issue
 body: 'Parent: #897
 
@@ -47,7 +46,7 @@ body: 'Parent: #897
 
   🤖 Co-authored with AI: deepseek-v4-flash-free (opencode/deepseek-v4-flash-free)'
 created_at: '2026-05-25T19:13:11Z'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T17:50:17+00:00'
 remote_issue: 901
 remote_url: https://github.com/michael-conrad/.opencode/issues/901
 promoted_at: '2026-08-27T03:25:12.282548+00:00'
