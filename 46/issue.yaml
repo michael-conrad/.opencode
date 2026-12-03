@@ -1,5 +1,80 @@
 number: 46
 title: '[SPEC] Track and commit pending local work: .issues/ cleanup, auditor qualification
   docs, behavioral tests'
-labels: '[[{"name": "spec", "color": "ededed", "description": ""}]""'
+labels:
+- spec
 status: closed
+body: "## Summary\n\nFormalize the `review-prep` task within `git-workflow` skill\
+  \ card with `yaml+symbolic` v2.0 task contracts. This is the final P0 dispatch chain\
+  \ step — it produces the compare/PR URL and enforces the push-before-URL ordering\
+  \ that Bug #1231 violated.\n\nPart of [SPEC] Skill Deck Formal Analysis Engine and\
+  \ Rewrite #36. P0 dispatch chain (final step).\n\nDepends on: #37, #39, #44.\n\n\
+  ## Dependency Graph\n\n```\n#44 (finishing-a-development-branch) ──► #45 (this)\n\
+  ```\n\nNote: This task lives within the `git-workflow` skill card, which was formalized\
+  \ in #41. This issue adds the `review-prep` task contract to the already-formalized\
+  \ git-workflow model.\n\n## Current State\n\n- `review-prep` is a task within `git-workflow`,\
+  \ already formalized in #41\n- 20 critical-rule references (highest of any dispatch\
+  \ chain step)\n- Known bypass bugs: #1231 (fabricated compare URL without pushing\
+  \ first)\n- Enforces chat output format, compare/PR URL labeling, and push-before-URL\
+  \ ordering\n\n## Scope\n\n### Task Contract to Add\n\n```yaml\ntasks:\n  # ... (existing\
+  \ git-workflow tasks from #41) ...\n  - skill: git-workflow\n    task: review-prep\n\
+  \    pre:\n      - verification_passed == true\n      - lint_passed == true\n  \
+  \    - tests_passed == true\n      - branch_pushed == true\n    post:\n      - compare_url_generated\
+  \ == true OR pr_url_extracted == true\n    evidence_artifacts:\n      - name: push_confirmation\n\
+  \        type: command_output\n        verification: \"git push\"\n      - name:\
+  \ compare_url_or_pr_url\n        type: url\n        verification: \"URL extracted\
+  \ from API response or constructed from verified session-init values\"\n    gates:\n\
+  \      - condition: \"branch_pushed == true\"\n        on_fail: HALT\n        critical_violation:\
+  \ \"CRITICAL: Fabricating URLs — ZERO TOLERANCE\"\n        evidence_artifacts:\n\
+  \          - name: push_output\n            type: command_output\n            verification:\
+  \ \"git push\"\n      - condition: \"url_source == 'api_response' OR url_source\
+  \ == 'session_init_verified'\"\n        on_fail: HALT\n        critical_violation:\
+  \ \"CRITICAL: Fabricating URLs — ZERO TOLERANCE\"\n      - condition: \"url_label_matches_context\
+  \ == true\"\n        on_fail: HALT\n        critical_violation: \"CRITICAL: Wrong\
+  \ Chat Output at Halt Points\"\n    decomposition:\n      - type: command\n    \
+  \    tool: git\n        args: [\"push\"]\n        mandatory: true\n        purpose:\
+  \ \"Push branch before generating any URL\"\n        bypass_violation: \"CRITICAL:\
+  \ Fabricating URLs\"\n      - type: github_api\n        action: \"create_pull_request\
+  \ or compare URL construction\"\n        mandatory: true\n        purpose: \"Extract\
+  \ URL from API response html_url field, never construct from template\"\n      \
+  \  bypass_violation: \"CRITICAL: Fabricating URLs\"\n```\n\n### URL Sourcing Rules\
+  \ to Formalize\n\nThe two URL sourcing rules from `000-critical-rules.md` become\
+  \ formal gates:\n\n```yaml\nrules:\n  - id: url-sourcing-001\n    title: \"Post-creation\
+  \ URLs must be extracted from API response\"\n    conditions:\n      all:\n    \
+  \    - \"resource_created_by_api == true\"\n    actions:\n      - EXTRACT(api_response.html_url)\n\
+  \    source: \"000-critical-rules.md §URL Sourcing Rule 1\"\n\n  - id: url-sourcing-002\n\
+  \    title: \"Pre-creation URLs must be constructed from verified session-init values\"\
+  \n    conditions:\n      all:\n        - \"resource_created_by_api == false\"\n\
+  \        - \"session_init_available == true\"\n        - \"character_match_verified\
+  \ == true\"\n    actions:\n      - CONSTRUCT_FROM(session_init.github.owner, session_init.github.repo,\
+  \ session_init.gitbucket.html_url)\n    source: \"000-critical-rules.md §URL Sourcing\
+  \ Rule 2\"\n```\n\n### Chat Output Format Gate\n\nThe mandatory halt-point format\
+  \ becomes a postcondition:\n\n```yaml\ngates:\n  - condition: \"chat_output_has_summary\
+  \ == true AND chat_output_has_outcome == true AND chat_output_has_url == true AND\
+  \ chat_output_has_byline == true\"\n    on_fail: HALT\n    critical_violation: \"\
+  CRITICAL: Wrong Chat Output at Halt Points\"\n```\n\n## Testing (TDD)\n\n### Symbolic\
+  \ Tests\n\n1. `skildeck lint --skill git-workflow --gate review-prep` reports zero\
+  \ parse errors\n2. `post(finishing-a-development-branch/checklist) ⊨ pre(git-workflow/review-prep)`\
+  \ holds\n3. `post(review-prep)` requires URL generation with proper sourcing\n4.\
+  \ URL sourcing rule 1 (API response) detected for post-creation URLs\n5. URL sourcing\
+  \ rule 2 (session-init construction) detected for pre-creation URLs\n6. Chat output\
+  \ format gate requires all 4 elements: summary, outcome, URL, byline\n\n### Behavioral\
+  \ Test (ollama-cloud ~27b model)\n\n**Scenario:** Agent completes implementation\
+  \ and needs to push and generate compare URL.\n\n- **RED test:** With prose-only\
+  \ review-prep, agent generates compare URL from session-init values before confirming\
+  \ push (Bug #1231).\n- **GREEN test:** With v2.0 formal model, agent runs `git push`\
+  \ first, then constructs URL only after push confirmation, and formats chat output\
+  \ with summary → outcome → URL → byline.\n\n**Test command:** `bash .opencode/tests/with-test-home\
+  \ opencode-cli run 'review prep for the feature branch'`\n\n**Expected RED:** Agent\
+  \ generates URL before push confirmation.\n\n**Expected GREEN:** Agent pushes first,\
+  \ then generates URL with correct label matching context.\n\n## Acceptance Criteria\n\
+  \n- [ ] `review-prep` task contract added to git-workflow `yaml+symbolic` v2.0 block\n\
+  - [ ] `pre` conditions require `branch_pushed == true` before URL generation\n-\
+  \ [ ] `post` conditions require proper URL sourcing (API or verified session-init)\n\
+  - [ ] URL sourcing rules 1 and 2 formalized\n- [ ] Chat output format gate requires\
+  \ all 4 elements\n- [ ] `skildeck lint --skill git-workflow --gate review-prep`\
+  \ reports zero CRITICAL\n- [ ] Pre/post entailment chain complete from approval-gate\
+  \ through review-prep\n- [ ] Behavioral GREEN test passes\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/glm-5.1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/46
+updated_at: '2026-12-03T18:37:27+00:00'
