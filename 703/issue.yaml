@@ -1,8 +1,108 @@
 title: '[SPEC-FIX] Adversarial audit orchestrator must dispatch resolve-models + dual
   auditors, not execute inline'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The adversarial-audit orchestrator performed inline work after loading the skill
+  card instead of routing through sub-agents. This is a `critical-rules-034` (orchestrator
+  inline work) and `critical-rules-048` (skill pre-read + inline execution) violation.
+
+
+  ### Observed violation sequence
+
+
+  1. User calls `adversarial-audit` skill
+
+  2. Orchestrator loads SKILL.md (✅)
+
+  3. Orchestrator runs `bash tools/resolve-models ...` **inline in own context** instead
+  of tasking the `resolve-models` sub-agent (❌ critical-rules-034)
+
+  4. Orchestrator tasks a single `general` sub-agent with the **entire audit pipeline**
+  (resolve + dual evaluate + cross-validate) instead of dispatching 2 independent
+  clean-room auditors + cross-validate (❌ adversarial-audit-001, 007, 014)
+
+
+  ### Root cause
+
+
+  The adversarial-audit SKILL.md documents the workflow correctly but does not enforce
+  the DISPATCH_GATE checkpoint (`critical-rules-035`). The skill card says "resolve-models
+  → dispatch → cross-validate is a single indivisible unit" but does not force the
+  orchestrator to stop routing inline and start dispatching sub-agents.
+
+
+  ### What needs to change
+
+
+  The adversarial-audit SKILL.md must add a **DISPATCH_GATE section** that:
+
+
+  1. Explicitly prohibits the orchestrator from running `resolve-models` inline —
+  must use `task(subagent_type="general")` pointing to `tasks/resolve-models.md`
+
+  2. Requires the orchestrator to dispatch exactly 2 clean-room auditor sub-agents
+  (one per family) after receiving the resolve-models result contract
+
+  3. Requires the orchestrator to dispatch a separate `cross-validate` sub-agent after
+  collecting both verdicts
+
+  4. Adds a behavioral enforcement test that verifies the orchestrator does NOT run
+  `tools/resolve-models` inline
+
+
+  ### Success criteria
+
+
+  | SC | Description |
+
+  |----|-------------|
+
+  | SC-1 | adversarial-audit SKILL.md has a DISPATCH_GATE section prohibiting inline
+  resolve-models execution |
+
+  | SC-2 | orchestrator tasks resolve-models sub-agent (does not run `bash tools/resolve-models`
+  inline) |
+
+  | SC-3 | orchestrator dispatches 2 independent clean-room auditor sub-agents with
+  different families |
+
+  | SC-4 | cross-validate sub-agent receives only verdicts + criteria, does NOT dispatch
+  auditors |
+
+  | SC-5 | BEHAVIORAL test: orchestrator refuses to run `tools/resolve-models` inline,
+  instead tasks sub-agent |
+
+  | SC-6 | All existing adversarial-audit tests pass |
+
+
+  ### Verification
+
+
+  - SC-5: Behavioral enforcement test sends "run resolve-models" prompt, verifies
+  response does NOT contain `bash tools/resolve-models` or inline bash tool call for
+  resolve-models
+
+  - Existing adversarial-audit content-verification tests pass
+
+
+  ### References
+
+
+  - Issue #381 — Adversarial audit spec (creates the skill)
+
+  - Issue #397 — Plan for adversarial audit
+
+  - PR #702 — Recent restore of resolve-models scanner approach
+
+  - `critical-rules-034` — orchestrator inline work prohibition
+
+  - `critical-rules-048` — skill pre-read + inline execution prohibition
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:57:37+00:00'
-updated_at: '2026-12-03T19:57:37+00:00'
+updated_at: '2026-12-03T19:57:43+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/703
