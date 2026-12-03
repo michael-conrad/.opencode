@@ -1,7 +1,9 @@
 title: '[SPEC] Skill Deck Formal Analysis Engine and Rewrite'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent spec reopened — multiple P0 child specs (#41, #42, possibly #43, #45)
+  had incomplete v2.0 implementations (missing state machines, evidence artifacts,
+  gates). Coordinating rework through child specs.'
 created_at: '2026-12-03T19:08:03+00:00'
-updated_at: '2026-12-03T19:08:03+00:00'
+updated_at: '2026-12-03T19:08:08+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/36
