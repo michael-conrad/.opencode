@@ -1,7 +1,83 @@
 title: '[PLAN] ollama-model-resolve PEP 723 conversion — #715'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Plan → [Spec #715](https://github.com/michael-conrad/.opencode/issues/715)
+
+
+  Rewrite `tools/ollama-model-resolve` from Bash heredocs to a PEP 723 Python script.
+
+
+  ### Items / Phases
+
+
+  #### Phase 1: Rewrite as PEP 723 script
+
+  - `#!/usr/bin/env -S uv run --script` shebang
+
+  - `# /// pyproject.toml` metadata block with `requires-python = ">=3.12"` and `dependencies
+  = []`
+
+  - All logic in single Python file — call `ollama-probe list` and `ollama-probe hw`
+  as subprocesses reading JSON from stdout (no shell variable interpolation)
+
+  - Type annotations throughout
+
+
+  #### Phase 2: Dynamic cloud model resolution
+
+  - Remove hardcoded `deepseek-v4-pro:latest` fallback
+
+  - Call `ollama-probe remote --capability enforcement` at runtime
+
+  - Add `selected.provider` field (`"local"` or `"cloud"`)
+
+
+  #### Phase 3: Bash guard
+
+  - Add PEP 723 polyglot bash guard between shebang and `# /// script` block
+
+
+  #### Phase 4: Verify output JSON schema unchanged
+
+  - Validate SC-7 (output fields preserved) and SC-8 (`selected.provider` present)
+
+
+  ### Success Criteria (mapped from Spec #715)
+
+
+  | SC | Description | Phase |
+
+  |----|------------|-------|
+
+  | SC-1 | Shebang is `#!/usr/bin/env -S uv run --script` | 1 |
+
+  | SC-2 | `# /// script` block present with `pyproject.toml` metadata | 1 |
+
+  | SC-3 | Bash guard between shebang and metadata block | 3 |
+
+  | SC-4 | No `python3 -c` calls (zero shell variable interpolation) | 1 |
+
+  | SC-5 | Entry via `uv run --script`, not bare `python3` | 1 |
+
+  | SC-6 | No hardcoded `deepseek-v4-pro` — resolved dynamically | 2 |
+
+  | SC-7 | Output JSON schema unchanged (all fields preserved) | 4 |
+
+  | SC-8 | `selected.provider` field present in output | 2 |
+
+
+  ### Non-Goals
+
+  - `tools/ollama-probe` is NOT changed
+
+  - `tools/resolve-models` is NOT changed
+
+  - Output contract change is limited to adding `provider` field
+
+
+  ### Affected Files
+
+  - `tools/ollama-model-resolve` (rewrite in place)'
 created_at: '2026-12-03T19:58:42+00:00'
-updated_at: '2026-12-03T19:58:42+00:00'
+updated_at: '2026-12-03T19:58:48+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/716
