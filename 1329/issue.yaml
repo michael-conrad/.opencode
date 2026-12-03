@@ -1,7 +1,19 @@
 title: '[Task: #1324] Phase 6 — Update AGENTS.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '**Parent Plan:** #1324
+
+
+  Add to AGENTS.md:
+
+  - `gb` install procedure with platform-specific instructions for Linux x86_64, macOS
+  x86_64, macOS arm64, Windows x86_64
+
+  - `TOOL_MISSING` retry pattern
+
+  - `GB_USER`/`GB_PASSWORD` env var requirements for non-interactive environments
+
+  - Version pinning strategy — pin to `gb` v0.6.1, upgrade only after testing'
 created_at: '2026-12-03T20:26:10+00:00'
-updated_at: '2026-12-03T20:26:10+00:00'
+updated_at: '2026-12-03T20:26:17+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1329
