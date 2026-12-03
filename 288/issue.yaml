@@ -1,7 +1,18 @@
 title: 'Phase 3: Guideline Index File — Create .opencode/guidelines/INDEX.md'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Parent: #284
+
+
+  Create `.opencode/guidelines/INDEX.md` — a compact guideline index (≤1,500 words)
+  mapping each guideline name to its trigger patterns and tier. This is what the orchestrator
+  loads at session start instead of 67K words of full guideline bodies.
+
+
+  Depends on Phase 2 (frontmatter must exist in all 26 files first).
+
+
+  🤖 Co-authored with AI: OpenCode (deepseek-v4-pro)'
 created_at: '2026-12-03T19:23:53+00:00'
-updated_at: '2026-12-03T19:23:53+00:00'
+updated_at: '2026-12-03T19:23:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/288
