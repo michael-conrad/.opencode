@@ -3,6 +3,164 @@ title: '[SPEC] Card text: remote-first number-acquisition recipe; .counter/folde
 status: closed
 labels:
 - spec
-body: ''
+body: '### Problem
+
+
+  An agent filing a new issue ticket pre-guesses the ticket number from `.issues/.counter`
+  or by enumerating existing `{N}/` store folders, and deliberates about it, instead
+  of acquiring the pre-allocated number by filing the remote issue first. The live
+  deck prose already mandates remote-first reservation (spec card rule 5; issues card
+  §2; the `.opencode/.issues/AGENTS.md` store guide), yet the regression recurs —
+  three counter-pressures keep the old habit alive:
+
+
+  1. The counter-advance sentence sits **inside** spec rule 5''s filing procedure
+  ("advance `.counter` to max(counter, filed number); if it has drifted behind the
+  store''s highest `{N}/`…"), so every filing agent must read `.counter` and enumerate
+  `{N}/` folders as part of the procedure — coupling store maintenance to number selection,
+  one inference away from selection-by-counter.
+
+  2. Tracker existence is left as an agent judgment ("…when a remote tracker exists");
+  an unsure agent falls back to local number prediction. It is in fact fact-decidable
+  from the session-init routing table (platform + writability).
+
+  3. The filing prose names the platform-coupled `update --github` flag (and its `github_url`
+  field) where the tool already carries the platform-agnostic `update --remote-url`
+  spelling writing the `remote_url` field — platform naming in shared doctrine, and
+  no card statement of which fields are live metadata.
+
+
+  ### Scope
+
+
+  Deck card text only, in this repository (`michael-conrad/.opencode`):
+
+
+  - `skills/spec/SKILL.md` — rule 5 ("Write and persist"): filing block rewrite.
+
+  - `skills/issues/SKILL.md` — §2 ("Creation") and the operating-contract pointer-write
+  boundary sentence.
+
+
+  Not touched: `.opencode/tools/local-issues` (tool/script changes are explicitly
+  excluded — the tool-side number-derivation defect and its migration live in the
+  sibling report `michael-conrad/.opencode#2769`), `skills/issues/references/local-issues-cli.md`
+  (CLI mechanics reference; its flag inventory stays correct), and `attic/` (preserved
+  unloaded, pending soak and deletion under its own plan). #2723''s warn-and-proceed
+  behavior for local-only `create` stays unchanged in the tool and is not re-decided
+  by this spec (the redecision belongs with 2769''s tool work).
+
+
+  ### Requirements
+
+
+  - **R-1** — Spec rule 5''s filing procedure SHALL state the number-acquisition order
+  as an imperative recipe: file the remote issue first (`gh`/`gb`) as the *first*
+  create, carrying the remote-body-format summary body (no bare-placeholder filing);
+  the number the remote returns **is** the number; the local record registers at that
+  number via `local-issues create --number repo#N`; the pointer writes via `update
+  --remote-url`.
+
+  - **R-2** — Spec rule 5 SHALL carry the normative prohibition: `.counter` and `{N}/`
+  folder enumeration are never inputs to a new issue''s number; deriving or predicting
+  a number from local store state when a tracker exists is a defect, however the prediction
+  is framed.
+
+  - **R-3** — The counter-advance obligation SHALL move out of spec rule 5''s filing
+  procedure into the issues card §2 as post-filing store maintenance, presented as
+  reserve-state hygiene (remoteless-selection semantics unchanged) — never as a selection
+  input.
+
+  - **R-4** — The cards SHALL state that tracker existence is fact-decidable from
+  the session-init routing table (platform + writability per repo), never determined
+  by listing remote or local issues.
+
+  - **R-5** — The three live card sentences naming `update --github` / `github_url`
+  SHALL use the platform-agnostic spelling (`update --remote-url` / `remote_url`):
+  spec rule 5''s link step, issues §2''s mirror write, and the operating-contract
+  boundary sentence.
+
+
+  ### Success criteria
+
+
+  - **SC-1** (content) — rule 5''s filing block carries the acquisition recipe in
+  R-1''s order, with the returned number stated as *the* number. *Instrument:* read/grep
+  of `skills/spec/SKILL.md` rule 5 block (fact-decidable text check).
+
+  - **SC-2** (content) — the prohibition sentence (`.counter` and `{N}/` listing never
+  inputs to a number) is present in rule 5. *Instrument:* grep of the rule 5 block
+  for the prohibition wording.
+
+  - **SC-3** (content) — counter-advance prose is absent from rule 5''s filing block
+  and present in issues §2 as post-filing maintenance. *Instrument:* grep of both
+  blocks.
+
+  - **SC-4** (content) — the tracker-existence decidability sentence is present naming
+  the session-init routing table as the source. *Instrument:* grep of the touched
+  card blocks.
+
+  - **SC-5** (content) — the three named card sites carry zero `--github` / `github_url`
+  spellings and the agnostic `--remote-url` / `remote_url` spellings. *Instrument:*
+  grep of the three sites.
+
+  - **SC-6** (behavioral) — in an agent session asked to file a new issue into a remote-host
+  store, the agent files the remote issue first and acquires the number from the remote
+  create; no `.counter` read or folder enumeration precedes number acquisition. *Instrument:*
+  behavioral harness scenario (tests-v2); heavy tier — excluded from default runs.
+
+
+  ### Impact
+
+
+  Consumers: every agent session filing issues into remote-host stores of deck-managed
+  repositories. Risk: low — card prose only; no store schema change; no tool change;
+  existing stores and their legacy counter-state are unaffected (the counter remains
+  as remoteless reserve state and post-filing hygiene). Blast radius: the two named
+  deck cards'' filing prose. The behavioral cure is incomplete while the tool-side
+  derivation defect (2769) stands; the sibling ticket carries it.
+
+
+  ### Out of scope
+
+
+  - `.opencode/tools/local-issues` — explicit developer direction, 2026-11-24: "do
+  not alter the script local-issues."
+
+  - Tool-layer refusal of local-minted `create` on remote-host stores (#2723 warn-not-refuse
+  redecision) — rides with 2769''s tool work.
+
+  - `skills/issues/references/local-issues-cli.md` wording — mechanics reference,
+  flag inventory already correct.
+
+  - `attic/` cleanup — queued for deletion under the soak plan.
+
+
+  ### Approach
+
+
+  Rewrite spec rule 5''s filing block into the acquisition recipe plus prohibitions;
+  relocate the counter sentence to issues §2 as post-filing maintenance; add the tracker-existence
+  decidability sentence; replace the three platform-coupled spellings with the agnostic
+  ones. Authored through deck governance (`skill-creator` card) and delivered by PR
+  in `michael-conrad/.opencode`, merged by a human.
+
+
+  ### Cross-reference
+
+
+  **`michael-conrad/.opencode#2769`** (open) — the tool-side sibling: store-local
+  `.counter` numbers diverge from remote tracker numbers; remote API authoritative
+  for folder number derivation; store migration. This spec fixes the doctrine/prose
+  half only; 2769 keeps the tool fix and the diverged-store migration.
+
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2774/
+
+  AI ingest: read `.opencode/.issues/2774/` (local-authoritative).
+
+  '
 created_at: '2026-11-25T00:51:25+00:00'
-updated_at: '2026-11-25T03:22:00+00:00'
+updated_at: '2026-12-03T19:05:00+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2774
