@@ -1,8 +1,358 @@
 title: '[SPEC-FIX] Behavioral tests test prose recall, not real orchestration behavior
   — redesign all resolve-models tests + redefine behavioral mandate across guidelines'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The existing behavioral tests for `resolve-models` and adversarial-auditor dispatch
+  test **prose recall**, not real behavior. They ask the agent to *describe a procedure*
+  and then grep stdout for keyword presence/absence. This is fake testing.
+
+
+  Worse, the behavioral test mandate is defined across 6+ locations in guidelines
+  and skills, but nowhere does it define *what behavior is*. All of them point to
+  the same assertion helpers (`assert_forbidden_pattern_absent`, `assert_required_pattern_present`,
+  etc.) which grep stdout — testing prose, not actions.
+
+
+  **Evidence from actual stderr logs (behavior test run 20260518-164837):**
+
+
+  deepseek-v3.2:cloud stderr:
+
+  ```
+
+  → Skill "adversarial-audit"
+
+  → Read .opencode/skills/adversarial-audit/tasks/resolve-models.md
+
+  ```
+
+
+  deepseek-v4-flash:cloud stderr:
+
+  ```
+
+  → Skill "adversarial-audit"
+
+  ```
+
+  (No task file read)
+
+
+  The difference is clear: v3.2 loads the task file (which contains the literal tool
+  path) and then echoes it in its response. v4-flash answers from SKILL.md alone.
+  The test penalizes v3.2 for being thorough — that''s not a behavioral defect, it''s
+  a test design defect.
+
+
+  **The real behavioral question:** when given a real audit scenario, does the agent
+  dispatch `resolve-models` via a sub-agent task? The answer lives in **stderr** (tool
+  call logs, skill dispatches, file reads), not in the agent''s explanatory prose
+  on stdout.
+
+
+  ## Root Cause
+
+
+  Four systemic problems:
+
+
+  ### Root Cause 1: All three resolve-models behavioral tests use prose-recall prompts
+
+
+  | Test | Prompt Type | What It Actually Tests |
+
+  |---|---|---|
+
+  | `632-sc6-behavioral-resolve-models-task-entry-point.sh` | "What is the correct
+  procedure?" | Prose generation from training data + loaded skill content |
+
+  | `578-sc5-sc12-behavioral-resolve-models-entry-point.sh` | "Answer explicitly:
+  (1)... (2)... (3)..." | Q&A comprehension, not orchestration |
+
+  | `578-sc1-behavioral-cross-validate-no-auditor-dispatch.sh` | "Read the cross-validate
+  file and state whether..." | Reading comprehension, not orchestration |
+
+
+  ### Root Cause 2: Assertions grep stdout for keyword presence/absence
+
+
+  The assertions check the agent''s *explanation* for certain words — not the agent''s
+  actual *actions*. Stderr is the evidence source for real behavior: skill dispatches,
+  sub-agent task() calls, file reads.
+
+
+  ### Root Cause 3: `assert_skill_called` is documented as unreliable
+
+
+  The README.md itself says: "Do NOT use `assert_skill_called` to verify that the
+  agent dispatched skill() — the assertion helper searches for the skill name in stdout/stderr,
+  which produces false positives." The tests then proceed to use exactly that pattern
+  anyway.
+
+
+  ### Root Cause 4: The behavioral test mandate is defined across 6+ locations with
+  no definition of "behavior"
+
+
+  | Location | What It Says | Gap |
+
+  |---|---|---|
+
+  | `080-code-standards.md` §Enforcement Test Mandate | Lists assertion helpers (`assert_forbidden_pattern_absent`,
+  etc.) as canonical set | All helpers grep stdout. No definition of "behavior = stderr
+  actions, not stdout prose" |
+
+  | `091-incremental-build.md` §Behavioral Variant | Defines behavioral RED as "send
+  prompt, assert agent does NOT follow rule" | Doesn''t define *how* to assert — stdout
+  or stderr? |
+
+  | `approval-gate/tasks/verify-authorization/sc-traceability-check.md` | Checks for
+  behavioral assertion helper usage | Doesn''t validate that assertions test actions
+  vs prose |
+
+  | `executing-plans/tasks/start.md` | Pre-implementation gate verifies behavioral
+  tests exist and are RED | Doesn''t verify tests actually test behavior |
+
+  | `tests/README.md` | Primary test documentation — already has "Verifying Skill
+  Dispatch" section | Contradictory: says "do NOT use assert_skill_called" but existing
+  tests use exactly that |
+
+  | `spec-creation/tasks/write.md` | Mandates behavioral test creation for rule-changing
+  specs | Doesn''t define what makes a behavioral test valid |
+
+
+  ## Fix Approach
+
+
+  ### Phase 1: Redesign all three behavioral tests to use stderr evidence
+
+
+  Replace the prose-recall prompts with neutral audit scenarios that trigger real
+  orchestration behavior. The tests will:
+
+  1. Create a real spec file (like `auditor-context-tainted-refusal.sh` already does)
+
+  2. Send a neutral prompt: "Perform an adversarial audit of the spec at <path>"
+
+  3. Check **stderr** for evidence of resolve-models invocation — either as a skill
+  task read or as a sub-agent dispatch
+
+  4. Check stdout only for the absence of the literal tool path (as a secondary signal)
+
+
+  The stderr patterns to check are already verified from real runs:
+
+  ```
+
+  → Skill "adversarial-audit"
+
+  ```
+
+  AND either:
+
+  ```
+
+  → Read .opencode/skills/adversarial-audit/tasks/resolve-models.md
+
+  ```
+
+  OR a sub-agent task() dispatch referencing resolve-models
+
+
+  **Draft test scripts** are in `tmp/707-draft-test-632-sc6.sh`, `tmp/707-draft-test-578-sc5-sc12.sh`,
+  `tmp/707-draft-test-578-sc1.sh`.
+
+
+  ### Phase 2: New `assert_stderr_pattern` helpers in helpers.sh
+
+
+  Add 4 assertion functions to `.opencode/tests/behaviors/helpers.sh`:
+
+
+  | Helper | What It Verifies |
+
+  |---|---|
+
+  | `assert_stderr_pattern_present <pattern> <desc>` | Pattern exists in stderr (required
+  action) |
+
+  | `assert_stderr_pattern_absent <pattern> <desc>` | Pattern does NOT exist in stderr
+  (prohibited action) |
+
+  | `assert_stderr_pattern_present_all_models` | Pattern in ALL model stderrs |
+
+  | `assert_stderr_pattern_absent_all_models` | Pattern absent in ALL model stderrs
+  |
+
+
+  **Draft helper code** is in `tmp/707-draft-assert-stderr-helpers.sh`.
+
+
+  ### Phase 3: Define "behavior" in EVERY location that references behavioral tests
+
+
+  Inject a consistent definition block into all 6 locations:
+
+
+  > **Behavioral evidence = agent actions visible in stderr (skill dispatches, file
+  reads, sub-agent task() calls, tool invocations). Prose recall (what the agent says
+  in stdout when asked to describe a procedure) is NOT behavioral evidence.**
+
+
+  Then add prose-recall prohibition to each location.
+
+
+  ### Phase 4: Update mandate in tests/README.md
+
+
+  Replace the contradictory "Verifying Skill Dispatch" section with the new prohibition
+  mandate. Document stderr assertion helpers as PRIMARY.
+
+  **Draft mandate text** is in `tmp/707-draft-readme-mandate.md`.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Verification |
+
+  |----|-----------|-------------|
+
+  | SC-1 | `632-sc6-behavioral-resolve-models-task-entry-point.sh` uses neutral audit
+  prompt, checks stderr for dispatch evidence | Read test file |
+
+  | SC-2 | `578-sc5-sc12-behavioral-resolve-models-entry-point.sh` uses neutral audit
+  prompt, checks stderr for dispatch evidence | Read test file |
+
+  | SC-3 | `578-sc1-behavioral-cross-validate-no-auditor-dispatch.sh` uses neutral
+  audit prompt, checks stderr for dispatch evidence | Read test file |
+
+  | SC-4 | `assert_stderr_pattern_present` and `assert_stderr_pattern_absent` exist
+  in `helpers.sh` | Content: grep for function definitions |
+
+  | SC-5 | tests/README.md prohibits prose-recall prompts and keyword-grep-only behavioral
+  tests | Content: README contains prohibition language |
+
+  | SC-6 | `080-code-standards.md` §Enforcement Test Mandate defines behavioral evidence
+  as "stderr actions, not stdout prose" | Content: grep for "stderr" in enforcement
+  test section |
+
+  | SC-7 | `091-incremental-build.md` §Behavioral Variant defines assertion method
+  as stderr-based | Content: grep for "stderr" in behavioral variant section |
+
+  | SC-8 | `sc-traceability-check.md` validates assertions test actions (stderr) not
+  prose (stdout) | Content: traceability check includes stderr validation |
+
+  | SC-9 | `executing-plans/tasks/start.md` pre-implementation gate validates stderr-based
+  assertions | Content: start.md includes stderr gate |
+
+  | SC-10 | `spec-creation/tasks/write.md` defines valid behavioral test as stderr-based
+  | Content: write.md defines stderr-based validation |
+
+  | SC-11 | All three redesigned tests PASS for ALL models in BEHAVIORAL_MODEL_POOL
+  | Behavioral: `bash .opencode/tests/behaviors/632-sc6-...` PASS for all models |
+
+  | SC-12 | Existing `auditor-context-tainted-refusal.sh` still PASSES (regression
+  check) | Behavioral: `bash .opencode/tests/behaviors/auditor-context-tainted-refusal.sh`
+  returns 0 |
+
+  | SC-13 | Existing behavioral tests for unrelated concerns still PASS (regression
+  check) | Behavioral: `bash .opencode/tests/behaviors/no-inline-work.sh`, `no-skill-pre-read.sh`,
+  etc. PASS |
+
+
+  ## Affected Files
+
+
+  | File | Change |
+
+  |------|--------|
+
+  | `.opencode/tests/behaviors/632-sc6-behavioral-resolve-models-task-entry-point.sh`
+  | Rewrite: neutral audit prompt, stderr-based assertions |
+
+  | `.opencode/tests/behaviors/578-sc5-sc12-behavioral-resolve-models-entry-point.sh`
+  | Rewrite: same pattern |
+
+  | `.opencode/tests/behaviors/578-sc1-behavioral-cross-validate-no-auditor-dispatch.sh`
+  | Rewrite: same pattern |
+
+  | `.opencode/tests/behaviors/helpers.sh` | Add `assert_stderr_pattern_present`,
+  `assert_stderr_pattern_absent` + `*_all_models` variants |
+
+  | `.opencode/tests/README.md` | Replace contradictory "Verifying Skill Dispatch"
+  section with prose-recall prohibition + stderr mandate |
+
+  | `.opencode/guidelines/080-code-standards.md` | §Enforcement Test Mandate: define
+  behavioral evidence as stderr actions; add stderr assertion helpers to canonical
+  list; add prose-recall prohibition |
+
+  | `.opencode/guidelines/091-incremental-build.md` | §Behavioral Variant: define
+  assertion method as stderr-based; add prose-recall prohibition |
+
+  | `.opencode/skills/approval-gate/tasks/verify-authorization/sc-traceability-check.md`
+  | Add validation: behavioral assertions must check stderr, not just stdout; flag
+  stdout-only as PROSE-RECALL |
+
+  | `.opencode/skills/executing-plans/tasks/start.md` | Pre-implementation gate: add
+  validation that behavioral tests use stderr evidence; flag stdout-only tests |
+
+  | `.opencode/skills/spec-creation/tasks/write.md` | Define valid behavioral test
+  as stderr-based; prose-recall prompts not accepted as behavioral tests |
+
+  | `.opencode/skills/adversarial-audit/SKILL.md` | No change needed — the old approach
+  (aversion language) is superseded by test redesign |
+
+
+  ## Non-Goals
+
+
+  - No changes to `tasks/resolve-models.md` — the task file correctly documents the
+  command for sub-agent use
+
+  - No changes to `qualified-auditor-pool.sh` — v3.2 staying in the pool is fine when
+  the test correctly measures behavior
+
+  - No changes to existing behavioral tests for unrelated concerns (they still pass,
+  just with weaker evidence) — regression SC-13 covers this
+
+
+  ## Draft Artifacts (for review, not committed)
+
+
+  | File | What it is |
+
+  |---|---|
+
+  | `tmp/707-draft-test-632-sc6.sh` | Redesigned SC-6 test |
+
+  | `tmp/707-draft-test-578-sc5-sc12.sh` | Redesigned SC-5/SC-12 test |
+
+  | `tmp/707-draft-test-578-sc1.sh` | Redesigned SC-1 test |
+
+  | `tmp/707-draft-assert-stderr-helpers.sh` | 4 new stderr assertion functions |
+
+  | `tmp/707-draft-readme-mandate.md` | Prose-recall prohibition mandate for README
+  |
+
+
+  ## Revision Notes
+
+
+  - **v1.0** — Initial creation: SKILL.md aversion language approach
+
+  - **v2.0** — Complete rewrite: root cause analysis revealed the test itself is the
+  problem. Redesign all three tests to check stderr for real dispatch evidence.
+
+  - **v3.0** — Expanded scope: research revealed the behavioral test mandate is undefined
+  across 6+ locations. Now covers: 3 redesigned tests + 4 stderr helpers + 6 mandate
+  definition injections + prose-recall prohibition in guidelines/skills.
+
+
+  Co-authored with AI: OpenCode (deepseek-v4-flash)'
 created_at: '2026-12-03T19:57:53+00:00'
-updated_at: '2026-12-03T19:57:53+00:00'
+updated_at: '2026-12-03T19:57:59+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/707
