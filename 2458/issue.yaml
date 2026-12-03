@@ -3,9 +3,121 @@ title: '[SPEC] Deprecation Encounter Protocol — pending-breakage directive acr
 status: closed
 labels:
 - approved-for-review
-body: ''
+body: '> **Full spec and artifacts: [`.opencode/.issues/2458/`](https://github.com/michael-conrad/.opencode/tree/issues-data/2458)**
+  — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
+  branch.
+
+  >
+
+  > **Local artifacts:** `.opencode/.issues/2458/` — implementation plan, card catalogue,
+  dependency contracts, research, designs, audit findings
+
+
+  ## Problem
+
+
+  The skill deck has no encounter-side rule governing how agents respond when they
+  meet a deprecated item (API, config key, library function, skill card, format) during
+  workflow — all existing `deprecat*` matches in the scoped skills+guidelines+AGENTS.md
+  search (measured 2026-09-22: 22 matches across 12 files via `grep -rn ''deprecat''
+  skills guidelines AGENTS.md --include=''*.md''` from the `.opencode/` submodule
+  root) are output-side (creation/removal notices: audit coherence-maintenance, changelog
+  `deprecate:` category, 087-no-backward-compat); zero encounter-side coverage exists
+  — the six target SKILL.md cards plus `.opencode/AGENTS.md` return zero `deprecat*`
+  matches (verified 2026-09-22). Encountered deprecated items are currently treated
+  as ignorable noise, so possible future breakage never surfaces to the developer.
+  BLUF: today an agent that meets a deprecated item builds on it silently; this spec
+  makes every encounter surface the pending breakage.
+
+
+  ## Scope
+
+
+  - Inline Deprecation Encounter Protocol directive (single canonical fragment managed
+  via skill-creator fragment-management) in six SKILL.md cards: research, systematic-debugging,
+  programming-principles, audit, skill-creator, engineering-approach
+
+  - Runtime-constraint documentation — full detail in `skill-card-description-standards.md`
+  and `task-card-structure-standards.md`, compact 2-3 sentence statement in `.opencode/AGENTS.md`
+  (full cards load before any decision-making; no mid-card content insertion; decision-point
+  directives must be inline, never Read-link-only/load-on-encounter)
+
+  - Platform-routed filing: search-then-create-or-comment ([BITROT] title prefix +
+  bitrot label, check-before-POST per critical-rules-029); remote API when available,
+  chat executive summary + defer-and-retry on transient failure, local `.issues/`
+  standard tracking on structural absence of remote
+
+  - Dependent-encounter SC-eligibility gate: finding surfaced to developer with scope
+  assessment; folding a resolution SC into the current spec requires a dev brainstorm
+  (plan-approval-revocation cost presented)
+
+  - Behavioral enforcement tests in tests-v2 (encounter classify→dispatch, routing
+  branches, dependent-encounter gate) plus string checks for placement SCs — evidence
+  split per critical-rules-BEH-EV
+
+
+  **Out of scope:** modification of existing output-side deprecation text; runtime
+  code changes (no executable code paths touched); auto-folding resolution SCs without
+  dev brainstorm; mid-card content insertion or Read-link-only/load-on-encounter directive
+  forms; a special tracking file for encounters; Tier 1 guideline changes.
+
+
+  ## Approach
+
+
+  Register one canonical Deprecation Encounter Protocol fragment with skill-creator
+  fragment-management and inline it byte-identically in the six highest-traffic SKILL.md
+  cards, so the rule is present in the loaded context at the exact decision point
+  where an encounter occurs. Document the runtime constraint that makes inline placement
+  mandatory — skill() auto-loads full cards before decision-making while task() does
+  not auto-load task cards (research card, confidence 0.90) — in the two reference
+  standards docs with a compact always-loaded statement in .opencode/AGENTS.md. Encounter
+  filing is orchestrator-dispatched (sub-agents propagate encounters via result contracts,
+  since sub-agents cannot call task()), searches for an existing [BITROT] spec before
+  creating, and routes by platform state with a defer-and-retry path for transient
+  API failure. Dependent encounters raise an SC-eligibility gate: the finding is surfaced
+  with a scope assessment, and folding a resolution SC into the current spec requires
+  a developer brainstorm. All content is additive-only — zero existing rules modified
+  or superseded.
+
+
+  ## Impact
+
+
+  - **Risk: fragment drift across six card copies** — mitigation: single canonical
+  fragment + byte-identical equality check (SC-3).
+
+  - **Risk: card-body additions rejected by deck validators** — mitigation: validators
+  reject meta-instruction patterns in frontmatter/description, not body sections (verified
+  in the brainstorming handoff); validator run after edit.
+
+  - **Risk: merge conflicts with 4 conflict-risk deck-wide structural specs (#2056,
+  #1199, #1204, #1358) touching the same six cards** — mitigation: additive-only text
+  minimizes conflict surface; merge-sequence coordination is carried as a pipeline
+  coordination note.
+
+  - **Key dependencies:** skill-creator fragment-management mechanism; tests-v2 behavioral
+  harness (≥600s timeout, with-test-home, commit→push→fetch-verify ordering); skildeck-lint
+  / validate_skill_cards.py.
+
+  - **Call to action:** 11 success criteria (5 string, 6 behavioral) are decomposed
+  into an 11-item TDD chain in the authoritative spec — next pipeline step is plan
+  creation.
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
+
+
+
+  ---
+
+  🤖 Co-authored with AI: OpenCode (huggingface/deepseek-ai/DeepSeek-V4-Flash-0731)
+
+  '
 created_at: '2026-09-22T14:54:51+00:00'
-updated_at: '2026-10-16T16:17:02+00:00'
+updated_at: '2026-12-03T19:00:13+00:00'
 closed_at: '2026-10-16T16:17:02+00:00'
 close_reason: not_planned
 sweep_verdict: CLOSE-MOOT
@@ -18,3 +130,4 @@ sweep_evidence: 'Targets retired old-deck machinery: six-card inlining includes 
   no longer exists.'
 number: 2458
 github_url: https://github.com/michael-conrad/.opencode/issues/2458
+remote_url: https://github.com/michael-conrad/.opencode/issues/2458
