@@ -1,6 +1,41 @@
 number: 352
 title: '[SPEC-FIX] engineering-approach and guideline-auditor: Remediate broken task
   structures and stray tasks/SKILL.md files'
-labels: '[[]""'
+labels:
+- approved-for-pr
 github_url: https://github.com/michael-conrad/.opencode/issues/352
 status: closed
+body: "# Spec: Remediate engineering-approach and guideline-auditor Skills\n\n**STATUS:\
+  \ 1.0 (DRAFT — NEEDS APPROVAL)**\n\n## Root Cause\n\nBoth `engineering-approach`\
+  \ and `guideline-auditor` have a stray `tasks/SKILL.md` file that lacks YAML frontmatter\
+  \ entirely. Neither follows the canonical skill task pattern (individual task `.md`\
+  \ files under `tasks/`). The SKILL.md files for both reference tasks under names\
+  \ that do not correspond to actual task files.\n\n### engineering-approach\n- **SKILL.md**\
+  \ declares tasks: `design-before-code` (~300 words) and `verify-before-complete`\
+  \ (~300 words)\n- **tasks/ directory** contains: `SKILL.md` (no frontmatter, content\
+  \ is a task named `implement-design`) and `verify-understanding.md`\n- No `design-before-code.md`,\
+  \ no `verify-before-complete.md` — declared tasks have no files\n- `tasks/SKILL.md`\
+  \ is a task file masquerading as a skill index — it describes `implement-design`\
+  \ but has no frontmatter\n\n### guideline-auditor\n- **SKILL.md** declares one task:\
+  \ `audit` (~500 words)\n- **tasks/ directory** contains: `SKILL.md` (no frontmatter,\
+  \ content is a task named `scan-guidelines`)\n- No `audit.md` exists\n- `tasks/SKILL.md`\
+  \ is a task file masquerading as a skill index — it describes `scan-guidelines`\
+  \ but has no frontmatter\n\n### Shared Pattern\nBoth skills have the same defect:\
+  \ a task content file was erroneously placed at `tasks/SKILL.md` instead of being\
+  \ an individual `tasks/<task-name>.md` file. The SKILL.md task references point\
+  \ to names that have no corresponding files.\n\n## Fix Approach\n\nFor each skill:\n\
+  \n1. **Remove `tasks/SKILL.md`** from both skill directories — tasks must be individual\
+  \ `.md` files\n2. **Create proper task files matching SKILL.md declarations**:\n\
+  \   - `engineering-approach`: Create `tasks/design-before-code.md`, `tasks/verify-before-complete.md`,\
+  \ `tasks/completion.md`\n   - `guideline-auditor`: Create `tasks/audit.md`, `tasks/completion.md`\n\
+  3. **Reconcile `verify-understanding.md`** — verify its content and purpose, ensure\
+  \ SKILL.md references it correctly\n4. **Add proper YAML frontmatter** to all task\
+  \ files\n\n## Success Criteria\n\n1. `engineering-approach/SKILL.md` task table\
+  \ matches actual files in `engineering-approach/tasks/`\n2. `guideline-auditor/SKILL.md`\
+  \ task table matches actual files in `guideline-auditor/tasks/`\n3. No `tasks/SKILL.md`\
+  \ exists in either skill directory\n4. All task `.md` files have proper YAML frontmatter\n\
+  5. Both skills have a `completion.md` task file\n6. Behavioral enforcement test\
+  \ confirms agent can invoke both skills correctly\n\n---\n\n\U0001F916 Co-authored\
+  \ with AI: OpenCode (ollama-cloud/deepseek-v4-pro)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/352
+updated_at: '2026-12-03T18:38:52+00:00'
