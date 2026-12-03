@@ -9,4 +9,42 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: writing-plans SKILL.md retired
 closed_at: '2026-10-05T00:00:00+00:00'
-updated_at: '2026-12-03T17:52:34+00:00'
+updated_at: '2026-12-03T18:45:00+00:00'
+body: "# [SPEC-FIX] Writing-plans skill: document plan tool applicability domain boundaries\n\
+  \n## Problem\n\nThe `plan` tool (`opencode/tools/plan`) is a YAML classical planning\
+  \ engine — it operates on action schemas with preconditions and effects, grounded\
+  \ in PDDL. The writing-plans skill produces markdown implementation plans with phases,\
+  \ concerns, SC tables, and checkbox steps. These are **different domains with different\
+  \ representations** — there is no YAML bridge between them.\n\nThe `plan` tool was\
+  \ never invoked during the writing-plans pipeline for [SPEC-FIX] #1457, nor would\
+  \ it have produced meaningful output, because:\n- The pipeline produces human-readable\
+  \ markdown, not YAML action schemas\n- The plan tool's representation (stateful\
+  \ actions with Z3-verified transitions) does not map to the pipeline output (ordered\
+  \ phases with checklists)\n- The `skildeck` tool already provides the formal skill-dispatch\
+  \ analysis that a classical planner would provide for this domain\n\nThis was documented\
+  \ as **Lesson 8** in the session-2026-06-27 lessons learned — the `plan` tool has\
+  \ a domain mismatch with the writing-plans pipeline and the writing-plans skill\
+  \ gives no guidance on when the tool is applicable.\n\n## Related\n\n- Lesson 8:\
+  \ `opencode/.issues/lessons-learned/session-2026-06-27/README.md`\n- #1050 plan\
+  \ tool YAML validation (closed)\n- #1141 solve prove crash on dict-format preconditions\
+  \ (closed)\n- #1320 writing-plans Z3 contract decomposition (open)\n\n## Proposed\
+  \ Approach\n\n1. **Document the plan tool's domain in writing-plans SKILL.md**:\
+  \ Add a \"Related Tools\" section after the Trigger Dispatch Table explaining:\n\
+  \   - What the plan tool does: YAML action schema planning with Z3-verified state\
+  \ transitions\n   - When it applies: multi-agent workflows, sub-agent routing graphs,\
+  \ tool-dispatch DAGs, formal state validation\n   - When it does NOT apply: ordered\
+  \ phase checklists, markdown plan authoring, human-readable spec breakdowns\n\n\
+  2. **No code changes to plan tool**: The tool is correct within its domain. The\
+  \ fix is documentation only — preventing future agents from reaching for the wrong\
+  \ tool.\n\n3. **No changes to writing-plans task files**: The pipeline steps that\
+  \ reference `plan plan` for phase solvability validation remain — they fire `solve\
+  \ check` for contract validity, which is what they should do (see sibling spec #1461).\
+  \ The documentation makes clear that this is contract checking, not classical planning.\n\
+  \n## Success Criteria\n\n| ID | Criterion | Evidence Type |\n|----|-----------|---------------|\n\
+  | SC-1 | writing-plans SKILL.md has a \"Related Tools\" section | `structural` |\n\
+  | SC-2 | Section describes plan tool's domain (YAML action schemas, PDDL, Z3 transitions)\
+  \ | `string` |\n| SC-3 | Section provides when-to-use / when-not-to-use guidance\
+  \ | `string` |\n| SC-4 | Section cross-references skildeck tool as the formal analysis\
+  \ tool for dispatch routing | `string` |\n| SC-5 | Section references Lesson 8 from\
+  \ session-2026-06-27 | `string` |\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash-free)\n"
+remote_url: https://github.com/michael-conrad/.opencode/issues/1462
