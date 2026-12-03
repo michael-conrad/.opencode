@@ -1,8 +1,13 @@
 title: '[SPEC] issue-operations skilldeck: sync-pull-to-local mirror task and retroactive-import
   task'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: 'Closed by merged PR #792 (batch: #762, #673, #626, #603, #698, #769, #764,
+  #763, #759). `sync-pull-to-local` and `import-remote` tasks added to issue-operations
+  skilldeck.
+
+
+  🤖 Co-authored with AI: OpenCode (ollama-cloud/glm-5.1) ✅ completed'
 created_at: '2026-12-03T20:01:40+00:00'
-updated_at: '2026-12-03T20:01:40+00:00'
+updated_at: '2026-12-03T20:01:46+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/764
