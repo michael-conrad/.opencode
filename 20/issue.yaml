@@ -1,7 +1,36 @@
 title: '[PLAN] Convert .opencode/ to Git Submodule — opencode-config'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# Spec: Convert .opencode/ to Git Submodule — opencode-config
+
+
+  STATUS: ✅ COMPLETED
+
+
+  ---
+
+
+  **Completed by:** The `.opencode/` directory is now a properly configured git submodule
+  tracking the `dev` branch of `michael-conrad/opencode-config`. The conversion described
+  in all three phases has been accomplished:
+
+
+  - **Phase 1**: ✅ `michael-conrad/opencode-config` repo exists with full history
+  (created via `git subtree split`)
+
+  - **Phase 2**: ✅ Parent repos reference `.opencode/` as a submodule via `.gitmodules`
+  with `branch = dev`
+
+  - **Phase 3**: ✅ Full clone with `--recurse-submodules` populates `.opencode/`;
+  agent session-init detects submodule context; path resolution works
+
+
+  Evidence: `.gitmodules` contains `branch = dev`, submodule HEAD points to `dev`,
+  and PRs have been merged using this submodule structure since the conversion.
+
+
+  🤖 Co-authored with AI: unknown (version detection failed) (ollama-cloud/glm-5.1)
+  ✅ completed'
 created_at: '2026-12-03T19:06:53+00:00'
-updated_at: '2026-12-03T19:06:53+00:00'
+updated_at: '2026-12-03T19:06:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/20
