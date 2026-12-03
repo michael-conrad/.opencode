@@ -1,8 +1,105 @@
 title: '[SPEC-FIX] Stale references to GitHub Issue plan storage — plans are local
   .issues/{N}/plan.md artifacts'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '## Problem
+
+
+  The `writing-plans/SKILL.md` §Plan Model states: **"All plans are local artifacts.
+  Plans are stored at `.issues/{N}/plan.md`."** However, many skill task files still
+  reference plans as GitHub Issues — searching for `[PLAN]` labels, reading plan bodies
+  via `github_issue_read`, and treating plan storage as GitHub Issues.
+
+
+  These stale references cause agents to search for plans in the wrong location (GitHub
+  Issues) instead of reading the local `.issues/{N}/plan.md` file.
+
+
+  **Path resolution:** `.issues/{N}/plan.md` is repo-relative. For files in `.opencode/skills/`,
+  it resolves to `.opencode/.issues/{N}/plan.md`. For files in the parent repo, it
+  resolves to `.issues/{N}/plan.md`. Both `.issues/{N}/plan.md` and `*/.issues/{N}/plan.md`
+  are valid forms.
+
+
+  ## Requirements
+
+
+  ### R1: Update all approval-gate task files
+
+
+  Replace all `github_issue_read`/`github_search_issues` calls for plan reading with
+  local file reads of `.issues/{N}/plan.md`. Remove `[PLAN]` prefix and `plan` label
+  references — plans are local files only, not GitHub Issues.
+
+
+  ### R2: Update writing-plans task files
+
+
+  Replace GitHub Issue plan creation/search/validation with local `.issues/{N}/plan.md`
+  operations. Remove `[PLAN]` prefix and `plan` label references.
+
+
+  ### R3: Update git-workflow cleanup task files
+
+
+  Remove "close parent plan issue" steps — plans are local artifacts, not GitHub Issues.
+  Remove `[PLAN]` label/title prefix detection.
+
+
+  ### R4: Update issue-operations link-sub-issue
+
+
+  Replace `github_issue_read` for plan with local file read.
+
+
+  ### R5: Update pre-analysis analyze task
+
+
+  Replace `github_issue_read` for plan with local file read.
+
+
+  ### R6: Update guidelines
+
+
+  Replace `[PLAN]` issue references with `.issues/{N}/plan.md` references across all
+  guideline files.
+
+
+  ## Success Criteria
+
+
+  | ID | Criterion | Evidence Type | Verification Method |
+
+  |----|-----------|---------------|---------------------|
+
+  | SC-1 | No `github_issue_read` or `github_search_issues` call reads a plan artifact
+  — all plan reads use local `.issues/{N}/plan.md` | `string` | grep for `github_issue_read.*plan`
+  and `github_search_issues.*plan` across all `.opencode/` files — zero matches |
+
+  | SC-2 | No "close parent plan issue" or "close plan" step exists in cleanup tasks
+  | `string` | grep for "close.*plan" in cleanup task files — zero matches |
+
+  | SC-3 | No `[PLAN]` prefix or `plan` label is referenced as plan storage mechanism
+  | `string` | grep for `\[PLAN\]` and `plan.*label` in context of plan storage —
+  zero stale matches |
+
+  | SC-4 | All plan detection uses `.issues/{N}/plan.md` file existence check | `string`
+  | grep for plan detection patterns — all use `.issues/{N}/plan.md` |
+
+
+  ## Non-Goals
+
+
+  - Not changing the plan content format or structure
+
+  - Not changing how specs are stored (specs remain GitHub Issues with local `.issues/{N}/spec.md`
+  mirrors)
+
+
+  ## Labels
+
+
+  `spec-fix`, `approved-for-pr`'
 created_at: '2026-12-03T20:23:49+00:00'
-updated_at: '2026-12-03T20:23:49+00:00'
+updated_at: '2026-12-03T20:23:55+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/1284
