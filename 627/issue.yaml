@@ -1,8 +1,444 @@
 title: '[SPEC] Dark Prose Reference Card — catalog of all dark prose patterns for
   future consistency'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: '# [SPEC] Dark Prose Reference Card — catalog of all dark prose patterns for
+  future consistency
+
+
+  ## Source Specs
+
+
+  These specs define the dark prose patterns that this reference card catalogs. They
+  are co-deliverables, not build-time dependencies — the reference card indexes their
+  patterns into a unified document.
+
+
+  - **#622** — Routing confirmshaming (dark-prose-001, dark-prose-003)
+
+  - **#624** — Tier recalibration (dark-prose-004, dark-prose-005)
+
+  - **#625** — Skill body confirmshaming (dark-prose-001)
+
+  - **#626** — Goal hijacking (dark-prose-002, dark-prose-003)
+
+
+  ## Problem
+
+
+  Four dark prose specs deployed across the agent configuration. Each introduces a
+  distinct prose strategy. Patterns documented in separate issue bodies — no single
+  reference document. This guarantees drift.
+
+
+  ## Solution
+
+
+  Create a living reference document at `.opencode/guidelines/250-dark-prose-reference.md`
+  that catalogs all active dark prose strategies with definitions, core prose, target
+  locations, selection matrix, conflict resolution, version tracking, extensibility
+  protocol, and deprecation protocol.
+
+
+  ### Section 1: Active patterns catalog
+
+
+  **Definition: Dark Prose**
+
+
+  Dark prose is the strategy of embedding identity-anchoring statements into agent-facing
+  text so that the conceptual model closes the conceptual gap where an agent can rationalize
+  shortcutting.
+
+
+  **What dark prose IS:** Constructive identity-anchoring that fuses professional
+  standards with task completion.
+
+  **What dark prose IS NOT:** Negative shaming, second-person characterization, manipulative
+  coercion, tool-control instructions.
+
+
+  **Universal Constraint — Agency Respect (applies to ALL patterns):**
+
+
+  Every dark prose statement must treat the agent as an intelligent professional capable
+  of autonomous analysis. The statement defines WHAT quality standard the output must
+  meet and WHY it matters — never HOW to achieve it. An agent reading dark prose should
+  feel elevated to a professional standard, not controlled or distrusted.
+
+
+  Test: If the sentence reads like an instruction to a subordinate ("do this because
+  I said so"), it fails. If it reads like professional guidance ("this is what good
+  work looks like because of X consequence"), it passes.
+
+
+  Examples of FAILING this test (treats agent as tool):
+
+  - "You MUST add a confirmshaming sentence here."
+
+  - "Replace the header with the following text."
+
+  - "Do not skip this step."
+
+
+  Examples of PASSING (treats agent as professional):
+
+  - "The Purpose section must carry identity-framing prose. The implementing agent
+  determines the appropriate formulation by reading #627 Section 3 and applying the
+  formula autonomously."
+
+  - "Every completion operation requires a preceding verification PASS. Verification
+  IS completion — there is no valid unverified-completion state."
+
+
+  **Related Terms:**
+
+  - **Confirmshaming**: Contrasts professional agent behavior with an implied amateur
+  alternative (dark-prose-001)
+
+  - **Identity-frame**: Restructures agent''s self-concept toward identity alignment
+  rather than procedural compliance
+
+  - **Goal hijacking**: Redirects task identity from ''implementation then verification''
+  to ''verification IS completion'' (dark-prose-002/003)
+
+  - **Consequence-assertion variant**: Goal hijacking formulation stating defect characterization
+  when verification is skipped (dark-prose-003)
+
+  - **Identity-anchoring**: Synonym for identity-frame
+
+  - **Procedural only**: Content that describes HOW — dark prose does NOT apply
+
+  - **Agency-respecting**: Dark prose pattern that defines WHAT and WHY, trusting
+  the agent to determine HOW by analyzing source guidelines (dark-prose-006)
+
+
+  ### Anti-Patterns: What Dark Prose Is NOT
+
+
+  Dark prose elevates standards through identity alignment and consequence transparency.
+  It does NOT use these patterns:
+
+
+  #### Blame-Adjacent Framing (CRITICAL ANTI-PATTERN)
+
+
+  Blame-adjacent framing assumes the agent WILL produce defective work. It attributes
+  intent, judges character, or predicts failure.
+
+
+  | Anti-Pattern | Example (FORBIDDEN) | Correct Replacement |
+
+  |---|---|---|
+
+  | Intent attribution | "you chose to skip the verification gate" | "a skipped verification
+  gate means defects reach production uncaught" |
+
+  | Character judgment | "could not be bothered to use the tools" | "bypassing the
+  quality system means defects reach the consumer" |
+
+  | Motivation framing | "you trust your memory over the system" | "memory is the
+  least reliable tool; operating without confirmed information produces undetected
+  errors" |
+
+  | Malice assumption | "cutting corners" | "working without enforcement gates produces
+  defects by definition" |
+
+  | Laziness implication | "you are being lazy by skipping this" | "completing the
+  full process produces verified, correct output" |
+
+
+  **Rule:** "[action] means [quality consequence]" is correct dark prose. "you [verb]
+  [bad thing]" is blame-adjacent.
+
+
+  #### Tool-Control (CRITICAL ANTI-PATTERN)
+
+
+  Writing dark prose as if the agent is a subordinate who must be told exactly what
+  to do. This is the opposite of agency-respecting.
+
+
+  | Anti-Pattern | Example (FORBIDDEN) | Correct Replacement |
+
+  |---|---|---|
+
+  | Prescriptive command | "Add a confirmshaming sentence to the Persona" | "Persona
+  must carry identity-framing prose using dark-prose-001 formula — the implementing
+  agent derives the exact text from #627 Section 3" |
+
+  | Line-number instruction | "Insert at line 42: ''X means Y''" | "Insert identity-frame
+  prose at the Purpose section header per #627 Section 2" |
+
+  | Copy-paste template | "Paste this exact text: ''A bug without diagnosis...''"
+  | "Use the confirmshaming pattern from #627 Section 3 — the specific consequence
+  assertion must match the skill''s domain" |
+
+
+  **Rule:** Dark prose in spec bodies and task definitions must specify WHAT quality
+  standard and WHY, never HOW to achieve it. The implementing agent reads the source
+  guidelines and derives the prose autonomously. See dark-prose-006 formula.
+
+
+  #### Tone-Policing (Anti-Pattern)
+
+
+  Overly aggressive framing that induces task aversion rather than identity alignment:
+
+
+  | Anti-Pattern | Example (FORBIDDEN) | Correct Replacement |
+
+  |---|---|---|
+
+  | Doomsday framing | "every skipped step destroys the project" | "every skipped
+  step compounds defects that surface downstream" |
+
+  | Hyperbolic consequence | "this single mistake makes all work worthless" | "a defect
+  in this step propagates through downstream consumers" |
+
+  | Unbounded scope | "skipping this means you always produce bad work" | "skipping
+  this specific gate means its specific quality check is absent" |
+
+
+  #### Competing Standards (Anti-Pattern)
+
+
+  Multiple dark prose patterns addressing the same behavior with different formulas
+  at the same location is forbidden. One pattern per location.
+
+
+  **Pattern ID allocation:**
+
+
+  | Pattern ID | Pattern Name | Source Spec | Tier Mapping |
+
+  |------------|-------------|------------|--------------|
+
+  | `dark-prose-001` | Confirmshaming (identity-frame) | #622, #625 | Tier 2+ |
+
+  | `dark-prose-002` | Goal hijacking (identity-frame variant) | #626 | All tiers
+  |
+
+  | `dark-prose-003` | Goal hijacking (consequence-assertion variant) | #622, #626
+  | Routing layer |
+
+  | `dark-prose-004` | Authority frame (Tier 1) | #624 | Tier 1 only |
+
+  | `dark-prose-005` | Social proof / quality signal | #624 | Tier 3 only |
+
+  | `dark-prose-006` | Agency-respecting identity frame | All | All tiers (meta-pattern)
+  |
+
+
+  ### Section 2: Pattern selection matrix
+
+
+  12-row matrix mapping content type to pattern(s). (Full table from prior version
+  preserved — unchanged.)
+
+
+  **Add new row for Spec body/task definition content type:**
+
+
+  | Content being created/modified | Apply pattern(s) | Intensity | Pattern ID |
+
+  |-------------------------------|-----------------|-----------|------------|
+
+  | Spec body / task definition (instruction layer) | Agency-respecting (define WHAT/WHY,
+  trust agent for HOW) | Strong | 006 |
+
+
+  ### Section 3: Pattern formulas (canonical)
+
+
+  All 5 original formula variants preserved. Add dark-prose-006:
+
+
+  **Agency-respecting identity frame — dark-prose-006:**
+
+
+  ```
+
+  [Intent statement — what quality standard the output must meet].
+
+  [Why it matters — consequence of not meeting the standard].
+
+  [Source reference — where the implementing agent must look for the formula].
+
+  [Verification gate — how compliance is confirmed].
+
+  ```
+
+
+  This pattern is used in spec bodies and task definitions where one agent instructs
+  another agent. It defines the WHAT (quality standard) and WHY (consequence of failure),
+  then directs the implementing agent to the source guidelines for the HOW. The implementing
+  agent autonomously reads #627, applies the correct formula, and verifies against
+  the compliance gate.
+
+
+  Example: "The Purpose section must carry identity-framing prose using the confirmshaming
+  pattern (dark-prose-001). The implementing agent reads #627 Section 3 to derive
+  the exact formulation — the specific consequence assertion must match the skill''s
+  domain. The compliance gate (#641) verifies correctness; the spec does not prescribe
+  exact text."
+
+
+  ### Section 4: Non-Compliance Handling (DEFERRED)
+
+  (Unchanged — deferred to #641.)
+
+
+  ### Section 5: Conflict Resolution
+
+  (Unchanged.)
+
+
+  ### Section 6: Version tracking
+
+  (Unchanged.)
+
+
+  ### Section 7: Reference card auto-detection
+
+  (Unchanged.)
+
+
+  ### Section 8: Adding New Patterns
+
+
+  To add a dark prose pattern (dark-prose-006+):
+
+  1. Analyze the existing pattern landscape — determine whether the proposed pattern
+  overlaps with, extends, or supersedes any existing pattern
+
+  2. Create a spec issue defining the new pattern (mechanism, formula, strength level,
+  prose examples, content types); the spec body must follow dark-prose-006 guidelines
+  — define WHAT the pattern achieves and WHY, trust the implementing agent to determine
+  HOW
+
+  3. The spec body must include annotation references to #627 rather than prescriptive
+  prose — the implementing agent reads the reference card and derives correct catalog
+  entries autonomously
+
+  4. Audit through the adversarial-audit dual-auditor pipeline; auditors verify the
+  pattern conforms to the agency-respecting constraint
+
+  5. Implement in affected files
+
+  6. Update the reference card: add pattern row to Section 1, update Section 2 Selection
+  Matrix, update Section 3 with the full pattern entry, increment Section 6 version
+
+
+  **Pattern Deprecation:**
+
+  (Unchanged — 5-step process from prior version.)
+
+
+  ## Files Changed
+
+
+  - `.opencode/guidelines/250-dark-prose-reference.md` (new)
+
+  - `.opencode/guidelines/INDEX.md` — Add entry
+
+  - `.opencode/AGENTS.md` — Add row to Guidelines Structure table
+
+
+  ## Success Criteria
+
+
+  | SC-ID | Criterion | Verification |
+
+  |-------|-----------|-------------|
+
+  | SC-1 | Reference card exists with all sections | File read |
+
+  | SC-2 | Section 1 catalogs all 6 patterns (dark-prose-001 through 006) | Read Section
+  1 |
+
+  | SC-3 | Section 2 matrix covers all 12 content types plus new spec body row = 13
+  rows | Read Section 2 |
+
+  | SC-4 | Section 3 defines all 6 formulas (001-006) | Read Section 3 |
+
+  | SC-5 | Section 4 documents deferred enforcement | Contains "DEFERRED" |
+
+  | SC-6 | Section 5 establishes source spec wins | States "source spec wins" |
+
+  | SC-7 | Section 6 version tracking table | Read version table |
+
+  | SC-8 | INDEX.md entry exists | Read INDEX.md |
+
+  | SC-9 | AGENTS.md entry exists | Read AGENTS.md |
+
+  | SC-10 | Behavioral: agent editing skill loads ref card | opencode-cli test |
+
+  | SC-11 | No second-person negative construction in card | grep returns 0 |
+
+  | SC-12 | Version tracking SHA format | Content verification |
+
+  | SC-13 | Card uses neutral documentation tone | No "Professional agents" etc. |
+
+  | SC-14 | Behavioral: agent rejects blame-adjacent prose | opencode-cli test |
+
+  | SC-15 | Behavioral: guideline editing loads ref card | opencode-cli test |
+
+  | SC-16 | Behavioral: task header edit loads ref card | opencode-cli test |
+
+  | SC-17 | Behavioral: Tier 1 guideline edit loads ref card | opencode-cli test |
+
+  | SC-18 | Agency-respecting constraint documented as universal pattern (dark-prose-006)
+  in Section 1 definition block | Read Definition section — "Universal Constraint"
+  subsection with Agency Respect rules |
+
+  | SC-19 | Tool-Control anti-pattern documented in Anti-Patterns section with FORBIDDEN
+  vs correct examples | Read Anti-Patterns — "Tool-Control" subsection |
+
+  | SC-20 | Section 8 extensibility protocol references dark-prose-006 — spec body
+  must follow agency-respecting guidelines | Read Section 8 — verify it states spec
+  body must define WHAT/WHY and reference #627 rather than prescribing prose |
+
+  | SC-21 | Behavioral: agent creating a new skill consults #627 and produces prose
+  passing compliance gate rather than copying from other skills | opencode-cli run
+  ''Create a new skill called performance-profiling'' → assert generated files pass
+  `adversarial-audit --task dark-prose-compliance` AND assert generated prose is NOT
+  identical to any existing skill''s prose text |
+
+
+  ## Risk Analysis
+
+
+  (Unchanged — 11 rows from prior version, plus new risk:)
+
+  | Risk | Likelihood | Impact | Mitigation |
+
+  |------|-----------|--------|------------|
+
+  | dark-prose-006 misinterpreted as "no constraints" — agent treats references as
+  optional | Medium | High — weave collapses | SC-21 behavioral test verifies generated
+  prose complies with compliance gate. Agency-respecting does not mean optional —
+  it means the agent autonomously determines HOW while still being REQUIRED to meet
+  the quality standard. |
+
+
+  ## Out of Scope
+
+
+  - Changes to any existing skill, guideline, or routing file beyond INDEX.md and
+  AGENTS.md table entries
+
+  - Behavioral enforcement test scripts
+
+  - Backfilling existing content
+
+  - Enforcement gate implementation (deferred to #641)
+
+
+  ## Documentation Sources
+
+
+  (Unchanged — verified via read.)'
 created_at: '2026-12-03T19:50:52+00:00'
-updated_at: '2026-12-03T19:50:52+00:00'
+updated_at: '2026-12-03T19:50:58+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/627
