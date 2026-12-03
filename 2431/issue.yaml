@@ -98,7 +98,7 @@ body: '> **Full spec and artifacts: [`.opencode/.issues/2431/`](https://github.c
 
   🤖 OpenCode created'
 created_at: '2026-09-04T23:17:30+00:00'
-updated_at: '2026-10-05T19:39:01+00:00'
+updated_at: '2026-12-03T18:59:54+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2431
 closed_at: '2026-10-05T19:39:01+00:00'
 close_reason: not_planned
@@ -109,3 +109,4 @@ sweep_evidence: The spec's gate sites (git-workflow-pr task cards incl. pr-creat
   .opencode#2490) with no tasks/ directory and no stacked-PR submodule-merge ordering
   machinery.
 number: 2431
+remote_url: https://github.com/michael-conrad/.opencode/issues/2431
