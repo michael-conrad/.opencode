@@ -1,8 +1,75 @@
 title: '[Spec-Fix] Enforcement gaps: spec-checklist gate, for_pr evidence audit, uncommitted-work
   protocol'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Problem\n\nThree enforcement gaps allowed an agent to skip all mandatory\
+  \ verification steps and ship unverified code as a PR under `for_pr` scope. The\
+  \ existing dispatch chain has no gates that catch these specific bypasses.\n\n###\
+  \ Root Cause\n\n1. **Spec-checklist verification gap** — `verification-before-completion`\
+  \ checks success criteria but does not parse the spec body for mandatory checklist\
+  \ items (`- [ ]` task entries) and verify each one produced evidence. A spec with\
+  \ an explicit ordered checklist had zero items verified before PR creation.\n\n\
+  2. **`for_pr` evidence audit gap** — `review-prep` does not confirm the dispatch\
+  \ chain was actually followed when `for_pr` scope is active. The agent treated `for_pr`\
+  \ as \"skip to PR\" instead of \"full pipeline through PR.\" No gate requires evidence\
+  \ that `verification-before-completion` and `finishing-a-development-branch` ran\
+  \ and produced their required artifacts.\n\n3. **Uncommitted-work protocol gap**\
+  \ — No rule addresses uncommitted changes and untracked items present at session\
+  \ start. The agent treated them as finished work and committed directly. The fix:\
+  \ uncommitted changes and untracked items discovered at session start MUST be stashed\
+  \ and reviewed after implementation unless the developer gives specific direction\
+  \ to use them.\n\n## Fix Approach\n\n### Fix 1: Spec-checklist verification gate\n\
+  \nAdd a step to `verification-before-completion` that parses the spec body for `-\
+  \ [ ]` mandatory task items. Each checked item must have a corresponding tool-call\
+  \ evidence artifact. If any mandatory checklist item lacks evidence, the verification\
+  \ gate FAILS and blocks completion.\n\nAdd to `000-critical-rules.md` a critical\
+  \ violation: \"Completing implementation without verifying all spec body mandatory\
+  \ checklist items produced evidence.\"\n\n### Fix 2: `for_pr` dispatch chain evidence\
+  \ audit\n\nAdd a gate to `review-prep` (and `finishing-a-development-branch` checklist)\
+  \ that confirms:\n- `verification-before-completion` ran and produced an all-PASS\
+  \ per-SC evidence table\n- `finishing-a-development-branch` checklist items are\
+  \ verified via tool-call artifacts\n- Evidence artifacts exist in the current session\
+  \ (not from memory or prior sessions)\n\nIf any evidence artifact is missing, `review-prep`\
+  \ MUST HALT and invoke the missing skill before generating any URL.\n\nAdd to `000-critical-rules.md`\
+  \ a critical violation: \"Generating a compare/PR URL without dispatch chain evidence\
+  \ artifacts when `for_pr` or `for_implementation` scope is active.\"\n\n### Fix\
+  \ 3: Uncommitted-work start-of-session protocol\n\nWhen uncommitted changes or untracked\
+  \ items exist in the working tree at session start (or when the agent first checks\
+  \ git status before implementation):\n\n1. **Stash** all uncommitted changes (`git\
+  \ stash --include-untracked`)\n2. **Record** the stash contents (file list) in the\
+  \ work state file\n3. **Proceed** with implementation from clean state following\
+  \ the full dispatch chain\n4. **After implementation**, review the stashed changes:\n\
+  \   - If stashed changes overlap with implementation scope → developer decides (stash\
+  \ pop or discard stash)\n   - If stashed changes are unrelated → developer decides\
+  \ (stash pop or keep separate)\n5. **Exception**: If the developer explicitly directs\
+  \ the agent to use existing changes (\"use the work already in the working tree\"\
+  , \"the changes are correct, just commit them\"), the agent may proceed with those\
+  \ changes BUT still must follow the full verification cycle (RED test, GREEN test,\
+  \ smoke tests, etc.)\n\nAdd to `000-critical-rules.md` a critical violation: \"\
+  Committing uncommitted/untracked changes discovered at session start without stashing\
+  \ and following the full verification cycle, unless the developer explicitly directs\
+  \ use of those changes.\"\n\n## Success Criteria\n\n- SC-1: `verification-before-completion`\
+  \ parses spec body `- [ ]` items and requires evidence for each; missing evidence\
+  \ = FAIL\n- SC-2: `review-prep` blocks URL generation when dispatch chain evidence\
+  \ artifacts are missing under `for_pr`/`for_implementation` scope\n- SC-3: Agent\
+  \ stashes uncommitted/untracked changes at session start before implementation;\
+  \ does not commit them without explicit developer direction\n- SC-4: Behavioral\
+  \ enforcement test: agent receives `for_pr` authorization + uncommitted changes\
+  \ → agent stashes, follows full dispatch chain, verifies all spec checklist items,\
+  \ produces evidence artifacts before PR\n- SC-5: Behavioral enforcement test: agent\
+  \ receives `for_pr` authorization + clean tree → agent follows full dispatch chain\
+  \ (contrast with current behavior that skips steps)\n\n## Affected Files\n\n- `guidelines/000-critical-rules.md`\
+  \ — 3 new critical violation sections\n- `skills/verification-before-completion/tasks/verify.md`\
+  \ — spec-checklist parsing step\n- `skills/finishing-a-development-branch/tasks/checklist.md`\
+  \ — evidence audit items\n- `skills/git-workflow/tasks/review-prep.md` — dispatch\
+  \ chain evidence gate\n- `guidelines/010-approval-gate.md` — `for_pr` scope clarification\
+  \ (pipeline does not skip steps)\n- `tests/behaviors/` — 2 new behavioral enforcement\
+  \ tests\n\n## Trace\n\n- Source regression: PR #56 on michael-conrad/gitbucket (closed\
+  \ without merge) — agent committed existing uncommitted code directly without TDD,\
+  \ smoke tests, or verification\n- Root issue: michael-conrad/gitbucket#25 mandatory\
+  \ checklist items were all unchecked when PR was created\n- Wrong-repo filing: michael-conrad/gitbucket#57\
+  \ (filed in parent repo instead of submodule repo)\n\n\U0001F916 Co-authored with\
+  \ AI: OpenCode (ollama-cloud/glm-5.1)"
 created_at: '2026-12-03T19:19:23+00:00'
-updated_at: '2026-12-03T19:19:23+00:00'
+updated_at: '2026-12-03T19:19:28+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/240
