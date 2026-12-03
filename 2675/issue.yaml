@@ -2,9 +2,81 @@ title: 'test(#2672): regression tests fail — test env lacks pyyaml'
 status: closed
 labels:
 - defect
-body: ''
+body: '## Problem
+
+
+  The regression suite at the current tip (`99c3b2410`, post-#2667 merge) carries
+  3 red failures in `tests/test_local_issues/test_update_reopen_clears_closed_state.py`
+  — `test_update_status_open_clears_closed_state`, `test_update_status_open_clears_duplicate_of`,
+  `test_update_other_fields_does_not_resurrect_closed_state` — each with `ModuleNotFoundError:
+  No module named ''yaml''` from the direct `import yaml` in the tests'' `_load_yaml`
+  helper. The dev dependency group in `pyproject.toml` lacks pyyaml (dev = pytest
+  + pytest-cov), and sibling tests get pyyaml only via `uv run --with pyyaml` subprocesses.
+  Suite redness from an environment gap masks real regressions and blocks clean PR
+  baselines.
+
+
+  ## Approach
+
+
+  Add `pyyaml` to the `dev` dependency group in `pyproject.toml` (one-line change)
+  — lower-risk than rewriting `_load_yaml` through the sibling tests'' `uv run --with
+  pyyaml` subprocess pattern.
+
+
+  ## Requirements
+
+
+  - R-1: The dev dependency group SHALL include pyyaml so `uv run` (with the dev group)
+  provides `import yaml` to the test process.
+
+  - R-2: The three failing tests SHALL pass under the standard dev-group run.
+
+
+  ## Impact
+
+
+  Consumers: anyone running the test suite via `uv run` with the dev group. Risk:
+  negligible — a dev-only dependency addition, no product/runtime surface touched.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | `pyproject.toml` `[dependency-groups]` dev includes a pyyaml entry | Structural
+  | `rg -n "pyyaml" pyproject.toml` under `[dependency-groups]` returns an entry |
+
+  | SC-2 | The dev-group environment resolves `import yaml` | Behavioral | `uv run
+  python -c "import yaml"` exits 0 |
+
+  | SC-3 | All three named tests pass | Behavioral | `uv run pytest tests/test_local_issues/test_update_reopen_clears_closed_state.py
+  -q` reports 0 failed |
+
+  | SC-4 | No new test failures in surrounding local-issues suites | Behavioral |
+  `uv run pytest tests/test_local_issues -q` reports 0 failed |
+
+
+  ## Out of scope
+
+
+  - Refactoring the failing test module to the subprocess pattern.
+
+  - Changes to `local-issues` tool code or sibling tests'' subprocess invocations.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2675/
+
+
+  > Agent artifacts pointer: `.opencode/.issues/2675/`
+
+  '
 created_at: '2026-10-27T15:52:31+00:00'
-updated_at: '2026-12-03T17:58:38+00:00'
+updated_at: '2026-12-03T19:03:30+00:00'
 github_url: https://github.com/michael-conrad/.opencode/issues/2675
 closed_at: '2026-10-27T16:28:52+00:00'
 close_reason: completed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2675
