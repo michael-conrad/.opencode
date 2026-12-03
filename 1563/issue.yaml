@@ -1,6 +1,5 @@
 labels:
 - bug
-- needs-approval
 number: 1563
 title: 'Fix critical-rules-044: Remove overbroad verification_sub_agent condition
   from symbolic rules'
@@ -9,3 +8,4 @@ status: closed
 sweep_verdict: CLOSE-MOOT
 sweep_evidence: critical-rules-044 retired
 closed_at: '2026-10-05T00:00:00+00:00'
+updated_at: '2026-12-03T17:53:26+00:00'
