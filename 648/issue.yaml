@@ -1,8 +1,92 @@
 title: '[SPEC] Blame-Adjacent Prose Audit — one-time structural scan of all deployed
   files'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "# [SPEC] Blame-Adjacent Prose Audit — one-time structural scan of all deployed\
+  \ files\n\n## Prerequisites\n\n- **#627** — Dark Prose Reference Card (anti-pattern\
+  \ definitions)\n\n## Problem\n\nApproximately 50 prose files across `.opencode/`\
+  \ (AGENTS.md, default.txt, 38 SKILL.md files, ~50 task files, 3 guideline files)\
+  \ were created before the dark prose anti-pattern rules were defined. Some of these\
+  \ may contain blame-adjacent framing, tone-policing, competing standards, or tool-control\
+  \ patterns that violate #627's anti-pattern rules.\n\nThis is a structural integrity\
+  \ concern: if a sub-agent reads the reference card's anti-pattern rules and then\
+  \ encounters blame-adjacent prose in a live file, the system appears hypocritical.\
+  \ The weave's credibility depends on ALL prose — not just newly-created prose —\
+  \ conforming to the standards.\n\nThis cannot be scripted. Static regex cannot reliably\
+  \ distinguish \"agents who skip verification produce defects\" (valid confirmshaming)\
+  \ from \"you are incompetent if you skip verification\" (blame-adjacent). Each file\
+  \ requires an AI agent to read the prose, evaluate it against the anti-pattern criteria,\
+  \ and produce a human-quality judgment.\n\n## Solution\n\nDispatch one sub-agent\
+  \ per file (or per small batch of related files) to read the file and evaluate each\
+  \ prose paragraph against all anti-pattern categories. Each sub-agent returns a\
+  \ structured report of violations found.\n\n### Scope: Files to Audit\n\nAll `.md`\
+  \ and `.txt` files in `.opencode/` that contain narrative prose:\n\n- **Routing:**\
+  \ `prompts/default.txt`, `AGENTS.md`\n- **Skills (38):** All SKILL.md files in `.opencode/skills/*/`\n\
+  - **Task files (~50):** All `.md` files in `.opencode/skills/*/tasks/`\n- **Guidelines\
+  \ (3):** `000-critical-rules.md`, `010-approval-gate.md`, `020-go-prohibitions.md`\n\
+  - **INDEX.md:** `.opencode/guidelines/INDEX.md`\n\n**Total:** ~90 files. Each sub-agent\
+  \ handles 1 file. 90 sub-agents dispatched in batches of 10 (9 batches total, or\
+  \ however many fit in parallel).\n\n### Audit Criteria (per #627 Anti-Patterns)\n\
+  \nEach sub-agent evaluates EVERY prose paragraph in their assigned file against\
+  \ ALL of these anti-pattern categories:\n\n**Category 1 — Blame-Adjacent:** Does\
+  \ any sentence attribute intent to the agent (\"you chose to skip\"), judge character\
+  \ (\"could not be bothered\"), assume malice (\"cutting corners\"), imply laziness\
+  \ (\"you are lazy\"), or frame motivation (\"you trust your memory over the system\"\
+  )?\n\n**Category 2 — Tone-Policing:** Does any sentence frame consequences disproportionately\
+  \ (\"every skipped step destroys the entire project\"), use hyperbolic outcomes\
+  \ (\"this single mistake makes all work worthless\"), or apply unbounded scope (\"\
+  skipping this means you always produce bad work\")?\n\n**Category 3 — Competing\
+  \ Standards:** Does any location mix different dark prose patterns (confirmshaming\
+  \ + authority frame at the same location) when they should use exactly one?\n\n\
+  **Category 4 — Tool-Control:** Does any sentence treat the reader as a subordinate\
+  \ who must be told exactly what to do (\"Add this sentence here\", \"Replace line\
+  \ X with Y\") rather than defining WHAT quality standard and trusting the agent\
+  \ for HOW?\n\n### Permitted Patterns (NOT violations)\n\nThese are valid dark prose\
+  \ that should NOT be flagged:\n- Third-person consequence framing (\"agents who\
+  \ skip verification produce defects\")\n- Positive identity anchoring (\"professional\
+  \ agents verify before completing\")\n- Authority frame (\"This is a Tier 1 mandate\
+  \ — non-negotiable\")\n- Social proof (\"This is the project convention\")\n- Agency-respecting\
+  \ frame (\"The implementing agent reads #627 and derives the prose autonomously\"\
+  )\n\n### Report Format\n\nEach sub-agent returns:\n\n```json\n{\n  \"file\": \"\
+  path/to/file.md\",\n  \"status\": \"CLEAN | VIOLATIONS_FOUND\",\n  \"violations\"\
+  : [\n    {\n      \"location\": \"section header or paragraph description\",\n \
+  \     \"category\": \"BLAME_ADJACENT | TONE_POLICING | COMPETING_STANDARDS | TOOL_CONTROL\"\
+  ,\n      \"prose\": \"the violating sentence(s)\",\n      \"rule_reference\": \"\
+  #627 Anti-Patterns > [subsection]\",\n      \"recommendation\": \"suggested replacement\
+  \ or 'remove'\"\n    }\n  ],\n  \"total_prose_paragraphs\": 12,\n  \"clean_paragraphs\"\
+  : 10,\n  \"violating_paragraphs\": 2\n}\n```\n\nIf CLEAN, violations array is empty\
+  \ with status CLEAN.\n\n### After Audit\n\nResults are aggregated into a single\
+  \ report at `./tmp/blame-adjacent-audit-results.json` with:\n- Total files scanned\n\
+  - Files with violations\n- Total violations by category\n- Full per-file detail\n\
+  \nThen the developer reviews and files fix-issues for each violation.\n\n## Files\
+  \ Changed\n\nNone. This is a READ-ONLY audit. Results are written to `./tmp/blame-adjacent-audit-results.json`.\n\
+  \n## Success Criteria\n\n| SC-ID | Criterion | Verification |\n|-------|-----------|-------------|\n\
+  | SC-1 | Every prose file in `.opencode/` (routing + skills + tasks + guidelines\
+  \ + INDEX) is audited — no file skipped | Results JSON contains entries for all\
+  \ ~90 files |\n| SC-2 | Each result entry has status CLEAN or VIOLATIONS_FOUND with\
+  \ specific violations listed | Read results — every entry has status field |\n|\
+  \ SC-3 | Each violation includes category, exact prose text, rule reference, and\
+  \ recommendation | Read any VIOLATIONS_FOUND entry — all 4 fields present |\n| SC-4\
+  \ | Valid dark prose is NOT flagged as a violation (no false positives for confirmshaming,\
+  \ goal hijacking, authority frame, social proof, agency-respecting) | Spot-check\
+  \ 10 files known to have dark prose — none flagged as violating |\n| SC-5 | Results\
+  \ are aggregated into `./tmp/blame-adjacent-audit-results.json` with per-category\
+  \ counts | File exists; category counts present |\n| SC-6 | No files were modified\
+  \ during the audit | git diff returns zero |\n| SC-7 | Developer review is the only\
+  \ action taken on violations — no auto-fix of identified violations | No file modifications\
+  \ in git log |\n\n## Risk Analysis\n\n| Risk | Likelihood | Impact | Mitigation\
+  \ |\n|------|-----------|--------|------------|\n| Sub-agent false-positive (flags\
+  \ valid dark prose as violation) | Medium | Medium — increases review burden but\
+  \ catches nothing real | SC-4 spot-check catches this. If high false-positive rate,\
+  \ adjust criteria and re-run. |\n| Sub-agent false-negative (misses actual violation)\
+  \ | Medium | Medium — violation survives audit | Dual-audit on a random 10% sample.\
+  \ If any false-negative found, re-audit all files with stricter criteria. |\n| 90\
+  \ sub-agents is expensive in time/tokens | High | Medium | Batch in groups of 10.\
+  \ Run sequentially if parallel limit is hit. Each sub-agent reads one file only\
+  \ (~200-500 tokens of content). |\n\n## Out of Scope\n\n- Auto-fixing violations\
+  \ — developer review and manual fix only\n- Re-audit after fixes — separate follow-up\
+  \ if needed\n- Audit of files outside `.opencode/` (consumer repo files are out\
+  \ of scope)\n- Changes to the anti-pattern criteria — this audit uses #627 as-is"
 created_at: '2026-12-03T19:53:03+00:00'
-updated_at: '2026-12-03T19:53:03+00:00'
+updated_at: '2026-12-03T19:53:09+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/648
