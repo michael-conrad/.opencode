@@ -1,8 +1,36 @@
 title: '[BUG] Session-enforcement plugin emits developer-meaningless "stupid wasted
   text" warnings'
-status: open
-labels:
-- needs-approval
-body: ''
+status: closed
+labels: []
+body: "## Summary\n\nThe session-enforcement plugin produces verbose, low-signal warnings\
+  \ that are obvious to the developer and clutter the interaction window with text\
+  \ that has no actionable meaning.\n\n## Observed Behavior\n\nWhen working on the\
+  \ `dev` branch with uncommitted changes (e.g., local edits under `.opencode/`),\
+  \ the system injects a `<PROTECTED_BRANCH_EDIT_WARNING>` block containing boilerplate\
+  \ like:\n\n> \"1 file(s) changed on `dev` branch without worktree or pair-mode prefix\"\
+  \  \n> \"Lines: +1 / -1\"  \n> \"Key files: `.opencode`\"  \n> lengthy mandatory-recovery\
+  \ instructions\n\nThis text is **self-evident to the developer** — they already\
+  \ know they edited files on `dev` — and provides **no new signal** beyond what the\
+  \ shell prompt conveys. It functions as stupid wasted text that the developer must\
+  \ scroll past.\n\n## Expected Behavior\n\n- Trigger warnings should **drive internal\
+  \ agent behavior**, not be dumped into chat output.\n- Triggers are supposed to\
+  \ be **handled by a sub-agent** (e.g., `git-workflow --task pre-work`) to execute\
+  \ recovery automatically; otherwise they serve no purpose.\n- If the developer is\
+  \ already on `dev` with changes, the agent should **act** (stash/create worktree/switch)\
+  \ — not narrate the problem.\n- If recovery is not applicable (e.g., agent is in\
+  \ read-only discussion mode), warnings should be suppressed entirely rather than\
+  \ printed verbatim into the conversation.\n- A single internal trigger summary table\
+  \ is sufficient for orchestration logging; multi-paragraph warnings in the user\
+  \ message are noise.\n\n## Impact\n\n- Wastes context-window budget with zero-value\
+  \ prose.\n- Adds friction to every session start when `dev` has local edits.\n-\
+  \ Trains developers to ignore warnings (alert fatigue).\n- Violates `117-session-trigger-behavior.md`\
+  \ which mandates: \"Process triggers internally and take appropriate action.\"\n\
+  \n## Reproduction\n\n1. Make any edit on the `dev` branch (e.g., touch `.opencode`\
+  \ or any tracked file).\n2. Start an OpenCode session.\n3. Observe the large `<PROTECTED_BRANCH_EDIT_WARNING>`\
+  \ block injected into the first user message.\n\n## Environment\n\n- Branch: `dev`\n\
+  - Local changes: present\n\n## Reference\n\n- `117-session-trigger-behavior.md`:\
+  \ Triggers drive internal agent behavior, not chat output.\n\n---\n\nCo-authored\
+  \ with AI: \U0001F916 OpenCode (kimi-k2.6:cloud)"
 created_at: '2026-12-03T19:07:29+00:00'
-updated_at: '2026-12-03T19:07:29+00:00'
+updated_at: '2026-12-03T19:07:34+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/29
