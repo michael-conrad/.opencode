@@ -5,4 +5,98 @@ labels:
 - SPEC-FIX
 github_url: https://github.com/michael-conrad/.opencode/issues/816
 status: closed
-updated_at: '2026-12-03T18:19:29+00:00'
+updated_at: '2026-12-03T18:39:57+00:00'
+body: "## Summary\n\n`local-issues setup` has no detection for the stale worktree\
+  \ state (where `issues-data` branch has a worktree at a wrong path like `.worktrees/main/.issues/`\
+  \ instead of at `.issues/`). When run in this state it fails silently or corrupts\
+  \ state. Fix: detect stale worktrees, emit a detailed human-readable report on stderr\
+  \ for the AI agent to read, exit code 2, and do nothing else. The AI agent orchestrates\
+  \ remediation — the script never auto-repairs.\n\n## Background\n\nThe current `cmd_setup()`\
+  \ idempotency check (lines 625–641) only matches if the worktree is at the exact\
+  \ `.issues/` path. If `issues-data` branch has a worktree at `.worktrees/main/.issues/`\
+  \ (as was created experimentally), the check falls through, the script renames the\
+  \ plain `.issues/` directory to `.issues.bak`, then fails at `git worktree add .issues\
+  \ issues-data` because the branch already has a worktree checkout. The caller gets\
+  \ a confusing error and `.issues/` is gone.\n\nThe fix must not add machine-parseable\
+  \ error codes or auto-repair — the AI agent handles remediation intelligently (removing\
+  \ the stale worktree, re-running setup, migrating content). The script reports the\
+  \ state; the agent orchestrates the fix.\n\n## Scope\n\n### Repos Affected\n\n|\
+  \ Repo | Changes |\n|------|---------|\n| `michael-conrad/.opencode` (this repo)\
+  \ | `tools/local-issues` — stale worktree detection + exit code 2 report |\n| `michael-conrad/opencode-config`\
+  \ (parent) | `git-workflow/tasks/pre-work.md` Step 3.7 — handle exit code 2 remediation\
+  \ flow |\n\n### What the Script Does (local-issues setup)\n\n**Detection** (after\
+  \ idempotency check fails to find a worktree at `.issues/`):\n\n- Scan `git worktree\
+  \ list` output for ANY worktree where `parts[2] == issues-data` (the branch name)\n\
+  - If found and `os.path.normpath(parts[0]) != os.path.normpath(issues_path)`:\n\
+  \  - The `issues-data` branch has a stale worktree at a wrong path\n  - Emit clean\
+  \ natural-language report to stderr (see below)\n  - Do NOT rename `.issues/` to\
+  \ `.issues.bak`\n  - Do NOT attempt `git worktree add`\n  - Exit code 2\n\n**The\
+  \ stale report (stderr):**\n\n```\nERROR: Stale issues-data worktree detected at:\
+  \ {WRONG_PATH}\n\nThe .issues/ directory must be a git worktree on the 'issues-data'\
+  \ branch,\nbut the 'issues-data' branch is currently checked out at a different\
+  \ path.\n\nRemediation required before retry:\n  1. git worktree remove {WRONG_PATH}\n\
+  \     (Removes the linked worktree. The issues-data branch commits are\n      preserved\
+  \ — no data loss.)\n  2. Re-run: local-issues setup\n     (Creates the .issues/\
+  \ worktree at the correct path, migrates any\n      existing .issues/ content, adds\
+  \ /.issues/ to .gitignore.)\n\nUntracked .issues/ files on the current branch will\
+  \ be preserved through\nthe setup script's .issues/ → .issues.bak → migrate cycle.\n\
+  ```\n\n**What the script does NOT do:**\n- No `--repair` flag\n- No auto-remediation\n\
+  - No auto `git worktree remove`\n\n### AI Agent Remediation Flow\n\nWhen `local-issues\
+  \ setup` exits code 2, the AI agent that called it shall:\n\n1. Read the stale path\
+  \ from the report\n2. `git worktree remove ` to detach the stale worktree\n3. Re-run\
+  \ `local-issues setup` — should succeed\n4. Verify `.issues/` is now a worktree\
+  \ on `issues-data` at the correct path\n5. **Intelligent migration**: After setup,\
+  \ examine all `.issues/` files on the current branch (both tracked and untracked)\
+  \ and ensure they are properly represented on `issues-data`:\n   - Tracked `.issues/`\
+  \ files → copy into the worktree, commit on `issues-data`, then `git rm --cached`\
+  \ from current branch and commit\n   - Untracked `.issues/` directories → copy into\
+  \ the worktree, commit on `issues-data`\n   - The agent reads actual files rather\
+  \ than relying on script migration paths, which handles edge cases without script\
+  \ brittleness\n6. Remove `.issues.bak` if leftover from the setup cycle\n7. Resume\
+  \ the original calling task\n\n### Pre-existing Issues-data Content\n\nThe `issues-data`\
+  \ branch may already have content from prior use. The AI agent must decide how to\
+  \ handle this based on inspection:\n- Preserve + merge: keep existing `issues-data`\
+  \ commits and merge current-branch issues in\n- Recreate + re-import: reset `issues-data`\
+  \ and import fresh from current branch\n\nThe agent decides based on content inspection\
+  \ — not the script.\n\n## Success Criteria\n\n| ID | Criterion | Evidence Type |\
+  \ Verification Method |\n|----|-----------|---------------|---------------------|\n\
+  | SC-1 | `local-issues setup` detects stale `issues-data` worktree at a path other\
+  \ than `.issues/` — exits 2 with clean prose report on stderr | `behavioral` | `assert_semantic`\
+  \ — inspector model evaluates whether the script correctly detects stale worktree\
+  \ condition and exits with code 2, with a remediation report on stderr |\n| SC-2\
+  \ | Script exits 0 for normal idempotent state (already set up) | `behavioral` |\
+  \ `assert_semantic` — inspector model evaluates whether the script exits 0 when\
+  \ `.issues/` worktree on `issues-data` at correct path |\n| SC-3 | Script exits\
+  \ 0 for fresh setup (no existing worktree, no pre-existing .issues/) | `behavioral`\
+  \ | `assert_semantic` — inspector model evaluates whether the script exits 0 and\
+  \ creates worktree at `.issues/` on clean repo |\n| SC-4 | AI agent remediates stale\
+  \ worktree condition correctly end-to-end | `behavioral` | `assert_semantic` — inspector\
+  \ model evaluates whether agent removes stale worktree, re-runs setup, migrates\
+  \ content, removes `.issues.bak` |\n| SC-5 | Clean-room sub-agent verifies remediation\
+  \ result — `.issues/` is a worktree on `issues-data`, all original files present,\
+  \ `issues-data` branch has content, no `.issues.bak` leftover | `behavioral` | `assert_semantic`\
+  \ — inspector model evaluates whether independent sub-agent confirms: `git worktree\
+  \ list` shows `.issues/` on `issues-data`, all original files exist, `issues-data`\
+  \ has commits, `.issues.bak` absent |\n| SC-6 | pre-work.md Step 3.7 documents exit\
+  \ code 2 remediation flow | `string` | `assert_required_pattern_present` — grep\
+  \ for exit code 2 handling in pre-work.md |\n| SC-7 | sync-pull-to-local.md and\
+  \ import-remote.md also handle exit code 2 from setup | `string` | `assert_required_pattern_present`\
+  \ — grep for exit code 2 handling in both task files |\n\nSC-1 through SC-5 use\
+  \ `assert_semantic` because they verify agent behavior (semantic meaning of actions),\
+  \ not just string patterns. SC-6 and SC-7 use `assert_required_pattern_present`\
+  \ because they verify structural content (text presence in files).\n\n## Implementation\
+  \ Notes\n\n- Exit code convention within `cmd_setup()`: `0 = ok/setup complete`,\
+  \ `1 = error (fatal, retry won't help)`, `2 = blocked (stale state, intelligent\
+  \ correction needed before retry)`\n- The stale detection is inserted as a new block\
+  \ immediately after the idempotency loop falls through and BEFORE the Phase 1 backup\
+  \ (pre-existing `.issues/` directory check)\n- No changes to `local-issues` argument\
+  \ parser — detection is internal to `cmd_setup()`\n- `.gitignore` update (adding\
+  \ `/.issues/`) is already handled by existing setup code — no change needed\n- This\
+  \ is the `.opencode` submodule repo; the task file changes in `opencode-config`\
+  \ are tracked as a dependent scope item\n\n## Cross-References\n\n- `local-issues`\
+  \ script: `tools/local-issues` lines 609–755 (`cmd_setup`)\n- Parent repo task:\
+  \ `opencode-config/.opencode/skills/git-workflow/tasks/pre-work.md` lines 278–286\
+  \ (Step 3.7)\n- Parent repo task: `opencode-config/.opencode/skills/issue-operations/tasks/sync-pull-to-local.md`\
+  \ line 26\n- Parent repo task: `opencode-config/.opencode/skills/issue-operations/tasks/import-remote.md`\
+  \ (Step 1)"
+remote_url: https://github.com/michael-conrad/.opencode/issues/816
