@@ -1,1 +1,13 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage workflow, 2026-12-04: work-entry conversion (.opencode#2707) — this
+    record converted in place from the bug report into the governing spec (labels
+    bug→spec,fix; title prefixed [SPEC]; remote body reconciled per remote-body-format,
+    branch-relative pointer line). Residual-instance repair disposition: #2788 (closed
+    2026-12-04T05:25Z by its delivery session) still carried needs-approval on both
+    surfaces — pre-repair local labels [spec, spec-fix, needs-approval], remote [needs-approval,
+    spec, spec-fix]; repair: label removed on both surfaces (local commit + gh issue
+    edit), post-state closed/label-clean verified, no ticket-state change. That closure
+    itself was the defect re-accruing at the next close after the 2026-12-03 census
+    sweep — the tool fix R-1 removes the accretion path.'
+  timestamp: '2026-12-04T05:39:23+00:00'
