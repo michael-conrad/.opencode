@@ -1,1 +1,12 @@
-comments: []
+comments:
+- type: internal
+  body: 'Filed 2026-12-04 from parent record .opencode#2811''s triage conversion (tool-surface
+    faces of the 2026-12-03 report update). Remote-first reservation (gh issue create
+    returned 2817), local registration at that number, remote_url written, linked
+    as sub-issue of .opencode#2811. Counter advanced to 2817 (post-filing store maintenance;
+    prior 2809 drifted behind highest folder 2813, folded into the max). Instruments
+    verified feasible before filing: mapped-host emission family from _remote_browser_base
+    + committed host-maps conf; unit suite .opencode/tests/test_local_issues/ present;
+    sanctioned build/test commands are the parent AGENTS.md''s cd .opencode && uv
+    sync / uv run pytest.'
+  timestamp: '2026-12-04T19:02:44+00:00'
