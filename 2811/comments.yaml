@@ -1,1 +1,21 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triaged 2026-12-04 (developer-directed: ''triage .opencode#2811''). Verdict:
+    actionable work -> work-entry conversion; this record is now the governing spec
+    for the git-workflow-cleanup surface (spec.md beside this file), and the report''s
+    tool-surface findings converted to sibling spec .opencode#2817 (linked sub-issue).
+    Grounds: pre-triage freshness gate ran before the verdict — both session-enumerated
+    repos fetched to remote trunk tips (root main 0/0 vs origin/main; .opencode checkout
+    synced to its remote trunk tip 031864d over the possibly-stale recorded pointer
+    via its session-start fast-forward), git submodule status run; sanctioned pointer
+    drift recorded (parent gitlink 81ac6934 vs trunk tip 031864d; trunk-tip checkout
+    governed the reading). Gap verification at trunk tip: all five card faces still
+    present (backstop scope ''submodule commits'' line 27-28; no binding/scan/census/store-wide-closure
+    rules; card 60 lines); tool regex _TRACKER_ISSUE_URL_RE unchanged (line 69). Search-before-filing
+    mandate ran: tracker title/class sweep (cleanup, tag, branch, identity-regex classes)
+    plus record-level checks of #2808/#2809/#2812/#2789 and old closed cleanup specs
+    — no covering spec; #2789''s landed accuracy-primacy rule (work card) is general,
+    does not operationalize the card; no match, so no routing into an existing spec.
+    Original report body mirrored to original-report.md verbatim from the tracker
+    before the surface edit.'
+  timestamp: '2026-12-04T19:02:42+00:00'
