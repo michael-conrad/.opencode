@@ -1,0 +1,8 @@
+title: 'release-promoter: no sanctioned semver derivation when the release repo has
+  no changelog and no declared version — agent falls back to historical tag data'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-04T03:52:59+00:00'
+updated_at: '2026-12-04T03:52:59+00:00'
