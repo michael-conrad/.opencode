@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: restored from the pre-rip release-promoter operating protocol (tag pre-rip; gate implemented as .opencode#2439), re-homed and root-agnosticized, .opencode#2557; gate moved pre-PR with no-retry rescope and TREE_MISMATCH re-check, .opencode#2590; parent-checkout boundary — the initial clone is of the parent repository and submodules resolve through its recorded pointers, .opencode#2592; no-release-issue tag naming instance in Phase C-0 step 8, .opencode#2759 -->
+<!-- Provenance: restored from the pre-rip release-promoter operating protocol (tag pre-rip; gate implemented as .opencode#2439), re-homed and root-agnosticized, .opencode#2557; gate moved pre-PR with no-retry rescope and TREE_MISMATCH re-check, .opencode#2590; parent-checkout boundary — the initial clone is of the parent repository and submodules resolve through its recorded pointers, .opencode#2592; no-release-issue tag naming instance in Phase C-0 step 8, .opencode#2759; changelog-absent release-version branch at the release conversion, .opencode#2813 -->
 
 # Release Promotion — Operating Protocol
 
@@ -293,7 +293,13 @@ tag is created:
 1. **Tag format:** `v{semver}` (v prefix — de facto standard, Semver FAQ)
 2. **Release conversion:** the release PR strips the dev suffix and carries
    the bare version; the release number is re-derived from the changelog,
-   authoritative over the dev base's claim
+   authoritative over the dev base's claim — and when the changelog source
+   is absent and no version is declared (a repository without a semver
+   history), the release version follows `version-manager`'s first-semver
+   adoption rule (rules 7–8: the agent selects and justifies the first
+   version from repository evidence; an explicit developer version directive
+   overrides); the release version is never derived from the repository's
+   historical tag conventions
 3. **Annotated tags:** always use `git tag -a` with a message
 4. **Release body:** changelog entries for that version (standard practice)
 5. **Post-merge only:** only create tags after the release PR has merged
