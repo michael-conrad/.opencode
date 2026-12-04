@@ -34,7 +34,7 @@ Observed failures the requirements trace to: (a) create-time force-injection at 
 ## 2. Not Included
 
 - `update --labels` approval-state interpretation — `update` remains literal state entry; the approval transition is the workflow's own atomic update (rationale in Approach Chosen; guard E-7).
-- Remote-tracker label reconciliation beyond this record's own surfaces — the tracking-surface mirror is workflow practice under §5/§6 with #2241's local-canonical doctrine; the tool never contacts a remote issues-system API (operating-contract boundary). No store-mirroring machinery for labels exists in the tool (verified by read: the only label write path is the create-site helper call).
+- Remote-tracker label reconciliation beyond this record's own surfaces — the tracking-surface mirror is workflow practice under §5/§6 with #2241's local-canonical doctrine; the tool never contacts a remote issues-system API (operating-contract boundary), and the read verified the tool's only `needs-approval` handling is the create-path force-injection — `cmd_update`'s `--labels` writes the passed list literally, with no remote call in any label path.
 - Store-data sweeps beyond the already-recorded instance repairs (2026-12-03 census sweep; `#2788` residual, repaired this triage and recorded in the conversion comment).
 - Deck card prose changes — issues card §5 already states the rule the tool now converges to; no doc edit.
 
