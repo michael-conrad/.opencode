@@ -99,10 +99,13 @@ flow's deletion path.
   catches omissions after a human merge (linked to this spec's requirement
   by a Read link). The report names its missing pieces inside
   `git-workflow-cleanup`.
-- The `local-issues` tool defects (identity regex, findings qualifier) and
-  the estate invalid-YAML corpus — routed to the sibling spec `.opencode#2817`
-  (filed from the same report's update section; linked sub-issue of this
-  record). Distinct surface: tool code, not card prose.
+- The `local-issues` tool defects (identity regex, findings qualifier) —
+  routed to the sibling spec `.opencode#2817` (filed from the same report's
+  update section; linked sub-issue of this record; tool code, not card
+  prose). The estate invalid-YAML corpus (202 files) owns no spec: its
+  disposition — transform, rename, or leave — is recorded in the parent
+  report's 2026-12-03 update as awaiting authorizing direction, and this
+  spec deliberately neither transforms nor routes it.
 - Store-hygiene instance data from the report's update (the 30+12+2-face
   record reconciliation) — instance-repaired 2026-12-03 in-session and under
   the delivered `.opencode#2808`/`.opencode#2809`; instances, not the card
@@ -192,9 +195,9 @@ flow's deletion path.
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | Floor target-entity clauses (`.opencode/floor.md` zero-repo floor #2739, enumerated-target disposition #2730, closed-set token precedence #2740) | R-1 cites them; the rule's semantics are theirs, so their trunk presence is a prerequisite | satisfied — present at deck trunk `031864d`, read 2026-12-04 |
-| `git-workflow-pr` closing-keyword classes | R-5's primary-closure reading rests on the skill the card already Read-links | satisfied — link present, read 2026-12-04 |
 | `release-promoter` tag naming discipline | R-3's tag naming is Read-linked to it | satisfied — the annotated v-prefixed convention is the skill's authored step, read 2026-12-04 |
-| `issues` skill §6/§7 | R-5's reconciliation mechanics are Read-linked | satisfied — read 2026-12-04 |
+| `git-workflow-pr` closing-keyword classes | R-5's primary PR-body closure reading rests on the per-(platform × form) classes that skill owns | satisfied — the card's closing-keyword Read link present, read 2026-12-04 |
+| `issues` skill §6/§7 | R-5's store-wide pass invokes the ticket-state hygiene and mirror-repair mechanics Read-linked there | satisfied — §6 ticket-state hygiene and §7 mirror-repair present, read 2026-12-04 |
 | tests-v2 harness §12 self-contained GitBucket container | behavioral SC instruments run against it | satisfied — `.opencode/tests-v2/docker/Dockerfile.gitbucket` present, read 2026-12-04 |
 | `.opencode#2807` label lifecycle (delivered via PR #2816, merged 2026-12-04) | this filing's record creation obeys the scoped create application | satisfied — merged before this filing |
 
@@ -221,6 +224,8 @@ direction.
 | Agent floor | deck instruction floor | `.opencode/floor.md` — target-entity scoping, zero-repo floor, closed-set token precedence | read 2026-12-04 |
 | tests-v2 harness specification | harness spec | `.opencode/tests-v2/AGENTS.md` — scope anchor (`.opencode`-targeted only), §12 self-contained GitBucket container | read 2026-12-04; `docker/Dockerfile.gitbucket` verified present |
 | `release-promoter` skill | deck card | `.opencode/skills/release-promoter/SKILL.md` — annotated v-prefixed release tag, post-merge verification | read 2026-12-04 (description and card) |
+| `issues` skill | deck card | `.opencode/skills/issues/SKILL.md` — ticket-state hygiene (§6) and mirror-repair (§7), the reconciliation classes R-5's store-wide pass invokes | read 2026-12-04 — §6 and §7 present |
+| `git-workflow-pr` skill | deck card | `.opencode/skills/git-workflow-pr/SKILL.md` — the per-(platform × form) closing-keyword classes R-5's primary PR-body reading rests on | read 2026-12-04 — the card Read-links it in rule 3 |
 | Delivered analog `.opencode#2807` (PR #2816) | precedent record | `.opencode/.issues/2807/` | read 2026-12-04 — spec structure, label state, and filing order followed |
 
 ## 8. Cost Frame

@@ -1,0 +1,57 @@
+# Validation loop history — .opencode#2811 (spec)
+
+## spec
+
+- round: 1
+  date: '2026-12-04'
+  reviewer: fresh-context sub-agent dispatch
+  verdict: FAIL
+  findings:
+    - class: fabricated-claims / cross-reference-sufficiency
+      criterion: section-2 Not Included (estate invalid-YAML corpus routing claim)
+      detail: 'The bullet claimed the estate invalid-YAML corpus was routed to sibling spec .opencode#2817 — false: 2817 excludes it and its disposition awaits authorizing direction (parent report update 2026-12-03); as written, a reader believes the corpus handling is owned by 2817 when no spec owns it.'
+      classification: finding
+      remediation: 'Section-2 bullet rewritten: tool defects alone route to .opencode#2817; the corpus owns no spec, its disposition awaits authorizing direction — stated explicitly on both record surfaces (local spec and remote body).'
+    - class: layout-non-conformance (structure standard section 7)
+      criterion: Documentation Sources completeness
+      detail: 'The issues skill (§6/§7, Read-linked by load-bearing R-5) and git-workflow-pr (closing-keyword classes R-5 rests on) had no Documentation Sources rows.'
+      classification: finding
+      remediation: 'Both rows added to section 7 with Source/Type/Location/Verification (row content landed correctly in round 2; see round 2 note on the mis-targeted first insertion attempt).'
+  adjudicated-preferences: none
+- round: 2
+  date: '2026-12-04'
+  reviewer: same reviewer session, full re-read from disk
+  verdict: FAIL
+  findings:
+    - class: layout-non-conformance (structure standard section 7)
+      criterion: Documentation Sources completeness (round-1 finding 2)
+      detail: 'The remediation rows were inserted into the section-5 Dependencies table instead of section 7 Documentation Sources; the named §7 rows were still absent.'
+      classification: finding
+      remediation: 'Rows moved to section 7 proper; section 5 de-duplicated in the same round.'
+    - class: self-containment-violation (superseded text survives)
+      criterion: section-5 Dependencies table shape
+      detail: 'The round-1 remediation duplicated rows in section 5: two git-workflow-pr rows and two issues-skill rows, each pair stating the same dependency, with disagreeing verification depth in the retained statuses.'
+      classification: finding
+      remediation: 'Each pair collapsed to its single fuller-verified row (completed in the pre-round-3 edit; verified by round 3).'
+  adjudicated-preferences: none
+- round: 3
+  date: '2026-12-04'
+  reviewer: same reviewer charter, full artifact re-read from disk
+  verdict: PASS
+  findings: []
+  detail: 'Zero findings. Round-2 findings verified remediated (section-7 rows re-verified against disk: issues SKILL.md §6/§7 present; cleanup-card rule 3 Read-links git-workflow-pr). Regression scan over all sections clean; structure standard conformance re-verified (six-field preamble; section-5 six rows one-per-reference; traceability complete both directions; repo-boundary containment both prongs hold).'
+- round: 0
+  date: '2026-12-04'
+  reviewer: writer duty-of-care self-pass (pre-dispatch, spec card rule 7 hygiene)
+  verdict: remediations-only
+  findings:
+    - class: process-content in remote body (footer allowlist discipline)
+      criterion: remote summary surface
+      detail: 'Original remote summary carried a triage-grounds narration paragraph (freshness gate, drift details) — process content outside the body allowlist.'
+      classification: finding
+      remediation: 'Shrunk to one sibling-naming disposition line; the grounds moved to a store-internal comment on this record (triage/conversion grounds per the issues card work-entry conversion).'
+    - class: parent-report wording mismatch (pre-dispatch duty-of-care on spec B drafting)
+      criterion: R-3/SC-4 of sibling .opencode#2817
+      detail: 'Drafting initially mis-stated the observed qualifier failure as unqualified-invocation-only; the parent report observed child/unqualified invocations labeling NewsRxUI findings with the root qualifier.'
+      classification: finding
+      remediation: 'R-3/SC-4 restated to the any-invocation-scope form before dispatch in both the local and remote surfaces of .opencode#2817.'

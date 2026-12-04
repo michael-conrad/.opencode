@@ -110,23 +110,24 @@ body: "## Summary\n\nThe `pr merged` cleanup trigger has neither a target-bindin
   \ `merge_commit_sha` null\nhandled, `merged_at` sorted client-side.\n\n## Out of\
   \ scope\n\n- `release-promoter` changes (tagging step unchanged; the backstop is\
   \ the\n  post-merge net).\n- The tool-surface findings of the same report — identity\
-  \ regex, findings\n  qualifier, estate invalid-YAML corpus — split to the sibling\
-  \ spec\n  `.opencode#2817` (linked sub-issue).\n- Store-hygiene instance data (30+12+2-face)\
-  \ — instance-repaired 2026-12-03\n  in-session and under the delivered `.opencode#2808`/`.opencode#2809`.\n\
-  - The cwd-scoped sweep semantics of `validate-yaml` — recorded as a\n  semantics\
-  \ discovery, no behavioral change directed.\n\n## Approach\n\nOperationalize the\
-  \ missing procedure inside the card: a target-binding rule\nciting the floor's clauses\
-  \ by Read link; an exactness clause that is a\ndisclosure rule rather than a window\
-  \ ban; the backstop scope extension with\nrelease-promoter naming linkage; the census\
-  \ with a verified\nmerge-ancestry gate and a destructive-action-gate carriage; and\
-  \ the\nstore-wide closure backstop. Alternatives (rule text in floor.md; trusting\n\
-  API ordering and `merge_commit_sha`; instance-only remediation; a separate\ncleanup-guide\
-  \ doc) are recorded with rejection grounds in the local spec.\n\n> Full spec and\
-  \ plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2811/\n\
+  \ regex and\n  findings qualifier — split to the sibling spec `.opencode#2817` (linked\n\
+  \  sub-issue). The estate invalid-YAML corpus owns no spec — its disposition\n \
+  \ awaits authorizing direction (2026-12-03 report update).\n- Store-hygiene instance\
+  \ data (30+12+2-face) — instance-repaired 2026-12-03\n  in-session and under the\
+  \ delivered `.opencode#2808`/`.opencode#2809`.\n- The cwd-scoped sweep semantics\
+  \ of `validate-yaml` — recorded as a\n  semantics discovery, no behavioral change\
+  \ directed.\n\n## Approach\n\nOperationalize the missing procedure inside the card:\
+  \ a target-binding rule\nciting the floor's clauses by Read link; an exactness clause\
+  \ that is a\ndisclosure rule rather than a window ban; the backstop scope extension\
+  \ with\nrelease-promoter naming linkage; the census with a verified\nmerge-ancestry\
+  \ gate and a destructive-action-gate carriage; and the\nstore-wide closure backstop.\
+  \ Alternatives (rule text in floor.md; trusting\nAPI ordering and `merge_commit_sha`;\
+  \ instance-only remediation; a separate\ncleanup-guide doc) are recorded with rejection\
+  \ grounds in the local spec.\n\n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2811/\n\
   \n> Agent artifacts: `2811/` on the `issues-data` branch of `michael-conrad/.opencode`\
   \ (branch-relative; mounted at `.opencode/.issues/2811/` in a workspace-relative\
   \ store checkout)\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-12-04T18:57:09+00:00'
-updated_at: '2026-12-04T19:02:27+00:00'
+updated_at: '2026-12-04T19:15:33+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2811
 phase: spec
