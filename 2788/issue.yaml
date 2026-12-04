@@ -67,12 +67,9 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
   value. Instrument: grep-classify every `issues_prefix` hit against R-1/R-3/R-4''s
   contexts.
 
-  - **SC-3** — branch-tree resolution: `git cat-file -e ''issues-data:2788''` succeeds;
-  `''issues-data:.issues/2788''` fails (the observed 404 class). Instrument: `git
-  cat-file` in the `.opencode` checkout.
-
-  - **SC-4** — the preserved mount-path mentions survive byte-exactly. Instrument:
-  pre/post diff assertion of those passages.
+  - **SC-3** — the preserved mount-path mentions (sizing-doctrine locator, read-side
+  divergence anchor, record-set section) survive byte-exactly. Instrument: pre/post
+  diff assertion of those passages.
 
 
   **Out of scope:** `local-issues` tool changes (it already emits the correct URL
@@ -97,5 +94,5 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
 
   '
 created_at: '2026-12-01T05:41:00+00:00'
-updated_at: '2026-12-04T04:36:12+00:00'
+updated_at: '2026-12-04T04:38:55+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2788

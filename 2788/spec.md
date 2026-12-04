@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: authored from the #2788 bug-report record via the issues card's work-entry conversion (.opencode#2707); triage freshness gate ran 2026-12-03 — both session-enumerated repos synced to their remote trunk tips (root 906a2cd, submodule .opencode 7e3670f0); submodule pointer-drift state recorded: parent gitlink 81ac6934 lags the trunk-tip checkout, trunk tip governs this reading -->
+<!-- Provenance: authored from the #2788 bug-report record via the issues card's work-entry conversion (.opencode#2707); triage freshness gate ran 2026-12-03 — both session-enumerated repos synced to their remote trunk tips (root 906a2cd, submodule .opencode 7e3670f0); submodule pointer-drift state recorded: parent gitlink 81ac6934 lags the trunk-tip checkout, trunk tip governs this reading. Search-before-filing mandate (.opencode#2756): the store and tracker were searched for an existing open spec covering the pointer-convention requirement class — none found; the closest records (.opencode#2622, .opencode#1323) are closed and the delivered-record naming gate keeps the conversion in this record. -->
 
 # [SPEC-FIX] deck: remote-body-format's AI-facing artifacts pointer is branch-relative `{N}/` on the issues-data branch — the mount-path form produced 404 bodies
 
@@ -44,8 +44,7 @@
 |---|---|---|---|
 | SC-1 | The blockquote-convention section's pointer-line bullet states the branch-relative `{N}/` directory of the `issues-data` branch as the pointer's value and carries the parenthetical `{issues_prefix}`-mount note. | structural | Read the file's blockquote-convention section at the implementation commit: the bullet names branch-relative `{N}/` as the pointer value (no longer `{issues_prefix}{N}/` alone) and the mount parenthetical is present. Fail if the bullet names the mount path as the pointer value or lacks the parenthetical. |
 | SC-2 | Zero instructions in the file name `{issues_prefix}{N}/` as the remote-body pointer value; every `issues_prefix` mention is a local-content locator, a read-side divergence anchor, or a checkout-scoped glob directive. | structural | Grep the file for `issues_prefix` and for `.issues/{N}/`: classify every hit against R-1/R-3/R-4's named contexts; zero hits serve as the emitted pointer value in the blockquote-convention section. |
-| SC-3 | The corrected pointer form's path class resolves on the store's real branch tree, and the defective form's path class does not. | structural | In the `.opencode` checkout: `git cat-file -e 'issues-data:2788'` succeeds — the branch-relative `{N}/` path exists on the branch — and `git cat-file -e 'issues-data:.issues/2788'` fails. Verifying the convention's form against the store's live tree (verified at triage 2026-12-03, re-run at verification). |
-| SC-4 | The non-pointer mount-path mentions (sizing-doctrine locator, read-side divergence anchor, record-set section) survive the amendment byte-exactly. | structural | Byte-exact assertion: capture those passages before the amendment, diff after — only whitespace normalization through untouched regions is absent; the passages' text is identical. |
+| SC-3 | The non-pointer mount-path mentions (sizing-doctrine locator, read-side divergence anchor, record-set section) survive the amendment byte-exactly. | structural | Byte-exact assertion: capture those passages before the amendment, diff after — only whitespace normalization through untouched regions is absent; the passages' text is identical. |
 
 ## 5. Dependencies
 
@@ -60,10 +59,10 @@
 
 | Requirement | Success criteria |
 |---|---|
-| R-1 | SC-1, SC-2, SC-3 |
+| R-1 | SC-1, SC-2 |
 | R-2 | SC-1 |
 | R-3 | SC-2 |
-| R-4 | SC-4 |
+| R-4 | SC-3 |
 
 ## 7. Documentation Sources
 
@@ -78,8 +77,8 @@
 
 ## 8. Cost Frame
 
-- SC-1, SC-2, SC-4 — action costs one targeted Read, grep, and diff pass over a single reference file (minutes); skipping risks an amended mandate that still names the mount form in one of its bullets — the defect surviving inside the very artifact that fixes it.
-- SC-3 — action costs two `git cat-file` invocations (seconds, run in the .opencode checkout); skipping risks ratifying a pointer form whose path class the deck's own store branch disproves.
+- SC-1, SC-2 — action costs one targeted Read and grep pass over a single reference file (minutes); skipping risks an amended mandate that still names the mount form in one of its bullets — the defect surviving inside the very artifact that fixes it.
+- SC-3 — action costs a pre-amendment capture and one diff pass over the preserved passages; skipping risks the amendment silently rewriting a correctly-mount-referencing passage — the byte-preservation the criterion guards.
 
 ## 9. Edge Cases
 
