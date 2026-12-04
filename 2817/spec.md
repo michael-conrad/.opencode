@@ -104,9 +104,10 @@ parser fix.
   folder number SHALL still classify `remote-number-mismatch`.
 
 - **R-3 (Findings qualifier).** `validate-yaml` SHALL label each finding
-  with the finding's own store-repo qualifier — an unqualified (cwd)
-  invocation over a composed multi-store layout labels each store's
-  findings with that store's own qualifier, never the invoking repo's.
+  with the finding's own store-repo qualifier under any invocation scope —
+  an unqualified (cwd) invocation and a child-store-scoped invocation both
+  label each store's findings with that store's own qualifier, never the
+  invoking or root repo's.
 
 ## 4. Success criteria
 
@@ -115,7 +116,7 @@ parser fix.
 | SC-1 | The regex matches each emitted shape — bare host, one-segment context path, multi-segment context path, trailing slash tolerated — and extracts owner, repository, and number from the tail segments | behavioral | pytest unit test in `.opencode/tests/test_local_issues/` asserting `_TRACKER_ISSUE_URL_RE` matches each shape with correct tail groups; no match on context paths before, match after (`cd .opencode && uv run pytest tests/test_local_issues/`) |
 | SC-2 | A record whose `remote_url` is the tool's own emitted URL produces no `missing-remote-identity` finding | behavioral | pytest round-trip: sandbox repo on a mapped-host origin; `url --number` emission read back through the identity predicate yields no finding (the current regex yields it — RED observed pre-fix) |
 | SC-3 | Mismatch classes stay correct on accepted shapes: a different owner/repo tail → `remote-repo-mismatch`; a different number → `remote-number-mismatch` | behavioral | pytest unit tests over the widened regex (same module), asserting both classifications on context-path shapes |
-| SC-4 | An unqualified cwd invocation over a composed two-store layout labels each finding with the finding's own store qualifier — the root store's findings carry the root qualifier, the child store's carry the child qualifier | behavioral | pytest: composed sandbox layout (root store plus a child store with a planted finding); assert each finding's label carries the finding's own repo qualifier |
+| SC-4 | Under a child-store-scoped invocation and an unqualified cwd invocation over a composed two-store layout, every finding's label names the finding's own store repo — the root store's findings carry the root qualifier, the child store's carry the child qualifier (the observed failure: child/unqualified invocations labeling NewsRxUI findings with the root qualifier `rss/`) | behavioral | pytest: composed sandbox layout (root store plus a child store with a planted finding); run both invocation scopes and assert each finding's label carries the finding's own repo qualifier |
 
 ## 5. Dependencies
 

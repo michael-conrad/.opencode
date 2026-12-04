@@ -13,43 +13,36 @@ body: "## Summary\n\nThe `pr merged` cleanup trigger has neither a target-bindin
   \ date filter plus per-repo truncation presented as the\nfull set), a clarification\
   \ halt the floor already forbids, and a merged\nrelease (v1.2.1) that had sat twelve\
   \ days without its release tag while\neight leftover remote branches were invisible\
-  \ to every flow that ran.\n\n**Triage disposition (2026-12-04).** Actionable work\
-  \ → work-entry\nconversion: this record is now the governing spec for the\n`git-workflow-cleanup`\
-  \ surface; the report's tool-surface findings (see\nbelow) were split into the sibling\
-  \ spec `.opencode#2817`\n(`local-issues` record-identity regex and findings qualifier),\
-  \ filed and\nlinked as this record's sub-issue. The report's original body is mirrored\n\
-  in the record as `original-report.md` (see the artifacts link below), and\nthe freshness\
-  \ gate ran before the verdict: both session-enumerated repos\npulled to their remote\
-  \ trunk tips (deck trunk `031864d`, 2026-12-04), the\nsubmodule checkout synced\
-  \ to its remote trunk tip over the possibly-stale\nrecorded pointer, and the sanctioned\
-  \ pointer drift (parent gitlink\n`81ac6934` vs trunk tip `031864d`) recorded rather\
-  \ than resolved.\n\n## Problem\n\nFour failure faces observed 2026-12-03 (`.opencode#2811`,\
-  \ instruments and\nper-repo details in the mirrored original report):\n\n1. **Card\
-  \ gap (procedural)** — the card assumes a known PR (\"the feature\n   branch\",\
-  \ singular and definite) and states no rule binding the\n   untargeted `pr merged`\
-  \ token to the session-enumerated repo set or\n   resolving the referent merge;\
-  \ the agent invented its own sweep and took\n   the unsure branch on a set the floor\
-  \ already fixes (`pr merged` →\n   cleanup is a recognized token; the repo set is\
-  \ fixed by session-init;\n   zero-repo floor `.opencode#2739`, enumerated-target\
-  \ disposition\n   `.opencode#2730`, closed-set token precedence `.opencode#2740`).\n\
-  2. **Accuracy defect (verification)** — the sweep's output was passed\n   through\
-  \ a date-string filter and per-repo truncation and then reported\n   as the answer\
-  \ without disclosure; the reported set was false (2026-12\n   merges omitted), and\
-  \ every downstream decision inherited the false\n   picture.\n3. **Artifact omission\
-  \ — release tag (post-merge)** — a merged release PR\n   (v1.2.1, merged 2026-11-20)\
-  \ left no pushed release tag anywhere in the\n   repo; the card's tag backstop (`.opencode#2683`)\
-  \ scopes only \"every\n   submodule commit the branch's work recorded\" and never\
-  \ asks whether the\n   repository's own merged release commit is tag-covered. (Instance\n\
-  \   remediated in-session 2026-12-03; the class gap is this spec's subject.)\n4.\
-  \ **Enumeration gap — leftover branches** — the cleanup flow never\n   enumerates\
-  \ non-trunk remote branches, so merged-residue accumulates\n   across merged PR\
-  \ generations (eight leftover branches across two repos\n   found by the same-session\
-  \ census; one unmerged-content head correctly\n   preserved).\n\nThe report's update\
-  \ section adds a fifth face on this same card: rule 3's\nclosure verification reads\
-  \ only the PR body's referenced issue numbers, so\nstore-wide mirror drift (30 tracker-closed/store-open\
-  \ records, 12\nmirror-absent records, 2 store-closed/tracker-open records in one\
-  \ estate\nsweep) was invisible to the flow; those instances were reconciled in-session\n\
-  and under the delivered `.opencode#2808`/`.opencode#2809`.\n\n## Scope\n\n`git-workflow-cleanup/SKILL.md`\
+  \ to every flow that ran.\n\n**Disposition.** Actionable work — this record now\
+  \ is the governing spec\nfor the `git-workflow-cleanup` surface; the report's tool-surface\
+  \ findings\nwere split to the sibling spec `.opencode#2817` (its linked sub-issue).\n\
+  \n## Problem\n\nFour failure faces observed 2026-12-03 (`.opencode#2811`, instruments\
+  \ and\nper-repo details in the mirrored original report):\n\n1. **Card gap (procedural)**\
+  \ — the card assumes a known PR (\"the feature\n   branch\", singular and definite)\
+  \ and states no rule binding the\n   untargeted `pr merged` token to the session-enumerated\
+  \ repo set or\n   resolving the referent merge; the agent invented its own sweep\
+  \ and took\n   the unsure branch on a set the floor already fixes (`pr merged` →\n\
+  \   cleanup is a recognized token; the repo set is fixed by session-init;\n   zero-repo\
+  \ floor `.opencode#2739`, enumerated-target disposition\n   `.opencode#2730`, closed-set\
+  \ token precedence `.opencode#2740`).\n2. **Accuracy defect (verification)** — the\
+  \ sweep's output was passed\n   through a date-string filter and per-repo truncation\
+  \ and then reported\n   as the answer without disclosure; the reported set was false\
+  \ (2026-12\n   merges omitted), and every downstream decision inherited the false\n\
+  \   picture.\n3. **Artifact omission — release tag (post-merge)** — a merged release\
+  \ PR\n   (v1.2.1, merged 2026-11-20) left no pushed release tag anywhere in the\n\
+  \   repo; the card's tag backstop (`.opencode#2683`) scopes only \"every\n   submodule\
+  \ commit the branch's work recorded\" and never asks whether the\n   repository's\
+  \ own merged release commit is tag-covered. (Instance\n   remediated in-session\
+  \ 2026-12-03; the class gap is this spec's subject.)\n4. **Enumeration gap — leftover\
+  \ branches** — the cleanup flow never\n   enumerates non-trunk remote branches,\
+  \ so merged-residue accumulates\n   across merged PR generations (eight leftover\
+  \ branches across two repos\n   found by the same-session census; one unmerged-content\
+  \ head correctly\n   preserved).\n\nThe report's update section adds a fifth face\
+  \ on this same card: rule 3's\nclosure verification reads only the PR body's referenced\
+  \ issue numbers, so\nstore-wide mirror drift (30 tracker-closed/store-open records,\
+  \ 12\nmirror-absent records, 2 store-closed/tracker-open records in one estate\n\
+  sweep) was invisible to the flow; those instances were reconciled in-session\nand\
+  \ under the delivered `.opencode#2808`/`.opencode#2809`.\n\n## Scope\n\n`git-workflow-cleanup/SKILL.md`\
   \ only (deck card prose): the untargeted-token\nbinding rule, the verification-scan\
   \ exactness clause, the tag-backstop scope\nextension, the leftover-branch census,\
   \ and the closure-sync store-wide\nbackstop. The behavioral instruments are tests-v2\
@@ -134,6 +127,6 @@ body: "## Summary\n\nThe `pr merged` cleanup trigger has neither a target-bindin
   \ (branch-relative; mounted at `.opencode/.issues/2811/` in a workspace-relative\
   \ store checkout)\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-12-04T18:57:09+00:00'
-updated_at: '2026-12-04T19:00:17+00:00'
+updated_at: '2026-12-04T19:02:27+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2811
 phase: spec
