@@ -1,9 +1,11 @@
 title: '[SPEC] release-promoter: in-card sanctioned rule for changelog-absent release
   version derivation'
-status: open
+status: closed
 labels:
 - spec
 body: ''
 created_at: '2026-12-04T03:52:59+00:00'
-updated_at: '2026-12-04T04:09:26+00:00'
+updated_at: '2026-12-04T04:28:31+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2813
+closed_at: '2026-12-04T04:28:31+00:00'
+close_reason: completed
