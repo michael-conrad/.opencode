@@ -18,6 +18,21 @@ spec:
         - 'sections/8 cost frame — per-SC economics, unaffected by either passage'
         - 'the remote body and record body — carry the SC set and requirements only, no session-directive or section-7 row references (no reconciliation needed)'
       grounds: 'grep over spec.md showed "Session directive" at one location (the folded entry) and no other passage citing a seventh preamble field; the added section-7 row is additive — every existing row keeps its identity; enumeration complete against current state'
+    - date: '2026-12-03'
+      revision: 'round-2 remediation (R-3 second mandate split into R-5 with its own criterion)'
+      verdict: 'targeted-delta'
+      touched_passages:
+        - 'spec.md section 3, Requirements — R-3 rewritten to its single mandate (glob scoping); new R-5 added after R-4 carrying the pointer-value exclusion SHALL'
+        - 'spec.md section 4 — new SC-4 row (affirmative exclusion statement, presence check)'
+        - 'spec.md section 6, Traceability — R-3 row scoped to SC-2; R-5 row added (SC-4)'
+        - 'spec.md section 8, Cost Frame — SC-4 economics line added'
+        - 'spec.md section 4, SC-2 instrument — context list extended to name R-5'
+      consumer_set:
+        - 'the touched passages'
+        - 'sections/1 approach and key-decision text — describes the bullet pair as "scopes ... never the emitted pointer value", accurate under both mandates (no restatement needed)'
+        - 'sections/2 Not Included item 4 and sections/9 edge cases — cite R-4 only, unchanged'
+        - 'the remote body and record body — R and SC lists re-synchronized in the same workflow'
+      grounds: 'grep over spec.md for R-3, R-5, SC-4 after the edit showed every requirement unique-mandated and every SC mapped; no passage outside the touched set cites R-3''s second mandate wording; enumeration complete against current state'
   rounds:
     - round: 1
       date: '2026-12-03'
@@ -32,3 +47,17 @@ spec:
           finding: 'the preamble carried a seventh bold-labeled field ("Session directive ...") beside the standard''s exactly-six-field inventory; its content — a dated verbatim developer statement, the provenance the traceability check reads — belongs in field 6 per the structure standard''s field assignment'
           location: 'spec.md section 1, Intent and Executive Summary'
           remediation: 'session-directive entry folded into a field-6 bullet verbatim; preamble carries exactly the six bold fields in order'
+    - round: 2
+      date: '2026-12-03'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc0a16824ffef5N4ohL6ixoeyZ)'
+      verdict: 'FAIL'
+      findings:
+        - class: 'decomposition'
+          finding: 'R-3 bundled two SHALL mandates (glob scoped to checkout context + affirmative statement that the mount form is not the pointer value) while only SC-2 mapped to it; SC-2''s absence/classification instrument cannot observe the affirmative statement''s presence and the gate could close with the second mandate unimplemented'
+          location: 'spec.md section 3, R-3; section 6, Traceability'
+          remediation: 'R-3 rewritten to its single mandate; the second SHALL split into new R-5 with new SC-4 (presence of the exclusion statement in the no-hardcoded bullet); traceability and cost frame updated; remote body re-synchronized'
+    - round: 3
+      date: '2026-12-03'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc09b47e7ffe4G54F92wjHZxbI)'
+      verdict: 'PASS'
+      findings: []
