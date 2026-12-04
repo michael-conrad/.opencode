@@ -1,9 +1,126 @@
-title: 'local-issues: needs-approval force-injected at create, never removed at close
-  — closed records keep the approval-pending mark'
+title: '[SPEC] local-issues: needs-approval label lifecycle — scoped create application,
+  close-time removal'
 status: open
 labels:
-- bug
-body: ''
+- spec
+- fix
+body: '## Problem
+
+
+  `local-issues` makes the `needs-approval` label permanent despite the deck''s own
+  rule that it is removed on approval or supersession (issues card §5 — "the label
+  marks content awaiting developer approval and is removed on approval or supersession
+  — a verified-complete deliverable never keeps it"). Two tool behaviors produce the
+  drift:
+
+
+  1. **Create-time force-injection.** `_ensure_needs_approval()` unconditionally injects
+  `needs-approval`, force-first, into every locally created record''s labels (`tools/local-issues`:1415,
+  called from `_create_issue_files`:1428) — including records the developer had already
+  approved before filing.
+
+  2. **Close-time no-op.** `cmd_close()` sets `status: closed` and the closed-state
+  metadata without touching labels (`tools/local-issues`:1846-1864), and no path anywhere
+  in the tool removes the label — every locally closed record keeps the approval-pending
+  mark.
+
+
+  Census 2026-12-03 (parsed census over every `{N}/issue.yaml` in the `.opencode`
+  store plus a platform API census of closed issues; instrument in the parent hygiene
+  record): **518 closed platform tickets** and **375 local closed records** carried
+  the stale mark at sweep time. Those instances were repaired in the 2026-12-03 label
+  sweep; the residual instance `#2788` (closed, delivered) still carried the mark
+  on both surfaces, verified 2026-12-04 and repaired in this record''s triage workflow.
+  The tool fix is what keeps the drift from re-accruing.
+
+
+  ## Scope
+
+
+  The `local-issues` tool''s label lifecycle (`.opencode/tools/local-issues`, Python)
+  — scoped application at create, removal at close. Single repo, single file; no store-layout
+  change; no remote-API behavior (the tool never contacts a tracker — operating-contract
+  boundary).
+
+
+  ## Requirements
+
+
+  - **R-1:** `close` SHALL remove `needs-approval` from the record''s labels, for
+  every close reason (`completed`, `not_planned`, `duplicate`), before the record''s
+  auto-commit.
+
+  - **R-2:** `create` SHALL apply `needs-approval` when, and only when, the labels
+  passed by the caller carry no approval-state label — an approval-state label being
+  `needs-approval` itself or any `approved-for-*` label — writing it as the first
+  label when applied; when approval-state labels are passed, `create` SHALL write
+  the passed label list verbatim (no injection, no reorder).
+
+  - **R-3:** The tool''s `needs-approval` write sites SHALL be exactly the scoped
+  create application (R-2) and the close removal (R-1); no other label write path
+  adds, reorders, or removes `needs-approval`.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Create with an approval-state label in the passed list carries exactly
+  the passed labels — no `needs-approval`, order preserved | behavioral | unit test
+  in `.opencode/tests/test_local_issues/` (sandbox `create`), `cd .opencode && uv
+  run pytest tests/test_local_issues/test_needs_approval_lifecycle.py` |
+
+  | SC-2 | Create with no approval-state label carries `needs-approval` first | behavioral
+  | unit test (same module, label-set assertion) |
+
+  | SC-3 | Close removes `needs-approval` for each of the three close reasons, other
+  labels preserved | behavioral | unit test (same module, parametrized over reasons)
+  |
+
+  | SC-4 | Close on a record without the label succeeds cleanly (exit 0, no label
+  change) | behavioral | unit test (same module) |
+
+  | SC-5 | The tool''s `needs-approval` write sites are exactly create + close at
+  the implementation commit | structural | `grep -n ''needs-approval'' .opencode/tools/local-issues`
+  — classify every hit at the implementation commit |
+
+
+  ## Impact
+
+
+  Every deck workflow that files or closes local records consumes the label state;
+  the defect mis-read delivered work as awaiting approval on closed records (the measured
+  class). Risk of the fix: low — two label-write paths in one file, store-layout untouched,
+  `update --labels` stays literal, no remote calls. The label state''s canonical source
+  is the local store record (#2241); the mirrored tracker surface stays workflow hygiene
+  (§5/§6).
+
+
+  **Out of scope:** `update --labels` approval-state interpretation (stays literal);
+  deck card prose (§5 already states the rule); remote-creation flow docs (#1538''s
+  surface); store-data sweeps beyond the recorded instance repairs (2026-12-03 census
+  sweep; the residual `#2788`, repaired in this triage).
+
+
+  **Approach:** Minimal change at the two write paths — replace the unconditional
+  force-injection helper with the scoped create application; add the removal to `close`.
+  `update --labels` stays literal because the approval transition is the workflow''s
+  own atomic update. Alternatives (remove create-time application entirely; semantic
+  interpretation of `update --labels`; instance sweeps only) are recorded with rejection
+  grounds in the local spec.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2807/
+
+
+  > Agent artifacts: `2807/` on the `issues-data` branch (branch-relative; mounted
+  at `.opencode/.issues/2807/` in a workspace-relative store checkout — the repo entry''s
+  `issues:` field)
+
+  '
 created_at: '2026-12-03T18:22:25+00:00'
-updated_at: '2026-12-03T18:28:44+00:00'
+updated_at: '2026-12-04T05:29:30+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2807
