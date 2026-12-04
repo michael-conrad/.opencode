@@ -1,6 +1,6 @@
 title: '[SPEC-FIX] deck: remote-body-format''s AI-facing artifacts pointer is branch-relative
   {N}/ on the issues-data branch — the mount-path form produced 404 bodies'
-status: open
+status: closed
 labels:
 - spec
 - spec-fix
@@ -101,5 +101,5 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
 
   '
 created_at: '2026-12-01T05:41:00+00:00'
-updated_at: '2026-12-04T04:50:56+00:00'
+updated_at: '2026-12-04T05:25:08+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2788
