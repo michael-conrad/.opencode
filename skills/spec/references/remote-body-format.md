@@ -63,10 +63,18 @@ link, present at filing and reconciled on every remote-body edit:
   of the origin, or the session-init repo table's url field) — the
   mandate never blocks on the tool.
 - Adjacent to the closing blockquote, include the AI-facing
-  relative-path artifacts pointer line naming `{issues_prefix}{N}/`.
+  relative-path artifacts pointer line naming the branch-relative `{N}/`
+  directory of the `issues-data` branch — the path that resolves on the
+  remote (the `tree/issues-data/{N}/` form the tool emits), never the
+  `{issues_prefix}`-mounted working-tree path (same `{N}/` directory,
+  mounted at `{issues_prefix}{N}/` inside a store checkout, where
+  `{issues_prefix}` is the repo entry's `issues:` field).
 - **No hardcoded file lists.** The remote body never enumerates the
-  store's files — agents discover content by globbing
-  `{issues_prefix}{N}/`. `{issues_prefix}` is the repo entry's `issues:`
+  store's files — agents discover store content by globbing
+  `{issues_prefix}{N}/` in a store checkout. This mounted form is the
+  checkout-side discovery path only — it is **not** the remote-body
+  pointer value, which is the branch-relative `{N}/` directory named in
+  the bullet above. `{issues_prefix}` is the repo entry's `issues:`
   field, never a hardcoded value.
 
 ## Currency triggers (.opencode#2803)
