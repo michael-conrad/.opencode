@@ -5,8 +5,86 @@ labels:
 - spec
 - fix
 - needs-approval
-body: ''
+body: "## Problem\n\nThe `local-issues` record-identity parser rejects the tool's\
+  \ own canonical\nURL emission, and the validator's findings labeler misattributes\
+  \ findings\nacross repos in a composed multi-store layout.\n\n- **Identity regex\
+  \ vs tool emission.** `_TRACKER_ISSUE_URL_RE`\n  (`.opencode/tools/local-issues`:69)\
+  \ parses only the bare-host shape\n  `https://host/owner/repo/issues/N`, while the\
+  \ tool's `url` command emits\n  the host-mapped browser base for mapped origins\
+  \ — a context-path form\n  (`https://gitbucket.newsrx.com/gitbucket/<owner>/<repo>/issues/N`\
+  \ for the\n  committed `tomcat-0002.newsrx.com:29418` mapping). The validator therefore\n\
+  \  rejects the tool's own canonical URL: every record anchored in the\n  2026-12-03\
+  \ session carried a false-positive `missing-remote-identity`\n  finding (204 records)\
+  \ and mass-anchoring was read as blocked.\n- **Findings qualifier.** Unqualified/child\
+  \ `validate-yaml` invocations\n  label every store's findings with the invoking\
+  \ repo's qualifier — the\n  2026-12-03 estate sweep reported `rss/...` paths for\
+  \ NewsRxUI records.\n  Findings addressed to the wrong store are findings the owning\
+  \ store never\n  sees.\n\nObserved failures are recorded in `.opencode#2811` (the\
+  \ parent record this\nspec was filed from), update of 2026-12-03.\n\n## Scope\n\n\
+  The `local-issues` tool only (`.opencode/tools/local-issues`, Python): the\nrecord-identity\
+  \ regex and the findings labeler. Single repo, single file;\nno store-data repair\
+  \ (records already carry the tool's own canonical\nemissions and validate clean\
+  \ after the fix); no remote API contact (the\ntool never contacts a tracker — operating-contract\
+  \ boundary); no change to\nthe sweep's scope semantics or schema taxonomy.\n\n##\
+  \ Requirements\n\n- **R-1:** `_TRACKER_ISSUE_URL_RE` SHALL accept every tracker-issue\
+  \ URL the\n  tool emits — the bare-host shape and the host-mapped context-path shapes\n\
+  \  (one or more path segments between host and `<owner>/<repo>/issues/N`) —\n  extracting\
+  \ owner and repository from the URL's tail segments. A record\n  whose `remote_url`\
+  \ is a tool-emitted canonical URL SHALL produce no\n  `missing-remote-identity`\
+  \ finding.\n\n- **R-2:** The identity classes SHALL remain decidable against the\n\
+  \  tail-extracted owner and repository: a URL of an accepted shape naming a\n  different\
+  \ owner/repo slug SHALL still classify `remote-repo-mismatch`,\n  and one naming\
+  \ a number other than the folder number SHALL still classify\n  `remote-number-mismatch`.\n\
+  \n- **R-3:** `validate-yaml` SHALL label each finding with the finding's own\n \
+  \ store-repo qualifier under any invocation scope — unqualified (cwd) and\n  child-store-scoped\
+  \ invocations alike label each store's findings with\n  that store's own qualifier,\
+  \ never the invoking or root repo's.\n\n## Success criteria\n\n| ID | Criterion\
+  \ | Class | Instrument |\n|----|-----------|-------|------------|\n| SC-1 | The\
+  \ regex matches each emitted shape — bare host, one-segment context path, multi-segment\
+  \ context path, trailing slash tolerated — and extracts owner, repository, and number\
+  \ from the tail segments | behavioral | pytest unit test in `.opencode/tests/test_local_issues/`\
+  \ asserting `_TRACKER_ISSUE_URL_RE` matches each shape with correct groups; no match\
+  \ on context paths before, match after (`cd .opencode && uv run pytest tests/test_local_issues/`)\
+  \ |\n| SC-2 | A record whose `remote_url` is the tool's own emitted URL produces\
+  \ no `missing-remote-identity` finding | behavioral | pytest round-trip: sandbox\
+  \ repo on a mapped-host origin; `url --number` emission read back through the identity\
+  \ predicate yields no finding (the current regex yields it — RED observed pre-fix)\
+  \ |\n| SC-3 | Mismatch classes stay correct on accepted shapes: a different owner/repo\
+  \ tail → `remote-repo-mismatch`; a different number → `remote-number-mismatch` |\
+  \ behavioral | pytest unit tests over the widened regex (same module) |\n| SC-4\
+  \ | Under a child-store-scoped invocation and an unqualified cwd invocation over\
+  \ a composed two-store layout, every finding's label names the finding's own store\
+  \ repo — the root store's findings carry the root qualifier, the child store's carry\
+  \ the child qualifier | behavioral | pytest: composed sandbox layout (root store\
+  \ plus a child store with a planted finding); run both invocation scopes and assert\
+  \ each finding's label carries the finding's own repo qualifier |\n\n## Impact\n\
+  \nEvery store-holding repo's identity validation consumes the regex: the\nartifact-content-defect\
+  \ trigger's evidence instrument (issues card §7) was\nfalse-positive on the mapped-host\
+  \ family — the measured outcome was 204\nfalse findings in one session and anchoring\
+  \ read as blocked. The qualifier\nfix makes findings addressable to the store they\
+  \ name. Risk of the fix is\nlow: a parser and a labeler in one file, no store-data\
+  \ change, no remote\ncalls; the mismatch classes get stronger (decidable against\
+  \ tails), never\nweaker.\n\n## Out of scope\n\n- The 202 invalid-YAML estate artifact\
+  \ corpus — its disposition is recorded\n  for authorizing direction in the 2026-12-03\
+  \ report update; never silently\n  transformed here.\n- The cwd-scoped sweep semantics\
+  \ of `validate-yaml` (unqualified invocations\n  not reaching child stores) — a\
+  \ semantics discovery recorded in the report;\n  no behavioral change directed.\n\
+  - Store-data repair — none required; records anchored with tool-emitted URLs\n \
+  \ validate clean after the fix.\n- Any other validator class or tool surface.\n\n\
+  ## Approach\n\nWiden the regex to the emitted URL family with tail-segment extraction:\n\
+  owner/repo are the two path segments immediately before `/issues/<digits>`,\nwith\
+  \ any prefix tolerated between host and that tail. This keeps every\nmap-emitted\
+  \ base valid without enumerating base shapes. The identity\ncomparison then compares\
+  \ the origin-derived owner/repo against the extracted\ntail, and the findings labeler\
+  \ resolves the qualifying repo from the store\nthe finding belongs to instead of\
+  \ the invocation scope. Alternatives\n(rewriting records' `remote_url` to bare-host\
+  \ forms to fit the current\nregex; making context-path URLs warn-only; requiring\
+  \ bare-host browser\nbases for every family host) are recorded with rejection grounds\
+  \ in the\nlocal spec.\n\n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2817/\n\
+  \n> Agent artifacts: `2817/` on the `issues-data` branch of `michael-conrad/.opencode`\
+  \ (branch-relative; mounted at `.opencode/.issues/2817/` in a workspace-relative\
+  \ store checkout)\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-12-04T18:58:45+00:00'
-updated_at: '2026-12-04T19:00:19+00:00'
+updated_at: '2026-12-04T19:02:29+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2817
 phase: spec
