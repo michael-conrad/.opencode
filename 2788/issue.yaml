@@ -44,11 +44,14 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
   = the repo entry''s `issues:` field).
 
   - **R-3:** The no-hardcoded-file-lists bullet scopes the `{issues_prefix}{N}/` glob
-  to the store-checkout discovery context — never the remote-body pointer value.
+  to the store-checkout discovery context.
 
   - **R-4:** The file''s local-content mount-path mentions (sizing-doctrine locator,
   read-side divergence anchor, record-set section) remain describing store-checkout
   content, unchanged.
+
+  - **R-5:** The no-hardcoded-file-lists bullet states explicitly that the `{issues_prefix}`-mounted
+  form is not the remote-body pointer value.
 
 
   **Impact:** Consumers — every remote-body filing across all tracked stores (a filing-time,
@@ -70,6 +73,10 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
   - **SC-3** — the preserved mount-path mentions (sizing-doctrine locator, read-side
   divergence anchor, record-set section) survive byte-exactly. Instrument: pre/post
   diff assertion of those passages.
+
+  - **SC-4** — the no-hardcoded-file-lists bullet carries the affirmative exclusion
+  statement (mount form ≠ pointer value). Instrument: Read the bullet at the implementation
+  commit.
 
 
   **Out of scope:** `local-issues` tool changes (it already emits the correct URL
@@ -94,5 +101,5 @@ body: '<!-- Converted in place from bug report per triage→spec conversion (.op
 
   '
 created_at: '2026-12-01T05:41:00+00:00'
-updated_at: '2026-12-04T04:38:55+00:00'
+updated_at: '2026-12-04T04:50:56+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2788

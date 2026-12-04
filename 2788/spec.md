@@ -21,8 +21,7 @@
 - 2026-11-30, observed failure, developer: "link to spec is 404" — following a mandate-conformant pointer on the remote.
 - The filed report's expected behavior: "the pointer-line mandate should resolve branch-relative paths the way `local-issues url --number repo#N --artifacts` does (that tool emits the correct `tree/issues-data/{N}/` URL), or state explicitly that the pointer names the `{N}/` directory of the `issues-data` branch with the working-tree mount noted parenthetically."
 - The filed report's component pointer: `.opencode/skills/spec/references/remote-body-format.md` (blockquote-convention section); adjacent: the `issues` card's §2 creation flow (verified 2026-12-03 — carries no restated pointer convention; no amendment needed there).
-
-**Session directive (2026-12-03, stated in the triage conversation — not part of the record body):** "triage .opencode#2788" — the directive opening this triage. Its executed triage verdict: actionable deck work (documentation-class defect in the blockquote-convention section, verified against the deck's own store branch), converted in place per the issues card's work-entry conversion (freshness gate ran before the verdict; grounds recorded in the provenance comment above).
+- The triage session's directive: "triage .opencode#2788" (2026-12-03, stated in the triage conversation — not part of the record body), the directive opening this triage. Its executed triage verdict: actionable deck work (documentation-class defect in the blockquote-convention section, verified against the deck's own store branch), converted in place per the issues card's work-entry conversion (freshness gate ran before the verdict; grounds recorded in the provenance comment above).
 
 ## 2. Not Included
 
@@ -35,16 +34,18 @@
 
 - **R-1 (Pointer-line, SHALL).** The AI-facing relative-path artifacts pointer line mandated in the blockquote-convention section SHALL state the pointer names the **branch-relative `{N}/` directory of the `issues-data` branch** — the path that resolves on the remote (the `tree/issues-data/{N}/` form `local-issues url --number repo#N --artifacts` emits) — and SHALL NOT instruct the writer to name the `{issues_prefix}`-mounted working-tree path as the emitted pointer value.
 - **R-2 (Mount note, SHALL).** The pointer-line bullet SHALL note the working-tree mount parenthetically — the same `{N}/` directory is mounted at `{issues_prefix}{N}/` in a store checkout, where `{issues_prefix}` is the repo entry's `issues:` field — so a reader resolving the pointer from a checkout finds the same store folder.
-- **R-3 (Glob scoping, SHALL).** The no-hardcoded-file-lists bullet SHALL scope the `{issues_prefix}{N}/` glob directive to the store-checkout discovery context and SHALL state that the mount form is not the remote-body pointer value.
+- **R-3 (Glob scoping, SHALL).** The no-hardcoded-file-lists bullet SHALL scope the `{issues_prefix}{N}/` glob directive to the store-checkout discovery context.
 - **R-4 (Local uses preserved, SHALL).** The file's mentions of the working-tree mount as a local-content locator — the sizing-doctrine locator, the read-side divergence anchor in the edit-side/read-side trigger section, and the local record-set section — SHALL remain describing local store-checkout content unchanged by this amendment.
+- **R-5 (Pointer-value exclusion, SHALL).** The no-hardcoded-file-lists bullet SHALL state explicitly that the `{issues_prefix}`-mounted form is not the remote-body pointer value.
 
 ## 4. Success criteria
 
 | ID | Criterion | Class | Instrument |
 |---|---|---|---|
 | SC-1 | The blockquote-convention section's pointer-line bullet states the branch-relative `{N}/` directory of the `issues-data` branch as the pointer's value and carries the parenthetical `{issues_prefix}`-mount note. | structural | Read the file's blockquote-convention section at the implementation commit: the bullet names branch-relative `{N}/` as the pointer value (no longer `{issues_prefix}{N}/` alone) and the mount parenthetical is present. Fail if the bullet names the mount path as the pointer value or lacks the parenthetical. |
-| SC-2 | Zero instructions in the file name `{issues_prefix}{N}/` as the remote-body pointer value; every `issues_prefix` mention is a local-content locator, a read-side divergence anchor, or a checkout-scoped glob directive. | structural | Grep the file for `issues_prefix` and for `.issues/{N}/`: classify every hit against R-1/R-3/R-4's named contexts; zero hits serve as the emitted pointer value in the blockquote-convention section. |
+| SC-2 | Zero instructions in the file name `{issues_prefix}{N}/` as the remote-body pointer value; every `issues_prefix` mention is a local-content locator, a read-side divergence anchor, or a checkout-scoped glob directive. | structural | Grep the file for `issues_prefix` and for `.issues/{N}/`: classify every hit against R-1/R-3/R-4/R-5's named contexts; zero hits serve as the emitted pointer value in the blockquote-convention section. |
 | SC-3 | The non-pointer mount-path mentions (sizing-doctrine locator, read-side divergence anchor, record-set section) survive the amendment byte-exactly. | structural | Byte-exact assertion: capture those passages before the amendment, diff after — only whitespace normalization through untouched regions is absent; the passages' text is identical. |
+| SC-4 | The no-hardcoded-file-lists bullet carries an affirmative statement naming the `{issues_prefix}`-mounted form as not the remote-body pointer value. | structural | Read the file's no-hardcoded-file-lists bullet at the implementation commit: the bullet contains the explicit exclusion statement beside the checkout-scoped glob. Fail if the bullet scopes the glob while omitting the exclusion statement. |
 
 ## 5. Dependencies
 
@@ -63,12 +64,14 @@
 | R-2 | SC-1 |
 | R-3 | SC-2 |
 | R-4 | SC-3 |
+| R-5 | SC-4 |
 
 ## 7. Documentation Sources
 
 | Source | Type | Location | Verification |
 |---|---|---|---|
 | remote-body-format.md, blockquote convention | deck reference | `.opencode/skills/spec/references/remote-body-format.md` lines 51–70 at trunk tip 7e3670f0 | read 2026-12-03 |
+| remote-body-format.md, sizing doctrine | deck reference | same file, lines 19–26 — the `.issues/{N}/` store-content locator at line 26 (R-4's first preserved passage) | read 2026-12-03 |
 | remote-body-format.md, triggers and record set | deck reference | same file, lines 74–110 | read 2026-12-03 |
 | `local-issues url` output | tool run | `./.opencode/tools/local-issues url --number .opencode#2788 --artifacts` | executed 2026-12-03 → `https://github.com/michael-conrad/.opencode/tree/issues-data/2788/` |
 | issues-data branch tree shape | git state | `git -C .opencode ls-tree --name-only issues-data`; `git -C .opencode cat-file -t 'issues-data:.issues'` | executed 2026-12-03 — `{N}/` at branch root (`2788` present, spec artifacts confirmed); `issues-data:.issues` absent ("path exists on disk, but not in branch") |
@@ -79,6 +82,7 @@
 
 - SC-1, SC-2 — action costs one targeted Read and grep pass over a single reference file (minutes); skipping risks an amended mandate that still names the mount form in one of its bullets — the defect surviving inside the very artifact that fixes it.
 - SC-3 — action costs a pre-amendment capture and one diff pass over the preserved passages; skipping risks the amendment silently rewriting a correctly-mount-referencing passage — the byte-preservation the criterion guards.
+- SC-4 — action costs one Read of the no-hardcoded-file-lists bullet; skipping risks the glob being scoped while the explicit exclusion the defect's ambiguity class demands stays unstated — R-5 closing unimplemented under a passing gate.
 
 ## 9. Edge Cases
 

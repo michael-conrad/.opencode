@@ -1,0 +1,34 @@
+# Validation record — .opencode#2788
+# One top-level section per artifact under validation. Loop history only —
+# never a second copy of the verdict. Emitted quoted/folded per the
+# validation-standards emission constraint.
+
+spec:
+  scoping_verdicts:
+    - date: '2026-12-03'
+      revision: 'round-1 remediation (sizing-doctrine documentation-source row + session-directive fold)'
+      verdict: 'targeted-delta'
+      touched_passages:
+        - 'spec.md section 7, Documentation Sources — one row added naming the sizing-doctrine locator location (lines 19-26)'
+        - 'spec.md section 1, field 6 User Intent / Original Prompt — the seventh bold-labeled "Session directive" entry folded into a field-6 bullet; no text removed, placement only'
+      consumer_set:
+        - 'the two touched passages'
+        - 'sections/1 preamble field inventory — re-verified under the six-field check by the next dispatch'
+        - 'sections/3 requirements, sections/4 success criteria, sections/6 traceability — cite no section-7 row identity and no bold field label (no restatement needed)'
+        - 'sections/8 cost frame — per-SC economics, unaffected by either passage'
+        - 'the remote body and record body — carry the SC set and requirements only, no session-directive or section-7 row references (no reconciliation needed)'
+      grounds: 'grep over spec.md showed "Session directive" at one location (the folded entry) and no other passage citing a seventh preamble field; the added section-7 row is additive — every existing row keeps its identity; enumeration complete against current state'
+  rounds:
+    - round: 1
+      date: '2026-12-03'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc0a68ef6ffe69bvl70AXSKdI2)'
+      verdict: 'FAIL'
+      findings:
+        - class: 'cross-reference sufficiency'
+          finding: 'R-4, SC-3, and Not Included item 4 name the sizing-doctrine locator as a preserved passage, but no section-7 row''s location covers the Sizing doctrine section (lines 19-26) where that passage lives — the load-bearing preservation claim was left uncited'
+          location: 'spec.md section 7, Documentation Sources'
+          remediation: 'section-7 row added naming the sizing-doctrine location (lines 19-26) with its verification (read 2026-12-03)'
+        - class: 'layout non-conformance'
+          finding: 'the preamble carried a seventh bold-labeled field ("Session directive ...") beside the standard''s exactly-six-field inventory; its content — a dated verbatim developer statement, the provenance the traceability check reads — belongs in field 6 per the structure standard''s field assignment'
+          location: 'spec.md section 1, Intent and Executive Summary'
+          remediation: 'session-directive entry folded into a field-6 bullet verbatim; preamble carries exactly the six bold fields in order'
