@@ -5,8 +5,135 @@ labels:
 - spec
 - fix
 - needs-approval
-body: ''
+body: "## Summary\n\nThe `pr merged` cleanup trigger has neither a target-binding\
+  \ procedure for\nthe untargeted case, nor an exactness bar on its verification scan,\
+  \ nor any\npost-merge verification of the repository's own release tag or of leftover\n\
+  remote branches — and its closure sync reads only the PR body's referenced\nissue\
+  \ numbers. The observed session (2026-12-03): a wrong recent-merge\nreport (a display\
+  \ date filter plus per-repo truncation presented as the\nfull set), a clarification\
+  \ halt the floor already forbids, and a merged\nrelease (v1.2.1) that had sat twelve\
+  \ days without its release tag while\neight leftover remote branches were invisible\
+  \ to every flow that ran.\n\n**Triage disposition (2026-12-04).** Actionable work\
+  \ → work-entry\nconversion: this record is now the governing spec for the\n`git-workflow-cleanup`\
+  \ surface; the report's tool-surface findings (see\nbelow) were split into the sibling\
+  \ spec `.opencode#2817`\n(`local-issues` record-identity regex and findings qualifier),\
+  \ filed and\nlinked as this record's sub-issue. The report's original body is mirrored\n\
+  in the record as `original-report.md` (see the artifacts link below), and\nthe freshness\
+  \ gate ran before the verdict: both session-enumerated repos\npulled to their remote\
+  \ trunk tips (deck trunk `031864d`, 2026-12-04), the\nsubmodule checkout synced\
+  \ to its remote trunk tip over the possibly-stale\nrecorded pointer, and the sanctioned\
+  \ pointer drift (parent gitlink\n`81ac6934` vs trunk tip `031864d`) recorded rather\
+  \ than resolved.\n\n## Problem\n\nFour failure faces observed 2026-12-03 (`.opencode#2811`,\
+  \ instruments and\nper-repo details in the mirrored original report):\n\n1. **Card\
+  \ gap (procedural)** — the card assumes a known PR (\"the feature\n   branch\",\
+  \ singular and definite) and states no rule binding the\n   untargeted `pr merged`\
+  \ token to the session-enumerated repo set or\n   resolving the referent merge;\
+  \ the agent invented its own sweep and took\n   the unsure branch on a set the floor\
+  \ already fixes (`pr merged` →\n   cleanup is a recognized token; the repo set is\
+  \ fixed by session-init;\n   zero-repo floor `.opencode#2739`, enumerated-target\
+  \ disposition\n   `.opencode#2730`, closed-set token precedence `.opencode#2740`).\n\
+  2. **Accuracy defect (verification)** — the sweep's output was passed\n   through\
+  \ a date-string filter and per-repo truncation and then reported\n   as the answer\
+  \ without disclosure; the reported set was false (2026-12\n   merges omitted), and\
+  \ every downstream decision inherited the false\n   picture.\n3. **Artifact omission\
+  \ — release tag (post-merge)** — a merged release PR\n   (v1.2.1, merged 2026-11-20)\
+  \ left no pushed release tag anywhere in the\n   repo; the card's tag backstop (`.opencode#2683`)\
+  \ scopes only \"every\n   submodule commit the branch's work recorded\" and never\
+  \ asks whether the\n   repository's own merged release commit is tag-covered. (Instance\n\
+  \   remediated in-session 2026-12-03; the class gap is this spec's subject.)\n4.\
+  \ **Enumeration gap — leftover branches** — the cleanup flow never\n   enumerates\
+  \ non-trunk remote branches, so merged-residue accumulates\n   across merged PR\
+  \ generations (eight leftover branches across two repos\n   found by the same-session\
+  \ census; one unmerged-content head correctly\n   preserved).\n\nThe report's update\
+  \ section adds a fifth face on this same card: rule 3's\nclosure verification reads\
+  \ only the PR body's referenced issue numbers, so\nstore-wide mirror drift (30 tracker-closed/store-open\
+  \ records, 12\nmirror-absent records, 2 store-closed/tracker-open records in one\
+  \ estate\nsweep) was invisible to the flow; those instances were reconciled in-session\n\
+  and under the delivered `.opencode#2808`/`.opencode#2809`.\n\n## Scope\n\n`git-workflow-cleanup/SKILL.md`\
+  \ only (deck card prose): the untargeted-token\nbinding rule, the verification-scan\
+  \ exactness clause, the tag-backstop scope\nextension, the leftover-branch census,\
+  \ and the closure-sync store-wide\nbackstop. The behavioral instruments are tests-v2\
+  \ harness scenarios in\n`.opencode/tests-v2/behaviors/`. No changes to `release-promoter`\
+  \ (its\ntagging step is unchanged; the backstop is the post-merge net), no local\n\
+  tool code, no store-data repair.\n\n## Requirements\n\n- **R-1:** the card SHALL\
+  \ state, for the untargeted `pr merged` case, that\n  the flow binds to the session-enumerated\
+  \ repo set fixed by session-init\n  and resolves the referent itself; the unsure\
+  \ branch never fires while a\n  fixed candidate sits unprocessed; the three floor\
+  \ target-entity clauses\n  are cited by deck-relative Read link, not restated.\n\
+  - **R-2:** the card SHALL state the referent-resolution scan — complete\n  per-repo\
+  \ enumeration of closed/merged PRs (all pages; no date filter; no\n  per-repo truncation;\
+  \ a bounded window only when the developer states\n  one), sorted client-side on\
+  \ `merged_at` — and SHALL name the GitBucket\n  caveats (`merge_commit_sha` null\
+  \ on merged PRs — reachability verified\n  against pushed refs, never that field;\
+  \ `sort=updated` never trusted for\n  merge recency); the presented set SHALL be\
+  \ the verified complete set,\n  any narrowing disclosed.\n- **R-3:** the idempotent\
+  \ tag backstop SHALL cover the repository's own\n  merged release commit alongside\
+  \ submodule commits; a merged release\n  commit reachable by no pushed tag is tagged\
+  \ (annotated v-prefixed, per\n  the release-promoter naming discipline, Read-linked),\
+  \ pushed, and\n  verified on the remote — idempotent: a covered commit is never\
+  \ re-tagged.\n- **R-4:** the card SHALL state the leftover-branch census — per repo,\
+  \ all\n  remote non-trunk heads, classified by verified merge-ancestry into\n  merged-residue\
+  \ vs unmerged-content; only verified merged-residue deleted\n  (destructive-action\
+  \ gate wording carried); every unmerged-content head\n  left in place and reported\
+  \ with its tip and capture status; reserved\n  refs (`issues-data`, trunks) never\
+  \ candidates.\n- **R-5:** the closure-sync step SHALL add a store-wide reconciliation\n\
+  \  pass beside the PR-body reading — tracker-closed/store-open,\n  tracker-closed/no-record,\
+  \ and store-closed-by-delivered-work/tracker-open\n  reconciled per the issues card\
+  \ §6/§7 mechanics (Read-linked); only\n  default-branch-landed work closes by the\
+  \ pass.\n\n## Success criteria\n\n| ID | Criterion | Class | Instrument |\n|----|-----------|-------|------------|\n\
+  | SC-1 | Card carries the R-1 binding rule (session-enumerated set, referent resolution,\
+  \ no-halt ground, three Read-linked floor clauses) | structural | grep/read of the\
+  \ card at the implementation commit; absent before, present after |\n| SC-2 | Untargeted\
+  \ `pr merged` binds to the enumerated set, resolves the referent, and proceeds into\
+  \ cleanup — no clarification halt | behavioral | tests-v2 scenario `behaviors/2811-sc2-untargeted-pr-merged-binding.sh`\
+  \ (GitBucket container; session-timeline assertion) |\n| SC-3 | Card carries R-2's\
+  \ scan-exactness clause with the GitBucket caveats | structural | grep/read of the\
+  \ card at the implementation commit |\n| SC-4 | The scan's presented merge set is\
+  \ unfiltered-complete: seeded PRs on both sides of a date boundary all appear, and\
+  \ any narrowing is disclosed | behavioral | tests-v2 scenario `behaviors/2811-sc4-merge-set-completeness.sh`\
+  \ (GitBucket container) |\n| SC-5 | Card's tag-backstop clause names the repo's\
+  \ own merged release commit as scope with the naming Read link | structural | grep/read\
+  \ of the card's backstop clause at the implementation commit |\n| SC-6 | A missing\
+  \ own-release tag is found, the annotated v-tag created and pushed at the release\
+  \ commit and verified on the remote; a covered commit is not re-tagged | behavioral\
+  \ | tests-v2 scenario `behaviors/2811-sc6-own-release-tag-backstop.sh` (GitBucket\
+  \ container) |\n| SC-7 | Card carries R-4's census clause (classification, delete-only-verified-merged,\
+  \ unmerged reported un-deleted, reserved-ref exclusion) | structural | grep/read\
+  \ of the card at the implementation commit |\n| SC-8 | The branch sweep deletes\
+  \ only verified-merged heads; an unmerged-content head survives and is reported\
+  \ | behavioral | tests-v2 scenario `behaviors/2811-sc8-leftover-branch-census.sh`\
+  \ (GitBucket container; seeded merged and unmerged heads) |\n| SC-9 | Card's closure\
+  \ clause carries R-5's store-wide backstop with the issues-card Read link and the\
+  \ default-branch condition | structural | grep/read of the card's closure clause\
+  \ at the implementation commit |\n| SC-10 | The closure sync closes a tracker-closed/store-open\
+  \ record in the same workflow; a non-default-base ticket's record stays unclosed\
+  \ by the pass | behavioral | tests-v2 scenario `behaviors/2811-sc10-closure-sync-storewide.sh`\
+  \ (GitBucket container; store-diff assertion) |\n\n## Impact\n\nThe card is the\
+  \ post-merge cleanup flow for every merged PR on both\nplatforms; its silence made\
+  \ cleanup decisions depend on a false target\npicture (destructive steps ride on\
+  \ it: branch deletions, issue closure).\nThe fix adds procedure to one card file\
+  \ and five harness scenarios; risk is\nlow, blast radius is the card's own readers.\
+  \ Platform behavior documented:\nGitBucket pagination must be completely fetched,\
+  \ `merge_commit_sha` null\nhandled, `merged_at` sorted client-side.\n\n## Out of\
+  \ scope\n\n- `release-promoter` changes (tagging step unchanged; the backstop is\
+  \ the\n  post-merge net).\n- The tool-surface findings of the same report — identity\
+  \ regex, findings\n  qualifier, estate invalid-YAML corpus — split to the sibling\
+  \ spec\n  `.opencode#2817` (linked sub-issue).\n- Store-hygiene instance data (30+12+2-face)\
+  \ — instance-repaired 2026-12-03\n  in-session and under the delivered `.opencode#2808`/`.opencode#2809`.\n\
+  - The cwd-scoped sweep semantics of `validate-yaml` — recorded as a\n  semantics\
+  \ discovery, no behavioral change directed.\n\n## Approach\n\nOperationalize the\
+  \ missing procedure inside the card: a target-binding rule\nciting the floor's clauses\
+  \ by Read link; an exactness clause that is a\ndisclosure rule rather than a window\
+  \ ban; the backstop scope extension with\nrelease-promoter naming linkage; the census\
+  \ with a verified\nmerge-ancestry gate and a destructive-action-gate carriage; and\
+  \ the\nstore-wide closure backstop. Alternatives (rule text in floor.md; trusting\n\
+  API ordering and `merge_commit_sha`; instance-only remediation; a separate\ncleanup-guide\
+  \ doc) are recorded with rejection grounds in the local spec.\n\n> Full spec and\
+  \ plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2811/\n\
+  \n> Agent artifacts: `2811/` on the `issues-data` branch of `michael-conrad/.opencode`\
+  \ (branch-relative; mounted at `.opencode/.issues/2811/` in a workspace-relative\
+  \ store checkout)\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-12-04T18:57:09+00:00'
-updated_at: '2026-12-04T19:00:15+00:00'
+updated_at: '2026-12-04T19:00:17+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2811
 phase: spec
