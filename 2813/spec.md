@@ -106,12 +106,18 @@ prohibiting derivation from historical tag conventions. No semantic change to
   agent selects and justifies the first version from repository evidence; an
   explicit developer version directive overrides), and the version SHALL NOT
   be derived from the repository's historical tag conventions.
+- R-2: The amendment SHALL be additive to the release-conversion step: the
+  delivered changelog-present derivation behavior (``.opencode#2732`` R-4 —
+  the release number re-derived from the changelog, authoritative over the
+  dev base's claim) remains in force and stated at that step when the
+  changelog source exists.
 
 ## 4. Success criteria
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
 | SC-1 | `release-promoter`'s Tag and release section (operating protocol) states the changelog-absent branch of R-1: the absent-source condition, the route to `version-manager`'s first-semver adoption (rules 7–8), and the historical-tag-derivation prohibition. | structural | read the section; each of the three elements is stated and matches this requirement's text; a section lacking any one element fails |
+| SC-2 | The amended release-conversion step preserves the delivered changelog-present derivation of R-2: the changelog-sourced release number (`#2732` R-4's re-derivation, authoritative over the dev base's claim) remains stated at the step, and the new branch is positioned at the changelog-absent case rather than replacing the delivered derivation. | structural | read the section; the delivered changelog-derivation sentence is present and in substance unmodified, and the section states both the changelog-present derivation and the absent-source branch |
 
 ## 5. Dependencies
 
@@ -126,6 +132,7 @@ prohibiting derivation from historical tag conventions. No semantic change to
 | Requirement | Success criteria |
 |-------------|------------------|
 | R-1 | SC-1 |
+| R-2 | SC-2 |
 
 ## 7. Documentation Sources
 
@@ -144,12 +151,13 @@ prohibiting derivation from historical tag conventions. No semantic change to
 | SC | Acting on verification | Skipping it |
 |----|------------------------|-------------|
 | SC-1 | a card-section read (grep/read pass) at implementation check | the deck-composition defect persists in the release path's most-load-bearing derivation step; recurrence exposure of the 2026-12-03 improvisation class on every future changelog-absent release |
+| SC-2 | the same card-section read confirms the delivered changelog-present derivation survived the amendment | a silent regression of the working changelog-present path ships unnoticed; every release with a changelog loses its derivation |
 
 ## 9. Edge Cases
 
 | Condition | Expected behavior | Resolution |
 |-----------|-------------------|------------|
-| Release repo has a changelog (with releasable categories) | delivered R-4 behavior unchanged: the release number is derived from the changelog, authoritative over the dev base | out of the branch's condition; R-1 does not alter it |
+| Release repo has a changelog (with releasable categories) | delivered changelog-present derivation (`.opencode#2732` R-4) unchanged: the release number is derived from the changelog, authoritative over the dev base | out of the branch's condition; R-1 does not alter it and R-2 preserves it |
 | Release repo has no changelog, no declared version, no semver history (the observed case) | the branch engages: derivation routes to `version-manager` rules 7–8; historical tag conventions are never the source | R-1's condition |
 | Developer supplies an explicit version directive during the release | the directive overrides any derivation (rule 7's clause, referenced by the branch) | R-1's routed rule handles it; the branch adds no second override clause |
 | Historical date-based tags exist in the repo | they remain untouched as history (rule 8's clause) and never re-enter derivation | R-1's prohibition |

@@ -1,0 +1,19 @@
+spec:
+  round_1:
+    date: '2026-12-04'
+    verdict: FAIL
+    reviewer: fresh-context subagent (ses_dc0c17d7fffe7XT6BJemauxGry)
+    findings:
+      - class: cross-reference sufficiency
+        detail: "section 9 edge-case row 1 cites 'delivered R-4 behavior' - the artifact defines no R-4; citation resolves only against .opencode#2732's register and carried no qualifier naming that source"
+        disposition: remediated in place - row 1 re-cited with source qualifier (".opencode#2732 R-4") in both Expected behavior and Resolution cells
+      - class: gap analysis
+        detail: "unchanged behavior the change puts at risk but no criterion preserves - the delivered changelog-present derivation sentence (Tag and release step 2, #2732 R-4) is the passage R-1 amends; SC-1 tested only the new branch elements, so an implementation dropping the delivered sentence would pass"
+        disposition: remediated in place - R-2 added (amendment SHALL be additive; delivered changelog-present derivation remains in force and stated), SC-2 added with read-the-section instrument, traceability row R-2->SC-2, cost-frame row SC-2, edge-case row 1 resolution updated to name R-1 and R-2
+    remediation: both findings fixed in .opencode/.issues/2813/spec.md in place; re-validation round 2 follows on the revised artifact
+  round_2:
+    date: '2026-12-04'
+    verdict: PASS
+    reviewer: fresh-context subagent (ses_dc0bece56ffeU9DXmALzYwPymi)
+    findings: []
+    notes: "full-artifact read on the revised artifact; zero findings; layout classes 1-10, analysis families, and repo-boundary containment both prongs all pass; all load-bearing factual claims re-verified by the reviewer against the cited sources"
