@@ -1,0 +1,33 @@
+# Validation record — .opencode#2807 (loop history; the artifact bodies carry no loop content)
+spec:
+  - round: 1
+    date: "2026-12-04"
+    reviewer_context: "fresh-context dispatch, no prior spec context, full-artifact read"
+    reviewer_session: "ses_dc0768aedffeOlRpEElyYiQZhi"
+    verdict: "FAIL"
+    findings:
+      - class: "cross-reference sufficiency"
+        ground: "Documentation Sources row 1 verification cell stated 'needs-approval string sites found: 4' — the tool carries 3 string occurrences (lines 1416, 1417, 1419, all inside the create-path helper) plus the single call site at :1428; the recorded count misstated what the cited grep supports"
+        classification: "finding"
+        remediation: "cell corrected in place — '3 string occurrences (1416, 1417, 1419 — create-path helper) + single call site :1428; no occurrence anywhere else'; committed 4094bf35"
+        adjudicated_preferences: []
+    structural_re_evaluation: "not run (no spin, single finding remediated directly)"
+    containment:
+      scope: "PASS — requirements and instruments resolve to the .opencode path prefix only (michael-conrad/.opencode)"
+      home: "PASS — filed at .opencode/.issues/2807/, that repo's issue store"
+  - round: 2
+    date: "2026-12-04"
+    reviewer_context: "fresh-context dispatch, full-artifact read (never delta-scoped; verify-round remediation of round 1)"
+    reviewer_session: "ses_dc0715e4dffe8MGG7U2EJPv2DW"
+    verdict: "PASS"
+    findings: []
+    adjudicated_classes:
+      - "all code-line and occurrence-count claims verified against the tool (helper :1415, call site :1428, close :1846-1864, close reasons :2832, literal update :1796-1809; occurrences exactly 3 + call site, nowhere else)"
+      - "issues card §5 quotation, #1538, #2241, #2788 citations verified against the sources"
+      - "freshness-gate trunks verified against live git state (root 906a2cd, submodule 484aa55, drifted gitlink 81ac6934)"
+      - "structure standard §1-§10 conformance; traceability closes both directions; edge cases E-1 to E-8"
+    structural_re_evaluation: "not run (terminal zero-finding round)"
+    containment:
+      scope: "PASS — .opencode path prefix only"
+      home: "PASS — same repo's store"
+    outcome: "terminal cycle — zero findings; spec enters the developer approval gate (spec card rule 8)"
