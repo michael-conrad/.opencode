@@ -73,7 +73,7 @@ Observed failures the requirements trace to: (a) create-time force-injection at 
 
 | Source | Type | Location | Verification |
 |---|---|---|---|
-| `local-issues` tool | code | `.opencode/tools/local-issues`:1415-1441 (helper + `_create_issue_files`), :1846-1864 (`cmd_close`) | read + grep at trunk tip 484aa55~, 2026-12-04; `needs-approval` string sites found: 4, all in the create path |
+| `local-issues` tool | code | `.opencode/tools/local-issues`:1415-1441 (helper + `_create_issue_files`), :1846-1864 (`cmd_close`) | read + grep at trunk tip 484aa55~, 2026-12-04; `needs-approval` string occurrences: 3 (lines 1416, 1417, 1419 — all inside the create-path helper `_ensure_needs_approval`), plus its single call site at :1428; no occurrence anywhere else |
 | Issues card §5 | deck rule | `.opencode/skills/issues/SKILL.md` (label lifecycle sentence) | read 2026-12-04 |
 | #1538 | delivered spec | `.opencode/.issues/1538/issue.yaml` (creation labeling convention for the remote flows) | read 2026-12-04 |
 | #2241 | delivered spec | `.opencode/.issues/2241/issue.yaml` (local issue.yaml is the canonical source for authorization labels) | read 2026-12-04 |
