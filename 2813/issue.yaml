@@ -1,11 +1,9 @@
-title: 'release-promoter: no sanctioned semver derivation when the release repo has
-  no changelog and no declared version — agent falls back to historical tag data'
-status: closed
+title: '[SPEC] release-promoter: in-card sanctioned rule for changelog-absent release
+  version derivation'
+status: open
 labels:
-- bug
+- spec
 body: ''
 created_at: '2026-12-04T03:52:59+00:00'
-updated_at: '2026-12-04T03:59:47+00:00'
+updated_at: '2026-12-04T04:09:08+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2813
-closed_at: '2026-12-04T03:59:47+00:00'
-close_reason: completed
