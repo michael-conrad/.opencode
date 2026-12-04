@@ -1412,20 +1412,27 @@ def _reject_malformed_labels(labels: list[str], command: str) -> None:
             sys.exit(2)
 
 
-def _ensure_needs_approval(labels: list[str]) -> list[str]:
-    """Ensure 'needs-approval' is always in the labels list, first."""
-    result = ["needs-approval"]
-    for label in labels:
-        if label != "needs-approval":
-            result.append(label)
-    return result
+def _apply_needs_approval(labels: list[str]) -> list[str]:
+    """Apply 'needs-approval' when the labels carry no approval-state label.
+
+    An approval-state label is 'needs-approval' itself or any 'approved-for-'
+    label. When such a label is present, the list is returned verbatim; when
+    not, 'needs-approval' is written as the first label.
+    """
+    has_approval_state = any(
+        label == "needs-approval" or label.startswith("approved-for-")
+        for label in labels
+    )
+    if has_approval_state:
+        return labels
+    return ["needs-approval", *labels]
 
 
 def _create_issue_files(
     number: int, title: str, labels: list[str], repo_path: Path, qualified: str
 ) -> None:
     path = get_issue_path(number, title, repo_path)
-    labels = _ensure_needs_approval(labels)
+    labels = _apply_needs_approval(labels)
     issue = {
         "title": title,
         "status": "open",
@@ -1857,6 +1864,10 @@ def cmd_close(args: argparse.Namespace) -> None:
     issue["close_reason"] = args.reason
     if args.reason == "duplicate" and args.duplicate_of:
         issue["duplicate_of"] = args.duplicate_of
+    if "needs-approval" in issue.get("labels", []):
+        issue["labels"] = [
+            label for label in issue["labels"] if label != "needs-approval"
+        ]
     issue["updated_at"] = now_iso()
     write_file(path, yaml_dump(issue))
     qualified = f"{_repo_name}#{args.number}"
