@@ -61,3 +61,25 @@ spec:
       reviewer: 'fresh-context validation dispatch (subagent session ses_dc09b47e7ffe4G54F92wjHZxbI)'
       verdict: 'PASS'
       findings: []
+
+plan:
+  rounds:
+    - round: 1
+      date: '2026-12-04'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc0931ae2ffeYvs4q3lO6Rs3vT)'
+      verdict: 'FAIL'
+      findings:
+        - class: 'untestable item / internal inconsistency (defect classes 7 and 5)'
+          finding: 'Item 2''s RED asserted the pre-amendment pointer-value hits while the dependency order made Item 3''s commit its RED precondition — the assertion passed before any Item 2 change and the RED told a different story than the ordering section'
+          remediation: 'restructured — amendment items carry the SC instruments themselves; SC-2/SC-3 verification rides Item 1''s grep-classify/baseline-capture and Item 2''s whole-file classify + byte-exact diff, executed at their cycle time'
+        - class: 'untestable item / broken grain (defect classes 7 and 11)'
+          finding: 'Item 4''s RED was counterfactual ("would show altered") and its GREEN nothing-needed — no runnable failing state, no verifiable change'
+          remediation: 'Item removed; SC-3''s diff corpus captured in Item 1 pre-edit and diffed in Item 2''s instrument (c)'
+        - class: 'instrument mismatch (defect class 12)'
+          finding: 'the SC-2 classification instrument omitted the spec''s `.issues/{N}/` grep, leaving the sizing-doctrine locator''s classification uncovered'
+          remediation: 'both classification patterns (`issues_prefix` and `.issues/{N}/`) stated in the instruments'
+    - round: 2
+      date: '2026-12-04'
+      reviewer: 'fresh-context validation dispatch (subagent session ses_dc091c017ffeCaKBFSPYrRuFVL)'
+      verdict: 'PASS'
+      findings: []

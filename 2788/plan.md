@@ -25,84 +25,77 @@ docs-surface amendment; no code, no tool changes.
 
 ## Items — one item per success criterion
 
-**Item 1 (SC-1, R-1, R-2) — pointer-line bullet**
+**Item 1 (SC-1, SC-2 partial, R-1, R-2) — pointer-line bullet**
 - **Deliverable:** the pointer-line bullet states the AI-facing
   relative-path artifacts pointer names the branch-relative `{N}/` directory
   of the `issues-data` branch (the `tree/issues-data/{N}/` form
   `local-issues url --number repo#N --artifacts` emits), with the
   working-tree mount noted parenthetically (`{issues_prefix}{N}/` inside a
   store checkout; `{issues_prefix}` = the repo entry's `issues:` field).
-- **RED:** Reading the current blockquote-convention section, the pointer
-  bullet names `{issues_prefix}{N}/` as the pointer value with no
-  branch-relative statement and no mount parenthetical — fails SC-1 as
-  written.
+  Pre-edit, the item also captures the SC-3 preservation baseline (the exact
+  text of the sizing-doctrine locator, the read-side divergence anchor, and
+  the record-set section passages) — capture precedes the GREEN edit, in the
+  same item.
+- **RED:** Reading the blockquote-convention section at the branch's base
+  tip, the pointer bullet names `{issues_prefix}{N}/` as the pointer value,
+  with no branch-relative statement and no mount parenthetical — SC-1 fails
+  as written. Confirmed failing by executing the section read.
 - **GREEN:** Amend that one bullet in place.
 - **Tier marks:** no authored test; instrument class — fact check (section
-  read).
-- **Instrument:** Read the section; bullet names branch-relative `{N}/` as
-  the value and carries the parenthetical.
+  read + captured baseline).
+- **Instrument:** Read the section post-edit (the bullet names
+  branch-relative `{N}/` as the value and carries the parenthetical) and
+  `grep -nE 'issues_prefix|\.issues/\{N\}'` over the file, classifying the
+  pointer bullet's residual hits as checkout-scoped parenthetical only —
+  the grep runs and its output is classified, never recalled.
 
-**Item 2 (SC-2, R-1/R-3/R-4 contexts) — issues_prefix hit classification**
-- **Deliverable:** every `issues_prefix` mention in the file post-amendment
-  classifies as local-content locator, read-side divergence anchor, or
-  checkout-scoped glob directive; zero serve as the emitted pointer value.
-- **RED:** grep-classification of `issues_prefix` hits shows the two
-  blockquote-convention hits serving as the emitted pointer value.
-- **GREEN:** rides Item 1's and Item 3's amendments.
-- **Tier marks:** no authored test; instrument class — fact check
-  (grep-classify).
-- **Instrument:** `grep -n issues_prefix` + classification of each hit.
-
-**Item 3 (SC-4, R-5; R-3) — no-hardcoded-file-lists bullet**
+**Item 2 (SC-4, SC-2, SC-3, R-5; R-3, R-4) — no-hardcoded-file-lists bullet and whole-file convergence**
 - **Deliverable:** the bullet scopes the `{issues_prefix}{N}/` glob to the
   store-checkout discovery context and states affirmatively that the
   `{issues_prefix}`-mounted form is not the remote-body pointer value.
-- **RED:** current bullet scopes no context and carries no exclusion
-  statement.
-- **GREEN:** amend the bullet in place.
+- **RED:** Reading the no-hardcoded-file-lists bullet at Item 1's commit —
+  the item chain's precondition — the bullet scopes no discovery context and
+  carries no exclusion statement: SC-4 fails at that state. Confirmed
+  failing by executing the bullet read before the GREEN edit.
+- **GREEN:** Amend that bullet in place.
 - **Tier marks:** no authored test; instrument class — fact check (bullet
-  read).
-- **Instrument:** Read the bullet; exclusion statement present beside the
-  checkout-scoped glob.
-
-**Item 4 (SC-3, R-4) — byte-exact preservation**
-- **Deliverable:** the non-pointer mount mentions (sizing-doctrine locator
-  `.issues/{N}/` in Sizing doctrine; read-side divergence anchor
-  `{issues_prefix}{N}/` in Currency triggers; record-set section mentions)
-  survive byte-exactly.
-- **RED:** baseline captured pre-amendment (Item 1's commit is the
-  precondition); post-amendment diff against baseline would show these
-  passages altered.
-- **GREEN:** none needed when preservation holds; a diff alteration is a
-  defect reported, never patched silently.
-- **Tier marks:** no authored test; instrument class — fact check
-  (captured-passage diff).
-- **Instrument:** extract the passages pre- and post-amendment and diff.
+  read + grep-classify + baseline diff).
+- **Instrument:** (a) read the amended bullet — checkout-scoped glob present,
+  affirmative exclusion statement present; (b) the full SC-2 classification:
+  `grep -nE 'issues_prefix|\.issues/\{N\}'` over the final file, every hit
+  classified as local-content locator, read-side divergence anchor, or
+  checkout-scoped glob directive, zero serving as the emitted pointer value
+  (covers both the `issues_prefix` hits and the `.issues/{N}/` sizing-doctrine
+  locator); (c) the SC-3 byte-exact diff: the Item-1-captured baseline
+  passages diffed against the final file — identical text.
 
 ## Dependency order
 
-Item 1 → Item 3 → Item 2 → Item 4. Items 1 and 3 make the two convention
-bullet amendments (file's only pointer-value defects); Item 2's RED
-depends on the amendments existing to classify the resulting hits; Item 4's
-diff depends on the amendment commits existing. Item 2's RED precondition
-is itself Item 3's commit — the file reaches final form first, then is
-classified and preserved-checked as a whole.
+Item 1 → Item 2. Item 1's commit is Item 2's RED precondition (Item 2's RED
+reads the file at Item 1's commit), and Item 1's pre-edit baseline capture is
+Item 2's diff corpus. Item 2 runs the whole-file SC-2/SC-3 convergence
+instruments after the file reaches final form — no cycle: neither item
+depends on a later item.
 
 ## Traceability
 
 | Item | SC(s) |
 |---|---|
-| 1 | SC-1 |
-| 2 | SC-2 |
-| 3 | SC-4 |
-| 4 | SC-3 |
+| 1 | SC-1 (primary), SC-2 (its bullet's hits), SC-3 (baseline capture) |
+| 2 | SC-4 (primary), SC-2 (whole-file classification), SC-3 (byte-exact diff) |
 
-R-1..R-5 map inside their owning SCs; R-4's preserved passages are Item 4's
-deliverable, R-3's scoping is Item 3's.
+R-1/R-2 ride Item 1; R-5/R-3 ride Item 2; R-4's preserved passages are Item
+2's instrument (c).
 
 ## Verification summary
 
-No authored tests — docs-only surface; every SC verifies through fact
-checks (section reads, grep classification, captured-passage diff) at cycle
-time. No pr-validation or heavier tiers exist for this change; the deck-tool
-pytest suite is unaffected (no Python touched).
+No authored tests — docs-only surface; every SC verifies through fact checks
+(section/bullet reads, grep classification, captured-baseline diff) executed
+at cycle time and stated in the cycle's evidence. No pr-validation or heavier
+tiers exist for this change; the deck-tool pytest suite is unaffected (no
+Python touched).
+
+## Status boundary
+
+No status fields here; implementation state lives in the pipeline, measured
+loop history in `.issues/2788/audit/validation.yaml`.
