@@ -1,0 +1,21 @@
+# Validation loop history — .opencode#2817 (spec)
+
+## spec
+
+- round: 0
+  date: '2026-12-04'
+  reviewer: writer duty-of-care self-pass (pre-dispatch, spec card rule 7 hygiene)
+  verdict: remediations-only
+  findings:
+    - class: parent-report wording mismatch (pre-dispatch duty-of-care)
+      criterion: R-3/SC-4
+      detail: 'Drafting initially mis-stated the observed qualifier failure as unqualified-invocation-only; the parent report (update 2026-12-03) observed child/unqualified invocations labeling NewsRxUI findings with the root qualifier rss/.'
+      classification: finding
+      remediation: 'R-3/SC-4 restated to the any-invocation-scope form in both the local spec and the remote body before the dispatch; the remote body was re-edited in place (gh issue edit) after the restatement and the local mirror re-synchronized.'
+  adjudicated-preferences: none
+- round: 1
+  date: '2026-12-04'
+  reviewer: fresh-context sub-agent dispatch
+  verdict: PASS
+  findings: []
+  detail: 'Zero findings. Structure-standard conformance verified section by section (six-field preamble, SC table columns, bidirectional traceability, sources table, cost frame, edge cases, completion gate). Current-state claims verified against the tree: _TRACKER_ISSUE_URL_RE (tools/local-issues:69-71) matches the quoted bare-host pattern; single consumer _scan_identity_errors (:2283-2290) classifies against the origin-derived slug; _remote_browser_base (:2167) emits the mapped base; host-maps conf carries the quoted mapping; test suite directory present with 23 modules; parent AGENTS.md build/test commands confirmed; the current-genuinely-rejects (RED) and tolerance edge cases verified true; no other remote_url parsing consumer exists. Parent-report quotes verified verbatim; labeler root mechanism independently confirmed in code (_resolve_repo_name -> PROJECT_DIR.name). All four instruments runnable pytest checks observing the guarded failures. Repo-boundary containment both prongs hold.'
