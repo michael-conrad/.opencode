@@ -19,3 +19,10 @@ comments:
     Original report body mirrored to original-report.md verbatim from the tracker
     before the surface edit.'
   timestamp: '2026-12-04T19:02:42+00:00'
+- type: stakeholder
+  body: 'PR opened with the delivered work: michael-conrad/.opencode#2818 (one squashed
+    per-issue commit on feature/2811-cleanup-flow-procedure; verify overall PASS zero
+    findings; suite 226 passed 8 deselected; reference-integrity 82 files PASS). SC-10
+    remediation cycles and instrument limits disclosed in the plan''s re-evaluation
+    log. Merge is the human gate; post-merge cleanup runs the delivered card.'
+  timestamp: '2026-12-05T11:28:46+00:00'
