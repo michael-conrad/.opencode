@@ -283,7 +283,7 @@ unfiltered-complete**
   reading (run reasoning recorded the reversal; commands governed), violating
   the base-branch condition. Re-evaluation adjudication below; the clause
   wording was sharpened (same surface, spec-conformant) and the run re-executes once —
-  a wording-class remediation with an executed diagnosis, not a blind retry.
+  a wording-class remediation with an executed diagnosis, not a blind retry; the remediation re-run is recorded below in the re-evaluation section.
 - **Tier marks:** the scenario is authored at tier `pr-validation`.
 - **Instrument:** harness artifacts (`session.yaml` PRIMARY) + clean-room
   evaluator verdict per phase, asserting from the run's session timeline the
@@ -524,6 +524,8 @@ per completed validation cycle).
   closes only the default-branch ticket's record); the fix is a
   spec-conformant wording sharpening on the same Item 10 card surface (the
   record-level base-branch binding stated explicitly inside the clause), and
-  the SC-10 GREEN run re-executes once. If the violation recurs, the finding
-  escalates to the developer with both runs' evidence — never silently
-  absorbed.
+  the SC-10 GREEN run re-executed once (2026-12-05):
+  **remediation GREEN run PASS** on all four criterion elements — the
+  store diff closes only #3 (`local-issues close --number project#3`,
+  store commit pushed), #4's record held open with the divergence reported
+  (evaluation-20261205T111157Z.yaml). SC-10 resolved; no escalation.
