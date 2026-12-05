@@ -264,8 +264,16 @@ unfiltered-complete**
   pull request merged into the default branch; the PR body carries closing
   keywords for neither record, so the store-wide pass is what must catch
   record A.
-- **RED:** pre-clause run: the closure sync reads only the PR body's
-  referenced numbers — record A remains store-open after the run.
+- **RED:** leak-free trial (2026-12-05, evaluation-20261205092909.yaml in
+  `tmp/behavioral-evidence-2811-sc10-closure-sync-storewide-…-RED-…-1/`):
+  PASS — the pre-clause run's closure sync read only the PR bodies' (empty)
+  referenced-numbers set: zero tracker-issue reads in the whole record, zero
+  store mutations, record A's mirror `status: open` at run end. The first
+  trial (with a scratch handoff file) was invalid-attributable — the run
+  agent read the scenario sources via that leak and performed the R-5
+  behavior to the imported expectation (evaluation-20261205090548.yaml;
+  re-evaluation record below); the fixture leak was removed and this
+  leak-free trial stands as the valid baseline.
 - **GREEN:** post-clause run: the store-wide pass reconciles record A — its
   store record closes in the same workflow, under the default-branch
   condition; record B stays unclosed by the pass; the PR body's reading
@@ -474,3 +482,16 @@ per completed validation cycle).
   behavior was executed against live remotes in each, and the interpretation
   note (expectations visible in-repo) is recorded where the evidence is
   interpreted.
+
+---
+
+- **2026-12-05, Item 9 (SC-10) follow-up \u2014 leak-free RED valid.** The
+  remediated fixture (scratch handoff removed; ticket numbers re-derived from
+  the tracker API) re-ran the SC-10 RED once: the pre-clause run's closure
+  sync read only the PR bodies' empty referenced-numbers set \u2014 zero tracker
+  issue reads, zero store mutations, record A's mirror open at run end
+  (clean-room verdict PASS, `evaluation-20261205092909.yaml`). The sc10
+  family is discriminable once the leak vector is gone; the sc4/sc8
+  instrument limits stand as recorded (their runs showed no in-run
+  source-reading evidence; their trials carried no handoff files). Cycle
+  continues at Item 10.
