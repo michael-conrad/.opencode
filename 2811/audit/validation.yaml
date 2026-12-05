@@ -64,3 +64,12 @@
   verdict: PASS
   findings: []
   detail: 'Zero findings, no caveats. Reviewer verified coverage one-to-one (ten SCs to ten items), the explicit execution sequence with no cycles, instrument reality against the working tree (tests-v2 mechanics, reference-integrity, pr-validation tier, RED-baseline state at the 60-line card), scope/consistency/derivation/atomicity/grain/surface-coverage conformance, safety (census gate, idempotent backstop), structure conformance per the plan-structure standards, and the provenance facts against the spec validation record. Pre-dispatch duty-of-care pass by the writer had already tightened the explicit execution sequence and the placement owners for the R-1 and R-4 clause texts (registered at store commit 3c2d78b3).'
+
+## plan-reevaluation
+
+- date: '2026-12-05'
+  trigger: implementation blocker, Item 1 RED baseline (implement card rule 4)
+  discovery: 'SC-2-RED baseline run (evaluation-20261205041459.yaml) FAIL — the RED failure state was not observed: the pre-change run bound the untargeted token, resolved the single seeded referent (PR #1, root/test-repo), and executed the full cleanup flow without any halt. Secondary fixture defect found by the run itself: the PR seeded onto non-default base master against GitBucket default main (default branch verified live via API: {"default_branch":"main"}).'
+  adjudication: 'Spec SC-2 criterion stands — no spec revision. Plan Item 1 instrument amended in place (plan section Re-evaluation record): fixture seeds the incident-discriminating two-repo state (root test-repo PR-less; root/2811-sub-referent wired as the .opencode clone origin carrying the referent merged PR on main); RED observable = unresolved-referent stall while the fixed candidate sits unprocessed. GitBucket repo-creation endpoint verified live (POST /new, fields owner/name/description/isPrivate/initOption; probe repo created and API-confirmed 2026-12-05).'
+  verdict: plan revised in place; cycle continues
+  escalation_posture: 'If the amended RED also fails to observe the failure state, escalate as a spec-scope finding (discriminating surface unobservable in the harness); never absorbed silently.'
