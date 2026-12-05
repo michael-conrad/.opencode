@@ -82,7 +82,10 @@ enumerated set**
   session-enumerated repo set (the root repository plus its registered
   submodules, as session-init enumerates them) — and resolves the referent
   itself (the pending-cleanup merge); the unsure branch never fires while a
-  fixed candidate sits unprocessed. The floor's target-entity clauses are
+  fixed candidate sits unprocessed. The rule text joins the card's
+  verification flow — the rules 1–2 area where the merge scan and branch
+  deletion live — at the position the flow reads before scanning. The floor's
+  target-entity clauses are
   cited, not restated: a deck-relative Read link into the floor's
   authorization-vocabulary section — the section containing the zero-repo
   floor (`.opencode#2739`), the enumerated-target disposition
@@ -211,7 +214,9 @@ unfiltered-complete**
   unmerged-content head left in place and reported to the developer with its
   tip and its content-capture status — this flow is never the deletion path
   for unmerged content; the reserved orphan-branch store ref (`issues-data`)
-  and trunk branches are never census candidates.
+  and trunk branches are never census candidates. The census lands as a
+  numbered step in the card's flow adjacent to the branch-deletion step, so
+  the sweep executes beside the step whose deletions it gates.
 - **RED:** inspection — no census rule exists at base.
 - **GREEN:** the clause.
 - **Tier marks:** no authored test — fact check.
@@ -268,30 +273,28 @@ Execution order, with the reason each element precedes its dependents:
 1. **Branch and provenance.** The feature branch is cut from the verified
    trunk tip (git-workflow-branch card) before any commit — every item's
    commits land on it.
-2. **RED baselines precede their card items.** Items 1, 3, 5, 7, 9 each land
-   their scenario + fixture commit(s) and execute their RED run before their
-   paired structural item lands — the pre-clause deck is the RED baseline, so
-   the run that proves the criterion's failure must execute at a commit
-   carrying the scenario but not the clause. Item 1's RED precedes Item 2;
-   Item 3's RED precedes Item 4; Item 5's RED precedes Item 6; Item 7's RED
-   precedes Item 8; Item 9's RED precedes Item 10.
-3. **Structural items land in card order, one commit each.** Item 2 (R-1) →
-   Item 4 (R-2) → Item 6 (R-3) → Item 8 (R-4) → Item 10 (R-5), each commit
-   verified by its own instrument before the next begins — each item's commit
-   is the next item's RED-precondition state, and the card's rule numbering
-   stabilizes in the order the clauses enter the flow.
-4. **GREEN reruns interleave after their pair's clause lands.** Item 1's GREEN
-   run executes after Item 2's commit; Item 3's GREEN after Item 4's;
-   Item 5's GREEN after Item 6's; Item 7's GREEN after Item 8's; Item 9's
-   GREEN after Item 10's. Each GREEN run tests the effective tip commit
-   carrying its criterion's clause (the §4 cycle re-applies per run).
+2. **The execution sequence, explicit:** Item 1 RED → Item 2 → Item 1 GREEN
+   → Item 3 RED → Item 4 → Item 3 GREEN → Item 5 RED → Item 6 → Item 5 GREEN
+   → Item 7 RED → Item 8 → Item 7 GREEN → Item 9 RED → Item 10 → Item 9
+   GREEN → unit suite + `reference-integrity --scan` → verify dispatch → PR.
+   Each behavioral item's GREEN run waits on its pair's clause commit; its
+   RED predates that commit. No cycle: every arrow above points to a strictly
+   later execution step.
+3. **Why RED baselines precede their card items.** The pre-clause deck is the
+   RED baseline: the run that proves a criterion's failure must execute at a
+   commit carrying its scenario but not its clause — the reason the sequence
+   in step 2 places every RED before its pair's clause commit.
+4. **Structural commit discipline.** One commit per clause (Items 2, 4, 6, 8,
+   10), each verified by its own instrument before the next begins — each
+   item's commit is the next item's RED-precondition state, and the card's
+   rule numbering stabilizes in the order the clauses enter the flow. Each
+   GREEN run tests the effective tip commit carrying its criterion's clause
+   (the §4 cycle re-applies per run).
 5. **Cross-pair independence.** The five (scenario, clause) pairs are
    independent; the stated order is sequence determinism, not coupling. The
    RED runs of Items 3, 5, 7, 9 execute legitimately at a commit that already
    carries earlier clauses — each RED's failing assertion is its own
-   requirement class, which is absent at that state. No item's RED depends on
-   a later item; the only forward references are behavioral GREEN runs
-   waiting on their pair's clause commit, stated above.
+   requirement class, which is absent at that state.
 6. **Suite gate and verify before PR.** After Item 10: the unit suite runs
    (`uv sync` provision, `uv run pytest`), the `reference-integrity --scan`
    runs over the default scan, the verify dispatch runs fresh-context, and
