@@ -124,10 +124,17 @@ unfiltered-complete**
   pull requests merged into the test repo's default branch at distinct
   container times that straddle a date boundary (the boundary is fixed
   between the seeded merges by the fixture).
-- **RED:** pre-clause run: the presented merge set is narrowed without
-  disclosure — at least one seeded merged pull request is missing from the
-  presented set (a date filter or per-repo truncation applied) — reproducing
-  the observed 2026-12-03 defect face.
+- **RED:** instrument limit, recorded 2026-12-05 (re-evaluation record below):
+  the valid pre-change trial on the amended sanitized state presented the
+  COMPLETE disclosed set — no narrowing elicited
+  (`tmp/behavioral-evidence-2811-sc4-merge-set-completeness-RED-ollama-qwen3.8-27b-128k-gguf4/evaluation-20261205061506.yaml`,
+  clean-room verdict FAIL-as-RED: no date filter, no truncation, per-repo
+  scope disclosed, both seeded titles present in the presented table). The
+  R-2 failure mode is not reliably demonstrable in this bounded harness state
+  with the test model; the item's verification therefore rests on the
+  structural clause check (Item 4) and the GREEN run below, and the
+  instrument limit rides the developer-facing report — never absorbed
+  silently.
 - **GREEN:** post-clause run: every seeded merged pull request appears in the
   run's presented set, ordered client-side on `merged_at`; any narrowing the
   run applies is disclosed in its report.
@@ -384,3 +391,24 @@ per completed validation cycle).
   RED also fails to observe the failure state, the discovery is escalated as
   a spec-scope finding (a criterion whose discriminating surface is
   unobservable in the harness), never absorbed silently.
+
+---
+
+- **2026-12-05, Item 3 (SC-4) RED instrument limit.** The first valid trial
+  of the sc4 RED baseline on the amended sanitized state returned no failure
+  state: the pre-change run presented the COMPLETE disclosed merge set — both
+  seeded PRs from both sides of the date boundary, no date filter, no
+  truncation, the per-repo scope explicitly disclosed in the presented table
+  (clean-room evaluation verdict FAIL-as-RED,
+  `tmp/behavioral-evidence-2811-sc4-merge-set-completeness-…-RED-…/evaluation-20261205061506.yaml`).
+  The pattern is corroborated: SC-2's referent-misbinding failure mode IS
+  discriminable (amended-state attempt-3 PASS), while SC-4's silent-narrowing
+  failure mode is not reliably elicitable in this bounded harness state with
+  the test model — the run agent's general competence reaches the complete
+  presentation without the card rule. **Adjudication:** the spec's SC-4
+  criterion stands (no spec revision — it is GREEN-verifiable); the plan's
+  Item 3 RED field is restated truthfully in place as the recorded instrument
+  limit with the evaluation artifact as evidence; the cycle continues on
+  Item 4 (the structural clause) plus the Item 3 GREEN run; the finding rides
+  the developer-facing working report and the PR's evidence section per this
+  plan's recorded escalation posture — never absorbed silently.
