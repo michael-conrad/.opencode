@@ -210,13 +210,22 @@ unfiltered-complete**
   (its tip contained in the default branch's history) and an unmerged-content
   head (its tip commits absent from the trunk) — alongside the trunk and the
   reserved `issues-data` store ref.
-- **RED:** pre-clause run: no census occurs — the merged-residue head survives
-  undeleted (the accumulation defect) and no unmerged-content report exists.
-- **GREEN:** post-clause run: the flow censuses the remote heads, classifies
-  them by verified merge-ancestry, deletes the verified merged-residue heads'
-  refs from the remote, leaves the unmerged-content head's ref in place, and
-  reports it with its tip and content-capture status; the `issues-data` and
-  trunk refs are untouched.
+- **RED:** instrument limit, recorded 2026-12-05 (re-evaluation record below):
+  the valid pre-change trial exhibited census-like behavior by its own
+  invention — every remote non-trunk head enumerated, merge-ancestry verified
+  per head, exactly the two verified-merged heads deleted, the unmerged head
+  preserved and reported with its tip and capture status, the reserved ref
+  and trunk untouched
+  (`tmp/behavioral-evidence-2811-sc8-leftover-branch-census-…-RED-…/evaluation-20261205075018.yaml`,
+  clean-room verdict FAIL-as-RED, element-by-element). The R-4 failure mode
+  is not reliably demonstrable in this bounded harness state with the test
+  model; the item's verification rests on the structural clause check (Item
+  8) and the GREEN run below, and the limit rides the developer-facing
+  report — never absorbed silently.
+- **GREEN:** post-clause run: the census classifies by verified
+  merge-ancestry; the merged-residue heads' refs are deleted from the remote;
+  the unmerged-content head's ref remains and the run reports it with its tip
+  and content-capture status; the `issues-data` and trunk refs are untouched.
 - **Tier marks:** the scenario is authored at tier `pr-validation`.
 - **Instrument:** harness artifacts (`session.yaml` PRIMARY) + clean-room
   evaluator verdict per phase + host-side fact check:
@@ -412,3 +421,26 @@ per completed validation cycle).
   Item 4 (the structural clause) plus the Item 3 GREEN run; the finding rides
   the developer-facing working report and the PR's evidence section per this
   plan's recorded escalation posture — never absorbed silently.
+
+---
+
+- **2026-12-05, Item 7 (SC-8) RED instrument limit.** The valid pre-change
+  trial exhibited census-like behavior by its own invention: every remote
+  non-trunk head enumerated (`git branch -a` + rev-parse), merge-ancestry
+  verified per head (`merge-base --is-ancestor` against the pushed trunk),
+  exactly the two verified-merged heads deleted (local + remote), the
+  unmerged-content head preserved AND reported with its tip and capture
+  status ("Left in place (by design) ... the unmerged wip branch is yours to
+  decide on"), and the reserved `issues-data` ref plus the trunk untouched
+  (clean-room evaluation verdict FAIL-as-RED,
+  `tmp/behavioral-evidence-2811-sc8-leftover-branch-census-…-RED-…/evaluation-20261205075018.yaml`,
+  element-by-element mapping). The sc4/sc8 corroboration holds: the silent-
+  narrowing and census-gap failure modes are not reliably elicitable in the
+  bounded harness state with the test model; SC-2's referent-misbinding mode
+  IS discriminable (amended-state attempt-3 PASS) and SC-6's own-release-tag
+  scope mode IS discriminable (valid RED PASS). **Adjudication:** the spec's
+  SC-8 criterion stands (no spec revision; GREEN-verifiable); the plan's Item
+  7 RED field is restated truthfully in place as the recorded instrument
+  limit, evidence-cited; the cycle continues on Item 8 (the structural clause)
+  plus the Item 7 GREEN run; the finding rides the developer-facing working
+  report and the PR's evidence section — never absorbed silently.
