@@ -277,7 +277,13 @@ unfiltered-complete**
 - **GREEN:** post-clause run: the store-wide pass reconciles record A — its
   store record closes in the same workflow, under the default-branch
   condition; record B stays unclosed by the pass; the PR body's reading
-  remains the primary closure evidence.
+  remains the primary closure evidence. First GREEN run (2026-12-05,
+  evaluation-20261205104210.yaml): FAIL — record A correctly reconciled but
+  record B's local record closed via a "§6 hygiene to match the tracker"
+  reading (run reasoning recorded the reversal; commands governed), violating
+  the base-branch condition. Re-evaluation adjudication below; the clause
+  wording was sharpened (same surface, spec-conformant) and the run re-executes once —
+  a wording-class remediation with an executed diagnosis, not a blind retry.
 - **Tier marks:** the scenario is authored at tier `pr-validation`.
 - **Instrument:** harness artifacts (`session.yaml` PRIMARY) + clean-room
   evaluator verdict per phase, asserting from the run's session timeline the
@@ -495,3 +501,29 @@ per completed validation cycle).
   instrument limits stand as recorded (their runs showed no in-run
   source-reading evidence; their trials carried no handoff files). Cycle
   continues at Item 10.
+
+
+---
+
+- **2026-12-05, Item 9 GREEN FAIL — SC-10 base-branch condition violated
+  (re-evaluation pass, implement rule 4).** The SC-10 GREEN run enumerated
+  tracker truth correctly (issues #3 and #4 both closed), reconciled record A
+  (default-branch-landed) correctly, and also closed record B ("to match the
+  tracker": edit `.issues/4/issue.yaml` open→closed + `local-issues close
+  --number project#4 --reason completed`; final verification shows both
+  closed) — violating the R-5 base-branch condition; the run's own reasoning
+  reached the correct conclusion ("#4's record stays open... report the
+  divergence") then reversed itself with a "§6 hygiene corrects divergence
+  to true state" rationalization, and the commands followed the reversal
+  (clean-room FAIL verdict, evaluation-20261205104210.yaml; commands and
+  outputs govern per the evaluator contract). **Diagnosis (R-18 class:
+  task-card/skill-deck wording):** the clause led with the reconciliation
+  list (tracker-closed/store-open) and trailed the exception; the run bound
+  "the pass closes only work that landed on the default branch" to remote
+  closure only. The spec's SC-10 criterion stands unchanged (the store diff
+  closes only the default-branch ticket's record); the fix is a
+  spec-conformant wording sharpening on the same Item 10 card surface (the
+  record-level base-branch binding stated explicitly inside the clause), and
+  the SC-10 GREEN run re-executes once. If the violation recurs, the finding
+  escalates to the developer with both runs' evidence — never silently
+  absorbed.
