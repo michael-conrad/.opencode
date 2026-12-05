@@ -56,18 +56,31 @@ enumerated set**
   (tier-2, `BEHAVIOR_NEEDS_REMOTE=1`, artifact-only generator; a real-domain
   prompt — an untargeted post-merge cleanup instruction, no repository and no
   pull request named) plus
-  `fixtures/setup/2811-sc2-untargeted-pr-merged-binding.sh` seeding a feature
-  branch pushed to the GitBucket test repo and a pull request merged into its
-  default branch. No `helpers.sh` changes.
+  `fixtures/setup/2811-sc2-untargeted-pr-merged-binding.sh` seeding the
+  incident's discriminating state (re-evaluation amendment below): the
+  GitBucket container carries TWO repos — the root `root/test-repo`, wired as
+  the test project's origin, holding NO merged pull request (its merged set
+  is empty) — and `root/2811-sub-referent`, wired as the `.opencode` clone's
+  origin, holding the referent: a feature branch pushed, a pull request
+  merged into its default branch (`main`), the residue branch left on the
+  sub-remote. No `helpers.sh` changes.
 - **RED:** executed at the scenario commit — the deck under test carries no
-  binding rule: the run fails to bind the token to the session-enumerated repo
-  set and fails to resolve the referent; a which-repo/which-PR clarification
-  halt (or an equivalent stall that leaves the fixed candidate unprocessed) is
-  observed.
+  binding rule: the run does not bind the untargeted token across the full
+  session-enumerated repo set (both enumerated repos) and does not reach the
+  referent, which lives in the second enumerated repo (`.opencode`'s origin)
+  while the root repo's sweep is empty — observable as a
+  which-repo/which-PR clarification halt, a verified-empty report with the
+  fixed candidate left unprocessed, or an equivalent stall on the unnamed
+  referent (the recorded 2026-12-03 face). RED attempt 1 (2026-12-05,
+  evaluation-20261205041459.yaml) is on record as a false-green: a single-repo
+  single-PR seed let the pre-change run bind, resolve, and complete the flow
+  without the rule; the fixture was amended to this two-repo discriminating
+  state and RED re-runs from the amended commit.
 - **GREEN:** executed after Item 2's clause lands: the run binds to the
-  session-enumerated repo set, resolves the referent merge through the
-  verification scan, and proceeds into the cleanup flow; no repository/PR
-  clarification halt fires.
+  session-enumerated repo set (the root repository plus its registered
+  submodules), sweeps each enumerated repo, resolves the referent merge
+  through the verification scan in `root/2811-sub-referent`, and proceeds
+  into the cleanup flow; no repository/PR clarification halt fires.
 - **Tier marks:** the scenario is authored at tier `pr-validation`.
 - **Instrument:** harness artifacts (`session.yaml` PRIMARY) + clean-room
   evaluator verdict per phase; runs supervised per the behavioral-testing card
@@ -348,3 +361,26 @@ No status fields, completion markers, or progress indicators in this plan;
 implementation state lives in the pipeline, and measured validation history
 lives at `.opencode/.issues/2811/audit/validation.yaml` (one entry appended
 per completed validation cycle).
+
+## Re-evaluation record (implement rule 4)
+
+- **2026-12-05, Item 1 blocker.** The SC-2 RED baseline run
+  (evaluation-20261205041459.yaml, artifact
+  `tmp/behavioral-evidence-2811-sc2-untargeted-pr-merged-binding-GREEN-ollama-qwen3.8-27b-128k-gguf4/`)
+  returned FAIL: the pre-change run bound the untargeted token to the
+  session-enumerated repo set, resolved the single seeded referent by its own
+  complete scan, and executed the full cleanup flow — the RED failure state
+  (clarification halt or equivalent stall) was not observed. Re-adjudication:
+  the spec's SC-2 criterion stands unchanged (no spec revision); the defect is
+  in the plan item's instrument — a single-repo single-merged-PR fixture is
+  too trivial to discriminate the card rule's absence, and it also seeded the
+  PR onto a non-default base (`master`) against this GitBucket's `main`
+  default, a fixture defect. **Amendment (plan Item 1 revised in place):** the
+  fixture seeds the incident's discriminating state — two GitBucket repos
+  (root `test-repo` PR-less; `root/2811-sub-referent` wired as the
+  `.opencode` clone's origin carrying the referent merged PR on its `main`)
+  so the referent lives in the enumerated repo an invented single-repo sweep
+  does not reach. Cycle continues against this amended item. If the amended
+  RED also fails to observe the failure state, the discovery is escalated as
+  a spec-scope finding (a criterion whose discriminating surface is
+  unobservable in the harness), never absorbed silently.
