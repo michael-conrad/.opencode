@@ -444,3 +444,33 @@ per completed validation cycle).
   limit, evidence-cited; the cycle continues on Item 8 (the structural clause)
   plus the Item 7 GREEN run; the finding rides the developer-facing working
   report and the PR's evidence section — never absorbed silently.
+
+---
+
+- **2026-12-05, Item 9 (SC-10) RED invalid-attribution finding + instrument
+  limit.** Two findings from the first SC-10 RED trial. (1) **Leak vector —
+  invalid attribution.** The clean-room evaluator traced the run agent's
+  recorded reasoning to the scenario sources INSIDE the test checkout: the
+  agent read my fixture scratch handoff file (`.2811-sc10-tickets`),
+  followed the trail into `fixtures/setup/2811-sc10-…sh` and the behavior
+  script, and its reasoning cited "Per SC-10 of the test: 'Tracker-closed
+  tickets whose store records are open get closed in the same workflow…'" —
+  the R-5 behavior in that run was imported from the scenario text, not
+  invented from the seeded state. The harness's clean-room isolation binds
+  the ORCHESTRATOR→EVALUATOR seam (§6a); scenario sources have historically
+  stayed readable inside the test home — this run demonstrates the vector
+  concretely. (2) **Instrument limit.** The store-closure and census
+  families' failure modes have now failed to elicit three times (SC-4
+  narrowing, SC-8 census, SC-10 closure) while SC-2 (referent misbinding)
+  and SC-6 (backstop scope) DID elicit. **Adjudication:** the spec's SC-10
+  criterion stands (no spec revision); the fixture's leak vector is remediated
+  (the scratch handoff removed; ticket numbers re-derived from the tracker
+  API) and the SC-10 RED re-runs once on the leak-free state — a sanctioned
+  fixture-state remediation, not a blind retry, because the recorded FAIL
+  attribution is provably leak-contaminated; if the leak-free RED still
+  fails to elicit, the instrument limit is confirmed for this family and the
+  finding rides the developer-facing report and the PR's evidence section.
+  No mass re-runs of the already-passed GREEN runs: the criterion-relevant
+  behavior was executed against live remotes in each, and the interpretation
+  note (expectations visible in-repo) is recorded where the evidence is
+  interpreted.
