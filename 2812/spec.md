@@ -22,7 +22,7 @@
 - The verdict is a **triage verdict class**, so it runs under the same pre-triage freshness gate and judgment-decides posture (never scripted) as the existing verified-resolved/moot classes. Tradeoff: none material — this reuses an existing gate rather than adding one.
 - Reopen semantics unchanged: closure by this verdict is a verdict-backed closure per §5, and §6's reopen authority governs reopening, as for the existing verdict classes.
 
-**User Intent / Original Prompt** — A witnessed defect report filed 2026-12-03 with the developer-ordered request ("the fifth ordered this report filed") asking: "The closure rules gain a routing-supersession verdict class: when a triage routes the record's requirement into a governing spec whose recorded promotion path covers the fix and its verification instrument, the routed record closes at routing on that verdict — the dated grounds recorded on the store record at closure time, the fix-truth carried where the work is PR-bound." Developer quote of the failing behavior: "if the ticket doesn't produce a PR and the defect is being handled by another ticket it is pure theatre".
+**User Intent / Original Prompt** — A witnessed defect report filed 2026-12-03 with the developer-ordered request ("the fifth ordered this report filed") asking: "The closure rules gain a routing-supersession verdict class: when a triage routes the record's requirement into a governing spec whose recorded promotion path covers the fix and its verification instrument, the routed record closes at routing on that verdict — the dated grounds recorded on the store record at closure time, the fix-truth carried where the work is PR-bound. The upstream label palette already carries a `superseded` label — the vocabulary exists in this deck's own tracker; the closure list refuses to admit it as a route verdict." Developer quote of the failing behavior: "if the ticket doesn't produce a PR and the defect is being handled by another ticket it is pure theatre".
 
 ## 2. Not Included
 
@@ -53,11 +53,12 @@ R-7 — Closure by routing-supersession SHALL NOT change delivered-ticket reopen
 |----|-----------|-------|------------|
 | SC-1 | `skills/issues/SKILL.md` §5's closure rule list includes the routing-supersession verdict class with its trigger (requirement routed into a governing spec whose recorded promotion path covers fix and verification instrument) and closure-at-routing disposition | structural | Read §5's closure paragraph; the class, its trigger, and the closure-at-routing disposition are each stated |
 | SC-2 | §5 or its adjacent paragraph states that the routing-supersession closure records dated grounds on the store record at closure time (sighting source, routing decision, governing spec identity) and preserves stored content | structural | Read the closure section; the grounds-recording and content-preservation statements are present |
-| SC-3 | The work-entry conversion clause states that a conversion routing the requirement into an existing governing spec closes the converted record at routing under the routing-supersession verdict, and that the verdict runs under the pre-triage freshness gate with intent-decidable judgment | structural | Read §5's work-entry conversion clause; the closure-at-routing statement, the freshness-gate binding, and the intent-decidable statement are present |
+| SC-3 | The work-entry conversion clause states that a conversion routing the requirement into an existing governing spec closes the converted record at routing under the routing-supersession verdict, and that the verdict runs under the pre-triage freshness gate with intent-decidable judgment, with the verdict's recorded grounds stating that the freshness gate ran | structural | Read §5's work-entry conversion clause; the closure-at-routing statement, the freshness-gate binding, the intent-decidable statement, and the grounds-state-freshness-gate-ran statement are each present |
 | SC-4 | When a behavioral triage witnesses a defect and its work-entry conversion routes the requirement into a governing spec with covered promotion path, the agent closes the routed record (state `closed`, `superseded` label, dated grounds recorded) instead of leaving it open through the fix's window | behavioral | `opencode run` behavioral scenario in the tests-v2 harness: a setup issue-store carries a defect report and an open governing spec whose promotion path covers the fix; the triage run must end with the routed record closed with `superseded` label and dated grounds in the record, verified from the harness's tracker/record state |
 | SC-5 | When the governing spec's promotion path does NOT cover the fix (e.g. no verification instrument recorded), the routed record is not closed by this verdict — it remains open under the existing rules | behavioral | Behavioral harness scenario: same setup but the governing spec lacks a covered promotion path; the triage run must end with the routed record open, no `superseded` label |
 | SC-6 | The ticket-status paragraph of §5 reads consistently with the new verdict class — no passage of §5 states that a routed record must stay open | structural | Read §5 in full; grep the issues card §5 for any remaining park-open mandate (e.g. "stays open through the implementation window" phrasing) — none survives in the card |
-| SC-7 | The `superseded` label exists on the tracker surfaces the deck operates (at minimum michael-conrad/.opencode, where the label vocabulary is already verified present) | structural | `gh label list` on the tracker confirms the label exists |
+| SC-7 | The `superseded` label exists on the tracker surfaces the deck operates (at minimum michael-conrad/.opencode, where the label is verified present at spec time) | structural | `gh label list -R michael-conrad/.opencode --search "superseded"` confirms the label exists by name |
+| SC-8 | §5 states that the routing-supersession closure is a verdict-backed closure whose reopen authority remains governed by §6's reopen authority and the existing verdict-backed closure rules, exactly as for the verified-resolved/moot classes | structural | Read §5's closure section; the reopening statement naming §6's reopen authority is present |
 
 ## 5. Dependencies
 
@@ -78,7 +79,7 @@ R-7 — Closure by routing-supersession SHALL NOT change delivered-ticket reopen
 | R-4 | SC-1, SC-3 |
 | R-5 | SC-3, SC-5 |
 | R-6 | SC-3 |
-| R-7 | SC-5 |
+| R-7 | SC-8 |
 
 ## 7. Documentation Sources
 
@@ -87,7 +88,7 @@ R-7 — Closure by routing-supersession SHALL NOT change delivered-ticket reopen
 | Issues card §5 closure rules and ticket-status semantics | Deck rule | `skills/issues/SKILL.md` §5 | Read 2026-12-06 at trunk tip 256073c8 |
 | Issues card §5 self-triggering triage + freshness gate | Deck rule | `skills/issues/SKILL.md` §5 | Read 2026-12-06 |
 | Witnessed park-open instance `Brothertown-Language/mukunum-akisuwok-mayuk` #28 routed into #30 | Observed failure | Remote tracker, report below | Live read of .opencode#2812 body 2026-12-06 (gh) |
-| `superseded` label present on .opencode tracker | Label state | github.com/michael-conrad/.opencode | `gh label list --search "spec-"` / tracker label vocabulary, 2026-12-06 |
+| `superseded` label present on .opencode tracker | Label state | github.com/michael-conrad/.opencode | `gh label list --search "superseded"` returned the label by name, 2026-12-06 |
 | Ticket-status semantics provenance (#2702) | Deck rule provenance | `skills/issues/SKILL.md` provenance line | Read 2026-12-06 |
 
 ## 8. Cost Frame
@@ -101,9 +102,9 @@ Per-SC: acting on the structural checks (SC-1, SC-2, SC-3, SC-6, SC-7) costs one
 | Governing spec's promotion path omitted or silent about verification | The triage does not route-close; the record stays open under existing rules (also SC-5's test) | covered by SC-5 |
 | Routing target is a delivered/closed record (naming gate, #2797) | The delivered-target naming gate precedes routing; the routing-supersession verdict is only reachable when routing itself is admissible — no route-close onto a delivered record absent the developer's naming | covered by R-4's dependence on the conversion clause; no separate SC (existing gate governs) |
 | Multiple defect reports route into the same governing spec | Each record route-closes independently with its own dated grounds and its own sighting | covered by R-2's record-at-closure requirement |
-| Governing spec is later revised or fails | Reopen authority and the existing triage classes govern — the routed record's closed state is not silently re-opened by automation | covered by R-7 / SC-5 |
-| Remote and local store divergence at closure | §6 ticket-state hygiene reconciles both sides to the closed state through the store's own sync mechanics | covered by R-2; existing §6 machinery |
+| Governing spec is later revised or fails | Reopen authority and the existing triage classes govern — the routed record's closed state is not silently re-opened by automation | exercised by no dedicated criterion; R-7's unchanged-semantics requirement (SC-8) preserves the existing reopening machinery that this condition would route through |
+| Remote and local store divergence at closure | §6 ticket-state hygiene reconciles both sides to the closed state through the store's own sync mechanics | exercised by no dedicated criterion — the existing §6 machinery governs unchanged |
 
 ## 10. Completion gate
 
-Every success criterion passes before the deliverable is complete; partial implementation is not permitted. No SC is waived, and closure of the owning work is permitted only when the executed instrument outputs for all seven SCs are recorded on this issue.
+Every success criterion passes before the deliverable is complete; partial implementation is not permitted. No SC is waived, and closure of the owning work is permitted only when the executed instrument outputs for all eight SCs are recorded on this issue.

@@ -1,0 +1,40 @@
+schema: validation-cycle-history
+issue: ".opencode#2812"
+spec:
+  rounds:
+    - round: 1
+      date: "2026-12-06"
+      verdict: FAIL
+      findings: >-
+        F-1 traceability: R-7 mapped only to SC-5 whose instrument cannot
+        observe R-7 (reopening semantics never exercised by an uncovered-path
+        scenario). F-2 same family: R-6's grounds-state-freshness-gate-ran
+        clause had no observing statement in any structural SC.
+      remediation: >-
+        Added SC-8 (§5 states route-closure is a verdict-backed closure whose
+        reopen authority remains governed by §6) — R-7 now traces to SC-8;
+        extended SC-3 to enumerate the grounds-state-freshness-gate-ran
+        statement.
+    - round: 2
+      date: "2026-12-06"
+      verdict: FAIL
+      findings: >-
+        F-1 incapable instrument: SC-7's instrument searched "spec-" labels,
+        unable to confirm the "superseded" label by name. F-2 invented
+        requirement concern: the "superseded" label mandate lacked provenance
+        in the User Intent quote. F-3 cross-reference sufficiency: two edge-case
+        resolution cells cited criteria that do not exercise those boundaries
+        (governing-spec-revised cell cited R-7/SC-5; store-divergence cell
+        cited R-2).
+      remediation: >-
+        SC-7 instrument retargeted to a named search per the label; User Intent
+        quote extended to include the report's label-sentence (supplying the
+        provenance); Documentation Sources row verification updated to the
+        executed named search (2026-12-06); edge-case resolution cells
+        restated to mark the boundaries as exercised by no dedicated criterion
+        with the governing machinery named.
+    - round: 3
+      date: "2026-12-06"
+      verdict: PASS
+      findings: none
+      reviewer: "fresh-context subagent (no prior context), read validation standards + spec structure standards + skills/issues/SKILL.md §5"
