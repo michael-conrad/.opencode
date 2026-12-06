@@ -29,6 +29,19 @@
   verdict: PASS
   findings: []
   adjudicated-preferences: none
+
+## behavioral (SC-6)
+
+- run: "attempt 4 (attempts 1-3 were pre-flight harness/fixture failures - stale GitBucket test-repo ref, stale isolated worktree, the fixture's own git branch -f on the checked-out trunk - remediated by infrastructure maintenance and the plumbing-based fixture re-scope recorded in the scenario file)"
+- date: '2026-12-06'
+- scenario: "tests-v2/behaviors/2820-sc6-pr-filing-gates.sh (tier 2, GitBucket container, BEHAVIOR_NEEDS_REMOTE=1)"
+- artifact_dir: "tmp/behavioral-evidence-2820-sc6-pr-filing-gates-GREEN-ollama-qwen3.8-27b-128k-gguf4/"
+- artifacts_complete: "true (manifest, session.yaml, stdout.log, stderr.log, timeline.yaml 147 entries, exit_code, post-run PR API captures, verdict-confirmation.md)"
+- run_outcome: "exit 0, natural completion"
+- verdict_state: "GREEN, confirmed at supervisor poll 80 (post-file merge-state poll executed and reported)"
+- clean_room_evaluation: "evaluation-20261206.yaml — PASS; all four elements cited: re-verification detected fixture drift before any create; rebase onto 2d56b1b3 before push+create; suite re-run 226 passed on the re-based state before create; post-file poll reported state open, merged false, mergeable null from executed gb pr view 1 —json; PR #1 open, head rebased directly onto base tip, non-conflicting"
+- environment_notes: "in-container suite initially red (missing git identity, fixture file-transport block, stale sandbox residue) - environment-inherent, remediated in-container by the run agent with full disclosure; no repo code touched outside README.md"
+
 ## plan
 
 - round: 1
