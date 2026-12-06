@@ -2,12 +2,12 @@
 name: git-workflow-pr
 description: "Load before opening any pull request, preparing work for review, or updating an existing PR — in any repo, whenever PR-boundary authorization arrives or the work reaches the review boundary. PRs are for completed and fully tested work; partial PRs require explicit special authorization. Squash the branch's work to one reviewable commit per issue, write a PR body with summary and executed-test evidence, then HALT — humans merge, never the agent."
 license: MIT
-provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; tag-pushed gate + bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760
+provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; tag-pushed gate + bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760; remote-trunk re-verification + post-create observation/repair mandate, .opencode#2820
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; #2509 stacked-PR definition; #2519 PR-completion invariant; release PRs are parent-repo artifacts, .opencode#2592; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; merge+approval boundary and completion-gate check, .opencode#2668; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; issues-data remediation-first clause, .opencode#2681; tag-pushed gate + Submodule-bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760 -->
+<!-- Provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; #2509 stacked-PR definition; #2519 PR-completion invariant; release PRs are parent-repo artifacts, .opencode#2592; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; merge+approval boundary and completion-gate check, .opencode#2668; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; issues-data remediation-first clause, .opencode#2681; tag-pushed gate + Submodule-bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760; remote-trunk re-verification + post-create observation/repair mandate, .opencode#2820 -->
 
 # git-workflow-pr
 
@@ -149,6 +149,21 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    (the term contrast, the precedent stance, the scope boundary, the
    companion disposition) before creation, and PR creation is blocked until
    every intersecting PR is dispositioned.
+   (i) **Remote-trunk-tip re-verification (on every filing):** before the
+   create command, on every filing, the creating agent fetches the base
+   (trunk) branch's remote tip from the origin remote (`git fetch origin`),
+   compares it against the branch's base state — the trunk tip the branch was
+   created or last rebased on — and on drift either blocks creation, halting
+   with the drift evidence, or rebases the branch onto the fetched tip before
+   creating. A branch whose base sits behind a moved trunk at the file moment
+   is never the state a PR is created from.
+   **Evidence re-establishment on rebase:** a rebase under this item
+   re-establishes the checklist's evidence against the re-based state — the
+   test-suite run (item (b)) is re-executed after the rebase, red blocking
+   creation under item (b)'s own rule — and no checklist item's recorded
+   evidence is carried across a state change that invalidates its subject
+   matter: the filing's evidence reflects the branch state at the create
+   command, not at an earlier step.
 3. **Shape.** A stacked PR is **one PR against the trunk containing one
    squashed commit per issue ticket** — the body closes every stacked issue.
    **Term contrast:** the wider ecosystem's "stacked pull requests" pattern —
@@ -264,9 +279,31 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
     equivalents), no approving review is created in pending form — a pending
     approving review discovered is deleted, not submitted. Comment-only and
     request-changes reviews remain permitted. These are structural
-    boundaries: no authorization reaches them. Notify and stop; update
-    the PR only on review feedback or on submodule pointer movement under
-    §2(g)'s currency rule — the two permitted update triggers, no others.
+    boundaries: no authorization reaches them.
+   **Post-create observation mandate:** promptly after the create command
+   succeeds, the filing agent polls the filed PR's merge state through the
+   platform CLI — on GitHub, `gh pr view <N> --json mergeable,mergeStateStatus,statusCheckRollup`
+   (mergeable, mergeStateStatus, and checks) or the platform's equivalent
+   fields — and reports the observed state to the developer: the state is
+   reported from the executed poll, never assumed from the filing. After any
+   follow-up push to the PR's branch, the poll is re-run and the observed
+   state reported again.
+   **Repair on a defective observed state:** a defective observed state —
+   mergeable `CONFLICTING`, mergeStateStatus `DIRTY`, or a red check — opens
+   the named repair path, run on the filing agent's own filed PR before the
+   notify-and-stop, in order: (1) rebase the branch onto the fetched trunk
+   tip; (2) re-run the invalidated pre-create checks per rule 2's evidence
+   re-establishment duty; (3) update the branch with
+   `git push --force-with-lease` under rule 3's scoped branch rewrite
+   conditions (the agent's own branch, unmerged, no other party holding it);
+   (4) update the PR body where its stated state changed; (5) re-poll the
+   merge state and report the observed post-repair state. The defective
+   observation is the third permitted update trigger under this rule's
+   freeze — alongside review feedback and submodule pointer movement —
+   opening exactly the named steps, no others. Notify and stop; update
+    the PR only on review feedback, on submodule pointer movement under
+    §2(g)'s currency rule, or under the defective-state repair above —
+    the three permitted update triggers, no others.
 7. **Completion-gate check.** At work completion — before the PR-prep step —
     audit the session record: the work's own record shows no performed merge,
     no submitted approving review, and no pending approving review left
