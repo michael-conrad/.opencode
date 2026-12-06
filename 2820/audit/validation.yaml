@@ -1,0 +1,31 @@
+# Validation loop history — .opencode#2820 (spec)
+
+## spec
+
+- round: 1
+  date: '2026-12-06'
+  reviewer: fresh-context sub-agent dispatch
+  verdict: FAIL
+  findings:
+    - class: fabricated-claims (current-state assertion)
+      criterion: Root Cause freshness-gate grounds (the recorded-pointer SHA)
+      detail: 'The grounds named the parent''s recorded pointer as 7646eecb — false: the parent HEAD tree and index record 81ac6934; a pickaxe over all history finds no ref that ever recorded 7646eecb (that SHA was the feature-branch checkout state the gate''s submodule-status row showed).'
+      classification: finding
+      remediation: 'Grounds rewritten to the verified state: checkout parked on feature-branch tip 7646eecb at gate time, fast-forwarded to the trunk tip c8318fa6; the parent''s recorded gitlink 81ac6934 differs — the sanctioned pointer-drift state. Remediation re-verified directly (ls-tree, ls-files, pickaxe).'
+    - class: fabricated-claims / cross-reference-sufficiency
+      criterion: the .opencode#2267 closure characterization (three occurrence sites)
+      detail: 'The spec called 2267 closed-with-delivered-work / a delivered spec; the record states close_reason not_planned, sweep verdict CLOSE-MOOT, work never delivered — Step 7.2 was the pre-existing surface 2267 targeted, not a delivery.'
+      classification: finding
+      remediation: 'All three sites rewritten to the record''s own state (moot-closed, target surfaces removed by the restructure, never delivered); the route-into-record alternative''s grounds re-stated on class-mismatch and removed-surface, dropping the mis-keyed delivered-record naming-gate framing.'
+    - class: fabricated-claims / cross-reference-sufficiency
+      criterion: the original-report persistence claim
+      detail: 'User Intent asserted the full record persists in the local issue.yaml; that file''s body field was an empty stub — the record-set mirror had not been populated by the mirror-repair registration.'
+      classification: finding
+      remediation: 'The record''s persistence home re-stated: the report''s full text preserved verbatim at 2820/original-report.md (the store''s house pattern, #2811 precedent) as part of the conversion; the documentation row re-pointed; the body mirror populated in the same workflow after the passed verdict.'
+  adjudicated-preferences: none
+- round: 2
+  date: '2026-12-06'
+  reviewer: fresh-context sub-agent dispatch, full artifact re-read from disk
+  verdict: PASS
+  findings: []
+  adjudicated-preferences: none

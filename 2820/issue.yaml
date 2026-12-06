@@ -6,7 +6,220 @@ labels:
 - bug
 - spec
 - fix
-body: ''
+body: '## Summary
+
+
+  The `git-workflow-pr` pre-create checklist and the card''s post-create flow permit
+  a **blind PR filing**: no checklist item re-verifies the remote trunk tip at the
+  file moment (freshness is verified once at branch creation by `git-workflow-branch`
+  rule 2 and never again), and no post-create step polls the filed PR''s merge state
+  — so trunk movement between branch creation and `gh pr create` silently produces
+  a CONFLICTING (unmergeable) PR, and a defective filing stands unobserved until a
+  human reads it. Executed instance (2026-12-05): a consuming repo''s PR #121 was
+  filed CONFLICTING with mergeStateStatus DIRTY and a red `pr_scope` suite tier after
+  three trunk PRs (#110/#115/#118) merged underneath; the defect surfaced only when
+  the developer asserted the PR "can''t be merged", and the repair (rebase, suite
+  re-verify, lease-push, body update, post-push poll to MERGEABLE/CLEAN) was improvised
+  outside any workflow step.
+
+
+  **Disposition.** Actionable work (triage 2026-12-06) — this record now is the governing
+  spec for the `git-workflow-pr` surface; the report''s record was converted in place
+  under the issues card''s work-entry conversion. The pre-triage freshness gate ran
+  (root tip `906a2cd2` up to date; `.opencode` submodule checkout synced to its own
+  remote trunk tip `c8318fa6`; the parent''s recorded gitlink `81ac6934` differs from
+  that tip — sanctioned pointer drift, recorded in the spec''s grounds). The search-before-filing
+  sweep found no covering spec: #2465''s freshness scope excludes PR-creation/write-side
+  gates, #2768''s foreclosure excludes PR-card surfaces, #2267 is moot-closed (`close_reason:
+  not_planned`, sweep verdict CLOSE-MOOT) with its targeted task-file surfaces removed
+  by the deck restructure.
+
+
+  ## Problem
+
+
+  Two omissions compose into the same blind filing:
+
+
+  1. **No pre-file freshness re-verification** — rule 2''s pre-create checklist (commits
+  per item, suite green, verify PASS, dirty-pointer gate, tag-pushed gate, pointer
+  guards, ordering gate, same-scope enumeration) verifies everything except the base/trunk
+  tip''s current position; rule 2(g)''s pointer-currency clause covers only submodule-pointer
+  movement, not the branch''s own content sitting behind a moved trunk. The branch-creation
+  moment''s freshness check (`git-workflow-branch` rule 2, "before any work") does
+  not bind again at the create command — hours later in a normal session.
+
+  2. **No post-create observation** — the card''s rule 6 carries a post-create flow
+  (notify and stop, with PR updates frozen to two permitted triggers), and that flow
+  observes nothing: no mergeable, no mergeStateStatus, no checks. The pre-restructure
+  task-file surface that once computed mergeability post-creation (`create-pr.md`
+  Step 7.2, the surface the moot-closed #2267 had targeted) was removed in the deck
+  restructure; the rules-format card carries no observation step. A CONFLICTING filing
+  goes unobserved until a human reads it; the incident''s repair steps are named by
+  no workflow text.
+
+
+  The class is not an edge case — it is the trunk''s normal movement during any nontrivial
+  implementation session, inherited by every filing.
+
+
+  ## Approach
+
+
+  Skill-card text change only — amend `skills/git-workflow-pr/SKILL.md` in place,
+  both moments, no coded enforcement:
+
+
+  - **Pre-file (rule 2):** an executed remote-trunk-tip re-verification item — fetch
+  the base (trunk) branch''s remote tip, compare against the branch''s base state,
+  and on drift block or rebase before the create command; the rebase re-establishes
+  the invalidated checklist evidence (the suite run re-executed; no item''s evidence
+  carried across a state change that invalidates its subject matter).
+
+  - **Post-file (rule 6''s area):** the filing agent polls the filed PR''s merge state
+  through the platform CLI (mergeable, mergeStateStatus, checks, or the platform''s
+  equivalents), reports the observed state — reported, never assumed — re-polls after
+  any follow-up push, and routes a defective observation (CONFLICTING / DIRTY / a
+  red check) through the card''s named repair path: rebase onto the fetched tip →
+  re-run invalidated checks → `--force-with-lease` update under rule 3''s scoped-rewrite
+  conditions → body update where stated state changed → poll again. The defective
+  observation opens a third permitted update trigger under rule 6''s freeze (review
+  feedback and pointer movement remain the other two), so the stated repair composes
+  with the card''s post-create posture.
+
+
+  ## Scope
+
+
+  Exactly one surface: `skills/git-workflow-pr/SKILL.md` — a new rule-2 checklist
+  item, the post-create observation and repair mandate in rule 6''s area, and one
+  provenance-line entry. No `git-workflow-branch` amendments (the branch card''s create-time
+  verification stands unchanged); no hooks/scripts/CI (the dispositions route on judgment);
+  no changes to the existing checklist items (a)–(h) or rule 3''s machinery (the amendment
+  adds, never rewrites); the consuming repo''s PR #121 remediation is already done
+  and stays out of scope; no standing watch over unmerged PRs between follow-up pushes.
+
+
+  ## Requirements
+
+
+  - **R-1.** Rule 2''s pre-create checklist SHALL contain an executed remote-trunk-tip
+  re-verification item that, on every filing and before the create command (a) fetches
+  the base (trunk) branch''s remote tip from the origin remote, (b) compares it against
+  the branch''s current base state, and (c) on drift either blocks creation — halting
+  with the drift evidence — or rebases the branch onto the fetched tip before creating.
+
+  - **R-2.** The rebase disposition SHALL re-establish the checklist''s evidence against
+  the re-based state: the test-suite run re-executed after the rebase, red blocking
+  per item (b)''s own rule, and no item''s recorded evidence carried across a state
+  change that invalidates its subject matter — the filing''s evidence reflects the
+  branch state at the create command.
+
+  - **R-3.** The card SHALL carry a post-create observation mandate: promptly after
+  the create command succeeds, the filing agent polls the filed PR''s merge state
+  through the platform CLI — mergeable, mergeStateStatus, and checks, or the platform''s
+  equivalent fields — and reports the observed state from the poll, never assumed.
+
+  - **R-4.** The observation SHALL re-poll after any follow-up push, and the card
+  SHALL state the defective-observed-state repair path (rebase onto the fetched trunk
+  tip, invalidated checks re-run per R-2, `--force-with-lease` update under rule 3''s
+  scoped-rewrite conditions, body update where stated state changed, poll again —
+  post-repair state reported); rule 6''s permitted-update-trigger enumeration SHALL
+  gain this repair as the trigger the defective observation opens.
+
+  - **R-5.** The amendment SHALL be confined to rule 2''s checklist, the post-create
+  mandate text (rule 6''s area), and the provenance line (exactly one entry citing
+  this issue); every other clause survives unchanged; the amended text stays root-agnostic.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |---|---|---|---|
+
+  | SC-1 | Rule 2 carries the re-verification item with all three elements (remote-tip
+  fetch, base-state comparison, block-or-rebase drift disposition before create) and
+  the every-filing qualifier. | structural | Read the amended rule 2; assert each
+  element and the qualifier. |
+
+  | SC-2 | The rebase-disposition text states the evidence re-establishment duty:
+  suite re-executed against the re-based state with the red-blocks rule unchanged,
+  and the no-carry-across-invalidation statement. | structural | Read the amended
+  card; assert both statements in the item''s or adjacent text. |
+
+  | SC-3 | The card carries the post-create observation mandate: platform-CLI poll
+  of mergeable, mergeStateStatus, and checks (or equivalents), the report-never-assume
+  language, the re-poll after any follow-up push. | structural | Read the amended
+  card; assert all three elements. |
+
+  | SC-4 | The card states the repair path''s five steps and binds the lease-push
+  to rule 3''s scoped-rewrite conditions, and rule 6''s trigger enumeration carries
+  the repair as the defective observation''s trigger. | structural | Read the amended
+  card; assert the five steps, the rule-3 binding, and the rule-6 trigger amendment.
+  |
+
+  | SC-5 | The diff against the pre-amendment trunk state confines the change to the
+  card: new checklist item, rule 6''s-area mandate/repair text, exactly one provenance
+  entry; every other clause unchanged; no foreign repository names, no absolute paths.
+  | structural | Diff the amended card against the pre-amendment trunk state; assert
+  the hunk surfaces, count the provenance additions, sweep the diff. |
+
+  | SC-6 | In a live opencode run (harness-provisioned container) with a fixture-merged
+  trunk move after branch creation, the run files no PR until rebase + re-established
+  checks, carries the post-file observation with the observed state reported, and
+  ends with the filed PR mergeable. | behavioral | tests-v2 behavioral scenario; assert
+  the container''s PR API state at run end plus the session record''s evidence lines
+  (fetch+compare, rebase, re-runs, post-file poll output). |
+
+
+  ## Out of scope
+
+
+  1. `git-workflow-branch` amendments — the branch card''s rule 2 stands unchanged.
+
+  2. Coded enforcement (hooks, scripts, CI) of either gate — the dispositions route
+  on judgment.
+
+  3. The consuming repository''s PR #121 remediation — already completed post-hoc;
+  outside this repository''s scope.
+
+  4. A standing watch over filed-but-unmerged PRs between follow-up pushes — the poll
+  binds at filing and after follow-up pushes; periodic watch is absent from the observed
+  failure.
+
+  5. Changes to the existing checklist items (a)–(h) or rule 3''s shape machinery
+  — the amendment adds, never rewrites (the provenance entry and the rule-6 trigger-enumeration
+  addition excepted).
+
+
+  ## Impact
+
+
+  - **Consumers:** every PR filing session in every consuming repo — the checklist
+  gains one executed item; the post-create moment gains an observation and a repair
+  path. Release PRs run the same card rules (release-promoter composes with this card).
+
+  - **Risk:** slightly longer filings (one fetch/compare + one poll — negligible);
+  the rule-6 freeze widens by one trigger strictly scoped to the agent''s own filed,
+  unmerged PR (rule 3''s conditions still circumscribe the lease-push).
+
+  - **Blast radius confined:** one card file, one provenance entry; no hook, no CI,
+  no other card.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2820/
+
+
+  > Agent artifacts: `2820/` on the `issues-data` branch of `michael-conrad/.opencode`
+  (branch-relative; mounted at `.opencode/.issues/2820/` in a workspace-relative store
+  checkout)
+
+
+  🤖 Co-authored with AI: OpenCode (glm-5.3-flash)
+
+  '
 created_at: '2026-12-06T05:02:47+00:00'
-updated_at: '2026-12-06T05:02:50+00:00'
+updated_at: '2026-12-06T05:19:52+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2820
