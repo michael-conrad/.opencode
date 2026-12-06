@@ -66,8 +66,14 @@ REMOTE_REPO_MISMATCH = "remote-repo-mismatch"
 
 # Tracker issue URL shape a record's remote_url must parse to be resolvable
 # (locally decidable facts only — the sweep never contacts a remote API).
+# Accepts every URL the tool's own `url` command emits (.opencode#2817 R-1):
+# the bare-host shape and host-mapped context-path shapes — owner and
+# repository are the two path segments immediately before
+# /issues/<digits>; the prefix between host and that tail is opaque
+# (zero or more path segments). Trailing slash and http/https stay
+# tolerated exactly as before.
 _TRACKER_ISSUE_URL_RE = re.compile(
-    r"^(?:https?://[^/]+/)([^/]+)/([^/]+?)/issues/(\d+)/?$"
+    r"^(?:https?://[^/]+/)(?:[^/]+/)*?([^/]+?)/([^/]+?)/issues/(\d+)/?$"
 )
 
 
@@ -234,7 +240,7 @@ def cmd_validate_yaml(args: argparse.Namespace) -> None:
                 continue
             errors.extend(_scan_issue_dir_errors(entry, expected_slug=expected_slug))
     for rel, error_class in errors:
-        print(f"{_resolve_repo_name()}/{rel}: {error_class}")
+        print(f"{_store_repo_qualifier(Path.cwd())}/{rel}: {error_class}")
     if errors:
         sys.exit(1)
 
@@ -1966,6 +1972,26 @@ def cmd_search(args: argparse.Namespace) -> None:
 
 def _resolve_repo_name() -> str:
     return PROJECT_DIR.resolve().name
+
+
+def _store_repo_qualifier(cwd: Path) -> str:
+    """Qualifier naming the repo that owns the cwd's ``.issues`` store.
+
+    .opencode#2817 R-3: an unqualified validate-yaml invocation scans the
+    cwd's store, so each finding is labeled with that store's own repo
+    qualifier — never the deck-holding ``PROJECT_DIR``'s name, which
+    misattributed child-store findings to the root store. Resolves the
+    basename of the invocation cwd's repository top level, falling back
+    to the cwd's own name when git metadata is unresolved (read-only
+    subprocess; no remote contact).
+    """
+    result = subprocess.run(
+        ["git", "-C", str(cwd), "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True, timeout=15,
+    )
+    if result.returncode == 0 and result.stdout.strip():
+        return Path(result.stdout.strip()).name
+    return cwd.name
 
 
 def _print_available_repos() -> None:
