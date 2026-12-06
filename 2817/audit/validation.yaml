@@ -1,21 +1,35 @@
-# Validation loop history — .opencode#2817 (spec)
-
-## spec
-
-- round: 0
-  date: '2026-12-04'
-  reviewer: writer duty-of-care self-pass (pre-dispatch, spec card rule 7 hygiene)
-  verdict: remediations-only
-  findings:
-    - class: parent-report wording mismatch (pre-dispatch duty-of-care)
-      criterion: R-3/SC-4
-      detail: 'Drafting initially mis-stated the observed qualifier failure as unqualified-invocation-only; the parent report (update 2026-12-03) observed child/unqualified invocations labeling NewsRxUI findings with the root qualifier rss/.'
-      classification: finding
-      remediation: 'R-3/SC-4 restated to the any-invocation-scope form in both the local spec and the remote body before the dispatch; the remote body was re-edited in place (gh issue edit) after the restatement and the local mirror re-synchronized.'
-  adjudicated-preferences: none
-- round: 1
-  date: '2026-12-04'
-  reviewer: fresh-context sub-agent dispatch
-  verdict: PASS
-  findings: []
-  detail: 'Zero findings. Structure-standard conformance verified section by section (six-field preamble, SC table columns, bidirectional traceability, sources table, cost frame, edge cases, completion gate). Current-state claims verified against the tree: _TRACKER_ISSUE_URL_RE (tools/local-issues:69-71) matches the quoted bare-host pattern; single consumer _scan_identity_errors (:2283-2290) classifies against the origin-derived slug; _remote_browser_base (:2167) emits the mapped base; host-maps conf carries the quoted mapping; test suite directory present with 23 modules; parent AGENTS.md build/test commands confirmed; the current-genuinely-rejects (RED) and tolerance edge cases verified true; no other remote_url parsing consumer exists. Parent-report quotes verified verbatim; labeler root mechanism independently confirmed in code (_resolve_repo_name -> PROJECT_DIR.name). All four instruments runnable pytest checks observing the guarded failures. Repo-boundary containment both prongs hold.'
+plan:
+  - round: 1
+    date: '2026-12-06'
+    reviewer: 'ses_db418a2a9ffe2agFetStTKk058'
+    verdict: FAIL
+    findings:
+      - class: 'factual error in RED account (class 7 family)'
+        classification: finding
+        ground: >-
+          Item A's RED stated all five asserted URL shapes fail before the
+          change; only the context-path shapes (one-segment, multi-segment,
+          trailing-slash) fail pre-change — the two bare-host shapes already
+          match with correct tail groups (verified against
+          `_TRACKER_ISSUE_URL_RE`, tools/local-issues:69).
+        remediation: >-
+          Item A's RED restated: context-path assertions carry the RED; the
+          bare-host assertions enter as passing guards against bare-host
+          regression.
+  - round: 2
+    date: '2026-12-06'
+    reviewer: 'ses_db41756dfffevAOr56Zsem487Y'
+    verdict: PASS
+    findings: []
+    detail: >-
+      Zero-finding verdict; the reviewer verified the coverage bidirectionally
+      (four SCs ↔ four items), confirmed ordering acyclic with ephemeral
+      scratch RED runs grounding Items B/C pre-fix, verified factual grounding
+      against the live tool source (regex at :69, `_scan_identity_errors`
+      fall-through at :2283, `_resolve_repo_name`/`PROJECT_DIR` at :237/:1968,
+      cwd-relative sweep at :228–231, `_remote_browser_base` at :2167 and the
+      committed host-map), confirmed instruments runnable through the parent
+      repo's canonical pytest command, and checked both standards references
+      for conformance. Loop exits at round 2.
+    loop:
+      state: 'exited — PASS at round 2'

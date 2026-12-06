@@ -1,10 +1,9 @@
 title: '[SPEC] local-issues: record-identity regex rejects the tool''s own emitted
   context-path URLs; findings qualifier misattribution'
-status: open
+status: closed
 labels:
 - spec
 - fix
-- needs-approval
 body: "## Problem\n\nThe `local-issues` record-identity parser rejects the tool's\
   \ own canonical\nURL emission, and the validator's findings labeler misattributes\
   \ findings\nacross repos in a composed multi-store layout.\n\n- **Identity regex\
@@ -85,6 +84,8 @@ body: "## Problem\n\nThe `local-issues` record-identity parser rejects the tool'
   \ (branch-relative; mounted at `.opencode/.issues/2817/` in a workspace-relative\
   \ store checkout)\n\n\U0001F916 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)\n"
 created_at: '2026-12-04T18:58:45+00:00'
-updated_at: '2026-12-04T19:02:29+00:00'
+updated_at: '2026-12-06T15:41:25+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2817
 phase: spec
+closed_at: '2026-12-06T15:41:25+00:00'
+close_reason: completed
