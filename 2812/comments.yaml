@@ -1,1 +1,14 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict (work-entry conversion, 2026-12-06): actionable deck-governance
+    defect — converted in place into the governing spec (spec.md at 2812/, rounds
+    1-3 in audit/validation.yaml, PASS zero findings). Freshness gate ran: both session-enumerated
+    repos pulled to remote trunk tips (root 906a2cd, .opencode 256073c, local main
+    == origin/main both); submodule checkout governed by its own trunk tip; sanctioned
+    recorded-pointer drift at .opencode noted in grounds and not resolved (resolution
+    rides with real parent-repo changes). Search-before-filing: no existing spec covers
+    the routing-supersession closure verdict class (#2162 excludes terminal states;
+    #2185 a different gate). Store push wedge found during init (remote rejected stale
+    expectation — remote already carried local commits) — repaired on discovery, sync
+    clean.'
+  timestamp: '2026-12-06T15:53:35+00:00'
