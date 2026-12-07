@@ -1,6 +1,6 @@
 title: '[SPEC] Closure verdict class routing-supersession: routed, PR-less defect
   records close at routing'
-status: open
+status: closed
 labels:
 - needs-approval
 - skills
@@ -8,5 +8,5 @@ labels:
 - deck-behavior
 body: ''
 created_at: '2026-12-06T15:46:55+00:00'
-updated_at: '2026-12-06T15:53:32+00:00'
+updated_at: '2026-12-07T14:25:42+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2812
