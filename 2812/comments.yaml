@@ -12,3 +12,14 @@ comments:
     expectation — remote already carried local commits) — repaired on discovery, sync
     clean.'
   timestamp: '2026-12-06T15:53:35+00:00'
+- type: internal
+  body: 'Triage verdict (2026-12-06): actionable work — governing spec already drafted
+    in place via work-entry conversion (2026-12-06); record reads as the spec on local
+    store and remote tracker. Freshness gate ran: both session-enumerated repos pulled
+    to remote trunk tips; submodule .opencode checkout at trunk tip 256073c8 (the
+    spec cited tip), no pointer drift. Citation re-verification: issues card §5 closure
+    list confirmed without a routing-supersession class at 256073c8; superseded label
+    confirmed present on michael-conrad/.opencode via gh label list. Verdict: spec
+    draft stands, awaiting developer approval (needs-approval per ticket-status semantics);
+    no closure, no re-route, no further spec.'
+  timestamp: '2026-12-07T03:23:53+00:00'
