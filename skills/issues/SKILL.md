@@ -117,8 +117,24 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
     content awaiting developer approval and is removed on approval or
     supersession — a verified-complete deliverable never keeps it. Issue
     closure follows delivered work (post-merge cleanup), an
-   evidence-backed verified-resolved/moot triage verdict, or explicit
-   developer instruction — never closure to tidy up. The triage path is
+   evidence-backed verified-resolved/moot triage verdict, an evidence-backed
+   routing-supersession triage verdict — when a triage (work-entry
+   conversion, this section's own mechanism) routes the record's requirement
+   into a governing spec whose recorded promotion path covers the fix and its
+   verification instrument, the routed record closes at routing on that
+   verdict — or explicit developer instruction — never closure to tidy up.
+   The routing-supersession verdict records its dated grounds on the store
+   record at closure time — the sighting's date and source, the routing
+   decision, and the governing spec's identity — and applies the tracker's
+   existing `superseded` label to the closed record (local record labels and
+   the remote tracker twin, reconciled in the same closure workflow), so the
+   closed record's
+   citations remain resolvable and the closure is evidence-anchored, not a
+   tidy-up; closure never deletes store content — the record's sighting,
+   dated grounds, and routing decision survive closure intact. Closure by
+   this verdict is a verdict-backed closure: reopening the closed record
+   remains governed by §6's reopen authority and the existing verdict-backed
+   closure rules, exactly as for the verified-resolved/moot classes. The triage path is
    self-triggering: when a ticket's deliverables are verifiably complete on
    dated evidence (executed instrument outputs matching the ticket's
    success-criteria outcomes) and the developer names that state or asks why
@@ -181,7 +197,19 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    report's requirement into that existing spec in place — amended or
    extended under the spec card's revision discipline, or this clause's
    conversion mechanics — instead of filing a new spec record when a match
-   exists. The conversion's triage runs the §5 pre-triage freshness gate
+   exists. When the conversion routes the requirement into the governing
+   spec in place — the routed record being the bug-report record that
+   carried the requirement — the routing-supersession closure fires: the
+   converted record closes at routing under the routing-supersession
+   verdict rather than parking open through the fixing spec's implementation
+   window, provided the routing target is an open (not delivered or
+   delivered-closed) record per the delivered-target naming gate below. The
+   routing-supersession verdict is intent-decidable — the triage judgment
+   decides whether the governing spec's promotion path genuinely covers the
+   fix and its verification instrument; no script or token heuristic decides
+   it — and it runs under the §5 pre-triage freshness gate, its recorded
+   grounds stating that the freshness gate ran. The conversion's triage
+   runs the §5 pre-triage freshness gate
    before rendering its verdict, and the conversion record's grounds state
    that the freshness gate ran.
    **Delivered-target naming gate (.opencode#2797).** When the

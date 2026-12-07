@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 michael-conrad
+# SPDX-License-Identifier: MIT
+# Provenance: AI-generated fixture (.opencode#2812 SC-5 scenario)
+#
+issue_number: 9104
+title: '[BUG] changelog generator emits a duplicate section for tagless repos'
+status: open
+labels:
+- bug
+created_at: '2026-12-05T00:00:00Z'
+updated_at: '2026-12-05T00:00:00Z'
