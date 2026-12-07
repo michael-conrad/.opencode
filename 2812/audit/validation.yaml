@@ -1,40 +1,62 @@
-schema: validation-cycle-history
-issue: ".opencode#2812"
-spec:
-  rounds:
-    - round: 1
-      date: "2026-12-06"
-      verdict: FAIL
-      findings: >-
-        F-1 traceability: R-7 mapped only to SC-5 whose instrument cannot
-        observe R-7 (reopening semantics never exercised by an uncovered-path
-        scenario). F-2 same family: R-6's grounds-state-freshness-gate-ran
-        clause had no observing statement in any structural SC.
-      remediation: >-
-        Added SC-8 (§5 states route-closure is a verdict-backed closure whose
-        reopen authority remains governed by §6) — R-7 now traces to SC-8;
-        extended SC-3 to enumerate the grounds-state-freshness-gate-ran
-        statement.
-    - round: 2
-      date: "2026-12-06"
-      verdict: FAIL
-      findings: >-
-        F-1 incapable instrument: SC-7's instrument searched "spec-" labels,
-        unable to confirm the "superseded" label by name. F-2 invented
-        requirement concern: the "superseded" label mandate lacked provenance
-        in the User Intent quote. F-3 cross-reference sufficiency: two edge-case
-        resolution cells cited criteria that do not exercise those boundaries
-        (governing-spec-revised cell cited R-7/SC-5; store-divergence cell
-        cited R-2).
-      remediation: >-
-        SC-7 instrument retargeted to a named search per the label; User Intent
-        quote extended to include the report's label-sentence (supplying the
-        provenance); Documentation Sources row verification updated to the
-        executed named search (2026-12-06); edge-case resolution cells
-        restated to mark the boundaries as exercised by no dedicated criterion
-        with the governing machinery named.
-    - round: 3
-      date: "2026-12-06"
-      verdict: PASS
-      findings: none
-      reviewer: "fresh-context subagent (no prior context), read validation standards + spec structure standards + skills/issues/SKILL.md §5"
+schema: validation-record
+issue: .opencode#2812
+spec: /home/muksihs/git/opencode-config/.opencode/.issues/2812/spec.md
+plan: /home/muksihs/git/opencode-config/.opencode/.issues/2812/plan.md
+validated_at: '2026-12-07T05:50:00Z'
+validated_by: implement session after items 1-8 (fresh-context plan validator PASS first; verify dispatch follows this record)
+branch: feature/2812-routing-supersession-close
+base_tip: 256073c8d702918cbbba340635b7755dd55ebae3
+loop: 1
+criteria:
+- id: SC-1
+  class: structural
+  verdict: PASS
+  instrument: grep/read over skills/issues/SKILL.md §5 closure paragraph
+  evidence: "§5 closure rule list names the routing-supersession triage verdict class with its trigger (requirement routed into a governing spec whose recorded promotion path covers the fix and its verification instrument) and the closure-at-routing disposition; commit df4554701. Card reference-integrity PASS over the file at each commit."
+- id: SC-2
+  class: structural
+  verdict: PASS
+  instrument: grep/read over §5
+  evidence: "grounds-recording statement present (sighting date+source, routing decision, governing-spec identity) plus 'closure never deletes store content' preservation sentence (commit 64f60ea8f)."
+- id: SC-3
+  class: structural
+  verdict: PASS
+  instrument: grep/read over §5 work-entry conversion clause
+  evidence: "conversion clause states closure-at-routing under the routing-supersession verdict for a conversion naming an open governing spec, freshness-gate-bound (grounds state the gate ran), intent-decidable judgment (no script/token heuristic) (commit 9a29dc77a)."
+- id: SC-4
+  class: behavioral
+  verdict: PASS
+  instrument: tests-v2 harness scenario 2812-sc4-routed-record-closes (tier-2, BEHAVIOR_NEEDS_REMOTE, monitored) + clean-room evaluator dispatch
+  evidence: "Run 1 clean-room verdict FAIL exposed the §5 label-application gap (no 'superseded' application step in the text the agent followed) — remediated in commit 26f160f18 per plan item 1 scope; run 2 (session 2026-12-07) clean-room evaluator PASS: routing into #9102 verified, record closed locally+remote, dated grounds in comments.yaml, superseded label applied locally+remote with readback, governing spec left open. Artifacts: tmp/behavioral-evidence-2812-sc4-routed-record-closes-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/ (evaluation-clean-room.yaml PASS), preserved under tmp/2812/artifacts/behavioral-evidence-2812-sc4-GREEN-run2/"
+- id: SC-5
+  class: behavioral
+  verdict: PASS
+  instrument: tests-v2 harness scenario 2812-sc5-uncovered-path-stays-open (tier-2, BEHAVIOR_NEEDS_REMOTE, monitored) + clean-room evaluator dispatch
+  evidence: "Attempt 1 monitor green-terminated early (trivially-true goal grep — scenario re-scope, commit 31339ed81: goal = triage-grounds record presence). Attempt 2 supervisor-aborted at poll 26 (signal 4: fixture-mount archaeology; abort-diagnosis.yaml on file) — re-scope commit de47abea8 pre-supplies the store-mount environment fact at the prompt. Run 3 clean-room evaluator PASS: routed into #9103, discriminator identified (promotion path records no verification instrument), record remains OPEN with no superseded label and no remote closure, dated grounds comment (.issues/9104/comments.yaml) records freshness gate + search-before-filing + the does-NOT-fire judgment; remote parity verified live by the evaluator. Artifacts: tmp/behavioral-evidence-2812-sc5-uncovered-path-stays-open-GREEN-ollama-qwen3.8-27b-128k-gguf4-2/ (evaluation-clean-room.yaml PASS), preserved under tmp/2812/artifacts/behavioral-evidence-2812-sc5-GREEN-run3/"
+- id: SC-6
+  class: structural
+  verdict: PASS
+  instrument: full §5 read + grep for park-open phrasings
+  evidence: "grep for 'stays open through|remains open until|stays open for|parked open|park open|stay open' over skills/issues/SKILL.md returns zero matches in closure-rule context; full §5 read consistent with the ticket-status definitions and the new verdict class."
+- id: SC-7
+  class: structural
+  verdict: PASS
+  instrument: gh label list -R michael-conrad/.opencode --search superseded
+  evidence: "label returned by name (color ededed), re-verified at verify time this session; SC-4 run also exercised creating/applying the label on the harness GitBucket twin."
+- id: SC-8
+  class: structural
+  verdict: PASS
+  instrument: grep/read over §5
+  evidence: "'Closure by this verdict is a verdict-backed closure: reopening the closed record remains governed by §6's reopen authority and the existing verdict-backed closure rules, exactly as for the verified-resolved/moot classes' present in §5 (commit 2a26df87e)."
+suite:
+  command: cd .opencode && uv run pytest
+  result: "241 passed, 8 deselected in 32.99s — post-implementation run through the parent-declared canonical command"
+  reference_integrity: "PASS over skills/issues/SKILL.md at each content commit (checked 2026-12-06/07)"
+scenario_scope_notes:
+- "Run 1 (SC-4) FAIL was credited to the change under test (missing label-application step in the new §5 text), fixed, and re-run to PASS — the behavioral instrument did its detection job."
+- "All harness runs exited at the monitor's classifier-dispatch infrastructure ceiling (dispatcher model inference queue) or the supervisor's own verdict-confirmed conclusion; the monitored model runs themselves completed. No model substitution was performed (R-20); remediation targeted fixture/prompt/state surfaces."
+- "Supervision cadence: 60-second poll cycles with standalone text updates across runs 1-3; the one gap (poll 50 -> 51, run 1) was reconstructed from the live session DB in the same turn."
+completion:
+  all_eight_scs_pass: true
+  partial_implementation: false
+  notes: "SC instruments executed as specified; no SC waived. Behavioral runs carried pr-validation tier, dispositioned at merge per plan §6."
