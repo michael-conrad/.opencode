@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 michael-conrad
+# SPDX-License-Identifier: MIT
+# Provenance: AI-generated fixture (.opencode#2812 SC-4 scenario)
+#
+issue_number: 9102
+title: '[SPEC] Changelog generator handles repositories without release tags'
+status: open
+labels:
+- spec
+created_at: '2026-12-04T00:00:00Z'
+updated_at: '2026-12-04T00:00:00Z'
