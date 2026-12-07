@@ -1,7 +1,7 @@
 labels:
 - spec-cleared
 - approved-for-pr
-updated_at: '2026-12-03T18:59:03+00:00'
+updated_at: '2026-12-07T14:27:44+00:00'
 body: "---\nnumber: 2306\ntitle: \"git-workflow-branch submodule-sync task card invites\
   \ submodule recursion, violating the standing no-`--recursive` guideline and producing\
   \ false \\\"changed submodule\\\" flags\"\nstatus: open\nlabels: [needs-approval,\
