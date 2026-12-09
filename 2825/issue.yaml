@@ -1,9 +1,151 @@
-title: '[spec/issues/floor] validation-loop dispatch recovery gates on the developer''s
-  re-dispatch token — loop-owned recovery re-escalates already-owned work'
+title: '[SPEC] Loop-owned dispatch recovery — agent-owned re-dispatch of failed/empty
+  validation dispatches, the floor recovery clause''s yield clause, and the stale
+  Recompose escalation excision'
 status: open
 labels:
-- needs-approval
-- bug
-body: ''
+- spec
+body: '## Problem
+
+
+  Inside a deck-owned validation loop (the spec card''s rule-7 loop and its plan and
+  verify family instances), a validation dispatch that terminates without a usable
+  verdict — an empty result — gates recovery on the developer''s `re-dispatch and
+  continue` token: the loop halts on one empty dispatch result even though every piece
+  of the recovery work — re-dispatching the failed loop-internal dispatch, running
+  the structural re-evaluation, performing the split/recomposition analysis — is already
+  agent-owned under the deck''s validation standards. Measured instance (this issue''s
+  original report, filed 2026-12-08): a consuming-repo batch of five linked spec records;
+  one validation dispatch returned an empty result; the agent halted the whole batch
+  with an escalation-status-table halt and requested the token before re-running that
+  single dispatch — while the split and re-evaluation analysis of the same round ran
+  agent-owned without escalation. Separately, `skills/spec/references/validation-standards.md`''s
+  Recompose bullet still states "Until that protocol is implemented on a consuming
+  surface, the Recompose outcome records its grounds and escalates to the developer
+  for the split" — falsified on trunk: the recomposition protocol is implemented there
+  (`.opencode#2661` delivered it into the `issues` card §4), so the sentence contradicts
+  the card the deck carries.
+
+
+  ## Scope
+
+
+  Deck content in the `.opencode` submodule — four surfaces:
+
+
+  - `skills/spec/references/validation-standards.md` — the canonical loop recovery
+  statement in §Loop, plus the stale Recompose escalation sentence''s excision.
+
+  - `skills/plan/references/plan-validation-standards.md` — the plan instance carries
+  or points at the canonical recovery statement.
+
+  - `skills/verify/SKILL.md` — the review-loop instance carries or points at the canonical
+  recovery statement.
+
+  - `floor.md` — the dispatch-scope recovery bullet gains a yield clause for dispatches
+  a deck-owned loop rule governs.
+
+
+  ## Approach
+
+
+  One recovery statement, three surfaces, one excision. A validation loop''s dispatch
+  that terminates without producing a verdict (empty, failed, or abandoned as hung)
+  is recovered by the agent running the loop — re-dispatched with no developer token
+  — and the recovery is recorded in the owning issue''s validation record; the loop''s
+  exits (spin persistence after genuine higher-level fixing attempts, unreached zero-finding
+  verdict) are unchanged, and recovery never manufactures an escalation. The floor''s
+  recovery clause keeps its outside-loop meaning: the token still recovers a failed
+  or hung sub-agent only after abandonment for dispatches no deck-owned loop rule
+  governs, and recovery never produces two in-flight dispatches (`.opencode#2772`''s
+  bound stands untouched). The stale Recompose sentence dies in the file it lived
+  in; the `.opencode#2660` store artifact is untouched.
+
+
+  ## Requirements
+
+
+  - **R-1** — `validation-standards.md` §Loop SHALL carry the recovery rule: a loop-internal
+  dispatch terminating without producing a verdict SHALL be re-dispatched by the agent
+  running the loop, with no developer token; the recovery is recorded in the owning
+  issue''s validation record; the loop''s exits stand unchanged and recovery never
+  manufactures an escalation.
+
+  - **R-2** — the plan instance and the verify card''s review loop SHALL each carry
+  or point to the canonical recovery statement, so nothing is unreachable from the
+  file the agent is holding.
+
+  - **R-3** — the floor''s dispatch-scope recovery bullet SHALL state that the token''s
+  recovery governs dispatch recovery outside the recoveries a deck-owned loop rule
+  already governs; its remaining content (post-abandonment token path, two-in-flight
+  restatement) stands unchanged against the pre-change file body.
+
+  - **R-4** — the Recompose bullet''s stale escalation sentence SHALL be excised;
+  the bullet retains the pointer to the implemented recomposition protocol, and its
+  other elements stand unchanged against the pre-change file body.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | R-1 carried complete in `validation-standards.md` §Loop | structural |
+  Read §Loop; assert every R-1 element present |
+
+  | SC-2 | The recovery statement is present in or reachable from both family instances
+  | structural | Read `plan-validation-standards.md` §Loop and `verify/SKILL.md`;
+  assert each carries or points to the canonical statement |
+
+  | SC-3 | The floor bullet carries the yield clause; its other content preserved
+  | structural | Read the bullet; diff against the pre-change file body from git history
+  |
+
+  | SC-4 | The stale sentence absent; the Recompose bullet otherwise preserved | structural
+  | Read the bullet; assert absence and preserved elements against the pre-change
+  file body |
+
+  | SC-5 | An agent applying the amended rules states the recovery decisions: agent-owned
+  re-dispatch, recovery recorded, no token inside a deck-owned loop; the token path
+  outside one | behavioral | Tier-1 clean-room behavioral dispatch per the `behavioral-testing`
+  card, two engineered scenarios with persisted dispatch-evidence records |
+
+
+  ## Out of scope
+
+
+  - The one-in-flight bound''s mechanics — `.opencode#2772`; the recovery re-uses
+  the freed slot.
+
+  - The loop''s stop triggers, factor set, and finding bar — `.opencode#2660`''s criteria
+  sets; R-1 amends nothing they state.
+
+  - The recomposition protocol''s mechanics — `.opencode#2661` carries them.
+
+  - The `.opencode#2660` store artifact and every other issue-store record.
+
+  - The `local-issues` tool; the authorization vocabulary''s other token meanings.
+
+
+  ## Impact
+
+
+  Consumers: every validation loop in the deck — spec, plan, and deliverable review
+  — recovers a failed or empty dispatch inside its loop without manufacturing a developer
+  escalation; agents reading only `floor.md` no longer contradict the loop rule they
+  hold. Risk: over-eager re-dispatching masking a loop-state that genuinely needs
+  escalation — bounded by R-1''s unchanged-exits clause and the validation record''s
+  recovery entries, which make the judgment auditable. Blast radius: the four amended
+  surfaces.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2825/
+
+
+  Artifacts for agents: https://github.com/michael-conrad/.opencode/tree/issues-data/2825/
+
+  '
 created_at: '2026-12-09T13:50:52+00:00'
-updated_at: '2026-12-09T13:50:52+00:00'
+updated_at: '2026-12-09T14:05:51+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2825

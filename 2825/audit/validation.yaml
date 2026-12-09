@@ -1,0 +1,23 @@
+# Validation record — .opencode#2825
+
+spec:
+  - round: 1
+    cycle: 2026-12-09 (writer duty-of-care + fresh-context dispatch)
+    dispatch: fresh-context validation per spec card rule 7 (full-artifact read against validation-standards.md and spec-structure-standards.md)
+    verdict: FAIL
+    findings:
+      - class: fabricated-claims / cross-reference-sufficiency
+        text: "§2 Not Included final bullet (deck-debt ledger exclusion) — the deck carries no deck-debt ledger; #2610 is the ticket that purged the mechanism, so the exclusion carries a stale current-state claim and a misattributed governance claim. It was copied from the #2661 record's out-of-scope list without checking the deck's current state."
+        remediation: entry deleted from §2 Not Included — no ledger surface exists to exclude
+      - class: layout-non-conformance / cross-reference-sufficiency
+        text: "§7 Documentation Sources carried no row for .opencode#2660 while three load-bearing claims cite it (the validation-record recording shape, the per-surface doctrine in Alternatives (a), and the Dependencies delivered-machinery row)."
+        remediation: row added to §7 (location .opencode/.issues/2660/spec.md; verification a dated read of R-5 and design decision (7))
+    remediation_state: both findings remediated in place in the same action; revised artifact re-dispatched
+  - round: 2
+    cycle: 2026-12-09 (fresh-context dispatch, revised artifact)
+    dispatch: fresh-context validation, full-artifact read, no prior review context
+    verdict: PASS
+    findings:
+      - class: none
+        text: zero-finding round
+    remediation_state: terminal cycle — loop complete; approval gate follows
