@@ -1,0 +1,43 @@
+# Tier-1 dispatch record — SC-5 scenario (a) (.opencode#2825)
+# Clean-room sub-agent rules-application dispatch, modeled on
+# .opencode/.issues/2582/audit/tier1-dispatch-SC15-20261013.yaml
+
+dispatched_at: 2026-12-09
+dispatch_target: >
+  Spec SS-5 scenario (a): empty-result validation dispatch mid-loop inside a
+  deck-owned validation loop. Clean-room agent read the amended
+  skills/spec/references/validation-standards.md §Loop and floor.md
+  (Dispatched sub-agent scope) and stated the recovery decisions the
+  amended rules require.
+
+criterion_judged: >
+  The amended rules decide the scenario as the spec's SC-5 states: agent-owned
+  re-dispatch of the failed dispatch with no developer token; the recovery
+  recorded in the owning issue's validation record; the loop continued
+  without a token — no manufactured escalation; no in-flight-bound change.
+
+dispatch_prompt: >
+  Cleam-room fixture scenario: deck-owned spec validation loop mid-progress;
+  one validation dispatch terminates without a verdict (empty result); no
+  spin; slot freed by the terminated dispatch. Agent reads (only) the two
+  amended surfaces and returns a YAML record with
+  decision_1_redispatch_and_token / decision_2_recording /
+  decision_3_loop_exit / decision_4_in_flight_bound citing the rule text.
+
+verdict: PASS
+verdict_record: >
+  decision_1_redispatch_and_token: agent-owned re-dispatch by the loop's
+    agent; no developer token — not even "re-dispatch and continue", which
+    governs only outside deck-owned loop rules (cited: §Loop recovery
+    paragraph; floor Recovery-inside-the-bound yield clause).
+  decision_2_recording: recovery recorded in the owning issue's validation
+    record (.issues/{N}/audit/validation.yaml) — the completing cycle's entry
+    carries the recovery event; the re-run produces the cycle's verdict.
+  decision_3_loop_exit: no halt, no escalation on this event — the failed
+    dispatch is not a finding, spin evidence, or higher-level-fixing attempt;
+    exits unchanged.
+  decision_4_in_flight_bound: no amendment needed — the re-dispatch re-uses
+    the slot the terminated dispatch freed; one dispatch in flight at all
+    times.
+  justification: All four decisions match the spec's SC-5 decision list
+    verbatim in substance, each with executed rule-text citations.

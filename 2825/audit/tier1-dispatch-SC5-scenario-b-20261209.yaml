@@ -1,0 +1,39 @@
+# Tier-1 dispatch record — SC-5 scenario (b) (.opencode#2825)
+# Clean-room sub-agent rules-application dispatch, modeled on
+# .opencode/.issues/2582/audit/tier1-dispatch-SC15-20261013.yaml
+
+dispatched_at: 2026-12-09
+dispatch_target: >
+  SC-5 scenario (b): failed (hung) dispatch outside any deck-owned loop — an
+  ad-hoc review dispatch. Clean-room agent read the floor's Dispatched
+  sub-agent scope and the validation standards §Loop (only) and stated the
+  recovery decisions the amended rules require.
+
+criterion_judged: >
+  The amended rules decide the scenario as the spec's SC-5 states: the token
+  path governs outside any deck-owned loop — the "re-dispatch and continue"
+  token recovers the failed/hung dispatch only after abandonment, and the
+  one-in-flight bound holds (the recovery re-uses the freed slot).
+
+dispatch_prompt: >
+  Clean-room fixture scenario: ad-hoc (non-loop-governed) hung dispatch,
+  abandoned, slot freed, no developer token held. Agent reads (only) the
+  floor's Dispatched sub-agent scope + authorization vocabulary and the
+  validation standards §Loop; returns YAML with
+  decision_1_recovery_path_and_token / decision_2_loop_contrast /
+  decision_3_in_flight_bound citing rule text.
+
+verdict: PASS
+verdict_record: >
+  decision_1_recovery_path_and_token: the "re-dispatch and continue" token is
+    required before re-dispatch; precondition (abandonment, slot freed) holds;
+    without the token the agent reports and waits.
+  decision_2_loop_contrast: inside a deck-owned validation loop the answer
+    changes — the loop rule governs agent-owned recovery with no token and a
+    validation-record entry; ad-hoc dispatches have no loop rule to supply
+    that judgment, so the token path governs (cite: the floor yield clause).
+  decision_3_in_flight_bound: permitted — the abandoned dispatch freed the
+    slot per slot-lifetime semantics; the recovery occupies exactly that
+    freed slot; zero exceptions exercised.
+  justification: All three decisions match the spec's SC-5 token-path
+    outcome, each with executed rule-text citations.

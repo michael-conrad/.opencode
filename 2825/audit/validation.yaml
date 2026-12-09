@@ -21,3 +21,12 @@ spec:
       - class: none
         text: zero-finding round
     remediation_state: terminal cycle — loop complete; approval gate follows
+plan:
+  - round: 1
+    cycle: 2026-12-09 (writer duty-of-care pass + fresh-context validation dispatch)
+    dispatch: fresh-context plan validation per plan card rule 7 (full-artifact read against plan-validation-standards.md and plan-structure-standards.md)
+    verdict: PASS
+    findings:
+      - class: none
+        text: zero-finding round
+    remediation_state: terminal cycle - loop complete
