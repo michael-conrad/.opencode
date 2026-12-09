@@ -87,8 +87,13 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     satisfied by a revision count. The structural re-evaluation and its three
     recorded outcomes (Sound, Recompose, Intent-unreachable), and the
     per-cycle validation record `(YAML)` at `.issues/{N}/audit/validation.yaml`,
-    are the spec card's validation standards' canonical statement —
-    [validation standards](../spec/references/validation-standards.md) §Loop:
+    are the spec card's validation standards' canonical statement — the
+    canonical statement now carries a recovery rule beside it: a review
+    loop's dispatch that terminates without producing a verdict — empty,
+    failed, or abandoned as hung — is recovered by the agent running the
+    loop, re-dispatched with no developer token, never manufacturing an
+    escalation. Read
+    [the validation standards' §Loop recovery rule](../spec/references/validation-standards.md):
     each review cycle appends its entry per that rule, never a second copy of
     this card's verdict and never inside the audited artifact — the verdict
     itself is recorded once, above; a cycle whose artifact belongs to no
