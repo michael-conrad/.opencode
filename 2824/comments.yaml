@@ -1,1 +1,20 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict — work-entry conversion (.opencode#2707), rendered 2026-12-09.
+    The report classifies as actionable deck-behavior work with no covering open spec;
+    the record converts in place into the governing spec (spec.md under this record).
+    Pre-triage freshness gate ran 2026-12-09 — root opencode-config pulled to its
+    remote trunk tip (906a2cd matches origin/main), and the .opencode submodule synced
+    to its own remote trunk tip (6c9ca426 checkout on main, clean). The parent''s
+    recorded gitlink differs from that tip — the sanctioned pointer-drift state, so
+    the trunk-tip checkout governs this reading and the drift is recorded, not resolved.
+    Search-before-filing executed 2026-12-09 — store and tracker sweep across the
+    terms bare, root repo, project_root, target-entity, bind, unqualified, qualifier,
+    ambiguous scope, clarification halt, plus a full open-record title sweep — no
+    covering open spec; adjacent records #2730, #2739, #2740, #944, #2319 checked
+    and stand distinct. Defect locus confirmed live at the trunk tip — issues SKILL.md
+    §1 carries blanket bare-number rejection with no binding carve-out, tools/local-issues
+    qualified-only parser rejects developer-supplied bare numbers, floor.md target-entity
+    scoping has no bare-number rule. Next gates — fresh-context validation dispatch
+    (spec rule 7), then the developer approval gate (rule 8).'
+  timestamp: '2026-12-09T14:42:28+00:00'
