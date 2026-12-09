@@ -1,8 +1,150 @@
-title: 'Agent should bind a bare #NNN from the developer to the session''s root repo
-  (halts on clarification instead)'
+title: '[SPEC] Developer-provided bare #NNN binds to the session''s root repo — issues
+  routing + floor target-scoping rule'
 status: open
 labels:
+- spec
 - needs-approval
-body: ''
+body: '## Problem
+
+
+  A developer work entry in bare form (`triage #12`, 2026-12-07, session rooted at
+  `/home/michael/git/rss`) did not bind to any repository: the issues card §1 mandate
+  covers only the qualified `repo#N` form, the `local-issues` tool rejects bare numbers
+  outright, and the floor''s target-entity scoping assigns nothing to an unqualified
+  issue number. The agent enumerated six `#12` candidates across the 12-repo family
+  (five submodule local stores plus one remote-only root-tracker record) and halted
+  for clarification instead of triaging; the developer re-stated the binding by hand.
+  Standing bare-form entries on root-repo issues (`triage #12`, `show #7`, …) stall
+  the same way on every recurrence.
+
+
+  ## Scope
+
+
+  Deck content in the `.opencode` submodule — two amended surfaces, one preserved
+  by design:
+
+
+  - `skills/issues/SKILL.md` §1 (Routing) — carries the bare-number root-binding disposition.
+
+  - `floor.md` (Target-entity scoping) — carries the fixed-target sentence and the
+  halt''s residual case.
+
+  - `.opencode/tools/local-issues` — unchanged (backstop, R-3; the discarded tool-side
+  alternative is recorded in the full spec).
+
+
+  ## Approach
+
+
+  Bind at the layer that knows the provenance — the agent reading the developer''s
+  utterance. A developer-provided bare `#NNN` resolves to the session''s `project_root`
+  repository; the agent invokes the tool with the root-qualified form. The tool''s
+  qualified-only interface stays as-is: the tool sees argument bytes after binding,
+  not utterance provenance, so a tool-side root default would silently bind agent-derived
+  bare numbers and weaken the qualified-form guard. Card and floor rule content authored
+  through the deck-governance (skill-creator) gate and the deck repo''s PR process.
+
+
+  ## Requirements
+
+
+  - **R-1** — the issues card §1 routing rule SHALL state the root-binding disposition:
+  a bare `#NNN` issue reference supplied by the developer binds to the session''s
+  `project_root` repository; the agent executes the entry against the root repo''s
+  local issue store when the store exists and holds a record for that number, and
+  against the root repo''s remote tracker (the §7 mirror-repair machinery) when the
+  root store has no local record for it; no routing to a submodule''s store on the
+  deck''s own initiative; a not-found answer on the root surfaces is reported as an
+  answer, never re-routed and never halted as ambiguity.
+
+  - **R-2** — the floor''s target-entity scoping SHALL state that a bare `#NNN` issue
+  reference supplied by the developer fixes the target set to the session''s root
+  repo — the ambiguous-scope-word halt does not fire on it — and that the halt''s
+  only remaining case for such a reference is `project_root` not fixed by session
+  context (the zero-repo-floor case, .opencode#2739).
+
+  - **R-3** — the rule statements SHALL preserve the tool''s interface facts (qualified
+  `repo#N` arguments, bare-number rejection with the qualifier list, no root default)
+  and SHALL carry no per-root facts — no owner or repo name, no store path — binding
+  through session-context wording only.
+
+
+  ## Impact
+
+
+  Consumers: every developer bare-form work entry on a root repo''s issues — triage,
+  show, create, update, and the wider work-entry family — plus the floor''s halt logic
+  in every session shape. Risk: an agent misreading the carve-out as license to bind
+  bare numbers it derived itself to root — bounded by R-3 (the tool keeps rejecting
+  bare arguments; agent-authored references stay qualified per .opencode#2319; the
+  rule''s scope is the developer-provided case). Blast radius: the two edited statements;
+  the tool, CLI reference text, and authorization-vocabulary semantics (.opencode#2740)
+  untouched.
+
+
+  ## Success criteria
+
+
+  | ID | Criterion | Class | Instrument |
+
+  |----|-----------|-------|------------|
+
+  | SC-1 | Card §1 routing rule states the root-binding disposition with all four
+  elements — root binding via `project_root`; store-first / root-tracker mirror-repair;
+  no routing to a submodule''s store on the deck''s own initiative; not-found on root
+  surfaces is an answer, not an ambiguity halt | structural | Read `skills/issues/SKILL.md`
+  §1 at trunk; grep the rule text for each element''s operative wording |
+
+  | SC-2 | Floor target-entity scoping states the bare-number fixed-target sentence
+  and its residual halt case, worded consistently with the zero-repo floor and the
+  `project_root` clause | structural | Read `floor.md` at trunk; grep for the two
+  wordings; cross-read the zero-repo-floor sentence |
+
+  | SC-3 | New rule statements carry no per-root facts — no owner/repo name, no path
+  | structural | Grep the edited §1 and floor passages for repository-name and path
+  literals |
+
+  | SC-4 | Tool''s bare-number rejection and qualified-form interface unchanged —
+  no hunks in `.opencode/tools/local-issues`; CLI text as-is | structural | `git diff`
+  scope over the change''s PR; grep the CLI reference and `--help` text for the unchanged
+  rejection wording |
+
+  | SC-5 | In a consuming session (root repo + store-host submodules both carrying
+  a record for the same number), a bare work entry executes against the root repo''s
+  local store — no sibling enumeration, no ambiguity halt before the read | behavioral
+  | tests-v2 behavioral-harness scenario (GitBucket container, root store carrying
+  `#N` + a submodule store carrying its own `#N`); session evidence shows the root-qualified
+  read and absence of a pre-action halt |
+
+  | SC-6 | When the root store lacks the record and the root tracker carries it, the
+  executed path is the root tracker read with the mirror-repair registration on the
+  root store at the root-assigned number — no sibling-store enumeration | behavioral
+  | tests-v2 behavioral-harness scenario (root store lacking `#N`, root tracker holding
+  it); session evidence shows root tracker read + root-store registration |
+
+
+  ## Out of scope
+
+
+  - The authorization vocabulary''s token-recognition doctrine (closed-set token precedence,
+  .opencode#2740) — unchanged.
+
+  - `local-issues` tool behavior — qualified interface stays (R-3).
+
+  - The agent-authored qualified-reference mandate (.opencode#2319) — stands.
+
+  - session-init''s repo-table and enumeration mechanics.
+
+  - Deck-governance process changes — authoring proceeds through the existing skill-creator
+  gate and PR process.
+
+
+  > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2824/
+
+
+  Artifacts for agents: https://github.com/michael-conrad/.opencode/tree/issues-data/2824/
+
+  '
 created_at: '2026-12-09T14:35:06+00:00'
-updated_at: '2026-12-09T14:35:06+00:00'
+updated_at: '2026-12-09T14:41:55+00:00'
