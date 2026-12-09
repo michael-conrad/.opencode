@@ -1,0 +1,42 @@
+# Validation loop history — .opencode#2824 (spec)
+
+## spec
+
+- round: 0
+  date: '2026-12-09'
+  reviewer: writer duty-of-care self-pass (pre-dispatch, spec card rule 7 hygiene)
+  verdict: remediations-only
+  findings:
+    - class: layout-non-conformance (structure standard section 9)
+      criterion: edge-case table shape
+      detail: 'Edge-case entries carried Condition and Expected behavior without the standard Resolution column; the resolved dispositions were embedded in the expected-behavior prose instead of named.'
+      classification: finding
+      remediation: 'Resolution column added; each entry carries its explicit disposition.'
+    - class: fabricated-claims (verification-wording accuracy)
+      criterion: Documentation Sources verification column
+      detail: 'The search-before-filing row stated the adjacent records were read and checked — the accurate fact is title-verified via the search output with the #2730/#2739/#2740 record bodies read; the wording overstated the verification performed.'
+      classification: finding
+      remediation: 'Verification cell rewritten to the accurate split — title-verified records named as such, record-body-read records named as such.'
+  adjudicated-preferences: none
+- round: 1
+  date: '2026-12-09'
+  reviewer: fresh-context sub-agent dispatch
+  verdict: FAIL
+  findings:
+    - class: cross-reference-sufficiency (analysis family)
+      criterion: preamble field 4 (Alternatives Considered)
+      detail: 'The tool-side-discard ground cited the qualifier-list rejection with bare tokens (#1098/#183) — under the home-store (.opencode) reading the bare 183 has no local record and the remote tracker .opencode#183 is an unrelated behavioral-test record, under a uniform root reading the bare 1098 has no record, so no single uniform reading resolves both tokens to their cited sources. A spec whose subject is bare-number binding carried an unqualified mixed-repo citation.'
+      classification: finding
+      remediation: 'Both tokens qualified — .opencode#1098 and opencode-config#183, the two records that delivered the qualifier-list rejection.'
+    - class: layout-non-conformance (structure standard section 2)
+      criterion: Not Included rationale completeness
+      detail: 'The session-init exclusion row carried no rationale — a bare noun phrase, while the standard requires every exclusion to name a one-line rationale.'
+      classification: finding
+      remediation: 'Rationale added — the binding reads the root repo from session-init existing output and demands no amendment to it.'
+  adjudicated-preferences: none
+- round: 2
+  date: '2026-12-09'
+  reviewer: same reviewer charter, full artifact re-read from disk
+  verdict: PASS
+  findings: []
+  detail: 'Zero findings. Round-1 remediations verified against the re-read file — the Alternatives citation resolves under both named stores (.opencode#1098 and opencode-config#183), and the session-init exclusion carries its rationale. Full re-scan across all ten defect classes and every analysis family — preamble fields present in order, all Not-Included rows carrying rationales, requirements tracing to the verbatim-dated developer norm re-confirmed against the remote bug-report body, SC class vocabulary and instruments conformant, traceability without orphan rows, and the documentation-sources, cost-frame, edge-case, and completion-gate sections meeting their mandatory content — all conformant, with no new unqualified reference tokens. Repo-boundary containment both prongs hold — scope containment on the .opencode path prefix, home containment in the same repository store.'

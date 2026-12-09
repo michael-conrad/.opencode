@@ -11,7 +11,7 @@
 3. **Approach Chosen** — Encode the binding on the two surfaces the record names, at the layer that knows the provenance (the agent reading the developer's utterance): the issues card §1 routing rule states the root-binding disposition; the floor's target-entity scoping paragraph states the fixed-target fact and the halt's residual case. The agent executing a developer-provided bare `#NNN` resolves it to the session's `project_root` repository and invokes the tools with the root-qualified form; the tool's qualified-only interface is untouched. Card rule authored through the deck-governance (skill-creator) gate and the deck repo's PR process.
 
 4. **Alternatives Considered & Why Discarded** —
-   - *Tool-side root default:* make `local-issues` resolve a bare-number argument against the session root (PROJECT_DIR). Discarded: the tool sees the argument bytes after binding, not the utterance provenance — it cannot distinguish a developer-provided bare number from an agent-derived one (stale notes, copied snippets), so a root default would silently bind agent-derived bare numbers and weaken the qualified-form guard the tool's rejection provides. #1098/#183's qualifier-list rejection stays the designed failure mode for agent-constructed calls.
+   - *Tool-side root default:* make `local-issues` resolve a bare-number argument against the session root (PROJECT_DIR). Discarded: the tool sees the argument bytes after binding, not the utterance provenance — it cannot distinguish a developer-provided bare number from an agent-derived one (stale notes, copied snippets), so a root default would silently bind agent-derived bare numbers and weaken the qualified-form guard the tool's rejection provides. The qualifier-list rejection delivered by `.opencode#1098` and `opencode-config#183` stays the designed failure mode for agent-constructed calls.
    - *Halt-and-clarify retained as-is:* Discarded — the developer stated the norm directly on 2026-12-07 in the observed session; the halt re-fires on every bare work entry and cost a full-family enumeration before any triage work started.
    - *Card-only fix (no floor edit):* Discarded — target binding happens in every session shape, including ones where issue work has not yet been routed to the issues card; the floor is the always-injected surface and must carry the fixed-target statement itself.
 
@@ -29,7 +29,7 @@
 - The authorization vocabulary's token-recognition doctrine (.opencode#2740's closed-set token precedence) — the verb of a work entry and the token recognition rules are unchanged; only the target binding of a bare issue-number reference is in scope.
 - `local-issues` tool behavior — the qualified-form interface, the bare-number rejection with qualifier list, and the bare-number resolver in list/search paths are unchanged (see R-3).
 - The agent-authored qualified-reference mandate (.opencode#2319) — agent output references stay qualified; the new rule carves the developer-provided input case only.
-- session-init's repo-table and enumeration mechanics.
+- session-init's repo-table and enumeration mechanics — unchanged: the new binding reads the root repo from session-init's existing output and demands no amendment to it.
 - Deck-governance process changes — authoring proceeds through the existing skill-creator gate and PR process.
 - Git/GitHub remote-API behavior and PR/merge surfaces — untouched.
 
