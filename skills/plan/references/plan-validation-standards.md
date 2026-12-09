@@ -165,6 +165,13 @@ the plan body. A re-evaluation is one of the higher-level fixing attempts
 the escalation rule counts; escalation still fires when convergence remains
 unreachable after it.
 
+A mid-loop dispatch failure is not a loop exit: a plan validation loop's
+dispatch that terminates without producing a verdict — empty, failed, or
+abandoned as hung — is recovered by the agent running the loop, re-dispatched
+with no developer token, never manufacturing an escalation, per the canonical
+recovery statement — Read
+[the validation standards' §Loop recovery rule](../spec/references/validation-standards.md).
+
 ## Criteria invariance
 
 This page is the deck's single plan-validation criteria source. On-demand

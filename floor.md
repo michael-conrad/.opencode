@@ -200,7 +200,10 @@ dispatch-concurrency bound (absolute, zero carve-outs):
   frees the slot.
 - **Recovery inside the bound.** The `re-dispatch and continue` token
   recovers a failed or hung sub-agent only after that dispatch is abandoned;
-  recovery never produces two in-flight dispatches.
+  recovery never produces two in-flight dispatches. The token's recovery
+  governs dispatch recovery outside the recoveries a deck-owned loop rule
+  already governs: a deck-owned validation loop's failed or empty-result
+  dispatch is recovered per its loop rule.
 
 - No action beyond those the dispatch prompt requests; referencing a skill,
   card, or named task does not authorize the referenced artifact's other

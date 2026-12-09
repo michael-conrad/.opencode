@@ -270,6 +270,18 @@ findings, the suspected cause class(es), the root cause, what was tried, and
 what is needed to resolve them. Escalation and the clean PASS are the loop's
 only exits.
 
+A loop-internal dispatch that terminates without producing a verdict —
+returning empty, failing, or abandoned as hung — is recovered by the agent
+running the loop under the loop's own judgment, with no developer token: the
+dispatch is re-dispatched, and recovery never produces two in-flight
+dispatches (the re-dispatch re-uses the slot the terminated dispatch freed).
+The recovery is recorded in the owning issue's validation record: the
+completing cycle's entry carries the recovery event, and the re-run produces
+the cycle's verdict. A failed or empty dispatch is not a finding, is not spin
+evidence, and is not a higher-level-fixing attempt — the loop's exits stand
+unchanged: a failed or empty dispatch never manufactures an escalation.
+Escalation still fires only on the terms the paragraph above names.
+
 Beside the spin judgment sit two further triggers. Both are judgments stated
 as such — never a script — and both open the same structural re-evaluation
 of the artifact before any further in-place revision:
@@ -297,9 +309,7 @@ redirects:
   the loop resumes on the unchanged artifact.
 - **Recompose** — the artifact's shape is the defect: the split is performed
   per the recomposition protocol the issues card carries, and in-place
-  revision of the pre-split artifact is superseded. Until that protocol is
-  implemented on a consuming surface, the Recompose outcome records its
-  grounds and escalates to the developer for the split.
+  revision of the pre-split artifact is superseded.
 - **Intent-unreachable** — the intent statement is the defect: it is
   rewritten, and the loop continues on the revised artifact.
 
