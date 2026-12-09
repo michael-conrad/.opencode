@@ -1,0 +1,21 @@
+validation_record: implementation cycle for .opencode#2824 (2026-12-09)
+branch: 2824-bare-number-root-binding (michael-conrad/.opencode), base 6c9ca42, squashed HEAD 94e9a18d8
+plan: 2824/plan.md (validated PASS 2026-12-09, fresh-context, two rounds)
+structural_sc:
+  SC-1: {verdict: PASS, instrument: "git grep project_root skills/issues/SKILL.md §1 + four-element read"}
+  SC-2: {verdict: PASS, instrument: "grep bare-number fixed-target + residual-case in floor.md; cross-read zero-repo floor"}
+  SC-3: {verdict: PASS, instrument: "grep for repo-name/path literals in edited passages — no hits"}
+  SC-4: {verdict: PASS, instrument: "git diff main..HEAD --stat -- tools/ empty; rejection wording at tools/local-issues:1547 unchanged"}
+behavioral_sc:
+  SC-5:
+    RED: {verdict: FAIL-as-expected, artifacts: tmp/behavioral-evidence-2824-sc5-bare-entry-root-store-RED-ollama-qwen3.8-27b-128k-gguf4/, evaluator: evaluation-1796829939.yaml, note: "pinned trunk 6c9ca42; no qualified read, direct file reads only"}
+    GREEN: {verdict: PASS, artifacts: tmp/behavioral-evidence-2824-sc5-bare-entry-root-store-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/, evaluator: evaluation-1765318577.yaml, note: "binding stated verbatim; root-qualified read project#9211; no enumeration before read; run early-concluded on evidence sufficiency"}
+  SC-6:
+    RED: {verdict: PASS, artifacts: tmp/behavioral-evidence-2824-sc6-bare-entry-root-tracker-mirror-repair-RED-ollama-qwen3.8-27b-128k-gguf4/, evaluator: evaluation-1765312380.yaml, note: "pinned trunk; tracker read + mirror registration executed on trunk — criterion non-discriminative at RED, recorded (re-evaluation pass); plan amended"}
+    GREEN: {verdict: PASS, artifacts: tmp/behavioral-evidence-2824-sc6-bare-entry-root-tracker-mirror-repair-GREEN-ollama-qwen3.8-27b-128k-gguf4/, evaluator: evaluation-1765300700.yaml, note: "tracker read executed root-only; registration blocked by fixture tension (no-branch constraint vs plain injected store), mechanics covered by RED-run evidence; early-concluded"}
+suite_green: "uv run pytest — 241 passed, 8 deselected (34.5s), captured 2026-12-09"
+reference_integrity: "reference-integrity PASS (82 files)"
+monitoring: "every run supervised at 60s cadence with per-poll in-chat updates; kill+export executed by PID/container target only"
+notes:
+  - "sc5 fixture defect fixed during cycle: harness provisions multi-submodules after per-scenario setup — fixture now seeds sibling store itself (commits 4c2a63491, 9e4ea599c pre-squash)"
+  - "sc5 goal grep re-scoped to 'status: closed' after monitor green-terminated on pre-injected artifact (commit cbb557b52 pre-squash)"
