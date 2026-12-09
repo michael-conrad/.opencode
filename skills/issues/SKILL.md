@@ -2,12 +2,12 @@
 name: issues
 description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, and the comment gate: a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, and the gate is evaluated before the agent commits to posting."
 license: MIT
-provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797
+provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797; bare-number root binding (developer-supplied) in §1, .opencode#2824
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792; delivered-target naming gate + reopen authority, .opencode#2797; remote-body conformance trigger in §7, .opencode#2803 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2543; .opencode#2561 verified-resolved closure; ticket-state hygiene, .opencode#2563; mirror-repair + pointer check, .opencode#2597; local/remote boundary + §7 routing correction, .opencode#2382; recomposition protocol, .opencode#2661; self-triggering triage, .opencode#2699; self-firing evidence trigger + ticket-status semantics, .opencode#2702; work-entry conversion triage outcome, .opencode#2707; interrupted-sync remediate-on-discovery trigger (reported-with-commands-and-waited regression, 2026-11-12), .opencode#2731; search-before-filing mandate in work-entry conversion, .opencode#2756; pre-triage freshness gate, .opencode#2764; store-mount state-defect repair-on-discovery trigger, .opencode#2781; post-create reconciliation route, .opencode#2331; provisioning setup contract + forge-facing bad-setup repair trigger, .opencode#2792; delivered-target naming gate + reopen authority, .opencode#2797; remote-body conformance trigger in §7, .opencode#2803; bare-number root binding (developer-supplied) in §1, .opencode#2824 -->
 
 # issues — issue operations
 
@@ -18,7 +18,20 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    `--help` is the flag-level source of truth; the CLI mechanics are Read
    [the local-issues CLI reference](references/local-issues-cli.md), and the
    sync mechanics are Read
-   [the local-issues sync and worktree mechanics](references/sync-mirroring.md). **Pull-only repositories
+   [the local-issues sync and worktree mechanics](references/sync-mirroring.md).
+   **Bare-number root binding (developer-supplied):** a bare `#NNN` issue
+   reference supplied by the developer binds to the session's `project_root`
+   repository — the agent resolves that entry against the root repo's local
+   issue store when the store exists and holds a record for that number
+   (invoking the tool with the root-qualified form), and against the root
+   repo's remote tracker through the §7 mirror-repair machinery when the
+   root store has no local record for that number. A developer-supplied bare
+   `#NNN` is never routed to a submodule's store on the deck's own
+   initiative; a not-found answer on the root surfaces is reported as an
+   answer — never re-routed to sibling stores and never halted as ambiguity.
+   The tool's qualified-only interface stays the backstop: agent-derived
+   references stay qualified, and a bare-number argument still rejects with
+   the qualifier list. **Pull-only repositories
    (#2667):** a repository the tool classifies pull-only (its effective
    origin is `http`/`https`) holds no local issue store; the local store's
    operations never target it, and its issues are read and written through
