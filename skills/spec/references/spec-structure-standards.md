@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2744; adapted from the pre-rip reference/spec-structure-standards.md (tag pre-rip) under the #2744 reconciliation register; rewritten to current-generation doctrine -->
+<!-- Provenance: AI-authored, .opencode#2744; adapted from the pre-rip reference/spec-structure-standards.md (tag pre-rip) under the #2744 reconciliation register; rewritten to current-generation doctrine; negative-space coverage — behavior-space negation enumeration in §3, RFC 2119 negation forms, absence-criteria admission in §4, prohibited states/transitions in §9, .opencode#2829 -->
 
 # Spec Structure Standards
 
@@ -45,10 +45,23 @@ omitted. The intent preamble's scope claims and this section agree.
 ## 3. Requirements
 
 Numbered `R-1, R-2, …` statements using RFC 2119 vocabulary: SHALL for
-mandates, SHOULD for recommendations, MAY for options. Each requirement is
+mandates, SHOULD for recommendations, MAY for options, and the negation
+forms SHALL NOT and MUST NOT for mandates and impermissible states the
+deliverable must not do or must not enter, stated with the same
+testability discipline as their affirmative counterparts. Each requirement is
 testable independently, and every requirement traces to the developer
 statement or observed failure it derives from — the scope-creep guard the
 spec card rule 1 states.
+
+At authoring time the requirements enumerate the deliverable's
+behavior-space negations as their own duty, owned separately from §2's
+Not Included: (1) what the deliverable must not do — every must-not-happen
+the stated problem implies carries a criterion, phrased with the negation
+forms above where it is a mandate; and (2) which existing behaviors must
+remain unchanged — every unchanged behavior the change puts at risk carries
+a preservation criterion. §2 excludes scope; this enumeration governs
+behavior — the two questions are distinct and neither substitutes for the
+other.
 
 ## 4. Success criteria
 
@@ -57,6 +70,12 @@ Class vocabulary is the spec card rule 4's: `behavioral` or `structural` —
 every SC asserts the deliverable's behavior or its content, never what the
 toolchain already guarantees. Each instrument is a check the agent can run —
 never prose recall — and observes the failure the criterion guards against.
+Absence criteria are first-class success criteria: where the requirement is
+that something must not exist, must not happen, or must not change, the
+criterion states the absence and its instrument observes the absence — the
+forbidden state's persistence, the surface's removal, or the unchanged
+content holding — never mere existence elsewhere, which cannot verify that
+nothing happened.
 Each criterion is atomic: one requirement, binary verifiable, no bundling.
 
 ## 5. Dependencies
@@ -93,7 +112,7 @@ become reduction targets — a numeric threshold is never a pass condition.
 Boundary conditions and failure modes the criteria must exercise, in the gap
 analysis family's shape. Categories follow the change's nature (input
 boundaries, state transitions, failure and recovery, concurrency where the
-deliverable owns concurrency); each entry states **Condition**,
+deliverable owns concurrency, prohibited states and transitions); each entry states **Condition**,
 **Expected behavior**, and, where applicable, **Resolution**. Categories are
 exemplary — the stated problem decides which apply.
 
