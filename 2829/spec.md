@@ -89,6 +89,12 @@ labels: [spec, needs-approval]
 - **R-7** — The remote-body format SHALL keep its sectional lists
   consistent with the spec/plan structure changes, stating each operative
   fact once in the section that owns it.
+- **R-8** — The implementation's diff SHALL remain confined to the six
+  enumerated files (the four references, the verify card, the remote-body
+  format); every other tracked file — `floor.md` included — SHALL remain
+  byte-identical. This is the spec's own preservation criterion: the
+  Not Included boundary above is protected by this criterion, not by
+  prose alone.
 
 ## 4. Success criteria
 
@@ -109,6 +115,7 @@ labels: [spec, needs-approval]
 | SC-13 | plan-validation-standards.md carries an analysis-families section whose plan-side negative-space family names exclusions-vs-reach reconciliation, absence-SC instruments, and the mirrored omission question | content | Fact check: read the amended reference; confirm the section and the three family members |
 | SC-14 | verify/SKILL.md carries the restated own-question diff-examination checks and the absence-instrument shape as a rule 11 instance | content | Fact check: read the amended card |
 | SC-15 | remote-body-format.md's sectional lists are consistent with the amended structures; each operative fact stated once | content | Fact check: read the amended format reference; cross-check its section inventories against both amended structure standards |
+| SC-16 | The implementation diff contains only the six enumerated paths; every other tracked file — floor.md included — is byte-identical | content | Fact check: read the implementation diff at completion; verify the path set is exactly the six enumerated files and that floor.md shows no diff — a file-existence check alone does not observe the byte-identity half |
 
 Every SC is a content criterion: the deliverables are the amended
 standards artifacts, and each SC asserts what an artifact states or
@@ -139,6 +146,7 @@ this change owns.
 | R-5 | SC-13 |
 | R-6 | SC-14 |
 | R-7 | SC-15 |
+| R-8 | SC-16 |
 
 Every requirement traces to at least one SC; every SC traces to exactly
 one requirement — no orphan rows in either direction.
@@ -176,6 +184,7 @@ one requirement — no orphan rows in either direction.
 | SC-13 | The families section in the plan reference | The plan side keeps no negative-space audit at all — the structural asymmetry persists |
 | SC-14 | Card edits in the verify card | Absence criteria checked by existence-only instruments; diff examination never asks its own negative questions |
 | SC-15 | Sectional-list edits plus cross-check reads | Remote summaries drift from the amended structures |
+| SC-16 | A diff-scope read at completion | Boundary edits ride along silently — unrelated cards and the floor change inside a change that claims only six files |
 
 The common currency: the deck's own gap-analysis family states the cost of
 absence defects — a fix ships with a silent regression. The verification

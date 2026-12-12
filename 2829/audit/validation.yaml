@@ -1,0 +1,22 @@
+# Validation record — .opencode#2829
+# One top-level section per artifact under validation. Loop history only —
+# never a second copy of the verdict. Emitted quoted/folded per the
+# validation-standards emission constraint.
+
+spec:
+  scoping_verdicts:
+    - date: '2026-12-12'
+      revision: 'pre-approval amendment — preservation criterion added (R-8/SC-16): the spec practices its own negation doctrine on its Not Included boundary'
+      verdict: 'targeted-delta'
+      touched_passages:
+        - 'spec.md section 3, Requirements — R-8 bullet appended after R-7'
+        - 'spec.md section 4, Success criteria table — SC-16 row appended after SC-15'
+        - 'spec.md section 6, Traceability — R-8 row appended after R-7'
+        - 'spec.md section 8, Cost Frame table — SC-16 row appended after SC-15'
+      consumer_set:
+        - 'the four touched passages'
+        - 'section 4 trailing paragraph — its claims remain true of the new row (content class, fact-check instrument, no behavioral SC added): no restatement needed'
+        - 'section 3 remaining bullets — untouched, sequential, no reflow'
+        - 'section 1 intent preamble — the approach enumeration and Not Included already state the six-file boundary; no restatement needed'
+        - 'sections 2, 5, 7, 9, 10 — no passage consumes the requirement set by count or restates the boundary; the remote body reconciles in the same workflow per the remote-body-format edit-side currency trigger'
+      grounds: 'layout unchanged — row and bullet inserts only; the enumeration completed against the current artifact state'
