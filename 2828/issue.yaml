@@ -1,0 +1,8 @@
+title: '[BUG] local-issues update --body-file silently ignores an empty body file
+  while reporting updated: true'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-12T23:17:39+00:00'
+updated_at: '2026-12-12T23:17:39+00:00'
