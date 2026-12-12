@@ -1,8 +1,42 @@
-title: '[BUG] local-issues update --body-file silently ignores an empty body file
-  while reporting updated: true'
+title: '[SPEC-FIX] local-issues update --body-file: empty body and missing path silently
+  ignored, updated: true untruthful'
 status: open
 labels:
 - needs-approval
-body: ''
+body: '**[SPEC]** — converted in place from the bug report; the governing spec is
+  `.opencode/.issues/2828/spec.md`.
+
+
+  **Problem.** `local-issues update --body-file <file>` silently ignores a zero-byte
+  body file — and, via `read_file`''s `""`-on-missing behavior, a nonexistent path
+  too — while exiting 0 and printing `updated: true`; the command reports `updated:
+  true` even when nothing changed. Violates the deck''s hard-fail/no-silent-flag-ignore
+  rules; surfaced 2026-12-09 during the conversion of NewsRx/hermes-ingest-pubmed#373,
+  where the converted-record empty-body convention was unreachable.
+
+
+  **Approach.** Make the body-file argument always loud: an existing zero-byte file
+  applies (`body: ''''`, matching the converted-record convention); a missing path
+  exits non-zero naming the path; `updated` reports truthfully (`true` only when the
+  record actually mutated, `false` on a well-formed no-op). Existing mutating-flag
+  behavior, auto-commit, and guard order preserved. Alternative (hard-fail on empty
+  body) discarded: it would permanently block the empty-body converted-record convention.
+
+
+  **Requirements (R-1..R-5).** Empty-content apply (R-1); loud missing-path failure,
+  record untouched (R-2); truthful `updated` report, no `updated: true` for unapplied
+  requests (R-3); preservation of current mutating-flag behavior and auto-commit (R-4);
+  no accepted argument combination both declines to act and reports success (R-5).
+  Success criteria SC-1..SC-6 pair behavioral instruments (temp-store harness runs)
+  with the converted-record readability check; full section inventory, edge cases,
+  traceability, and cost frame in the spec.
+
+
+  > Full spec and artifacts: `.opencode/.issues/2828/`
+
+
+  🤖 OpenCode (ollama-cloud/glm-5.3-flash)
+
+  '
 created_at: '2026-12-12T23:17:39+00:00'
-updated_at: '2026-12-12T23:17:39+00:00'
+updated_at: '2026-12-12T23:18:20+00:00'
