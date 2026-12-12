@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2601; spin-bounded loop, .opencode#2606; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660 -->
+<!-- Provenance: AI-authored, .opencode#2601; spin-bounded loop, .opencode#2606; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; plan-side negative-space analysis family, .opencode#2829 -->
 
 # Plan Validation Standards
 
@@ -86,6 +86,32 @@ A plan is defective when it exhibits any of the following:
     class-determined finding bar. Adoption is the standard's own posture
     clause: plans authored before the standard are not retro-converted, and
     a revision touching a plan substantially converts the whole plan.
+
+## Analysis families
+
+Beside the per-criterion defect classes above, the reviewer judges the plan
+as a whole against the negative-space family — the plan-side instance of
+[the spec validation standards' analysis families](../spec/references/validation-standards.md).
+Three members, each its own question:
+
+- **Exclusions versus reach, reconciled.** The plan's stated exclusions
+  (and the spec's own exclusions the plan inherits) are reconciled against
+  the items' actual reach: an exclusion an item's files or behavior
+  contradicts is a finding, as is a reach no exclusion declares and no item
+  accounts for.
+- **Absence criteria receive absence-observing instruments.** Where an item
+  guards an absence — a removal, a prohibition, an unchanged behavior — its
+  instrument must observe the forbidden state's persistence or the
+  unchanged content holding; an existence-only check guarding absence is a
+  finding under the spec-side instrument-capability rule the plan side
+  inherits.
+- **The omission question, mirrored.** The plan-side instance of
+  [the spec validation standards' omission question](../spec/references/validation-standards.md):
+  what is this plan not including that should be included — judged with the
+  same invented-requirement bound, so completeness covers the spec's
+  requirements and the stated problem's implications, never invention. The
+  spec-side statements own the questions' wording; this family names the
+  plan-side application and restates no inventory.
 
 ## Verdict contract
 
