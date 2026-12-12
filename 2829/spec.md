@@ -125,8 +125,10 @@ labels: [spec, needs-approval]
 Every SC is structural: the deliverables are the amended standards
 artifacts, each SC asserts what an artifact states or contains, and each
 is decided by a fact-decidable check. Instruments are fact checks that
-observe the stated content — never existence-only greps, never byte-exact
-checks (identity is not the stated requirement of any SC). No behavioral
+observe the stated content — never existence-only greps; byte-exact
+checks appear only where identity or preservation is the stated
+requirement (SC-16's byte-identity boundary is such a criterion), never
+as a substitute for a behavioral or content check. No behavioral
 SCs — the deck's future application of the new checks is intent-decidable
 judgment exercised through the validation machinery that already governs
 it, not a runtime this change owns.
