@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786; receipts-fidelity clause, .opencode#2797; scope-matched behavioral-evidence acceptance gate, .opencode#2793 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2518 criteria invariance; #582 yaml-contract-format convention; #2557 build evidence bar; behavioral-testing dispatch fix, .opencode#2578; artifact-presence gate, .opencode#2597; instrument-capability rule + criteria-set ownership, .opencode#2601; spin-bounded review loop, .opencode#2606; state-decidable verdict resolution, .opencode#2646; externally-documented-surface examination, .opencode#2670; finding bar, triggers, validation record, .opencode#2660; grounds-traceability clause over rule 11 + rule 7 consuming the bounded three-part bar by reference, .opencode#2786; receipts-fidelity clause, .opencode#2797; scope-matched behavioral-evidence acceptance gate, .opencode#2793; negative-space diff-examination own-checks + absence-instrument rule 11 instance, .opencode#2829 -->
 
 # verify — the single verification pass
 
@@ -164,7 +164,16 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     deliverable's runtime resolution or behavior and are not excluded by this
     rule in that scope, while static reads remain excluded in every scope —
     a reading cannot verify runtime effect anywhere, and no sanctioned-class
-    instrument is a static read. Review grounds
+    instrument is a static read. A third instance carries the
+    absence-instrument shape, judged in context: existence cannot verify
+    absence — where a criterion guards a must-not-exist or
+    must-not-continue, the instrument must observe the forbidden state or
+    its persistence (or the unchanged content holding); an instrument that
+    finds something present elsewhere observes nothing about what was
+    forbidden. The shape composes with this rule's weaker-question baseline
+    and the spec structure standard's §4 admission, and a verdict grounded
+    in an absence criterion is evidence only from an instrument meeting it.
+    Review grounds
     trace to the audited criteria set: an instrument answering a question no
     stated criterion asks is not evidence the reviewer cites — it observes
     nothing the deliverable owns (this rule's inverse, over the reviewer). A
@@ -190,6 +199,15 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     documentation. Usage the current documentation contradicts is a correctness
     finding, flagged under the churn rule: it affects correctness, and the
     anti-churn binding is unchanged.
+    The examination also answers two negative questions as own checks, not
+    incidental notices: what criteria-required change the diff leaves
+    missing — a change the stated problem, the criteria set, or a
+    preservation obligation implies that the diff does not land — and what
+    diff change no criterion accounts for — a landed change no stated
+    criterion covers. The spec-side negative-space check owns these
+    questions' authoring and audit promotion; this rule owns the
+    code-audit application, and unanswerable candidates are findings under
+    the churn rule.
 
 **Agent-to-agent format:** structured data one agent creates for another — or
 ingests from another — defaults to YAML, marked by the bare `(YAML)` token at

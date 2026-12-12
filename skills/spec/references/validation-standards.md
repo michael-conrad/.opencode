@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; deliverable-on-trunk exit reconciliation duty, .opencode#2702; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712 -->
+<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; deliverable-on-trunk exit reconciliation duty, .opencode#2702; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712; negative-space check + extraction-completeness walk, .opencode#2829 -->
 
 # Validation Standards
 
@@ -168,9 +168,12 @@ judgment call about the artifact's substance, not a pattern to scan for.
   against the problem, not by implementation success.
 - **Fabricated claims.** A claim asserted without source evidence behind it:
   a current-state assertion never checked against the artifact or code it
-  describes, or a negation claim ("nothing does X") whose exhaustiveness was
-  never verified. A claim the writer could not have verified at write time
-  is a finding regardless of whether it happens to be true.
+  describes, or a negation claim ("nothing does X") whose exhaustiveness
+  the negative-space check above verifies (the fabricated-claims family
+  owns the no-source-evidence ground; the check owns the exhaustiveness
+  question — neither restates the other). A claim the writer could not have
+  verified at write time is a finding regardless of whether it happens to
+  be true.
 - **Internal contradiction.** Two sections of the spec disagree — explicitly
   stated requirements that conflict, requirements that contradict each other
   in effect though not in words, or a scope statement that excludes what the
@@ -188,11 +191,11 @@ judgment call about the artifact's substance, not a pattern to scan for.
 - **Gap analysis.** Implicit preconditions the spec relies on without
   stating, and boundary conditions the criteria never exercise. The change
   may be correct on the stated path and still fail on the unstated one the
-  spec silently assumes. The same family covers absence: prohibitions the
-  stated problem implies but no criterion states — a requirement of
-  "must not happen" is as verifiable as a requirement of behavior — and
-  unchanged behavior the change puts at risk but no criterion preserves,
-  which is how a fix ships with a silent regression.
+  spec silently assumes. The same family covers absence: the negative-space
+  check above owns the exclusion, negation, and preservation questions —
+  this family's frame judges the boundary conditions and silent
+  preconditions their findings expose, so a fix ships with no silent
+  regression.
 - **Scope narrowness.** The spec fixes a symptom where its own analysis
   points at a cause, demands more than the minimum viable fix for the stated
   problem, or leaves a systemic implication of the change unaddressed when
@@ -220,6 +223,59 @@ judgment call about the artifact's substance, not a pattern to scan for.
   scenarios, irreversible operations without safeguards. A spec whose
   change can destroy state and says nothing about recovering from that
   destruction is defective here.
+
+## Negative-space check (.opencode#2829)
+
+A proactive check applied at every fresh-context spec validation dispatch —
+beside repo-boundary containment, not only when a defect surfaces. The
+reviewer examines the three question classes as own separate checks, each
+answered yes or no in the report:
+
+- **Negation** — does every must-not-happen the stated problem implies
+  appear as a criterion, phrased per the spec structure standard's §3
+  negation enumeration?
+- **Preservation** — does every unchanged behavior the change puts at risk
+  carry a preservation criterion?
+- **Negation-claim exhaustiveness** — is every negation claim's
+  ("nothing does X", "no path yields") exhaustiveness verified by its
+  evidence?
+
+A class the reviewer cannot resolve affirmatively produces a finding
+directing the amendment. Families below that touch the same material —
+gap analysis's absence clause, fabricated claims's negation form — point
+here and own their framing, never a second copy of the questions.
+
+Beside it the same dispatch applies the audit-side omission question as an
+own enumerated check: **what is this spec not including that should be
+included** — bounded by the invented-requirement class, so completeness
+covers the stated problem's implications (anything the developer asked
+for, any stated root cause, any consumer the impact enumeration surfaces)
+and never invents; a candidate the developer neither stated nor an
+observed failure grounds is not the check's material.
+
+## Extraction-completeness walk (.opencode#2829)
+
+The writer's authoring-side half of the omission duty, applied to the
+completed draft at the spec card's existing pre-dispatch duty-of-care pass
+(the card's rule 7 text applies this reference unchanged — this is that
+pass's reference, the writer's home for it). The writer walks the
+inventory classes — per class enumerating what the artifact should
+contain, then checking each class for unlanded material:
+
+- requirements implied by each developer statement;
+- root causes;
+- affected consumers;
+- edge categories;
+- prohibitions;
+- dependencies;
+- verification instruments.
+
+Per-class depth follows the change's nature — the classes are an
+inventory, never a fixed mandatory artifact set — and the walk stays
+bounded by the invented-requirement class exactly as the omission question
+above: completeness over the stated problem's implications, never
+invention. A class the walk finds unlanded either lands in the artifact
+or is recorded as a deliberate exclusion with its ground.
 
 ## Repo-boundary containment (.opencode#2712)
 

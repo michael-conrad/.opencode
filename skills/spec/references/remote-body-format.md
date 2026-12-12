@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2622 (remediation of .opencode#2620); admission evidence: #2620 defect record, NewsRxUI#64 and ProcessFinishedNotify#36 owner verdicts, stranded-guide-verbiage finding; currency triggers + read-side repair classes + byline conformance, .opencode#2803 -->
+<!-- Provenance: AI-authored, .opencode#2622 (remediation of .opencode#2620); admission evidence: #2620 defect record, NewsRxUI#64 and ProcessFinishedNotify#36 owner verdicts, stranded-guide-verbiage finding; currency triggers + read-side repair classes + byline conformance, .opencode#2803; sectional-list currency with the negative-space structure amendments, .opencode#2829 -->
 
 # remote-body-format — the remote issue body mandate
 
@@ -31,7 +31,11 @@ Every remote issue body backed by a `{N}/` folder carries:
 
 1. **Problem** — what is wrong or missing and why it matters.
 2. **Scope** — what the change requires.
-3. **Requirements** — R-x SHALL statements.
+3. **Requirements** — R-x SHALL statements, carrying the behavior-space
+   negation enumeration the spec structure standard's §3 mandates at
+   authoring time (must-not-happen and unchanged-behavior preservation
+   named in the requirement set); the scope-space exclusions stay in Out
+   of scope.
 4. **Impact** — consumers, risk, blast radius.
 
 ## Spec-filing extension
@@ -44,9 +48,14 @@ Spec filings add, on top of the universal minimum:
 2. **Success-criteria table** — ID / criterion / class / instrument.
 3. **Out of scope** — named exclusions.
 4. **Approach** — the chosen design path.
-5. **Plan-shaped sections — required once a plan exists**: Items
-   RED/GREEN, Dependencies, Traceability, Documentation Sources,
-   Enforcement Gate, Cost Frame, Edge Cases, Not Included.
+5. **Plan-shaped sections — required once a plan exists**: Boundary
+   exclusions, Items RED/GREEN (each with its Guard), Dependencies,
+   Deferrals, Traceability, Documentation Sources, Enforcement Gate,
+   Cost Frame, Edge Cases, Not Included. The section names track the plan
+   structure standard's inventory, which owns each element's content; the
+   plan validation standards' analysis-families section (the plan-side
+   negative-space family) is validation machinery, never a remote-body
+   section.
 
 ## Blockquote convention
 
