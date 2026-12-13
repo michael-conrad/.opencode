@@ -1,6 +1,6 @@
 title: '[SPEC-FIX] local-issues update --body-file: empty body and missing path silently
   ignored, updated: true untruthful'
-status: open
+status: closed
 labels:
 - needs-approval
 body: '**[SPEC]** — converted in place from the bug report; the governing spec is
@@ -39,4 +39,4 @@ body: '**[SPEC]** — converted in place from the bug report; the governing spec
 
   '
 created_at: '2026-12-12T23:17:39+00:00'
-updated_at: '2026-12-12T23:18:20+00:00'
+updated_at: '2026-12-13T00:12:01+00:00'
