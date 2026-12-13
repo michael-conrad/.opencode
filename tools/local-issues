@@ -1809,17 +1809,22 @@ def cmd_update(args: argparse.Namespace) -> None:
     if args.labels is not None:
         args.labels = _normalize_labels(args.labels)
         _reject_malformed_labels(args.labels, "update")
-    if args.body_file:
-        body = read_file(Path(args.body_file))
-        if body:
+    if args.body_file is not None:
+        body_path = Path(args.body_file)
+        if not body_path.exists():
+            print(f"error: body file not found: {args.body_file}", file=sys.stderr)
+            sys.exit(1)
+        body = read_file(body_path)
+        if issue.get("body") != body:
             issue["body"] = body
             changed = True
     for field in ("title", "status", "phase", "labels", "github", "remote_url"):
         val = getattr(args, field, None)
         if val is not None:
             key = field if field != "github" else "github_url"
-            issue[key] = val
-            changed = True
+            if issue.get(key) != val:
+                issue[key] = val
+                changed = True
     if issue.get("status") != "closed":
         for stale in ("closed_at", "close_reason", "duplicate_of"):
             issue.pop(stale, None)
@@ -1828,7 +1833,7 @@ def cmd_update(args: argparse.Namespace) -> None:
         write_file(path, yaml_dump(issue))
     qualified = f"{_repo_name}#{args.number}"
     _auto_commit(f"auto: update #{qualified}", repo_path)
-    print(yaml_dump({"updated": True, "number": qualified}))
+    print(yaml_dump({"updated": changed, "number": qualified}))
 
 
 def cmd_comment(args: argparse.Namespace) -> None:
