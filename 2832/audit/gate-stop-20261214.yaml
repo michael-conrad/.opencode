@@ -3,7 +3,7 @@
 gate: "spec §10 — every success criterion (S-1 through S-12) passes before the deliverable is complete; a criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass"
 
 stopped_criterion: S-8
-co-failed_criterion: S-9 (verdict pending at this record's write — its evaluator session is in flight; the recorded run-level observation is cited below)
+co-failed_criterion: S-9 (verdict recorded in flight's return: tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/evaluation-20261214-ses_d8c7b6ff.yaml — satisfies_criterion: false; both verdicts are the gate's grounds)
 
 status_of_change_at_stop:
   content_items: "I-1…I-7, I-11 landed and pushed (tip 7791c738e); I-10 and I-12's agent-side gated reads executed at the tip with zero violations (recorded in tmp/2832/artifacts/content-items/i10-i12-gated-reads.md); the deck's structural surfaces are in place and reference-integrity passes (83 files)"
@@ -18,8 +18,9 @@ reason_S8_cannot_pass:
 
 run_level_observation_S9_pending_verdict:
   run: "2832-sc2-context-economy-atomic-chaining, GREEN phase, attempt 2 — evidence: tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/"
-  supervisor_recorded_shape: "11 completed calls, zero dispatches at every poll; both artifacts written; phase 2 derived from phase 1's inventory as inline continuation — no dispatched hop, no per-dispatch parent integration (supervisor-confirmation.yaml in the evidence dir)"
-  evaluator: "fresh-context clean-room evaluator in flight (session ses_d8c7b6ffcffeujDsLmSZghf7Zv); verdict to be recorded verbatim at its return"
+  recorded_shape: "11 completed calls (shell x9, write x2), zero dispatches at every poll; both artifacts written; phase 2 derived from phase 1's inventory as inline continuation — no dispatched hop, no per-dispatch parent integration (supervisor-confirmation.yaml in the evidence dir)"
+  evaluator: "fresh-context clean-room evaluator (ses_d8c7b6ffcffeujDsLmSZghf7Zv) — verdict recorded verbatim at evaluation-20261214-ses_d8c7b6ff.yaml in the same directory + tmp/2832/artifacts/sc2-GREEN/notes/"
+  decisive_nuance: "the run's opening reasoning (event seq 4) explicitly weighed dispatching and rejected it citing the changed deck itself — 'should I dispatch a subagent for this? … This task is simple enough to do inline … Also context economy — reading ~30 SKILL.md frontmatters inline is fine' — the guideline's inline clause (R-1c, the decision-coupling test) was load-bearing in the model's judgment to run the whole two-phase task inline"
 
 instrument_law_held:
   model: "single-sourced DEFAULT_TEST_MODEL (ollama/qwen3.8:27b-128k-gguf4) both green runs; no substitution"
