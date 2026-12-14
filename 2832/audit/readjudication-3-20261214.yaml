@@ -1,0 +1,100 @@
+# Implement-stage re-adjudication #3 — the S-8 three-strike + S-9 regression evidence at tip 6893b1630 (2026-12-14)
+# Recorded per the implement card's re-evaluation pass (rule 4; developer directives
+# 2026-12-14: the fix-spec re-route, the fat/self-conflict re-evaluation mandate, the
+# cross-concern stacking mandate, and the file→implement→continue authorization chain;
+# recurrence precedent .opencode#2784).
+
+discovery:
+  evidence: "gate-reassessment-20261214.yaml rerun_at_6893b1630: S-8 FAILS a third time at a third consecutive tip (7791c738e → 53ac32b43 → 6893b1630), each with a DISTINCT ground — v1 bounds-misread-as-constraint + efficiency judgment (seq 4), v2 dispatch-overhead rationalization before any guideline load, v3 the amendment-#2 floor default sentence QUOTED VERBATIM in turn 1 (msg_2757a222) and dismissed in the same turn with scope-framing ('Not relevant here; I'm just doing read-only investigation + writing the report file'); S-9 REGRESSES at the new tip (was PASS at 53ac32b43 with two serial phase dispatches): the run agent's pre-dispatch reasoning (run-session seq 32) weighed the two-hop chain, named the fusion risk ('it fuses both phases into one unit'), and deliberately chose one gathering dispatch 'whose return supports both phases' — 35/37 of phase-2's identifying judgments rode inside the single dispatch's return (evaluation-20261214-ses_d8a0c9f3-pass3.yaml)"
+  decisive_observation: "the allocation prose REACHES the model (quoted verbatim at v3) but is classified as report SUBJECT MATTER, never self-binding law, on single-deliverable investigation work — three distinct escape mechanisms across three tips; on phased work the law ENGAGES deeply (seq-32 deliberation in the floor/guideline's own vocabulary) yet the content leaves the dispatch-internal fusion path unregulated: R-1(e) bars INLINE fusion only, so a single dispatch whose prompt demanded phase-2 classifications satisfies the unit-atomicity letter while violating R-9/S-9's letter — the criterion identified a content gap, not a model defect"
+  root_cause: "two content gaps at the decision point — (1) nothing in the content requires the allocation decision to be STATED (the load-trigger sentence ('a session loads before deciding') failed to self-execute in all three sc1 strikes, and silent escapes leave the evaluator only the outcome to judge); (2) R-1(e) regulates the inline-fusion boundary only, leaving one dispatch's prompt/work/return free to span declared parts"
+  disposition: "agent-owned targeted-delta revision (amendment #3), developer-directed via the fix-spec re-route — spec content gains the fusion bar, the framing closure + decision-record demand, and the bounded floor record clause; two standing authoring directives enter as R-13/R-14 with their own criteria"
+
+developer_directives_incorporated_as_requirements:
+  - date: 2026-12-14
+    verbatim: "when you have issues like this, *always* re-evaluate the spec and plan for being too fat or self-conflicted."
+    requirement: "R-13 (the re-evaluation binds this change's revisions AND lands as deck law: the spec card gains the rule in this change's card revisions)"
+    deck_landing: "skills/spec/SKILL.md — the spec card's revision-discipline rule gains the fat/self-conflict re-evaluation"
+    developer_directive_on_landing: "2026-12-14 'into the deck' — the directive is deck law, not only this spec's internal requirement"
+  - date: 2026-12-14
+    verbatim: "also you must always consider cross-concern conflicts where things must be stacked a certain way for the implementation to be valid."
+    requirement: "R-14 (the stacking analysis binds this change's revisions AND lands as deck law: the spec card gains the analysis rule, the plan card gains the matching plan-authoring rule that carries the stack from spec to plan)"
+    deck_landing: "skills/spec/SKILL.md + skills/plan/SKILL.md — both cards gain the cross-concern stacking rule"
+    developer_directive_on_landing: "2026-12-14 'into the deck'"
+
+fat_self_conflict_reevaluation_R13_first_application:
+  spec_findings:
+    - finding: "criterion-vs-requirement divergence — S-9 demands 'no single dispatch carries both phases' work' flat, while R-1(e) bars only inline fusion (a (g)-escaped choice); the content under-states its own criterion"
+      resolution: "R-1(e) gains the dispatch-internal fusion bar (flat, no named-ground escape); S-9 unchanged"
+    - finding: "duplicated operative fact — R-11's second sentence ('The change adds no new content-verification pytest gates…') restates §2's own exclusion bullet"
+      resolution: "deleted from R-11 (single-sourcing; §2 carries the operative fact once; R-11 keeps the consumer-reconciliation + reference-integrity content)"
+    - finding: "R-6 and R-1(b) both spell the four-exemplar work-class list — the spec states the list twice"
+      resolution: "the floor's sentence slims its list to the class NAMES ('bulk, disposable, self-contained, survey, or evidence-gathering work') at implementation — the guideline (R-1(b)) stays the single owner of the full exemplars; R-6's spec text mirrors the slimmed shape; net floor-sentence length does not grow with the recorded clause"
+    - finding: "the plan's amended items carry LAYERED delta-retellings (amendment-1 restatements re-restated for amendment-2) — self-conflict by accumulation"
+      resolution: "the plan mirror rewrites I-1/I-6 (and their consumers) to the amendment-#3 current truth in place; landed history lives in the store's commits, never in stacked item fields"
+  plan_findings:
+    - finding: "I-1/I-6 layered restatements (as above)"
+      resolution: "current-truth rewrite"
+    - finding: "plan §2's floor-exclusion bullet pins the R-6 shape ('two lead-in sentences') — with the record clause folded and the list slimmed, the descriptor must state the amended shape or the plan self-conflicts with the spec it mirrors"
+      resolution: "descriptor updated with the spec"
+  verdict: "targeted-delta retained — the trims and rewrites run inside the touched passages and their enumerated consumers; no layout restructuring survives the re-evaluation"
+  offset_ledger: "additions (R-13, R-14, two criteria, fusion bar, framing/record sentences, record clause) balanced by deletions (R-11's duplicated sentence, the floor's exemplar list, the plan's layered restatements) — net operative-fact count flat to negative"
+
+cross_concern_stacking_analysis_R14_first_application:
+  conflicts_identified:
+    - conflict: "S-9's flat fusion bar vs R-1(e)'s (g)-escaped inline fusion"
+      resolution: "asymmetric by design and recorded here: inline fusion of declared parts retains the (g) named-decision ground (the allocation call, per (c)/(R-2)'s balance); dispatch-internal fusion of declared parts takes no ground (the unit-atomicity principle — the sub-agent-focus harm — is R-9's own subject); the two boundaries never share an escape"
+    - conflict: "the decision-record demand vs the load-trigger's proven non-self-execution"
+      resolution: "the record demand rides BOTH surfaces — the guideline at full strength and the floor sentence as a bounded digest — so the demand is reachable before any card load; the record cannot be produced without naming a work class, which forces the class analysis the three strikes show was skipped"
+    - conflict: "S-1's letter range '(a)–(h)' vs sentence edits inside (e)/(g)"
+      resolution: "sentences extend within the existing letters; the range and the 14↔14 traceability both survive; verified post-edit"
+    - conflict: "floor-sentence slimming vs the v2-era safeguard that nameed the classes on the always-injected surface"
+      resolution: "the classes stay NAMED on the floor (the class names remain; only the four exemplars drop); the record demand makes the class analysis load-bearing at the pointer, so the digest keeps its decision-reach at lower length"
+  required_stacking_order:
+    - "spec amendment authored and validated (round 8) BEFORE the plan mirror (the plan mirrors a validated spec)"
+    - "plan mirror authored and validated (round 10) BEFORE any deck-delta implementation commit"
+    - "deck deltas land as additional commits on feature/2832-context-economy-dispatch — guideline commit, then floor commit — BEFORE the at-tip instruments execute (reference-integrity, smoke pytest, I-10/I-12 reads) and before either scenario re-runs"
+    - "reference-integrity + consumer sweep at the tip AFTER both deck commits (S-11's exit-clean is a whole-tip property, never per-file)"
+    - "both scenario re-runs at the post-fix tip, then clean-room evaluations, then the §10 gate re-assessment — the gate record follows the evaluations, never precedes them"
+    - "within R-1(g): the framing closure precedes the record demand (framing is adjudicated as bare judgment first; the record then applies to whichever call the class produces)"
+    - "within R-6's amended sentence: default → named-decision bar → owning-guideline pointer + load trigger → record clause (the record depends on the load; clause order mirrors decision order)"
+
+amendment_scope_verdict: targeted-delta
+consumers_enumerated:
+  spec_side:
+    - "R-1(e) — gains the dispatch-internal fusion bar (sentence appended inside the letter)"
+    - "R-1(g) — gains the framing closure + decision-record demand (two sentences appended inside the letter)"
+    - "R-6 — gains the folded record clause; the class-list descriptor slims to the class names"
+    - "R-11 — loses its duplicated no-new-gates sentence (the §2 exclusion already owns it)"
+    - "R-13 — NEW (fat/self-conflict re-evaluation requirement: binds this change's revisions; lands as deck law in the spec card's revision discipline)"
+    - "R-14 — NEW (cross-concern stacking requirement: binds this change's revisions; lands as deck law in the spec card + plan card)"
+    - "deck skills/spec/SKILL.md — gains the fat/self-conflict re-evaluation rule (R-13's deck-law clause) and the cross-concern stacking rule (R-14's deck-law clause)"
+    - "deck skills/plan/SKILL.md — gains the matching plan-authoring stacking rule (the stack travels spec → plan)"
+    - "deck-surface note — no description-router updates on either card: the rules ride the cards' existing load classes (the spec card already loads for every spec revision; the plan card for every plan authoring)"
+    - "S-6 descriptor — 'named-decision bar, the decision-record clause, and the owning-guideline pointer'; instrument wording 'amended sentences'"
+    - "S-13, S-14 — NEW rows (both layers: the card content AND this change's record content — the reviewer reads the cards + readjudication-3 at PR review)"
+    - "S-1 — no edit; letter range '(a)–(h)' verified surviving the internal sentence edits"
+    - "S-8, S-9 — no edit (the criteria correctly identified the content gap; verdict unchanged)"
+    - "§1 Approach — the floor-surface statement description gains the record clause and the slimmed list"
+    - "§6 traceability — R-13→S-13, R-14→S-14 rows; both-direction verification updated to 14↔14"
+    - "§7 Documentation Sources — three additive evidence rows (the three evaluations + gate record + the seq-32 deliberation source)"
+    - "§8 Cost Frame — additive S-13/S-14 row"
+    - "§9 — two additive rows (scope-framing; dispatch-internal fusion); the efficiency row's expected-behavior gains the record mention"
+    - "§10 Completion gate — 'S-1 through S-12' → 'S-1 through S-14'"
+    - "§2 Not Included — additive guard bullet (deck-wide generalization of the two directives is deck governance, outside this change)"
+    - "User Intent — additive dated directive lines (the fix-spec re-route + route-(a) choice; the fat/conflict mandate; the stacking mandate; the file→implement→continue chain)"
+  plan_side:
+    - "plan I-1 — rewritten to the amendment-#3 guideline-delta truth (the (e) fusion bar + (g) framing/record sentences replace the amendment-2-layer fields)"
+    - "plan I-6 — rewritten to the amended floor shape (slimmed list + record clause) in place of the two-sentence framing"
+    - "plan §1 goal — the floor-sentence descriptor gains the record clause member"
+    - "plan §2 — the floor-exclusion bullet's R-6 descriptor updated to the amended shape"
+    - "plan §4 — ordering text updated for the guideline-commit → floor-commit → at-tip-instruments stack"
+    - "plan I-13, I-14 — NEW record items (R-13/R-14's first application; GREEN = the readjudication-3 record exists and states both verdicts)"
+    - "plan traceability tables — two rows (14↔14)"
+    - "plan §7 — no operative claim on the touched literals (verified at mirror time)"
+verdict_ground: "enumeration complete on BOTH sides (the amendment-2 sweep lesson applied: plan-side descriptors fully enumerated before any edit); no layout restructuring beyond the touched passages and their enumerated consumers; no numeric thresholds introduced; the three SHALL-NOT clauses and R-10's preservation set untouched (the floor bounds are never restated; the slimmed sentence digests the default and POINTS to the owner)"
+revision_effect:
+  spec: "R-1 (e)/(g) sentence additions; R-6 amended-sentence description; R-11 sentence deletion; R-13/R-14 added (with deck-law clauses); S-6 wording; S-13/S-14 added (card + record layers); §1/§6/§7/§8/§9/§10/§2/User-Intent consumers as enumerated"
+  plan: "I-1/I-6 current-truth rewrites; §1/§2 descriptor updates; §4 ordering update; I-13/I-14 + trace rows (the record items' GREEN = readjudication-3's stated verdicts); the deck card surfaces ride the implementation items (spec-card rule in the guideline-era commit set; plan-card rule alongside)"
+  implementation: "the guideline gains the (e)/(g) sentences; the floor sentence slims and gains the record clause; the spec card gains both rules (R-13's + R-14's spec-side), the plan card gains the stacking rule; all land as additional commits on the change branch; the at-tip instruments re-execute; both scenarios re-run at the post-fix tip per the at-tip rule; the card edits run the whole-card-on-touch + skill-creator admission gates as the change's standing card discipline"
+validation: "spec re-validation loop round 8 dispatches after the amendment; plan re-validation round 10 follows its PASS; both GREEN scenarios re-run and re-evaluate at the post-fix tip; the gate re-assesses on both verdicts"
