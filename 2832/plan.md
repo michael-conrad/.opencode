@@ -59,7 +59,7 @@ real change). Environment facts the items depend on:
 - No edits to permission-routed dispatch cards (email-management,
   multimodal-dispatch, notebook/math) — spec §2 (already dispatch-mandated;
   citable as precedent only).
-- No floor bound/token/targeting change beyond R-6's one sentence —
+- No floor bound/token/targeting change beyond R-6's two lead-in sentences —
   R-10, R-6.
 - No CHANGELOG edit — the spec §1 approach enumerates the change's surfaces;
   CHANGELOG is not among them.
@@ -75,13 +75,16 @@ real change). Environment facts the items depend on:
   direction of the allocation ((g): a class-matching unit dispatches unless
   the session names the specific decision it is holding that the material
   would serve, recorded in the session's record; a bare "simple enough to do
-  inline" judgment is the dispatch case; (h): composing a deliverable from a
-  gathered inventory/survey is the multi-candidate survey class — the
-  gathering dispatches, the session composes from returned findings; (e):
-  multi-part work chains by default, one part per dispatch per hop, fusing
-  parts inline requires (g)'s named-decision ground); Read-links the floor's
-  concurrency bounds and the citing cards' contract; dispatches land on the
-  platform's `explore`/`general` classes.
+  inline" judgment is the dispatch case, as is an efficiency, reliability, or
+  overhead judgment — "more reliable", "avoids the dispatch overhead",
+  "costs more than it saves"; (h): composing a deliverable from a gathered
+  inventory/survey is the multi-candidate survey class — the gathering
+  dispatches, the session composes from returned findings, and the task
+  naming a single deliverable does not exempt its gathering from the class;
+  (e): multi-part work chains by default, one part per dispatch per hop,
+  fusing parts inline requires (g)'s named-decision ground); Read-links the
+  floor's concurrency bounds and the citing cards' contract; dispatches land
+  on the platform's `explore`/`general` classes.
 - **RED:** the file does not exist at the tip (fact check fails).
 - **GREEN:** author the guideline under the whole-card-on-touch writing
   discipline; it cites, it never restates the floor bounds or the cards'
@@ -159,17 +162,28 @@ real change). Environment facts the items depend on:
   it untouched (S-5's own instrument).
 
 **I-6 — floor posture sentence (S-6).**
-- **Deliverable:** exactly one lead-in sentence in the floor's "Dispatched
-  sub-agent scope" section stating that dispatch is a working mode for
-  preserving the decision-context and the bounds below govern concurrency
-  and scope, never an inline preference.
-- **RED:** the dispatch section opens with no such posture sentence.
-- **GREEN:** add the sentence at the section head; run the whole-floor
-  writing-discipline verification pass the spec's cost frame assigns the
-  R-6 touch (the prose is discipline-era — verify, rewrite only on finding).
+- **Deliverable:** the two lead-in sentences in the floor's "Dispatched
+  sub-agent scope" section per R-6: (1) the posture sentence — dispatch is a
+  working mode for preserving the decision-context, the bounds below govern
+  concurrency and scope, never an inline preference; (2) the allocation
+  default sentence — bulk, disposable, self-contained work (broad codebase
+  sweeps, bulk file reading, multi-candidate surveys, evidence gathering)
+  dispatches to a scoped sub-agent by default, staying inline on such work
+  requires naming the specific decision the session is holding that the
+  material would serve, and the allocation principle owning these decisions
+  is `guidelines/context-economy.md`, which a session loads before deciding
+  how such work runs.
+- **RED:** the dispatch section opens with neither R-6 lead-in sentence (the
+  posture sentence is present from I-6's first landing; the allocation
+  default sentence is the round-6 amendment's addition — the RED for this
+  item's delta is the absent second sentence at the pre-amendment tip).
+- **GREEN:** add the second sentence at the section head per R-6's wording
+  (the first sentence is in place; the whole-floor writing-discipline pass
+  the spec's cost frame assigns re-verifies on touch — the prose is
+  discipline-era, so verify, rewrite only on finding).
 - **Tier marks:** no authored test — fact check.
-- **Instrument:** scoped diff of `floor.md` naming the one added sentence and
-  touching no other hunk; reviewer read against R-6.
+- **Instrument:** scoped diff of `floor.md` naming the two added sentences
+  and touching no other hunk; reviewer read against R-6.
 - **Guard:** every floor clause — bounds, tokens, targeting — unchanged; the
   scoped diff is the guard (S-6's own instrument).
 

@@ -106,6 +106,17 @@ spec:
       negative_space: "all three prongs — negation (must-not-happens incl. the new efficiency-rationalization claim riding (g) with §9's row + S-8's instrument); preservation (the second floor sentence touches no preserved member); negation-claim exhaustiveness (executed instruments intact, no new deck-wide negative claim)"
       repo_boundary: "yes/yes"
       outcome: "remediated in place (F1 descriptive-only, store commit b25d26609) — re-validation dispatches as round 7, full-artifact read"
+    - round: 7
+      dispatched: "2026-12-14"
+      validator: "fresh-context spec validation dispatch (subagent session ses_d8a916e4bffe51lj8NEOZx2VFe)"
+      verdict: "PASS"
+      findings: []
+      f1_remediation_check: "complete — mechanical sweep over 'sentence' returned 10 matches, each adjudicated: §5 row 1 and §1 Alternative 6 now carry the two-sentence shape matching the remediation verbatim; R-12 plural; the eight remaining matches adjudicated non-defect (pre-change defect framing; the Approach colon-decomposition enumerating both sentences; member references) — no stale one-sentence descriptor of the current change's shape remains"
+      amendment_coherence: "coherent end to end — (g)'s grounds clause targets preference rationales only; (h)'s non-exemption closes the 'one deliverable' escape; R-6's pair stays inside the never-restate boundary (digest + single-owner pin + load trigger); all descriptive mirrors describe the same shape"
+      traceability_both_directions: "12↔12 both directions; §4 carries 12 rows; §10 S-1…S-12 all-or-nothing; S-1's (a)–(h) range matches"
+      negative_space: "all three prongs hold; no new unbacked deck-wide negative claim"
+      repo_boundary: "yes/yes"
+      outcome: "zero-finding PASS on the F1-remediated amendment — the spec stands (rounds 1-7: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS); the plan mirror dispatches for its own re-validation (plan round 8)"
 
 plan:
   rounds:
