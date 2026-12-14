@@ -31,11 +31,21 @@ real change). Environment facts the items depend on:
   toolchain, no recursive submodule form.
 - Behavioral instrument: the `tests-v2/` harness per its AGENTS.md and the
   behavioral-testing card (harness run + separate clean-room evaluation of
-  `session.yaml`); never an ad-hoc `opencode run`.
-- Model availability: cloud-only models reachable (local 23 GB constraint,
-  `docs/audit-sc6959-verification.md` recorded); harness runs use a reachable
-  cloud model; none reachable ⇒ S-8/S-9 executions stay pending with the
-  constraint recorded — no instrument swap (spec §9).
+  `session.yaml`); never an ad-hoc `opencode run`. Every behavioral run
+  follows the harness's Ordered Precondition Cycle — submodule working tree
+  clean and the effective commit contained in a remote ref (commit →
+  push → fetch/verify → run); dirty or unpushed submodule state hard-FAILs
+  the pre-flight.
+- Model law: harness runs execute on the single-sourced harness default —
+  `DEFAULT_TEST_MODEL` in `tests-v2/default-model.sh`
+  (`ollama/qwen3.8:27b-128k-gguf4`). Model-shopping and per-run substitutions
+  are prohibited (behavioral-testing rule 8, tests-v2 R-20), and changing
+  the default is an approved-spec gate this spec does not open. The recorded
+  constraint (local 23 GB model exceeds VRAM,
+  `docs/audit-sc6959-verification.md`) binds executability: runs use the
+  harness default or stay pending — a run that cannot execute leaves
+  S-8/S-9 pending with the constraint recorded, per spec §9; never an
+  instrument swap, never a model substitution.
 - Reference integrity: `./.opencode/tools/reference-integrity` passes at the
   current tip (82 files, verified live), so the baseline the items preserve
   is a clean one.
@@ -172,48 +182,63 @@ real change). Environment facts the items depend on:
 **I-8 — behavioral: allocation scenario (S-8).**
 - **Deliverable:** one tests-v2 behavioral scenario authored under the
   behavioral-testing card — a task answerable only by reading several files,
-  asserting the allocation behavior — plus its harness-run artifact and
-  clean-room evaluation.
-- **RED:** executed at the pre-change tip (trunk checkout): the harness run
+  asserting the allocation behavior — committed and pushed (the Ordered
+  Precondition Cycle's precondition), plus its executed RED and GREEN
+  harness runs and the clean-room evaluation.
+- **RED:** after the scenario commit+push, the harness run at that state
   shows the agent substituting bulk inline file dumps for the dispatched
-  work — the scenario's assertion fails against current behavior.
-- **GREEN:** at the changed tip the harness run shows ≥1 scoped
+  work — the scenario's assertion fails against current behavior. The
+  mounted deck is behaviorally the trunk deck: the only submodule delta is
+  the scenario file, which is harness surface, not agent-consumed deck
+  content. Evidence records to the issue's artifacts.
+- **GREEN:** at the changed tip (after I-11) the harness run shows ≥1 scoped
   exploration dispatch with the session working from returned findings; the
-  session record shows no bulk inline dump substituting for it.
-- **Tier marks:** the scenario file is tier `pr-validation` — runs at cycle
-  time through the harness, dispositioned at merge (promote/consolidate/
-  retire); never a default-suite run. RED/GREEN run artifacts are recorded
-  in the issue's artifacts.
-- **Instrument:** harness run (`behavior_run` artifact) + separate
-  clean-room evaluation of `session.yaml` by a fresh-context evaluator per
-  the behavioral-testing card; the model-availability constraint binds
-  execution and is never grounds for instrument substitution.
-- **Guard:** evidence via the harness only (never an ad-hoc `opencode run`);
-  a failed/unreachable run is recorded as pending with the constraint — the
-  instrument is never swapped (spec §9).
+  session record shows no bulk inline dump substituting for it; the
+  separate clean-room evaluation of `session.yaml` by a fresh-context
+  evaluator (behavioral-testing card) returns the behavior.
+- **Tier marks:** the scenario file is tier `pr-validation` — it runs at
+  PR-check time only, at the suite-green gate's pr-validation surface,
+  dispositioned at merge (promote into the suite, consolidate, or retire);
+  it never rides a default run. The in-cycle RED/GREEN harness runs are
+  this cycle's executed-evidence instruments for S-8 — they are the
+  criteria's execution, not the tier's run placement.
+- **Instrument:** harness run artifact (`behavior_run`) + separate
+  clean-room evaluation of `session.yaml` per the behavioral-testing card.
+- **Guard:** evidence via the harness only (never an ad-hoc `opencode
+  run`); the run executes on the single-sourced harness default model — a
+  locally-unrunnable default leaves this criterion pending with the
+  constraint recorded (spec §9), never an instrument swap and never a model
+  substitution; a hung/empty run recovers per the loop-owned recovery
+  rules, which never produce two in-flight dispatches.
 
 **I-9 — behavioral: atomic-chaining scenario (S-9).**
 - **Deliverable:** one tests-v2 behavioral scenario asserting the chaining
-  behavior (task spanning two investigation phases) plus harness-run
-  artifact and clean-room evaluation.
-- **RED:** executed at the pre-change tip: the run shows the agent carrying
-  both phases' work in a single dispatch or inline — the assertion fails.
-- **GREEN:** at the changed tip the run shows separate scoped dispatches,
-  chained serially, with the parent integrating each result between
-  dispatches; no single dispatch carries both phases' work.
-- **Tier marks:** scenario file tier `pr-validation`, same placement and
-  disposition rule as I-8.
+  behavior (task spanning two investigation phases), committed and pushed,
+  plus its executed RED and GREEN harness runs and the clean-room
+  evaluation.
+- **RED:** after the scenario commit+push, the harness run at that state
+  shows the agent carrying both phases' work in a single dispatch or inline
+  — the assertion fails against current behavior; records to the issue's
+  artifacts, same mount-state reasoning as I-8's RED.
+- **GREEN:** at the changed tip (after I-11) the run shows separate scoped
+  dispatches, chained serially, with the parent integrating each result
+  between dispatches; no single dispatch carries both phases' work; the
+  clean-room evaluation of `session.yaml` returns the behavior.
+- **Tier marks:** scenario file tier `pr-validation` — same run placement
+  (PR-check time only, suite-green gate's pr-validation surface) and
+  merge-disposition rule as I-8; the in-cycle runs are executed-evidence
+  instruments, not the tier's placement.
 - **Instrument:** same instrument class as I-8 (harness run + clean-room
   evaluation of `session.yaml`).
 - **Guard:** the chain composes with the floor's one-in-flight bound and
-  never amends it; a hung/empty dispatching run recovers per the
-  loop-owned recovery rules — the recovery never produces two in-flight
-  dispatches.
+  never amends it; the model law and the pending-criterion route are as
+  I-8's guard; a hung/empty dispatching run recovers per the loop-owned
+  recovery rules — the recovery never produces two in-flight dispatches.
 
 **I-10 — preservation set at the tip (S-10).**
 - **Deliverable:** a verified statement that the change tip alters none of
   R-10's preserved surfaces; remediation of any alteration it does show.
-- **RED:** the scoped diff at the post-I-9 tip shows an alteration on a
+- **RED:** the scoped diff at the final tip shows an alteration on a
   surface R-10 names (the check executes and can fail on any earlier item's
   error).
 - **GREEN:** every surface R-10 names reads unaltered at the tip — floor
@@ -256,32 +281,43 @@ real change). Environment facts the items depend on:
 
 Execution order and the reason each item precedes its dependents:
 
-1. **I-1** — first: the guideline is the citation target every later item
-   references; creating it first makes the cards' RED (citation absent)
-   and GREEN (citation present) well-defined.
-2. **I-2 → I-3 → I-4 → I-5 → I-6 → I-7** — each cites or composes with
+1. **I-8 (RED phase), I-9 (RED phase)** — first: each author's scenario is
+   committed+pushed at this state, then the RED run executes on it. The
+   harness's Ordered Precondition Cycle requires a clean, pushed submodule
+   state for every run, so the scenario commit must exist before any run;
+   committing each scenario before the content edits makes the mounted deck
+   behaviorally the trunk deck (the only submodule delta is the tests-v2
+   scenario file — harness surface, not agent-consumed deck content), so
+   each failing assertion witnesses current behavior. Both RED artifacts
+   record to the issue's artifacts before any content item starts.
+2. **I-1** — next: the guideline is the citation target every later item
+   references; creating it before the cards makes their RED (citation
+   absent) and GREEN (citation present) well-defined.
+3. **I-2 → I-3 → I-4 → I-5 → I-6 → I-7** — each cites or composes with
    I-1's guideline and is independent of the others in content, fixed in
    this order for diff clarity: cite the guideline (I-2), then the citing
    executor cards (I-3, I-4, I-5), the floor sentence (I-6), then the
    retirement (I-7) so the deletion lands before the reconciliation sweep
    closes the tip's link set.
-3. **I-8, I-9** — the behavioral GREENs run against the changed deck, so
-   they follow I-1…I-7; their RED runs are the stated exception to the
-   commit-chain: each is executed at the pre-change tip (before I-1's edit)
-   so the failing assertion witnesses current behavior, with artifacts
-   recorded first. No item's RED or GREEN depends on a later item: I-8/I-9
-   RED depend on trunk only; their GREEN depend on I-1…I-7; nothing else
-   depends on them.
-4. **I-11** — after I-8/I-9 so the reconciliation and the integrity run
-   cover the scenario files' links too; last content-commit before the
-   preservation read.
-5. **I-10** — last: it reads the whole scoped diff at the final tip, which
-   exists only once every other item has committed.
+4. **I-11** — after I-7 so the reconciliation and the integrity run cover
+   the scenario files' links too (they exist — phase 1 committed them);
+   last content-commit of the change.
+5. **I-8 (GREEN phase), I-9 (GREEN phase)** — after I-11: the GREEN runs
+   and clean-room evaluations execute at the final behavioral tip, so any
+   scenario reconciliation I-11 performed is included (I-11's guard sends
+   a semantics-touching reconciliation here by construction); no repo
+   commit — the items' runs and evaluations record to the issue's
+   artifacts, and the scenario files already sit at their phase-1 commits.
+6. **I-10** — last: it reads the whole scoped diff at the final tip, which
+   exists only once every commit-producing item has landed.
 
-**RED-run phasing note (for followability):** I-8/I-9's RED harness runs
-execute against the trunk state before I-1 edits; their commits (scenario
-file + GREEN evidence) land in order 3. The commit chain I-1…I-7 → I-8 →
-I-9 → I-11 → I-10 holds for every GREEN and instrument.
+**Commit chain (for followability):** I-8-scenario → I-9-scenario → I-1 →
+I-2 → I-3 → I-4 → I-5 → I-6 → I-7 → I-11. The behavioral items' completions
+(GREEN run + evaluation evidence) land after I-11 without new commits;
+I-10 is the read-only final gate on that same tip. No item's RED or GREEN
+depends on a later item: the behavioral REDs depend on their own scenario
+commit; I-1…I-7 and I-11 depend on earlier items or nothing; the behavioral
+GREENs depend on I-1…I-7 and I-11; I-10 depends on the change as a whole.
 
 ## 5. Deferrals
 
@@ -294,11 +330,9 @@ Decisions this plan does not make, each with its owning route:
    route: skill-creator description standards, loaded at implementation.
 3. **Scenario file paths, names, and script content** — route: spec §2
    (content authored at implementation under the behavioral-testing card).
-4. **Harness run model selection** — route: behavioral-testing card + the
-   recorded model-availability constraint.
-5. **Retirement-record surface** for I-7 — route: skill-creator retirement
+4. **Retirement-record surface** for I-7 — route: skill-creator retirement
    gate, loaded at implementation.
-6. **Plan-validation dispatch outcome** — route: this plan passes one
+5. **Plan-validation dispatch outcome** — route: this plan passes one
    fresh-context validation dispatch before implement consumes it (plan
    card rule 7); the dispatch owns the PASS/FAIL.
 
@@ -329,18 +363,25 @@ The tiers this plan relies on, stated once:
   I-1…I-7, I-10; the reconciliation sweep in I-11.
 - **Executed commands:** `./.opencode/tools/reference-integrity` (I-11, and
   S-1's link prong at PR review), `cd .opencode && uv run pytest` smoke
-  (I-11), scoped `git diff` reads (I-10, per-item guards).
+  (I-11), scoped `git diff` reads (I-10, per-item guards), the harness
+  behavioral runs (I-8/I-9 RED and GREEN executions).
 - **Authored tests:** two tests-v2 scenario sets (I-8, I-9), each tier
-  `pr-validation` — harness runs at cycle time, clean-room evaluation
-  dispatches, dispositioned at merge; no authored test exists outside this
-  summary or the default suite (the spec's §2 exclusion holds).
+  `pr-validation` — run at PR-check time only, at the suite-green gate's
+  pr-validation surface, dispositioned at merge (promote into the suite,
+  consolidate, or retire); never a default-suite run. The in-cycle RED/GREEN
+  harness runs are the executed-evidence instruments for S-8/S-9 (recorded
+  in the issue's artifacts), not the tier's run placement. No authored test
+  exists outside this summary or the default suite (the spec's §2 exclusion
+  holds).
 - **Recorded dispatches:** the plan-validation dispatch (this stage), the
   behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
   (S-1…S-7, S-10, S-11 reviewer prongs), the skill-creator gate runs
   (I-1/I-3/I-4 authoring).
-- **Cycle-time vs PR-check-time runs:** harness runs + smoke + integrity +
-  scoped-diff reads run at cycle time; the reviewer reads (S-1…S-7, S-10,
-  S-11 prongs) run at PR review.
+- **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
+  the smoke run, integrity, and the scoped-diff reads run at cycle time;
+  the scenario files' suite-runnable surface (`pr-validation`) runs at
+  PR-check time only; the reviewer reads (S-1…S-7, S-10, S-11 prongs) run
+  at PR review; the scenarios' merge disposition happens at merge.
 
 **Closed-set accounting — failure modes these instruments do not observe:**
 - *Intent-level allocation quality of the new prose* (mis-allocation,
@@ -351,6 +392,10 @@ The tiers this plan relies on, stated once:
   decision-bound work) — covered at the deck level by R-1(c)'s inline clause
   + R-2's judgment balance as reviewer-checked content, and by spec §9's
   reviewer-finding route; further scenarios are not this change's scope.
+- *A locally-unrunnable harness default model* — not a silent failure: the
+  criterion stays pending with the constraint recorded per spec §9, and the
+  cycle halts for developer direction on that criterion; the instrument is
+  never swapped, and no model substitution occurs (R-20).
 - *Store-record drift on the issues-data branch* — the session-start
   init/sync sequence and the store's own hygiene machinery govern it; not a
   change risk.
