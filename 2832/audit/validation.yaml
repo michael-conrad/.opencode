@@ -89,6 +89,23 @@ spec:
       negative_space: "yes/yes/yes — the SHALL-NOTs, R-2's MUST-NOT-weaken, R-6's no-other-content route to §6-mapped SCs; R-10 intact with S-10's instrument excluding the change's added/reconciled surfaces; both motivational negation claims carry executed instruments"
       repo_boundary: "yes/yes — every target under the .opencode prefix; artifact filed at the scope repo's own issue store"
       outcome: "zero-finding PASS on the amended artifact — the plan amendment (I-1 (a)–(h) mirror, I-8/I-9 green re-run-at-new-tip notes, I-10/I-11/I-12 at-tip re-execution notes) dispatches for its own re-validation (plan round 6)"
+    - round: 6
+      dispatched: "2026-12-14"
+      context: "post-re-run re-adjudication #2 amendment (readjudication-2-20261214.yaml, committed 692fc5a6b): the post-amendment re-runs at 53ac32b43 returned S-9 PASS + S-8 FAIL (second consecutive fail, new stated ground); the amendment carries the diagnosis to the normative surfaces — R-1(g) non-qualifying-grounds clause, R-1(h) single-deliverable non-exemption, R-6 rewritten to two lead-in sentences (posture + allocation default with owning-guideline pointer + load trigger), S-6 mirror, §9 efficiency-rationalization row, §1 approach update"
+      validator: "fresh-context spec validation dispatch (subagent session ses_d8a942483ffegX7TEHjbLxvCn7)"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "internal inconsistency — stale post-amendment descriptors of R-6's floor content (two sibling passages keep the pre-amendment one-sentence shape)"
+          passage: "§5 Dependencies row 1 ('R-6 adds the one posture sentence') and §1 Alternative 6 ('the floor's one-sentence posture line')"
+          ground: "amendment #2 rewrote R-6 and every operative mirror, but these two descriptive passages still state one sentence; the re-adjudication's consumers_enumerated assert 'enumeration complete' and missed both"
+          classification: "finding"
+          remediation: "both descriptors updated to the amended two-sentence shape (dependencies row: 'the two lead-in sentences (posture; allocation default with the owning-guideline pointer)'; alternative 6: 'the floor's two lead-in sentences (posture plus the allocation default with the owning-guideline pointer and the load trigger)'); R-12's illustrative 'floor sentence' singular reworded to 'floor sentences' riding the same edit class (validator's non-blocking observation); store commit b25d26609"
+      amendment_coherence: "coherent — the (g) grounds clause swallows no legitimate inline class ((c)'s decision-coupled work is untouched; the clause targets preference rationales on (b)/(h) class-matching work); R-6's two lead-ins are a coherent pair and stay inside the never-restate boundary (the digest covers the decision-time minimum, R-6's final sentence pins the guideline as single owner, the load trigger routes to (g) before adjudicating); R-8/R-9 still measure the amended content; R-10/§2/R-2 untouched; duty 5 clean (no numeric thresholds, no monolithic license); §9's new row matches (g)"
+      traceability_both_directions: "12↔12 confirmed; S-1's letter range (a)–(h) intact (clause additions ride their existing letters); R-6→S-6 unchanged row"
+      negative_space: "all three prongs — negation (must-not-happens incl. the new efficiency-rationalization claim riding (g) with §9's row + S-8's instrument); preservation (the second floor sentence touches no preserved member); negation-claim exhaustiveness (executed instruments intact, no new deck-wide negative claim)"
+      repo_boundary: "yes/yes"
+      outcome: "remediated in place (F1 descriptive-only, store commit b25d26609) — re-validation dispatches as round 7, full-artifact read"
 
 plan:
   rounds:
