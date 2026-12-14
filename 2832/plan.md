@@ -205,7 +205,7 @@ real change). Environment facts the items depend on:
   floor at the tip — the landed floor sentence carries the four-exemplar
   list and no record demand (the two-sentence shells are present from the
   prior landings — the posture sentence and the four-exemplar default,
-  executed progress whose RED/GREEN ran at 53ac32b43/6893b1630).
+  executed progress whose RED/GREEN ran at 4306d4fcd/6893b1630).
 - **GREEN:** amend the second sentence in place — slim the list to the
   class names and fold the record clause per R-6's amended wording — at the
   section head, touching no other hunk (the whole-floor writing-discipline
