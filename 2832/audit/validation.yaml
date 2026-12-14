@@ -547,3 +547,41 @@ plan:
         structure_non_conformance: 'clean'
       reviewer_notes: 'live checks (read-only): guideline exists, floor posture sentence landed (floor.md:186), second sentence absent (the delta RED is real), default model law matches §2, the 23 GB VRAM constraint row present, integrity tool executable, branch matches; two non-blocking wording caveats pre-date commit 43fd84fc2 (§4 step-2 creation-era rationale corroborated by landed history; I-8''s "pass... failed" pairing awkward but the governing rule unambiguous); landed-state observations standing-applied (I-1…I-7, I-11 no-commit, the S-9-pass/S-8-fail re-run evidence is the state I-8''s GREEN anticipates)'
       outcome: 'zero-finding PASS — both round-8 remediations verified complete and coherent against live evidence; the plan stands as the governing artifact for the amendment-#2 delta, the behavioral GREEN passes, and the at-tip read-only gates (plan rounds 1-9: FAIL, FAIL, PASS, FAIL, PASS, PASS, (spec-cycle), FAIL, PASS)'
+    - round: 10
+      date: '2026-12-14'
+      reviewer: 'fresh-context plan validation dispatch (subagent session ses_d89d9bc10ffeAZB9yrZ4HJLYV1)'
+      artifact_state: "plan mirrored to the spec's validated amendment #3 (store commit 58fafbecd); 14 items x 6 bold fields; I-1/I-6 current-truth rewrites, I-13/I-14 added, trace 14↔14"
+      verdict: 'FAIL'
+      findings:
+        - class: 'internal inconsistency (factual error in a mirror-authored landed-state annotation)'
+          location: '§3 item I-6, RED field'
+          passage: "executed progress whose RED/GREEN ran at 53ac32b43/6893b1630"
+          classification: 'finding'
+          ground: "live branch history contradicts the citation — 53ac32b43 touched only guidelines/context-economy.md (git show --stat); the floor posture sentence landed at 4306d4fcd ('floor dispatch posture sentence (I-6)'), corroborated by floor-delta commit 6893b1630's own body naming 4306d4fcd"
+          remediation: "RED annotation cites 4306d4fcd/6893b1630 (posture sentence; four-exemplar default); store commit 09dcecafc"
+      i13_i14_i1_i6_checks:
+        i13: 'RED REAL — zero discipline hits in skills/spec/SKILL.md at tip; rule-6 insertion target live'
+        i14: 'RED REAL — zero stacking/cross-concern hits in both governance cards at tip; plan-card rule-3 insertion target live'
+        i1: 'RED REAL — amendment-#3 additions absent from the guideline (fusion bar, framing, record demand); amendment-#1/#2 content present as annotated'
+        i6: 'RED REAL — record clause + slimmed list absent from floor.md; the four-exemplar two-sentence shell stands'
+      stacking_coherence: 'coherent vs readjudication-3 required_stacking_order — spec-validated before mirror, mirror validated before any deck delta; chain runs guideline → floor → at-tip instruments → scenarios → gates; I-13/I-14 insertion points correct; both cards in-item stacking preserved'
+      traceability: '14↔14 one-to-one, no orphans'
+      all_classes_adjudicated:
+        item_coverage: 'clean'
+        broken_ordering: 'clean'
+        unreal_instrument: 'clean'
+        scope_discipline: 'clean'
+        internal_consistency: 'finding (F1, remediated)'
+        incomplete_derivation: 'clean'
+        untestable_item: 'clean'
+        escape_hatches: 'clean'
+        feasibility: 'clean'
+        item_atomicity: 'clean'
+        broken_grain: 'clean'
+        instrument_nature_mismatch: 'clean'
+        approach_divergence: 'clean'
+        surface_coverage: 'clean'
+        safety: 'clean'
+        structure_non_conformance: 'clean'
+      reviewer_notes: 'live checks (read-only): deck tip 6893b1630 clean on feature/2832-context-economy-dispatch; all cited commits exist (scenario, I-1…I-7, amendment tips); reference-integrity PASS 83 files; R-2 landed (implement card rule 9 + Read-link); retiree absent; README cell clean; default model law byte-matches tests-v2/default-model.sh; the amendment-#2-era I-6 instrument shorthand retired ("the two amended sentences"); stale-literal sweep clean; numeric-phrase sweep zero floor-arithmetic figures in the plan; the 82-vs-83 integrity-file-count parenthetical re-measured 83, adjudicated caveat-not-finding under loop precedent (rounds 6/8 grounds); landed-state dispositions standing'
+      outcome: 'remediated in place (single internal-inconsistency finding, store commit 09dcecafc) — re-validation dispatches as plan round 11, full-artifact fresh-context read (plan rounds 1-10: FAIL, FAIL, PASS, FAIL, PASS, PASS, (spec-cycle), FAIL, PASS, FAIL)'
