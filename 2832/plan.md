@@ -304,8 +304,11 @@ real change). Environment facts the items depend on:
   ground is analogy to a neighboring surface (an exemplar's path form,
   wording, or structure without a stated derivation) is a violation to
   remediate before the gate closes.
-- **GREEN:** every hunk of I-1…I-7 and I-11 maps to its named requirement
-  (R-x) at the change tip, with each change-commit's body recording its
+- **GREEN:** every hunk of the change's commits — I-1…I-9's commits and
+  I-11 — maps to its named requirement (R-x) at the change tip (the
+  scenario hunks map to R-8/R-9: the spec's S-10 instrument passage
+  classes the at-implementation scenario files among the change's added
+  surfaces), with each change-commit's body recording its
   hunks' derivations (the authoring-side evidence R-12 names; I-1's commit
   body is the precedent) — zero analogy-only hunks; every added Read-link
   resolves from its own file's depth (I-11's integrity run observes the
@@ -411,8 +414,10 @@ The tiers this plan relies on, stated once:
 
 - **Fact checks** (file existence, scoped diffs, absence checks):
   I-1…I-7, I-10, I-12; the reconciliation sweep in I-11.
-- **Executed commands:** `./.opencode/tools/reference-integrity` (I-11, and
-  S-1's link prong at PR review), `cd .opencode && uv run pytest` smoke
+- **Executed commands:** `./.opencode/tools/reference-integrity` (I-11's
+  at-tip run — which also observes I-12's link-resolution class per
+  I-12's GREEN — and S-1's link prong at PR review), `cd .opencode &&
+  uv run pytest` smoke
   (I-11), scoped `git diff` reads (I-10, per-item guards), the harness
   behavioral runs (I-8/I-9 RED and GREEN executions).
 - **Authored tests:** two tests-v2 scenario sets (I-8, I-9), each tier
@@ -430,7 +435,7 @@ The tiers this plan relies on, stated once:
 - **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
   the smoke run, integrity, and the scoped-diff reads run at cycle time;
   the scenario files' suite-runnable surface (`pr-validation`) runs at
-  PR-check time only; the reviewer reads (S-1…S-7, S-10, S-11 prongs) run
+  PR-check time only; the reviewer reads (S-1…S-7, S-10, S-11, S-12 prongs) run
   at PR review; the scenarios' merge disposition happens at merge.
 
 **Closed-set accounting — failure modes these instruments do not observe:**
