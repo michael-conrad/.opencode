@@ -134,6 +134,23 @@ spec:
       repo_boundary: "yes/yes"
       reviewer_observations: "live checks executed read-only: store history, deck tip, evidence files, length arithmetic via python, reference-integrity PASS 83 files, §7 claim re-runs clean; plan_side enumeration not independently validated (plan awaiting round 10); record's offset-ledger claim judgment-labeled, not count-adjudicated"
       outcome: "remediated in place (single factual finding, store commit 32de0d772) — re-validation dispatches as round 9, full-artifact fresh-context read"
+    - round: 9
+      dispatched: "2026-12-14"
+      validator: "fresh-context spec re-validation dispatch (subagent session ses_d89f12751ffeQ3v1bB37iv3G91)"
+      verdict: "FAIL"
+      findings:
+        - location: "§1 Key Design Decisions #8, final clause; mirrored at readjudication-3 conflict row 4"
+          passage: "'the slimming recovers most of the record clause's added length'"
+          ground: "descendant fabricated arithmetic from round 8's own remediation — measured: recovery = 63 of 146 = 43.2%, a minority, not 'most'; the gross reading (drop without the class-names re-addment, 94/146 ≈ 64%) contradicts the sentence's own net-vs-bare figures; the round-8 ground field endorsed the false phrase by its own adjacent numbers (record stays as loop history — the correction lands on the artifact surfaces)"
+          classification: "finding"
+          remediation: "both arithmetic surfaces reworded to the measured gross/net rendering (exemplar drop recovers ~95, class names re-add ~31, clause cost ~+146/~33% → ~+83 net/~19%); row 3's true net view untouched; store commit 495777ae2"
+      remediation_check: "incomplete per the finding — everything from round 8 otherwise verified landed (the 'does not grow' claim removed, true numbers present, typos fixed, mirrored rows agree)"
+      amendment_coherence: "coherent end to end with the single arithmetic incoherence — fusion-bar asymmetry consistent across R-1(e)/S-9/§9/KDD/record rows; R-1(g) extensions byte-consistent against the live guideline's amendment-#1 base (RED state real); R-6 digest inside the never-restate boundary; S-3…S-6/S-13/S-14 descriptions match the amended composition"
+      traceability_both_directions: "14↔14 both directions; §10 at S-1…S-14; S-1's letter range verified post-edit"
+      negative_space: "negation yes, preservation yes (per-surface guards), negation-claim exhaustiveness yes (dated instruments reproduce; post-landing hits are the change's own content)"
+      scoping_verdict_check: "confirmed — no stale amendment-1/2-era literal anywhere; every readjudication-3 spec_side consumer landed; RED-state absences re-verified at tip 6893b1630"
+      repo_boundary: "yes/yes"
+      outcome: "remediated in place (store commit 495777ae2) — re-validation dispatches as round 10, full-artifact fresh-context read; rounds 1-9: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS, FAIL, FAIL"
 
 plan:
   rounds:
