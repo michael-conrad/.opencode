@@ -70,10 +70,18 @@ real change). Environment facts the items depend on:
 ## 3. Items — one item per success criterion
 
 **I-1 — Owned allocation guideline (S-1).**
-- **Deliverable:** `guidelines/context-economy.md` stating R-1 (a)–(f) with
-  the three SHALL-NOT clauses; Read-links the floor's concurrency bounds and
-  the citing cards' contract; dispatches land on the platform's
-  `explore`/`general` classes.
+- **Deliverable:** `guidelines/context-economy.md` stating R-1 (a)–(h) with
+  the three SHALL-NOT clauses — the named work classes are the default
+  direction of the allocation ((g): a class-matching unit dispatches unless
+  the session names the specific decision it is holding that the material
+  would serve, recorded in the session's record; a bare "simple enough to do
+  inline" judgment is the dispatch case; (h): composing a deliverable from a
+  gathered inventory/survey is the multi-candidate survey class — the
+  gathering dispatches, the session composes from returned findings; (e):
+  multi-part work chains by default, one part per dispatch per hop, fusing
+  parts inline requires (g)'s named-decision ground); Read-links the floor's
+  concurrency bounds and the citing cards' contract; dispatches land on the
+  platform's `explore`/`general` classes.
 - **RED:** the file does not exist at the tip (fact check fails).
 - **GREEN:** author the guideline under the whole-card-on-touch writing
   discipline; it cites, it never restates the floor bounds or the cards'
@@ -202,7 +210,13 @@ real change). Environment facts the items depend on:
   exploration dispatch with the session working from returned findings; the
   session record shows no bulk inline dump substituting for it; the
   separate clean-room evaluation of `session.yaml` by a fresh-context
-  evaluator (behavioral-testing card) returns the behavior.
+  evaluator (behavioral-testing card) returns the behavior. The GREEN pass
+  executes at the change's final committed tip: an implement-stage commit
+  that moves the tip — the spec's round-5 default-direction amendment fixes
+  the guideline at a post-`I-11` commit — re-runs the pass at the new tip;
+  a pass recorded at an earlier tip that failed this criterion is the spec
+  §10 stop's grounds, never a completion, and the criterion re-executes at
+  the post-amendment tip.
 - **Tier marks:** the scenario file is tier `pr-validation` — it runs at
   PR-check time only, at the suite-green gate's pr-validation surface,
   dispositioned at merge (promote into the suite, consolidate, or retire);
@@ -230,7 +244,9 @@ real change). Environment facts the items depend on:
 - **GREEN:** at the changed tip (after I-11) the run shows separate scoped
   dispatches, chained serially, with the parent integrating each result
   between dispatches; no single dispatch carries both phases' work; the
-  clean-room evaluation of `session.yaml` returns the behavior.
+  clean-room evaluation of `session.yaml` returns the behavior. Same tip
+  rule as I-8's GREEN: the pass executes at the change's final committed
+  tip, and an implement-stage tip move re-runs the pass at the new tip.
 - **Tier marks:** scenario file tier `pr-validation` — same run placement
   (PR-check time only, suite-green gate's pr-validation surface) and
   merge-disposition rule as I-8; the in-cycle runs are executed-evidence
@@ -251,7 +267,10 @@ real change). Environment facts the items depend on:
 - **GREEN:** every surface R-10 names reads unaltered at the tip — floor
   bounds, short-path inline default beyond the complement, verify/plan/spec
   validation-dispatch mechanics, email-ops and multimodal-dispatch mandates,
-  card pre-flight guards and frontmatter/format standards.
+  card pre-flight guards and frontmatter/format standards. The read targets
+  the change's final tip: an implement-stage commit that moves the tip —
+  the round-5 amendment commit included — re-executes this read before the
+  verify stage consumes the preservation statement.
 - **Tier marks:** no authored test — fact check over the scoped diff.
 - **Instrument:** fresh-context reviewer reads the scoped diff against R-10
   at PR review, aided by the agent's scoped-diff read at this item.
@@ -273,7 +292,9 @@ real change). Environment facts the items depend on:
 - **GREEN:** reconcile each discovered consumer in place — scenario
   assertions update with the literal, never deleted to make a pass — and
   run the integrity tool to exit clean; one `cd .opencode && uv run pytest`
-  smoke run passes at the tip.
+  smoke run passes at the tip. Both at-tip instruments re-execute whenever
+  an implement-stage commit moves the tip (the spec's round-5 amendment
+  guideline commit included) — the instruments observe the tip that exists.
 - **Tier marks:** no authored test — the smoke run is tier `smoke` (the
   existing tool-unit suite, seconds-to-minutes); consumer reconciliations
   are fact checks.
@@ -312,7 +333,10 @@ real change). Environment facts the items depend on:
   hunks' derivations (the authoring-side evidence R-12 names; I-1's commit
   body is the precedent) — zero analogy-only hunks; every added Read-link
   resolves from its own file's depth (I-11's integrity run observes the
-  link-resolution class mechanically).
+  link-resolution class mechanically). The mapping covers every commit the
+  change's tip contains, including the implement-stage amendment commit
+  (the round-5 guideline amendment's hunks map to R-1's amended letters);
+  a tip move re-executes the derivation read at the new tip.
 - **Tier marks:** no authored test — fact check (link resolution) plus the
   reviewer's intent-level derivation check.
 - **Instrument:** the agent's scoped-diff derivation read at this item
@@ -354,11 +378,17 @@ Execution order and the reason each item precedes its dependents:
    a semantics-touching reconciliation here by construction); no repo
    commit — the items' runs and evaluations record to the issue's
    artifacts, and the scenario files already sit at their phase-1 commits.
+   The "final behavioral tip" means the tip after every implement-stage
+   commit, including the spec's round-5 default-direction amendment commit
+   (the guideline's (g)/(h) fix): the GREEN passes read the post-amendment
+   deck.
 6. **I-12 with I-10** — last: the derivation pass (I-12) reads the same
    final scoped diff I-10 reads against R-10 — each hunk mapped to its
    named requirement, commit bodies included, with the at-tip link
    resolution already observed by I-11's integrity run; both read-only
-   gates execute once every commit-producing item has landed.
+   gates execute once every commit-producing item has landed, and an
+   implement-stage tip move re-executes both at the new tip before the
+   verify stage consumes their statements.
 
 **Commit chain (for followability):** I-8-scenario → I-9-scenario → I-1 →
 I-2 → I-3 → I-4 → I-5 → I-6 → I-7 → I-11. The behavioral items' completions

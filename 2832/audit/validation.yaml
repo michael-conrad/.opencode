@@ -78,6 +78,17 @@ spec:
         traceability_both_directions: "1:1 confirmed — R-1..R-12 ↔ S-1..S-12, no orphans; completion gate matches the 12-row criteria table"
       instrument_limitation: "incident-1's FAIL state was in-session pre-commit worktree state (only the corrected commit 1646fbadd exists in history), so the FAIL observation is not independently re-observable from git alone; corroborated by three artifacts — the tool's FAIL-format strings (reference-integrity:154, 222, 226) matching the note's verbatim record, the exemplar path form at skills/git-workflow-cleanup/SKILL.md:25, and the corrected commit — recorded by the validator; nothing contradicts the note"
       outcome: "zero-finding PASS on the revised artifact — the spec stands revised (12 requirements ↔ 12 criteria); the plan's I-12 mirror awaits its own round-4 validation read"
+    - round: 5
+      dispatched: "2026-12-14"
+      context: "post-gate-stop implement-stage amendment — the behavioral §10 stop's re-adjudication (audit/readjudication-20261214.yaml, committed 9d3901ff2): both GREEN runs' zero-dispatch evidence diagnosed the authored R-1 as leaving dispatch and inline as equal weighed options (sc2's run reasoning rejected dispatch citing the guideline itself, event seq 4); the amendment (9d3901ff2) flips the default direction — R-1(e) chains by default with (g)-ground fusing escape, new R-1(g) dispatch-default/named-decision bar, new R-1(h) deliverable-composition survey class, S-1 letter range (a)–(f)→(a)–(h)"
+      validator: "fresh-context spec validation dispatch (subagent session ses_d8b0d1958ffe2pzDZMyFaryDS1)"
+      verdict: "PASS"
+      findings: []
+      amendment_coherence: "coherent end to end — R-1(g) resolves the class-matching tie in one direction while (c)'s inline list names disjoint work (routing, negotiation, edit-verify loops), so the default flip never swallows inline-class work and the named-decision bar operationalizes (c)'s decision-coupling test rather than contradicting it; (e)'s fusing escape references (g) with no circularity; (h) specializes (b)'s multi-candidate-survey class, reinforcing the anti-monolithic SHALL-NOT; R-2's short-path default and R-1(g) scope differently (trivial fixes vs bulk-class work; §9's short-path row states the co-existence); R-8/S-8 and R-9/S-9 state exactly the behavior the amended R-1 mandates by default; §9's over-dispatch row's R-1(c) citation remains accurate; no edge-case row contradicts (g)/(h)"
+      traceability_both_directions: "12↔12 confirmed both directions; S-1 now reads R-1 (a)–(h); no orphan rows; mappings survive the delta as the re-adjudication enumerated"
+      negative_space: "yes/yes/yes — the SHALL-NOTs, R-2's MUST-NOT-weaken, R-6's no-other-content route to §6-mapped SCs; R-10 intact with S-10's instrument excluding the change's added/reconciled surfaces; both motivational negation claims carry executed instruments"
+      repo_boundary: "yes/yes — every target under the .opencode prefix; artifact filed at the scope repo's own issue store"
+      outcome: "zero-finding PASS on the amended artifact — the plan amendment (I-1 (a)–(h) mirror, I-8/I-9 green re-run-at-new-tip notes, I-10/I-11/I-12 at-tip re-execution notes) dispatches for its own re-validation (plan round 6)"
 
 plan:
   rounds:
