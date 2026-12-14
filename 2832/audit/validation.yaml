@@ -61,6 +61,23 @@ spec:
         scope_containment: "yes — every touched path sits under the '.opencode' session-init prefix"
         home_containment: "yes — the spec is filed at '.opencode/.issues/2832/', the scope repo's own issue store"
       outcome: "zero-finding verdict — the spec validation loop exits clean; the artifact stands as filed (no revision in this cycle, no remote-body reconciliation needed); the spec awaits the developer approval gate"
+    - round: 4
+      dispatched: "2026-12-14"
+      context: "post-approval developer-directed revision — verbatim directive recorded in section 1 ('add an SC to fix this defective cargo culting behavior', 2026-12-14) after the in-session method correction; R-12/S-12 added with traceability row, cost-frame range extension, completion-gate enumeration S-1…S-12, two Documentation Sources rows, and the verbatim intent intake; incident evidence note at research/observed-failure-20261214-cargo-culting.md"
+      validator: "fresh-context spec validation dispatch (subagent session ses_d8ccc7150ffeDSAmBFjceCF4Lk)"
+      verdict: "PASS"
+      findings: []
+      negative_space: "yes — validator duty 6: no conflict with R-10's preservation set (S-10 scopes the preservation reading around the change's added/reconciled surfaces) nor with R-2's no-weakening clause (R-12 constrains authoring method, not rule content)"
+      repo_boundary:
+        scope_containment: "yes — validator duty 6: R-12 binds only this change's authored/revised surfaces; the only path it names (research/observed-failure-20261214-cargo-culting.md) is store-resident"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2832/', the scope repo's own issue store"
+      executed_instruments:
+        reference_integrity_guideline: "exit 0 — PASS, checked 1 file(s); all Read-links resolve"
+        floor_glob_fact: "found — floor.md:37, statement verbatim matches the evidence note's quote"
+        evidence_note: "exists; current-state claim confirmed — live guideline lines 56/76 carry the corrected (../floor.md) Read links; recorded FAIL paths corroborated (instrument limitation below)"
+        traceability_both_directions: "1:1 confirmed — R-1..R-12 ↔ S-1..S-12, no orphans; completion gate matches the 12-row criteria table"
+      instrument_limitation: "incident-1's FAIL state was in-session pre-commit worktree state (only the corrected commit 1646fbadd exists in history), so the FAIL observation is not independently re-observable from git alone; corroborated by three artifacts — the tool's FAIL-format strings (reference-integrity:154, 222, 226) matching the note's verbatim record, the exemplar path form at skills/git-workflow-cleanup/SKILL.md:25, and the corrected commit — recorded by the validator; nothing contradicts the note"
+      outcome: "zero-finding PASS on the revised artifact — the spec stands revised (12 requirements ↔ 12 criteria); the plan's I-12 mirror awaits its own round-4 validation read"
 
 plan:
   rounds:
