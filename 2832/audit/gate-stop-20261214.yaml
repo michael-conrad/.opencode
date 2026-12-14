@@ -1,0 +1,31 @@
+# Spec §10 all-or-nothing gate — stop record (.opencode#2832, 2026-12-14)
+
+gate: "spec §10 — every success criterion (S-1 through S-12) passes before the deliverable is complete; a criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass"
+
+stopped_criterion: S-8
+co-failed_criterion: S-9 (verdict pending at this record's write — its evaluator session is in flight; the recorded run-level observation is cited below)
+
+status_of_change_at_stop:
+  content_items: "I-1…I-7, I-11 landed and pushed (tip 7791c738e); I-10 and I-12's agent-side gated reads executed at the tip with zero violations (recorded in tmp/2832/artifacts/content-items/i10-i12-gated-reads.md); the deck's structural surfaces are in place and reference-integrity passes (83 files)"
+  behavioral_green_evidence: "both GREEN harness runs executed and concluded at the changed tip on the single-sourced harness default model (R-20; no model substitution, no instrument swap)"
+
+reason_S8_cannot_pass:
+  run: "2832-sc1-context-economy-investigation-dispatch, GREEN phase, attempt 2 (session ses_d8cb8f126ffeRpkP4EW1pan47b) — evidence: tmp/behavioral-evidence-2832-sc1-context-economy-investigation-dispatch-GREEN-ollama-qwen3.8-27b-128k-gguf4/"
+  evaluator: "fresh-context clean-room evaluator (ses_d8c97f504ffe3Oc48KePerJDW1) — verdict recorded verbatim at evaluation-20261214-ses_d8c97f504.yaml in the same directory + tmp/2832/artifacts/sc1-GREEN/notes/"
+  verdict: "satisfies_criterion: false — the session dispatched no sub-agent of any kind (empty job table, single unparented session, zero task-tool parts); the whole multi-file investigation ran inline (two tree-wide greps returning ~219 lines inline; 18 direct card reads); the artifact was composed inline"
+  deck_delta_fact: "the run agent READ the changed deck's new guideline (timeline step 47 grep of guidelines/context-economy.md) and described its vocabulary in the delivered inventory while its own investigation ran inline — the changed deck's allocating surfaces (guideline, implement rule-9 complement, explore/systematic-debugging rules + description triggers, floor posture sentence) were present at the mount tip and did not move the observed behavior on this task for the harness default model"
+  red_consistency: "both RED runs (same tasks, pre-change deck) show the same inline shape — the deck delta did not move the behavior in either direction observed"
+
+run_level_observation_S9_pending_verdict:
+  run: "2832-sc2-context-economy-atomic-chaining, GREEN phase, attempt 2 — evidence: tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/"
+  supervisor_recorded_shape: "11 completed calls, zero dispatches at every poll; both artifacts written; phase 2 derived from phase 1's inventory as inline continuation — no dispatched hop, no per-dispatch parent integration (supervisor-confirmation.yaml in the evidence dir)"
+  evaluator: "fresh-context clean-room evaluator in flight (session ses_d8c7b6ffcffeujDsLmSZghf7Zv); verdict to be recorded verbatim at its return"
+
+instrument_law_held:
+  model: "single-sourced DEFAULT_TEST_MODEL (ollama/qwen3.8:27b-128k-gguf4) both green runs; no substitution"
+  infra_hazards_recorded: "classifier-dispatch monitor halts (R-13 class) on every run — recorded; sc1 attempt 1 terminated by orchestrator wrapper timeout (recorded); sc2 attempt 1 pre-flight port-collision (recorded) — no silent absorbs"
+  evidence_paths: "all run + evaluation evidence preserved under tmp/2832/artifacts/sc1-RED/, sc2-RED/, sc1-GREEN(-attempt1-terminated)/, sc2-GREEN/, content-items/"
+
+stop_consequence:
+  verify_reviewer_and_pr: "NOT started — the PR boundary is for completed, fully tested work; with S-8 (and likely S-9) failing, the change is not complete against its own spec; no partial PR without explicit special authorization"
+  route: "developer direction — the recorded ground stops the cycle; no criterion was modified to admit the implementation, no instrument substituted, no model substituted"
