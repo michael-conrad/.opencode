@@ -9,7 +9,8 @@ atomic work unit per dispatch, multi-part work chained serially), plus the
 deck-internal reconciliation the principle needs: implement rule 9's
 full-path complement, dispatch rules and description triggers in the explore
 and systematic-debugging cards, the research card's explore/general class
-mapping, one floor posture sentence, retirement of the stale
+mapping, the two floor lead-in sentences (posture; allocation default with
+the owning-guideline pointer and the load trigger), retirement of the stale
 `docs/dispatch-audit-schema.md`, consumer reconciliation, and two tests-v2
 behavioral scenario sets (allocation, chaining) executed through the harness.
 Every item traces to the spec's S-1…S-12; the completion gate is the spec
@@ -85,15 +86,24 @@ real change). Environment facts the items depend on:
   fusing parts inline requires (g)'s named-decision ground); Read-links the
   floor's concurrency bounds and the citing cards' contract; dispatches land
   on the platform's `explore`/`general` classes.
-- **RED:** the file does not exist at the tip (fact check fails).
-- **GREEN:** author the guideline under the whole-card-on-touch writing
-  discipline; it cites, it never restates the floor bounds or the cards'
-  content.
+- **RED:** the amendment-#2 clause additions inside R-1's existing letters —
+  (g)'s non-qualifying-grounds clause and (h)'s single-deliverable
+  non-exemption — are absent from the landed guideline at the tip (the file
+  exists and carries the amendment-#1 content; the landed authoring — the
+  file's creation, commit 1646fbadd, and the amendment-#1 default-direction
+  fix, 53ac32b43 — is executed progress whose original RED/GREEN ran there).
+- **GREEN:** add the clause additions per the amended R-1(g)/(h) wording,
+  inside the existing (e)/(g)/(h) letters, under the whole-card-on-touch
+  writing discipline; the guideline still cites and never restates the floor
+  bounds or the cards' content; the skill-creator admission-gate check and
+  the single-sourcing guard re-run on touch.
 - **Tier marks:** no authored test — instrument classes: fact check plus
   recorded dispatch evidence.
-- **Instrument:** existence fact check; fresh-context reviewer reads the file
-  against R-1 at PR review; `./.opencode/tools/reference-integrity` confirms
-  the file's Read-links resolve.
+- **Instrument:** the clause-content fact check at the tip ((g)'s
+  non-qualifying-grounds clause and (h)'s non-exemption clause present in
+  `guidelines/context-economy.md`); the fresh-context reviewer read against
+  R-1 at PR review; `./.opencode/tools/reference-integrity` confirms the
+  file's Read-links resolve and re-runs at tip moves.
 - **Guard:** skill-creator admission gate and single-sourcing (no numeric
   thresholds, no monolithic-dispatch license, no bounds restatement) —
   enforced by the reviewer read at PR; any drift is a PR finding.
@@ -161,7 +171,7 @@ real change). Environment facts the items depend on:
 - **Guard:** the catalogue gate (rule 1) unchanged — the scoped diff shows
   it untouched (S-5's own instrument).
 
-**I-6 — floor posture sentence (S-6).**
+**I-6 — floor dispatch lead-in sentences (S-6).**
 - **Deliverable:** the two lead-in sentences in the floor's "Dispatched
   sub-agent scope" section per R-6: (1) the posture sentence — dispatch is a
   working mode for preserving the decision-context, the bounds below govern
@@ -380,7 +390,7 @@ Execution order and the reason each item precedes its dependents:
 3. **I-2 → I-3 → I-4 → I-5 → I-6 → I-7** — each cites or composes with
    I-1's guideline and is independent of the others in content, fixed in
    this order for diff clarity: cite the guideline (I-2), then the citing
-   executor cards (I-3, I-4, I-5), the floor sentence (I-6), then the
+   executor cards (I-3, I-4, I-5), the floor lead-in sentences (I-6), then the
    retirement (I-7) so the deletion lands before the reconciliation sweep
    closes the tip's link set.
 4. **I-11** — after I-7 so the reconciliation and the integrity run cover
