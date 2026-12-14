@@ -29,7 +29,7 @@ fat_self_conflict_reevaluation_R13_first_application:
     - finding: "duplicated operative fact — R-11's second sentence ('The change adds no new content-verification pytest gates…') restates §2's own exclusion bullet"
       resolution: "deleted from R-11 (single-sourcing; §2 carries the operative fact once; R-11 keeps the consumer-reconciliation + reference-integrity content)"
     - finding: "R-6 and R-1(b) both spell the four-exemplar work-class list — the spec states the list twice"
-      resolution: "the floor's sentence slims its list to the class NAMES ('bulk, disposable, self-contained, survey, or evidence-gathering work') at implementation — the guideline (R-1(b)) stays the single owner of the full exemplars; R-6's spec text mirrors the slimmed shape; net floor-sentence length does not grow with the recorded clause"
+      resolution: "the floor's sentence slims its list to the class NAMES ('bulk, disposable, self-contained, survey, or evidence-gathering work') at implementation — the guideline (R-1(b)) stays the single owner of the full exemplars; R-6's spec text mirrors the slimmed shape; arithmetic (validator-measured at round 8): the slimming saves ~62 chars, the record clause adds ~146 — the amended floor sentence grows ~80 chars net (~19%), versus ~140 the bare clause would add, and the lead-in sentences stay two"
     - finding: "the plan's amended items carry LAYERED delta-retellings (amendment-1 restatements re-restated for amendment-2) — self-conflict by accumulation"
       resolution: "the plan mirror rewrites I-1/I-6 (and their consumers) to the amendment-#3 current truth in place; landed history lives in the store's commits, never in stacked item fields"
   plan_findings:
@@ -48,8 +48,8 @@ cross_concern_stacking_analysis_R14_first_application:
       resolution: "the record demand rides BOTH surfaces — the guideline at full strength and the floor sentence as a bounded digest — so the demand is reachable before any card load; the record cannot be produced without naming a work class, which forces the class analysis the three strikes show was skipped"
     - conflict: "S-1's letter range '(a)–(h)' vs sentence edits inside (e)/(g)"
       resolution: "sentences extend within the existing letters; the range and the 14↔14 traceability both survive; verified post-edit"
-    - conflict: "floor-sentence slimming vs the v2-era safeguard that nameed the classes on the always-injected surface"
-      resolution: "the classes stay NAMED on the floor (the class names remain; only the four exemplars drop); the record demand makes the class analysis load-bearing at the pointer, so the digest keeps its decision-reach at lower length"
+    - conflict: "floor-sentence slimming vs the v2-era safeguard that named the classes on the always-injected surface"
+      resolution: "the classes stay NAMED on the floor (only the four exemplars drop); the record demand makes the class analysis load-bearing at the pointer; arithmetic: the slimming recovers most of the clause's added length (net growth ~80 chars versus ~140 without the slimming), so the digest keeps its decision-reach at bounded growth"
   required_stacking_order:
     - "spec amendment authored and validated (round 8) BEFORE the plan mirror (the plan mirrors a validated spec)"
     - "plan mirror authored and validated (round 10) BEFORE any deck-delta implementation commit"
