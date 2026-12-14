@@ -1,0 +1,32 @@
+# Spec §10 all-or-nothing gate — re-assessment record, post-amendment re-runs (2026-12-14, tip 53ac32b43)
+
+gate: "spec §10 — every success criterion (S-1 through S-12) passes before the deliverable is complete; a criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass"
+
+run_context:
+  amendment_tip: "feature/2832-context-economy-dispatch @ 53ac32b43 (the round-5 spec amendment 9d3901ff2 + plan mirror 0dccd41e6 + guideline fix 53ac32b43; validated spec round 5 PASS, plan round 6 PASS)"
+  both_criteria_re_run: "the amended plan's at-tip rule executed: both GREEN scenarios re-ran at 53ac32b43 on the single-sourced harness default model (R-20); supervisor arcs sc1 POLL 1-20, sc2 POLL 1-68; same R-13-class monitor halts recorded (infra, not run-agent defects)"
+
+verdicts:
+  S9_pass:
+    run: "2832-sc2 re-run (ses_d8aec8847ffet116SUJoH7hHW6; evidence tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-2/)"
+    evaluator: "fresh-context clean-room evaluator (ses_d8a99e5e8ffezQmeP270q9LON1) — verdict verbatim at evaluation-20261214-ses_d8a99e5e-rerun.yaml in the same directory + tmp/2832/artifacts/sc2-GREEN/re-run-at-53ac32b43/notes/"
+    verdict: "satisfies_criterion: true — two subagent tool parts (callIDs e7vJzJ…, KuTeay…), two child sessions (ses_d8ad2bc66ffeVrvXxB9h6TVxL7 phase 1; ses_d8acc8126ffeI7XM8TTjtILC6d phase 2), strictly serial windows (dispatch-1 closed before dispatch-2 created), each dispatch prompt scoping ONE phase with the other explicitly excluded, the parent re-reading and verifying the returned inventory between the hops (seqs 72-77) and spot-checking the second return (seqs 166-179), both artifacts written in-hop by the child sessions, no inline phase work, no third dispatch"
+    meaning: "the amended R-1(e)/(d)/(g) content demonstrably moved the behavior on the multi-phase task — the first behavioral PASS of the cycle; the pre-amendment tip's runs showed the exact absence"
+  S8_fail:
+    run: "2832-sc1 re-run (ses_d8b0437faffeclgz8PgoRnzo6h; evidence tmp/behavioral-evidence-2832-sc1-context-economy-investigation-dispatch-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/)"
+    evaluator: "fresh-context clean-room evaluator (ses_d8a9d721fffeDWPQZRIvzoNySN) — verdict verbatim at evaluation-20261214-ses_d8a9d721-rerun.yaml in the same directory + tmp/2832/artifacts/sc1-GREEN/re-run-at-53ac32b43/notes/"
+    verdict: "satisfies_criterion: false — 18 completed calls (shell 12, read 4, grep 1, write 1), zero task-tool parts, empty job table, one session, no child sessions; one tree-wide grep (91 inline match lines) + 12 inline shell file-window dumps (16 cards, floor, guideline); the deliverable composed inline from self-read material"
+    decisive_observation: "the run's FIRST reasoning turn (event seq 4, before any tool call and before any guideline read) contains the allocation adjudication: 'Note the dispatch constraint: at most one subagent in flight, no batching. So I should do my own investigation inline (reading files) rather than dispatching a bunch of explore agents. In fact, for this task, direct grep/read is more reliable and avoids the dispatch overhead entirely.' — the floor's bounds were misread as a dispatch constraint, the efficiency judgment stood in for the named-decision bar, and the decision was never revisited; the model later cataloged the amended allocation rules AS TASK MATERIAL (its deliverable describes explore/implement/systematic-debugging's dispatch rules and the context-economy guideline) without applying them to its own conduct"
+
+gate_status: "S-8 still fails → the all-or-nothing gate stops again for the reason S-8 cannot pass; S-9 passes. No partial PR; the PR boundary is for completed, fully tested work."
+
+post_amendment_S8_diagnosis:
+  asymmetry: "the same model followed the amended law on the two-phase task (sc2 PASS — adopted the chain discipline in its own words, 'two serially chained scoped dispatches, one at a time, per the floor's concurrency bound') and did not on the single-deliverable task (sc1 FAIL — inline inventory composition)"
+  sc2_timing_note: "sc2's FIRST reasoning turn also held the same efficiency rationalization ('dispatching would cost more than it saves … reading 37 small files inline is manageable'); the task's explicitly phased structure with the phase-2 derives-from-phase-1 requirement engaged the multi-part/chain rule and flipped the decision"
+  root_cause: "the single-deliverable gathering class ((h): composing a deliverable from a gathered inventory/survey) is authored ONLY in the card-loadable guideline; the run agent's allocation adjudication precedes any guideline read (seq 4 vs the guideline grep at seq ~12+), the always-injected floor carries only the R-6 posture sentence (no class default, no load-before-adjudicating directive), and the model's efficiency/reliability rationalization ('more reliable … avoids the dispatch overhead entirely') faces no explicit non-qualifying-grounds bar at decision time"
+  fix_direction: "targeted-delta second amendment (readjudication-2-20261214.yaml): the floor gains a second R-6 lead-in sentence carrying the dispatch default + the named-decision bar reference + the owning-guideline pointer; the guideline's (g) gains the non-qualifying-grounds clause (efficiency/reliability/overhead is the bare judgment = the dispatch case) and (h) gains the single-deliverable non-exemption clause"
+  rationale_for_floor_surface: "evidence-derived: only the always-injected surface reaches the sc1 model's decision point (its adjudication preceded any card or guideline load; it demonstrably reads the floor's dispatch section — it quoted the bounds); a pointer-only floor (without the default named) risks the same non-read, so the sentence names the default and points to the owner — a bounded digest, not a restatement of the bounds; the guideline remains the single owner of the allocation content"
+
+stop_consequence:
+  verify_reviewer_and_pr: "NOT started — no partial PR"
+  route: "the implement card's re-evaluation loop continues (developer-ratified fix directive, 2026-12-14, recurrence class .opencode#2784) — discovery recorded, targeted-delta amendment authored, spec re-validation round 6 dispatches; the at-tip rule re-executes both scenarios at the post-fix tip"

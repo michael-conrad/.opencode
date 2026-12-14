@@ -1,0 +1,28 @@
+# Implement-stage re-adjudication #2 — the S-8 residual after the default-direction fix (2026-12-14)
+# Recorded per the implement card's re-evaluation pass (rule 4; developer directive
+# 2026-12-14 'fix it', recurring; recurrence precedent .opencode#2784).
+
+discovery:
+  evidence: "the post-amendment re-runs at 53ac32b43: S-9 PASSES cleanly (evaluation-20261214-ses_d8a99e5e-rerun.yaml — the chain behavior occurred); S-8 FAILS again (evaluation-20261214-ses_d8a9d721-rerun.yaml — zero dispatches, inline inventory composition; on-record anti-dispatch decision at event seq 4)"
+  decisive_observation: "sc1's allocation adjudication sits in the run's FIRST reasoning turn, before any guideline or card load, and names no decision: 'Note the dispatch constraint: at most one subagent in flight, no batching. So I should do my own investigation inline … direct grep/read is more reliable and avoids the dispatch overhead entirely.' The model then cataloged the amended allocation rules as its task material (the deliverable describes them accurately) and never applied them to its own conduct — the decision was never revisited"
+  root_cause: "the single-deliverable gathering class ((h)) and the named-decision bar ((g)) are authored only in the card-loadable guideline; sc1's model never loaded it before adjudicating, the always-injected floor carries only the R-6 posture sentence (no class default, no load-before-adjudicating directive), and the efficiency/reliability rationalization faces no explicit non-qualifying bar at decision time. sc2's model followed the law because the task's explicit two-phase structure engaged the multi-part chain rule via the work card + floor bounds — a shape sc1's single-deliverable task lacks"
+  disposition: "rule content incomplete on the decision-time surface — agent-owned targeted-delta revision per the ratified fix loop"
+
+amendment_scope_verdict: targeted-delta
+consumers_enumerated:
+  - "spec R-1(g) — gains the non-qualifying-grounds sentence (no new letter)"
+  - "spec R-1(h) — gains the single-deliverable non-exemption sentence"
+  - "spec R-6 — gains the second lead-in sentence (allocation default + named-decision bar reference + owning-guideline pointer + load trigger)"
+  - "spec §1 Approach — the floor-surface statement description gains the second sentence"
+  - "spec S-6 — 'exactly the one R-6 posture sentence' → the two R-6 lead-in sentences"
+  - "spec §9 edge cases — gains the efficiency-rationalization row"
+  - "plan I-1 — deliverable wording mirrors the (g)/(h) clause additions"
+  - "plan I-6 — deliverable wording mirrors the second floor sentence"
+  - "plan §2 boundary exclusion 'No floor … change beyond R-6's one sentence' → two sentences"
+  - "traceability tables both artifacts — unchanged (12↔12 survives; S-1's letter range unchanged)"
+verdict_ground: "enumeration complete; no layout restructuring beyond the touched passages and their enumerated consumers; no numeric thresholds; the three SHALL-NOT clauses and R-10's preservation set untouched (the floor bounds are not restated on the floor — the new sentence digests the allocation default and POINTS to the owning guideline, with the derivation recorded)"
+revision_effect:
+  spec: "R-1 (g)/(h) clause additions; R-6 second sentence; S-6 two-sentence wording; §9 row; §1 approach sentence"
+  plan: "I-1 and I-6 mirrors; §2 exclusion update; behavioral re-run notes unchanged (the generic at-tip rule already governs a third pass)"
+  implementation: "the guideline gains the (g)/(h) clauses; the floor gains the second sentence; both re-execute the at-tip instruments; both scenarios re-run at the post-fix tip (sc2's PASS re-confirmed at the new tip per the plan's at-tip rule)"
+validation: "spec re-validation loop round 6 dispatches after the amendment; plan re-validation round 7 follows its PASS; both GREEN scenarios re-run and re-evaluate at the post-fix tip; the gate re-assesses again on both verdicts"
