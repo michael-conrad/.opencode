@@ -151,6 +151,25 @@ spec:
       scoping_verdict_check: "confirmed — no stale amendment-1/2-era literal anywhere; every readjudication-3 spec_side consumer landed; RED-state absences re-verified at tip 6893b1630"
       repo_boundary: "yes/yes"
       outcome: "remediated in place (store commit 495777ae2) — re-validation dispatches as round 10, full-artifact fresh-context read; rounds 1-9: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS, FAIL, FAIL"
+    - round: 10
+      dispatched: "2026-12-14"
+      validator: "fresh-context spec re-validation dispatch (subagent session ses_d89e9e199ffe9g6gv0Wry0uLDj)"
+      verdict: "FAIL"
+      findings:
+        - location: "readjudication-3 spec_findings row 3 (the R-6/R-1(b) dedup finding), bare-comparative figure"
+          passage: "'versus ~140 the bare clause would add'"
+          ground: "residue of the rounds 8-9 arithmetic finding on the one surface round 9's remediation did not re-examine — the bare clause adds exactly 146 (measured; decade-rounding gives 150, not 140); contradicted within row 3's own sentence ('the record clause adds ~146') and by row 4's '~+146'; no recorded measurement anchors 140"
+          classification: "finding"
+          remediation: "row 3's comparative figure aligned to the measured rendering ('the ~+146 the bare clause would add'); all other row-3 figures measurement-compatible; store commit e91c107ed"
+      arithmetic_check: "validator-measured: base 442; drop 94; re-add 31; net recovery 63; clause 146; net +83 (18.8%); bare +146 (33.0%) — every stated figure across KDD #8/R-6/§1 Approach/row 4 reproduces; only row 3's '~140' failed"
+      remediation_check: "round-8 and round-9 findings confirmed closed on their named surfaces (both phrases grep-clean); the residue was row 3's bare-comparative figure"
+      amendment_coherence: "coherent end to end — fusion-bar asymmetry consistent; R-1(g) extensions against the live amendment-#1 base (RED real); R-6 digest inside the never-restate boundary; R-13/R-14 two layers matching S-13/S-14"
+      traceability_both_directions: "14↔14 both directions; §10 at S-1…S-14; S-1's letter range coherent"
+      negative_space: "all three prongs hold (dated instruments reproduce; audit-side omission walk clean)"
+      scoping_verdict_check: "confirmed — banned-phrase sweep clean; four-exemplar list exactly once inside R-1(b); RED-state absences re-verified at tip 6893b1630"
+      repo_boundary: "yes/yes"
+      reviewer_observations: "plan.md's amendment-#2-era I-6 instrument shorthand (line 195, 'naming the two added sentences') flagged for the plan mirror's own validation — the plan-side edit is stacked future work per the record's required stacking order, not a spec-surface stale literal; reference-integrity PASS 83 files"
+      outcome: "remediated in place (store commit e91c107ed) — re-validation dispatches as round 11, full-artifact fresh-context read; rounds 1-10: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS, FAIL, FAIL, FAIL"
 
 plan:
   rounds:
