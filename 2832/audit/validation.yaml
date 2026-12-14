@@ -170,6 +170,20 @@ spec:
       repo_boundary: "yes/yes"
       reviewer_observations: "plan.md's amendment-#2-era I-6 instrument shorthand (line 195, 'naming the two added sentences') flagged for the plan mirror's own validation — the plan-side edit is stacked future work per the record's required stacking order, not a spec-surface stale literal; reference-integrity PASS 83 files"
       outcome: "remediated in place (store commit e91c107ed) — re-validation dispatches as round 11, full-artifact fresh-context read; rounds 1-10: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS, FAIL, FAIL, FAIL"
+    - round: 11
+      dispatched: "2026-12-14"
+      validator: "fresh-context spec re-validation dispatch (subagent session ses_d89e48248ffeaS0OdehXlfXfzu)"
+      verdict: "PASS"
+      findings: []
+      arithmetic_check: "independent measurement reproduces every stated figure — base 442 exact; clause +146 exact (33.0%); net +83 exact (18.8%); recovery 63; drop 95 (validator's em-dash-inclusive render; round-10's 94 is the ±1 boundary variant — both within '~'); re-add 31 exact; lead-ins 2; row 3's coarse renders ('~62', '~80') adjudicated compatible under the loop's own round 9-10 tolerance"
+      remediation_check: "closed — all three arithmetic findings' surfaces grep-clean; the four store commits verified in history (32de0d772, 495777ae2, e91c107ed, 9fee5e4e2)"
+      amendment_coherence: "coherent end to end — fusion asymmetry holds across R-1(e)/S-9/§9/KDD/record row 1; R-13/R-14 two-layer structure matching S-13/S-14; R-6 digest inside the never-restate boundary; single-sourcing tension resolved explicitly"
+      traceability_both_directions: "14↔14 one-to-one, no orphans; §10 'S-1 through S-14'; S-1's letter range verified post-edit"
+      negative_space: "negation exercised per §3 preamble; preservation set intact with sit-outside carve-outs; negation-claim exhaustiveness — all three load-bearing claims re-run and reproduce; audit-side omission walk clean"
+      scoping_verdict_check: "confirmed — banned-literal sweep zero hits; the two record hits are the delta's own before→after descriptions; every enumerated consumer landed"
+      repo_boundary: "yes/yes"
+      reviewer_observations: "RED state re-verified at tip 6893b1630 (all amendment-#3 content absent; landed amendment-#1/#2 content correctly present per git log -S); reference-integrity PASS 83 files; S-7's retiree absence is v1-era landed design, not premature; provenance lines confirm R-2 landed in the v1 era, not the pending delta"
+      outcome: "zero-finding PASS — the spec stands validated with amendment #3 (rounds 1-11: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS, FAIL, FAIL, FAIL, PASS); the plan mirror dispatches next per the readjudication-3 required stacking order (plan round 10), then the deck implementation"
 
 plan:
   rounds:
