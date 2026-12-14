@@ -5,15 +5,19 @@
 This plan implements `.opencode#2832`'s spec: one owned allocation guideline
 (`guidelines/context-economy.md`) carrying the two-sided dispatch-allocation
 principle (parent conserves decision-context; sub-agents hold focus, one
-atomic work unit per dispatch, multi-part work chained serially), plus the
+atomic work unit per dispatch, multi-part work chained serially, a
+dispatch's scope never spanning declared parts), plus the
 deck-internal reconciliation the principle needs: implement rule 9's
 full-path complement, dispatch rules and description triggers in the explore
 and systematic-debugging cards, the research card's explore/general class
 mapping, the two floor lead-in sentences (posture; allocation default with
-the owning-guideline pointer and the load trigger), retirement of the stale
-`docs/dispatch-audit-schema.md`, consumer reconciliation, and two tests-v2
+the owning-guideline pointer, the load trigger, and the decision-record
+clause — the class names only), retirement of the stale
+`docs/dispatch-audit-schema.md`, the governance cards' two authoring
+disciplines (the spec card's revision re-evaluation and stacking rules; the
+plan card's stacking rule), consumer reconciliation, and two tests-v2
 behavioral scenario sets (allocation, chaining) executed through the harness.
-Every item traces to the spec's S-1…S-12; the completion gate is the spec
+Every item traces to the spec's S-1…S-14; the completion gate is the spec
 §10 all-or-nothing bar.
 
 ## 2. Execution surface
@@ -60,8 +64,10 @@ real change). Environment facts the items depend on:
 - No edits to permission-routed dispatch cards (email-management,
   multimodal-dispatch, notebook/math) — spec §2 (already dispatch-mandated;
   citable as precedent only).
-- No floor bound/token/targeting change beyond R-6's two lead-in sentences —
-  R-10, R-6.
+- No floor bound/token/targeting change beyond R-6's two amended lead-in
+  sentences (posture; allocation default with the named-decision bar, the
+  decision-record clause, and the owning-guideline pointer — the class
+  names only, never the guideline's exemplars) — R-10, R-6.
 - No CHANGELOG edit — the spec §1 approach enumerates the change's surfaces;
   CHANGELOG is not among them.
 - No parent-repo commit, pointer bump, or consuming-repo tree change —
@@ -83,24 +89,34 @@ real change). Environment facts the items depend on:
   dispatches, the session composes from returned findings, and the task
   naming a single deliverable does not exempt its gathering from the class;
   (e): multi-part work chains by default, one part per dispatch per hop,
-  fusing parts inline requires (g)'s named-decision ground); Read-links the
+  fusing parts inline requires (g)'s named-decision ground, and a single
+  dispatch whose scope — its prompt's bundled parts, the work it performs,
+  or the findings its return carries — covers more than one part carries
+  both parts' work with no named-decision ground licensing it; (g): framing
+  the session's own posture ("read-only investigation", "just gathering",
+  "research only") is bare judgment in other words, and whether the call
+  lands on dispatch or inline the deciding session states the allocation
+  decision in its own words before the work starts — the work class, the
+  call, and the grounds); Read-links the
   floor's concurrency bounds and the citing cards' contract; dispatches land
   on the platform's `explore`/`general` classes.
-- **RED:** the amendment-#2 clause additions inside R-1's existing letters —
-  (g)'s non-qualifying-grounds clause and (h)'s single-deliverable
-  non-exemption — are absent from the landed guideline at the tip (the file
-  exists and carries the amendment-#1 content; the landed authoring — the
-  file's creation, commit 1646fbadd, and the amendment-#1 default-direction
-  fix, 53ac32b43 — is executed progress whose original RED/GREEN ran there).
-- **GREEN:** add the clause additions per the amended R-1(g)/(h) wording,
-  inside the existing (e)/(g)/(h) letters, under the whole-card-on-touch
+- **RED:** the amendment-#3 clause additions inside R-1's existing letters —
+  (e)'s dispatch-internal fusion bar and (g)'s framing closure plus
+  decision-record demand — are absent from the landed guideline at the tip
+  (the file exists and carries the amendment-#1 content plus the
+  amendment-#2 (g)/(h) clauses; the landed authoring — the file's creation,
+  commit 1646fbadd, the amendment-#1 default-direction fix 53ac32b43, and
+  the amendment-#2 clause additions — is executed progress whose original
+  RED/GREEN ran there).
+- **GREEN:** add the clause additions per the amendment-#3 R-1(e)/(g)
+  wording, inside the existing (e)/(g) letters, under the whole-card-on-touch
   writing discipline; the guideline still cites and never restates the floor
   bounds or the cards' content; the skill-creator admission-gate check and
   the single-sourcing guard re-run on touch.
 - **Tier marks:** no authored test — instrument classes: fact check plus
   recorded dispatch evidence.
-- **Instrument:** the clause-content fact check at the tip ((g)'s
-  non-qualifying-grounds clause and (h)'s non-exemption clause present in
+- **Instrument:** the clause-content fact check at the tip ((e)'s fusion
+  bar, (g)'s framing closure, and the record demand present in
   `guidelines/context-economy.md`); the fresh-context reviewer read against
   R-1 at PR review; `./.opencode/tools/reference-integrity` confirms the
   file's Read-links resolve and re-runs at tip moves.
@@ -172,28 +188,33 @@ real change). Environment facts the items depend on:
   it untouched (S-5's own instrument).
 
 **I-6 — floor dispatch lead-in sentences (S-6).**
-- **Deliverable:** the two lead-in sentences in the floor's "Dispatched
-  sub-agent scope" section per R-6: (1) the posture sentence — dispatch is a
-  working mode for preserving the decision-context, the bounds below govern
-  concurrency and scope, never an inline preference; (2) the allocation
-  default sentence — bulk, disposable, self-contained work (broad codebase
-  sweeps, bulk file reading, multi-candidate surveys, evidence gathering)
-  dispatches to a scoped sub-agent by default, staying inline on such work
-  requires naming the specific decision the session is holding that the
-  material would serve, and the allocation principle owning these decisions
-  is `guidelines/context-economy.md`, which a session loads before deciding
-  how such work runs.
-- **RED:** the dispatch section opens with neither R-6 lead-in sentence (the
-  posture sentence is present from I-6's first landing; the allocation
-  default sentence is the round-6 amendment's addition — the RED for this
-  item's delta is the absent second sentence at the pre-amendment tip).
-- **GREEN:** add the second sentence at the section head per R-6's wording
-  (the first sentence is in place; the whole-floor writing-discipline pass
-  the spec's cost frame assigns re-verifies on touch — the prose is
+- **Deliverable:** the two amended lead-in sentences in the floor's
+  "Dispatched sub-agent scope" section per R-6: (1) the posture sentence —
+  dispatch is a working mode for preserving the decision-context, the bounds
+  below govern concurrency and scope, never an inline preference; (2) the
+  allocation default sentence — bulk, disposable, self-contained, survey, or
+  evidence-gathering work dispatches to a scoped sub-agent by default,
+  staying inline on such work requires naming the specific decision the
+  session is holding that the material would serve, and the allocation
+  principle owning these decisions is `guidelines/context-economy.md`, which
+  a session loads before deciding how such work runs and states that
+  decision — the work class and the dispatch-or-inline call — in one
+  sentence of its own reasoning before the governed work starts (the class
+  names only: the guideline owns the four exemplars).
+- **RED:** the record clause and the slimmed class list are absent from the
+  floor at the tip — the landed floor sentence carries the four-exemplar
+  list and no record demand (the two-sentence shells are present from the
+  prior landings — the posture sentence and the four-exemplar default,
+  executed progress whose RED/GREEN ran at 53ac32b43/6893b1630).
+- **GREEN:** amend the second sentence in place — slim the list to the
+  class names and fold the record clause per R-6's amended wording — at the
+  section head, touching no other hunk (the whole-floor writing-discipline
+  pass the spec's cost frame assigns re-verifies on touch — the prose is
   discipline-era, so verify, rewrite only on finding).
 - **Tier marks:** no authored test — fact check.
-- **Instrument:** scoped diff of `floor.md` naming the two added sentences
-  and touching no other hunk; reviewer read against R-6.
+- **Instrument:** scoped diff of `floor.md` naming the two amended sentences
+  (the slimmed list and the folded record clause) and touching no other
+  hunk; reviewer read against R-6.
 - **Guard:** every floor clause — bounds, tokens, targeting — unchanged; the
   scoped diff is the guard (S-6's own instrument).
 
@@ -371,6 +392,61 @@ real change). Environment facts the items depend on:
   with deck conventions — precedent cited as precedent (with its derivation
   stated) satisfies the check; no new content constraints beyond R-12's.
 
+**I-13 — spec card's revision re-evaluation rule (S-13).**
+- **Deliverable:** the spec card's revision discipline (rule 6) carries the
+  revision fat/self-conflict re-evaluation rule in the card's own voice:
+  before a revision's delta hunks are authored, the agent re-evaluates the
+  spec and its plan for being too fat or self-conflicted, and the revision's
+  record states the verdict — what slims (deletions named), the
+  self-conflicts found, their resolutions, and net additions versus
+  deletions accounted. This change's first application is already stated in
+  the issue's readjudication-3 record (the R-13 first-application block with
+  its offset ledger and the measured arithmetic).
+- **RED:** the re-evaluation rule is absent from the spec card at the tip
+  ("too fat", "self-conflicted" — zero hits, verified live).
+- **GREEN:** add the rule inside rule 6's revision-discipline block, after
+  the revision-scoping analysis paragraph, in the card's voice, under the
+  whole-card-on-touch discipline (the card is discipline-era: verify on
+  touch, rewrite only on finding); no other rule-6 token changes; no
+  description-router change (the rule rides the card's existing load class —
+  every spec revision already loads it).
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** card-content fact check at the tip (the rule present in
+  `skills/spec/SKILL.md`); the readjudication-3 record's stated re-evaluation
+  (S-13's two layers — card content and record content); the fresh-context
+  reviewer reads both layers against R-13 at PR review.
+- **Guard:** the card's description unchanged; no other rule-6 token
+  changed — the scoped diff is the guard.
+
+**I-14 — cross-concern stacking rules in the governance cards (S-14).**
+- **Deliverable:** the spec card's revision discipline carries the
+  cross-concern stacking analysis rule (a revision's record states the
+  cross-concern conflicts it creates or resolves and the required stacking
+  order — which deltas land in what order, what commit order and instrument
+  timing require for validity, which letter ranges, traceability rows, or
+  exclusion clauses each delta touches), and the plan card's authoring rules
+  carry the matching rule that carries the stated stack from spec into plan
+  items and commit ordering. Both in the cards' own voice; this change's
+  first application is already stated in readjudication-3 (the R-14
+  required-stacking-order block).
+- **RED:** "stacking"/"cross-concern" are absent from both cards at the tip
+  (zero hits, verified live).
+- **GREEN:** add the spec-card rule inside rule 6 after I-13's addition (the
+  spec card's two additions stack — I-13 lands before I-14 in the same
+  block); add the plan-card rule after rule 3 (dependency order), the
+  item-ordering rule the stacking composes with; both under
+  whole-card-on-touch; no description-router change on either card; no
+  other token in either rule's neighborhood changes.
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** two card-content fact checks at the tip (the spec-card
+  rule in `skills/spec/SKILL.md`; the plan-card rule in
+  `skills/plan/SKILL.md`); the readjudication-3 record's stated stacking
+  section (S-14's two layers — card content and record content, on each
+  card); the fresh-context reviewer reads both layers per card against R-14
+  at PR review.
+- **Guard:** both cards' descriptions unchanged; the scoped diffs name the
+  added rules and touch no other hunks — the diff is the guard.
+
 ## 4. Dependency order
 
 Execution order and the reason each item precedes its dependents:
@@ -387,10 +463,12 @@ Execution order and the reason each item precedes its dependents:
 2. **I-1** — next: the guideline is the citation target every later item
    references; creating it before the cards makes their RED (citation
    absent) and GREEN (citation present) well-defined.
-3. **I-2 → I-3 → I-4 → I-5 → I-6 → I-7** — each cites or composes with
+3. **I-2 → I-3 → I-4 → I-5 → I-6 → I-13 → I-14 → I-7** — each cites or composes with
    I-1's guideline and is independent of the others in content, fixed in
    this order for diff clarity: cite the guideline (I-2), then the citing
-   executor cards (I-3, I-4, I-5), the floor lead-in sentences (I-6), then the
+   executor cards (I-3, I-4, I-5), the floor lead-in sentences (I-6), then
+   the governance cards' two authoring-discipline rules (I-13, I-14 — one
+   card each; the spec card's two rules stack, I-13 before I-14), then the
    retirement (I-7) so the deletion lands before the reconciliation sweep
    closes the tip's link set.
 4. **I-11** — after I-7 so the reconciliation and the integrity run cover
@@ -415,14 +493,15 @@ Execution order and the reason each item precedes its dependents:
    verify stage consumes their statements.
 
 **Commit chain (for followability):** I-8-scenario → I-9-scenario → I-1 →
-I-2 → I-3 → I-4 → I-5 → I-6 → I-7 → I-11. The behavioral items' completions
+I-2 → I-3 → I-4 → I-5 → I-6 → I-13 → I-14 → I-7 → I-11. The behavioral items' completions
 (GREEN run + evaluation evidence) land after I-11 without new commits;
 I-12 and I-10 are the read-only final gates on that same tip. No item's
 RED or GREEN
 depends on a later item: the behavioral REDs depend on their own scenario
-commit; I-1…I-7 and I-11 depend on earlier items or nothing; I-12's
+commit; I-1…I-7, I-13, I-14, and I-11 depend on earlier items or nothing;
+I-12's
 derivation pass depends on the commit chain it reads; the behavioral
-GREENs depend on I-1…I-7 and I-11; I-12 and I-10 depend on the change as a
+GREENs depend on I-1…I-7, I-13, I-14, and I-11; I-12 and I-10 depend on the change as a
 whole.
 
 ## 5. Deferrals
@@ -458,8 +537,10 @@ Decisions this plan does not make, each with its owning route:
 | I-10 | S-10 |
 | I-11 | S-11 |
 | I-12 | S-12 |
+| I-13 | S-13 |
+| I-14 | S-14 |
 
-Every SC (S-1…S-12) is covered by exactly one item; every item traces to
+Every SC (S-1…S-14) is covered by exactly one item; every item traces to
 exactly one SC — no orphan rows in either direction.
 
 ## 7. Verification summary
@@ -467,7 +548,7 @@ exactly one SC — no orphan rows in either direction.
 The tiers this plan relies on, stated once:
 
 - **Fact checks** (file existence, scoped diffs, absence checks):
-  I-1…I-7, I-10, I-12; the reconciliation sweep in I-11.
+  I-1…I-7, I-13, I-14, I-10, I-12; the reconciliation sweep in I-11.
 - **Executed commands:** `./.opencode/tools/reference-integrity` (I-11's
   at-tip run — which also observes I-12's link-resolution class per
   I-12's GREEN — and S-1's link prong at PR review), `cd .opencode &&
@@ -484,12 +565,12 @@ The tiers this plan relies on, stated once:
   holds).
 - **Recorded dispatches:** the plan-validation dispatch (this stage), the
   behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
-  (S-1…S-7, S-10, S-11, S-12 reviewer prongs), the skill-creator gate runs
+  (S-1…S-7, S-10…S-14 reviewer prongs), the skill-creator gate runs
   (I-1/I-3/I-4 authoring).
 - **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
   the smoke run, integrity, and the scoped-diff reads run at cycle time;
   the scenario files' suite-runnable surface (`pr-validation`) runs at
-  PR-check time only; the reviewer reads (S-1…S-7, S-10, S-11, S-12 prongs) run
+  PR-check time only; the reviewer reads (S-1…S-7, S-10…S-14 prongs) run
   at PR review; the scenarios' merge disposition happens at merge.
 
 **Closed-set accounting — failure modes these instruments do not observe:**
