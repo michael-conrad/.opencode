@@ -49,7 +49,7 @@ cross_concern_stacking_analysis_R14_first_application:
     - conflict: "S-1's letter range '(a)–(h)' vs sentence edits inside (e)/(g)"
       resolution: "sentences extend within the existing letters; the range and the 14↔14 traceability both survive; verified post-edit"
     - conflict: "floor-sentence slimming vs the v2-era safeguard that named the classes on the always-injected surface"
-      resolution: "the classes stay NAMED on the floor (only the four exemplars drop); the record demand makes the class analysis load-bearing at the pointer; arithmetic: the slimming recovers most of the clause's added length (net growth ~80 chars versus ~140 without the slimming), so the digest keeps its decision-reach at bounded growth"
+      resolution: "the classes stay NAMED on the floor (only the four exemplars drop); the record demand makes the class analysis load-bearing at the pointer; measured arithmetic (rounds 8-9): the exemplar drop recovers ~95 characters, the class names re-add ~31; the record clause's cost trims from ~+146 characters the bare clause would add (~33% of the 442-character sentence) to ~+83 net (~19%) — the digest keeps its decision-reach at bounded growth, a minority recovery stated for what it is"
   required_stacking_order:
     - "spec amendment authored and validated (round 8) BEFORE the plan mirror (the plan mirrors a validated spec)"
     - "plan mirror authored and validated (round 10) BEFORE any deck-delta implementation commit"
