@@ -117,6 +117,23 @@ spec:
       negative_space: "all three prongs hold; no new unbacked deck-wide negative claim"
       repo_boundary: "yes/yes"
       outcome: "zero-finding PASS on the F1-remediated amendment — the spec stands (rounds 1-7: FAIL, FAIL, PASS, FAIL, PASS, FAIL, PASS); the plan mirror dispatches for its own re-validation (plan round 8)"
+    - round: 8
+      dispatched: "2026-12-14"
+      validator: "fresh-context spec re-validation dispatch (subagent session ses_d89f8d62cffee8LJ0FQP6u1C5w)"
+      verdict: "FAIL"
+      findings:
+        - location: "§1 Key Design Decisions #8, final clause; mirrored at audit/readjudication-3-20261214.yaml (fat_findings row-3 resolution + conflict row-4)"
+          passage: "'the floor-sentence length does not grow with the recorded clause' / 'net floor-sentence length does not grow'"
+          ground: "fabricated arithmetic — validator-measured on disk: current floor allocation-default sentence 442 chars; the slimming saves ~62; the record clause as R-6 words it adds ~146 → ~526, net +84 (~19%); the true statement is 'the slimming recovers most of the clause's added length'"
+          classification: "finding"
+          remediation: "KDD #8 reworded to the true arithmetic (net ~80 chars versus ~140 the bare clause would add, lead-in sentences stay two); both mirrored record rows corrected in the same workflow (S-13's instrument reads them); the 'examplars' typo fixed riding the same edit class (validator's preference-class note); store commit 32de0d772"
+      scoping_verdict_check: "confirmed — targeted-delta enumeration complete on both sides; no stale literal in any untouched passage (four-exemplar text only inside R-1(b), byte-matching the landed guideline); honest-delta RED-state verified true at tip 6893b1630 (fusion bar, framing/record sentences, slimmed list, record clause, R-13/R-14 card rules all absent as designed)"
+      amendment_coherence: "coherent — R-9/S-9's flat no-fusion vs R-1(e)'s asymmetric boundaries stated without contradiction (inline fusion keeps the (g) ground; dispatch-internal fusion takes none) across requirement, criterion, KDD, §9 rows, and the record's conflict rows; R-13/R-14's two layers (deck law + record) match S-13/S-14's two-layer instruments; R-6's slimmed-shape + bounded-growth now stated with true arithmetic"
+      traceability_both_directions: "14↔14 both directions; §10 at S-1…S-14; S-1's (a)–(h) range survives the internal sentence edits"
+      negative_space: "all prongs hold; §2's new generalization guard bullet bounds R-13/R-14's deck-law landing"
+      repo_boundary: "yes/yes"
+      reviewer_observations: "live checks executed read-only: store history, deck tip, evidence files, length arithmetic via python, reference-integrity PASS 83 files, §7 claim re-runs clean; plan_side enumeration not independently validated (plan awaiting round 10); record's offset-ledger claim judgment-labeled, not count-adjudicated"
+      outcome: "remediated in place (single factual finding, store commit 32de0d772) — re-validation dispatches as round 9, full-artifact fresh-context read"
 
 plan:
   rounds:
@@ -452,3 +469,31 @@ plan:
           classification: 'clean'
       reviewer_notes: 'live checks: tip 53ac32b43, tree clean; amendment-#1 content live, amendment-#2 content absent everywhere the honest-delta framing predicts; retiree absent, README cell clean (I-7 landed); scenarios tracked; model law verbatim; integrity PASS 83 files (82-vs-83 count caveat as round 6 — load-bearing clean-baseline claim holds live); duty-1 verified (12↔12; I-1/I-6 byte-trace the amended spec); section-7 lists agree; numbering caveat: recorded plan history ends at round 6 while this dispatch names round 8 (the round-7-cycle record rides the spec section — history-record numbering drift, not an artifact defect); landed-state observations standing-applied'
       outcome: 'both findings remediated in place (store commit 43fd84fc2; residual sweep clean) — re-validation dispatches as round 9, full-artifact fresh-context read'
+    - round: 9
+      date: '2026-12-14'
+      reviewer: 'fresh-context plan validation dispatch (subagent session ses_d8a8b60aaffe70ooRnM5tbZIFA)'
+      artifact_state: 'plan at store commit 43fd84fc2 remediated state — both round-8 findings remediated, no new defects; 12 items × 6 bold fields, 8 sections'
+      verdict: 'PASS'
+      findings: []
+      remediation_check:
+        residual_sweep: 'clean — every floor-deliverable mention adjudicated (§1 goal member, §2 exclusion, I-6 title/deliverable/RED/GREEN/instrument, §4 step-3): the two-sentence shape consistent at every operative and descriptive mention; §7 carries no floor-deliverable claim'
+        i1_coherence: 'coherent — restatement verified live (guideline exists at tip with amendment-#1 content; the (g) grounds clause and (h) non-exemption absent — zero matches; landed commits 1646fbadd/53ac32b43 confirmed); sibling pattern (I-6) coheres; ordering corroborated by landed history; at-tip rule coheres with I-11'
+      all_classes_adjudicated:
+        remediation_completeness: 'clean'
+        remediation_coherence: 'clean'
+        traceability: 'clean'
+        unreal_instrument: 'clean'
+        scope_discipline: 'clean'
+        internal_consistency: 'clean'
+        derivation_traces: 'clean'
+        escape_hatches: 'clean'
+        feasibility: 'clean'
+        item_atomicity: 'clean'
+        broken_grain: 'clean'
+        instrument_nature_mismatch: 'clean'
+        approach_divergence: 'clean'
+        surface_coverage: 'clean'
+        safety: 'clean'
+        structure_non_conformance: 'clean'
+      reviewer_notes: 'live checks (read-only): guideline exists, floor posture sentence landed (floor.md:186), second sentence absent (the delta RED is real), default model law matches §2, the 23 GB VRAM constraint row present, integrity tool executable, branch matches; two non-blocking wording caveats pre-date commit 43fd84fc2 (§4 step-2 creation-era rationale corroborated by landed history; I-8''s "pass... failed" pairing awkward but the governing rule unambiguous); landed-state observations standing-applied (I-1…I-7, I-11 no-commit, the S-9-pass/S-8-fail re-run evidence is the state I-8''s GREEN anticipates)'
+      outcome: 'zero-finding PASS — both round-8 remediations verified complete and coherent against live evidence; the plan stands as the governing artifact for the amendment-#2 delta, the behavioral GREEN passes, and the at-tip read-only gates (plan rounds 1-9: FAIL, FAIL, PASS, FAIL, PASS, PASS, (spec-cycle), FAIL, PASS)'
