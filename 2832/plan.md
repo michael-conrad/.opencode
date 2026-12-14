@@ -12,7 +12,7 @@ and systematic-debugging cards, the research card's explore/general class
 mapping, one floor posture sentence, retirement of the stale
 `docs/dispatch-audit-schema.md`, consumer reconciliation, and two tests-v2
 behavioral scenario sets (allocation, chaining) executed through the harness.
-Every item traces to the spec's S-1…S-11; the completion gate is the spec
+Every item traces to the spec's S-1…S-12; the completion gate is the spec
 §10 all-or-nothing bar.
 
 ## 2. Execution surface
@@ -290,6 +290,36 @@ real change). Environment facts the items depend on:
   triggers re-execution of that scenario's harness evidence (I-8/I-9
   rerun route).
 
+**I-12 — derivation-not-transplant verification (S-12).**
+- **Deliverable:** a verified statement that every authored or revised hunk
+  of the change derives from its named requirement and each target file's
+  actual location and consumers — no content, path, or structure rides in
+  by pattern-transplant; `Read [Text](path)` paths resolve from their own
+  file's directory depth. (Motivating evidence: the 2026-12-14 transplant
+  incidents recorded at
+  `research/observed-failure-20261214-cargo-culting.md` — the guideline's
+  `../../floor.md` links transplanted from a card one directory deeper,
+  caught by the integrity tool; the submodule `glob` misuse.)
+- **RED:** the derivation read executes and can fail — any hunk whose only
+  ground is analogy to a neighboring surface (an exemplar's path form,
+  wording, or structure without a stated derivation) is a violation to
+  remediate before the gate closes.
+- **GREEN:** every hunk of I-1…I-7 and I-11 maps to its named requirement
+  (R-x) at the change tip, with each change-commit's body recording its
+  hunks' derivations (the authoring-side evidence R-12 names; I-1's commit
+  body is the precedent) — zero analogy-only hunks; every added Read-link
+  resolves from its own file's depth (I-11's integrity run observes the
+  link-resolution class mechanically).
+- **Tier marks:** no authored test — fact check (link resolution) plus the
+  reviewer's intent-level derivation check.
+- **Instrument:** the agent's scoped-diff derivation read at this item
+  (each hunk mapped to its requirement, commit bodies included); the
+  fresh-context reviewer derivation check at PR review;
+  `./.opencode/tools/reference-integrity` exit-clean at the tip.
+- **Guard:** the criterion targets unstated transplant, not consistency
+  with deck conventions — precedent cited as precedent (with its derivation
+  stated) satisfies the check; no new content constraints beyond R-12's.
+
 ## 4. Dependency order
 
 Execution order and the reason each item precedes its dependents:
@@ -321,16 +351,22 @@ Execution order and the reason each item precedes its dependents:
    a semantics-touching reconciliation here by construction); no repo
    commit — the items' runs and evaluations record to the issue's
    artifacts, and the scenario files already sit at their phase-1 commits.
-6. **I-10** — last: it reads the whole scoped diff at the final tip, which
-   exists only once every commit-producing item has landed.
+6. **I-12 with I-10** — last: the derivation pass (I-12) reads the same
+   final scoped diff I-10 reads against R-10 — each hunk mapped to its
+   named requirement, commit bodies included, with the at-tip link
+   resolution already observed by I-11's integrity run; both read-only
+   gates execute once every commit-producing item has landed.
 
 **Commit chain (for followability):** I-8-scenario → I-9-scenario → I-1 →
 I-2 → I-3 → I-4 → I-5 → I-6 → I-7 → I-11. The behavioral items' completions
 (GREEN run + evaluation evidence) land after I-11 without new commits;
-I-10 is the read-only final gate on that same tip. No item's RED or GREEN
+I-12 and I-10 are the read-only final gates on that same tip. No item's
+RED or GREEN
 depends on a later item: the behavioral REDs depend on their own scenario
-commit; I-1…I-7 and I-11 depend on earlier items or nothing; the behavioral
-GREENs depend on I-1…I-7 and I-11; I-10 depends on the change as a whole.
+commit; I-1…I-7 and I-11 depend on earlier items or nothing; I-12's
+derivation pass depends on the commit chain it reads; the behavioral
+GREENs depend on I-1…I-7 and I-11; I-12 and I-10 depend on the change as a
+whole.
 
 ## 5. Deferrals
 
@@ -364,8 +400,9 @@ Decisions this plan does not make, each with its owning route:
 | I-9 | S-9 |
 | I-10 | S-10 |
 | I-11 | S-11 |
+| I-12 | S-12 |
 
-Every SC (S-1…S-11) is covered by exactly one item; every item traces to
+Every SC (S-1…S-12) is covered by exactly one item; every item traces to
 exactly one SC — no orphan rows in either direction.
 
 ## 7. Verification summary
@@ -373,7 +410,7 @@ exactly one SC — no orphan rows in either direction.
 The tiers this plan relies on, stated once:
 
 - **Fact checks** (file existence, scoped diffs, absence checks):
-  I-1…I-7, I-10; the reconciliation sweep in I-11.
+  I-1…I-7, I-10, I-12; the reconciliation sweep in I-11.
 - **Executed commands:** `./.opencode/tools/reference-integrity` (I-11, and
   S-1's link prong at PR review), `cd .opencode && uv run pytest` smoke
   (I-11), scoped `git diff` reads (I-10, per-item guards), the harness
@@ -388,7 +425,7 @@ The tiers this plan relies on, stated once:
   holds).
 - **Recorded dispatches:** the plan-validation dispatch (this stage), the
   behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
-  (S-1…S-7, S-10, S-11 reviewer prongs), the skill-creator gate runs
+  (S-1…S-7, S-10, S-11, S-12 reviewer prongs), the skill-creator gate runs
   (I-1/I-3/I-4 authoring).
 - **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
   the smoke run, integrity, and the scoped-diff reads run at cycle time;

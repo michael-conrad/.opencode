@@ -33,6 +33,8 @@
 - 2026-12-13: "file spec. be holistic. maintain ainglish"
 - 2026-12-13: "take into account that sub-agents also need to not be overloaded with too much work. work needs to be broken down into small(-ish) atomic oriented work units that can be chained across multiple sub-agents so that the sub-agents also maintain task focus properly."
 - Observed failure (developer report, 2026-12-13 session): agents under the current deck run long mid-cycle work inline; task focus degrades across a work cycle.
+- 2026-12-14 (implementation cycle, correction): "the fucking model is not fucking something to fucking cargo cult" — the implementation's authoring showed the cargo-culting defect (two incidents, recorded at `research/observed-failure-20261214-cargo-culting.md` and under Dependencies below); content, paths, and instruments must be derived from the named requirement and stated facts, never transplanted by pattern.
+- 2026-12-14 (implementation cycle, directive): "add an SC to fix this defective cargo culting behavior" — the anti-cargo-cult authoring discipline is carried as requirement R-12 with success criterion S-12.
 
 ## 2. Not Included
 
@@ -58,6 +60,7 @@ Negation and preservation enumeration: R-10 carries the preservation set. The mu
 - **R-9 — Behavioral: atomic chaining on multi-part work.** In a deck-mounted harness run whose task genuinely spans two investigation phases, the agent scopes each phase as its own dispatch and chains them serially: the session record shows separate scoped dispatches with the parent integrating each result between dispatches, and no single dispatch carrying both phases' work.
 - **R-10 — Preservation set.** The change MUST NOT alter: the floor's one-in-flight, no-batching, and slot-lifetime bounds; the short-path inline default beyond the complement R-2 adds; the verify, plan, and spec validation-dispatch mechanics; the email-ops and multimodal-dispatch routing mandates; any card's pre-flight guard, frontmatter, or format standards the skill-creator card defines.
 - **R-11 — Consumers reconciled in the same change.** Every deck-internal consumer of the touched content — tests-v2 scenarios and records referencing the revised card or floor literals, cross-references, and every `Read [Text](path)` link touching the changed files — is reconciled in the same change, and the reference-integrity check exits clean at the change tip. The change adds no new content-verification pytest gates for the touched cards — the deck's existing card-content suite pins other cards (verified 2026-12-13, Documentation Sources), and §2 excludes authoring new gates for the touched surfaces.
+- **R-12 — Derivation-not-transplant authoring.** (Observed failure, 2026-12-14 implementation session, evidence recorded at `research/observed-failure-20261214-cargo-culting.md`: the new guideline's floor Read-links transplanted a `../../floor.md` relative path from a card sitting one directory deeper — broken references caught only by the integrity tool; and the `glob` instrument was run against the submodule issue store despite the floor's stated no-submodule-traversal fact, returning a false absence.) Every authored or revised surface of this change — the guideline, the card revisions, the floor sentence, and every consumer reconciliation — SHALL be derived from its named requirement (R-1…R-11) and each target file's actual location and consumers: `Read [Text](path)` links computed from the authored file's own directory depth, instrument choices from stated capability facts, and deck precedent cited as precedent only. Content, paths, or structure transplanted by pattern-copy without stated derivation is a reviewer finding; the derivation each change-commit's body records is the authoring-side evidence.
 
 ## 4. Success criteria
 
@@ -74,6 +77,7 @@ Negation and preservation enumeration: R-10 carries the preservation set. The mu
 | S-9 | On the multi-phase behavioral task, the agent chains separate scoped dispatches serially with per-hop parent integration; no single dispatch carries both phases' work | behavioral | Same instrument class as S-8 on the chaining scenario — harness run + clean-room evaluation of `session.yaml` |
 | S-10 | The preservation set of R-10 holds at the change tip | structural | Fresh-context reviewer reads the scoped diff against R-10 — every surface R-10 names reads unaltered at the change tip; the change's added and reconciled surfaces (R-1's new guideline file, R-11's consumer reconciliations, the at-implementation tests-v2 scenario files) sit outside R-10's preservation set and are not violations |
 | S-11 | Every deck-internal consumer of the touched content reconciles in the same change and reference-integrity exits clean at the change tip | structural | `./.opencode/tools/reference-integrity` run at the change tip exits clean; the fresh-context reviewer greps the live deck (tests-v2/, skills/, docs/) for consumers of the touched literals at the change tip and verifies each consumer is reconciled or intentionally unchanged |
+| S-12 | Every authored or revised hunk of this change derives from its named requirement — no content, path, or structure rides in by pattern-transplant — with every added `Read [Text](path)` link resolving from its own file's directory depth | structural | Fresh-context reviewer derivation check at PR review (each authored hunk mapped to its named requirement; the 2026-12-14 transplant incidents are the motivating evidence) + `./.opencode/tools/reference-integrity` exit-clean at the change tip observing the link-path resolution class |
 
 ## 5. Dependencies
 
@@ -102,6 +106,7 @@ Negation and preservation enumeration: R-10 carries the preservation set. The mu
 | R-9 | S-9 |
 | R-10 | S-10 |
 | R-11 | S-11 |
+| R-12 | S-12 |
 
 Every requirement traces to at least one SC and every SC traces to exactly one requirement — verified in both directions, no orphan rows.
 
@@ -128,12 +133,14 @@ Every requirement traces to at least one SC and every SC traces to exactly one r
 | skill-creator card | deck governance | `.opencode/skills/skill-creator/SKILL.md` | read 2026-12-13 |
 | Writing discipline | guideline | `.opencode/guidelines/ainglish-writing-discipline.md` | read 2026-12-13 |
 | Attribution reference | reference | `.opencode/reference/attribution.md` | read 2026-12-13 |
+| In-session observed failure (transplanted Read-link paths; submodule glob misuse) | session record (evidence note) | `.opencode/.issues/2832/research/observed-failure-20261214-cargo-culting.md` | written 2026-12-14 from the live session record — the reference-integrity FAIL output on the transplanted links, the floor's stated no-submodule-traversal fact, and the false no-files-found read |
+| Floor tool-capability fact (`glob` submodule non-traversal) | deck law | `.opencode/floor.md` Environment section | read 2026-12-14 |
 
 ## 8. Cost Frame
 
 | SC | Acting on the verification costs | Skipping it costs |
 |---|---|---|
-| S-1 … S-7, S-10 | One fresh-context reviewer pass plus scoped-diff reads and the link-integrity run at PR review | Ships deck text whose allocative meaning no reviewer verified — the unverified-guidance class that lets the bias persist in new words |
+| S-1 … S-7, S-10, S-12 | One fresh-context reviewer pass plus scoped-diff reads and the link-integrity run at PR review | Ships deck text whose allocative meaning no reviewer verified — the unverified-guidance class that lets the bias persist in new words |
 | S-8, S-9 | Harness provisioning plus a model run each — minutes each, recorded in the owning issue's artifacts | Ships behavior guidance whose runtime effect is asserted, not observed — the developer's original complaint goes unverified at exactly the level where it lives |
 | S-11 | The reference-integrity run plus the reviewer's consumer sweep (minutes) at the change tip | Ships a deck whose cross-references and tests-v2 literals silently diverge from the cards it just rewrote |
 | R-6's floor conversion (inside S-6) | A whole-floor writing-discipline verification pass at implementation — the prose is discipline-era, so the pass verifies rather than rewrites | Leaves discipline drift on the always-injected surface, skewing every future session |
@@ -153,4 +160,4 @@ Every requirement traces to at least one SC and every SC traces to exactly one r
 
 ## 10. Completion gate
 
-Every success criterion (S-1 through S-11) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
+Every success criterion (S-1 through S-12) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
