@@ -168,16 +168,23 @@ real change). Environment facts the items depend on:
 **I-7 — retire the stale dispatch-audit doc (S-7).**
 - **Deliverable:** `docs/dispatch-audit-schema.md` deleted at the change
   tip, with the retirement recorded in the change per the skill-creator
-  card's retirement gate (consumer gone: no live skill card carries the
-  section — verified live: the only repo-side reference to the name is the
-  retiree itself).
-- **RED:** the file exists at the tip.
-- **GREEN:** delete the file; record the retirement per the gate.
+  card's retirement gate, and the deletion's deck-internal blast radius
+  reconciled in the same item: the `README.md` directory-table cell naming
+  the retired schema (README.md:44 — the one live repo-side consumer
+  besides the retiree itself, verified live 2026-12-14; the consumer-gone
+  ground stands: no live skill card carries the section).
+- **RED:** the retiree file exists at the tip and the README cell names the
+  retired schema as live documentation.
+- **GREEN:** delete the file; record the retirement per the gate; edit the
+  README `docs/` cell to stop naming the retired schema (the cell keeps
+  naming the surviving docs) in the same commit.
 - **Tier marks:** no authored test — fact check (absence-observing).
 - **Instrument:** absence check at the change tip (file does not exist) +
-  retirement record.
-- **Guard:** deletion atomic — no other `docs/` file moves; absence observed
-  by the check, never assumed.
+  retirement record; the scoped diff of `README.md` shows exactly the one
+  cell edit.
+- **Guard:** deletion atomic outside the named pair — no other file moves,
+  no other README row or line changes; absence observed by the check,
+  never assumed.
 
 **I-8 — behavioral: allocation scenario (S-8).**
 - **Deliverable:** one tests-v2 behavioral scenario authored under the
@@ -255,9 +262,10 @@ real change). Environment facts the items depend on:
 **I-11 — consumers reconciled; integrity at the tip (S-11).**
 - **Deliverable:** every deck-internal consumer of the touched literals
   reconciled in the same change (tests-v2 scenario/record assertions,
-  cross-references, `Read [Text](path)` links touching the changed files),
-  and reference-integrity clean at the change tip; plus one smoke run of the
-  parent's canonical suite.
+  cross-references, `Read [Text](path)` links touching the changed files —
+  the README cell for the retired schema reconciles in I-7 with the
+  deletion), and reference-integrity clean at the change tip; plus one
+  smoke run of the parent's canonical suite.
 - **RED:** at the reconciled-claim tip, `./.opencode/tools/reference-integrity`
   exits non-zero or the consumer sweep lists a divergent consumer of the
   touched literals (both execute against real state and can fail on any
@@ -270,8 +278,13 @@ real change). Environment facts the items depend on:
   existing tool-unit suite, seconds-to-minutes); consumer reconciliations
   are fact checks.
 - **Instrument:** `./.opencode/tools/reference-integrity` exit status at the
-  change tip; the fresh-context reviewer's consumer grep sweep over
-  tests-v2/, skills/, docs/ (S-11's instrument); the pytest smoke exit.
+  change tip; the consumer grep sweep over the live tracked deck tree —
+  tests-v2/, skills/, docs/, README.md, and any other tracked surface
+  naming the touched literals (S-11's instrument names its
+  tests-v2/skills/docs scope; R-11's every-deck-internal-consumer reach is
+  what this item executes; `attic/` is preserved pre-rip history and the
+  issues-data store worktree is issue metadata — both outside the live
+  consumer set); the pytest smoke exit.
 - **Guard:** the item adds no new content-verification pytest gates (spec
   §2 exclusion); a reconciliation touching a scenario's assertion semantics
   triggers re-execution of that scenario's harness evidence (I-8/I-9
@@ -396,6 +409,11 @@ The tiers this plan relies on, stated once:
   criterion stays pending with the constraint recorded per spec §9, and the
   cycle halts for developer direction on that criterion; the instrument is
   never swapped, and no model substitution occurs (R-20).
+- *A literal consumer outside a fixed swept directory set* (the
+  README-cell class the round-2 review witnessed) — the I-11 sweep runs
+  over the full live tracked deck tree, and the deletion item reconciles
+  its own blast-radius cell in I-7; a live-deck-wide grep at the change
+  tip is what observes this mode.
 - *Store-record drift on the issues-data branch* — the session-start
   init/sync sequence and the store's own hygiene machinery govern it; not a
   change risk.
