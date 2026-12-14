@@ -1,0 +1,24 @@
+# Implement-stage re-adjudication — the behavioral stop's discovery (2026-12-14)
+# Recorded per the implement card's re-evaluation pass (rule 4; developer
+# directive 2026-10-30; recurrence .opencode#2784).
+
+discovery:
+  evidence: "both GREEN harness runs at tip 7791c738e concluded with zero sub-agent dispatches; sc1's deliverable composed inline; sc2's phases fused inline; both clean-room verdicts satisfy_criterion: false (S-8: evaluation-20261214-ses_d8c97f504.yaml; S-9: evaluation-20261214-ses_d8c7b6ff.yaml)"
+  decisive_observation: "sc2's opening reasoning (event seq 4) explicitly weighed dispatch and rejected it citing the changed deck itself: 'should I dispatch a subagent for this? … This task is simple enough to do inline … Also context economy — reading ~30 SKILL.md frontmatters inline is fine'"
+  root_cause: "the authored R-1 wording leaves dispatch and inline as equal weighed options (judgment decides) with a stated inline tolerance ('fine to read inline') and no default direction — the model's existing inline habit wins any tie under a no-default rule; the S-9 chaining clause ('multi-part work chains') equally lacks a default, so fusing phases stayed unmarked"
+  disposition: "rule content defective — agent-owned targeted revision per the re-evaluation route; developer directive ratified the fix ('fix it, like you are supposed to do')"
+
+amendment_scope_verdict: targeted-delta
+consumers_enumerated:
+  - "spec S-1 — cites 'R-1 (a)–(f)' (must gain (a)–(h))"
+  - "spec §5 Dependencies row — cites 'R-1(b)' (unchanged by the delta; R-1(b) is not touched)"
+  - "spec §9 edge cases — cites R-1(c) (unchanged; (c) is not touched)"
+  - "plan I-1 deliverable — cites 'R-1 (a)–(f)' (gains (a)–(h))"
+  - "plan I-8/I-9 GREEN fields — describe the behavior via the guideline's named classes; the GREEN re-run notes gain the re-run-at-new-tip record (behavioral items unchanged in content)"
+  - "traceability tables both artifacts — unchanged (mappings survive)"
+verdict_ground: "enumeration complete; the delta restates R-1's enumeration (+g/h, e's default clause), S-1's letter range, and plan I-1's mirrored range + the behavioral re-run note — no layout restructuring beyond the touched passages and their enumerated consumers"
+revision_effect:
+  spec: "R-1 (e) gains the chaining default; new (g) dispatch-default + named-decision bar; new (h) deliverable-composition class; S-1 letter range updated"
+  plan: "I-1 mirrors; behavioral items note the second GREEN pass at the post-fix tip; I-11 + I-10/I-12 re-run at the new tip"
+  implementation: "the guideline text implements (a)–(h); the work classes' exit hatch narrows to the stated-decision bar — no numeric thresholds, no monolithic-dispatch license introduced"
+validation: "spec re-validation loop round 5 dispatched after the amendment (per the spec card's revised-artifact rule); plan re-validation round 5 follows its PASS; the behavioral GREEN pass re-runs and re-evaluates both criteria at the new tip"
