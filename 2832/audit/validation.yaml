@@ -1,0 +1,63 @@
+spec:
+  artifact: ".opencode/.issues/2832/spec.md"
+  cycles:
+    - round: 1
+      dispatched: "2026-12-13"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "internal contradiction (analysis family; feasibility no-satisfying-assignment shape)"
+          passage: "S-10 instrument — 'the diff touches no surface outside R-2, R-3, R-4, R-5, R-6, and R-7's named scope'"
+          ground: "the same change necessarily creates R-1's guideline file and reconciles R-11's consumers in the same change, so S-1, S-10, and S-11 had no satisfying assignment as written"
+          classification: "finding"
+          remediation: "S-10's instrument rewritten to observe R-10's preservation set unaltered; the change's added and reconciled surfaces (R-1's new guideline, R-11's consumer reconciliations, the at-implementation scenario files) named as outside the preservation set and not violations; the remote body's S-10 row reconciled in the same workflow"
+        - id: "F2"
+          class: "fabricated claims (analysis family, no-source-evidence ground) via the negative-space check's negation-claim-exhaustiveness prong"
+          passage: "Motivation — 'No live card, guideline, or reference owns the orchestrating session's context is a finite resource'"
+          ground: "the deck-wide negation claim carried no recorded verification instrument, unlike its sibling claim ('zero live SKILL.md files carry the section'), which carries an executed grep"
+          classification: "finding"
+          remediation: "the sweep executed live over skills/, guidelines/, reference/, docs/, and floor.md for the principle's vocabulary — the only matches are the implement card's own #2645 short-path inline default (provenance lines 5 and 10, rule-9 clause), the constraint in the opposite direction and never an owner; the instrument row recorded under Documentation Sources and the Motivation claim updated to cite it"
+      negative_space:
+        negation: "yes — every must-not-happen the stated problem implies carries a criterion in negation form"
+        preservation: "yes — R-10 enumerates the unchanged behaviors at risk, with R-6 pinning every other floor clause"
+        negation_claim_exhaustiveness: "no — the deck-wide motivational negation claim carried no sweep instrument (finding F2); remediated with the executed sweep"
+      repo_boundary:
+        scope_containment: "yes — every requirement target sits under the '.opencode' session-init prefix"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2832/', the scope repo's own issue store"
+      outcome: "artifact revised in place (three passage edits + remote-body reconciliation); re-validation dispatched as round 2, full-artifact read"
+    - round: 2
+      dispatched: "2026-12-13"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "cross-reference sufficiency (fabricated-claims adjacency)"
+          passage: "R-1(b) and R-5 — the platform sub-agent class names (explore, general) are load-bearing in delivered content without a Documentation Sources row recording the taxonomy or its verification"
+          ground: "structure standard section 7 requires a row with concrete verification for every external source a load-bearing claim cites; the spec carried no row for the platform taxonomy, and no instrument in the chain could detect an error in the names"
+          classification: "finding"
+          remediation: "Documentation Sources gains the platform-taxonomy row with the executed live read (2026-12-13, opencode.ai/docs/agents Built-ins table — explore: searches and reads code or web sources without editing files; general: handles research and multi-step work) — the claim itself verified true by both the round-2 dispatch and the authoring session"
+        - id: "F2"
+          class: "fabricated claims / incapable instrument (ambiguous criterion)"
+          passage: "R-11 — 'the deck content-verification tests for the touched cards pass via the canonical test route'"
+          ground: "the deck pytest suite (tests/test_deck_rule_delivery_gates.py) pins issues, spec, work, and verify only — no content-verification test exists for implement, explore, research, systematic-debugging, or floor.md; as worded the clause misstates current state and is ambiguous between a vacuous existing-suite run and authoring new gates (which section 2 assigns only to the behavioral set)"
+          classification: "finding"
+          remediation: "pytest clause removed from R-11 and S-11 — the clause now states only the true touched-content checks (consumer reconciliation + reference-integrity clean, with the reviewer's consumer sweep as instrument); the new-gates exclusion added to section 2 with its ground; the coverage-claim verification row (executed grep over tests/test_deck_rule_delivery_gates.py — pins skills/issues, skills/spec, skills/work, skills/verify only) added to Documentation Sources; the test-route dependency row removed (no requirement cites it)"
+      negative_space:
+        negation: "yes — the must-not-happens the stated problem implies carry criteria in RFC 2119 negation forms"
+        preservation: "yes — R-10 names the preservation set with per-surface guards in S-2, S-5, and S-6, and S-10's instrument excludes the change's own added surfaces"
+        negation_claim_exhaustiveness: "yes — both negation claims' evidence reproduces (zero audit-section matches; the ownership sweep returns exactly the recorded three implement-card matches)"
+      repo_boundary:
+        scope_containment: "yes — every touched path sits under the '.opencode' session-init prefix"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2832/', the scope repo's own issue store"
+      outcome: "artifact revised in place (R-11 and S-11 rewritten, section-2 exclusion added, two source rows added, dependency row removed, remote body reconciled); re-validation dispatched as round 3, full-artifact read"
+    - round: 3
+      dispatched: "2026-12-13"
+      verdict: "PASS"
+      findings: []
+      negative_space:
+        negation: "yes — the must-not-happens carry negation-form criteria with the enumeration preamble in section 3"
+        preservation: "yes — R-10 carries the preservation set with at-tip instrument S-10 and per-surface guards in R-2, R-5, and R-6/S-6"
+        negation_claim_exhaustiveness: "yes — both negation claims' executed instruments reproduce; the reviewer extended the ownership sweep with broader vocabulary (generosity, context-lean, two-role) over the full live deck with zero matches"
+      repo_boundary:
+        scope_containment: "yes — every touched path sits under the '.opencode' session-init prefix"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2832/', the scope repo's own issue store"
+      outcome: "zero-finding verdict — the spec validation loop exits clean; the artifact stands as filed (no revision in this cycle, no remote-body reconciliation needed); the spec awaits the developer approval gate"
