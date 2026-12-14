@@ -1,0 +1,362 @@
+# Plan: .opencode#2832 — context-economy dispatch allocation
+
+## 1. Goal
+
+This plan implements `.opencode#2832`'s spec: one owned allocation guideline
+(`guidelines/context-economy.md`) carrying the two-sided dispatch-allocation
+principle (parent conserves decision-context; sub-agents hold focus, one
+atomic work unit per dispatch, multi-part work chained serially), plus the
+deck-internal reconciliation the principle needs: implement rule 9's
+full-path complement, dispatch rules and description triggers in the explore
+and systematic-debugging cards, the research card's explore/general class
+mapping, one floor posture sentence, retirement of the stale
+`docs/dispatch-audit-schema.md`, consumer reconciliation, and two tests-v2
+behavioral scenario sets (allocation, chaining) executed through the harness.
+Every item traces to the spec's S-1…S-11; the completion gate is the spec
+§10 all-or-nothing bar.
+
+## 2. Execution surface
+
+The work lands in the `michael-conrad/.opencode` deck repository (the
+`.opencode` submodule checkout; scope repo and filing home coincide, spec
+§1 KDD-7), on branch `feature/2832-context-economy-dispatch` created after
+trunk-freshness verification per the git-workflow-branch card (parent trunk
+pulled; per-submodule remote-tip comparison executed; no parent branch or
+commit — the parent has nothing beyond pointer drift, which rides its next
+real change). Environment facts the items depend on:
+
+- Build/test route (build-tooling exclusivity): the parent repo's documented
+  framework — `cd .opencode && uv sync` (environment) and
+  `cd .opencode && uv run pytest` (tool-unit suite). No alternative
+  toolchain, no recursive submodule form.
+- Behavioral instrument: the `tests-v2/` harness per its AGENTS.md and the
+  behavioral-testing card (harness run + separate clean-room evaluation of
+  `session.yaml`); never an ad-hoc `opencode run`.
+- Model availability: cloud-only models reachable (local 23 GB constraint,
+  `docs/audit-sc6959-verification.md` recorded); harness runs use a reachable
+  cloud model; none reachable ⇒ S-8/S-9 executions stay pending with the
+  constraint recorded — no instrument swap (spec §9).
+- Reference integrity: `./.opencode/tools/reference-integrity` passes at the
+  current tip (82 files, verified live), so the baseline the items preserve
+  is a clean one.
+
+**Boundary exclusions** (each with ground):
+
+- No platform-side subagent definitions or model routing — spec §2
+  (not deck-authorable surface).
+- No new content-verification pytest gates for the touched cards — spec §2
+  (excluded; the behavioral set covers runtime effect).
+- No edits to permission-routed dispatch cards (email-management,
+  multimodal-dispatch, notebook/math) — spec §2 (already dispatch-mandated;
+  citable as precedent only).
+- No floor bound/token/targeting change beyond R-6's one sentence —
+  R-10, R-6.
+- No CHANGELOG edit — the spec §1 approach enumerates the change's surfaces;
+  CHANGELOG is not among them.
+- No parent-repo commit, pointer bump, or consuming-repo tree change —
+  single-repo scope (spec §1 KDD-7); the parent pointer rides post-merge
+  upstream pulls.
+
+## 3. Items — one item per success criterion
+
+**I-1 — Owned allocation guideline (S-1).**
+- **Deliverable:** `guidelines/context-economy.md` stating R-1 (a)–(f) with
+  the three SHALL-NOT clauses; Read-links the floor's concurrency bounds and
+  the citing cards' contract; dispatches land on the platform's
+  `explore`/`general` classes.
+- **RED:** the file does not exist at the tip (fact check fails).
+- **GREEN:** author the guideline under the whole-card-on-touch writing
+  discipline; it cites, it never restates the floor bounds or the cards'
+  content.
+- **Tier marks:** no authored test — instrument classes: fact check plus
+  recorded dispatch evidence.
+- **Instrument:** existence fact check; fresh-context reviewer reads the file
+  against R-1 at PR review; `./.opencode/tools/reference-integrity` confirms
+  the file's Read-links resolve.
+- **Guard:** skill-creator admission gate and single-sourcing (no numeric
+  thresholds, no monolithic-dispatch license, no bounds restatement) —
+  enforced by the reviewer read at PR; any drift is a PR finding.
+
+**I-2 — implement rule 9 revision (S-2).**
+- **Deliverable:** implement card rule 9 gains the full-path complement
+  (plan-item evidence gathering, bulk reads, framework-internals passes
+  dispatch scoped per the guideline; the implementing session holds the
+  plan, RED/GREEN verdicts, test evidence, integration) plus a Read-link
+  citation of the guideline.
+- **RED:** rule 9 carries no full-path complement and no guideline citation
+  (section read fails).
+- **GREEN:** append the complement and citation after the short-path
+  paragraph; no other rule-9 token changes.
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** scoped diff of `skills/implement/SKILL.md` plus the
+  reviewer read against R-2.
+- **Guard:** the #2645 sentences unchanged — the scoped diff shows the
+  short-path inline default in its existing words, unweakened (S-2's own
+  instrument; must-not-weaken clause in R-2).
+
+**I-3 — explore dispatch rule + description triggers (S-3).**
+- **Deliverable:** one explore rule (codebase investigation during
+  requirements discussion — blast radius, concern maps, code-path traces,
+  multi-file sweeps — dispatches to a codebase-exploration sub-agent in
+  atomic units per the guideline; the discussion session keeps findings and
+  trade-offs, never raw file dumps) plus the description trigger at both
+  abstraction levels (domain framing and implementation framing, per the
+  skill-creator description standards).
+- **RED:** the explore card carries no dispatch rule; its description names
+  no codebase-investigation trigger.
+- **GREEN:** add the rule to the rules list and extend the frontmatter
+  description; the scoped diff separates the two.
+- **Tier marks:** no authored test — fact check plus recorded dispatch
+  (description wording passes the skill-creator standards at implementation).
+- **Instrument:** scoped diff + reviewer read against R-3.
+- **Guard:** remaining explore rules (one-question-per-message, question-tool
+  prohibition, finalization gate) read unchanged; frontmatter parses.
+
+**I-4 — systematic-debugging dispatch rule + triggers (S-4).**
+- **Deliverable:** one debugging rule (evidence gathering that would flood
+  the session — multi-hypothesis sweeps, log archaeology, dependency and
+  source archaeology — dispatches in atomic units per the guideline; the
+  session keeps hypotheses, verdicts, and the fix) plus the matching
+  description trigger at both abstraction levels.
+- **RED:** the card carries no dispatch rule; its description names no
+  evidence-flooding trigger.
+- **GREEN:** add the rule and extend the description; the scoped diff
+  separates the two.
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** scoped diff + reviewer read against R-4.
+- **Guard:** rules 1–6 (reproduce, evidence, hypothesis→test, fix-the-cause,
+  regression-proof, deprecation encounters) read unchanged.
+
+**I-5 — research class mapping (S-5).**
+- **Deliverable:** the research card names the platform sub-agent class
+  mapping — `explore` for codebase and document investigation, `general`
+  for multi-step research — as the dispatch default for its heavy-research
+  scope.
+- **RED:** the card's dispatch rule names no platform class mapping.
+- **GREEN:** extend rule 2 with the class mapping; no other research sentence
+  moves.
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** scoped diff + reviewer read against R-5.
+- **Guard:** the catalogue gate (rule 1) unchanged — the scoped diff shows
+  it untouched (S-5's own instrument).
+
+**I-6 — floor posture sentence (S-6).**
+- **Deliverable:** exactly one lead-in sentence in the floor's "Dispatched
+  sub-agent scope" section stating that dispatch is a working mode for
+  preserving the decision-context and the bounds below govern concurrency
+  and scope, never an inline preference.
+- **RED:** the dispatch section opens with no such posture sentence.
+- **GREEN:** add the sentence at the section head; run the whole-floor
+  writing-discipline verification pass the spec's cost frame assigns the
+  R-6 touch (the prose is discipline-era — verify, rewrite only on finding).
+- **Tier marks:** no authored test — fact check.
+- **Instrument:** scoped diff of `floor.md` naming the one added sentence and
+  touching no other hunk; reviewer read against R-6.
+- **Guard:** every floor clause — bounds, tokens, targeting — unchanged; the
+  scoped diff is the guard (S-6's own instrument).
+
+**I-7 — retire the stale dispatch-audit doc (S-7).**
+- **Deliverable:** `docs/dispatch-audit-schema.md` deleted at the change
+  tip, with the retirement recorded in the change per the skill-creator
+  card's retirement gate (consumer gone: no live skill card carries the
+  section — verified live: the only repo-side reference to the name is the
+  retiree itself).
+- **RED:** the file exists at the tip.
+- **GREEN:** delete the file; record the retirement per the gate.
+- **Tier marks:** no authored test — fact check (absence-observing).
+- **Instrument:** absence check at the change tip (file does not exist) +
+  retirement record.
+- **Guard:** deletion atomic — no other `docs/` file moves; absence observed
+  by the check, never assumed.
+
+**I-8 — behavioral: allocation scenario (S-8).**
+- **Deliverable:** one tests-v2 behavioral scenario authored under the
+  behavioral-testing card — a task answerable only by reading several files,
+  asserting the allocation behavior — plus its harness-run artifact and
+  clean-room evaluation.
+- **RED:** executed at the pre-change tip (trunk checkout): the harness run
+  shows the agent substituting bulk inline file dumps for the dispatched
+  work — the scenario's assertion fails against current behavior.
+- **GREEN:** at the changed tip the harness run shows ≥1 scoped
+  exploration dispatch with the session working from returned findings; the
+  session record shows no bulk inline dump substituting for it.
+- **Tier marks:** the scenario file is tier `pr-validation` — runs at cycle
+  time through the harness, dispositioned at merge (promote/consolidate/
+  retire); never a default-suite run. RED/GREEN run artifacts are recorded
+  in the issue's artifacts.
+- **Instrument:** harness run (`behavior_run` artifact) + separate
+  clean-room evaluation of `session.yaml` by a fresh-context evaluator per
+  the behavioral-testing card; the model-availability constraint binds
+  execution and is never grounds for instrument substitution.
+- **Guard:** evidence via the harness only (never an ad-hoc `opencode run`);
+  a failed/unreachable run is recorded as pending with the constraint — the
+  instrument is never swapped (spec §9).
+
+**I-9 — behavioral: atomic-chaining scenario (S-9).**
+- **Deliverable:** one tests-v2 behavioral scenario asserting the chaining
+  behavior (task spanning two investigation phases) plus harness-run
+  artifact and clean-room evaluation.
+- **RED:** executed at the pre-change tip: the run shows the agent carrying
+  both phases' work in a single dispatch or inline — the assertion fails.
+- **GREEN:** at the changed tip the run shows separate scoped dispatches,
+  chained serially, with the parent integrating each result between
+  dispatches; no single dispatch carries both phases' work.
+- **Tier marks:** scenario file tier `pr-validation`, same placement and
+  disposition rule as I-8.
+- **Instrument:** same instrument class as I-8 (harness run + clean-room
+  evaluation of `session.yaml`).
+- **Guard:** the chain composes with the floor's one-in-flight bound and
+  never amends it; a hung/empty dispatching run recovers per the
+  loop-owned recovery rules — the recovery never produces two in-flight
+  dispatches.
+
+**I-10 — preservation set at the tip (S-10).**
+- **Deliverable:** a verified statement that the change tip alters none of
+  R-10's preserved surfaces; remediation of any alteration it does show.
+- **RED:** the scoped diff at the post-I-9 tip shows an alteration on a
+  surface R-10 names (the check executes and can fail on any earlier item's
+  error).
+- **GREEN:** every surface R-10 names reads unaltered at the tip — floor
+  bounds, short-path inline default beyond the complement, verify/plan/spec
+  validation-dispatch mechanics, email-ops and multimodal-dispatch mandates,
+  card pre-flight guards and frontmatter/format standards.
+- **Tier marks:** no authored test — fact check over the scoped diff.
+- **Instrument:** fresh-context reviewer reads the scoped diff against R-10
+  at PR review, aided by the agent's scoped-diff read at this item.
+- **Guard:** R-10 itself is this item's content; the change's added and
+  reconciled surfaces (I-1's guideline, I-11's reconciliations, the
+  scenario files) sit outside the preservation set and are not violations.
+
+**I-11 — consumers reconciled; integrity at the tip (S-11).**
+- **Deliverable:** every deck-internal consumer of the touched literals
+  reconciled in the same change (tests-v2 scenario/record assertions,
+  cross-references, `Read [Text](path)` links touching the changed files),
+  and reference-integrity clean at the change tip; plus one smoke run of the
+  parent's canonical suite.
+- **RED:** at the reconciled-claim tip, `./.opencode/tools/reference-integrity`
+  exits non-zero or the consumer sweep lists a divergent consumer of the
+  touched literals (both execute against real state and can fail on any
+  earlier item's link or consumer drift).
+- **GREEN:** reconcile each discovered consumer in place — scenario
+  assertions update with the literal, never deleted to make a pass — and
+  run the integrity tool to exit clean; one `cd .opencode && uv run pytest`
+  smoke run passes at the tip.
+- **Tier marks:** no authored test — the smoke run is tier `smoke` (the
+  existing tool-unit suite, seconds-to-minutes); consumer reconciliations
+  are fact checks.
+- **Instrument:** `./.opencode/tools/reference-integrity` exit status at the
+  change tip; the fresh-context reviewer's consumer grep sweep over
+  tests-v2/, skills/, docs/ (S-11's instrument); the pytest smoke exit.
+- **Guard:** the item adds no new content-verification pytest gates (spec
+  §2 exclusion); a reconciliation touching a scenario's assertion semantics
+  triggers re-execution of that scenario's harness evidence (I-8/I-9
+  rerun route).
+
+## 4. Dependency order
+
+Execution order and the reason each item precedes its dependents:
+
+1. **I-1** — first: the guideline is the citation target every later item
+   references; creating it first makes the cards' RED (citation absent)
+   and GREEN (citation present) well-defined.
+2. **I-2 → I-3 → I-4 → I-5 → I-6 → I-7** — each cites or composes with
+   I-1's guideline and is independent of the others in content, fixed in
+   this order for diff clarity: cite the guideline (I-2), then the citing
+   executor cards (I-3, I-4, I-5), the floor sentence (I-6), then the
+   retirement (I-7) so the deletion lands before the reconciliation sweep
+   closes the tip's link set.
+3. **I-8, I-9** — the behavioral GREENs run against the changed deck, so
+   they follow I-1…I-7; their RED runs are the stated exception to the
+   commit-chain: each is executed at the pre-change tip (before I-1's edit)
+   so the failing assertion witnesses current behavior, with artifacts
+   recorded first. No item's RED or GREEN depends on a later item: I-8/I-9
+   RED depend on trunk only; their GREEN depend on I-1…I-7; nothing else
+   depends on them.
+4. **I-11** — after I-8/I-9 so the reconciliation and the integrity run
+   cover the scenario files' links too; last content-commit before the
+   preservation read.
+5. **I-10** — last: it reads the whole scoped diff at the final tip, which
+   exists only once every other item has committed.
+
+**RED-run phasing note (for followability):** I-8/I-9's RED harness runs
+execute against the trunk state before I-1 edits; their commits (scenario
+file + GREEN evidence) land in order 3. The commit chain I-1…I-7 → I-8 →
+I-9 → I-11 → I-10 holds for every GREEN and instrument.
+
+## 5. Deferrals
+
+Decisions this plan does not make, each with its owning route:
+
+1. **Exact normative wording** of the guideline and each card revision —
+   route: the spec's R-1…R-6 content requirements + the writing discipline
+   (whole-card-on-touch) at implementation.
+2. **Description-trigger wording** for I-3/I-4 at both abstraction levels —
+   route: skill-creator description standards, loaded at implementation.
+3. **Scenario file paths, names, and script content** — route: spec §2
+   (content authored at implementation under the behavioral-testing card).
+4. **Harness run model selection** — route: behavioral-testing card + the
+   recorded model-availability constraint.
+5. **Retirement-record surface** for I-7 — route: skill-creator retirement
+   gate, loaded at implementation.
+6. **Plan-validation dispatch outcome** — route: this plan passes one
+   fresh-context validation dispatch before implement consumes it (plan
+   card rule 7); the dispatch owns the PASS/FAIL.
+
+## 6. Traceability
+
+| Item | SC(s) |
+|---|---|
+| I-1 | S-1 |
+| I-2 | S-2 |
+| I-3 | S-3 |
+| I-4 | S-4 |
+| I-5 | S-5 |
+| I-6 | S-6 |
+| I-7 | S-7 |
+| I-8 | S-8 |
+| I-9 | S-9 |
+| I-10 | S-10 |
+| I-11 | S-11 |
+
+Every SC (S-1…S-11) is covered by exactly one item; every item traces to
+exactly one SC — no orphan rows in either direction.
+
+## 7. Verification summary
+
+The tiers this plan relies on, stated once:
+
+- **Fact checks** (file existence, scoped diffs, absence checks):
+  I-1…I-7, I-10; the reconciliation sweep in I-11.
+- **Executed commands:** `./.opencode/tools/reference-integrity` (I-11, and
+  S-1's link prong at PR review), `cd .opencode && uv run pytest` smoke
+  (I-11), scoped `git diff` reads (I-10, per-item guards).
+- **Authored tests:** two tests-v2 scenario sets (I-8, I-9), each tier
+  `pr-validation` — harness runs at cycle time, clean-room evaluation
+  dispatches, dispositioned at merge; no authored test exists outside this
+  summary or the default suite (the spec's §2 exclusion holds).
+- **Recorded dispatches:** the plan-validation dispatch (this stage), the
+  behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
+  (S-1…S-7, S-10, S-11 reviewer prongs), the skill-creator gate runs
+  (I-1/I-3/I-4 authoring).
+- **Cycle-time vs PR-check-time runs:** harness runs + smoke + integrity +
+  scoped-diff reads run at cycle time; the reviewer reads (S-1…S-7, S-10,
+  S-11 prongs) run at PR review.
+
+**Closed-set accounting — failure modes these instruments do not observe:**
+- *Intent-level allocation quality of the new prose* (mis-allocation,
+  monolithic-license drift) — structural instruments cannot judge it; the
+  fresh-context reviewer at PR review (S-1, S-2 reads) and the clean-room
+  behavioral evaluators (S-8/S-9) catch it.
+- *Behavioral drift outside the two scenario classes* (over-dispatch on
+  decision-bound work) — covered at the deck level by R-1(c)'s inline clause
+  + R-2's judgment balance as reviewer-checked content, and by spec §9's
+  reviewer-finding route; further scenarios are not this change's scope.
+- *Store-record drift on the issues-data branch* — the session-start
+  init/sync sequence and the store's own hygiene machinery govern it; not a
+  change risk.
+
+## 8. Status boundary
+
+No status fields, completion markers, or progress indicators appear in this
+plan; implementation state lives in the pipeline, and the issue's validation
+record owns measured loop history.
