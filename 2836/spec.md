@@ -89,7 +89,7 @@ The deck's governance card admits a new rule only when it names the content it d
 | Requirement | Displaced content, retired content re-admitted, or composition ridden on |
 |-------------|------------------------------------------------------------------------------------|
 | R-1 | Displaces `programming-principles` principle 2's unqualified clause; the qualified principle remains in its place |
-| R-2 | Re-admits #1794's derivation-provenance rule, retired with the pre-rip deck (`attic/guidelines/000-critical-rules.md`; the "Cargo Cult" table in `attic/guidelines/080-code-standards.md`) |
+| R-2 | Re-admits #1794's derivation-provenance rule, retired with the pre-rip deck — authored in `attic/guidelines/000-critical-rules.md`, and the rule and its "Cargo Cult" table stand in `attic/guidelines/080-code-standards.md` (l.505–530) |
 | R-3 | Re-admits the retired verification-honesty duty that memory is not verification (`attic/guidelines/065-verification-honesty.md`); composes with #2670's live docs-currentness row, which it does not displace |
 | R-4 | Composes with the research card's existing source rule — displaced: nothing, the duty stays and its form changes; the net-zero ground is the duty itself, not its wording |
 | R-5 | Net-new against the live deck; the pre-rip twenty-principle baseline (`attic/skills/programming-principles/tasks/principles.md`) is not restored — the change carries the currency duty the baseline never stated |
@@ -219,9 +219,9 @@ The deck's governance card admits a new rule only when it names the content it d
 | R-12 | S-23, S-24, S-25, S-26, S-27 |
 | Root cause 1 — the deck states procedure and leaves the product undefined | R-1, R-2, R-4, R-5, R-7, R-8, R-9, R-11 → S-1, S-2, S-3, S-6, S-7, S-8, S-11, S-12, S-13, S-15, S-16, S-28 |
 | Root cause 2 — two live rules license imitation and force-fit | R-1, R-6 → S-1, S-2, S-9, S-10 |
-| Root cause 3 — the deck's duties reach the agent as prose read as material | The requirement *form* (numbered procedures with binary checks and a stated disposition) and its placement (the card loaded at the act) → S-1, S-3, S-4, S-6, S-9, S-11, S-12, S-13, S-14, S-16 |
+| Mechanism — the deck's duties reach the agent as prose read as material | The requirement *form* (numbered procedures with binary checks and a stated disposition) and its placement (the card loaded at the act) → S-1, S-3, S-4, S-6, S-9, S-11, S-12, S-13, S-14, S-16 |
 
-Every requirement traces to at least one success criterion; every criterion traces to at least one requirement. The root-cause rows follow the rule that each lists the requirements the root cause accounts for and the substantive criteria those requirements own; the preservation criteria belong to the preservation rows above them and are not repeated there.
+Every requirement traces to at least one success criterion; every criterion traces to at least one requirement. The root-cause rows follow the rule that each lists the requirements the root cause accounts for and the substantive criteria those requirements own; §1 states two defects and one mechanism, and the third row below is that mechanism — the form and placement the approach takes in answer to both defects — not a third defect; the preservation criteria belong to the preservation rows above them and are not repeated there.
 
 ## 7. Documentation Sources
 
@@ -262,7 +262,7 @@ The currency-claim sweep's vocabulary is S-7's, run over the deck's tracked card
 | `skills/test-discipline/SKILL.md` | In scope — a deck-invented vocabulary's dated disclosure with no refresh trigger |
 | `skills/zola/references/source-registry.md` | In scope — the per-row as-of dates with no refresh trigger |
 | `skills/zola/references/tera-template-context.md` | In scope — a dated version pairing with no refresh trigger |
-| `skills/wiki-operations/references/remediation-submodule-to-subrepo.md` | In scope — a tool-surface verification dated 2026-10-06 with no refresh trigger |
+| `skills/wiki-operations/references/remediation-submodule-to-subrepo.md` | In scope — a tool-surface verification (git-rm semantics) carrying no date of its own; the file's only date, 2026-10-06, belongs to the design discussion, so this row needs a date added as well as a refresh trigger |
 | `skills/work/SKILL.md` | Out of scope — "the check that 'done' is verified against is the criterion the `verify` card's fresh-context reviewer measures" describes a criterion, not a currency claim |
 | `skills/email-management/SKILL.md` | Out of scope — "success is verified against the server" describes a delivery check, not a currency claim |
 | `skills/git-workflow-cleanup/SKILL.md` | Out of scope — "reachability is verified against the pushed head and base refs" describes a check, not a currency claim |
