@@ -121,6 +121,7 @@ Every unchanged behavior this change puts at risk, each carrying a criterion in 
 | `.opencode#2825` | Carries the loop-owned dispatch-recovery clause R-4 composes with — the agent-owned recovery inside a deck-owned loop | satisfied |
 | `.opencode#2660` | Carries the single-sourcing discipline R-3's by-reference composition follows | satisfied |
 | `.opencode#2836` | The sibling record whose round-7 validation dispatch produced the measured instance; its spec awaits approval and its implementation will touch `skills/verify/SKILL.md` — the same file R-3 targets, so the two changes stack | pending |
+| `.opencode#2832` (open, branch `feature/2832-context-economy-dispatch`) | Its in-flight deck changes add 101 lines to `skills/dispatch-allocation/SKILL.md` — the file where R-1, R-2, and R-4 land — and add a `references/principle.md` beside it. This change therefore lands after `#2832`'s content settles, and the three clauses are written against the settled card rather than the pre-`#2832` text; `#2832` touches neither `skills/verify/SKILL.md` nor the two validation criteria sources | pending |
 | `tests-v2/AGENTS.md` §14 | The harness surface carrying the behavioral-run form of this failure shape; a read-only source for the doctrine R-1 and R-4 state in the dispatch surface | satisfied (read-only) |
 | `skills/dispatch-allocation/SKILL.md`, `skills/verify/SKILL.md`, `skills/spec/references/validation-standards.md`, `skills/plan/references/plan-validation-standards.md` | The four files the change touches; each must exist and carry the clause its requirement places | satisfied (verified 2026-12-15) |
 
@@ -200,6 +201,7 @@ Every unchanged behavior this change puts at risk, each carrying a criterion in 
 | Interaction | The unit's work genuinely needs more than one context's worth of reading | The `dispatch-allocation` card's unit-sizing rule governs — that is several units, not one bigger dispatch (P-6); the budget never authorizes an oversized unit |
 | Interaction | The deck's work classes differ by an order of magnitude in reading volume | The bound is stated per unit by the session that knows the unit; no universal number applies (alternative (b)'s ground) |
 | Regression | The change's new clauses break a Read-link, a lint rule, or the deck's test suite | R-5's instruments fail at the change's tip; the change is not complete on a partial instrument pass, and the failing instrument names the clause to repair |
+| Interaction | `#2832`'s open branch settles its `dispatch-allocation` card after this change is written | The three clauses are authored against the settled card, not the pre-`#2832` text; a re-base onto the settled card is the sequencing step, and the change's base commit is the settled content — the same stacking discipline the sibling record carries |
 
 ## 10. Completion gate
 
