@@ -17,7 +17,7 @@ clause — the class names only), retirement of the stale
 disciplines (the spec card's revision re-evaluation and stacking rules; the
 plan card's stacking rule), consumer reconciliation, and two tests-v2
 behavioral scenario sets (allocation, chaining) executed through the harness.
-Every item traces to the spec's S-1…S-14; the completion gate is the spec
+Every item traces to the spec's S-1…S-15; the completion gate is the spec
 §10 all-or-nothing bar.
 
 ## 2. Execution surface
@@ -52,7 +52,7 @@ real change). Environment facts the items depend on:
   S-8/S-9 pending with the constraint recorded, per spec §9; never an
   instrument swap, never a model substitution.
 - Reference integrity: `./.opencode/tools/reference-integrity` passes at the
-  current tip (82 files, verified live), so the baseline the items preserve
+  current tip (84 files, verified live), so the baseline the items preserve
   is a clean one.
 
 **Boundary exclusions** (each with ground):
@@ -117,15 +117,18 @@ real change). Environment facts the items depend on:
 - **GREEN:** the card lands carrying the operative rules, its rationale
   moves to `references/principle.md`, the guideline is deleted, its four
   consumers are reconciled in the same commit (the floor's pointer swaps for
-  the card and grows by nothing), and the two clauses are sharpened; the
+  the card and adds no normative content — measured +41 characters, the pointer swap alone), and the two clauses are sharpened; the
   card still cites and never restates the floor bounds or the cards'
   content; the skill-creator admission-gate check and the single-sourcing
   guard re-run on touch.
 - **Tier marks:** no authored test — instrument classes: fact check plus
   recorded dispatch evidence.
 - **Instrument:** the clause-content fact check at the tip (the card carries
-  R-1's letters with the two sharpenings; the retired guideline is absent;
-  the four consumers reconcile); the fresh-context reviewer read against
+  R-1's letters with the two sharpenings; the token-level check — the card
+  names the platform's `explore` and `general` classes, carries the
+  atomic-unit rule, and states all three SHALL-NOT clauses — is the prong
+  that fires on a dropped clause; the retired guideline is absent; the four
+  consumers reconcile in prose and in their Read-links); the fresh-context reviewer read against
   R-1 at PR review; `./.opencode/tools/reference-integrity` confirms the
   card's and the consumers' Read-links resolve and re-runs at tip moves.
 - **Guard:** skill-creator admission gate and single-sourcing (no numeric
@@ -151,8 +154,11 @@ real change). Environment facts the items depend on:
   fresh-context reviewer at PR review; the card's presence in the platform's
   card list at the tip (the selection surface the agent scans).
 - **Guard:** the skill-creator's description standards (both levels; agent
-  intent, never user phrasing); the description carries trigger text only —
-  no rule text the card body owns.
+  intent, never user phrasing). The description carries its trigger text plus
+  a deliberately pushy one-line digest of the decision's shape — the
+  skill-creator's description standard permits pushy descriptions, and the
+  digest is what makes the card load at the decision point; the rule text
+  itself stays owned by the card body.
 
 **I-2 — implement rule 9 revision (S-2).**
 - **Deliverable:** implement card rule 9 gains the full-path complement
@@ -600,12 +606,12 @@ The tiers this plan relies on, stated once:
   holds).
 - **Recorded dispatches:** the plan-validation dispatch (this stage), the
   behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
-  (S-1…S-7, S-10…S-14 reviewer prongs), the skill-creator gate runs
+  (S-1…S-7, S-10…S-15 reviewer prongs), the skill-creator gate runs
   (I-1/I-3/I-4 authoring).
 - **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
   the smoke run, integrity, and the scoped-diff reads run at cycle time;
   the scenario files' suite-runnable surface (`pr-validation`) runs at
-  PR-check time only; the reviewer reads (S-1…S-7, S-10…S-14 prongs) run
+  PR-check time only; the reviewer reads (S-1…S-7, S-10…S-15 prongs) run
   at PR review; the scenarios' merge disposition happens at merge.
 
 **Closed-set accounting — failure modes these instruments do not observe:**
@@ -648,9 +654,15 @@ file that the amendment retires, and I-2/I-3/I-4/I-6's citation targets
 pointed at it — the amendment resolves that conflict in one direction (the
 card is the owner; the guideline's consumers reconcile to it in the same
 commit), leaving no item citing a retired surface and no criterion claiming
-an owner that no longer exists. Net accounting: one item rewritten (I-1), one
-item added (I-15), one trace row added (S-15), nineteen owner references
-re-pointed; no item removed, no instrument class changed, and the
+an owner that no longer exists. The amendment's first validation round
+(validator session ses_d859ec6e1ffe3OH1yS6nHolLP2) found the re-pointing
+incomplete on both surfaces — seven spec passages still named the guideline
+as owner, four consumer cards still named it in prose, the plan's S-ranges
+excluded S-15, and three rule elements had been dropped in the move (the
+platform class mapping, the atomic-unit rule, one SHALL-NOT) — every one
+of those is remediated in this revision and in the deck's follow-up commit. Net accounting: one item rewritten (I-1), one
+item added (I-15), one trace row added (S-15), the owner references re-pointed in the amendment
+(spec and plan, the full set re-pointed by the amendment diff); no item removed, no instrument class changed, and the
 behavioral items' instrument class (harness run + clean-room evaluation)
 untouched.
 
