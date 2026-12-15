@@ -584,18 +584,43 @@ Execution order and the reason each item precedes its dependents:
    implement-stage tip move re-executes both at the new tip before the
    verify stage consumes their statements.
 
-**Commit chain (for followability), as landed** — every commit of the change on
-the deck branch, in landed order (`git log --reverse main..feature/2832-context-economy-dispatch`):
-7a4d27208 (I-8 scenario) → 911884e68 (I-9 scenario) → 1646fbadd (I-1 guideline) →
-8713af4b1 (I-2) → fc2788783 (I-3) → d542b54e6 (I-4) → a0cbefdf0 (I-5) →
-4306d4fcd (I-6 posture) → 7791c738e (I-7 retirement) → 53ac32b43 (I-1 amendment-#1) →
-4a6d6adde (I-1 amendment-#2) → 6893b1630 (I-6 amendment-#2) → 7867d583d (I-1
-amendment-#3) → d4c4a3bc4 (I-6 amendment-#3) → 26b654dd7 (I-13) → affd74f59 (I-14) →
-89e494864 (harness seed limits) → 2163bdf2e (that harness change reverted as
-unauthorized, the defect recorded as documentation) → f52d38507 (the card + the
-guideline retirement) → f50c332dc (validation round-1 remediation) → 21f01d035
-(validation round-2 remediation) → 532892026 (the pass-5 run's ordering clause).
-I-11 adds no commit (the integrity run and the consumer sweep are read-only).
+**Commit chain (for followability), as landed, and the per-issue squash** — the branch's commits, in landed order, then the squash that replaced them at PR preparation:
+
+```
+
+7a4d27208 (test(#2832): S-8 behavioral scenario — investigation-heavy allocation (artifact-only generator))
+911884e68 (test(#2832): S-9 behavioral scenario — atomic chaining (artifact-only generator))
+1646fbadd (feat(#2832): context-economy dispatch-allocation guideline (I-1))
+8713af4b1 (feat(#2832): implement rule 9 full-path complement + guideline citation (I-2))
+fc2788783 (feat(#2832): explore card dispatch rule + description triggers (I-3))
+d542b54e6 (feat(#2832): systematic-debugging dispatch rule + description triggers (I-4))
+a0cbefdf0 (feat(#2832): research card dispatch class mapping (I-5))
+4306d4fcd (feat(#2832): floor dispatch posture sentence (I-6))
+7791c738e (feat(#2832): retire docs/dispatch-audit-schema.md + README cell (I-7))
+53ac32b43 (feat(#2832): guideline amendment — dispatch default direction (R-1 e/g/h))
+4a6d6adde (feat(#2832): guideline clause additions — (g) non-qualifying grounds, (h) single-deliverable…)
+6893b1630 (feat(#2832): floor allocation-default lead-in sentence (I-6 amendment-#2 delta))
+7867d583d (guideline — amendment-#3 (e)/(g) sentences (I-1): the dispatch-internal fusion bar (a dispatc…)
+d4c4a3bc4 (floor — amendment-#3 record clause + slimmed class list (I-6): the allocation-default sentenc…)
+26b654dd7 (spec card — revision fat/self-conflict re-evaluation rule (I-13): rule 6 gains the normative…)
+affd74f59 (plan card — cross-concern stacking rule (I-14, plan side): rule 3 (dependency order) gains th…)
+89e494864 (tests-v2 harness — seeded model entry declares the SERVED context/output limits (context-limi…)
+2163bdf2e (tests-v2 — revert the unauthorized harness script changes (89e494864) and record the context-…)
+f52d38507 (dispatch-allocation card — the allocation principles move from the retired guideline into an…)
+f50c332dc (dispatch-allocation card — the amendment-#4 validation findings remediated in the card, the r…)
+21f01d035 (dispatch-allocation card — the reserved-context principle moves into the card body (amendment…)
+532892026 (dispatch-allocation card — the gathering dispatches before it begins (pass-5 run's evidence:…)
+b33a84b1c (dispatch-allocation card — the named-decision ground no longer licenses fusing parts inline,…)
+43d722143 (implement card — the provenance label names the allocation card, not a guideline (amendment-#…)
+f264f8b40 (tests-v2 harness — the test project checks out the local parent's commit (parent-side checkou…)
+b9b2be0da (tests-v2 harness — the container tier passes the local parent's commit into the test project…)
+4c0c726d3 (tests-v2 harness — the attempt-workdir path checks out the local parent's commit too (parent-…)
+43f284617 (dispatch-allocation card — the in-flight clause gains its integration half (sc1 pass-7 clean-…)
+4ba8d0ea8 (dispatch-allocation card — the dispatched unit's scope is bounded by what one context holds (…)
+b4b5f8ca3 (tests-v2 guide — the parent-checkout refusal names the prefix each path emits)
+```
+
+At PR preparation the branch was squashed to one reviewable commit — the PR card's per-issue squash — and the branch now carries `462e350af feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units`, whose body is the change record and whose tree is the change's final tree. The SHAs above are that commit's constituents: they are not reachable refs on the branch after the squash, so the authoritative record of what the change contains is the squashed commit's body and diff, and the list above names the landed sequence for followability. The two gate-review remediations that followed the squash (the harness guide's per-path refusal prefixes, and its container-tier and scope-justification wording) are folded into the squashed commit's tree.
 The behavioral items' completions (GREEN run + evaluation evidence) land after
 I-11 without new commits; I-12 and I-10 are the read-only final gates on that
 same tip.
