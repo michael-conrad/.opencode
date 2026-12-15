@@ -676,3 +676,18 @@ entries:
       - class: internal inconsistency (minor) — the plan's §7 executed-commands list omitted the skildeck lint run that §9's at-tip record names
       - class: loop-record completeness — this round's findings were recorded only in a commit message, not in the store's validation record
     remediation: "the mirror body reconciled (the card typed as a card, R-6 in the two-lead-in shape, the ten plan-shaped sections added condensed), the plan's §4 chain regenerated from git log --reverse with the duplicate removed, spec §1's enumeration reworded, §7's instrument list completed, and rounds 14-15 recorded here"
+  - round: 16
+    date: "2026-12-15"
+    reviewer: fresh-context sub-agent dispatch (general class), no prior context on the work or any earlier review round (ses_d8559941cffegnxZbXBc215lo2)
+    verdict: FAIL
+    scope: "amendment #4, round 5 — the round-15 findings' remediation"
+    round15_findings: "all 8 resolved (the mirror's R-6 shape and taxonomy, the plan's landed chain and duplicate sentence, the mirror's ten plan-shaped sections, spec §1's enumeration, §7's instrument list, and the validation record's round entries)"
+    findings:
+      - class: requirement-content gap — the card's ordering clause (and the inline-fusion closure) lived in the deck with no requirement owning them; R-1's text did not carry them
+      - class: internal contradiction — §5's admission-gate dependency row's replacement story was stale (rule 9's balance preserved with the complement, not replaced by a pointer) and never named the retired guideline
+      - class: cross-reference sufficiency — no §7 row for the pass-5/pass-6 sc1 runs, and no store record of their verdicts
+      - class: plan guard contradicted by the landed artifact — I-3's guard claimed the explore rules read unchanged while the touch's canonical Read-link conversion changed two of them
+      - class: stale taxonomy in the deck's change record — the card commit body's evidence citation (the guideline "read at tool call 21") is wrong (a bounded grep at tool call 22); history is not rewritten, and the PR's squashed commit drops the superseded body
+      - class: stale taxonomy residue in a reconciled consumer — the implement card's provenance label typed its citation a "guideline citation"
+      - class: format non-conformance (minor) — the remote body's Documentation Sources enumerated the store's files
+    remediation: "deck 43d722143 (the implement card's provenance label names the allocation card) and b33a84b1c (the inline-fusion closure in the card's Chains section, with the ordering clause's scope corrected to the dispatching case — both from the pass-6 sc2 run's own reasoning); store: R-1(e) now owns the inline-fusion closure and R-1(g) the ordering clause, S-1's token-level prong covers both, two §9 edge-case rows added, §5's replacement story restated, §7 given the pass-5/pass-6 rows, the plan's I-3 guard restated, and the deck commit body's superseded citation recorded here (the PR's squashed commit supersedes it)"
