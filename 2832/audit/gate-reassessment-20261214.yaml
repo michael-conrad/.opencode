@@ -242,3 +242,29 @@ pass9_remediated_tip:
   squashed_commit: "0ef011276 feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units — one commit for the issue, tree 99502167bcff91276ebb42cc469a6d0a48508f2d, 17 files, 333 insertions / 36 deletions"
   tree_identity: "the squashed tree equals the reviewed tree plus F2's one-paragraph wording fix; every governing surface is byte-identical to the tested tip 4ba8d0ea8 (blob comparison: skills/dispatch-allocation/SKILL.md, skills/dispatch-allocation/references/principle.md, floor.md, skills/implement/SKILL.md, skills/explore/SKILL.md, skills/systematic-debugging/SKILL.md, skills/research/SKILL.md — all IDENTICAL), and the only file that differs is tests-v2/AGENTS.md, the harness guide's wording"
   evidence_validity: "the at-tip rule binds the behavioral evidence to the tip whose CARD the agent loads; the card, the floor and the four citing cards are byte-identical to the tested tip, and the F2 delta is confined to a harness-documentation paragraph that no run read — the sc1 and sc2 evidence therefore holds at this tip, and the instruments re-ran clean at it (reference-integrity PASS 84 files; pytest 247 passed / 8 deselected; skildeck lint 0 findings)"
+
+# ---------------------------------------------------------------- pass 10 (the fresh re-review at the squashed tip, its findings, and their remediation)
+pass10_fresh_re_review:
+  reviewer: "fresh-context reviewer dispatch (general class), no prior context on the work or any earlier review round (ses_d8417fda1ffeCfRsB411fJ2qD4)"
+  scope: "the full criteria set S-1…S-17 at the squashed tip 0ef011276 — the PR-shaped state (one commit, 17 files, 333 insertions / 36 deletions), with the two behavioral criteria consumed as their recorded clean-room verdicts"
+  verdict: "PASS on all 17 criteria, with two findings recorded (both in the change record's prose, neither affecting the shipped content) and one gap recorded (a store-side text the reviewer caught)"
+  findings:
+    - id: "F1"
+      class: "record accuracy in the PR change record"
+      criterion: "S-12"
+      passage: "the squashed commit body: 'the four citing consumers (implement, explore, systematic-debugging, research) reconciled in the same change'"
+      ground: "the retired guideline's four consumers were the floor plus implement, explore, and systematic-debugging — at the retirement commit's parent the only citations of context-economy.md in the live deck are floor.md:192, skills/explore/SKILL.md:29, skills/implement/SKILL.md:114 and skills/systematic-debugging/SKILL.md:42; the research card never cited the guideline (its change is R-5's class mapping), so the body named research as a consumer and omitted the floor"
+      remediation: "the change record now names the consumers as the floor's dispatch section plus the implement, explore, and systematic-debugging cards, and separately names the research card's own change as R-5's class mapping"
+    - id: "F2"
+      class: "record precision in the PR change record"
+      criterion: "S-8"
+      passage: "the squashed commit body: 'the sc1 and sc2 runs at this tip'"
+      ground: "the runs executed at the deck tip 4ba8d0ea8; the equivalence is real and the reviewer re-verified it (the only difference is one tests-v2/AGENTS.md paragraph, harness documentation no run reads), but the phrasing asserted an identity the SHAs do not share"
+      remediation: "the change record now states the runs' tip (4ba8d0ea8) and the binding explicitly — the governing surfaces are byte-identical (blob comparison) and the only differing file is tests-v2/AGENTS.md's §5 paragraph"
+  gaps_recorded:
+    - "the change record's clause 'because opencode's auto-compaction does not cover sub-agent sessions' is a platform-internals assertion the reviewer could not independently verify (the recorded fact is session_v2.time_compacting null at 123157/128432 tokens) — the clause was replaced by the recorded fact"
+    - "the store-side plan.md I-16 GREEN and Instrument lines still described the unpushed-parent refusal as `HARNESS_FAILURE:` on both paths, while the container-tier path in behaviors/helpers.sh emits `FATAL:` — the store's plan text is now corrected per path (the deck-side AGENTS.md §5 wording was corrected in the previous round)"
+  structural_remedy: "the change record was rewritten fact-first rather than patched clause-by-clause: every sentence now either names a file or requirement change (verifiable from the diff) or cites an instrument output or a recorded run fact (verifiable from the executed evidence); interpretive prose — the consumer list, the tip claim, and the mechanism clause — is gone, and the record additionally names the retirement (docs/dispatch-audit-schema.md plus the README cell) and the two behavioral scenarios, which the diff carries"
+pass10_remediated_tip:
+  amended_commit: "252bf6877 feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units — the message-only amend of 0ef011276; the tree is unchanged (99502167bcff91276ebb42cc469a6d0a48508f2d), so the behavioral evidence's binding is untouched"
+  evidence_validity: "re-verified at the amended tip: the allocation card, its rationale reference, the floor, and the implement/explore/systematic-debugging/research cards are byte-identical to the tested tip 4ba8d0ea8 (blob comparison), and the only file that differs is tests-v2/AGENTS.md; the instruments re-ran clean at the amended tip (reference-integrity PASS 84 files; pytest 247 passed / 8 deselected in 36.88s; skildeck lint 0 findings)"

@@ -200,12 +200,15 @@ real change). Environment facts the items depend on:
   2026-12-15: the parent's root `opencode.jsonc` absent from the test home, so
   the run executed without the configuration it was supposed to run under).
 - **GREEN:** the parent checkout lands with the submodule gate's semantics
-  (push-first; `HARNESS_FAILURE:` on an unpushed commit; no test home
-  produced); the at-tip instruments re-run.
+  (push-first; a refusal naming the remediation before any test home is
+  produced — `HARNESS_FAILURE:` in `with-test-home`, `FATAL:` in the
+  attempt-workdir path of `behaviors/helpers.sh`); the at-tip instruments
+  re-run.
 - **Tier marks:** no authored test — instrument classes: fact check plus the
   run-time observation.
 - **Instrument:** the test project's HEAD equals the local parent's HEAD at run
-  time; the refusal path's message names the remediation.
+  time; the refusal path's message names the remediation (the per-path stderr
+  prefixes are named in `tests-v2/AGENTS.md` §5).
 - **Guard:** the parent checkout never proceeds on a substitute ref; the
   submodule checkout keeps its own gate.
 
