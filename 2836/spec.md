@@ -52,6 +52,7 @@
 - **The `attic/` archive** — excluded by construction: a frozen archive, and its texts are evidence sources, not copy sources.
 - **Changes to card descriptions** — excluded (P-8): descriptions are the router; a quality duty there would mis-route rather than bind.
 - **Rewriting the deck's existing research, verification, or test-discipline rule text wholesale** — excluded: R-3, R-4, R-7, R-8, and R-9 change the *form* of existing duties and add the missing instances; they do not replace the duties' content, and the existing clauses stay (P-3).
+- **An analysis-sufficiency or method-validity standard** (what makes an analysis adequate, as distinct from a claim's evidence) — excluded: the mined corpus evidences no analysis-sufficiency class, and the analysis side of the complaint is carried by the derivation, source-currency, quality-claim, and absence-claim duties (R-2, R-4, R-8, R-9). A standard nobody stated and no observed failure grounds would be invention (spec card rule 1).
 
 ## 3. Requirements
 
@@ -67,13 +68,13 @@ Each requirement is numbered with RFC 2119 vocabulary and states its own negativ
 
 **R-5 — Practice currency and refresh trigger.** Every practice the deck states as current — each industry-standard practice row, each recommended-package tier row, each language-card convention or tier list whose claim is currency or modernity, and each deck-invented vocabulary whose disclosure is dated — SHALL carry a dated currency state and a refresh trigger stating when the row is re-verified. A row whose stated currency predates the work relying on it SHALL be re-verified before it is relied on or extended.
 
-**R-6 — Adapt and report where the applicable card does not cover the situation.** When the governing card's procedure does not cover the situation at hand, the agent SHALL proceed under that card's governing principle and SHALL record the gap — in the deliverable or the session's own record — naming the situation and the principle applied. The agent SHALL NOT silently run a procedure the situation does not call for, and SHALL NOT treat the absence of a matching card as the absence of a duty. The anti-skip binding on the workflow's steps is unchanged by this requirement (P-1): the disposition is a report, never a licence to skip.
+**R-6 — Adapt and report where the applicable card does not cover the situation.** When the governing card's procedure does not cover the situation at hand, the agent SHALL proceed under that card's governing principle and SHALL record the gap — in the deliverable or the session's own record — naming the situation and the principle applied. The agent SHALL NOT treat a procedure that does not cover the situation as covering it, and SHALL NOT treat the absence of a matching card as the absence of a duty. The workflow's steps still run (P-1): the disposition this requirement adds is the report, never a licence to skip and never a substitute for a step.
 
-**R-7 — A verdict cites its instrument.** A statement that work is verified, passing, tested, reproducible, or complete SHALL cite the executed output that verifies it, in the same deliverable or the same session record. A verdict whose instrument was not executed — including one satisfied by a label, a template token, a file's mere presence, or a plan's assertion — SHALL NOT be stated.
+**R-7 — A verdict cites its instrument.** A statement that work is verified, passing, tested, reproducible, or complete SHALL cite the executed output that verifies it, in the same deliverable or the same session record. A verdict whose instrument was not executed — including one satisfied by a label, a template token, a file's mere presence, or a plan's assertion — SHALL NOT be stated. The cited instrument's question SHALL be the claim's question: an instrument that answers a weaker question does not support the verdict.
 
-**R-8 — A quality claim carries its evidence.** A statement that the work is robust, idiomatic, complete, well-tested, current, production-ready, or otherwise good on some axis SHALL carry the check, the cited source, or the stated basis that supports it. Such a claim SHALL NOT be asserted from inspection alone, and a claim scoped to one axis SHALL NOT be stated as a general one.
+**R-8 — A quality claim carries its evidence.** A statement that the work is robust, idiomatic, complete, well-tested, current, production-ready, or otherwise good on some axis SHALL carry the check, the cited source, or the stated basis that supports it. Such a claim SHALL NOT be asserted from inspection alone, and a claim scoped to one axis SHALL NOT be stated as a general one. The evidence's scope SHALL match the claim's scope.
 
-**R-9 — An absence claim carries its search scope.** A statement that something does not exist, is absent, is unimplemented, is not applicable, or is already fixed SHALL state the scope of the search that supports it — the paths, branches, or sources swept. A single shallow query, a default-branch read, or a recollection of an earlier session SHALL NOT be the basis of an absence claim.
+**R-9 — An absence claim carries its search scope.** A statement that something does not exist, is absent, is unimplemented, is not applicable, or is already fixed SHALL state the scope of the search that supports it — the paths, branches, or sources swept. A single shallow query, a default-branch read, or a recollection of an earlier session SHALL NOT be the basis of an absence claim. The scope stated SHALL be one that would contain the subject were it present.
 
 **R-10 — Criteria are not templates.** A success criterion the agent authors SHALL assert the deliverable's own behavior or content, derived from the requirement it traces to. A criterion, its wording, or its structure SHALL NOT be carried into a new deliverable from a prior artifact without derivation from the new requirement; a criterion set that repeats a prior artifact's wording where the requirement differs is a defect, and the `implement` card's test-value rule is the model's form for the criterion side.
 
@@ -107,19 +108,20 @@ Each requirement is numbered with RFC 2119 vocabulary and states its own negativ
 | P-6 | The dispatch-allocation card, the floor's allocation sentences, and `#2832`'s delivered content | R-6 |
 | P-7 | The `#2670` docs-currentness row in the implement pre-implementation table — R-3 adds a first-use interface step and neither duplicates nor weakens it | R-3 |
 | P-8 | Card descriptions' trigger semantics — no description is edited to carry a quality duty | R-10 |
+| P-9 | The numbering of every existing card item — the change adds clauses as new items and renumbers none, so every existing citation of an item number stays valid | R-1 |
 
 ## 4. Success criteria
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
 | S-1 | `skills/programming-principles/SKILL.md` states the fit test as a numbered procedure whose steps have binary outcomes and whose terminal branch is the recorded deviation | structural | grep for the procedure's anchor steps in the card; fresh-context reviewer confirms each step has a binary outcome and the terminal branch is present |
-| S-2 | The clause "Existing patterns, naming, and structure win over personal preference" no longer appears in the deck's tracked content (absence criterion) | structural | `rg -F "Existing patterns, naming, and structure win over personal preference"` over `skills/`, `guidelines/`, and `floor.md` returns no match at the change tip |
+| S-2 | The clause "Existing patterns, naming, and structure win over personal preference" no longer appears in the deck's tracked content (absence criterion) | structural | `rg -F "Existing patterns, naming, and structure win over personal preference"` over the deck repository's tracked text files — excluding `attic/` and `node_modules/` — returns no match at the change tip |
 | S-3 | `skills/implement/SKILL.md` and `skills/verify/SKILL.md` each state the derivation requirement as a numbered procedure carrying the precedent-is-not-a-trace branch | structural | grep for each card's anchor; fresh-context reviewer confirms the branch's presence and binary form |
 | S-4 | `skills/implement/references/implementation-workflow.md`'s pre-implementation table carries a first-use interface step whose scope names command-line tools, scripts, library APIs, and service interfaces, and whose steps are binary | structural | grep for the row's anchor in the table; reviewer confirms scope and step form |
 | S-5 | No touched card states or implies that a tool or library interface may be invoked from memory or from a similar tool's shape (absence criterion) | structural | reviewer read of the touched cards; `rg` for "from memory" and comparable phrasings outside the R-3 clause, each hit adjudicated |
 | S-6 | `skills/research/SKILL.md` states the fetch-before-cite rule as a numbered procedure with binary steps, and `skills/verify/SKILL.md` carries the review-side instance | structural | grep for each card's anchor; reviewer confirms step form |
 | S-7 | Every practice row the deck states as current carries both a dated currency state and a refresh trigger | structural | reviewer enumeration of the rows named in R-5 — `skills/programming-principles/references/practices.md`, the tier table in `skills/programming-principles/references/dependency-injection.md`, the currency claims in `skills/java/SKILL.md`, `skills/java/references/dependency-injection.md`, `skills/python/references/conventions.md`, and the disclosure in `skills/test-discipline/SKILL.md` — each row checked for both fields |
-| S-8 | No practice row asserts currency or modernity without a date (absence criterion) | structural | reviewer enumeration of the same rows; each currency or modernity claim checked for an adjacent date |
+| S-8 | No practice row among the rows enumerated in S-7 asserts currency or modernity without a date (absence criterion, scoped to those rows) | structural | reviewer enumeration of the same rows; each currency or modernity claim checked for an adjacent date |
 | S-9 | `skills/implement/SKILL.md` item 12 carries the paired adapt-and-report clause, naming the disposition's carrier | structural | grep for the clause's anchor; reviewer confirms it names the record's carrier |
 | S-10 | `floor.md` gains exactly one clause — the uncovered-situation routing sentence — and no other floor clause changes | structural | `git diff` of `floor.md` against the change's base commit shows one added sentence and no other change |
 | S-11 | `skills/implement/SKILL.md` and `skills/verify/SKILL.md` each state that a verdict cites the executed output that verifies it | structural | grep for each card's anchor; reviewer confirms the clause names the executed output |
@@ -134,9 +136,10 @@ Each requirement is numbered with RFC 2119 vocabulary and states its own negativ
 | S-20 | `programming-principles`' codebase-deference principle survives as a default, qualified by the fit test rather than replaced by it (preservation) | structural | reviewer reads the principle as delivered and confirms the deference clause and the fit-test qualifier are both present |
 | S-21 | The dispatch-allocation card and the floor's allocation sentences are byte-unchanged by the change (preservation) | structural | `git diff` of `skills/dispatch-allocation/` and `floor.md` against the change's base commit shows no modification within them |
 | S-22 | No card description is edited by the change (preservation) | structural | `git diff` against the change's base commit shows no modification to any card's `description:` frontmatter field |
+| S-26 | No existing card item is renumbered by the change, so every existing citation of an item number stays valid (preservation) | structural | `git diff` against the change's base commit shows the touched cards' existing numbered items in their original order and numbering; every citation of a touched item number elsewhere in the deck resolves to the same item |
 | S-23 | Every `Read [Text](path)` link introduced by the change resolves from its own file's directory depth | structural | `./.opencode/tools/reference-integrity` exits 0 at the change tip |
 | S-24 | The deck's card lint reports no finding on the changed content | structural | `./.opencode/tools/skildeck lint` reports 0 findings at the change tip |
-| S-25 | The deck's existing test suite passes at the change tip | structural | `cd .opencode && uv run pytest` exits 0 at the change tip |
+| S-25 | No deck rule currently asserted in the deck's rule-assertion suite regresses: the suite passes at the change tip, and the assertions it makes are assertions about deck content | structural | `cd .opencode && uv run pytest` exits 0 at the change tip; the suite's assertions read the deck's cards, so a passing run evidences the deliverable's rule content, not the runner's operation |
 
 ## 5. Dependencies
 
@@ -149,6 +152,7 @@ Each requirement is numbered with RFC 2119 vocabulary and states its own negativ
 | The deck's correction catalog (`.opencode/.issues/lessons-learned/`) | The dated record of the same class in the deck's own history; the deck's own wording cited in §1. | satisfied |
 | The deck's research cards (`2026-12-15-harness-context-limit-compaction-and-decision-pinning.md`, `thinking-block-verification-checkpoint.md`, `cross-reference-lobotomization.md`, `sc-subject-matter-byte-exact-performativity.md`) | The form doctrine (numbered binary checks) and the mechanism survey behind Alternative 1. | satisfied |
 | `skills/verify/SKILL.md`'s fresh-context reviewer charter | The enforcement surface R-11 amends; its churn rule is preserved (P-2). | satisfied |
+| The deck-governance card (`skills/skill-creator/SKILL.md`) | The change's deck edits pass the admission gate at implementation. The gate's "what it replaces" clause is discharged by R-1 (a replacement) and R-6 (a pairing); the gate's predicate classification is discharged by every criterion being a content or structure check and every rule being intent-decidable. | pending |
 
 ## 6. Traceability
 
@@ -184,7 +188,11 @@ Each requirement is numbered with RFC 2119 vocabulary and states its own negativ
 | P-6 | S-21 |
 | P-7 | S-18 |
 | P-8 | S-22 |
+| P-9 | S-26 |
 | Deck health (tooling) | S-23, S-24, S-25 |
+| Root cause 1 — the deck states procedure and leaves the product undefined | R-1, R-2, R-5, R-7, R-8, R-9, R-11 → S-1, S-3, S-6, S-7, S-8, S-11, S-12, S-13, S-16 |
+| Root cause 2 — two live rules license imitation and force-fit | R-1, R-6 → S-1, S-2, S-9, S-10 |
+| Root cause 3 — the deck's duties reach the agent as prose read as material | The requirement *form* (numbered procedures with binary checks and a stated disposition) and its placement (the card loaded at the act) → S-1, S-3, S-4, S-6, S-9, S-11, S-12, S-13, S-14, S-16 |
 
 Every requirement traces to at least one success criterion; every criterion traces to at least one requirement.
 
@@ -248,7 +256,7 @@ Every requirement traces to at least one success criterion; every criterion trac
 
 ## 10. Completion gate
 
-Every success criterion (S-1 through S-25) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
+Every success criterion (S-1 through S-26) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
 
 ## 11. Adoption posture
 
