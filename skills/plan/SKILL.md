@@ -33,6 +33,10 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
    verification.
 3. **Dependency order.** Sequence items so each RED/GREEN cycle builds on
    verified prior state. Needs-based sizing: no padding items, no filler.
+   When the spec's revision record states a required stacking order (the
+   spec card's cross-concern stacking analysis), the plan's item sequencing
+   and commit chain carry that stack exactly as stated — a plan ordering
+   that contradicts the spec record's stated stack is a validation finding.
 4. **Derivation guard.** Every item traces to an SC. Untraceable items are
    removed, not justified.
 5. **No status tracking in the body** — no STATUS fields, completion markers,

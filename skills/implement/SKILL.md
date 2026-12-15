@@ -2,12 +2,12 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784; producer-side behavioral-evidence scope-match, .opencode#2793 -->
+<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784; producer-side behavioral-evidence scope-match, .opencode#2793; full-path complement + allocation-card citation, .opencode#2832 -->
 
 # implement — executing the work
 
@@ -106,6 +106,15 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
    inline in the agent's own context; a sub-agent dispatch for that work
    carries the scoped reason in the dispatch prompt itself — the reason
    travels with the work it justifies, never parked in a record file.
+   **Full-path complement.** On the full path, plan-item evidence
+   gathering, bulk reads, and framework-internals passes dispatch scoped
+   per the allocation card, while the implementing session holds the
+   plan, the RED/GREEN verdicts, the test evidence, and integration.
+
+   Read [Dispatch allocation](../dispatch-allocation/SKILL.md) —
+   it owns where work runs and how large a dispatch's unit is; the
+   complement above applies that principle to the full-path implementation
+   work classes.
 10. **SC fidelity.** Implementation satisfies each criterion as written — no
     weakening, skipping, deferring, or reinterpreting a criterion to make it
     passable. Fidelity runs in both directions: the implementation adds no

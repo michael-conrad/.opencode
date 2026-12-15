@@ -2,12 +2,12 @@
 name: research
 description: "Load when information is needed beyond current context — web research on tools, APIs, models, or practices; codebase or document investigation; verifying a claim against live sources; gathering evidence for root-cause analysis. Dispatches scoped research sub-agents while conversation continues; findings carry source URLs and explicit gap reporting. Never answer factual questions from training data without a live check."
 license: MIT
-provenance: AI-authored, .opencode#2490
+provenance: AI-authored, .opencode#2490; explore/general class mapping, .opencode#2832
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention -->
+<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; explore/general class mapping, .opencode#2832 -->
 
 # research — information discovery
 
@@ -15,7 +15,9 @@ provenance: AI-authored, .opencode#2490
    confident answer (confidence ≥ 0.7, current) — reuse it before dispatching.
 2. **Dispatch scoped sub-agents** for web/heavy research: one clear question
    per dispatch, primary sources preferred, snippets never trusted without
-   fetching the page. **Browser-first posture:** playwright browser
+   fetching the page. **Class mapping:** the `explore` class dispatches
+   codebase and document investigation; the `general` class dispatches
+   multi-step research — the dispatch default for the heavy-research scope. **Browser-first posture:** playwright browser
    sessions per [the Browser-session defaults](../playwright-cli/SKILL.md)
    (the msedge + durable-saved-profile default and its per-site channel
    exception) are used as needed for web research and assumed in preference

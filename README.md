@@ -41,7 +41,7 @@ against the available card descriptions and loads only what matches.
 | `prompts/` | The `build` and `plan` agents' system prompt. |
 | `tests/` | pytest suite for the `local-issues` and `session-init` tools. |
 | `tests-v2/` | The behavioral test harness — see Testing. |
-| `docs/` | Supporting documentation (dispatch-audit schema, model dependency, ragsync service, secret detection). |
+| `docs/` | Supporting documentation (model dependency, ragsync service, secret detection). |
 | `attic/` | The pre-replacement deck, preserved unloaded (tag `pre-rip`) pending soak and deletion. |
 | `.issues/` | This repo's own issue store — see Issue stores. |
 

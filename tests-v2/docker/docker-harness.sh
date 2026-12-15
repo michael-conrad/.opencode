@@ -338,7 +338,15 @@ __docker_launch_run() {
     local parent_remote_url
     parent_remote_url=$(git -C "$PARENT_REPO_DIR" config --get remote.origin.url 2>/dev/null || true)
     parent_remote_url=$(echo "$parent_remote_url" | sed 's|^git@github.com:|https://github.com/|' | sed 's|\.git$||')
-    local -a docker_env=(-e TEST_ENV=docker -e TEST_WORKDIR="$workdir" -e "TEST_PARENT_REMOTE_URL=$parent_remote_url")
+    # The container has no parent checkout of its own, so the local parent's
+    # commit travels in as an env var, the same way the parent remote URL does.
+    # The test project checks out this commit (the parent-side checkout gate),
+    # so a parent's own feature-branch content reaches the run. The host-side
+    # attempt-workdir path provisions the same workdir in the tier-2 flow, and
+    # the container then takes it through TEST_WORKDIR instead of cloning.
+    local parent_commit
+    parent_commit=$(git -C "$PARENT_REPO_DIR" rev-parse HEAD 2>/dev/null || true)
+    local -a docker_env=(-e TEST_ENV=docker -e TEST_WORKDIR="$workdir" -e "TEST_PARENT_REMOTE_URL=$parent_remote_url" -e "TEST_PARENT_COMMIT=$parent_commit")
     # Submodule-URL handling: the .opencode submodule URL in the cloned
     # .gitmodules is the SSH form; the container has no SSH keys. GIT_CONFIG_*
     # env config applies to EVERY git invocation in the container (including

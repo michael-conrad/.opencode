@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797; revision re-evaluation + stacking rules in rule 6, .opencode#2832 -->
 
 # spec — specification creation and revision
 
@@ -117,6 +117,17 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    an enumeration that cannot be completed forces the `whole-artifact`
    verdict. Which verdict the analysis yields is a judgment duty — no
    checklist, keyword table, or numeric threshold decides the verdict.
+   **Revision fat/self-conflict re-evaluation (.opencode#2832, normative):**
+   before a revision's delta hunks are authored, the agent re-evaluates the
+   spec and its plan for being too fat or self-conflicted, and the
+   revision's record states the verdict — what slims (deletions named), the
+   self-conflicts found and resolved, and net additions versus deletions
+   accounted. **Cross-concern stacking analysis (.opencode#2832, normative):**
+   a revision's record states the cross-concern conflicts the revision
+   creates or resolves and the required stacking order — which deltas land
+   in what order, what commit order and instrument timing require for
+   validity, and which letter ranges, traceability rows, or exclusion
+   clauses each delta touches.
    **Self-containment (normative):** the artifact is the single source of truth and must read
    standalone — revisions edit the artifact in place, superseded text is
    deleted in the same action, and spec content never lives in comments.
