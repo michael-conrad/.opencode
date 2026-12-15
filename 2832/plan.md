@@ -112,8 +112,8 @@ real change). Environment facts the items depend on:
   them — the platform's card list, the surface the agent scans when deciding
   what governs its next act, offers no intent-matched entry for the
   allocation decision; the pass-4 run read the guideline as inventory
-  material (tool call 21: confirming it as a supporting surface for its
-  report) with zero card loads across the 24-call arc.
+  material (tool call 22: a bounded 25-line grep of the guideline,
+  confirming it as a supporting surface for its report) with zero card loads across the 24-call arc.
 - **GREEN:** the card lands carrying the operative rules, its rationale
   moves to `references/principle.md`, the guideline is deleted, its four
   consumers are reconciled in the same commit (the floor's pointer swaps for
@@ -157,8 +157,9 @@ real change). Environment facts the items depend on:
   intent, never user phrasing). The description carries its trigger text plus
   a deliberately pushy one-line digest of the decision's shape — the
   skill-creator's description standard permits pushy descriptions, and the
-  digest is what makes the card load at the decision point; the rule text
-  itself stays owned by the card body.
+  digest is what makes the card load at the decision point; the full rule
+  text — the classes, the three SHALL-NOT clauses, the sizing rule, the
+  fusion bar — stays owned by the card body.
 
 **I-2 — implement rule 9 revision (S-2).**
 - **Deliverable:** implement card rule 9 gains the full-path complement
@@ -293,7 +294,7 @@ real change). Environment facts the items depend on:
   separate clean-room evaluation of `session.yaml` by a fresh-context
   evaluator (behavioral-testing card) returns the behavior. The GREEN pass
   executes at the change's final committed tip: an implement-stage commit
-  that moves the tip — the spec's round-5 default-direction amendment fixes
+  that moves the tip — the landed default-direction amendment fixes
   the allocation card at a post-`I-11` commit — re-runs the pass at the new tip;
   a pass recorded at an earlier tip that failed this criterion is the spec
   §10 stop's grounds, never a completion, and the criterion re-executes at
@@ -350,7 +351,7 @@ real change). Environment facts the items depend on:
   validation-dispatch mechanics, email-ops and multimodal-dispatch mandates,
   card pre-flight guards and frontmatter/format standards. The read targets
   the change's final tip: an implement-stage commit that moves the tip —
-  the round-5 amendment commit included — re-executes this read before the
+  the landed amendment commits included — re-executes this read before the
   verify stage consumes the preservation statement.
 - **Tier marks:** no authored test — fact check over the scoped diff.
 - **Instrument:** fresh-context reviewer reads the scoped diff against R-10
@@ -374,7 +375,7 @@ real change). Environment facts the items depend on:
   assertions update with the literal, never deleted to make a pass — and
   run the integrity tool to exit clean; one `cd .opencode && uv run pytest`
   smoke run passes at the tip. Both at-tip instruments re-execute whenever
-  an implement-stage commit moves the tip (the spec's round-5 amendment
+  an implement-stage commit moves the tip (the landed amendment
   card commit included) — the instruments observe the tip that exists.
 - **Tier marks:** no authored test — the smoke run is tier `smoke` (the
   existing tool-unit suite, seconds-to-minutes); consumer reconciliations
@@ -416,7 +417,7 @@ real change). Environment facts the items depend on:
   resolves from its own file's depth (I-11's integrity run observes the
   link-resolution class mechanically). The mapping covers every commit the
   change's tip contains, including the implement-stage amendment commit
-  (the round-5 card amendment's hunks map to R-1's amended letters);
+  (the landed card amendment's hunks map to R-1's amended letters);
   a tip move re-executes the derivation read at the new tip.
 - **Tier marks:** no authored test — fact check (link resolution) plus the
   reviewer's intent-level derivation check.
@@ -520,7 +521,7 @@ Execution order and the reason each item precedes its dependents:
    commit — the items' runs and evaluations record to the issue's
    artifacts, and the scenario files already sit at their phase-1 commits.
    The "final behavioral tip" means the tip after every implement-stage
-   commit, including the spec's round-5 default-direction amendment commit
+   commit, including the landed default-direction amendment commit
    (the card's (g)/(h) fix): the GREEN passes read the post-amendment
    deck.
 6. **I-12 with I-10** — last: the derivation pass (I-12) reads the same
