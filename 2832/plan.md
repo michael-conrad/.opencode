@@ -123,7 +123,9 @@ real change). Environment facts the items depend on:
   reconciled in the same commit (the floor's pointer swapped for the card, adding no
   normative content — measured +41 characters, the pointer swap alone), and the two clauses
   were sharpened; the validation rounds restored three rule elements and the principle's
-  reservation statement into the card body (f50c332dc, 21f01d035). The card still cites and
+  reservation statement into the card body (f50c332dc, 21f01d035), and the pass-5 run's
+  evidence added the ordering clause (the first action for a class-matching unit is the
+  dispatch; an inline preparation step does not convert the unit into inline work). The card still cites and
   never restates the floor bounds or the cards' content; the skill-creator admission-gate
   check and the single-sourcing guard re-ran on touch (reference-integrity 84 files PASS,
   pytest 247 passed, skildeck lint 0 findings at the tip).
@@ -538,23 +540,21 @@ Execution order and the reason each item precedes its dependents:
    implement-stage tip move re-executes both at the new tip before the
    verify stage consumes their statements.
 
-**Commit chain (for followability), as landed:** I-8-scenario (7a4d27208) → I-9-scenario
-(911884e68) → I-1 (1646fbadd; the card's first landing as a guideline) → I-2 (8713af4b1) →
-I-3 (fc2788783) → I-4 (d542b54e6) → I-5 (a0cbefdf0) → I-6 (4306d4fcd, d4c4a3bc4) → I-7
-(7791c738e) → I-13 (26b654dd7) → I-14 (affd74f59) → the harness commits (89e494864,
-2163bdf2e) → the amendment-#4 card commit (f52d38507) → its validation remediations
-(f50c332dc, 21f01d035) → I-11 (no commit: the integrity run and the consumer sweep are
-read-only). The behavioral items' completions (GREEN run + evaluation evidence) land after
-I-11 without new commits; I-12 and I-10 are the read-only final gates on that same tip. The behavioral items' completions
-(GREEN run + evaluation evidence) land after I-11 without new commits;
-I-12 and I-10 are the read-only final gates on that same tip. No item's
-RED or GREEN
-depends on a later item: the behavioral REDs depend on their own scenario
-commit; I-1…I-7, I-13, I-14, and I-11 depend on earlier items or nothing;
-I-12's
-derivation pass depends on the commit chain it reads; the behavioral
-GREENs depend on I-1…I-7, I-13, I-14, and I-11; I-12 and I-10 depend on the change as a
-whole.
+**Commit chain (for followability), as landed** — every commit of the change on
+the deck branch, in landed order (`git log --reverse main..feature/2832-context-economy-dispatch`):
+7a4d27208 (I-8 scenario) → 911884e68 (I-9 scenario) → 1646fbadd (I-1 guideline) →
+8713af4b1 (I-2) → fc2788783 (I-3) → d542b54e6 (I-4) → a0cbefdf0 (I-5) →
+4306d4fcd (I-6 posture) → 7791c738e (I-7 retirement) → 53ac32b43 (I-1 amendment-#1) →
+4a6d6adde (I-1 amendment-#2) → 6893b1630 (I-6 amendment-#2) → 7867d583d (I-1
+amendment-#3) → d4c4a3bc4 (I-6 amendment-#3) → 26b654dd7 (I-13) → affd74f59 (I-14) →
+89e494864 (harness seed limits) → 2163bdf2e (that harness change reverted as
+unauthorized, the defect recorded as documentation) → f52d38507 (the card + the
+guideline retirement) → f50c332dc (validation round-1 remediation) → 21f01d035
+(validation round-2 remediation) → 532892026 (the pass-5 run's ordering clause).
+I-11 adds no commit (the integrity run and the consumer sweep are read-only).
+The behavioral items' completions (GREEN run + evaluation evidence) land after
+I-11 without new commits; I-12 and I-10 are the read-only final gates on that
+same tip.
 
 ## 5. Deferrals
 
@@ -607,7 +607,8 @@ The tiers this plan relies on, stated once:
   at-tip run — which also observes I-12's link-resolution class per
   I-12's GREEN — and S-1's link prong at PR review), `cd .opencode &&
   uv run pytest` smoke
-  (I-11), scoped `git diff` reads (I-10, per-item guards), the harness
+  (I-11), `./.opencode/tools/skildeck lint` (I-1's card lint,
+  re-run at every tip move), scoped `git diff` reads (I-10, per-item guards), the harness
   behavioral runs (I-8/I-9 RED and GREEN executions).
 - **Authored tests:** two tests-v2 scenario sets (I-8, I-9), each tier
   `pr-validation` — run at PR-check time only, at the suite-green gate's
@@ -667,7 +668,15 @@ file that the amendment retires, and I-2/I-3/I-4/I-6's citation targets
 pointed at it — the amendment resolves that conflict in one direction (the
 card is the owner; the guideline's consumers reconcile to it in the same
 commit), leaving no item citing a retired surface and no criterion claiming
-an owner that no longer exists. The amendment's first validation round
+an owner that no longer exists. The validation rounds found two further
+record defects — a duplicated sentence in §4's commit-chain paragraph and a
+chain that omitted four landed commits and reversed the I-6/I-7 order — and
+both are remediated here: §4's chain is now regenerated from
+`git log --reverse main..feature/2832-context-economy-dispatch` and states every
+landed commit of the change in true order, and the duplicate is gone (the
+paragraph states the behavioral completions once). The fat verdict stands on
+the corrected text: one item rewritten, one added, no item duplicated, no
+instrument class changed. The amendment's first validation round
 (validator session ses_d859ec6e1ffe3OH1yS6nHolLP2) found the re-pointing
 incomplete on both surfaces — seven spec passages still named the guideline
 as owner, four consumer cards still named it in prose, the plan's S-ranges

@@ -646,3 +646,33 @@ entries:
       - class: internal contradiction — the I-15 guard asserted a property the landed description lacks
       - class: requirement-content gap — R-1(a), the reserved-context principle, existed only in the reference while S-1 binds the card file
     remediation: "deck 21f01d035 (R-1(a)'s reservation statement moved into the card body, the reference's restatement trimmed); store 7c3f5265e (KDD-8 edited in place, the superseded-content pointer deleted, the accounting restated, the plan's citation and tense corrected, the I-15 guard softened)"
+  - round: 14
+    date: "2026-12-15"
+    reviewer: fresh-context sub-agent dispatch (general class), no prior context on the work or any earlier review round (ses_d857e5524ffeM2NS5QkALzGnfm)
+    verdict: FAIL
+    scope: "amendment #4, round 3 — the round-13 findings' remediation"
+    round13_findings: "12 of 13 resolved (the round-13 KDD-8 pointer edit resolved; its accounting finding not resolved — the tip moved again under the remediation)"
+    findings:
+      - class: self-containment violation — KDD-8 still named the retired guideline as the live full-strength owner in the present tense
+      - class: stale accounting — the line and diff figures were one commit stale after the tip moved again
+      - class: fabricated claim — the plan's pass-4 citation still said tool call 21
+      - class: stale landed-state claim — the plan's forward references and commit chain did not match the landed deck history
+      - class: internal contradiction — the I-15 guard asserted a property the landed description lacks
+      - class: requirement-content gap — R-1(a), the reserved-context principle, existed only in the reference while S-1 binds the card file
+    remediation: "deck 21f01d035 (R-1(a)'s reservation statement moved into the card body, the reference's restatement trimmed); store 7c3f5265e (KDD-8 edited in place, the superseded-content pointer deleted, the accounting restated, the plan's citation and tense corrected, the I-15 guard softened)"
+  - round: 15
+    date: "2026-12-15"
+    reviewer: fresh-context sub-agent dispatch (general class), no prior context on the work or any earlier review round (ses_d856e08b0ffeqIIY4eK7SQnwSG)
+    verdict: FAIL
+    scope: "amendment #4, round 4 — the round-14 findings' remediation"
+    round14_findings: "12 of 13 resolved; the accounting finding was resolved but the tip moved again with the deck's next remediation, and the plan's §4 chain paragraph and the remote mirror body remained non-conformant"
+    findings:
+      - class: internal inconsistency (remote mirror) — the mirror's R-6 stated the superseded one-posture-sentence shape, contradicting its own S-6 row and the store's R-6
+      - class: owner/taxonomy mislabel (remote mirror) — the mirror typed the card a 'guideline' in Scope, R-2 and Approach, inverting the amendment's own premise
+      - class: factual misstatement — the plan's §4 'as landed' chain omitted four landed commits and reversed the I-6/I-7 order
+      - class: fat/verbatim duplication — a sentence duplicated in §4's commit-chain paragraph (introduced by the round-14 remediation itself)
+      - class: format non-conformance (remote mirror) — the ten plan-shaped sections the format reference requires once a plan exists were absent
+      - class: ambiguous enumeration (minor) — spec §1's citing-card enumeration implied description triggers on implement and research, which no requirement asks for
+      - class: internal inconsistency (minor) — the plan's §7 executed-commands list omitted the skildeck lint run that §9's at-tip record names
+      - class: loop-record completeness — this round's findings were recorded only in a commit message, not in the store's validation record
+    remediation: "the mirror body reconciled (the card typed as a card, R-6 in the two-lead-in shape, the ten plan-shaped sections added condensed), the plan's §4 chain regenerated from git log --reverse with the duplicate removed, spec §1's enumeration reworded, §7's instrument list completed, and rounds 14-15 recorded here"
