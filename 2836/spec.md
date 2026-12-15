@@ -51,7 +51,7 @@
 - **The dispatch-allocation card, the floor's allocation sentences, and `#2832`'s content** — excluded: unchanged by this change, and named in the preservation set (P-6).
 - **The `attic/` archive** — excluded by construction: a frozen archive, and its texts are evidence sources, not copy sources.
 - **Changes to card descriptions** — excluded (P-8): descriptions are the router; a quality duty there would mis-route rather than bind.
-- **Rewriting the deck's existing research, verification, or test-discipline rule text wholesale** — excluded: R-3, R-4, R-7, R-8, and R-9 change the *form* of existing duties and add the missing instances; they do not replace the duties' content, and the existing clauses stay (P-3).
+- **Rewriting the deck's existing research, verification, or test-discipline rule text wholesale** — excluded: R-3, R-4, and R-7 change the *form* of, or compose with, an existing duty and add the missing instances; R-8 and R-9 add duties the live deck does not carry — R-8 re-admits a retired duty and R-9 is net-new against the live deck. None of the five replaces an existing clause, and the clauses they compose with stay: R-4's research source rule (P-3), R-3's `#2670` docs-currentness row (P-7), and every touched file's untargeted content (P-10).
 - **An analysis-sufficiency or method-validity standard** (what makes an analysis adequate, as distinct from a claim's evidence) — excluded: the mined corpus evidences no analysis-sufficiency class, and the analysis side of the complaint is carried by the derivation, source-currency, quality-claim, and absence-claim duties (R-2, R-4, R-8, R-9). A standard nobody stated and no observed failure grounds would be invention (spec card rule 1).
 
 ## 3. Requirements
