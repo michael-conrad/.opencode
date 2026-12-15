@@ -320,3 +320,28 @@ spec:
         - "the per-class mined counts are the mining dispatch's detector output and are not independently reproducible; the date range and the session-count magnitude were confirmed"
         - "the diff-based criteria are not runnable at the tip because the change is unimplemented"
       outcome: "artifact revised in place (four finding remediations, the touched list enlarged to twenty files, the remote body reconciled in the same workflow); re-validation dispatched as round 8, full-artifact read with instrument spot-checks"
+    - round: 8
+      dispatched: "2026-12-15"
+      verdict: "FAIL"
+      dispatch_note: "the dispatch was issued while the #2837 validation dispatch was still in flight — a breach of the floor's one-in-flight bound; the scope was reduced by a follow-up and the dispatch returned its verdict"
+      findings:
+        - id: "F1"
+          class: "internal contradiction (analysis family)"
+          passage: "Not Included — the bullet reading 'R-3, R-4, R-7, R-8, and R-9 change the *form* of existing duties and add the missing instances ... (P-3)'"
+          ground: "the displacement register gives each requirement its true relationship to existing content and contradicts the bullet for two of the five: R-8 re-admits a retired duty and R-9 is net-new against the live deck with no live rule carrying it, so neither can have an existing duty whose form changes, and neither has an existing clause to keep; the parenthetical also mis-attributed the preservation set, naming P-3 (R-4's research source rule) where R-3's preservation entry is P-7 and R-7, R-8, and R-9 are covered by P-10's untargeted-content guard"
+          classification: "finding"
+          remediation: "the bullet restated to separate the two kinds: R-3, R-4, and R-7 change the form of, or compose with, an existing duty and add the missing instances, while R-8 and R-9 add duties the live deck does not carry; the preservation pointers corrected to P-3 for R-4, P-7 for R-3, and P-10 for every touched file's untargeted content"
+      negative_space:
+        negation: "yes — each must-not-happen the stated problem implies appears as a criterion; all twelve negations map to criteria in the traceability table"
+        preservation: "yes — each of the ten at-risk behaviors carries a preservation criterion, and every touched file's untargeted content is additionally covered by the blanket untargeted-bytes guard; the round's finding was an attribution defect in one pointer, not a coverage hole"
+        negation_claim_exhaustiveness: "yes — the two deck-wide negation claims are each backed by an exhaustive, re-runnable sweep, and the sweep criterion itself requires the reviewer to state coverage"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and the parent repository appears only as a read-only documentation source"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2836/', the scope repo's own issue store"
+      reviewer_limitations:
+        - "two of the five per-instance reproducing queries were re-run; the remaining three were not"
+        - "the correction catalog's lesson-entry count and the no-refresh-trigger sweep were not re-established"
+        - "the performativity card's section 4 and the spec card's rule 6 were not read"
+        - "the #2832 in-flight card edits were not verified against that record"
+        - "the per-class mined counts are the mining dispatch's detector output and are not independently reproducible"
+      outcome: "artifact revised in place (one finding remediation); re-validation dispatched as round 9, full-artifact read with instrument spot-checks"
