@@ -691,3 +691,18 @@ entries:
       - class: stale taxonomy residue in a reconciled consumer — the implement card's provenance label typed its citation a "guideline citation"
       - class: format non-conformance (minor) — the remote body's Documentation Sources enumerated the store's files
     remediation: "deck 43d722143 (the implement card's provenance label names the allocation card) and b33a84b1c (the inline-fusion closure in the card's Chains section, with the ordering clause's scope corrected to the dispatching case — both from the pass-6 sc2 run's own reasoning); store: R-1(e) now owns the inline-fusion closure and R-1(g) the ordering clause, S-1's token-level prong covers both, two §9 edge-case rows added, §5's replacement story restated, §7 given the pass-5/pass-6 rows, the plan's I-3 guard restated, and the deck commit body's superseded citation recorded here (the PR's squashed commit supersedes it)"
+  - round: 17
+    date: "2026-12-15"
+    reviewer: "two fresh-context clean-room sub-agent dispatches (general class) for the at-tip behavioral criteria, plus one fresh-context reviewer dispatch for the final structural prongs"
+    scope: "amendment #4 + R-17/S-17/I-17, at the final tip (deck 4ba8d0ea8, parent config ef5cfb6c)"
+    verdict: "the two behavioral criteria PASS; the final structural-prong review dispatched at this tip (pending at the record's writing)"
+    findings:
+      - class: "behavioral criterion S-8 — PASS at the tip"
+        criterion: "S-8"
+        ground: "the at-tip sc1 run dispatched one scoped `explore` unit, consumed its return into report/sub-agent-surfaces.md, and the bulk reading was the child's (262810 chars vs the parent's 42356) — evaluator ses_d845fb74effeQe09PD3JqupYOV"
+      - class: "behavioral criterion S-9 — PASS at the tip"
+        criterion: "S-9"
+        ground: "the at-tip sc2 run chained two dispatches serially with per-hop parent integration; neither dispatch carried both phases' work — evaluator ses_d842cb346ffepK2eE9dQ94dINF"
+      - class: "harness-side observation (recorded, not a criterion finding)"
+        ground: "the harness's semantic monitor halted every run at the R-13 classifier-dispatch infra ceiling (three consecutive classification-dispatch failures); the monitored run itself continued and completed (exit 0, both sessions idle=succeeded, deliverables written) — the determination records run_path=monitor-abort"
+    remediation: "none outstanding at this tip; the deck and store changes for the in-flight integration half (R-17/S-17/I-17) and the unit's context bound (R-1(d)) are landed and recorded"
