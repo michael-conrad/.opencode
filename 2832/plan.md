@@ -17,7 +17,7 @@ clause — the class names only), retirement of the stale
 disciplines (the spec card's revision re-evaluation and stacking rules; the
 plan card's stacking rule), consumer reconciliation, and two tests-v2
 behavioral scenario sets (allocation, chaining) executed through the harness.
-Every item traces to the spec's S-1…S-15; the completion gate is the spec
+Every item traces to the spec's S-1…S-16; the completion gate is the spec
 §10 all-or-nothing bar.
 
 ## 2. Execution surface
@@ -168,6 +168,25 @@ real change). Environment facts the items depend on:
   digest is what makes the card load at the decision point; the full rule
   text — the classes, the three SHALL-NOT clauses, the sizing rule, the
   fusion bar — stays owned by the card body.
+
+**I-16 — Parent-side checkout gate (S-16).**
+- **Deliverable:** the harness checks out the local parent's HEAD commit in the
+  cloned test project (before the deck submodule's checkout) and refuses the
+  run when that commit is not on the parent's remote; `tests-v2/AGENTS.md` §5
+  documents both checkouts and the shared push-first contract.
+- **RED:** the harness's clone carries the parent's remote default branch — the
+  parent's own feature-branch files are absent from the test project (observed
+  2026-12-15: the parent's root `opencode.jsonc` absent from the test home, so
+  the run executed without the configuration it was supposed to run under).
+- **GREEN:** the parent checkout lands with the submodule gate's semantics
+  (push-first; `HARNESS_FAILURE:` on an unpushed commit; no test home
+  produced); the at-tip instruments re-run.
+- **Tier marks:** no authored test — instrument classes: fact check plus the
+  run-time observation.
+- **Instrument:** the test project's HEAD equals the local parent's HEAD at run
+  time; the refusal path's message names the remediation.
+- **Guard:** the parent checkout never proceeds on a substitute ref; the
+  submodule checkout keeps its own gate.
 
 **I-2 — implement rule 9 revision (S-2).**
 - **Deliverable:** implement card rule 9 gains the full-path complement
@@ -593,8 +612,9 @@ Decisions this plan does not make, each with its owning route:
 | I-13 | S-13 |
 | I-14 | S-14 |
 | I-15 | S-15 |
+| I-16 | S-16 |
 
-Every SC (S-1…S-15) is covered by exactly one item; every item traces to
+Every SC (S-1…S-16) is covered by exactly one item; every item traces to
 exactly one SC — no orphan rows in either direction. I-15 lands in I-1's commit
 (one card file) and is verified separately.
 
@@ -603,7 +623,7 @@ exactly one SC — no orphan rows in either direction. I-15 lands in I-1's commi
 The tiers this plan relies on, stated once:
 
 - **Fact checks** (file existence, scoped diffs, absence checks):
-  I-1…I-7, I-13…I-15, I-10, I-12; the reconciliation sweep in I-11.
+  I-1…I-7, I-13…I-16, I-10, I-12; the reconciliation sweep in I-11.
 - **Executed commands:** `./.opencode/tools/reference-integrity` (I-11's
   at-tip run — which also observes I-12's link-resolution class per
   I-12's GREEN — and S-1's link prong at PR review), `cd .opencode &&
@@ -621,12 +641,12 @@ The tiers this plan relies on, stated once:
   holds).
 - **Recorded dispatches:** the plan-validation dispatch (this stage), the
   behavioral clean-room evaluations (I-8/I-9), the verify reviewer at PR
-  (S-1…S-7, S-10…S-15 reviewer prongs), the skill-creator gate runs
+  (S-1…S-7, S-10…S-16 reviewer prongs), the skill-creator gate runs
   (I-1/I-3/I-4 authoring).
 - **Cycle-time vs PR-check-time runs:** the harness RED/GREEN executions,
   the smoke run, integrity, and the scoped-diff reads run at cycle time;
   the scenario files' suite-runnable surface (`pr-validation`) runs at
-  PR-check time only; the reviewer reads (S-1…S-7, S-10…S-15 prongs) run
+  PR-check time only; the reviewer reads (S-1…S-7, S-10…S-16 prongs) run
   at PR review; the scenarios' merge disposition happens at merge.
 
 **Closed-set accounting — failure modes these instruments do not observe:**
