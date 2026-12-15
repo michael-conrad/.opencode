@@ -202,7 +202,8 @@ real change). Environment facts the items depend on:
   (description wording passes the skill-creator standards at implementation).
 - **Instrument:** scoped diff + reviewer read against R-3.
 - **Guard:** remaining explore rules (one-question-per-message, question-tool
-  prohibition, finalization gate) read unchanged; frontmatter parses.
+  prohibition, finalization gate) change only by the canonical Read-link conversion the
+  whole-card touch obliges; their rules read unchanged; frontmatter parses.
 
 **I-4 — systematic-debugging dispatch rule + triggers (S-4).**
 - **Deliverable:** one debugging rule (evidence gathering that would flood
