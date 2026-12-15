@@ -612,3 +612,37 @@ plan:
         structure_non_conformance: 'clean'
       reviewer_notes: 'live checks (read-only): branch tip 6893b1630 clean; landed GREEN states verified live (implement/explore/systematic-debugging/research cards, README cell); RED-real greps zero for all four pending items; reference-integrity PASS 83 files; store history carries the full stack (spec round-11 PASS → plan mirror → remediation → this dispatch) with zero deck-delta commits landed; the 82-vs-83 parenthetical re-measured 83, caveat-not-finding under loop precedent; parent-repo untracked files outside any plan surface'
       outcome: 'zero-finding PASS — the plan stands with amendment #3 (plan rounds 1-11: FAIL, FAIL, PASS, FAIL, PASS, PASS, (spec-cycle), FAIL, PASS, FAIL, PASS); the deck implementation executes next per the required stacking order (guideline commit → floor commit → I-13/I-14 governance-card commits → at-tip instruments → scenario re-runs at the post-fix tip)'
+artifact: spec
+entries:
+  - round: 12
+    date: "2026-12-15"
+    reviewer: fresh-context sub-agent dispatch (general class), no prior context on the work or any earlier review round (ses_d859ec6e1ffe3OH1yS6nHolLP2)
+    verdict: FAIL
+    scope: "amendment #4 (the allocation principles' move from the retired guideline into the intent-matched dispatch-allocation card)"
+    findings:
+      - class: requirement-content gap — R-1(b)'s platform class mapping, R-1(d)'s atomic-unit rule, and the third SHALL-NOT clause were dropped in the move (S-1's letter-by-letter subject not satisfied)
+      - class: dangling internal cross-reference — the migrated rationale's "(above)" resolved to nothing
+      - class: stale reference to a retired artifact — four consumers named the retired guideline in prose, one of them a selection surface (a description)
+      - class: fabricated/inaccurate evidence citation — the pass-4 guideline contact was a bounded 25-line grep at tool call 22, never a read at 21
+      - class: inaccurate measurement — the floor sentence grows +41 characters, not +12
+      - class: self-conflict claim not executed — seven spec passages still named the guideline as owner
+      - class: stale traceability count — 14↔14 where the tables hold 15↔15
+      - class: plan self-conflict — the plan's S-ranges excluded the new criterion
+      - class: plan guard contradicted by the landed artifact and unobserved by any instrument
+      - class: stale baseline figure (82 files against 84)
+      - class: evidence-provenance gap — no §7 row for the pass-4 artifacts
+    remediation: "deck f50c332dc (the three rule elements restored to the card body, the reference's duplicated bound clauses dropped, the four consumers' prose re-pointed); store 890bf6e71 (the two citations corrected, the measurement restated, the seven passages re-pointed with KDD-8's exemplar ownership edited in place, the count corrected, the cost frame extended, S-1's instrument given a token-level prong, S-15's criterion restated to its observable conjuncts, the plan's ranges and guard corrected, §7 given the pass-4 rows)"
+  - round: 13
+    date: "2026-12-15"
+    reviewer: fresh-context sub-agent dispatch (general class), no prior context on the work or any earlier review round (ses_d858dd714ffe0FWrSec9CwY5GU)
+    verdict: FAIL
+    scope: "amendment #4, round 2 — the round-12 findings' remediation"
+    round12_findings: "all 13 resolved (12 verified resolved, 1 partially: KDD-8's exemplar clause edited in place but a superseded-content pointer and a present-tense owner reference survived in the same passage)"
+    findings:
+      - class: self-containment violation — KDD-8 still named the retired guideline as the live full-strength owner, with the supersession recorded as a pointer instead of an in-place edit
+      - class: stale accounting in the amendment record — the line and diff figures were one commit stale after the tip moved again
+      - class: fabricated claim — the plan's pass-4 citation still said tool call 21
+      - class: stale landed-state claim — the plan's forward references and commit chain did not match the landed deck history
+      - class: internal contradiction — the I-15 guard asserted a property the landed description lacks
+      - class: requirement-content gap — R-1(a), the reserved-context principle, existed only in the reference while S-1 binds the card file
+    remediation: "deck 21f01d035 (R-1(a)'s reservation statement moved into the card body, the reference's restatement trimmed); store 7c3f5265e (KDD-8 edited in place, the superseded-content pointer deleted, the accounting restated, the plan's citation and tense corrected, the I-15 guard softened)"

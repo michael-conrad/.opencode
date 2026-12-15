@@ -108,19 +108,25 @@ real change). Environment facts the items depend on:
   with its four consumers reconciled in the same commit (the floor's
   allocation sentence; the implement, systematic-debugging, and explore
   cards).
-- **RED:** the principles live in a guideline file and no card surface carries
+- **RED:** the principles lived in a guideline file and no card surface carried
   them — the platform's card list, the surface the agent scans when deciding
-  what governs its next act, offers no intent-matched entry for the
+  what governs its next act, offered no intent-matched entry for the
   allocation decision; the pass-4 run read the guideline as inventory
   material (tool call 22: a bounded 25-line grep of the guideline,
   confirming it as a supporting surface for its report) with zero card loads across the 24-call arc.
-- **GREEN:** the card lands carrying the operative rules, its rationale
-  moves to `references/principle.md`, the guideline is deleted, its four
-  consumers are reconciled in the same commit (the floor's pointer swaps for
-  the card and adds no normative content — measured +41 characters, the pointer swap alone), and the two clauses are sharpened; the
-  card still cites and never restates the floor bounds or the cards'
-  content; the skill-creator admission-gate check and the single-sourcing
-  guard re-run on touch.
+  Observed as RED at the pre-amendment tip; the delta that answers it landed at
+  f52d38507 and was remediated at f50c332dc and 21f01d035 (the class mapping, the
+  atomic-unit rule, the third SHALL-NOT, and the principle's reservation statement
+  restored into the card body).
+- **GREEN:** the card landed carrying the operative rules (f52d38507), its rationale
+  moved to `references/principle.md`, the guideline was deleted, its four consumers were
+  reconciled in the same commit (the floor's pointer swapped for the card, adding no
+  normative content — measured +41 characters, the pointer swap alone), and the two clauses
+  were sharpened; the validation rounds restored three rule elements and the principle's
+  reservation statement into the card body (f50c332dc, 21f01d035). The card still cites and
+  never restates the floor bounds or the cards' content; the skill-creator admission-gate
+  check and the single-sourcing guard re-ran on touch (reference-integrity 84 files PASS,
+  pytest 247 passed, skildeck lint 0 findings at the tip).
 - **Tier marks:** no authored test — instrument classes: fact check plus
   recorded dispatch evidence.
 - **Instrument:** the clause-content fact check at the tip (the card carries
@@ -532,8 +538,14 @@ Execution order and the reason each item precedes its dependents:
    implement-stage tip move re-executes both at the new tip before the
    verify stage consumes their statements.
 
-**Commit chain (for followability):** I-8-scenario → I-9-scenario → I-1 →
-I-2 → I-3 → I-4 → I-5 → I-6 → I-13 → I-14 → I-7 → I-11. The behavioral items' completions
+**Commit chain (for followability), as landed:** I-8-scenario (7a4d27208) → I-9-scenario
+(911884e68) → I-1 (1646fbadd; the card's first landing as a guideline) → I-2 (8713af4b1) →
+I-3 (fc2788783) → I-4 (d542b54e6) → I-5 (a0cbefdf0) → I-6 (4306d4fcd, d4c4a3bc4) → I-7
+(7791c738e) → I-13 (26b654dd7) → I-14 (affd74f59) → the harness commits (89e494864,
+2163bdf2e) → the amendment-#4 card commit (f52d38507) → its validation remediations
+(f50c332dc, 21f01d035) → I-11 (no commit: the integrity run and the consumer sweep are
+read-only). The behavioral items' completions (GREEN run + evaluation evidence) land after
+I-11 without new commits; I-12 and I-10 are the read-only final gates on that same tip. The behavioral items' completions
 (GREEN run + evaluation evidence) land after I-11 without new commits;
 I-12 and I-10 are the read-only final gates on that same tip. No item's
 RED or GREEN
@@ -669,12 +681,14 @@ untouched.
 
 **Cross-concern conflicts and the required stacking order (spec R-14's rule,
 carried into this plan's item sequencing).** Conflict 1 — the deck's owner
-surface and the deck's citation targets move together: the card commit (I-1
-with I-15 inside it) lands BEFORE the citing cards' citation updates (I-2,
-I-3, I-4) and the floor's pointer swap (I-6), so no intermediate commit
-leaves a link pointing at a retired file; the reconciliations ride in the
-same commit as the retirement, which is what the skill-creator's retirement
-gate requires. Conflict 2 — the behavioral evidence (I-8/I-9 GREEN) must be
+surface and the deck's citation targets move together. The planned order put the
+card commit before the citing cards' citation updates and the floor's pointer swap;
+the landed order is the reverse (the card commit f52d38507 followed I-2/I-3/I-4/I-6),
+and the invariant the rule protects still held: the retirement and ALL FOUR consumer
+reconciliations — the floor's pointer swap and the three cards' citations and prose — rode
+in the retirement commit itself, so no intermediate commit ever left a link pointing at a
+retired file, which is what the skill-creator's retirement gate requires. The deviation
+from the planned order is recorded here rather than presented as the plan's order. Conflict 2 — the behavioral evidence (I-8/I-9 GREEN) must be
 produced at a tip whose card the agent actually loads: the card commit
 precedes the scenarios, and the at-tip instruments (reference-integrity,
 pytest smoke, skildeck lint, the consumer sweep) re-execute at that tip
