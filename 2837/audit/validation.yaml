@@ -190,7 +190,7 @@ spec:
           remediation: "P-7 added for the loop-owned recovery clause in both validation criteria sources and P-8 for the verify card's rule 1 charter sentences, with two scoped git-diff criteria — S-13 over each validation source excluding the added by-reference clause, S-14 over the verify card excluding the clauses the change targets — and the traceability table, cost frame, and completion gate updated"
         - id: "F4"
           class: "cross-reference sufficiency (analysis family)"
-          passage: "Approach Chosen — 'the card that already owns "how large a dispatch's unit is"', attributed to skills/dispatch-allocation/SKILL.md"
+          passage: "Approach Chosen — the card that already owns how large a dispatch's unit is, attributed to skills/dispatch-allocation/SKILL.md"
           ground: "the quoted phrase occurs only in skills/implement/SKILL.md, which describes the allocation card's ownership of unit sizing; the dispatch-allocation card does not contain it, so the quotation's source was wrong even though the substantive claim — that the card owns unit sizing — holds in its Unit sizing section"
           classification: "finding"
           remediation: "the quotation dropped and the claim cited to the dispatch-allocation card's own Unit sizing section"
