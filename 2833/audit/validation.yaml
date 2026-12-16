@@ -1,0 +1,77 @@
+spec:
+- round: 1
+  date: '2026-12-16'
+  reviewer: fresh-context validation dispatch (subagent ses_d80a7364effeP8SPIDtR4qYJ5x)
+  verdict: FAIL
+  negative_space:
+    negation: 'no — the title-delta silent-repurposing path was uncovered (remediated: R-1 clause (b))'
+    preservation: 'no — the .opencode#2828 zero-byte settable-body flow was at risk with no preservation row (remediated: exemption + preserved in R-4)'
+    negation_claim_exhaustiveness: 'yes'
+    omission: 'zero-byte flow disposition; title-delta repurposing path; tracker-host suite coverage of preserved flows — all landed'
+  repo_boundary_containment: 'scope containment: pass (requirements touch .opencode prefix only); home containment: pass (filed in .opencode/.issues/2833/)'
+  findings:
+  - class: 'layout non-conformance (defect class 9)'
+    ground: 'spec-structure-standards §10 mandates the closing all-or-nothing completion-gate statement; the artifact ended after the §9 edge-case table'
+    remediation: '§10 Completion gate appended with the all-or-nothing statement'
+  - class: 'incapable instrument (defect class 5, weaker-question form)'
+    ground: 'SC-8 suite evidence never reached the guarded surface: the existing body-file update tests run on remoteless sandboxes (git-init only), where the tracker-host predicate returns None and R-1 guard never applies — a suite run could pass while R-4 was violated on tracker-host records'
+    remediation: 'SC-8 instrument rebuilt: preserved flows exercised on tracker-host sandboxes built from a github.com-class origin URL (locally derived predicate, never contacted); SC-8 criterion and cost frame amended'
+  - class: 'preservation gap (negative-space preservation duty + cross-reference sufficiency)'
+    ground: 'R-1 unqualified replacement shape captured zero-byte supplies over non-empty bodies; the .opencode#2828 landed contract (empty bodies must be settable, test_module test_update_body_file_loudness.py) would be reversed on tracker-host stores; the spec carried neither a preservation row, an exclusion, nor an edge case, and resolved neither admissible reading'
+    remediation: 'design adjudicated: zero-byte content is content clearing, not repurposing-with-a-different-document under E1 own definition — R-1 gains the empty-body exemption clause, R-4 preserves the #2828 contract, the edge-case table records the rejected alternative reading, Key Design Decisions amended'
+  - class: 'negation gap (gap analysis + negative-space negation coverage)'
+    ground: 'R-1 keyed only on materially unchanged title — any body replacement with any title delta (including cosmetic) landed silently, defeating the record quoted E1 promise; the prior residual disclosure rested on the bypassed write-path guard'
+    remediation: 'R-1 clause (b) added — the write-path gate composes the R-2 marker-class signal against the resulting record state, so tweaked-title foreign-body replacements require the flag while consistent-marker coordinated conversions pass; SC-10 exercises both routes; residual re-scoped to marker-free bodies; stale duplicate residual row removed'
+  adjudicated_nonfindings:
+  - class: 'fabricated-claims (adjudicated not a finding)'
+    ground: 'NewsRx/hermes-ingest-pubmed instance disclosure row materially adequate: non-verification named, derivation independence stated, deck-machinery claims verified directly'
+  - class: 'suite collision suspicion (retracted by the reviewer after host-predicate verification)'
+    ground: 'existing loudness tests run on non-tracker-host sandboxes where the guard never applies — no assertion in the suite contradicts R-1; that fact feeds the instrument finding instead'
+- round: 2
+  date: '2026-12-16'
+  reviewer: fresh-context validation dispatch (subagent ses_d80a07c46ffeesHt65X25Cd905)
+  verdict: FAIL
+  negative_space:
+    negation: 'yes — all must-not-happen clauses carry criteria (R-1 (a)/(b), R-2, R-3, R-5)'
+    preservation: 'yes — R-4/R-5 and the non-tracker-host/pull-only edge rows carry preservation'
+    negation_claim_exhaustiveness: 'yes — both substantive negation claims verified exhaustively at 0665925'
+    omission: 'three clauses of the spec own requirements lacked verifying criteria: tracker-unreachable surfacing, R-1 title-equal keying, R-3 read-only contact — all landed'
+  repo_boundary_containment: 'scope containment: pass; home containment: pass'
+  findings:
+  - class: 'cross-reference sufficiency + gap analysis (unsupported coverage citation)'
+    ground: 'the tracker-unreachable edge row cited SC-5 as coverage; SC-5 exercises only the reachable path — R-3 unreachable clause had no executing criterion'
+    remediation: 'SC-11 added: executed unreachable-tracker run asserting the unreachable note, absence of divergence entries for the affected store, and no fabricated entries elsewhere; edge row re-cited; §10 count updated'
+  - class: 'gap analysis (boundary condition the criteria never exercise)'
+    ground: 'R-1 clause (a) keying contract — resulting title state, never title-flag presence — had no discriminating criterion: SC-1 ran with no title flag, SC-10 with title deltas, SC-8 without the case; a presence-keyed implementation passed all gated criteria while violating clause (a) on the title-equal variant'
+    remediation: 'SC-1 broadened: both title-state variants (no flag; flag carrying the stored title) execute clause (a) with the marker-free foreign body; §9 title-equal row re-cited'
+  - class: 'gap analysis (stated boundary the criteria never exercise)'
+    ground: 'R-3 read-only-ness — the clause separating the design from the discarded mechanical-reconciliation alternative — passed unnoticed by SC-5/6/7 (a mutating implementation produced identical expected outputs) and SC-9 scanned only the local-issues delta'
+    remediation: 'SC-5 instrument gained the pre/post tracker-state comparison; SC-6 gained between-run state reads; SC-9 extended to the session-init delta scan for tracker-mutation primitives; criterion text names the boundary the scan guards'
+  adjudicated_nonfindings:
+  - class: 'marker-consistent-foreign-body residual (bounded check, no finding)'
+    ground: 'subsumed by the artifact disclosed no-locally-observable-signal residual'
+  - class: 'detection-vs-repair of pre-existing divergences (bounded check, no finding)'
+    ground: 'deliberate §2 exclusion with ground'
+  - class: 'either-or suspicion (bounded check, no finding)'
+    ground: 'the E2 periodic-sync and E1 rejection branches are resolved design choices with disclosed rejection grounds'
+  - class: 'instrument-formation (bounded check, no finding)'
+    ground: 'the composed sync+pytest instrument is the faithful composition of the two canonical commands declared at 906a2cd'
+- round: 3
+  date: '2026-12-16'
+  reviewer: fresh-context validation dispatch (subagent ses_d809afa54ffeazapROPYJhDa9B)
+  verdict: FAIL
+  negative_space:
+    negation: 'yes — all must-not-happen clauses carry criteria and negation-carrying instruments'
+    preservation: 'yes — #2828 zero-byte contract consistency verified concretely against the test module; no contradiction under R-1 as written'
+    negation_claim_exhaustiveness: 'yes — each no/only/never claim verified against its source (identity sweep class set, session-init zero hits, card sweep for reconciliation routes, tool source for API contact)'
+    omission: 'nothing owed — all quoted expected behaviors, root causes, and surfaced consumers covered or disclosed'
+  repo_boundary_containment: 'scope containment: pass (single .opencode prefix); home containment: pass'
+  findings:
+  - class: 'cross-reference sufficiency (misattributed deck contract)'
+    ground: 'R-3 stop condition and the Key Design Decisions sentence attributed the dated-grounds closure contract to issues card §6; the contract lives in that card §5 closure machinery (line 139 dated-grounds recording, line 160 verdict grounds) — §6 carries only the correction route and the tracker-true anchor, which the spec cites correctly'
+    remediation: 'both passages re-attributed: R-3 and Key Design Decisions now cite §5 closure machinery for dated grounds and §6 for the correction route; the §9 reconciliation edge row tightened likewise'
+  adjudicated_nonfindings:
+  - class: 'marker-signal implementability (bounded check, no finding)'
+    ground: 'marker conventions confirmed in store titles; the O1 signal implementable as written, no escape hatch'
+  - class: 'structure, traceability, line anchors, #2803 existence, host-maps conf (bounded checks, no findings)'
+    ground: 'structure conforms section-by-section; traceability complete both directions; all cited line anchors accurate; cited files exist'
