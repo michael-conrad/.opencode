@@ -64,6 +64,12 @@ MISSING_REMOTE_IDENTITY = "missing-remote-identity"
 REMOTE_NUMBER_MISMATCH = "remote-number-mismatch"
 REMOTE_REPO_MISMATCH = "remote-repo-mismatch"
 
+# Body-identity divergence (.opencode#2833 R-2): a tracker-host record's
+# locally observable body content carries the document-class markers of a
+# different document type than the record's ticket title (the O1 shape —
+# e.g. a `# [SPEC] ...` body heading under a `[BUG]`-class title).
+BODY_IDENTITY_DIVERGENCE = "body-identity-divergence"
+
 # Tracker issue URL shape a record's remote_url must parse to be resolvable
 # (locally decidable facts only — the sweep never contacts a remote API).
 # Accepts every URL the tool's own `url` command emits (.opencode#2817 R-1):
@@ -186,6 +192,9 @@ def _scan_issue_dir_errors(
         identity = _scan_identity_errors(entry, expected_slug, issue_data)
         if identity:
             errors.append((_rel_issue_path(entry, "issue.yaml"), identity))
+        body_identity = _scan_body_identity_errors(issue_data)
+        if body_identity:
+            errors.append((_rel_issue_path(entry, "issue.yaml"), body_identity))
     return errors
 
 
@@ -1796,6 +1805,95 @@ def cmd_read_sub_issues(args: argparse.Namespace) -> None:
         print(yaml_dump({"matches": matches}))
 
 
+def _title_class_marker(text: str | None) -> str | None:
+    """Return the record title's document-class marker token, or None.
+
+    .opencode#2833 R-1(b)/R-2: a class marker is the first bracketed
+    token of the title (store practice: [SPEC], [SPEC-FIX], [BUG],
+    [PLAN], [FEATURE], [MASTER SPEC]); the vocabulary is open — any
+    bracketed token is a marker, normalized uppercase with internal
+    whitespace collapsed. Unreachable on a marker-free title.
+    """
+    if not isinstance(text, str):
+        return None
+    match = re.match(r"\s*\[([A-Za-z][A-Za-z0-9 _/-]{0,30})\]", text)
+    if match is None:
+        return None
+    return re.sub(r"\s+", " ", match.group(1)).upper()
+
+
+def _body_class_marker(body: str | None) -> str | None:
+    """Return the record body's document-class marker token, or None.
+
+    .opencode#2833 R-1(b)/R-2: the body's class marker is the first
+    markdown heading line (``#``-prefixed) carrying a bracketed token,
+    normalized as the title marker. Marker-free when no heading line
+    carries a bracketed token (the disclosed judgment territory).
+    """
+    if not isinstance(body, str):
+        return None
+    for line in body.splitlines():
+        match = re.match(r"\s*#{1,6}\s+\[([A-Za-z][A-Za-z0-9 _/-]{0,30})\]", line)
+        if match is not None:
+            return re.sub(r"\s+", " ", match.group(1)).upper()
+    return None
+
+
+def _enforce_body_identity(
+    args: argparse.Namespace, issue: dict, body: str,
+    repo_name: str, repo_path: Path,
+) -> None:
+    """Body-identity guard on the update path (.opencode#2833 R-1).
+
+    A supplied replacement body on a tracker-host record whose stored
+    body is non-empty is enforced against the record's ticket identity.
+    Clause (a): with the resulting title materially unchanged (no
+    ``--title`` supplied, or ``--title`` carrying the stored title —
+    resulting-state keying, never flag-presence keying) the replacement
+    is rejected unless ``--migrate-content`` rides the command. Clause
+    (b): a title delta whose resulting title class marker diverges from
+    the supplied body's marker is likewise rejected. A zero-byte supply
+    is content clearing, not repurposing, and never gates (.opencode#2828).
+    On rejection: exits non-zero naming the flag; the caller has written
+    nothing, so the on-disk record holds its pre-command content.
+    """
+    stored_body = issue.get("body")
+    if not stored_body or not body:
+        return  # first body write, or a zero-byte supply (content clearing)
+    if getattr(args, "migrate_content", False):
+        return
+    if _tracker_repo_slug(repo_path) is None:
+        return  # non-tracker-host store: trunk-tip behavior holds
+    resulting_title = args.title if args.title is not None else issue.get("title")
+    # Clause (a): resulting title materially unchanged.
+    if resulting_title == issue.get("title"):
+        _reject_body_replacement(args, issue, repo_name)
+    # Clause (b): title delta whose resulting class marker diverges from
+    # the supplied body's marker. Marker-free title or body leaves the
+    # clause untriggered (the spec's disclosed judgment territory).
+    title_marker = _title_class_marker(resulting_title)
+    body_marker = _body_class_marker(body)
+    if (
+        title_marker is not None
+        and body_marker is not None
+        and title_marker != body_marker
+    ):
+        _reject_body_replacement(args, issue, repo_name)
+
+
+def _reject_body_replacement(
+    args: argparse.Namespace, issue: dict, repo_name: str
+) -> None:
+    qualified = f"{repo_name}#{args.number}"
+    print(
+        f"error: body replacement would repurpose record {qualified} content "
+        "under a materially unchanged or marker-divergent title identity; "
+        "pass --migrate-content to record an intentional content migration",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+
 def cmd_update(args: argparse.Namespace) -> None:
     _repo_name, args.number = _require_qualified(args.number)
     repo_path = _resolve_and_validate_repo(_repo_name)
@@ -1816,6 +1914,9 @@ def cmd_update(args: argparse.Namespace) -> None:
             sys.exit(1)
         body = read_file(body_path)
         if issue.get("body") != body:
+            _enforce_body_identity(
+                args, issue, body, _repo_name, repo_path
+            )
             issue["body"] = body
             changed = True
     for field in ("title", "status", "phase", "labels", "github", "remote_url"):
@@ -2319,6 +2420,32 @@ def _scan_identity_errors(
         return REMOTE_NUMBER_MISMATCH
     if f"{url_owner}/{url_repo}" != expected_slug:
         return REMOTE_REPO_MISMATCH
+    return None
+
+
+def _scan_body_identity_errors(issue_data: Any) -> str | None:
+    """Return the body-identity divergence class for a record, or None.
+
+    .opencode#2833 R-2: on a tracker-host store, a record whose issue.yaml
+    body carries the document-class markers of a different document type
+    than the record's ticket title — one class marker per record: the
+    title's first bracketed token vs the body's first marker-carrying
+    markdown heading (I-3's extraction helpers). Adjudicated from locally
+    stored facts exclusively; no remote contact. Marker-free title or
+    body leaves the class untriggered (the spec's disclosed judgment
+    territory). Independent of `_scan_identity_errors`'s finding — a
+    record may carry one of each: different facts.
+    """
+    if not isinstance(issue_data, dict):
+        return None
+    title_marker = _title_class_marker(issue_data.get("title"))
+    body_marker = _body_class_marker(issue_data.get("body"))
+    if (
+        title_marker is not None
+        and body_marker is not None
+        and title_marker != body_marker
+    ):
+        return BODY_IDENTITY_DIVERGENCE
     return None
 
 
@@ -2844,6 +2971,13 @@ def _add_update_parser(subparsers: argparse._SubParsersAction) -> None:
         "(whitespace/empty after splitting) are rejected",
     )
     p.add_argument("--body-file", type=str, help="Path to file containing body content")
+    p.add_argument(
+        "--migrate-content",
+        action="store_true",
+        help="Record an intentional content migration: allows a body-identity "
+        "gated replacement (.opencode#2833) to complete; the pre-replacement "
+        "body stays retrievable from the store's commit history",
+    )
     p.add_argument("--github", type=str)
     p.add_argument("--remote-url", type=str)
 
