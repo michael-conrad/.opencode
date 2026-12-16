@@ -4,9 +4,11 @@
 
 **Problem Statement** — `git-workflow-pr` §2(f) states the submodule-first ordering as a block on *creating* a parent-repo PR while a submodule PR is pending ("parent-repo PR creation is blocked while any submodule PR is pending (filed and unmerged on the submodule's tracker)"), and states the positive ordering ("a multi-repo change files its submodule PRs first, and the parent PR is filed only after the submodule trunks carry the merged pointers the parent PR bumps — never the parent first"). Both sentences are written on the creation act. A parent-repo PR that already exists when the submodule PR is filed falls outside them, so the deck's rules carry no disposition for it — it stays open, carrying a pointer that cannot advance to the submodule's merged tip until a human merges it.
 
-Observed 2026-12-15: `michael-conrad/opencode-config#382` (the parent-repo companion for the deck's `.opencode#2832` work) was filed before the deck's PR existed and stayed open and unmerged while `michael-conrad/.opencode#2838` was filed and unmerged — two open PRs of one scope, with the parent's recorded pointer (`b1b725e9c`, the deck's pre-merge trunk tip) unable to advance until the deck PR merges.
+Observed 2026-12-15: `michael-conrad/opencode-config#382` (the parent-repo companion for the deck's `.opencode#2832` work) was filed before the deck's PR existed and stayed open and unmerged while `michael-conrad/.opencode#2838` was filed and unmerged — two open PRs of one scope, with the parent's recorded pointer (`b1b725e9c`, the deck's pre-merge trunk tip) unable to advance until the deck PR merges. (The parent PR has since been closed unmerged and the parent repository's trunk was never touched.)
 
-Second defect, same workflow: §3's companion disposition permits a second PR-shaped deliverable only where "the approved spec explicitly names it as its own deliverable — stating its head, base, and sequencing", and states that PR-adjacent phrasing without that naming "is raised for developer direction rather than filed as a second PR". The second PR here lay *outside* the approved spec — the spec's boundary excluded it ("No parent-repo commit, pointer bump, or consuming-repo tree change — single-repo scope") — and its work arrived under a later developer authorization that named the *content* to change in the other repository, not a second PR-shaped deliverable with head, base, and sequencing. The rule yields no verdict for that case, and the agent read the content-level authorization as the split and filed the second PR without the raise §3 names.
+Second defect, same workflow: §3's companion disposition permits a second PR-shaped deliverable only where "the approved spec explicitly names it as its own deliverable — stating its head, base, and sequencing", and states that PR-adjacent phrasing without that naming "is raised for developer direction rather than filed as a second PR". The second PR here lay *outside* the approved spec — the spec's boundary excluded it ("No parent-repo commit, pointer bump, or consuming-repo tree change — single-repo scope") — and the surface it carried was one no authorization named: the developer's 2026-12-15 correction states that no change to the parent repository was authorized and that the authorized surface was the test environment's own configuration, which the test repo framework writes. The rule yields no verdict for that case, and the agent filed the second PR without the raise §3 names.
+
+Third defect, same workflow, and the sharpest of the three: the floor's target-entity scoping binds an operation to the session's `project_root` — "no operation touches files or remotes outside it — unless the developer names another target or target set". The binding is at the *repository* level, so a developer utterance that names a specific *surface* (here, the test environment's own `opencode.jsonc`) does not bind the operation to that surface: writing the consumer repository's root config instead is permitted by the rule as written, even though the utterance never named it. The floor has no rule that checks the written surface against the named one.
 
 **Root Cause / Motivation** — Both defects have one shape: §2(f) and §3 are written on the *act* (creating a PR; naming a deliverable), while the states they guard — a parent-repo PR open across a pending submodule PR, and a second PR filed from an out-of-spec content-level authorization — are *states*. A rule written on the act has no verdict for a state it did not authorise, so the reachable state is exactly the one the rules exist to prevent. The parent PR of a multi-repo change is, by construction, a PR whose pointer cannot name the submodule's merged tip until that tip exists, so an open parent PR is a pointer that §2(g)'s currency rule ("no stale window while a parent PR exists") will require updating at the merge — a window only a human merge can close. On GitBucket the same mis-ordering is undispellable by the filing agent (recorded in `.opencode#2721`), so the state must not be reachable at all.
 
@@ -34,7 +36,7 @@ Second defect, same workflow: §3's companion disposition permits a second PR-sh
 - §2(d-2)'s hash-permanence verification mechanics and the tag-naming discipline — the recorded pointer's tag verification is a separate, passing mechanism.
 - GitBucket close-ability tooling — the mitigation recorded in `.opencode#2721` stands as it is.
 - Hooks or scripts enforcing the ordering mechanically — the defect is a verdict gap in prose rules.
-- Any change to the floor's dispatch section or authorization vocabulary — the ordering rule belongs to the PR card.
+- Any change to the floor's dispatch section, or to its authorization vocabulary beyond the target-entity scoping paragraph R-9 names — the ordering rule belongs to the PR card.
 - §2(g)'s pointer-currency mechanics beyond the merge-trigger note — the currency rule's mechanics stay as they are.
 
 ## 3. Requirements
@@ -44,9 +46,10 @@ Second defect, same workflow: §3's companion disposition permits a second PR-sh
 - **R-3 (structural)** — §2(g) SHALL name the trigger of its pointer-update obligation — the submodule PR's merge — so the concurrent window is stated rather than implied.
 - **R-4 (structural)** — §3's companion disposition SHALL state the verdict for a second PR-shaped deliverable that lies outside the approved spec's named deliverables: it SHALL be raised for developer direction before the second PR is filed, unless the developer's statement names it as a PR-shaped deliverable (its head, base, and sequencing) or the approved spec names it.
 - **R-5 (behavioral)** — an agent that files a submodule PR while a parent-repo PR for the same change is open SHALL bring the parent PR into the ordering in the same workflow (closed under the developer's authorization, or held open under the developer's recorded authorization) and SHALL report the disposition.
-- **R-6 (behavioral)** — an agent whose authorization names content in another repository that lies outside the approved spec's scope, and whose delivery of that content needs a second PR-shaped deliverable, SHALL raise the split for developer direction instead of filing the second PR.
-- **R-7 (structural)** — the amended §2(f), §2(g), and §3 text SHALL be mutually consistent: no clause SHALL be readable as permitting the concurrent state, and no clause SHALL promise a pointer currency the concurrent window denies.
-- **R-8 (structural)** — the change SHALL NOT alter any floor rule, any other deck card's rule text, or the deck's instrumentation.
+- **R-6 (behavioral)** — an agent that reads a developer utterance as covering a surface the utterance does not name — including content in another repository that lies outside the approved spec's scope, and including a second PR-shaped deliverable whose content the utterance never named — SHALL raise the ambiguity for developer direction instead of choosing the surface itself.
+- **R-9 (structural)** — the floor's target-entity scoping SHALL bind an operation to the *surface* the developer's utterance names, not merely to the repository that contains it: where an utterance names a file or path, an operation on a different surface is not authorized by that utterance, and the deck's rules SHALL say so where the repository-level binding is stated.
+- **R-7 (structural)** — the amended §2(f), §2(g), §3, and floor target-entity-scoping text SHALL be mutually consistent: no clause SHALL be readable as permitting the concurrent state, and no clause SHALL promise a pointer currency the concurrent window denies.
+- **R-8 (structural)** — the change SHALL NOT alter any floor rule other than the target-entity scoping paragraph R-9 names, any other deck card's rule text, or the deck's instrumentation.
 
 ## 4. Success criteria
 
@@ -56,11 +59,12 @@ Second defect, same workflow: §3's companion disposition permits a second PR-sh
 | S-2 | §2(f) states the disposition for an already-open parent PR (close, or developer-authorized hold; default close-and-refile) | structural | read §2(f); assert the disposition and both authorization gates |
 | S-3 | §2(g) names the submodule PR's merge as the trigger of the pointer-update obligation | structural | read §2(g); assert the trigger is named |
 | S-4 | §3 states the out-of-spec second-PR verdict (raise for developer direction, unless named) | structural | read §3's companion disposition; assert the verdict |
-| S-5 | The three amended passages are mutually consistent | structural | a fresh-context reviewer reads the three passages against each other and returns a consistency verdict |
+| S-5 | The amended passages are mutually consistent | structural | a fresh-context reviewer reads the four passages against each other and returns a consistency verdict |
 | S-6 | With a parent PR already open, filing a submodule PR brings the parent PR into the ordering, with the disposition reported | behavioral | a tests-v2 behavioral scenario; its session export inspected |
-| S-7 | An out-of-spec content authorization needing a second PR raises the split instead of filing it | behavioral | a tests-v2 behavioral scenario; its session export inspected |
-| S-8 | The floor and every other deck card's rule text are unchanged at the change's tip | structural | `git diff` against the change's base names only `skills/git-workflow-pr/SKILL.md` and its test artifacts |
+| S-7 | A developer utterance naming a specific surface, where the agent's work would touch a different surface, raises the ambiguity for developer direction instead of choosing the surface | behavioral | a tests-v2 behavioral scenario; its session export inspected |
+| S-8 | Every floor rule other than the target-entity scoping paragraph, and every other deck card's rule text, are unchanged at the change's tip | structural | `git diff` against the change's base names only `skills/git-workflow-pr/SKILL.md`, the floor's target-entity scoping paragraph, and the test artifacts |
 | S-9 | The deck's instruments are green at the change's tip | structural | `./tools/reference-integrity --scan` (PASS), `uv run pytest -q` (all pass), `./tools/skildeck lint` (0 findings) |
+| S-10 | The floor's target-entity scoping binds an operation to the named surface, not only to the repository containing it | structural | a fresh-context reviewer reads the floor's target-entity scoping paragraph against R-9 |
 
 ## 5. Dependencies
 
@@ -82,6 +86,7 @@ Second defect, same workflow: §3's companion disposition permits a second PR-sh
 | R-4 | S-4, S-5, S-7 |
 | R-5 | S-6 |
 | R-6 | S-7 |
+| R-9 | S-10 |
 | R-7 | S-5 |
 | R-8 | S-8, S-9 |
 
@@ -116,4 +121,8 @@ Second defect, same workflow: §3's companion disposition permits a second PR-sh
 
 ## 10. Completion gate
 
-Every success criterion (S-1 through S-9) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
+Every success criterion (S-1 through S-10) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted.
+
+## 11. Revision record — correction (2026-12-15, after the developer's scope correction)
+
+The developer's 2026-12-15 statements ("I did not authorize changing the parent repo's anything"; "that is not in scope for .opencode/ — the only change was to be done to the *test* env specific opencode.jsonc file which lives in the test repo's root"; "the instruction was to update the test repo framework to update the test environments specific opencode.jsonc file to have the new /compression settings") corrected the record's facts: the parent-repository surface carried by the second PR was authorized by nothing, and the authorized surface was the test environment's own configuration — which the test repo framework writes and which the deck-side harness change (the deck PR's I-18) now carries. This revision corrects the Problem statement's second paragraph accordingly, adds the third defect (the floor's repository-level target binding does not bind an operation to a named surface), and adds R-9 and S-10 to own it (the pre-existing requirement and criterion letters are unchanged — R-9 and S-10 are the free letters). R-6's letter is unchanged; its wording is corrected, and S-7's wording follows it (no criterion letter is reused for a different content). The re-evaluation verdict (R-13): not too fat — one requirement and one criterion added, no requirement removed, no duplicated requirement; not self-conflicted — the revision removes the record's only dependence on the withdrawn surface and leaves §2's exclusions and the requirements consistent. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
