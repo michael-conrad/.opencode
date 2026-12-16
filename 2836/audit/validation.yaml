@@ -1,5 +1,7 @@
 spec:
   artifact: ".opencode/.issues/2836/spec.md"
+  scoping_verdict: "whole-artifact"
+  scoping_verdict_grounds: "recorded at the close of the validation loop, and it states what the loop's own round entries already record: the artifact was authored wholly under the structure standard and carries no prior artifact layout (its section 11 says so), and every revision round edited the artifact in place across requirements, criteria, traceability rows, dependency rows, and documentation sources rather than converting a targeted passage set against a preserved remainder; each round entry enumerates the passages that round touched and the criterion and traceability rows that consume them. Every within-artifact consumer of the touched content — success criteria, traceability rows, the completion gate, cost-frame groups, and edge-case entries — was enumerated and revised in the same round as the passage it consumes, so no consumer of a touched passage survived outside the touched set"
   cycles:
     - round: 1
       dispatched: "2026-12-15"
@@ -387,3 +389,26 @@ spec:
         - "the sweep scope excludes floor.md, agents/, and docs/; the reviewer confirmed none of them carries a token hit"
         - "issues #2610 and #2661 were not verified beyond their appearance in a transcript quotation and an issue reference"
       outcome: "artifact revised in place (three finding remediations); re-validation dispatched as round 10, full-artifact read with instrument spot-checks"
+    - round: 10
+      dispatched: "2026-12-15"
+      verdict: "PASS"
+      findings: []
+      negative_space:
+        negation: "yes — the stated problem's classes are enumerated as N-1 through N-12 in SHALL NOT form and every negation row carries a criterion in the traceability table; the five mandate clauses the previous round found uncovered now appear inside S-4, S-6, S-11, S-12, and S-13"
+        preservation: "yes — each of the ten at-risk behaviors carries a preservation criterion, with S-17, S-19, S-6, S-10, S-20, S-10/S-21, S-18, S-22, S-26, and S-27 covering them"
+        negation_claim_exhaustiveness: "yes — each negation claim is backed by a bounded sweep with per-hit adjudication rather than by a count alone: S-2's whitespace-tolerant pattern, S-5's enumerated 19-file set, and S-7/S-8/S-28's sweep whose 20 hits are each adjudicated with the six out-of-scope files named individually"
+      repo_boundary:
+        scope_containment: "yes — every touched path sits under the session-init '.opencode' prefix, and the single parent-repo path cited is a read-only evidence source rather than a touched file"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2836/', the scope repo's own issue store"
+      consistency:
+        requirement_criterion_coverage: "yes in both directions, with element-level coverage confirmed for every requirement clause, including the five clauses the previous round found uncovered"
+        numbering: "yes — every R-, N-, P-, and S- identifier referenced anywhere resolves to the artifact's own tables"
+        counts: "yes — every prose count reconciles with its table (12 requirements; 9 cards plus 10 references plus floor.md equals 20 files; S-5's 19; 20 sweep hits equals 14 in scope plus 6 out; the cost frame's groups union to S-1 through S-28; the completion gate names 28 criteria)"
+        touched_file_list: "yes — it equals the requirement set's scope"
+        layout: "yes — the preamble carries the standard's six bold fields in order, sections 2 through 11 are present with the standard's mandatory content, and the cost frame covers every criterion"
+      reviewer_limitations:
+        - "the correction catalog's '35 lesson entries' count has no stated instrument and was neither confirmed nor refuted"
+        - "the artifact's class-level mined figures are disclosed as detector output that is not independently reproducible, and were not attempted"
+        - "the artifact's 'assistant rows' figure and the sweep-wide no-refresh-trigger claim were not exhaustively measured"
+        - "defect class 10 could not be exercised because the record carried no scoping verdict; the verdict is now recorded under the record's spec section, and the artifact's own section 11 asserts whole-artifact authoring"
+      outcome: "zero-finding verdict — the loop's clean exit; the artifact stands for the developer's approval gate"
