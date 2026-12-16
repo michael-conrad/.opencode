@@ -2,7 +2,7 @@
 name: plan
 description: "Load when writing an implementation plan from an approved spec — per-SC items with RED/GREEN cycles, dependency ordering, verification instruments. Plans derive entirely from the spec: a plan item without a spec source is scope creep. Plans state how to implement; implementation status lives in pipeline state, never in the plan body."
 license: MIT
-provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725
+provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725; artifact-creation report bind, .opencode#2843
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -71,6 +71,9 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
    the reference's loop section. A change on the short path — the path
    [the change gate](../work/SKILL.md) defines — produces no plan and runs no
    dispatch.
+   **Creation report.** The chat message announcing the plan's creation to
+   the developer carries the artifact-creation report — Read
+   [the artifact-creation report](../../reference/artifact-creation-report.md).
 8. Plans wait for the developer's authorization before `implement` when the
    scope requires it; a change on the short path executes directly under the
    [change gate](../work/SKILL.md). A terminal-stage approval (`approved for

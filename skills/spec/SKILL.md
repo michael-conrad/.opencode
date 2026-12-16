@@ -2,7 +2,7 @@
 name: spec
 description: "Load when creating or revising a specification document — success criteria, evidence types, traceability. Also load when a spec needs revision from review findings. Success criteria come from the developer's stated requirements and observed failures only — inventing extra criteria is scope creep. Every criterion is classified behavioral (runtime effect) or structural by its nature, and carries a verification instrument."
 license: MIT
-provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797
+provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797; artifact-creation report bind, .opencode#2843
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -95,6 +95,10 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    or extended in place under rule 6's revision discipline, or under the
    `issues` card's conversion mechanics when the situation is a conversion
    — and no new spec number is filed.
+   **Creation report.** The chat message announcing the spec's creation or
+   work-entry conversion to the developer carries the artifact-creation
+   report — Read [the artifact-creation
+   report](../../reference/artifact-creation-report.md).
    6. **Revision discipline.** Findings from review produce targeted revisions;
    superseded criteria are removed, never accumulated.
    **Delivered-record gate (.opencode#2797).** Revision of a delivered

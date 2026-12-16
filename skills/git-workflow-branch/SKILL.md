@@ -2,7 +2,7 @@
 name: git-workflow-branch
 description: "Always load before creating any git branch or starting any work on a task in any repo — however small the task seems. Branch naming, trunk-freshness checks, submodule sync, provenance recording. Never commit directly to the trunk-identified primary branch; the feature branch exists before the first file modification."
 license: MIT
-provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; scope-boundary provision, .opencode#2639; tagged-SHA pointer discipline, .opencode#2683; issue-number fallback, .opencode#2759
+provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; scope-boundary provision, .opencode#2639; tagged-SHA pointer discipline, .opencode#2683; issue-number fallback, .opencode#2759; artifact-creation report bind, .opencode#2843
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -13,6 +13,9 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
 
 1. **Branch before files.** Create the feature branch before any modification:
    `feature/<issue>-<slug>` (or `<issue>-<slug>` for parent-repo submodule work).
+   **Creation report.** The chat message announcing the branch's creation to
+   the developer carries the artifact-creation report — Read
+   [the artifact-creation report](../../reference/artifact-creation-report.md).
    Issues sharing an authorization scope share **one** feature branch — name it
    after the scope's primary issue; one branch per issue is the violation.
    **Scope boundary.** The authorization scope is the developer directive that

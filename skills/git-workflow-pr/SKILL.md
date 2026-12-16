@@ -2,7 +2,7 @@
 name: git-workflow-pr
 description: "Load before opening any pull request, preparing work for review, or updating an existing PR — in any repo, whenever PR-boundary authorization arrives or the work reaches the review boundary. PRs are for completed and fully tested work; partial PRs require explicit special authorization. Squash the branch's work to one reviewable commit per issue, write a PR body with summary and executed-test evidence, then HALT — humans merge, never the agent."
 license: MIT
-provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; tag-pushed gate + bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760; remote-trunk re-verification + post-create observation/repair mandate, .opencode#2820
+provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; PR-body contract, .opencode#2615; scope-boundary provision, .opencode#2639; agent-owned scoped branch rewrite, .opencode#2665; pointer currency at the PR, .opencode#2679; tag-pushed gate + bump tag naming + release carve-out, .opencode#2683; closing-keyword contract, .opencode#2658; dirty-pointer disposition gate, .opencode#2656; tag-naming deferral, .opencode#2759; not-done-default state determination on PR-boundary authorization, .opencode#2741, stacked-PR term anchor, precedent stance, same-scope enumeration, companion disposition, .opencode#2760; remote-trunk re-verification + post-create observation/repair mandate, .opencode#2820; artifact-creation report bind, .opencode#2843
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -272,7 +272,11 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
      changelog-bearing).
 5. **Create via the platform CLI** (`gh pr create` / `gb` equivalent) —
    authenticated tooling, never raw API calls.
-6. **HALT after creation — merge and approval actions withheld.** PR merge
+6. **HALT after creation — merge and approval actions withheld.**
+   **Creation report.** The chat message announcing the PR's creation to the
+   developer carries the artifact-creation report — Read
+   [the artifact-creation report](../../reference/artifact-creation-report.md).
+   PR merge
     is a human gate: no `gh pr merge`, `gb pr merge`, merge API submission,
     or auto-merge enablement, ever. The gate extends to merge approvals: no
     approving review is submitted (`gh pr review --approve` and
