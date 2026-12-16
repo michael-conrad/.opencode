@@ -45,6 +45,7 @@ Exit codes:
 """
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -970,6 +971,134 @@ def get_agent_tools_help() -> str:
         return f"Error: tools/help failed: {e}"
 
 
+def collect_tracker_divergences(repo_info: list[dict[str, str]]) -> list[str]:
+    """Surface recorded tracker-state divergences at session start (R-3).
+
+    .opencode#2833: a store record with ``status: open`` whose tracker
+    ticket state is ``closed`` is a divergence the store never learns of
+    through merge-driven reconciliation. At every run, each store-holding
+    repository's records are enumerated (locally stored facts) and each
+    open record's tracker state is read through the platform's
+    authenticated CLI — read-only contact; no mutation primitives. A
+    divergence emits one line naming the store path, the qualified
+    record, and the observed tracker state; an unreachable tracker emits
+    one unreachable note for the affected store, stays divergence-silent
+    on it, and never fabricates entries for other stores. Stateless by
+    construction: the surfacing repeats on every run until the record is
+    reconciled (the issues card's §6 correction route) and the record's
+    status is closed in the store.
+    """
+    lines: list[str] = []
+    for entry in repo_info:
+        if entry.get("writability") == "pull-only":
+            continue
+        # Store enumeration mirrors collect_issue_artifact_paths: the store
+        # directory's local existence is the fact; the repo_info `issues`
+        # field (set only on live-verified store hosts) is honored when
+        # present but never required — a drifted origin must not silence a
+        # recorded divergence.
+        repo_path = entry.get("path", ".")
+        issues_field = entry.get("issues") or (
+            ".issues/" if repo_path == "." else f"{repo_path}/.issues/"
+        )
+        platform = entry.get("platform", "")
+        if not platform:
+            continue
+        store_dir = os.path.join(os.getcwd(), issues_field)
+        if not os.path.isdir(store_dir):
+            continue
+        candidates: list[tuple[str, str, int]] = []
+        for name in sorted(os.listdir(store_dir)):
+            record_dir = os.path.join(store_dir, name)
+            if not name.isdigit() or not os.path.isdir(record_dir):
+                continue
+            issue_yaml = os.path.join(record_dir, "issue.yaml")
+            if not os.path.isfile(issue_yaml):
+                continue
+            try:
+                with open(issue_yaml, encoding="utf-8") as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            status_match = re.search(r"(?m)^status:\s*(\S+)\s*$", text)
+            url_match = re.search(r'(?m)^remote_url:\s*"?([^"\n]+)"?\s*$', text)
+            if not status_match or status_match.group(1) != "open" or not url_match:
+                continue
+            parsed = _parse_tracker_issue_url(url_match.group(1).strip())
+            if parsed is None:
+                continue
+            owner, repo, number = parsed
+            candidates.append((owner, repo, number))
+        if not candidates:
+            continue
+        unreachable = False
+        for owner, repo, number in candidates:
+            state = _tracker_issue_state(owner, repo, number, platform)
+            if state == "closed":
+                lines.append(
+                    f"- {issues_field}: {owner}/{repo}#{number} — "
+                    "store record open, tracker state closed"
+                )
+            elif state is None:
+                unreachable = True
+        if unreachable:
+            lines.append(
+                f"- {issues_field}: tracker unreachable ({platform}) — "
+                "divergence state unknown, not presented as clean"
+            )
+    return lines
+
+
+def _parse_tracker_issue_url(url: str) -> tuple[str, str, int] | None:
+    """Parse a tracker issue URL to (owner, repo, number), or None.
+
+    Same URL family the `local-issues` tool emits and its identity sweep
+    accepts: owner and repository are the two path segments immediately
+    before /issues/<digits>; the prefix between host and that tail is
+    opaque.
+    """
+    match = re.match(
+        r"^(?:https?://[^/]+/)(?:[^/]+/)*?([^/]+?)/([^/]+?)/issues/(\d+)/?$",
+        url,
+    )
+    if match is None:
+        return None
+    owner, repo, number_text = match.groups()
+    try:
+        return owner, repo, int(number_text)
+    except ValueError:
+        return None
+
+
+def _tracker_issue_state(
+    owner: str, repo: str, number: int, platform: str
+) -> str | None:
+    """Read one tracker ticket's state through the platform CLI (read-only).
+
+    github.com → ``gh api repos/{owner}/{repo}/issues/{n}``; any other
+    mapped platform → the ``gb`` CLI passthrough. Returns the ticket's
+    state string on success, None on any failure (CLI missing, non-zero
+    exit, timeout, unparseable JSON) — never a fabricated state.
+    """
+    if platform == "github.com":
+        cmd = ["gh", "api", f"repos/{owner}/{repo}/issues/{number}"]
+    else:
+        cmd = ["gb", "api", f"repos/{owner}/{repo}/issues/{number}"]
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=15, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    try:
+        state = json.loads(result.stdout).get("state")
+    except (ValueError, AttributeError):
+        return None
+    return state if isinstance(state, str) else None
+
+
 def main() -> int:
     if len(sys.argv) == 2 and sys.argv[1] == "--description":
         print("Session initialization script for AI agents.")
@@ -1021,6 +1150,13 @@ def main() -> int:
     print("## Local Issue Folders")
     for cmd in issue_folders:
         print(cmd)
+
+    # Emit ## Tracker-State Divergence — divergence-triggered only (.opencode#2833 R-3)
+    divergence_lines = collect_tracker_divergences(repo_info)
+    if divergence_lines:
+        print("## Tracker-State Divergence")
+        for line in divergence_lines:
+            print(line)
 
     # Emit ## Worktree Map — deviation-triggered only (#1255)
     for line in collect_worktree_map(repo_info):
