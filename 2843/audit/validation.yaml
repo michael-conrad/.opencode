@@ -1,0 +1,52 @@
+spec:
+  artifact: ".opencode/.issues/2843/spec.md"
+  filed: "2026-12-16"
+  filing_route: "developer directive filed the spec after the explore-stage brainstorm: remote-first reservation (.opencode#2843 via gh issue create), local record registered via create --number, spec authored per spec-structure-standards; store init+sync ran pre-filing (2072 records up to date)"
+  search_before_filing: >-
+    Ran before filing (issues card §5, .opencode#2756): store sweep grepped
+    spec artifacts for executive-summary / status-byline / chat-report
+    coverage (nearest store records checked: .opencode#2678 supervising-loop
+    chat updates — different concern; #2805-adjacent attribution content is
+    a reference, not a spec) and the remote tracker searched ("executive
+    summary byline chat", "chat report artifact creation") — no open record
+    covers the artifact-creation in-chat report class; nearest remote hit is
+    #19 [closed] (workflow philosophy document, 2020-era, unrelated).
+  scoping_verdict: "whole-artifact"
+  scoping_verdict_grounds: >-
+    Newly authored artifact (no prior spec-artifact layout exists to target
+    a delta against): the whole write is the standard's shape; no revision
+    scoping question has yet arisen, and any future revision runs rule 6's
+    analysis at that time.
+  cycles:
+    - round: 1
+      dispatched: "2026-12-16"
+      session: "ses_d7f3dd7ceffeZci1eV67gx5vH7"
+      verdict: "PASS"
+      findings: []
+      adjudication: >-
+        Zero findings, no caveat attached to any criterion's verdict (the
+        standards' PASS bar). Layout conformance verified against the
+        standard's own text (§1 through §11, footer allowlist per the spec
+        card's rule 6). Traceability verified both directions row-by-row.
+        Negative-space check: negation yes (R-4, R-5 SHALL NOT forms with
+        observing instruments SC-4, SC-6, SC-3), preservation yes (R-5's
+        floor/byline-contract/tool-surface anchors plus R-4's artifact-side
+        contracts), negation-claim exhaustiveness verified by live evidence
+        (empty `git log -S "executive summary"` over 6dbac1aed..HEAD;
+        empty skills/ status-byline-duty grep; 19 preserved attic files).
+        Repo-boundary containment: scope containment passes (five prose
+        files, one repository's path prefix); home containment passes
+        (filed in the same store, 2843/). Anchor checks executed live:
+        attribution.md carries the byline contract and status table;
+        reference/artifact-creation-report.md does not exist (the
+        create-target is real); all four owning SKILL.md files exist; the
+        four loss-timeline SHAs resolve to the claimed dates and subjects;
+        the attic §4 quote matches verbatim; the
+        `local-issues url --artifacts`, work-card #2789, and
+        remote-body-format #2803 anchor citations check.
+      writer_duty_of_care: >-
+        Applied in-session per spec card rule 7 before dispatch: layout
+        walk and extraction-completeness walk over the completed draft; one
+        defect found and remediated pre-dispatch (a transcription typo in a
+        verbatim attic quote: "Executum" → "Executive"), no revision of
+        criteria structure needed.
