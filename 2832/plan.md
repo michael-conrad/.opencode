@@ -536,6 +536,30 @@ real change). Environment facts the items depend on:
 - **Guard:** both cards' descriptions unchanged; the scoped diffs name the
   added rules and touch no other hunks — the diff is the guard.
 
+**I-18 — The test environment's own compaction settings (S-18).**
+- **Deliverable:** both config seeders write the compaction settings into the
+  test environment's own `opencode.jsonc` — the seeded model entry declares
+  the served `limit.context` / `limit.output` (probed from the served model
+  through `__model_limits()` in `default-model.sh`, with the Modelfile's
+  `PARAMETER` values as the fallback) and the config carries the `compaction`
+  block (`auto`, `prune`); `tests-v2/AGENTS.md` §5 records the hazard, its
+  measurement, and the resolution.
+- **RED:** the seeded entry is written as `"$bare": {}` — no limit, no
+  compaction settings — so the auto-compaction trigger sits above the window
+  the service actually allocates (observed on sc2 pass-4: three consecutive
+  length finishes whose output tokens equalled exactly `131072 − input`,
+  `session_v2.time_compacting` null, twelve turns at or above 118k).
+- **GREEN:** both seeders carry the served limits and the compaction settings;
+  the trigger lands at `131072 − max(19660, 16000) = 111412` tokens, below the
+  observed first length finish; the harness guide states that the limit block
+  is required, not decoration; the at-tip instruments re-run, and the
+  behavioral scenarios re-execute at the tip that carries this change — the
+  runs load the harness this item changes.
+- **Guard:** no consuming repository's tracked tree changes — the settings live
+  in the test environment's configuration only; the served values are probed
+  from the served model rather than hard-coded, so they cannot drift from the
+  Modelfile.
+
 ## 4. Dependency order
 
 Execution order and the reason each item precedes its dependents:
@@ -620,7 +644,7 @@ b9b2be0da (tests-v2 harness — the container tier passes the local parent's com
 b4b5f8ca3 (tests-v2 guide — the parent-checkout refusal names the prefix each path emits)
 ```
 
-At PR preparation the branch was squashed to one reviewable commit — the PR card's per-issue squash — and the branch now carries `462e350af feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units`, whose body is the change record and whose tree is the change's final tree. The SHAs above are that commit's constituents: they are not reachable refs on the branch after the squash, so the authoritative record of what the change contains is the squashed commit's body and diff, and the list above names the landed sequence for followability. The two gate-review remediations that followed the squash (the harness guide's per-path refusal prefixes, and its container-tier and scope-justification wording) are folded into the squashed commit's tree.
+At PR preparation the branch was squashed to one reviewable commit — the PR card's per-issue squash — and the branch now carries `0a58870d9 feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units, and the harness's test-environment compaction settings`, whose body is the change record and whose tree is the change's final tree. The SHAs above are that commit's constituents: they are not reachable refs on the branch after the squash, so the authoritative record of what the change contains is the squashed commit's body and diff, and the list above names the landed sequence for followability. The gate-review remediations that followed the squash (the harness guide's per-path refusal prefixes, its container-tier and scope-justification wording, and the compaction-trigger figure) are folded into the squashed commit's tree, and so is I-18's reinstatement of the seed change — the constituents `89e494864` (the seed-limits change, authored then reverted) and `2163bdf2e` (its revert) sit in the chain above, and I-18 restores that change's content in the squashed tree, which is the commit's current form.
 The behavioral items' completions (GREEN run + evaluation evidence) land after
 I-11 without new commits; I-12 and I-10 are the read-only final gates on that
 same tip.
@@ -663,6 +687,7 @@ Decisions this plan does not make, each with its owning route:
 | I-15 | S-15 |
 | I-16 | S-16 |
 | I-17 | S-17 |
+| I-18 | S-18 |
 
 Every SC (S-1…S-17) is covered by exactly one item; every item traces to
 exactly one SC — no orphan rows in either direction. I-15 lands in I-1's commit
@@ -673,7 +698,10 @@ exactly one SC — no orphan rows in either direction. I-15 lands in I-1's commi
 The tiers this plan relies on, stated once:
 
 - **Fact checks** (file existence, scoped diffs, absence checks):
-  I-1…I-7, I-13…I-17, I-10, I-12; the reconciliation sweep in I-11.
+  I-1…I-7, I-13…I-18, I-10, I-12; the reconciliation sweep in I-11; the seeded
+  config's rendered `limit` values against the served model's probed values
+  (I-18), and the absence of any consuming repository's tracked-tree change
+  (I-18's guard).
 - **Executed commands:** `./.opencode/tools/reference-integrity` (I-11's
   at-tip run — which also observes I-12's link-resolution class per
   I-12's GREEN — and S-1's link prong at PR review), `cd .opencode &&
@@ -778,3 +806,52 @@ deck tip, so it may commit in either order relative to the card commit,
 provided the card commit precedes the scenarios. Item sequencing per §4:
 I-1 (with I-15) → I-2 → I-3 → I-4 → I-5 → I-6 → I-13 → I-14 → I-7 →
 I-11 → I-8/I-9 GREEN at the post-I-11 tip → I-10 and I-12 on that same tip.
+
+## 10. Revision record — amendment #5 (2026-12-15)
+
+**Re-evaluation verdict (spec R-13's rule, applied to this plan before the
+amendment's delta was authored).** This plan is not too fat: the amendment
+adds exactly one item (I-18) to match the spec's new criterion, reuses
+R-16's existing parent-side gate rather than adding a second harness
+mechanism, and deletes the consumer-side surface the withdrawal removes — no
+item is duplicated, and no item's scope widened. It is not self-conflicted:
+the amendment restores this plan's own §2 boundary ("No parent-repo commit,
+pointer bump, or consuming-repo tree change — single-repo scope"), which the
+withdrawn parent-side implementation had violated; the boundary and the
+amendment now agree, and no item contradicts another. The scope-correction
+facts are recorded rather than argued: the parent PR carrying the consumer-side
+implementation is closed unmerged, the parent repository's trunk was never
+touched, and the compaction settings live in the test repo framework's seeded
+test environment (I-18) — the surface the developer's instruction names.
+
+**The delta.** One item added (I-18 — the test environment's own compaction
+settings, S-18); one trace row added (I-18 → S-18); §4's chain note updated
+(the squashed commit is `0a58870d9`, and I-18's reinstatement of the
+seed-limits change is folded into the squashed tree, with its authored-then-
+reverted constituents `89e494864` and `2163bdf2e` still named in the chain);
+§7's fact-check list extended (the seeded config's rendered `limit` values
+against the served model's probed values, and the absence of any consuming
+repository's tracked-tree change). No item removed, no instrument class
+changed.
+
+**Cross-concern stacking (R-14).** The deck commit carrying I-18's seed change
+MUST land before the at-tip re-runs — the runs load the harness that commit
+changes, and the behavioral evidence is valid only at the tip whose harness the
+run loaded. The at-tip instruments (reference-integrity, the pytest suite,
+skildeck lint) MUST re-execute at that tip before the scenarios run. The
+store-side revision (this record, the spec's R-18/S-18) does not move the deck
+tip, so it may land in either order relative to the deck commit, provided the
+deck commit precedes the scenarios. The consumer-side surface's withdrawal
+(the parent PR's closure) is independent of the deck tip and lands in the
+parent repository, not here.
+
+**Authorization correction (2026-12-15).** The developer stated that no change
+to the parent repository was authorized and that the compaction settings
+belong to the test environment's own configuration. The consumer-side
+implementation (the parent repository's root `opencode.jsonc` and its
+submodule pointer bump, and the parent PR that carried them) is withdrawn
+accordingly: the PR is closed unmerged and the parent repository's trunk was
+never touched. I-18 implements the same settings in the surface the
+instruction names — the test repo framework's seeded test environment — so the
+behavioral criteria's environment carries the settings without any
+cross-repository artifact.
