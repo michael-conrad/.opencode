@@ -276,3 +276,25 @@ spec:
         - "the issue's own validation record history was not audited"
         - "a reproduction note: the sweep's stated figures require case-insensitive matching of its vocabulary, which the artifact does not state"
       outcome: "artifact revised in place (two finding remediations); re-validation dispatched as round 7, full-artifact read with instrument spot-checks"
+    - round: 7
+      dispatched: "2026-12-15"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "traceability, both directions (analysis family) and incapable instrument (defect class 5)"
+          passage: "R-4's 'The card SHALL state what the abort means operationally rather than leave it implied', against S-4's instrument"
+          ground: "no criterion required the card to state the abort's operational meaning: S-4's instrument adjudicated only the recording duty, the bounded re-dispatch, and the no-token posture, so a card clause saying the session stops awaiting the dispatch and re-dispatches — with the slot's liberation left implied, exactly what R-4 forbids — would satisfy every criterion while violating a stated SHALL, and the recovery re-dispatch could then issue against a still-held slot under the floor's one-in-flight bound"
+          classification: "finding"
+          remediation: "S-4's criterion extended to require the abort's operational meaning — the abandonment as hung, the floor's slot-lifetime termination mode, and the slot's freedom — and its instrument extended to adjudicate that element, with the implied form named as a failure; the two sweeps' scopes aligned at the reviewer's non-defect observation"
+      negative_space:
+        negation: "yes — each of the six must-not-happen states maps to a requirement and to at least one criterion in both directions, and the universal-ceiling negation carries S-16"
+        preservation: "yes — each of the eight at-risk behaviors carries a preservation criterion, and the diff-based instruments compare whole files with only the targeted clauses excluded"
+        negation_claim_exhaustiveness: "yes — the central negative claim is backed by both sweeps reproducing exactly plus the direct reads of the charter-dictating surfaces the sweeps cannot reach, with the coverage rule and its vocabulary limit stated"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and the parent repository appears only as a read-only documentation source"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2837/', the scope repo's own issue store"
+      reviewer_limitations:
+        - "the change is not implemented, so the grep and diff instruments are not runnable at the tip"
+        - "the transcript store's point-in-time figures grew during the review, consistent with the artifact's own caveat"
+        - "the older session and part tables' figures were not re-derived"
+      outcome: "artifact revised in place (one finding remediation); re-validation dispatched as round 8, full-artifact read with instrument spot-checks"
