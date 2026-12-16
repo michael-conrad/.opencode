@@ -1,1 +1,17 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict (2026-12-16): actionable work -> work-entry conversion per
+    issues card §5; the converted record is the governing spec (.issues/2833/spec.md).
+    Freshness gate ran: root repo main at origin tip 906a2cd (clean); submodule .opencode
+    clean, on branch main at its own remote trunk tip 0665925 — recorded parent gitlink
+    81ac693 is the sanctioned pointer drift, recorded and not resolved; verdict rendered
+    against the trunk-tip checkout. Claims verified at trunk tip: cmd_update has no
+    body identity anchor; #2769 sweep classes cover number/slug only; #2811 backstop
+    reconciles default-branch-landed work only; session-init carries no tracker-state
+    machinery. Search-before-filing ran over the local store and the remote tracker
+    — nearest records (#2769 number/slug classes, #2809 schema-corruption census,
+    #2812 closure-class routing, #2811 backstop) cover different requirement or behavior
+    classes; no existing spec covers this report''s requirements. Local mirror registered
+    at the tracker-assigned number (create --number); mirror-absent defect repaired
+    on discovery (§7).'
+  timestamp: '2026-12-16T14:54:53+00:00'
