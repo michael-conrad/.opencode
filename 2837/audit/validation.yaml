@@ -247,3 +247,32 @@ spec:
         - "the pre-migration mined sessions' claim about the legacy session and part tables was not verified"
         - "the grep and diff instruments are not runnable at the tip because the change is unimplemented"
       outcome: "artifact revised in place (four finding remediations); re-validation dispatched as round 6, full-artifact read with instrument spot-checks"
+    - round: 6
+      dispatched: "2026-12-15"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "cross-reference sufficiency (analysis family) and fabricated claims (analysis family)"
+          passage: "Documentation Sources — the dispatch surface's present state row: 'the two files this row names that are not in that return set (dispatch-allocation, research)'"
+          ground: "the row's Location column names six deck files, and four of them are outside the sweep's return set, not two — the spec and plan cards were added to that row in the prior round and the count was not updated with them"
+          classification: "finding"
+          remediation: "the count corrected to four and the parenthetical extended to name the spec and plan cards"
+        - id: "F2"
+          class: "cross-reference sufficiency (analysis family) and fabricated claims (analysis family)"
+          passage: "Intent and Executive Summary — 'the same reviewer class, the same artifact, the same criteria source, with one variable changed'"
+          ground: "diffing the two charters in the store shows four differences, not one: the added bounding paragraph, a narrowed supporting-context scope, one dropped required check — that the touched-surface list equals the table's in-scope set plus the duty-bearing cards and the floor — and a tightened output format; the other three are themselves work-reducing, so the evidence the artifact cites does not isolate the bounding paragraph as the sole operative variable, while the artifact's root-cause paragraph leaned on that isolation"
+          classification: "finding"
+          remediation: "the comparison restated in both places it appeared — the intent bullet and the root-cause paragraph — as a four-respect difference with the bounding paragraph identified as the one the fix requires and the measurement explicitly not claimed to isolate it; the evidence row for the bounded instance carries the same qualification"
+      negative_space:
+        negation: "yes — each of the six must-not-happen states maps to a requirement and to at least one criterion in both directions"
+        preservation: "yes — each of the eight at-risk behaviors carries a preservation criterion, and each named preserved clause exists in the live deck"
+        negation_claim_exhaustiveness: "yes — the central negative claim is backed by a reproducible sweep pair plus the direct reads the artifact names, and the vocabulary limitation is disclosed"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and the parent repository appears only as a read-only documentation source"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2837/', the scope repo's own issue store"
+      reviewer_limitations:
+        - "the git-diff instruments are not runnable at the tip because the change is unimplemented, the current branch tip being the post-2832 base"
+        - "the population and distribution figures are point-in-time and the store has grown since, consistent with the artifact's own caveat"
+        - "the issue's own validation record history was not audited"
+        - "a reproduction note: the sweep's stated figures require case-insensitive matching of its vocabulary, which the artifact does not state"
+      outcome: "artifact revised in place (two finding remediations); re-validation dispatched as round 7, full-artifact read with instrument spot-checks"
