@@ -87,3 +87,19 @@ spec:
   repo_boundary_containment: 'scope containment: pass; home containment: pass'
   findings: []
   loop_state: 'clean exit after round 3 single-finding remediation; rounds converge 4-3-1-0; no spin, no count trigger'
+plan:
+- round: 1
+  date: '2026-12-16'
+  reviewer: fresh-context plan validation dispatch (subagent ses_d80850e8fffeMMdhT3JlFv7MSQ)
+  verdict: FAIL
+  findings:
+  - class: 'unreal instrument (defect class 3)'
+    ground: 'I-11''s inspection instrument used `.opencode/`-prefixed pathspecs that never match in the submodule''s own history and never surface the delta from the parent root — the empty grep result is vacuous, so SC-9/R-5''s boundary is unobserved'
+    remediation: 'instrument rebuilt as `git -C .opencode diff 0665925..HEAD -- tools/local-issues tools/session-init` (repository and pathspecs matching the plan''s execution surface)'
+  adjudicated_nonfindings: []
+- round: 2
+  date: '2026-12-16'
+  reviewer: fresh-context plan validation dispatch (subagent ses_d8083d923ffefV8AQaD170ujLS)
+  verdict: PASS
+  findings: []
+  loop_state: 'clean exit after round 1 single-finding remediation; no spin, no count trigger'
