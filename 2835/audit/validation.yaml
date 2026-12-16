@@ -1,0 +1,66 @@
+spec:
+  artifact: ".opencode/.issues/2835/spec.md"
+  scoping_verdict: "whole-artifact"
+  scoping_verdict_grounds: >-
+    The artifact was authored wholly under the structure standard at the
+    work-entry conversion (issues card §5): the record's pre-conversion content
+    was a bug-report body, not a standing spec layout, and the conversion's
+    authoring replaced it in one whole write — the superseded report text was
+    deleted in the same action and no superseded-content pointer survives. No
+    prior spec-artifact layout exists to target a delta against, so every
+    revision-discipline scoping question the loop would run is answered by the
+    whole-write ground itself.
+  triage:
+    requested: "2026-12-16"
+    verdict: "actionable work — the issues card's work-entry conversion converted the bug report in place into this governing spec; the report warranted exactly one spec (no new sibling issues filed)"
+    freshness_gate: "ran — local-issues init and sync completed 2026-12-16 with both repos up to date; the parent repository (michael-conrad/opencode-config) pulled to its remote trunk tip 906a2cd29aa8f69c633ac88a2fa2bd7a87b304b2; git submodule status showed the sanctioned pointer-drift state (the parent's registered gitlink behind the submodule checkout), recorded here rather than resolved by the gate, and the .opencode submodule checkout synced to its own remote trunk tip 6483264d74f9eceea9cc89797da8d27f9cb08f95, which governs this triage's reading"
+    grounds: >-
+      Triage rendered against the post-sync state. Record-absent repair ran
+      first: the remote issue #2835 was filed 2026-12-14T21:13:19Z and its local
+      record was absent, so the record was registered at the remote-assigned
+      number (create --number .opencode#2835) and the remote content was mirrored
+      into 2835/spec.md before the verdict (issues card §7 mirror-repair; §7
+      registration-on-demand). Search-before-filing (issues card §5,
+      .opencode#2756): the .opencode store's spec artifacts and the remote
+      tracker were searched for a spec already covering the same requirement or
+      behavior class — mid-implementation operative deltas amending the spec
+      artifact in place, and the spec-staleness class as a content defect.
+      Closest records are .opencode#2825 (validation-loop recomposition
+      mechanics; carries the self-containment same-action-deletion rule's
+      provenance, not the delta class), .opencode#2796 (spec-stage revision
+      proportionality and dispatch-verified targeted deltas, a different
+      concern), and .opencode#2829 (authoring-side negative-space coverage);
+      none owns the implementation-delta staleness requirement. The verdict is
+      actionable work, and no routing-supersession applies. Gap verification
+      against the trunk-tip deck text: the spec card's rule 6 revision
+      discipline keys on review findings ('Findings from review produce
+      targeted revisions') and carries no trigger for the mid-implementation
+      delta class; the issues card's artifact-content-defect trigger names the
+      store validator's YAML defect classes (invalid-YAML artifacts, malformed
+      frontmatter, schema violations) only. Both stated gap grounds in the
+      report verified as stated.
+  cycles:
+    - round: 1
+      dispatched: "2026-12-16"
+      session: "ses_d7f692788ffeipPNzij8cMFSOY"
+      verdict: "PASS"
+      findings: []
+      adjudication: >-
+        Zero findings, no caveat attached to any criterion's verdict (the
+        standards' PASS bar). The reviewer verified the checkout HEAD was
+        exactly the cited tip 6483264d7 before reading the cited surfaces, so
+        both gap grounds (spec card rule 6 lines 98-99, 131-133; issues card
+        trigger lines 315-319) were verified at the exact commit the spec
+        cites. Layout conformance: all sections present in mandated order and
+        shape; traceability closes both directions with no orphan; every
+        instrument read-based and capable of observing its criterion's
+        failure; SC-6 read as a first-class absence criterion. Negative-space
+        check: negation yes (R-2 and R-5 SHALL NOT forms, R-3 names the
+        forbidden state), preservation yes (SC-5 for rule 6's four mechanisms
+        and both anchors, the additive-only trigger wording, R-5/SC-6 for
+        the store tool), negation-claim exhaustiveness verified against the
+        owners' full reads at the cited tip. Repo-boundary containment: scope
+        containment passes (one repository's two files, pinned by SC-6); home
+        containment passes (filed in the same store, 2835/). Audit-side
+        omission question: none — every stated element landed and the
+        remainder stands as grounded exclusions in Not Included.
