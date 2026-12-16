@@ -1,0 +1,20 @@
+rounds:
+- round: 1
+  date: '2026-12-16'
+  reviewer: fresh-context general subagent (no prior spec context)
+  verdict: PASS
+  findings: []
+  notes: >-
+    Factual claims spot-verified against the live file
+    skills/implement/references/implementation-workflow.md (no explicit timing
+    bound confirmed; "the full suite is never the default" verbatim at the
+    test-tiers section; baseline row "smoke tier (plus regression for the
+    target area)" confirmed). Structure conformance to
+    spec-structure-standards.md confirmed; zero findings across all defect
+    classes including invented-requirement, negative-space, and
+    repo-boundary containment checks.
+provenance: >-
+  Spec written 2026-12-16 via work-entry conversion of bug report .opencode#2834
+  (triable actionable; freshness gate ran 2026-12-16, root and deck both at
+  remote trunk tips; recorded submodule pointer drift +bce4b4b4 noted as
+  grounds, unresolved by design).
