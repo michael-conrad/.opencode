@@ -1,5 +1,7 @@
 spec:
   artifact: ".opencode/.issues/2837/spec.md"
+  scoping_verdict: "whole-artifact"
+  scoping_verdict_grounds: "recorded at the close of the validation loop, and it states what the loop's own round entries already record: the artifact was authored wholly under the structure standard and carries no prior artifact layout (its section 11 says so), and every revision round edited the artifact in place across requirements, criteria, negation and preservation rows, traceability rows, and documentation sources rather than converting a targeted passage set against a preserved remainder; each round entry enumerates the passages that round touched and the criterion and traceability rows that consume them. Every within-artifact consumer of the touched content — success criteria, traceability rows, the completion gate, cost-frame groups, and edge-case entries — was enumerated and revised in the same round as the passage it consumes, so no consumer of a touched passage survived outside the touched set"
   cycles:
     - round: 1
       dispatched: "2026-12-15"
