@@ -350,3 +350,36 @@ pass12_remediated_tip:
   amended_commit: "f4bfb3868 feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units — the amend folded the figure correction (tests-v2/AGENTS.md) and the change record's tip-delta correction (the commit body) into the squashed commit; the tree remains 17 files, 336 insertions / 36 deletions"
   evidence_validity: "the governing surfaces the runs' agents loaded remain byte-identical to the tested tip 4ba8d0ea8 (the allocation card, its rationale reference, the floor, the implement / explore / systematic-debugging / research cards, the spec and plan cards, and README.md); the files that differ from the tested tip are tests-v2/AGENTS.md and a comment in tests-v2/docker/docker-harness.sh, neither agent-consumed deck content; the instruments re-ran clean at the amended tip (reference-integrity PASS 84 files; pytest 247 passed / 8 deselected in 38.64s; skildeck lint 0 findings; bash -n clean on all five touched scripts); no trunk drift (origin/main is an ancestor of the branch tip)"
   store_side_remediation: "the store's research card carried the same off-by-one derived figure; corrected in the same pass (issue-store workspace maintenance, no scope token required)"
+
+# ---------------------------------------------------------------- the filing (both PRs filed, their observed states, and the pointer's tag)
+filing:
+  deck_pr:
+    repository: "michael-conrad/.opencode"
+    number: 2838
+    url: "https://github.com/michael-conrad/.opencode/pull/2838"
+    title: "v0.4.0-dev.23 feat(#2832): dispatch-allocation card — scoped atomic sub-agent work units"
+    head: "f4bfb3868 (one squashed commit for the issue; 17 files, 336 insertions / 36 deletions)"
+    base: "main at b1b725e9c — origin/main verified fresh at filing, no trunk drift"
+    closing_line: "Closes #2832 (same-repo form — the issue lives in the deck repo)"
+    observed_state: "OPEN, mergeable MERGEABLE, mergeStateStatus CLEAN, no checks — observed by the post-create poll (gh pr view --json mergeable,mergeStateStatus,statusCheckRollup) and re-observed after the final amend"
+    human_merge: "the agent does not merge; no approving review was submitted and none is pending"
+  parent_pr:
+    repository: "michael-conrad/opencode-config"
+    number: 382
+    url: "https://github.com/michael-conrad/opencode-config/pull/382"
+    title: "fix(.opencode#2832): the consumer's root config carries the allocation card, the served model limits, and compaction pruning"
+    head: "75be9266 (one squashed commit for the issue; the root config and the pointer advance; the earlier tip 64c3a644 amended for the figure correction)"
+    base: "main at 906a2cd29aa8f69c633ac88a2fa2bd7a87b304b2 — origin/main verified fresh at filing, no trunk drift"
+    closing_line: "Refs michael-conrad/.opencode#2832 (the deck PR owns the closure; a closing keyword here would close the issue while the deck PR is still pending)"
+    observed_state: "OPEN, mergeable MERGEABLE, mergeStateStatus CLEAN, no checks — observed by the post-update poll (the first poll read UNKNOWN, GitHub's transient state immediately after the branch rewrite; re-polled to the settled state)"
+    body_conformance: "the body was rewritten to the PR-body contract — a Refs line at the top, then Summary / Changes / Evidence / Submodule bump / Provenance, and the byline footer (49 lines); the earlier body carried no top reference, no Submodule bump section (required here — the PR carries a pointer bump), no Provenance section, and no byline"
+    title_convention: "no version token: the parent repository's own convention reserves the version token for release PRs (v0.4.0: release(v0.4.0): ... in #381, v0.3.0 release(#378): ... in #379), its non-release PRs carry none (#375, #376, #377), and the parent maintains no dev-version line — minting a vX.Y.Z-dev.N token here would fabricate a version line the repository does not carry; the deck's own PR carries v0.4.0-dev.23, and the body's Submodule bump section names it"
+  pointer_hash_permanence:
+    tag: "opencode-config/2832-.opencode"
+    form: "annotated, per the branch card's rule 3 naming discipline (<parent-repo>/<issue-number>-<submodule-dir>); the name was free — no tag of that name existed"
+    target: "b1b725e9c5b1ac4c6a86f750f5e92ec049d7551e — the commit the parent's gitlink records, not the submodule working tree's HEAD (the branch tip f4bfb3868, which the deck PR carries and whose squash-merge will produce a different SHA on the deck's trunk)"
+    verification: "git ls-remote --tags origin on the deck lists refs/tags/opencode-config/2832-.opencode with the peeled target b1b725e9c — the PR card's tag-pushed gate evidence"
+    prior_claim_corrected: "this session's earlier record (the companion_parent_branch block) named 'opencode-config/2807-.opencode-16-gb1b725e9c' as the pushed tag on b1b725e9c. That string was the output of git describe, not a tag: the deck's only pushed hash-permanence tag for the parent pointer was opencode-config/2807-.opencode, pointing at 031864d18d (an ancestor of the trunk tip). No pushed tag named b1b725e9c before this one. The fact is corrected here; the earlier block is left as written (dated record), and the tag-pushed gate for the parent's recorded pointer was satisfied only by this minting"
+  dirty_pointer_disposition:
+    pointer: "the deck checkout is at the branch tip f4bfb3868 while the parent records b1b725e9c"
+    disposition: "not included — the submodule-PR ordering gate (a parent PR carries the pointers the submodule's trunk carries) and the squash-merge fact (f4bfb3868 will not exist on the deck's trunk after the deck PR merges) both forbid recording it; the parent's pointer names the deck's current trunk tip, and it advances to the deck's merged tip after the deck PR merges, with that tip's own hash-permanence tag"

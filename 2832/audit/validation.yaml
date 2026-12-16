@@ -726,3 +726,19 @@ entries:
         ground: "no CHANGELOG.md entry accompanies the change; the six most recent comparable deck commits likewise add none"
         classification: "observation — recorded for the developer's judgment, not a gate failure"
     remediation: "both factual findings remediated: the figure corrected to 111412 in the harness guide, the store's research card, and the companion PR body; the change record's tip-delta passage rewritten to name both differing files. The deck commit amended (462e350af -> f4bfb3868), the instruments re-run clean at the amended tip, and the governing surfaces re-verified blob-identical to the tested tip 4ba8d0ea8, so the S-8/S-9 verdicts still bind"
+
+  - round: 19
+    date: "2026-12-15"
+    reviewer: "the filing session — the gate record's pass-12 findings remediated and both PRs filed; the deck PR's post-create poll and the parent PR's post-update poll observed and recorded"
+    verdict: "PASS (the gate's criteria unchanged and still passing; this round is the filing, not a re-review)"
+    scope: "the deck PR (michael-conrad/.opencode#2838) and the parent companion PR (michael-conrad/opencode-config#382) filed, with the hash-permanence tag for the parent's recorded pointer minted, pushed, and verified"
+    findings:
+      - class: "shipping-surface occurrence of the pass-12 F2 figure defect"
+        criterion: "none — the same defect class in the parent repo's shipped config"
+        ground: "the parent's root opencode.jsonc carried the same off-by-one derived figure in its explanatory comment ('= 111411 here'), and the parent commit message named the figure too; the figure is correct at 111412 (floor(131072 * 0.15) = 19660)"
+        remediation: "the comment corrected in the parent's root config and the figure corrected in the parent's commit message; the parent's branch re-squashed to one commit (64c3a644 -> 75be9266) and force-pushed under the scoped branch rewrite"
+      - class: "record-accuracy defect in this session's own store record"
+        criterion: "none"
+        ground: "the companion_parent_branch block named a git describe output ('opencode-config/2807-.opencode-16-gb1b725e9c') as a pushed tag on b1b725e9c; no pushed tag named that commit"
+        remediation: "the fact corrected in the filing block (pointer_hash_permanence), the earlier block left as written as a dated record, and the gate's tag-pushed requirement met by minting opencode-config/2832-.opencode on the recorded pointer, pushing it, and verifying it on the deck's remote"
+    remediation: "both PRs filed with contract-conforming bodies; the observed merge states recorded from executed polls; no merge performed and no approving review submitted"
