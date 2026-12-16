@@ -327,3 +327,39 @@ spec:
         - "the #2832 branch facts were verified by numstat rather than a line-by-line diff"
         - "the grep and diff instruments are not runnable at the tip because the change is unimplemented"
       outcome: "artifact revised in place (two finding remediations); re-validation dispatched as round 9, full-artifact read with instrument spot-checks"
+    - round: 9
+      dispatched: "2026-12-15"
+      verdict: "FAIL"
+      structural_re_evaluation:
+        triggered_by: "the count trigger — the artifact had needed more than four revisions to address findings"
+        verdict: "Sound"
+        grounds: "repo boundaries clean (one repo, one filing home, and the one external-looking dependency is inside the same repo and read-only); separation of concerns clean (the five concerns land on distinct surfaces, and the fattest requirement, R-4, is one lifecycle whose escalation clause already has its own criterion); atomic decomposition adequate (each requirement is one implementable unit on one card section, and the bundled preservation criteria assert all named clauses unmodified within one per-file diff); fatness borderline but acceptable, the dense sweep cell being what the standards demand for the load-bearing net-new ground, with no criterion duplicating another; intent reachable, every criterion implementable as written yielding a deck in which the measured instance's charter could not recur unobserved"
+        consequence: "no recomposition seam is warranted and the intent is not unreachable; the loop resumes on the unchanged artifact, and the two findings are in-place remediation rather than shape defects"
+      findings:
+        - id: "F1"
+          class: "traceability, both directions (analysis family), read at clause granularity"
+          passage: "R-5's first clause — the change SHALL touch deck content only, no plugin, script, hook, harness, or tool edit — against S-15"
+          ground: "R-5 carries two clauses and only the second was tested: S-15's instrument observes the deck's three instruments and never the change's touched-path set, so an implementation that also edited plugins/, hooks/, scripts/, tools/, or tests/ would pass every criterion and the all-or-nothing gate would certify a change R-5 forbids"
+          classification: "finding"
+          remediation: "S-15's instrument extended with a touched-path assertion — the diff against the change's base commit must show exactly the four declared deck files and nothing under plugins/, hooks/, scripts/, tools/, or tests/ — and the criterion's text now carries the scope clause it verifies"
+        - id: "F2"
+          class: "cross-reference sufficiency (analysis family) and internal contradiction (analysis family)"
+          passage: "Documentation Sources — the sweep row's closing sentence enumerating the evidence set"
+          ground: "the sentence named 'the two cards R-1 amends' when R-1 amends one card and R-3 amends the verify card, naming verify twice on the charitable reading, and it omitted the research card, which the requirement set's own register leans on and which no sweep reaches — so the sentence carrying the negation claim's exhaustiveness misstated the surface set its own evidence row establishes"
+          classification: "finding"
+          remediation: "the sentence restated to name the six surfaces the dispatch-surface row names, once each, marking them read directly, with the eleven Sweep-A and twenty-one Sweep-B hits added"
+      reviewer_note_non_finding:
+        - "S-8 and the documentation sources called the two validation-criteria-source files 'touched cards'; they are reference files under skills/, and the wording was corrected in the same pass"
+      negative_space:
+        negation: "yes — each of the six must-not-happen states maps to a requirement and to at least one criterion in both directions"
+        preservation: "yes — each of the eight at-risk behaviors carries a preservation criterion and none is unmapped"
+        negation_claim_exhaustiveness: "yes for the claim and, after the correction, for its enumeration — both sweeps reproduce exactly with every adjudication right, and the two charter-dictating sentences the sweeps miss are quoted and adjudicated"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and the cited tests-v2 surface is inside the same repo and read-only"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2837/', the scope repo's own issue store"
+      reviewer_limitations:
+        - "the issue's own prior-round validation record was not read, by the charter's instruction"
+        - "the developer directive's date was confirmed verbatim in the store but not independently dated beyond the surrounding session timestamps"
+        - "the attic and tests-v2 content were not audited beyond the quoted section 14 sentence"
+        - "the grep and diff instruments are not runnable at the tip because the change is unimplemented"
+      outcome: "artifact revised in place (two finding remediations and one noted imprecision); re-validation dispatched as round 10, full-artifact read with instrument spot-checks"
