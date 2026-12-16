@@ -298,3 +298,32 @@ spec:
         - "the transcript store's point-in-time figures grew during the review, consistent with the artifact's own caveat"
         - "the older session and part tables' figures were not re-derived"
       outcome: "artifact revised in place (one finding remediation); re-validation dispatched as round 8, full-artifact read with instrument spot-checks"
+    - round: 8
+      dispatched: "2026-12-15"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "traceability, both directions (analysis family), gap analysis (analysis family), and problem fit (analysis family)"
+          passage: "R-4's observation mechanism — the session's own reading of a dispatched unit's progress, a foreground dispatch in its own turn and a background dispatch by reading that unit's session record in the transcript store — against S-4's instrument and the edge-case set"
+          ground: "no criterion tested the element and no edge case exercised it, so a card omitting it satisfied every criterion while the abort duty was unexecutable for a background dispatch: the floor makes background dispatches asynchronous, so the session cannot observe one in its own turn, and no other live surface states this mechanism for the deck's own dispatches — the measured instance, a long reviewer dispatch that never delivered, is exactly this class"
+          classification: "finding"
+          remediation: "S-4's criterion extended with the observation mechanism as a fifth adjudicated element, with both failure forms named — the implied slot-liberation and the unstated observation — and an edge case added for a background dispatch, whose resolution states that the observation substrate rather than the session's attention is what makes the abort possible"
+        - id: "F2"
+          class: "fabricated claims (analysis family)"
+          passage: "Documentation Sources — Sweep B's scope gloss: 'the same scope as Sweep A, which is the cards, the references, the guidelines, floor.md, agents/, prompts/, and the repository README.md'"
+          ground: "the operative scope sentence and the enumeration did not describe the same set: the tracked live surface outside attic/, tests-v2/, and CHANGELOG.md also contains docs/ (four files), plugins/, reference/, and AGENTS.md, and the enumeration — the reader's guide to the negation claim's exhaustiveness — omitted them"
+          classification: "finding"
+          remediation: "the enumeration corrected to name the whole live surface: the cards and their references under skills/, the guidelines/, docs/, agents/, plugins/, prompts/, and reference/ directories, floor.md, the repository README.md, and AGENTS.md; the sweep's own conclusion is unaffected, since it did cover those files and found no charter statement"
+      negative_space:
+        negation: "yes — each of the six must-not-happen states maps to a requirement and to at least one criterion in both directions"
+        preservation: "yes — each of the eight at-risk behaviors carries a preservation criterion and none is unmapped"
+        negation_claim_exhaustiveness: "partly as the artifact stood — the sweeps' results and every adjudication reproduced exactly, but the scope gloss misdescribed the surface swept (finding F2); remediated by the corrected enumeration"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and the parent repository appears only as a read-only documentation source"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2837/', the scope repo's own issue store"
+      reviewer_limitations:
+        - "the point-in-time store figures cannot be re-derived from the live store; the stable components were verified and the artifact's growth caveat covers the rest"
+        - "the measurement dispatch's full report was not re-read"
+        - "the #2832 branch facts were verified by numstat rather than a line-by-line diff"
+        - "the grep and diff instruments are not runnable at the tip because the change is unimplemented"
+      outcome: "artifact revised in place (two finding remediations); re-validation dispatched as round 9, full-artifact read with instrument spot-checks"
