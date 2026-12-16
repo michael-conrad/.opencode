@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832 -->
 
 # Agent Floor
 
@@ -182,6 +182,17 @@ before anything else.
   correction: cease that behavior, keep working.
 
 ## Dispatched sub-agent scope
+
+Dispatch is a working mode for preserving the decision-context: the bounds
+below govern concurrency and scope, never an inline preference. Bulk,
+disposable, self-contained, survey, or evidence-gathering work dispatches
+to a scoped sub-agent by default, staying inline on such work requires
+naming the specific decision the session is holding that the material would
+serve, and the allocation principle owning these decisions is the card
+Read [Dispatch allocation](skills/dispatch-allocation/SKILL.md), which a
+session loads before deciding how such work runs, stating that decision — the
+work class and the dispatch-or-inline call — in one sentence of its own
+reasoning before the governed work starts.
 
 Scope-bounded authorization extends to dispatch — a dispatched sub-agent's
 authorization is exactly its dispatch prompt. This section also carries the

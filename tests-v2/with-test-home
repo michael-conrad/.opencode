@@ -287,6 +287,26 @@ provision_test_project() {
         echo "HARNESS_FAILURE: git clone failed for the parent project from $parent_url" >&2
         return 1
     }
+    # Checkout the same commit as the local parent checkout, so the parent's own
+    # feature-branch content — its root config, its docs — reaches the run the
+    # way the deck submodule's feature-branch commit does (the §4 checkout
+    # gate's parent-side twin; the same "push it first" contract applies: an
+    # unpushed local parent commit hard-fails the run rather than silently
+    # testing the remote's default branch).
+    local local_parent_commit
+    # The container tier has no parent checkout (the clone stands in for it),
+    # so the local parent's commit arrives as an env var, exactly as the parent
+    # remote URL does; the host tier reads it from git.
+    local_parent_commit="${TEST_PARENT_COMMIT:-}"
+    if [ -z "$local_parent_commit" ]; then
+        local_parent_commit=$(git -C "$PROJECT_DIR" rev-parse HEAD 2>/dev/null || true)
+    fi
+    if [ -n "$local_parent_commit" ]; then
+        git -C "$target" checkout -q "$local_parent_commit" 2>/dev/null || {
+            echo "HARNESS_FAILURE: could not checkout the local parent commit $local_parent_commit — the SHA is not on the parent's remote. Commit and push the parent change, then fetch and re-run the test framework. No test home is produced; refusing to run on the wrong ref." >&2
+            return 1
+        }
+    fi
     # Checkout the same commit as the local .opencode submodule to pick up
     # feature branch changes.
     local local_submodule_commit
@@ -331,6 +351,13 @@ seed_model_config() {
     fi
     local default_model="$DEFAULT_TEST_MODEL"
     local bare="${default_model#ollama/}"
+    # Served context/output limits for the seeded model entry (.opencode#2832
+    # follow-up, 2026-12-15): opencode's auto-compaction trigger is computed
+    # from the limit the client knows, so an entry without limits never
+    # compacts and a long run dies at the real context ceiling. Probed from
+    # the served model; constants are the fallback.
+    local model_ctx="" model_out=""
+    read -r model_ctx model_out <<< "$(__model_limits)"
 
     cat > "$TEST_HOME/.config/opencode/opencode.jsonc" << JSONC
 {
@@ -349,9 +376,25 @@ seed_model_config() {
         "baseURL": "http://localhost:11434/v1"
       },
       "models": {
-        "$bare": {}
+        # Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
+        # compaction trigger is computed from these, so an entry without them
+        # never compacts (probe of the served Modelfile values).
+        "$bare": { "limit": { "context": $model_ctx, "output": $model_out } }
       }
     }
+  },
+  "compaction": {
+    # Compaction settings (.opencode#2832 follow-up, 2026-12-15): the
+    # auto-compaction trigger is computed from the limit the client knows
+    # (context − max(15% of context, 16k free)), so it is the served limits
+    # above that arm it. "auto" keeps it firing; "prune" keeps a
+    # tool-output-heavy working set (a dispatched unit's own reading) inside
+    # the window instead of crowding it. "prune" is deprecated in the live
+    # schema (https://opencode.ai/config.json) and has no equivalent knob
+    # there — the current "keep"/"buffer" forms set retention budgets, not
+    # output pruning — so the exercised boolean stays.
+    "auto": true,
+    "prune": true
   },
   "permission": {
     "external_directory": {

@@ -472,6 +472,11 @@ CLSDIGEST
     local cls_home="$PARENT_REPO_DIR/tmp/classifier-home-$(date +%Y%m%d-%H%M%S)-${poll}-$$"
     mkdir -p "$cls_home/.config/opencode" "$cls_home/workdir" "$cls_home/.cache" "$cls_home/.local/share" "$cls_home/.local/state"
     local bare="${model#ollama/}"
+    # Served context/output limits for the seeded model entry (.opencode#2832
+    # follow-up, 2026-12-15): the classifier's own sessions run against the
+    # same served window, and an entry without limits never compacts.
+    local model_ctx="" model_out=""
+    read -r model_ctx model_out <<< "$(__model_limits)"
     cat > "$cls_home/.config/opencode/opencode.jsonc" <<JSONC
 {
   "\$schema": "https://opencode.ai/config.json",
@@ -489,9 +494,25 @@ CLSDIGEST
         "baseURL": "http://localhost:11434/v1"
       },
       "models": {
-        "$bare": {}
+        # Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
+        # compaction trigger is computed from these, so an entry without them
+        # never compacts (probe of the served Modelfile values).
+        "$bare": { "limit": { "context": $model_ctx, "output": $model_out } }
       }
     }
+  },
+  "compaction": {
+    # Compaction settings (.opencode#2832 follow-up, 2026-12-15): the
+    # auto-compaction trigger is computed from the limit the client knows
+    # (context − max(15% of context, 16k free)), so it is the served limits
+    # above that arm it. "auto" keeps it firing; "prune" keeps a
+    # tool-output-heavy working set (a dispatched unit's own reading) inside
+    # the window instead of crowding it. "prune" is deprecated in the live
+    # schema (https://opencode.ai/config.json) and has no equivalent knob
+    # there — the current "keep"/"buffer" forms set retention budgets, not
+    # output pruning — so the exercised boolean stays.
+    "auto": true,
+    "prune": true
   },
   "permission": {
     "external_directory": {
@@ -2079,6 +2100,27 @@ behavior_run() {
             }
             git -C "$attempt_workdir" config user.email "test@test.dev"
             git -C "$attempt_workdir" config user.name "Test"
+        fi
+
+        # Pin to the local parent's commit (the parent-side checkout gate): the
+        # clone carries the remote's default branch, so without this a parent's
+        # own feature-branch content — its root config, its docs — never reaches
+        # the run, and the run silently executes under something other than what
+        # the parent has locally. The container tier has no parent checkout (the
+        # clone stands in for it), so the commit arrives as TEST_PARENT_COMMIT —
+        # the same way the parent remote URL arrives as TEST_PARENT_REMOTE_URL.
+        # The push-first contract applies: an unpushed local parent commit fails
+        # the run rather than letting it proceed on a substitute ref.
+        local local_parent_commit
+        local_parent_commit="${TEST_PARENT_COMMIT:-}"
+        if [ -z "$local_parent_commit" ]; then
+            local_parent_commit=$(git -C "$PARENT_REPO_DIR" rev-parse HEAD 2>/dev/null || true)
+        fi
+        if [ -n "$local_parent_commit" ]; then
+            git -C "$attempt_workdir" checkout -q "$local_parent_commit" 2>/dev/null || {
+                echo "FATAL: could not checkout the local parent commit $local_parent_commit — the SHA is not on the parent's remote. Commit and push the parent change, then fetch and re-run the test framework. No test home is produced; refusing to run on the wrong ref." >&2
+                exit 1
+            }
         fi
 
         # Pin to local submodule commit so test agent sees feature branch changes.
