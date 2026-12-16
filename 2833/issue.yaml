@@ -1,0 +1,8 @@
+title: '[BUG] local-issues store: record bodies can silently diverge from ticket identity,
+  and manual tracker closures never sync back'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-16T14:50:24+00:00'
+updated_at: '2026-12-16T14:50:24+00:00'
