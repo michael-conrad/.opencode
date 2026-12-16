@@ -325,6 +325,18 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    (Read [the validation-standards reference](../spec/references/validation-standards.md))
    — so a session emitting validation records does not create the next
    finding.
+   The class additionally names the spec-staleness class: a spec artifact
+   whose operative provision diverges from the known operative truth of the
+   work the artifact governs — including a mid-implementation behavior delta
+   recorded outside the artifact — is a record-content defect, repaired on
+   discovery in the same workflow, in place, never reported-and-waited; the
+   repair restores consistency with the operative truth the delivered work
+   itself established, while a new or changed operative requirement on a
+   delivered record keeps the delivered-record gate's naming authority — the
+   repair class never bypasses that gate. The class's mechanics are the spec
+   card's operative-truth amendment duty
+   (Read [the spec skill](../spec/SKILL.md)) —
+   this class names and routes the defect; it restates no mechanics.
    Repair procedure: mechanical content repairs — the validator's
    whole named taxonomy, not a syntax-only subset — dispatch per file to a
    sub-agent under the dispatch-scope doctrine; each repair preserves the
