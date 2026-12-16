@@ -2,7 +2,7 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; deferred-without-follow-up ≡ discarded ≡ lost, .opencode#2845; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -126,6 +126,8 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
     never silently absorbed or silently added. An unimplementable criterion
     produces BLOCKED with the root
     cause; the criterion itself is never modified to admit the implementation.
+    Work deferred without a follow-up spec is the
+    same as discarded — lost.
 11. **Behavioral evidence goes through the harness.** Evidence for a behavioral
    SC is produced only by the `tests-v2` behavioral harness when the
    deliverable lives in the deck repository — load the
