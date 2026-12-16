@@ -15,3 +15,7 @@ comments:
     at the tracker-assigned number (create --number); mirror-absent defect repaired
     on discovery (§7).'
   timestamp: '2026-12-16T14:54:53+00:00'
+- type: stakeholder
+  body: Delivered via .opencode#2840, verified MERGED into main 2026-12-16; SC-1..SC-11
+    verified PASS. Remote closure synced same day.
+  timestamp: '2026-12-16T18:01:27+00:00'
