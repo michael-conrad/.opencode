@@ -1,9 +1,11 @@
 title: '[SPEC] local-issues store: body-identity enforcement on the update path and
   re-surfacing tracker-state divergence until reconciled'
-status: open
+status: closed
 labels:
 - spec
 body: ''
 created_at: '2026-12-16T14:50:24+00:00'
-updated_at: '2026-12-16T15:34:20+00:00'
+updated_at: '2026-12-16T18:01:25+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2833
+closed_at: '2026-12-16T18:01:25+00:00'
+close_reason: completed
