@@ -706,3 +706,23 @@ entries:
       - class: "harness-side observation (recorded, not a criterion finding)"
         ground: "the harness's semantic monitor halted every run at the R-13 classifier-dispatch infra ceiling (three consecutive classification-dispatch failures); the monitored run itself continued and completed (exit 0, both sessions idle=succeeded, deliverables written) — the determination records run_path=monitor-abort"
     remediation: "none outstanding at this tip; the deck and store changes for the in-flight integration half (R-17/S-17/I-17) and the unit's context bound (R-1(d)) are landed and recorded"
+
+  - round: 18
+    date: "2026-12-15"
+    reviewer: fresh-context reviewer dispatch (general class), no prior context on the work or any earlier review round (ses_d83fa84acffeIDFyTt1L2nNlGQ)
+    verdict: PASS
+    scope: "amendment #4 + R-17/S-17/I-17 at the PR-shaped deck tip 462e350af — the full criteria set S-1...S-17, with the two behavioral criteria consumed as their recorded clean-room verdicts and the three instruments re-run read-only at the tip"
+    findings:
+      - class: "commit-record inaccuracy — the receipt the change record offers for the evidence's tip binding"
+        criterion: "S-8 / S-9 evidence binding"
+        ground: "the commit body claimed 'the only file that differs is tests-v2/AGENTS.md, whose section 5 paragraph gained one clause'; two files differ (AGENTS.md and a comment in docker-harness.sh), and the AGENTS.md delta is larger than one clause"
+        classification: "finding — non-blocking (the omitted delta is comment-only; the governing surfaces remain blob-identical, so the consumed verdicts still bind)"
+      - class: "documentation accuracy — derived figure off by one"
+        criterion: "none — outside the criteria set"
+        ground: "the hazard note stated '131072 - max(19661, 16000) = 111411'; opencode's shipped formula gives floor(131072 * 0.15) = 19660 and a threshold of 111412 — verified live against upstream source and re-verified independently in this session"
+        classification: "finding — non-blocking (one token of rounding; the hazard's conclusion and remediation unaffected)"
+      - class: "repository-convention observation"
+        criterion: "none — outside the criteria set"
+        ground: "no CHANGELOG.md entry accompanies the change; the six most recent comparable deck commits likewise add none"
+        classification: "observation — recorded for the developer's judgment, not a gate failure"
+    remediation: "both factual findings remediated: the figure corrected to 111412 in the harness guide, the store's research card, and the companion PR body; the change record's tip-delta passage rewritten to name both differing files. The deck commit amended (462e350af -> f4bfb3868), the instruments re-run clean at the amended tip, and the governing surfaces re-verified blob-identical to the tested tip 4ba8d0ea8, so the S-8/S-9 verdicts still bind"
