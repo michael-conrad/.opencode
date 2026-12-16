@@ -363,3 +363,24 @@ spec:
         - "the attic and tests-v2 content were not audited beyond the quoted section 14 sentence"
         - "the grep and diff instruments are not runnable at the tip because the change is unimplemented"
       outcome: "artifact revised in place (two finding remediations and one noted imprecision); re-validation dispatched as round 10, full-artifact read with instrument spot-checks"
+    - round: 10
+      dispatched: "2026-12-15"
+      verdict: "PASS"
+      findings: []
+      negative_space:
+        negation: "yes — each of the six must-not-happen states maps to a requirement and to at least one criterion; R-1's further prohibition, the not-a-universal-number constraint, is covered by S-16"
+        preservation: "yes — each of the eight at-risk behaviors carries a criterion, and the remaining content of all four touched files sits inside the scoped diff instruments"
+        negation_claim_exhaustiveness: "yes — both sweeps reproduced exactly with every adjudication correct, the two charter-dictating surfaces outside the sweeps' forms were read and adjudicated as stated, the coverage rule and its limit are stated, and no live non-markdown surface carries a charter"
+      repo_boundary:
+        scope_containment: "yes — every path in the change's touched set sits under the '.opencode' session-init prefix, and no second repo's prefix is touched"
+        home_containment: "yes — the spec is filed at '.opencode/.issues/2837/', the scope repo's own issue store"
+      consistency:
+        requirement_criterion_coverage: "yes in both directions, with element-level coverage confirmed for every requirement clause"
+        numbering: "yes — every id referenced in prose exists in the tables"
+        counts: "yes — every prose count matches its table"
+        touched_file_list: "yes — it matches the requirement set's actual scope"
+        layout: "yes — the preamble carries exactly the standard's six bold fields in order, the sections are present, the cost frame covers all sixteen criteria, and the completion gate names the full set"
+      reviewer_limitations:
+        - "the change is unimplemented, so the diff-based and grep-based instruments cannot be executed at the tip; the base-content facts the criteria rest on were checked instead"
+        - "the transcript-store figures are point-in-time on a live store, and the reviewer's re-run returned a larger population and distribution exactly as the artifact's caveats predict, with every qualitative claim still holding"
+      outcome: "zero-finding verdict — the loop's clean exit; the artifact stands for the developer's approval gate"
