@@ -3,6 +3,69 @@ title: 'tooling: consuming repos'' lint/typecheck gates report pre-existing reds
 status: open
 labels:
 - needs-approval
-body: ''
+body: '## Summary
+
+
+  In an authorized PR cycle in a consuming repo (algonquian-library, opencode session
+  2026-12-05), the structural gates (`uvx ruff check src/ test/` — 24 errors, 42 files
+  would reformat; `uvx pyright src/` — 2 errors in `src/pdf_render/leafmap.py`) reported
+  red on trunk (9b46cb5) AND on the feature branch, with no deck step surfacing them:
+  the pre-implementation "baseline" step and the suite-green gate both only ran pytest
+  tiers, so the agent recorded a "green baseline" over a red structural state, then
+  filed a PR carrying it. Failures pre-dating the session are also passed through
+  unless the agent independently re-reads the PR card''s `#2553` rule — nothing mechanical
+  routes the encounter to the [BITROT] filing.
+
+
+  ## Environment
+
+
+  - opencode version: 2.3.0 (session report registered 2.2.7 at session start)
+
+  - OS: Linux 6.8.0-147-generic (x64)
+
+  - Terminal: Unavailable (terminal env vars not set)
+
+  - Shell: /bin/bash
+
+  - Install/channel: latest
+
+  - Active plugins: ./plugins/vacuum-retention; hooks .opencode/hooks/ pre-commit
+  + pre-push (both ok)
+
+
+  ## Reproduction
+
+
+  1. In a consuming repo whose trunk carries ruff/pyright reds (e.g. algonquian-library
+  @ 9b46cb5: `uvx ruff check src/ test/` → "Found 24 errors"; `uvx pyright src/` →
+  "2 errors, 0 warnings"), start a session.
+
+  2. Run the pre-implementation baseline as prescribed (smoke tier: `uv run pytest
+  test/`) → 90 passed; the agent records "baseline green".
+
+  3. File a PR per the git-workflow-pr checklist → structural-gate reds never block,
+  never get mechanically dispositioned; the agent''s first reading disposed them as
+  "advisory, pre-existing" and filed the PR anyway (this session: PR #121, later remediated).
+
+
+  ## Expected Behavior
+
+
+  Baseline and suite-green evidence includes the structural gates, and a red structural
+  gate on trunk mechanically routes to a filed defect/BITROT ticket at filing time
+  (ownership-resolved, remote-first) instead of surviving as an agent-judgment pass-through.
+
+
+  ## Actual Behavior
+
+
+  Failing structural gates on both trunk and feature branch; agent judged them "pre-existing/advisory"
+  and proceeded twice; the regression surfaced only via developer review. No filing
+  occurred until the developer prompted for it.
+
+
+  '
 created_at: '2026-12-16T14:27:50+00:00'
-updated_at: '2026-12-16T14:27:50+00:00'
+updated_at: '2026-12-16T14:27:52+00:00'
+remote_url: https://github.com/michael-conrad/.opencode/issues/2819
