@@ -383,3 +383,26 @@ filing:
   dirty_pointer_disposition:
     pointer: "the deck checkout is at the branch tip f4bfb3868 while the parent records b1b725e9c"
     disposition: "not included — the submodule-PR ordering gate (a parent PR carries the pointers the submodule's trunk carries) and the squash-merge fact (f4bfb3868 will not exist on the deck's trunk after the deck PR merges) both forbid recording it; the parent's pointer names the deck's current trunk tip, and it advances to the deck's merged tip after the deck PR merges, with that tip's own hash-permanence tag"
+
+# ---------------------------------------------------------------- pass 13 (the developer's scope correction, the withdrawal, and the re-grounded change)
+pass13_scope_correction:
+  developer_statements:
+    - "2026-12-15: \"why are there mutliple PRs open in violation of deck policy? file a regression bug fix for this.\""
+    - "2026-12-15: \"I did not authorize changing the parent repo's anything\""
+    - "2026-12-15: \"that is not in scope for .opencode/ - the only change was to be done to the *test* env specific opencode.jsonc file which lives in the test repo's root\""
+    - "2026-12-15: \"the instruction was to update the test repo framework to update the test environments specific opencode.jsonc file to have the new /compression settings\""
+  withdrawal:
+    what: "the consumer-side implementation of the compaction settings - the parent repository's root opencode.jsonc (the always-loaded card instruction, the served model limits, compaction pruning) and its submodule pointer bump - carried no authorization; the authorized surface was the test environment's own configuration, which the test repo framework writes"
+    action: "parent PR michael-conrad/opencode-config#382 closed unmerged with a closing comment recording the reason; the parent repository's working tree returned to its trunk (main at 906a2cd29, the root config removed, the feature branch left unmerged)"
+    untouched: "the parent repository's trunk was never modified - no commit of this work ever reached main; the branch's one commit (75be9266) is the only carrier of the withdrawn content"
+    gated_action_not_taken: "the feature branch's deletion is a gated action the developer's statement does not name, so the branch remains (local and remote) and the decision is reported"
+    consequence_for_the_evidence: "the recorded behavioral runs' test project carried the parent's then-branch root config - the always-loaded card instruction among it - which no longer exists; the behavioral criteria are therefore re-executed at the amended tip in the corrected environment (the parent at its trunk, the test environment's own configuration carrying the compaction settings)"
+  regrounded_change:
+    requirement: "R-18 / S-18 (the spec's amendment #5) - the test repo framework's seeders write the compaction settings into the test environment's own opencode.jsonc: the seeded model entry declares the served limit.context / limit.output (probed through __model_limits() in default-model.sh, the Modelfile's PARAMETER values as the fallback) and the config carries the compaction block (auto, prune)"
+    plan_item: "I-18"
+    implementation: "deck commit 0a58870d9 - the authored-then-reverted seed-limits change (89e494864) and its revert (2163bdf2e) are reinstated in the squashed tree, with the compaction settings added and tests-v2/AGENTS.md section 5's hazard paragraph rewritten from 'not applied' to 'resolved'"
+    verification: "the probe answers live with the served values (131072 / 65536); the rendered seeded config parses and carries the limits and the compaction block; the trigger lands at 131072 - max(19660, 16000) = 111412; bash -n clean on all three touched scripts; reference-integrity PASS (84 files); uv run pytest 247 passed / 8 deselected; skildeck lint 0 findings"
+    spec_plan_revision: "the store's spec and plan carry amendment #5 - the spec's preamble entry 10, R-18, S-18, section 2's exclusion, the user-intent bullets, R-16's observed instance, S-16's wording, and the 18-18 traceability count; the plan's I-18, section 4's chain note, section 6's trace row, section 7's fact checks, and section 10's revision record"
+  regression_record:
+    number: 2839
+    correction: "the record's facts corrected in place after the developer's statements - the second PR's surface was authorized by nothing; its third defect added (the floor's repository-level target binding does not bind an operation to a surface the developer's utterance names) with R-9 and S-10 added to own it; the prior requirement and criterion letters unchanged; the remote body reconciled in the same workflow"
