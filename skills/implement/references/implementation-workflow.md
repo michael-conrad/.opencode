@@ -10,6 +10,14 @@ benefits from a clean-room dispatch — judgment, not ritual.
 
 ## Pre-implementation
 
+The pre-implementation baseline gate fires at implementation boundaries only:
+at implementation start, before every mid-cycle change, and at the
+post-implementation/PR boundary — never before read-only stages. A baseline
+surfaced during a read-only stage (brainstorm/explore, spec creation,
+investigation, artifact reading) is diagnostic context recorded with that
+stage's artifacts; it MUST NOT block that stage's work, because a read-only
+stage cannot change a test outcome.
+
 | Step | How | Purpose |
 |------|-----|---------|
 | baseline | run the smoke tier (plus regression for the target area); record results | confirm a green baseline — a failing baseline is a defect to report, not code around |
