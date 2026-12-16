@@ -69,7 +69,7 @@ model entry, probed live so they cannot drift:
 `POST /api/show` → `parameters.num_ctx` (131072) and `parameters.num_predict`
 (65536). opencode's schema (v2.4.4, `https://opencode.ai/config.json`)
 accepts `limit: {context, output}` (both required) per model entry. Effect:
-compaction trigger moves to `131072 − max(19661, 16000) = 111411` — below the
+compaction trigger moves to `131072 − max(19660, 16000) = 111412` — below the
 observed first `length` finish (129505) — so the run compacts instead of
 dying. Fallback to declared constants when the probe fails.
 
