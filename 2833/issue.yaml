@@ -1,9 +1,10 @@
-title: '[BUG] local-issues store: record bodies can silently diverge from ticket identity,
-  and manual tracker closures never sync back'
+title: '[SPEC] local-issues store: body-identity enforcement on the update path and
+  re-surfacing tracker-state divergence until reconciled'
 status: open
 labels:
+- spec
 - needs-approval
 body: ''
 created_at: '2026-12-16T14:50:24+00:00'
-updated_at: '2026-12-16T15:13:17+00:00'
+updated_at: '2026-12-16T15:18:29+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2833
