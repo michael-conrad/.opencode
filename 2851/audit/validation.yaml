@@ -467,4 +467,25 @@ cycles:
       grounds: the intent, scope, and requirement coverage were sound at every cycle; what failed was the artifact's structure — a requirement set with eleven mutually-referencing provisions, no shared vocabulary, and no defined evaluation point
       actions: the artifact rewritten at the artifact level — a Definitions section supplying the two terms the criteria used without definition (the changed tip, the deciding stage); the requirement set reduced from fifteen to eleven by merging the cap with its dispatch route, the prohibition list with its carve-out, and the charter with the dispatch prompt; the stale-copy requirement removed as a separate provision and folded into the criterion that observes it; every criterion assigned to the verify stage by the shared definition rather than by per-criterion annotation
       net_accounting: requirements fell from fifteen to eleven; criteria fell from twenty-nine to twenty-four; no requirement's subject was dropped, and every cycle-20 finding is closed by the rewrite rather than by a patch
+  - cycle: 21
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: traceability
+        location: SC-21; Traceability row R-10
+        ground: SC-21 asserted the stale-copy prohibition that no requirement stated, and R-10 states neither that prohibition nor the file-set fact SC-21 observes
+        remediation: the stale-copy prohibition added to R-3's own text, where the relocation's completeness belongs; SC-21 moved to R-3's row; R-10's row reduced to SC-22 and SC-24
+      - class: untestable-criterion
+        location: R-3's dangling-reference clause; SC-4; SC-5
+        ground: no criterion asserted the clause requiring the Fabricated-claims family's reference to the exhaustiveness question to be removed — SC-4 covered the Negative-space section and SC-5 the family's conditioning basis
+        remediation: SC-25 added for that clause and mapped to R-3
+      - class: blast-radius
+        location: R-9's enumeration; SC-20; SC-21; Documentation Sources enumeration row
+        ground: the recorded sweep's scope was described in prose that did not match the command's actual coverage, and the deck's other content trees — agents/, docs/, plugins/, prompts/, tests-v2/, and the excluded attic/ and node_modules/ — were neither enumerated nor evidenced
+        remediation: the live content trees enumerated by path in the Definitions section, in SC-20 and SC-21, and in the Documentation Sources row, with the excluded trees' match counts recorded
+      - class: internal-contradiction
+        location: R-1; R-2; the artifact's own Documentation Sources
+        ground: the artifact claimed its own authoring was bound by R-1, while its sourcing recorded reads of four files that no requirement named — the work card, the verify card, the skill-creator card, and the git-workflow-pr card
+        remediation: R-1's in-scope set extended to the files the spec's own Dependencies section names, and R-2's prohibition given the matching carve-out; the self-binding claim now matches the sourcing
+    artifact_state: post-cycle-20-remediation, with the stale-copy prohibition located in R-3, the dangling-reference clause given its own criterion, the live content trees enumerated by path, and the self-binding claim reconciled to the sourcing (the criterion set renumbered to twenty-five)
 
