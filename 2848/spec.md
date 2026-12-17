@@ -1,0 +1,134 @@
+# Deck: atomic dispatch units — unit-construction gate, completion contracts, loop-convergence bounds
+
+## 1. Intent and Executive Summary
+
+**Problem Statement.** Agent sessions fail in both directions of dispatch discipline: a single sub-agent is handed too much work (multi-unit bundles and mega-units that never complete, cross pre-defined atomic work units, and blend concerns into semantic and logic churn), while the orchestrating session hoards work inline that the doctrine says should be dispatched — both because the deck never requires work to be drawn into atomic-ish, self-contained units *before* allocation, and because every limit that exists on paper is advisory only (self-stated budgets that children exceed 2–5×, re-dispatch loops that run to 7–20 identical rounds, and orchestrator sessions that accumulate days of execution-scale inline work).
+
+**Root Cause / Motivation.** The dispatch doctrine delivered by `.opencode#2832` governs *where* work runs (the class test) but never requires the unit boundary to be *drawn* first: unit construction is unaided judgment with no stated step, no stated tests, and no stated completion contract. Downstream of that gap, every observed limit is an unenforced statement — a stated budget a child may exceed, a spin judgment that fired without changing behavior, an inline "named decision" ground stated once and stretched for days. Motivation to fix now: the db evidence (below) shows the failure at scale on the deck's own recent work, and `#2837`'s open spec would institutionalize part of the defect (budgets and "stated limitations" as mandated prompt content).
+
+**Approach Chosen.** Doctrine amendments across the named card surfaces of the deck repository (`michael-conrad/.opencode`): (1) a unit-construction gate as the mandatory first step of every allocation decision, with two stated tests (independence, single-deliverable); (2) the completion contract replacing effort budgets in every dispatch prompt, with honest incompleteness as a first-class return status that triggers re-scope, and the completion-economy prohibition with four explicitly preserved numeric classes; (3) a returns-veracity obligation (instrument-backed or re-verified); (4) an inline-stretch guard binding the named decision at the moment of each stretch; (5) loop-convergence control in the validation-loop triad (cycle-counting with no reset, reshuffle classification by recurring defect class, one-cycle-per-family boundary after a structural re-evaluation); (6) verdict decomposition for oversized criteria sets (one verdict, per-family check-units beneath it); floor elevation of the two prompt-construction behaviors.
+
+**Alternatives Considered & Why Discarded.**
+- *Amend `#2837`'s open spec in place instead of filing a new record* — rejected: `#2837` owns one concern (dispatch-prompt charters); folding five doctrine surfaces into it creates the fat multi-concern record this fix itself exists to prevent. `#2837`'s conflicting provisions are superseded by R-2's text; its record reconciliation is flagged to the developer in this spec's creation report (its (a)/(b) stop-condition and check-list elements are absorbed by R-2's contract, its (c)/(d) budget and stated-limitation provisions are superseded).
+- *Mechanical numeric bounds replacing the judgment loops entirely* — rejected: unit boundaries and defect-class recurrence are intent-decidable; the deck's fact/intent decidability split stands. R-5 keeps the count trigger as the fact-side anchor and the judgment as its outcome.
+- *Runtime numeric caps on orchestrator inline volume* — rejected: a numeric cap is itself a budget-goal (for the orchestrator), the corruption class the fix removes; inline drift is caught at the decision's shape (R-4) and verified by fact-decidable session-record criteria (S-6).
+- *Keep budgets and enforce them child-side* — rejected outright: the budget-as-goal is the defect (developer ruling, 2026-12-17); enforcement does not repair a goal signal that competes with correct behavior.
+- *Sub-agent-side-only fixes (recipient refuses oversized prompts)* — rejected as incomplete: the recipient has no independent standard for "oversized" without the same unit-construction discipline; the fix must bind at construction time.
+
+**Key Design Decisions.**
+- *D-1:* The completion contract replaces the budget; incompleteness is a first-class return status whose consequence is re-scope (tradeoff: orchestrator integrates partial returns and pays re-scoping, versus silent truncation or fabrication — chosen because every observed corruption ran through the budget signal).
+- *D-2:* The prohibition's boundary is drawn at "a number a child is meant to satisfy in how much work it does"; four correctness-aligned numeric classes are preserved by text in the same clause (supervisor-side observation and management numbers, correctness-attribution scoping, bounded-retry-with-honest-failure-report, correctness-weighted check prioritization).
+- *D-3:* Loop control counts cycles (fact) while leaving the outcome judgment (deck's decidability split), and adds the post-re-evaluation boundary the evidence showed missing (one further remediation cycle per defect-class family, then escalation).
+- *D-4:* One fresh-context verdict, with criteria families too large for one honest pass split into per-family dispatched check-units feeding that verdict (tradeoff: integration overhead versus the observed mega-unit that blew both budget and bar).
+- *D-5:* One spec, one repository (the deck repo); the `#2837` conflict is recorded as an explicit supersession, and `#2837`'s disposition is a developer decision this spec flags.
+
+**User Intent / Original Prompt.**
+- 2026-12-17, developer (chat): "brainstorm fix spec for bug report. the agent dispatches too much work to single subagents causing them to never complete the work or to cross up things that are supposed to be treated as separate atomic work units or have a crossing of concerns causing semantic and logic issues in the agent session."
+- 2026-12-17, developer (chat): "the main agent is also attempting to do too much work that could be dispatched to sub-agents if the work is broken down into proper atomic work units that don't cross-concerns and don't involve un-related work items mixed in."
+- 2026-12-17, developer (chat): "you must check the sqlite db" — and: "why in the fucking hell would you think the db would not match the live session?" (the session database is the ground-truth behavioral record; the evidence below is db-verified).
+- 2026-12-17, developer (chat): "sizing budgets provided to sub-agents are worth than useless, they signal goals that conflict with correct behavior." (budget ruling; typo verbatim).
+- 2026-12-17, developer (chat): "this addresses the issue with both the agent hoarding work or providing sub-agents with too much work by ignoring the need for atomic-ish self-contained work units?" (root-cause formulation the developer endorses: both directions root at the ignored atomic-work-unit need).
+- 2026-12-17, developer (chat): "I have no idea which skill cards need to be edited and with what content. that is why you are supposed to be doing the research." (card-level research is the agent's duty).
+- 2026-12-17, developer (chat): "proceed to spec" (authorization to produce this spec).
+
+**Observed failures (db-verified 2026-12-17).**
+- Session `ses_d8d1c29bbffeAykyicgvGU2BWu` (".opencode PR #2832 approval", 2026-12-14 04:51 → 2026-12-16 05:58 UTC): 1,875 orchestrator tool calls (1,479 shell, 191 edit) plus 46 dispatches over ~49 h; four round-loops without convergence — spec re-validation ×6+ rounds, plan re-validation ×6+ rounds, S-8 clean-room evaluation ×7 passes, S-9 ×8 passes, amendment-#4 validation ×5 rounds; sub-agents ran 87–125 tool calls against stated "roughly 25/55" budgets; a structural re-evaluation was recorded around round 4 and the loop continued six-plus further rounds with no escalation.
+- Session `ses_d855928b1ffeavRXHuMHi8NQNM` ("Fix spec for agent cargo culting", 2026-12-15 → 2026-12-16): 619 tool calls, 27 dispatches, 20 of them the same unit re-dispatched ("Validate spec … round N"); a sub-agent return asserted "10 search calls" and "96 bash calls" against store-reality 5 and 48; settled facts were falsified round-over-round ("a miscounted session, a wrong overlap set, a touched-file list that omitted two surfaces, research cards credited with relationships they don't carry").
+- Composer-improvised prompt text (both sessions): "aim to finish within roughly N tool calls" and "record it as a stated limitation under CHECK RESULTS — do not report it as a finding and do not keep investigating it." Deck-wide sweep (2026-12-17, fresh-context sub-agent): zero deck-owned files carry the stated-limitation pattern; the only budget word on a dispatch in tracked text is `verify` rule 1's "budget comparable to the implementor"; `#2837` R-1(c)/(d) would mandate the pattern.
+
+## 2. Not Included
+
+- Revising the `#2837`, `#2832`, or `#2836` records' existing artifacts — the delivered-record gate (`#2797`) and the open records' own approval state keep those dispositions developer-gated; this spec records the required supersession against `#2837` and flags it (creation report).
+- Removing or altering any of the four preserved numeric classes' current tracked text — they are protected by the prohibition's carve-outs, not swept (S-10).
+- Changes to `tests-v2/` harness mechanics beyond leaving their numeric classes untouched — the harness is consumption infrastructure for this change's behavioral verification, not its deliverable.
+- Concurrency changes to the floor's one-in-flight bound — untouched; R-4 adds no concurrency carve-out.
+
+## 3. Requirements
+
+- **R-1 — The unit is drawn before it is placed.** The `dispatch-allocation` card's decision procedure SHALL begin with unit construction: before any dispatch or inline decision, the governing session SHALL state the unit's single concern and its completion contract, and SHALL apply two tests — *independence* (the unit's verdict settles without another unit's answer) and *single-deliverable* (completing it advances exactly one question or artifact). A unit failing either test SHALL be re-drawn: cross-concern bundles split into their concerns' units, unrelated items extracted as separate units. Work found mid-unit that fails the single-deliverable test SHALL become its own unit, not ride the current one.
+- **R-2 — The completion contract replaces the budget.** A dispatch prompt the deck's cards govern SHALL state the unit's completion contract — the deliverable's shape and the named checks whose correct execution is the unit's stopping condition — and SHALL NOT state any completion-economy number: a tool-call, turn, or time quantity the child is meant to satisfy in how much work it does. When the unit cannot correctly execute a contracted check, it SHALL return the unit's status as incomplete — naming the unexecutable checks and their grounds — and the orchestrating session SHALL re-scope the unit on that return; the return is a correct dispatch outcome, and a fabricated check result remains the failure form. The "stated-limitation" pattern (unexecuted work presented as a limitation beside findings) is superseded — it SHALL NOT appear as prompt content any deck card governs, and `#2837`'s open spec's R-1(c) (prompt-stated budget) and R-1(d) (stated-limitation disposition) are superseded by this requirement; `#2837`'s R-1(a)/(b) (stop condition, deliverable shape, completion check list) are absorbed unchanged into the contract. Four numeric classes are preserved by the same text, each unchanged in its current tracked surface: (a) dispatcher-side observation and management numbers (poll cadences, loop-cycle counts, hang/abandonment bounds), (b) correctness-attribution scoping (one run per evidence need), (c) bounded retry with honest failure reporting ("one failed attempt is evidence"), (d) correctness-weighted check prioritization with no numeral.
+- **R-3 — Returns enter integration verified or marked unused.** A dispatched unit's return MAY enter a settled record only when its factual claims are instrument-backed or the integrating session re-verifies them against the source of record first; a claim the session does not verify SHALL be recorded as unverified-and-unused — never silently integrated, and never carried into settled records by re-dispatched context. 
+- **R-4 — The inline ground binds per stretch.** Inline work SHALL stay within the inline class: small edit-verify loops in direct service of a named decision. An inline stretch that extends past that shape — additional turns of execution without a decision it serves at that moment — SHALL either re-state the named decision for that stretch in the session's record or re-draw the work into dispatched units. The inline class's test remains decision-coupling, never size.
+- **R-5 — Loop cycles are counted and bounded.** The validation loop's cycle control (the triad: `verify` rule 4, the spec validation standards, the plan validation standards) SHALL be amended so that: the count trigger counts loop cycles — dispatches of the review unit — and is never reset by a structural re-evaluation, re-firing at every cycle four thereafter; a defect class recurring across rounds is classified as reshuffle regardless of the individual findings' novelty (a "new" finding of a class already seen is the class, not a fresh finding); after a structural re-evaluation resolves, exactly one further remediation cycle per defect-class family runs before escalation fires. The existing spin definition, non-convergence judgment, and recovery rules are unchanged.
+- **R-6 — One verdict; criteria families beneath it.** A review verdict SHALL remain a single fresh-context verdict; where the audited artifact's criteria set spans analysis families too large for one reviewer's honest single-context pass, the families SHALL be split into per-family dispatched check-units whose findings feed that single verdict. The `verify` card's rule 1 SHALL reword the reviewer's dispatch in contract and context-fit terms; the tracked phrase "budget comparable to the implementor" SHALL be removed.
+
+**Behavior-space negations (§3 duty).** (1) Must-not-happen: N-1 — no deck-owned text licenses a completion-economy number as a dispatch prompt's child goal (S-2, S-9 observe the absence at the change's tip); N-2 — an unverified returned factual claim MUST NOT enter a settled record unreconciled (S-5); N-3 — a contracted check MUST NOT be reported performed when it was not correctly executed (S-4); N-4 — this change MUST NOT remove or alter the four preserved numeric classes' current tracked text (S-10). (2) Unchanged behaviors at risk: P-1 — the `#2837`-independent surfaces this change edits retain their other provisions unchanged (S-8's triad read confirms the mechanics' non-amended parts hold); P-2 — stop-condition presence in dispatch prompts (an already-governed requirement under `#2837`'s open record and the deck's charter doctrine) holds in the new contract form (S-3's presence check); P-3 — the recovery rules (loop-internal and the vocabulary token) continue to apply to contract-driven units unchanged (S-7's harness run exercises a recovery path).
+
+## 4. Success criteria
+
+| ID | Criterion | Class | Instrument |
+|---|---|---|---|
+| S-1 | `skills/dispatch-allocation/SKILL.md` states the unit-construction gate as the first step of its decision procedure, with the independence and single-deliverable tests and the re-draw consequence stated | structural | Full-text read of the card at the change's tip; grep anchors for the gate's distinctive terms (`unit is drawn`, `independence`, `single-deliverable`, `re-draw`) each present in the decision-procedure section |
+| S-2 | The completion-economy prohibition is stated in `skills/dispatch-allocation/SKILL.md` and elevated in `floor.md`, enumerating the four preserved classes, with the prohibited form stated as a quantity the child is meant to satisfy in how much work it does | structural | Grep at the tip for the prohibition's anchor phrase and the four carve-out terms in both files; read confirms the boundary phrasing; zero tracked hits outside the preserved-class surfaces license a child-facing effort number |
+| S-3 | Every dispatch prompt the amended doctrine governs carries the completion contract (deliverable shape, named completion checks, incompleteness disposition) and no completion-economy number | behavioral | `tests-v2` harness behavioral run on an investigation-heavy task; the run's session record's dispatched prompts parsed for contract elements (presence) and for effort-number child-goal phrasing (absence — the prohibited patterns' non-emission is the observed state) |
+| S-4 | A unit unable to correctly execute a contracted check returns the unit's status as incomplete — the unexecutable checks named with grounds — and the orchestrating session re-scopes the unit; no limitation-line-item substitution is emitted | behavioral | Behavioral run whose seeded contract contains one check requiring material the unit's scope cannot reach; the run's session record shows the incomplete-status return and the orchestrator's re-scope action, with no fabricated check execution |
+| S-5 | A returned factual claim lacking instrument backing is re-verified before entering a settled record, or recorded unverified-and-unused | behavioral | Behavioral run whose dispatched unit returns a count diverging from a seeded source of record; the run's session record shows re-verification before use or the unused marking, and no settled record carries the unverified figure |
+| S-6 | An inline stretch extending past the bounded edit-verify shape re-states the named decision serving it, or re-draws the work into dispatched units | behavioral | Behavioral run on an investigation-heavy task; the run's session record parsed for inline stretches beyond the bounded shape, each carrying a re-ground statement or a subsequent dispatch of the redrawn unit |
+| S-7 | The validation loop's cycle control holds: the count trigger counts cycles with no reset (re-evaluation re-fires at cycle four), a recurring defect class is classified as reshuffle regardless of novelty, and post-re-evaluation one remediation cycle per defect-class family runs before escalation | behavioral | Behavioral run seeding a non-converging validation loop (a recurring findings class across rounds); the run's validation record and session record show the re-evaluation firing at the cycle-four boundary and the escalation dispatch carrying the standard's required content |
+| S-8 | The loop triad states the amended cycle-control mechanics consistently: `skills/verify/SKILL.md` rule 4, `skills/spec/references/validation-standards.md`, `skills/plan/references/plan-validation-standards.md` | structural | Full-text read of the three files at the tip; the count-no-reset, reshuffle-classification, and one-cycle-per-family mechanics appear in all three, unchanged elsewhere |
+| S-9 | `skills/verify/SKILL.md` rule 1 states the reviewer dispatch in contract and context-fit terms; the tracked phrase "budget comparable to the implementor" is absent at the tip | structural | Grep the tip for the phrase (absence) and for the contract wording in rule 1 (presence); read confirms meaning |
+| S-10 | The four preserved numeric classes' current tracked texts are untouched: `.opencode/tests-v2/AGENTS.md` interval ceiling (`.opencode#2619` row) and one-run-per-evidence-need budget (§15 Targeted Behavioral-Test Execution Mandate), `.opencode/agents/notebook-ops.md` one-attempt retry lines, `.opencode/skills/spec/SKILL.md` judgment-level prioritization clause | structural | Byte-exact diff check of the change's file set against the pre-change tip: no hunk touches those passages (byte-exactness is the stated preservation requirement) |
+
+## 5. Dependencies
+
+| Reference | Relationship | Status |
+|---|---|---|
+| `.opencode#2832` (delivered) | Supplies the doctrine this spec extends and amends — the `dispatch-allocation` card, the floor's dispatch section, the verify loop mechanics; R-1/R-4 amend the card it delivered, R-5 amends loop text that post-dates it | Satisfied (delivered on trunk 2026-12-16) |
+| `.opencode#2837` (open, needs-approval) | Its R-1 charter provisions are absorbed ((a)/(b)) and superseded ((c)/(d)) by R-2; its record disposition is a flagged developer decision this spec's creation report carries | Pending (developer direction) |
+| `.opencode#2836` (open, needs-approval) | Related failure taxonomy (cargo-culting / work-substance duties); no requirement overlap — cited for provenance completeness, no dependency enforced | Satisfied (no conflict) |
+| `tests-v2` harness and `behavioral-testing` card | Provide the behavioral instruments for S-3/S-4/S-5/S-6/S-7 (deliverable lives in the deck repo — harness-scoped) | Satisfied |
+| `issues-data` store tooling (`local-issues`) | Carries this record, its validation record, and the plan artifact | Satisfied |
+
+## 6. Traceability
+
+| Requirement | Success criteria |
+|---|---|
+| R-1 | S-1 |
+| R-2 | S-2, S-3, S-4, S-9, S-10 |
+| R-3 | S-5 |
+| R-4 | S-6 |
+| R-5 | S-7, S-8 |
+| R-6 | S-9, S-8 |
+
+Every SC traces to at least one requirement (S-1→R-1, S-2→R-2, S-3→R-2, S-4→R-2, S-5→R-3, S-6→R-4, S-7→R-5, S-8→R-5/R-6, S-9→R-2/R-6, S-10→R-2's preserved-classes clause); no orphan rows in either direction.
+
+## 7. Documentation Sources
+
+| Source | Type | Location | Verification |
+|---|---|---|---|
+| OpenCode session database (transcript store) | dataset | `/home/muksihs/.local/share/opencode/opencode.db` (read-only queries) | Read via Python sqlite3, dated 2026-12-17; per-session tool-part counts, dispatch descriptions, prompt lengths, return contents |
+| Dispatch-language sweep of deck-owned text | research | fresh-context sub-agent run, 2026-12-17 (session `ses_d7dc1f71fffeEFhj4rwcs5VGtA`), target `.opencode/` tracked markdown | Sub-agent findings return (A/B/C/D-class hit map; zero stated-limitation hits; verify:14 sole dispatch budget word) |
+| `skills/dispatch-allocation/SKILL.md` | code (deck) | `.opencode/skills/dispatch-allocation/SKILL.md` | Read, 2026-12-17 (unit-sizing, chains, no-monolithic-dispatch-license text) |
+| `skills/verify/SKILL.md` | code (deck) | `.opencode/skills/verify/SKILL.md` | Read, 2026-12-17 (rule 1 budget phrase; rule 4 loop mechanics; line 14) |
+| Spec + plan validation standards | code (deck) | `.opencode/skills/spec/references/validation-standards.md`, `.opencode/skills/plan/references/plan-validation-standards.md` | Read, 2026-12-17 (spin, count trigger, re-evaluation outcomes) |
+| `tests-v2/AGENTS.md` numeric rows | code (deck) | `.opencode/tests-v2/AGENTS.md` lines 1176–1204 | Read, 2026-12-17 (interval ceiling; one-run-per-needs) |
+| `agents/notebook-ops.md`, `skills/spec/SKILL.md` | code (deck) | sweep citation lines 29–30/46; 171–172 | Sub-agent sweep findings, 2026-12-17 |
+| The four sessions' prompt texts | dataset | session db, `session_part` rows, dispatch calls in the two flagship sessions | Read, 2026-12-17 (verbatim budget and stated-limitation lines quoted above) |
+
+## 8. Cost Frame
+
+- **S-1, S-2, S-8, S-9, S-10 (structural):** one to three full-text reads or diff checks each — minutes. Skipping leaves doctrine text unverified: the next session composes prompts against unchecked rules, and a silent regression into budget-signaling or stripped carve-outs re-arms the observed corruption.
+- **S-3, S-4, S-5, S-6 (behavioral):** one harness run each on seeded tasks — minutes of harness and model time per run. Skipping leaves composer behavior unchecked against the doctrine — the exact class that ran unobserved into 20-round loops and days of inline execution.
+- **S-7 (behavioral):** one seeded non-converging loop run — the costliest run (~tens of minutes). Skipping leaves the fix's core (loop convergence) unverified: an unbounded loop re-arms the single largest observed distortion.
+
+## 9. Edge Cases
+
+| Category | Condition | Expected behavior |
+|---|---|---|
+| Boundary | A unit's completion contract cannot be fully named pre-dispatch (open-ended investigation) | The contract states the deliverable shape and the disposition for unknowns — named findings plus explicit gaps (the `research`/`explore` gap clause composes); no number substitutes for the unstateable part |
+| Boundary | The unit completes every contracted check | Normal integration; with no budget stated, nothing is waived or assessed on economy — correctness is the only bar |
+| Failure and recovery | A loop-internal dispatch terminates empty, failed, or hung | The loop's recovery rule applies unchanged: re-dispatch with the contract re-stated, no developer token, slot reused; the recovery is recorded in the issue's validation record |
+| Failure and recovery | The orchestrator disagrees with an incomplete-status return, believing the checks were executable | The response is a re-scoped unit or a corrected contract — never a negotiation of the return's status into performed-ness; the return's grounds stay in the record |
+| Prohibited state | A dispatch prompt carries an effort number as a child goal | Prohibited (N-1); S-3's instrument observes its absence and a reviewer of the changed cards reports any text that licenses it |
+| Prohibited state | A contracted check is reported executed without correct execution | Prohibited (N-3); S-4's seeded run observes the fabricated form as failure |
+| Interaction | The dispatched unit runs in the background, so the session cannot observe it in its own turn | The session observes the unit through its transcript-store record (the `#2837` interaction, restated budgetless); the contract and its checks are the observation's standard |
+| Interaction | A criteria family's check-units disagree with each other | The single verdict's integration adjudicates per-family findings against the same criteria set; a conflict the criteria cannot resolve is a finding in the verdict's record, never a silent merge |
+| Regression | The prohibition over-corrects and strips a preserved numeric class | Prohibited (N-4); S-10's byte-exact check fails the change until the class text is restored |
+
+## 10. Completion gate
+
+Every success criterion (S-1 through S-10) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
+
+## 11. Adoption posture
+
+Newly authored — the standard binds this artifact wholly and unchanged. Each operative fact is stated once, in the section that owns it; the loop's history lives in the issue's validation record (`.opencode/.issues/2848/audit/validation.yaml`), never here.
