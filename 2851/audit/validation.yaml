@@ -201,4 +201,25 @@ cycles:
         ground: the charter's prohibition on reading an implementation branch collides with the three criteria whose instruments read the change branch's diff and file list — the criteria set was jointly unsatisfiable under the charter it installs
         remediation: R-6 now scopes the charter to the fresh-context validation dispatch's reviewer, and the three diff-based criteria state that they are decided at the verify stage under the verify card's charter
     artifact_state: post-cycle-6-remediation, with the consumer set enumerated and evidenced and the charter's scope bounded (the criterion set renumbered to twenty-two)
+  - cycle: 8
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: ambiguous-criterion
+        location: R-5; SC-5; SC-6
+        ground: after the relocation the shared page is the spec-stage criteria set, so "the spec-stage criteria subset" and "the full standards page" denote the same thing — R-5 both required and forbade the same act, and "the full standards page" had no anchor
+        remediation: R-5 restated against the shared source's own stage-scoped families — the pass applies the families the source states for the spec stage and no family it states for another stage; SC-5 and SC-6 rewritten accordingly
+      - class: internal-contradiction
+        location: R-9; R-13; SC-21
+        ground: R-9's dispatch route had no enumerated landing site, and SC-21's "the cap clause and its dispatch clause" read one clause twice
+        remediation: R-9 now names its host — the research-cap clause — and SC-21 reads that clause alone
+      - class: incapable-instrument
+        location: SC-22
+        ground: the criterion claimed absence of prose references by function, which a path grep cannot observe
+        remediation: R-12's cross-reference is narrowed to a Read-link naming the path; the spec structure standard's prose attribution is named as a prose reference the shared page's retained content satisfies; SC-22 checks the link class, which a grep observes
+      - class: cross-reference-sufficiency
+        location: SC-18; SC-19; SC-20; SC-22; Documentation Sources
+        ground: the verify card's charter — the authority permitting a change-branch diff to be read — was load-bearing and uncited
+        remediation: the verify card's rule 1 added to the Documentation Sources with its line range and the note that it is the authority for the four diff-reading criteria, and to the Dependencies table
+    artifact_state: post-cycle-7-remediation, with R-5's anchor restated, R-9's host named, the cross-reference class narrowed to the grep-observable one, and the verify card's charter cited
 
