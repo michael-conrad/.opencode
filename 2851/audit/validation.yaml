@@ -243,4 +243,29 @@ cycles:
         ground: the row's Status read "satisfied (resolved at branch creation)" for an artifact that does not exist at write time
         remediation: the Status restated as "pending (resolved at branch creation)"
     artifact_state: post-cycle-8-remediation, with the dangling-reference closure bound, the sweep prohibition scoped, and the base-commit status corrected (the criterion set renumbered to twenty-three)
+  - cycle: 10
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: trivially-true-restatement
+        location: SC-6; R-5
+        ground: after the relocation the shared source states no family for another stage, so SC-6 could not fail whatever rule 7 said, while its instrument checked a stronger property — the criterion was vacuous and the instrument mismatched
+        remediation: SC-6 restated as a property that can fail — every analysis family rule 7 applies is stated in the source's Analysis families section at the tip; R-5 restated in the same terms
+      - class: ambiguous-criterion
+        location: R-5, third clause; SC-5
+        ground: "the whole of its remaining content" had two readings — the file's content or the residual defect-class and analysis-family lists — and SC-5's set had no bounded referent
+        remediation: the clause removed and R-5 anchored on the source's own section names — its Defect classes section and its Analysis families section; SC-5 checks both names appear
+      - class: fabricated-claims
+        location: R-12; Documentation Sources
+        ground: R-12's provision-level claim about what the plan card and the issues card are cited for had no write-time verification recorded; the plan card's citation resolves to the shared page's defect classes, and the issues card's to its validation-record emission guidance
+        remediation: R-12 now names the provision each citing page is cited for, and the plan card's rule 6 and the issues card's artifact-content-defect trigger are cited by line in the Documentation Sources
+      - class: incapable-instrument
+        location: SC-22
+        ground: the instrument's grep scope was narrower than the criterion's scope, the "every match is one of the five" clause contradicted the artifact's own record of a sixth matching page, and a path grep cannot distinguish a Read-link from a prose attribution
+        remediation: the instrument restated as a grep in Read-link form across the deck's tracked markdown, which observes exactly the class the criterion names
+      - class: incapable-instrument
+        location: SC-12
+        ground: the corroborating greps checked two literal phrases, which a reworded clause would evade; the primary read was capable and the grep weakened rather than strengthened it
+        remediation: the corroboration dropped; the end-to-end read of the Loop section carries the criterion alone
+    artifact_state: post-cycle-9-remediation, with the vacuous criterion re-grounded, R-5 anchored on the source's section names, the citing pages' provisions sourced, and both grep instruments corrected
 
