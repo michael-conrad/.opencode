@@ -1,0 +1,33 @@
+spec:
+  cycle_1:
+    round: 1
+    reviewer: fresh-context general dispatch (ses_d7da981ffffe05mrWYxdOZnA6r), 2026-12-17
+    criteria_source: skills/spec/references/validation-standards.md
+    verdict: FAIL
+    findings_count: 7
+    findings:
+      - class: fabricated-claims (analysis family)
+        item: budget-and-overrun evidence attributed to the wrong flagship session (87-125 vs stated 25/55 budgets belonged to ses_d855928b1ffeavRX, not ses_d8d1c29bbffe)
+        remediation: observed-failures bullet 1/2 re-attributed; flagship session restated as budgetless with largest children 91 and 134 calls; cargo-culting session carries the ladder 60/55/45/40/35/30/28/25 with children 87/102/110/123/125
+      - class: fabricated-claims (analysis family)
+        item: flagship session span misstated (~49 h) against a ~59 h recorded span ending 2026-12-16 14:47
+        remediation: span corrected to 04:51 Dec 14 to 14:47 Dec 16 UTC, ~59 h
+      - class: fabricated-claims (analysis family)
+        item: S-8 and S-9 clean-room pass counts wrong (7/8 claimed; all-inclusive store counts 9 and 7)
+        remediation: counts restated all-inclusive with counting rule named
+      - class: fabricated-claims (analysis family)
+        item: quoted prompt pattern attributed to both sessions; store shows 14 hits in one session and zero in the other
+        remediation: attribution corrected to the cargo-culting session (14 of 27 prompts; zero in flagship)
+      - class: internal contradiction
+        item: Documentation Sources row claimed four sessions in claim field and two in location field
+        remediation: row restated as the two flagship sessions consistently
+      - class: cross-reference sufficiency (negative-space, preservation prong)
+        item: P-3 recovery-rule preservation cited S-7 whose instrument contains no recovery-path element
+        remediation: new S-11 added (behavioral, seeded mid-loop dispatch termination observed through recovery event, contract-driven re-dispatch, recorded verdict); P-3 re-anchored to S-11; traceability and completion gate updated
+      - class: blast-radius (analysis family)
+        item: 2837 conflict mapping incomplete, leaving R-2/R-3/R-4/S-16 conflicts on the same surfaces unnamed
+        remediation: R-2 supersession sentence, Alternatives entry, D-5, and the dependency row expanded to the full provision map (R-1(c)/(d), R-2 budget element, R-3, R-4, S-16) with same-surface stacking recorded
+    proactive_checks:
+      negative_space: negation yes, preservation no (finding 6), exhaustiveness yes (independent tip-wide grep corroborated both deck-wide claims)
+      repo_boundary_containment: yes
+    re_evaluation: none (count trigger counts cycles; this is cycle 1)
