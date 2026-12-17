@@ -31,3 +31,20 @@ spec:
       negative_space: negation yes, preservation no (finding 6), exhaustiveness yes (independent tip-wide grep corroborated both deck-wide claims)
       repo_boundary_containment: yes
     re_evaluation: none (count trigger counts cycles; this is cycle 1)
+  cycle_2:
+    round: 2
+    reviewer: fresh-context general dispatch (ses_d7d86d02fffeKVnyKqM8OkqUnC), 2026-12-17
+    criteria_source: skills/spec/references/validation-standards.md
+    verdict: FAIL
+    findings_count: 2
+    findings:
+      - class: traceability (analysis family), gap-analysis corroboration
+        item: R-6's verdict-decomposition clause carried no observing success criterion, leaving the approach's element 6 nominally traced
+        remediation: S-12 added (structural, triad read observing the per-family split and single-verdict preservation); R-6 traceability row extended; oversized-criteria-set edge condition added to the edge-cases table
+      - class: cross-reference sufficiency (analysis family), preservation corroboration
+        item: P-1's claim scope exceeded its cited evidence (cited S-8 covers three of the five edited surfaces, none of floor.md)
+        remediation: S-13 added (structural, confined-hunk diff over the allocation card and floor.md); P-1 re-anchored to S-13 plus S-8
+    proactive_checks:
+      negative_space: negation yes, preservation no-partial (finding 2), exhaustiveness yes (independent corroboration of both deck-wide claims)
+      repo_boundary_containment: yes
+    re_evaluation: none (cycle 2 of the count window)
