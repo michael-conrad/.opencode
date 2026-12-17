@@ -530,4 +530,21 @@ cycles:
         ground: the pattern matched on the last path segment, which an anchored relative link does not have
         remediation: the pattern changed to a containing-path match with the anchor stripped before resolution
     artifact_state: post-cycle-22-remediation, with the cost-frame duplication removed, R-9's premise reconciled to the section's changed content, the plan-side citation given its own criterion, and the link pattern widened to anchored forms (the criterion set renumbered to twenty-seven)
+  - cycle: 24
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: ambiguous-criterion
+        location: R-1; SC-1
+        ground: R-1's two branches left uncovered the case of a named source that does not answer the question — the first branch's disposition is not an answer and the dispatch branch's condition excludes it
+        remediation: R-1 restated so the dispatch route covers both the unanswered named source and the unnamed source; SC-1 restated to the three dispositions
+      - class: internal-contradiction
+        location: R-1; Edge Cases; the Documentation Sources duty
+        ground: R-1's in-scope set was closed while the Edge Cases' dispatch route extended it, and the artifact's own Documentation Sources rows require a dated "read" verification that the closed set could not produce
+        remediation: R-1 now states that a dispatched fact enters the in-scope set under the source the fact names, and that the session's later reads of that source are within the cap
+      - class: trivially-true-restatement
+        location: R-8; R-11; SC-13
+        ground: §8 contains no pricing of deliverable execution, so SC-13's absence check could never fail, while R-11 mandated amending §8 and R-8's §8 clause was the only driver — the requirement's effect was indeterminate
+        remediation: R-8's §8 clause restated as a required statement rather than an absence, and SC-13 restated as a presence check
+    artifact_state: post-cycle-23-remediation, with R-1's branches covering the unanswered-source case, the dispatched fact's entry rule stated, and the §8 requirement restated as a positive statement its criterion can fail (the criterion set renumbered to twenty-seven)
 
