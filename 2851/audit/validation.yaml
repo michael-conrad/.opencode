@@ -620,4 +620,29 @@ cycles:
         ground: the sweep instruments read "the recorded output", which could be the write-time pre-change grep, and a write-time output cannot observe the post-change state the criteria assert
         remediation: both instruments now state that the grep runs at the changed tip, and the verify stage's definition restated to say the sweep's output is produced at the changed tip by the implementing session and read by the reviewer
     artifact_state: post-cycle-28-remediation, with the base commit bound to a source that exists at the deciding stage and both sweep instruments bound to the changed tip (the criterion set renumbered to twenty-seven)
+  - cycle: 30
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: gap-analysis
+        location: Not Included bullet 3; R-4; R-8; R-10; R-11
+        ground: the spec structure standard's §7 survived the change and still requires a write-time verification stated as "read, grep, live call, dated" — the sweep R-2 forbids — so two live deck requirements stood contradicted
+        remediation: R-12 added, amending §7's verification requirement to a bounded read of the source the row names or a bounded dispatch that read it, with an unverified-record disposition; R-10 and R-11 amended to include §7; SC-29 added
+      - class: feasibility
+        location: R-3's stale-copy clause; R-10's closed file set
+        ground: a stale copy outside the four-file set could not be removed without widening the file set that R-10 closes, and no write-time evidence established its absence
+        remediation: the stale-copy enumeration run and recorded in the Documentation Sources — no match outside the two criteria sources — and an Edge Case added stating that a later match widens the file set and is reported to the developer
+      - class: ambiguous-criterion
+        location: SC-19; R-9
+        ground: two of the eight links R-9 enumerates had their provision named only as "the target the shared page retains", which does not fix what SC-19 reads
+        remediation: R-9 now names the provision each of the two links names — the shared page's omission-question provision and its §Loop recovery-rule provision
+      - class: cross-reference-sufficiency
+        location: R-9; the three cards' Documentation Sources rows
+        ground: the attribution of each link to the shared page rested on link text that a second criteria source shares, and the resolved target paths were not recorded
+        remediation: the resolved target path of every link into the shared page recorded in a new Documentation Sources row, with the two links to the plan stage's own criteria source recorded as the disambiguating counter-case
+      - class: gap-analysis
+        location: Problem Statement; R-2; R-8; R-10
+        ground: the byte-exact element of the stated problem had no requirement and no recorded ground
+        remediation: the Not Included entry now records the ground — the spec card's rule-4 byte-exactness paragraph and the criteria source's byte-equality defect class are preserved and already bound the practice, and R-8 removes the room a concrete byte check occupied
+    artifact_state: post-cycle-29-remediation, with the §7 conflict closed by R-12, the stale-copy clause's satisfiability evidenced, the two plan-file provisions named, the resolved link paths recorded, and the byte-exact element's ground stated (the criterion set renumbered to twenty-eight)
 
