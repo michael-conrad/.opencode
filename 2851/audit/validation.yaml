@@ -222,4 +222,25 @@ cycles:
         ground: the verify card's charter — the authority permitting a change-branch diff to be read — was load-bearing and uncited
         remediation: the verify card's rule 1 added to the Documentation Sources with its line range and the note that it is the authority for the four diff-reading criteria, and to the Dependencies table
     artifact_state: post-cycle-7-remediation, with R-5's anchor restated, R-9's host named, the cross-reference class narrowed to the grep-observable one, and the verify card's charter cited
+  - cycle: 9
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Approach Chosen; R-5
+        ground: the Approach said "subset only" while R-5 said the spec-stage criteria are the whole of the shared page's remaining content — a subset and a whole describing the same set
+        remediation: the Approach restated in R-5's terms — the families the source states for the spec stage, and none it states for another stage
+      - class: blast-radius
+        location: R-3; R-13; validation-standards Fabricated-claims family and Negative-space check section
+        ground: removing the exhaustiveness prong left two dangling texts — the Fabricated-claims family's reference to the exhaustiveness question and the Negative-space check's count of its own question classes — with no requirement binding the fix
+        remediation: R-3 now requires both texts to be amended to match the removal; SC-10 extended to the Negative-space check's own references and SC-23 added for the Fabricated-claims family
+      - class: ambiguous-criterion
+        location: R-10; R-11; Not Included
+        ground: "repository-wide sweep" could read to forbid the search-before-filing mandate's own store-and-tracker search, which R-11 preserves
+        remediation: R-10's fourth prohibition restated as a codebase sweep for code and files, with the carve-out for the search-before-filing mandate stated in the requirement; SC-2 extended to observe the carve-out
+      - class: layout-non-conformance
+        location: Dependencies table, base-commit row
+        ground: the row's Status read "satisfied (resolved at branch creation)" for an artifact that does not exist at write time
+        remediation: the Status restated as "pending (resolved at branch creation)"
+    artifact_state: post-cycle-8-remediation, with the dangling-reference closure bound, the sweep prohibition scoped, and the base-commit status corrected (the criterion set renumbered to twenty-three)
 
