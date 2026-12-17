@@ -509,4 +509,25 @@ cycles:
         ground: the clause had no observing criterion — SC-18 decided the clause's absence in the shared page and SC-19 decided the presence of each cited provision, and neither observes a citation naming the struck clause
         remediation: SC-26 added for that clause and mapped to R-9
     artifact_state: post-cycle-21-remediation, with the plan-side family's amendment authorized, SC-16's count scoped, the diff-based criteria restated against changed lines, and R-9's struck-clause clause given its own criterion (the criterion set renumbered to twenty-six)
+  - cycle: 23
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Cost Frame table
+        ground: SC-25's cost-frame row appeared twice, making the per-SC enumeration inconsistent with the criteria table
+        remediation: the duplicate row removed
+      - class: internal-contradiction
+        location: R-9; R-3; R-5; SC-7
+        ground: R-9 asserted that rule 7's naming of the shared page's analysis families survives the change, while R-3 removes three families from that section and R-5 requires rule 7's applied families to be stated there
+        remediation: R-9 now states that both sections survive as sections, with the `Analysis families` section reduced to the remaining spec-stage families and carrying the pointer sentence
+      - class: ambiguous-criterion
+        location: SC-19
+        ground: one uniform criterion was applied to all five pages, but the plan-side analysis-families citation resolves to a pointer rather than to the provision itself
+        remediation: SC-19 narrowed to the four pages whose target states the provision, and SC-27 added for the plan-side citation's pointer target
+      - class: incapable-instrument
+        location: SC-20
+        ground: the pattern matched on the last path segment, which an anchored relative link does not have
+        remediation: the pattern changed to a containing-path match with the anchor stripped before resolution
+    artifact_state: post-cycle-22-remediation, with the cost-frame duplication removed, R-9's premise reconciled to the section's changed content, the plan-side citation given its own criterion, and the link pattern widened to anchored forms (the criterion set renumbered to twenty-seven)
 
