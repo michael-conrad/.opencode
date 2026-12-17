@@ -87,3 +87,24 @@ spec:
     re_evaluation:
       outcome: Sound
       grounds: count boundary reached at the fourth review cycle — the artifact's structure stands (surfaces unchanged, criteria text-and-run-shaped, no fatness or concern-mixing), both cycle findings were content-level instrument and anchor gaps remediated in place; no recomposition or intent rewrite grounded
+  cycle_4:
+    round: 4
+    reviewer: fresh-context general dispatch (ses_d7d6031dfffexFudL5t3IlEGxN), 2026-12-17
+    criteria_source: skills/spec/references/validation-standards.md
+    verdict: FAIL
+    findings_count: 3
+    findings:
+      - class: fabricated-claims (analysis family), factual-defect bucket
+        item: budget-overrun claim misstated — store pairing contradicts it, 15 budgeted prompts' children ran 15-63 calls (0.27-1.52x, none over 2x), the 87-125 runs came from the 12 budget-less dispatches
+        remediation: Problem Statement restated (budgets met or undershot while the loop re-fired; largest runs carried no budget); Observed-failures bullet restated with the store pairings; the 2-5x figure deleted
+      - class: causal-sufficiency / fabricated-claims (analysis family)
+        item: D-1's ground claimed every observed corruption ran through the budget signal, refuted by the budget-less mega-runs and the fabricated-figures return
+        remediation: D-1 re-grounded to the both-directions mechanism (met-or-undershot-at-the-bar-expense when budgeted, unbounded when not, fabricated-work alongside)
+      - class: fabricated-claims (analysis family)
+        item: prompt-pattern count misstated by one (14 of 27 vs store 15 of 27, both patterns co-occurring in the same 15)
+        remediation: count corrected to 15 of 27
+    proactive_checks:
+      negative_space: negation yes, preservation yes, exhaustiveness yes
+      repo_boundary_containment: yes
+    dispatch_bounding_violation_note: three identical cycle-4 review dispatches were issued in error in the server-restart window (floor one-in-flight bound exceeded); the first return (this cycle's verdict) is consumed, the two surplus duplicate returns are discarded unused on arrival without being read into the loop, and no further dispatch is issued until a surplus notification frees the slot to one
+    re_evaluation: none (prior re-evaluation recorded at the count boundary; next boundary at the eighth cycle)
