@@ -590,4 +590,21 @@ cycles:
         ground: R-3's "at the scope it held at the spec stage" had no observing criterion — SC-14 checked presence of the four questions, which the plan source already partly carries
         remediation: R-3 now states that each question is stated with every element it names, and SC-14's criterion and instrument extended to each element
     artifact_state: post-cycle-26-remediation, with the shared page's preservation folded into R-10's diff-observed list and the relocation's scope bound to the enumerated questions' elements (the criterion set renumbered to twenty-seven)
+  - cycle: 28
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: traceability
+        location: Traceability row R-9
+        ground: the row cited SC-28, which the previous cycle's remediation removed from the criteria table
+        remediation: the phantom reference removed from R-9's row
+      - class: fabricated-claims
+        location: R-9's verify-card clause; the Definitions row for the verify stage; the verify card's Documentation Sources row
+        ground: the artifact attributed the verify card's line-130 link to rule 9 without recording the link's text, asserted the absence of any cross-reference naming the struck clause without a recorded read, and claimed the verify card's charter authorizes a deck-wide sweep when its rule 1 names only the primary artifacts, the diff, and the executed test output
+        remediation: the verify card's two link texts recorded in the Documentation Sources row, the same for the spec card's, plan card's, and issues card's links; the verify stage's definition restated to what rule 1 grants — reading the primary artifacts, the diff, and the executed output — with sweep-based criteria decided from the implementing session's recorded sweep output
+      - class: cross-reference-sufficiency
+        location: Documentation Sources, shared-page row
+        ground: the row omitted the shared page's Defect classes section, which R-5 names first among the five criteria-bearing sections that SC-6 and SC-7 are decided against
+        remediation: the row now records the verdict contract and the Defect classes sections with their line ranges
+    artifact_state: post-cycle-27-remediation, with the phantom traceability reference removed, the link texts and the verify charter's actual grant recorded, and the shared page's Defect classes section sourced (the criterion set renumbered to twenty-seven)
 
