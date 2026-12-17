@@ -547,4 +547,17 @@ cycles:
         ground: §8 contains no pricing of deliverable execution, so SC-13's absence check could never fail, while R-11 mandated amending §8 and R-8's §8 clause was the only driver — the requirement's effect was indeterminate
         remediation: R-8's §8 clause restated as a required statement rather than an absence, and SC-13 restated as a presence check
     artifact_state: post-cycle-23-remediation, with R-1's branches covering the unanswered-source case, the dispatched fact's entry rule stated, and the §8 requirement restated as a positive statement its criterion can fail (the criterion set renumbered to twenty-seven)
+  - cycle: 25
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: gap-analysis
+        location: R-9; SC-19; SC-27
+        ground: R-9 mandates that every cross-reference into the shared page resolves, and enumerates four such citations in the plan stage's criteria source, but only its analysis-families citation was observed — the omission-question, §Loop, and §Loop recovery-rule citations had no criterion
+        remediation: SC-19 extended to the four other pages and to those three citations
+      - class: gap-analysis
+        location: R-9's final sentence
+        ground: R-9 asserts the shared page retains the four content prohibitions the spec structure standard attributes to it, while the shared page is an edited file, and no criterion observed their survival
+        remediation: the four prohibitions named in R-9 and SC-28 added to observe them
+    artifact_state: post-cycle-24-remediation, with every cross-reference R-9 enumerates observed and the shared page's content-prohibition retention given its own criterion (the criterion set renumbered to twenty-eight)
 
