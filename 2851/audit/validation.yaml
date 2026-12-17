@@ -607,4 +607,17 @@ cycles:
         ground: the row omitted the shared page's Defect classes section, which R-5 names first among the five criteria-bearing sections that SC-6 and SC-7 are decided against
         remediation: the row now records the verdict contract and the Defect classes sections with their line ranges
     artifact_state: post-cycle-27-remediation, with the phantom traceability reference removed, the link texts and the verify charter's actual grant recorded, and the shared page's Defect classes section sourced (the criterion set renumbered to twenty-seven)
+  - cycle: 29
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: state-undecidable-criterion
+        location: Definitions, the changed tip and the verify stage; the base-commit Dependencies row; SC-22, SC-23, SC-24
+        ground: the base commit's only designated source was the pull request's Provenance section, which does not exist at the verify stage where the diff-based criteria are decided
+        remediation: the base commit given its own definition — the trunk tip at branch creation, verified live by the branch card's trunk-freshness step and stated in that step's output — and the Dependencies row restated to match
+      - class: incapable-instrument
+        location: SC-20; SC-21
+        ground: the sweep instruments read "the recorded output", which could be the write-time pre-change grep, and a write-time output cannot observe the post-change state the criteria assert
+        remediation: both instruments now state that the grep runs at the changed tip, and the verify stage's definition restated to say the sweep's output is produced at the changed tip by the implementing session and read by the reviewer
+    artifact_state: post-cycle-28-remediation, with the base commit bound to a source that exists at the deciding stage and both sweep instruments bound to the changed tip (the criterion set renumbered to twenty-seven)
 
