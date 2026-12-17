@@ -130,4 +130,33 @@ cycles:
       grounds: the artifact's structure stands on intent, scope, and requirement coverage; the defect lay in criterion granularity and instrument choice, remediable by revision
       actions: the criterion set rewritten to twenty criteria whose instruments are section reads and pull-request observations rather than grep sweeps; R-3's relocated scope made decidable by enumerating the four questions; R-2 redrawn to separate deliverable-execution instruments from permitted fact checks; R-9 and R-1 resolved as complementary by DEC-9
       net_accounting: the prior revision's twenty criteria were reduced to twenty atomic criteria with every prior finding's subject retained, R-12 and R-13 added, and the diff-command instruments replaced by pull-request observations
+  - cycle: 5
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: gap-analysis
+        location: R-13; R-6; SC-3
+        ground: the reviewer charter's host file and section were never named, so the confinement criterion had no decidable answer for the charter's own hunk
+        remediation: DEC-10 added; R-6 restated to place the charter in the spec card's rule-7 dispatch paragraph, and R-13 enumerates rule 7 as its host
+      - class: internal-contradiction
+        location: R-11; R-12; R-13; Edge Cases; SC-17; SC-18
+        ground: R-12's resolution licensed editing a citing page outside the four-file set that R-11 and SC-18 forbid
+        remediation: R-12 restated so every cross-reference resolves inside the four-file set and no citing page outside it is edited; the Edge Cases alternative that licensed the out-of-set edit removed
+      - class: traceability
+        location: Traceability; SC-14
+        ground: SC-14 was an orphan in the SC-to-requirement direction
+        remediation: R-2's row now carries SC-13 and SC-14
+      - class: decomposition
+        location: SC-17; SC-19; SC-15
+        ground: SC-17 bundled citation resolution with the plan source stating the four questions in its own text, duplicating SC-15; SC-19 bundled confinement with the preserved-provision check
+        remediation: SC-17 narrowed to citation resolution; the plan source's own-text requirement dropped as duplicative of SC-15; SC-19 and SC-20 split into confinement and preservation
+      - class: ambiguous-criterion
+        location: SC-16
+        ground: "instance" was undefined and the criterion's satisfaction depended on a pre-change state no instrument observes
+        remediation: SC-16 restated as a count at the changed tip — exactly one Feasibility entry and exactly one negative-space entry
+      - class: blast-radius
+        location: R-3; R-8; R-12; Dependencies
+        ground: the plan stage's criteria source's four cross-references were recorded as line numbers rather than by the provision each names
+        remediation: the Documentation Sources row now names the provision each of the four citations carries, and R-12 states the resolution for each
+    artifact_state: post-cycle-4-remediation, rewritten with the charter's host named and every criterion decidable at the changed tip (the criterion set renumbered to twenty-one)
 
