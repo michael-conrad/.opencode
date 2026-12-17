@@ -159,4 +159,33 @@ cycles:
         ground: the plan stage's criteria source's four cross-references were recorded as line numbers rather than by the provision each names
         remediation: the Documentation Sources row now names the provision each of the four citations carries, and R-12 states the resolution for each
     artifact_state: post-cycle-4-remediation, rewritten with the charter's host named and every criterion decidable at the changed tip (the criterion set renumbered to twenty-one)
+  - cycle: 6
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Not Included bullet 1; R-3; R-13; Dependencies
+        ground: the exclusion excluded the plan card's criteria set while the requirements and the amended-section enumeration included the plan stage's criteria source — the relocation target
+        remediation: the exclusion restated as covering the cards' own text and criteria sets, with the relocation target named as changed
+      - class: ambiguous-criterion
+        location: R-3; SC-16
+        ground: "entry", "class", and "family" were used interchangeably for the countable unit, and SC-16's count had no defined referent
+        remediation: R-3 now defines an entry once — a named, separately-titled item in the file's own structure, excluding a prong or clause inside another entry; SC-16 counts entries carrying each question
+      - class: internal-contradiction
+        location: SC-18; SC-19; SC-20; Completion Gate
+        ground: the three diff-based instruments read the pull request's diff and file list, which does not exist at the point the completion gate is decided
+        remediation: the three instruments re-grounded on the change branch's diff and changed-file list against the base commit, and the base commit added to the Dependencies table
+      - class: ambiguous-criterion
+        location: R-11; R-2; R-13; SC-20
+        ground: R-11 preserved "rule-4 subject-matter discipline and its byte-exactness rules" while R-2 amends rule 4, with no boundary between the preserved and the amended provisions
+        remediation: R-11 and R-13 now name the paragraphs and the sentence beginnings, so the preserved set and the amended set are disjoint
+      - class: either-or-criterion
+        location: Edge Cases, second entry
+        ground: the expected behavior offered two materially different dispositions and left the choice to the spec author
+        remediation: the entry restated as one disposition — the requirement is stated as per-symbol requirements, and a genuinely repository-wide question is not stated in the spec and is covered at the plan stage by R-3's question (c)
+      - class: cross-reference-sufficiency
+        location: Documentation Sources, validation-standards row
+        ground: the Loop section's cited extent stopped at line 340 while the section runs to line 405, omitting the recovery-rule and re-evaluation provisions the spec's conclusions rest on
+        remediation: the row now cites the Loop section's full extent and the Criteria invariance section
+    artifact_state: post-cycle-5-remediation, with the countable unit defined, the preserved and amended sets disjoint, and every instrument decidable before the pull request exists
 
