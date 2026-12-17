@@ -114,3 +114,30 @@ spec:
     source: developer chat statement, 2026-12-17: "always dispatch sub-agents with a narrow scope so that unbounded work does not happen"
     disposition: content preference adopted into the current artifact as R-2's scope-boundary contract element and N-5 (open-ended charter prohibited, gap-return route), with S-3's contract elements and S-2's floor-elevation check extended; the in-flight cycle-5 reviewer covers the pre-amendment content and its verdict is recorded against the pre-amendment artifact with this note; the amendment is validated by the loop's next cycle
     mid_flight_note: artifact revised after cycle-5's dispatch; a stale-reference finding arising from the amendment in the cycle-6 review is the loop's ordinary revise-and-revalidate path, never a spin signal by itself
+  cycle_5:
+    round: 5
+    reviewer: fresh-context general dispatch (ses_d7d4588e9ffedu5lgalmrwnQoa), 2026-12-17
+    criteria_source: skills/spec/references/validation-standards.md
+    verdict: FAIL
+    artifact_state: pre-amendment (the reviewer read the artifact before the directive-1 amendment landed; verdict recorded against that state per the directive note)
+    findings_count: 5
+    findings:
+      - class: self-containment violation (class 6), internal-contradiction shape
+        item: the P-list carried P-1 twice with inconsistent scope (original + unnumbered P-1-extension residue interleaved between P-2 and P-3)
+        remediation: already remediated by the directive-1 edit which tidied the P-1 anchor before this verdict's recording (verified - the residue text is absent at the current tip)
+      - class: cross-reference sufficiency (analysis family)
+        item: the 2832 dependency row claimed R-5 amends loop text that post-dates 2832, while the loop texts provenance (2601/2606/2660/2825/2829) predates it
+        remediation: row restated - R-5 amends loop text predating 2832, the amended-by-2832 surfaces are the allocation card and the floor dispatch posture
+      - class: gap analysis (analysis family)
+        item: R-3 (returns-veracity) and R-4 (inline-stretch guard) carried no statement-side criteria, so every SC could pass with the doctrine text absent from the deliverable
+        remediation: S-15 and S-16 added (structural, grep/read of the allocation card for each amendment's stated doctrine); traceability updated
+      - class: blast radius (analysis family)
+        item: the standing regression instruments over the edited file set (reference-integrity Read-link enforcement, skildeck lint, the deck test suite) were absent from the criteria set and from the exclusions rationale
+        remediation: S-17 added (structural, the three standing instruments run at the changed tip, each binary); P-4 added to the negation enumeration; exclusions section notes the instruments are in scope
+      - class: cross-reference sufficiency (analysis family, minor)
+        item: the traceability map over-included S-8 in the R-6 row (S-8 verifies nothing of R-6)
+        remediation: R-6 row narrowed to S-9, S-12; mapping sentence updated
+    proactive_checks:
+      negative_space: negation yes, preservation yes (F-1 classed as residue presentation, not missing criterion), exhaustiveness yes
+      repo_boundary_containment: yes
+    re_evaluation: none (cycle count 5 of the every-cycle-four window; next boundary at cycle 8)
