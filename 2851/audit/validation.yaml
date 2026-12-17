@@ -658,4 +658,17 @@ cycles:
         ground: the approach field did not state the §7 Documentation Sources verification change, so a reader evaluating the approach could not see a change the requirement set carries
         remediation: the approach field now states the §7 change and its disposition for unverifiable claims
     artifact_state: post-cycle-30-remediation, with the exclusion's enumeration corrected and the approach field completed to match the requirement set (the criterion set renumbered to twenty-eight)
+  - cycle: 32
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: gap-analysis
+        location: R-7; R-10; R-11
+        ground: the four edited files' provenance headers record the amendments they carry, and the criteria source's header names the very duty R-7 strikes — the change as specified would leave a file whose header misdescribes its own content, with no requirement covering provenance maintenance
+        remediation: R-13 added, requiring each edited file's header to record this change's issue reference and the criteria source's header to drop the reconciliation-clause citation; the headers added to R-11's amended content; SC-30 added
+      - class: gap-analysis
+        location: R-7; the Not Included section
+        ground: the floor's verified-resolved reconciliation exception is a deck-level surface permitting reconciliation on executed-delivery evidence that R-7's scope does not reach, and the artifact neither bounded it nor recorded it as a residual
+        remediation: R-14 added recording the residual and its ground — the floor clause is developer-gated and covers issue-store data only, while the defect R-7 addresses is the ungated clause inside the validation loop — and a matching Not Included entry
+    artifact_state: post-cycle-31-remediation, with the provenance-record obligation added and the floor's residual recorded with its ground (the criterion set renumbered to twenty-nine)
 
