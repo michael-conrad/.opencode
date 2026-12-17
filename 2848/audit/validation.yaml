@@ -48,3 +48,23 @@ spec:
       negative_space: negation yes, preservation no-partial (finding 2), exhaustiveness yes (independent corroboration of both deck-wide claims)
       repo_boundary_containment: yes
     re_evaluation: none (cycle 2 of the count window)
+  cycle_3:
+    round: 3
+    reviewer: fresh-context general dispatch (ses_d7d73ceabffeCurqb9TZK2Yu48), 2026-12-17
+    criteria_source: skills/spec/references/validation-standards.md
+    verdict: FAIL
+    findings_count: 2
+    findings:
+      - class: incapable instrument (class 5)
+        item: S-7's criterion carried three conjuncts while its instrument named observations for only two, leaving the reshuffle-classification conjunct unverifiable in the seeded configuration
+        remediation: S-7 re-worded to the two observable conjuncts; new S-14 added (behavioral — the same seeded run with a novel-surface variant of the recurring class; observations the same-label record classification and the family-counted boundary/escalation behavior); oversized-criteria edge and novel-surface edge rows added
+      - class: gap analysis (analysis family)
+        item: R-1's opening clause (single concern and completion contract stated before any dispatch or inline decision) absent from S-1's anchors, and the Approach's floor-elevation element (completion contract in floor.md) observed by no criterion
+        remediation: S-1 amended to carry the opening clause (anchors `single concern` and `completion contract` added, both-branch applicability stated); S-2 amended to require the contract's elevation in floor.md with its anchor
+    proactive_checks:
+      negative_space: negation yes, preservation yes-after-fix (P-1/P-3 instrumented in cycles 2 and 3), exhaustiveness yes (independent tip-wide grep corroboration again)
+      repo_boundary_containment: yes
+    re_evaluation:
+      fired: at the loop's count boundary — the next dispatch is the loop's fourth review, and the amended cycle-control mechanics' demonstration duty sits beside the in-force count rule
+      outcome: Sound
+      grounds: the artifact's structure stands — one repository, one doctrine concern carried across five governed surfaces; both cycle findings were content-level instrument and anchor gaps remediated in place; no fatness, recomposition, intent-unreachability, or repository-split signal in any round's findings; the triad's surface set is unchanged and S-10's preserved-class byte scope is untouched
