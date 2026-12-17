@@ -143,3 +143,5 @@ Every success criterion (S-1 through S-17) passes before the deliverable is comp
 ## 11. Adoption posture
 
 Newly authored — the standard binds this artifact wholly and unchanged. Each operative fact is stated once, in the section that owns it; the loop's history lives in the issue's validation record (`.opencode/.issues/2848/audit/validation.yaml`), never here.
+
+🤖 Co-authored with AI: OpenCode (huggingface/zai-org/GLM-5.3-Flash)
