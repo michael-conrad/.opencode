@@ -428,4 +428,21 @@ cycles:
         ground: the verify card's criteria-invariance rule was cited as evidence that no stored duplicate of the criteria set exists anywhere in the deck — a claim about the whole deck that the cited rule does not support
         remediation: the row now cites the verify card's rules 8 and 9 for what they establish — the criteria source is the declared bar for spec audits — and states that neither rule is evidence about the deck's other files; R-14's premise restated on that basis, with the stale-copy question left to SC-24
     artifact_state: post-cycle-17-remediation, with both negation claims bounded to what their sources establish and R-14's premise restated on the criteria-invariance rule (the criterion set renumbered to twenty-eight)
+  - cycle: 19
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Not Included, first bullet; R-3; R-12
+        ground: the exclusion claimed the shared page keeps every provision the verify card cites, while the verify card cites that page wholesale as the criteria set for spec audits — the very page R-3 amends
+        remediation: the exclusion restated to cover the cards' own text, with the shared page's content change stated by reference to R-3
+      - class: internal-contradiction
+        location: R-12; R-13; R-3
+        ground: R-12 asserted that the plan file's analysis-families citation resolved to a provision naming the relocated questions' new home, but no requirement obliged the shared page's analysis-families section to name that home, and R-13's amended-content list did not authorize it
+        remediation: R-3 now requires the shared page's analysis-families section to state the relocated questions' new home; R-13 enumerates that pointer sentence as amended content; R-12's clause restated to match; SC-29 added
+      - class: fabricated-claims
+        location: R-12's enumeration; Documentation Sources enumeration row; SC-22
+        ground: the recorded sweep's scope covered one root markdown file while the same artifact treats the deck's root markdown files as in-scope content, so the recorded basis could not establish the exhaustiveness R-12 asserted
+        remediation: the recorded sweep re-scoped to every tracked markdown file in the deck; SC-22's instrument re-scoped to the same population
+    artifact_state: post-cycle-18-remediation, with the exclusion reconciled to R-3, the shared page's pointer sentence authorized and observed, and the enumeration's sweep population matched to the claim's population (the criterion set renumbered to twenty-nine)
 
