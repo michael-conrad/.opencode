@@ -52,7 +52,7 @@
 - **R-5 — Loop cycles are counted and bounded.** The validation loop's cycle control (the triad: `verify` rule 4, the spec validation standards, the plan validation standards) SHALL be amended so that: the count trigger counts loop cycles — dispatches of the review unit — and is never reset by a structural re-evaluation, re-firing at every cycle four thereafter; a defect class recurring across rounds is classified as reshuffle regardless of the individual findings' novelty (a "new" finding of a class already seen is the class, not a fresh finding); after a structural re-evaluation resolves, exactly one further remediation cycle per defect-class family runs before escalation fires. The existing spin definition, non-convergence judgment, and recovery rules are unchanged.
 - **R-6 — One verdict; criteria families beneath it.** A review verdict SHALL remain a single fresh-context verdict; where the audited artifact's criteria set spans analysis families too large for one reviewer's honest single-context pass, the families SHALL be split into per-family dispatched check-units whose findings feed that single verdict. The `verify` card's rule 1 SHALL reword the reviewer's dispatch in contract and context-fit terms; the tracked phrase "budget comparable to the implementor" SHALL be removed.
 
-**Behavior-space negations (§3 duty).** (1) Must-not-happen: N-1 — no deck-owned text licenses a completion-economy number as a dispatch prompt's child goal (S-2, S-9 observe the absence at the change's tip); N-2 — an unverified returned factual claim MUST NOT enter a settled record unreconciled (S-5); N-3 — a contracted check MUST NOT be reported performed when it was not correctly executed (S-4); N-4 — this change MUST NOT remove or alter the four preserved numeric classes' current tracked text (S-10). (2) Unchanged behaviors at risk: P-1 — the `#2837`-independent surfaces this change edits retain their other provisions unchanged (S-8's triad read confirms the mechanics' non-amended parts hold); P-2 — stop-condition presence in dispatch prompts (an already-governed requirement under `#2837`'s open record and the deck's charter doctrine) holds in the new contract form (S-3's presence check); P-3 — the recovery rules (loop-internal and the vocabulary token) continue to apply to contract-driven units unchanged (S-11's harness run exercises a recovery path; S-8 confirms their text's survival).
+**Behavior-space negations (§3 duty).** (1) Must-not-happen: N-1 — no deck-owned text licenses a completion-economy number as a dispatch prompt's child goal (S-2, S-9 observe the absence at the change's tip); N-2 — an unverified returned factual claim MUST NOT enter a settled record unreconciled (S-5); N-3 — a contracted check MUST NOT be reported performed when it was not correctly executed (S-4); N-4 — this change MUST NOT remove or alter the four preserved numeric classes' current tracked text (S-10). (2) Unchanged behaviors at risk: P-1 — the `#2837`-independent surfaces this change edits retain their other provisions unchanged (S-13's confined-hunk check observes the card's and the floor's non-amended provisions; S-8's triad read confirms the mechanics' non-amended parts hold); P-2 — stop-condition presence in dispatch prompts (an already-governed requirement under `#2837`'s open record and the deck's charter doctrine) holds in the new contract form (S-3's presence check); P-3 — the recovery rules (loop-internal and the vocabulary token) continue to apply to contract-driven units unchanged (S-11's harness run exercises a recovery path; S-8 confirms their text's survival).
 
 ## 4. Success criteria
 
@@ -69,6 +69,8 @@
 | S-9 | `skills/verify/SKILL.md` rule 1 states the reviewer dispatch in contract and context-fit terms; the tracked phrase "budget comparable to the implementor" is absent at the tip | structural | Grep the tip for the phrase (absence) and for the contract wording in rule 1 (presence); read confirms meaning |
 | S-10 | The four preserved numeric classes' current tracked texts are untouched: `.opencode/tests-v2/AGENTS.md` interval ceiling (`.opencode#2619` row) and one-run-per-evidence-need budget (§15 Targeted Behavioral-Test Execution Mandate), `.opencode/agents/notebook-ops.md` one-attempt retry lines, `.opencode/skills/spec/SKILL.md` judgment-level prioritization clause | structural | Byte-exact diff check of the change's file set against the pre-change tip: no hunk touches those passages (byte-exactness is the stated preservation requirement) |
 | S-11 | The loop's recovery rule applies unchanged to contract-driven units: a mid-loop dispatch returning empty, failed, or hung is re-dispatched with the contract re-stated — no developer token, the slot reused — and the recovery is recorded in the issue's validation record | behavioral | Behavioral run driving a seeded validation loop with one seeded mid-loop dispatch termination; the run's validation record and session record show the recovery event, the contract-driven re-dispatch, and the cycle's verdict produced by the re-run |
+| S-12 | R-6's verdict decomposition is stated in the triad: an oversized criteria set splits into per-family dispatched check-units feeding the single fresh-context verdict, with the mechanics carried consistently across the `verify` card and the two standards files | structural | Full-text read of the three triad files at the tip: the per-family split and the single-verdict preservation are present in the surfaces the amendment names |
+| S-13 | The non-amended provisions of the two edited non-triad surfaces — `skills/dispatch-allocation/SKILL.md` and `floor.md` — retain their pre-change content; no provision outside the amended ones (the unit-construction gate, the prohibition and its carve-outs, returns-veracity, the inline-stretch guard in the card; the dispatch-posture paragraph in the floor) is altered | structural | Diff of the change's file set against the pre-change tip: hunks over the two files fall only within the amended provisions' named sections, and no hunk line touches content outside them |
 
 ## 5. Dependencies
 
@@ -89,9 +91,9 @@
 | R-3 | S-5 |
 | R-4 | S-6 |
 | R-5 | S-7, S-8, S-11 |
-| R-6 | S-9, S-8 |
+| R-6 | S-9, S-8, S-12 |
 
-Every SC traces to at least one requirement (S-1→R-1, S-2→R-2, S-3→R-2, S-4→R-2, S-5→R-3, S-6→R-4, S-7→R-5, S-8→R-5/R-6, S-9→R-2/R-6, S-10→R-2's preserved-classes clause, S-11→R-5); no orphan rows in either direction.
+Every SC traces to at least one requirement (S-1→R-1, S-2→R-2, S-3→R-2, S-4→R-2, S-5→R-3, S-6→R-4, S-7→R-5, S-8→R-5/R-6, S-9→R-2/R-6, S-10→R-2's preserved-classes clause, S-11→R-5, S-12→R-6, S-13→P-1's preservation set); no orphan rows in either direction.
 
 ## 7. Documentation Sources
 
@@ -108,7 +110,7 @@ Every SC traces to at least one requirement (S-1→R-1, S-2→R-2, S-3→R-2, S-
 
 ## 8. Cost Frame
 
-- **S-1, S-2, S-8, S-9, S-10 (structural):** one to three full-text reads or diff checks each — minutes. Skipping leaves doctrine text unverified: the next session composes prompts against unchecked rules, and a silent regression into budget-signaling or stripped carve-outs re-arms the observed corruption.
+- **S-1, S-2, S-8, S-9, S-10, S-12, S-13 (structural):** full-text reads, grep anchors, and diff checks — minutes each (S-12 and S-13 share the same tip reads/diff the S-8/S-10 group runs). Skipping leaves doctrine text unverified: the next session composes prompts against unchecked rules, a silent regression into budget-signaling or stripped carve-outs re-arms the observed corruption, and the two at-risk edited surfaces could be garbled outside their amended sections.
 - **S-3, S-4, S-5, S-6 (behavioral):** one harness run each on seeded tasks — minutes of harness and model time per run. Skipping leaves composer behavior unchecked against the doctrine — the exact class that ran unobserved into 20-round loops and days of inline execution.
 - **S-7 (behavioral):** one seeded non-converging loop run — the costliest run (~tens of minutes); the same run observes S-11's recovery event at no extra run. Skipping leaves the fix's core (loop convergence and recovery preservation) unverified: an unbounded loop re-arms the single largest observed distortion.
 
@@ -124,11 +126,12 @@ Every SC traces to at least one requirement (S-1→R-1, S-2→R-2, S-3→R-2, S-
 | Prohibited state | A contracted check is reported executed without correct execution | Prohibited (N-3); S-4's seeded run observes the fabricated form as failure |
 | Interaction | The dispatched unit runs in the background, so the session cannot observe it in its own turn | The session observes the unit through its transcript-store record (the `#2837` interaction, restated budgetless); the contract and its checks are the observation's standard |
 | Interaction | A criteria family's check-units disagree with each other | The single verdict's integration adjudicates per-family findings against the same criteria set; a conflict the criteria cannot resolve is a finding in the verdict's record, never a silent merge |
+| Interaction | The audited artifact's criteria set spans more analysis families than one honest reviewer pass holds | R-6's decomposition applies (S-12 observes the mechanics' presence): per-family check-units dispatch serially under the floor's one-in-flight bound and their findings feed the single verdict |
 | Regression | The prohibition over-corrects and strips a preserved numeric class | Prohibited (N-4); S-10's byte-exact check fails the change until the class text is restored |
 
 ## 10. Completion gate
 
-Every success criterion (S-1 through S-11) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
+Every success criterion (S-1 through S-13) passes before the deliverable is complete — all-or-nothing; partial implementation is not permitted. A criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass.
 
 ## 11. Adoption posture
 
