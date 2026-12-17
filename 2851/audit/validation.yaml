@@ -310,4 +310,25 @@ cycles:
         ground: R-5's narrowing to two named sections would silently drop the Negative-space check, the Extraction-completeness walk, and the Repo-boundary containment from rule 7's pass
         remediation: R-5 now requires rule 7's wording to name all five criteria-bearing sections; SC-5 checks all five names appear
     artifact_state: post-cycle-11-remediation, with the second Feasibility prong carried across, R-12's per-page provision homes stated, R-10's actor named, and rule 7's dropped-section risk closed (the criterion set renumbered to twenty-five)
+  - cycle: 13
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Documentation Sources; R-1; R-10
+        ground: the artifact's own sourcing records a codebase-wide grep for a fact its requirements did not name — the very behavior its Problem Statement declares as the drift, with no bounded-dispatch route recorded as the route used
+        remediation: R-15 added, binding deck-change specs to the same cap and stating that an unsourceable claim is obtained through R-9's bounded dispatch; the enumeration row now records the sweep as an instance of the defect class it exhibits, and the User Intent field carries it as a dated observed failure observed in this spec's own authoring
+      - class: incapable-instrument
+        location: SC-24
+        ground: the criterion asserted a semantic qualifier — "as live criteria of the spec stage" — that a lexical name-match grep cannot establish, and the instrument authorized matches outside the criterion's stated scope
+        remediation: the criterion restated as a fact about headings in the deck's content directories, with a heading-form grep as its instrument and the attic archive and issue store excluded from the scope
+      - class: internal-contradiction
+        location: R-2; SC-13; the artifact's own criteria table
+        ground: R-2 introduced a three-valued instrument-shape vocabulary with no source and no mapping to the Class column's two values, and bound the standard's requirement on new authoring while the artifact's own instruments name no shape or subject
+        remediation: the vocabulary replaced with the Class column's own two values, the requirement's binding on new authoring stated with the adoption posture as the exception for earlier artifacts, and SC-13 restated to the Class vocabulary
+    revision_fat_re_evaluation:
+      verdict: "Sound on structure; the criterion set has grown to twenty-six as each review round has found a distinct unenumerated element, and no criterion duplicates another"
+      self_conflicts_found_and_resolved: R-5's subset/whole conflict, R-12's per-page provision homes, R-9/R-10's actor scope, R-2's shape vocabulary — each resolved by restatement rather than deletion
+      net_accounting: the criterion set grew from twenty-five to twenty-six across the cycle; nine requirements were added or restated, and none of the prior cycle's findings was closed by deletion of its subject
+    artifact_state: post-cycle-12-remediation, with the self-referential sweep disclosed and bound, SC-24's instrument re-grounded on heading form, and R-2's vocabulary aligned to the Class column (the criterion set renumbered to twenty-six)
 
