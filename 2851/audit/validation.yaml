@@ -560,4 +560,21 @@ cycles:
         ground: R-9 asserts the shared page retains the four content prohibitions the spec structure standard attributes to it, while the shared page is an edited file, and no criterion observed their survival
         remediation: the four prohibitions named in R-9 and SC-28 added to observe them
     artifact_state: post-cycle-24-remediation, with every cross-reference R-9 enumerates observed and the shared page's content-prohibition retention given its own criterion (the criterion set renumbered to twenty-eight)
+  - cycle: 26
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: fabricated-claims
+        location: R-9's final sentence; SC-28
+        ground: the spec asserted that the shared page states four content prohibitions — invented requirements, status language, reduction-threshold targets, tracking markers — but the shared page states no status-language prohibition; the four-item list is the spec structure standard's attribution, not the page's content, and no requirement licensed adding the missing one
+        remediation: R-9's clause removed; SC-28 restated as a diff-grounded preservation of the shared page's own content; the attribution reconciliation added to the Not Included section with its ground
+      - class: internal-contradiction
+        location: R-5; R-9; SC-19
+        ground: R-9 said rule 7 names two of the shared page's sections while R-5 obliges rule 7 to apply five sections' duty, leaving rule 7's post-change citations undecided by any criterion
+        remediation: R-9 restated per page by link rather than by section — rule 7 carries one link and names its five sections in prose, the verify card carries two, the plan and issues cards one each, the plan stage's criteria source four — and SC-19 restated to the eight links R-9 enumerates other than the plan stage's analysis-families link
+      - class: internal-contradiction
+        location: Cost Frame, SC-19 row; R-9
+        ground: the cost frame's cross-reference count understated the enumerated set
+        remediation: the count corrected to eight, matching R-9's enumeration
+    artifact_state: post-cycle-25-remediation, with the false attribution claim removed, R-9 restated per link, and the cross-reference count corrected (the criterion set renumbered to twenty-eight)
 
