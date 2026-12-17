@@ -132,6 +132,22 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    in what order, what commit order and instrument timing require for
    validity, and which letter ranges, traceability rows, or exclusion
    clauses each delta touches.
+   **Operative-truth amendment duty (.opencode#2835, normative):** any change
+   to a stated requirement's operative truth — including a mid-implementation
+   behavior delta an implementation session resolves differently than the
+   spec's provision states — amends the spec artifact in place in the same
+   workflow: the affected provisions updated, superseded text deleted in the
+   same action, and the SC set updated (added, removed, or re-certified) as
+   the resolution requires, so the artifact reads standalone-true after the
+   change. Validation records and PR bodies carry process history (what was
+   done and why, recorded for traceability) only — they carry no operative
+   amendment text; the spec artifact is the only surface the operative truth
+   lives on. Repair-on-discovery of a stale provision on a delivered record
+   restores consistency with the operative truth the delivered work itself
+   established — a defect repair under the `issues` card's spec-staleness
+   class — while a new or changed operative requirement on a delivered record
+   keeps the delivered-record gate's naming authority; the repair class never
+   bypasses that gate.
    **Self-containment (normative):** the artifact is the single source of truth and must read
    standalone — revisions edit the artifact in place, superseded text is
    deleted in the same action, and spec content never lives in comments.
