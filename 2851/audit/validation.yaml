@@ -268,4 +268,25 @@ cycles:
         ground: the corroborating greps checked two literal phrases, which a reworded clause would evade; the primary read was capable and the grep weakened rather than strengthened it
         remediation: the corroboration dropped; the end-to-end read of the Loop section carries the criterion alone
     artifact_state: post-cycle-9-remediation, with the vacuous criterion re-grounded, R-5 anchored on the source's section names, the citing pages' provisions sourced, and both grep instruments corrected
+  - cycle: 11
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: blast-radius
+        location: R-11; R-12; R-13
+        ground: the finding alleged a stale verbatim copy of the criteria outside the four-file set; the deck's own evidence shows the restatement is a dispatch-time act from the criteria source (the verify card's criteria-invariance rule), so no stored duplicate exists, but the artifact carried no requirement or evidence to close the class
+        remediation: R-14 added, requiring that no stale copy of the removed families or the removed prong survive in the deck's tracked files; SC-24 added with a deck-wide grep instrument; the verify card's criteria-invariance rule added to the Documentation Sources as the evidence that no stored copy exists
+      - class: layout-non-conformance
+        location: Intent and Executive Summary, User Intent field
+        ground: the field carried only the developer statements, omitting the observed failures the structure standard requires as the traceability anchor — four requirements derived from failures that appeared only in the Root Cause field and the Documentation Sources
+        remediation: the observed failures added to the field, quoted verbatim and dated from the three validation records
+      - class: gap-analysis
+        location: R-1; SC-1; Edge Cases
+        ground: a literal reading of the cap forbade reading the stage's own governing documents — the spec card, the structure standard, the criteria source — which the requirements never name
+        remediation: R-1's in-scope set now includes the stage's governing documents, named; SC-1 extended to observe them
+      - class: gap-analysis
+        location: SC-22; R-6; R-10
+        ground: SC-22's instrument is a repository sweep, which R-10 and R-6 forbid, and R-6's carve-out named only change-branch-reading criteria
+        remediation: R-6's carve-out extended to sweep-based criteria and to the deck's tracked files; SC-22 and SC-24 state that their sweeps are the verify stage's own
+    artifact_state: post-cycle-10-remediation, with the stale-copy class closed by requirement and evidence, the provenance anchor completed, the governing documents inside the cap, and the sweep-based criteria's stage assigned (the criterion set renumbered to twenty-four)
 
