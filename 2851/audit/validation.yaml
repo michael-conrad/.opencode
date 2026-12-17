@@ -445,4 +445,26 @@ cycles:
         ground: the recorded sweep's scope covered one root markdown file while the same artifact treats the deck's root markdown files as in-scope content, so the recorded basis could not establish the exhaustiveness R-12 asserted
         remediation: the recorded sweep re-scoped to every tracked markdown file in the deck; SC-22's instrument re-scoped to the same population
     artifact_state: post-cycle-18-remediation, with the exclusion reconciled to R-3, the shared page's pointer sentence authorized and observed, and the enumeration's sweep population matched to the claim's population (the criterion set renumbered to twenty-nine)
+  - cycle: 20
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: R-14; R-3; SC-24
+        ground: R-14 forbade a copy bearing a removed family's name anywhere in the deck's content directories, which the relocation's own new entries in the plan stage's criteria source are — R-14 forbade what R-3 mandated, and its criterion carried a carve-out its requirement lacked
+        remediation: R-14 removed as a separate requirement; the stale-copy fact is now a criterion (SC-21) scoped to the four-file set, and the relocation's new entries are named as such in R-3
+      - class: internal-contradiction
+        location: Not Included, first bullet
+        ground: the exclusion claimed the shared page keeps every provision the verify card cites and enumerated only R-3's changes, omitting R-4's and R-7's; and the verify card names the shared page wholesale as its criteria set, so its criteria set does change
+        remediation: the exclusion restated to cover the cards' own text, with the shared page's content changes enumerated by reference to R-3, R-4, and R-7
+      - class: ambiguous-criterion
+        location: all criteria whose instrument reads a file at the changed tip
+        ground: the artifact never defined "the changed tip" and named a deciding stage for only five of its twenty-nine criteria, leaving the rest undecidable as stated
+        remediation: a Definitions section added defining the changed tip and the verify stage, and every criterion assigned to the verify stage by that definition
+    structural_re_evaluation:
+      trigger: count trigger and the findings' character — twenty cycles of patch-level remediation kept producing new contradictions among the requirement set itself, and the criterion count had grown from twelve to twenty-nine
+      outcome: Sound on intent; the artifact's shape was the defect
+      grounds: the intent, scope, and requirement coverage were sound at every cycle; what failed was the artifact's structure — a requirement set with eleven mutually-referencing provisions, no shared vocabulary, and no defined evaluation point
+      actions: the artifact rewritten at the artifact level — a Definitions section supplying the two terms the criteria used without definition (the changed tip, the deciding stage); the requirement set reduced from fifteen to eleven by merging the cap with its dispatch route, the prohibition list with its carve-out, and the charter with the dispatch prompt; the stale-copy requirement removed as a separate provision and folded into the criterion that observes it; every criterion assigned to the verify stage by the shared definition rather than by per-criterion annotation
+      net_accounting: requirements fell from fifteen to eleven; criteria fell from twenty-nine to twenty-four; no requirement's subject was dropped, and every cycle-20 finding is closed by the rewrite rather than by a patch
 
