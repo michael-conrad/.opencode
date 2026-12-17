@@ -697,4 +697,33 @@ cycles:
         ground: three of the four edited files are shared references, but the cross-reference resolution duty and the impact enumeration covered only one — the consumers of the spec structure standard and of the plan stage's criteria source were unaccounted for, so no criterion could observe a consumer left inconsistent, while R-10 forbids editing any page outside the four-file set
         remediation: R-15 added, enumerating the four consumers of the two other amended references and stating that each names a provision the change does not amend; SC-32 added to observe it; a Documentation Sources row added with the dated enumeration and each consumer's resolved provision
     artifact_state: post-cycle-33-remediation, with the consumers of all three amended references accounted for and observed (the criterion set renumbered to thirty-one)
+  recomposition:
+    round: 34
+    outcome: Recompose
+    grounds: the artifact's shape was the defect - thirty-four validation rounds, each finding a distinct gap among the requirement set's interactions, each remediation genuine, yet the criterion count grew from nine to thirty-one for a four-file prose edit; the developer directed the recomposition and the criterion budget
+    parts:
+      - number: 2852
+        title: Part 1 - Spec card: cap the spec stage's reads, state its prohibitions, bound the validation dispatch
+        file: skills/spec/SKILL.md
+        requirements: 4
+        criteria: 4
+      - number: 2853
+        title: Part 2 - Criteria source: relocate the codebase-inspecting families out of the spec stage
+        file: skills/spec/references/validation-standards.md
+        requirements: 4
+        criteria: 4
+      - number: 2854
+        title: Part 3 - Plan criteria source: the relocated questions' new home
+        file: skills/plan/references/plan-validation-standards.md
+        requirements: 3
+        criteria: 3
+      - number: 2855
+        title: Part 4 - Structure standard: instrument shape, cost frame, Documentation Sources verification duty
+        file: skills/spec/references/spec-structure-standards.md
+        requirements: 3
+        criteria: 3
+    umbrella: the recomposed issue's spec became the umbrella, recording the parts, the seams (file ownership, shared-reference consumers, the ordering constraint, provenance, shared conventions), and the grounds; the redistributed content was deleted from it in the same action
+    net_accounting: requirements fell from fifteen to fourteen across the parts, criteria from thirty-one to fourteen, and the seam work that belonged to no file moved to the umbrella rather than multiplying into every part
+    authorization_note: implementation and pull-request authorization carried for the pre-split scope is void for the parts; the parts' implementation and pull-request work proceeds under the authorization the developer states after the notification
+    notification: pending - stakeholder comment on this record with the parts' issue and artifact URLs, and a chat report to the developer
 
