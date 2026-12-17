@@ -331,4 +331,21 @@ cycles:
       self_conflicts_found_and_resolved: R-5's subset/whole conflict, R-12's per-page provision homes, R-9/R-10's actor scope, R-2's shape vocabulary — each resolved by restatement rather than deletion
       net_accounting: the criterion set grew from twenty-five to twenty-six across the cycle; nine requirements were added or restated, and none of the prior cycle's findings was closed by deletion of its subject
     artifact_state: post-cycle-12-remediation, with the self-referential sweep disclosed and bound, SC-24's instrument re-grounded on heading form, and R-2's vocabulary aligned to the Class column (the criterion set renumbered to twenty-six)
+  - cycle: 14
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: traceability
+        location: R-2; SC-13; SC-14; Traceability row R-2
+        ground: R-2 binds two surfaces — the structure standard's §4 and the spec card's rule 4 — and its cost-frame-pricing prohibition, but every criterion mapped to R-2 read only the structure standard, so the spec-card half and the pricing prohibition were unobserved
+        remediation: R-2 now names its two surfaces and assigns the pricing prohibition to the standard's §8; SC-27 added for the spec card's rule 4 and SC-28 for §8; R-13's structure-standard enumeration extended to §8's cost-frame pricing rule
+      - class: traceability
+        location: R-3's Negative-space-count clause; SC-10; SC-23
+        ground: the clause requiring the Negative-space check's own question-class count to match the prong removal had no observing criterion — SC-10 checked absence of the prong, not the count
+        remediation: SC-10 extended to observe the stated count against the number of classes listed
+      - class: incapable-instrument
+        location: SC-22
+        ground: the instrument's pattern ended in the shared page's filename, which the plan stage's criteria source also ends in, so the pattern matched links to a different file
+        remediation: the pattern scoped to the shared page's full path suffix, `spec/references/validation-standards.md`
+    artifact_state: post-cycle-13-remediation, with R-2's two surfaces and its pricing prohibition observed, the Negative-space count observed, and SC-22's pattern scoped to the shared page's path (the criterion set renumbered to twenty-eight)
 
