@@ -348,4 +348,17 @@ cycles:
         ground: the instrument's pattern ended in the shared page's filename, which the plan stage's criteria source also ends in, so the pattern matched links to a different file
         remediation: the pattern scoped to the shared page's full path suffix, `spec/references/validation-standards.md`
     artifact_state: post-cycle-13-remediation, with R-2's two surfaces and its pricing prohibition observed, the Negative-space count observed, and SC-22's pattern scoped to the shared page's path (the criterion set renumbered to twenty-eight)
+  - cycle: 15
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: R-11; Not Included bullet 3; R-2; R-13; SC-28
+        ground: R-11 and the exclusion barred any change to the structure standard outside §4, while R-2 required §8 amended and R-13 enumerated §8's cost-frame pricing rule — no reading satisfied both
+        remediation: R-11 and the exclusion restated to preserve the standard's sections other than §4 and §8
+      - class: untestable-criterion
+        location: R-14; SC-24; Traceability row R-14
+        ground: R-14's second limb — the removed exhaustiveness prong — had no instrument, and SC-24 excluded the attic archive and issue store while R-14 scoped to the content directories without that exclusion
+        remediation: R-14 restated to the stale-copy fact SC-24 observes, with the copy defined as a defect-class or analysis-family heading and the scope stated as the deck's live content directories excluding the attic archive and the issue store; SC-24's criterion and instrument restated in the same terms
+    artifact_state: post-cycle-14-remediation, with R-11's preserved set reconciled to R-13's amended set and R-14 reduced to the fact its criterion observes (the criterion set renumbered to twenty-eight)
 
