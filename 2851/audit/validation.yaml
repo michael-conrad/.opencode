@@ -488,4 +488,25 @@ cycles:
         ground: the artifact claimed its own authoring was bound by R-1, while its sourcing recorded reads of four files that no requirement named — the work card, the verify card, the skill-creator card, and the git-workflow-pr card
         remediation: R-1's in-scope set extended to the files the spec's own Dependencies section names, and R-2's prohibition given the matching carve-out; the self-binding claim now matches the sourcing
     artifact_state: post-cycle-20-remediation, with the stale-copy prohibition located in R-3, the dangling-reference clause given its own criterion, the live content trees enumerated by path, and the self-binding claim reconciled to the sourcing (the criterion set renumbered to twenty-five)
+  - cycle: 22
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: R-3; R-11
+        ground: R-3 made the plan stage's negative-space analysis family the carrier of the relocated exhaustiveness question, but R-11's amended-content enumeration for that file did not include the family — the plan side's family states three members and none is the exhaustiveness question, so the relocation required an amendment R-11 did not authorize
+        remediation: R-3 now states that the negative-space analysis family is amended to carry question (d) as its own member, and R-11's plan-file enumeration adds it
+      - class: ambiguous-criterion
+        location: SC-16
+        ground: the instrument's "each question" was undecided between questions (a) and (d) and all four, and the four-question reading demanded a uniqueness the spec never stated
+        remediation: the instrument restated to count the entries carrying question (a) and the entries carrying question (d)
+      - class: incapable-instrument
+        location: SC-23; SC-24
+        ground: both instruments were framed on hunks, and a diff hunk carries context lines — a preserved provision adjacent to an amended one appears in a hunk, so the instruments could not distinguish alteration from adjacency
+        remediation: both restated against the diff's changed lines
+      - class: untestable-criterion
+        location: R-9's no-cross-reference-names-the-struck-clause clause
+        ground: the clause had no observing criterion — SC-18 decided the clause's absence in the shared page and SC-19 decided the presence of each cited provision, and neither observes a citation naming the struck clause
+        remediation: SC-26 added for that clause and mapped to R-9
+    artifact_state: post-cycle-21-remediation, with the plan-side family's amendment authorized, SC-16's count scoped, the diff-based criteria restated against changed lines, and R-9's struck-clause clause given its own criterion (the criterion set renumbered to twenty-six)
 
