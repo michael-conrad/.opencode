@@ -2,7 +2,7 @@
 name: plan
 description: "Load when writing an implementation plan from an approved spec — per-SC items with RED/GREEN cycles, dependency ordering, verification instruments. Plans derive entirely from the spec: a plan item without a spec source is scope creep. Plans state how to implement; implementation status lives in pipeline state, never in the plan body."
 license: MIT
-provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725; artifact-creation report bind, .opencode#2843
+provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725; deferred-item deferral equivalence, .opencode#2845; artifact-creation report bind, .opencode#2843
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -38,7 +38,8 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
    and commit chain carry that stack exactly as stated — a plan ordering
    that contradicts the spec record's stated stack is a validation finding.
 4. **Derivation guard.** Every item traces to an SC. Untraceable items are
-   removed, not justified.
+   removed, not justified. Plan items deferred without a follow-up spec are
+   the same as discarded — lost.
 5. **No status tracking in the body** — no STATUS fields, completion markers,
    or progress indicators. State lives in the pipeline, not the plan. The
    plan's artifact discipline holds the single-sourcing parallel: the plan
