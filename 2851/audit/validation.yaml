@@ -88,4 +88,46 @@ cycles:
         ground: the class labels tracked read-vs-diff rather than the standard's behavior-vs-content distinction; every criterion asserts deck-file content, so every one is structural
         remediation: every criterion's class corrected to structural, and DEC-8 added to the Key Design Decisions recording the classification ground
     artifact_state: post-cycle-2-remediation, rewritten for shared-source coverage and decidable instruments (the criterion set renumbered to twenty)
+  - cycle: 4
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: R-1; R-9; Edge Cases
+        ground: R-1 forbids widening the search while R-9 mandates obtaining an unnamed fact by dispatch — two dispositions for the same condition, with no precedence stated
+        remediation: DEC-9 added stating that R-1 governs the session's own reads and R-9 governs how a needed fact is obtained; R-9 restated as the dispatch route rather than a competing rule
+      - class: problem-fit
+        location: Problem Statement; R-2; SC-18; SC-19; Cost Frame
+        ground: the spec's own instruments were concrete executed diff commands — the exact practice the spec's R-2 forbids at the spec stage
+        remediation: R-2 redrawn to distinguish instruments that execute the deliverable (forbidden) from fact checks over files the artifact names (permitted structural instruments); SC-18 and SC-19 re-grounded on the pull request's changed-file list and diff, read against enumerated sections
+      - class: ambiguous-criterion
+        location: R-6; SC-10
+        ground: "execute instruments" did not say whose instruments, so a reader could read it as forbidding the reviewer's own greps against the artifact's cited sources
+        remediation: R-6 restated as "executes no check that runs the deliverable under specification", with the reading of the artifact and the files it names stated as the reviewer's method
+      - class: decomposition
+        location: SC-12
+        ground: "at the scope it held at the spec stage" and "same judgment calls" are reader interpretation, not a check outcome
+        remediation: R-3 now enumerates the four questions each relocated family asks; SC-15 checks each question's presence at the plan stage
+      - class: internal-contradiction
+        location: R-2; R-11; R-13; SC-14; SC-19
+        ground: R-11 preserved rule 4 while R-13 enumerated rule 4's paragraph as amended, leaving the two in direct conflict
+        remediation: R-13 now enumerates rule 4's instrument-requirement sentence specifically, and R-11's preservation is scoped to rule 4's subject-matter discipline and byte-exactness rules
+      - class: feasibility
+        location: R-11; R-12; SC-17; SC-18
+        ground: R-12's citation-resolution could require editing pages outside R-11's four-file set, which SC-18 forbids
+        remediation: R-12 restated so the shared page keeps every provision the citing pages are cited for, and the plan stage's criteria source states the four questions in its own text rather than by reference — both resolutions inside the four-file set
+      - class: cross-reference-sufficiency
+        location: R-12; Documentation Sources
+        ground: R-12 enumerated the plan stage's criteria source as a citing page while the Documentation Sources row listed only the three cards
+        remediation: the plan stage's criteria source's cross-reference lines (94, 109, 184, 199) added to its Documentation Sources row, and the three cards' citations located
+      - class: incapable-instrument
+        location: SC-4; SC-5; SC-6; SC-3; SC-9
+        ground: whole-file greps for a family heading produced false failures on a conforming implementation that noted the family's relocation in prose
+        remediation: every such criterion re-grounded on reading the section the criterion names and confirming the entry is not stated there
+    structural_re_evaluation:
+      trigger: count trigger (more than four revisions) and the findings' character — the criterion set's shape, not its content, was the recurring source of findings
+      outcome: Sound
+      grounds: the artifact's structure stands on intent, scope, and requirement coverage; the defect lay in criterion granularity and instrument choice, remediable by revision
+      actions: the criterion set rewritten to twenty criteria whose instruments are section reads and pull-request observations rather than grep sweeps; R-3's relocated scope made decidable by enumerating the four questions; R-2 redrawn to separate deliverable-execution instruments from permitted fact checks; R-9 and R-1 resolved as complementary by DEC-9
+      net_accounting: the prior revision's twenty criteria were reduced to twenty atomic criteria with every prior finding's subject retained, R-12 and R-13 added, and the diff-command instruments replaced by pull-request observations
 
