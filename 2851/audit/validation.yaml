@@ -289,4 +289,25 @@ cycles:
         ground: SC-22's instrument is a repository sweep, which R-10 and R-6 forbid, and R-6's carve-out named only change-branch-reading criteria
         remediation: R-6's carve-out extended to sweep-based criteria and to the deck's tracked files; SC-22 and SC-24 state that their sweeps are the verify stage's own
     artifact_state: post-cycle-10-remediation, with the stale-copy class closed by requirement and evidence, the provenance anchor completed, the governing documents inside the cap, and the sweep-based criteria's stage assigned (the criterion set renumbered to twenty-four)
+  - cycle: 12
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: blast-radius
+        location: R-3; DEC-2; DEC-7
+        ground: the spec-side Feasibility family carries two prongs — the nonexistent-surface prong and the jointly-impossible-criteria-set prong — and R-3 enumerated only the first, so the second was lost at both stages while the decisions asserted a complete relocation
+        remediation: question (a) now carries both prongs; R-3 requires the plan stage's Feasibility entry to carry both; SC-15 restated and SC-25 added
+      - class: internal-contradiction
+        location: R-12; SC-17
+        ground: R-12 said each of the five pages names the shared page for a surviving provision while also mandating that the plan stage's citation name its own statements — SC-17's instrument read the provision in the shared page and so could not produce evidence for that one page
+        remediation: R-12 now states, per page, where the named provision lives at the changed tip; SC-17's instrument reads it in the file R-12 names
+      - class: ambiguous-criterion
+        location: R-9; R-10
+        ground: R-10 bound "the spec stage" with no session-only carve-out, so a reader could forbid the sub-agent the codebase search R-9 routes to it, leaving the motivating case with no permitted route
+        remediation: R-10 now binds the writing session explicitly and states that a sub-agent dispatched under R-9 answers one named question under the same list; SC-2 restated accordingly
+      - class: gap-analysis
+        location: R-5; SC-5; SC-6; Not Included
+        ground: R-5's narrowing to two named sections would silently drop the Negative-space check, the Extraction-completeness walk, and the Repo-boundary containment from rule 7's pass
+        remediation: R-5 now requires rule 7's wording to name all five criteria-bearing sections; SC-5 checks all five names appear
+    artifact_state: post-cycle-11-remediation, with the second Feasibility prong carried across, R-12's per-page provision homes stated, R-10's actor named, and rule 7's dropped-section risk closed (the criterion set renumbered to twenty-five)
 
