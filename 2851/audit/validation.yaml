@@ -645,4 +645,17 @@ cycles:
         ground: the byte-exact element of the stated problem had no requirement and no recorded ground
         remediation: the Not Included entry now records the ground — the spec card's rule-4 byte-exactness paragraph and the criteria source's byte-equality defect class are preserved and already bound the practice, and R-8 removes the room a concrete byte check occupied
     artifact_state: post-cycle-29-remediation, with the §7 conflict closed by R-12, the stale-copy clause's satisfiability evidenced, the two plan-file provisions named, the resolved link paths recorded, and the byte-exact element's ground stated (the criterion set renumbered to twenty-eight)
+  - cycle: 31
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: Not Included, first bullet
+        ground: the bullet enumerated R-6 among the requirements that change the shared criteria source — R-6 amends the spec card — and omitted R-7, which does
+        remediation: the enumeration corrected to R-3, R-4, and R-7
+      - class: gap-analysis
+        location: Approach Chosen
+        ground: the approach field did not state the §7 Documentation Sources verification change, so a reader evaluating the approach could not see a change the requirement set carries
+        remediation: the approach field now states the §7 change and its disposition for unverifiable claims
+    artifact_state: post-cycle-30-remediation, with the exclusion's enumeration corrected and the approach field completed to match the requirement set (the criterion set renumbered to twenty-eight)
 
