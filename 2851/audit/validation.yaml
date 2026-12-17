@@ -415,4 +415,17 @@ cycles:
         ground: the criterion was stated over the whole file while the instrument read one section
         remediation: the instrument widened to a whole-file read, and the criterion restated to name any section
     artifact_state: post-cycle-16-remediation, with the link instrument resolving targets, the copy defined by name, the plan file's four citations reconciled, and the exit-clause criterion decided by a whole-file read (the criterion set renumbered to twenty-eight)
+  - cycle: 18
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: fabricated-claims
+        location: Documentation Sources, search-before-filing row; User Intent field
+        ground: the row asserted an unqualified absence — no record covers a spec-stage work boundary or reviewer charter — which a keyword search cannot establish, and the claim underpins the Approach's premise
+        remediation: the row now states the queries and the scope actually covered and bounds the claim to the searched records, stating explicitly that the broader absence is not established
+      - class: fabricated-claims
+        location: Documentation Sources, verify-card row; R-14
+        ground: the verify card's criteria-invariance rule was cited as evidence that no stored duplicate of the criteria set exists anywhere in the deck — a claim about the whole deck that the cited rule does not support
+        remediation: the row now cites the verify card's rules 8 and 9 for what they establish — the criteria source is the declared bar for spec audits — and states that neither rule is evidence about the deck's other files; R-14's premise restated on that basis, with the stale-copy question left to SC-24
+    artifact_state: post-cycle-17-remediation, with both negation claims bounded to what their sources establish and R-14's premise restated on the criteria-invariance rule (the criterion set renumbered to twenty-eight)
 
