@@ -1,0 +1,14 @@
+issue: .opencode#2845
+date: 2026-12-16
+verdict: PASS
+findings: []
+reviewer: fresh-context sub-agent (no prior context on the spec)
+executed_instruments:
+  SC-1: "git show 2845-deferred-equals-discarded:skills/implement/SKILL.md | grep -c 'deferred without a follow-up spec' → 1; matched region inside rule 10, declarative-normative placement — PASS"
+  SC-2: "git show 2845-deferred-equals-discarded:skills/plan/SKILL.md | grep -c 'deferred without a follow-up spec' → 1; matched region rule 4 Derivation guard — PASS"
+  SC-3: "git diff --name-only 24c5e74..HEAD → exactly skills/implement/SKILL.md, skills/plan/SKILL.md — PASS"
+  SC-4: "added lines grep for script/checklist/numeric threshold → none — PASS"
+notes: >
+  Preservation verified: original provenance .opencode#2645 intact; prior sentences
+  unchanged; new content is pure addition. Both directive words (discarded, lost)
+  present in both cards. Loop history: one iteration, first-pass PASS, zero findings.
