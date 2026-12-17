@@ -577,4 +577,17 @@ cycles:
         ground: the cost frame's cross-reference count understated the enumerated set
         remediation: the count corrected to eight, matching R-9's enumeration
     artifact_state: post-cycle-25-remediation, with the false attribution claim removed, R-9 restated per link, and the cross-reference count corrected (the criterion set renumbered to twenty-eight)
+  - cycle: 27
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: SC-28; R-3; R-4; R-11
+        ground: SC-28's instrument forbade any removed line in the shared page except the struck reconciliation clause, while R-3, R-4, and R-11 mandate removals and amendments there — a conforming implementation fails the instrument by construction
+        remediation: SC-28 removed; the shared page's unamended content brought under R-10's preserved list, whose clause SC-24 already observes against the diff
+      - class: incapable-instrument
+        location: SC-14; R-3
+        ground: R-3's "at the scope it held at the spec stage" had no observing criterion — SC-14 checked presence of the four questions, which the plan source already partly carries
+        remediation: R-3 now states that each question is stated with every element it names, and SC-14's criterion and instrument extended to each element
+    artifact_state: post-cycle-26-remediation, with the shared page's preservation folded into R-10's diff-observed list and the relocation's scope bound to the enumerated questions' elements (the criterion set renumbered to twenty-seven)
 
