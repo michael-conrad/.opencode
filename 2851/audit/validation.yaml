@@ -67,4 +67,25 @@ cycles:
         ground: each bundled several obligations behind one verdict — absence-and-presence of four families, instrument-shape plus retained-prohibition across two files, hunk confinement plus byte-preservation
         remediation: the criterion set decomposed to nineteen atomic criteria: SC-4 through SC-7 per relocated family, SC-12 and SC-13 splitting presence from duplication, SC-14 and SC-15 splitting the instrument requirement from the retained prohibition, SC-17 and SC-18 splitting file set from hunks
     artifact_state: post-cycle-1-remediation, rewritten for atomicity (the criterion set renumbered from twelve to nineteen)
+  - cycle: 3
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: blast-radius
+        location: Not Included; R-3; R-8; SC-4 through SC-7; SC-9; SC-12
+        ground: the spec stage's criteria source is shared — the plan card, the verify card, the issues card, and the plan stage's criteria source all cite it — and the edit's file set and criteria accounted for none of those consumers, so a citing page could be left pointing at a provision that moved or disappeared
+        remediation: R-12 added (every citing page retains a resolving cross-reference) with SC-17 observing it; the plan, verify, and issues cards added to the Documentation Sources and Dependencies tables; the Not Included entry restated to scope the exclusion to the cards' own criteria sets
+      - class: internal-contradiction
+        location: R-11; R-2; Not Included
+        ground: R-11's "MUST NOT alter the success-criteria table's Instrument column" forbids the §4 edit R-2 mandates, because §4 is what specifies what the Instrument column carries
+        remediation: R-11 restated to preserve the column's existence, header, and column set — not its content — with the content change owned by R-2
+      - class: untestable-criterion
+        location: SC-12; SC-18; SC-19
+        ground: the diff-based instruments named no base commit and no branch, so the referent was undefined; SC-19's comparison set was unnamed
+        remediation: the base commit is defined in the Dependencies table as the trunk commit the change's branch is created from, recorded in the pull request's Provenance section; R-13 enumerates the amended sections by name, fixing the hunk-confinement comparison set
+      - class: layout-non-conformance
+        location: Success criteria table, Class column
+        ground: the class labels tracked read-vs-diff rather than the standard's behavior-vs-content distinction; every criterion asserts deck-file content, so every one is structural
+        remediation: every criterion's class corrected to structural, and DEC-8 added to the Key Design Decisions recording the classification ground
+    artifact_state: post-cycle-2-remediation, rewritten for shared-source coverage and decidable instruments (the criterion set renumbered to twenty)
 
