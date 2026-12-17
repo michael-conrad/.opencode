@@ -361,4 +361,37 @@ cycles:
         ground: R-14's second limb — the removed exhaustiveness prong — had no instrument, and SC-24 excluded the attic archive and issue store while R-14 scoped to the content directories without that exclusion
         remediation: R-14 restated to the stale-copy fact SC-24 observes, with the copy defined as a defect-class or analysis-family heading and the scope stated as the deck's live content directories excluding the attic archive and the issue store; SC-24's criterion and instrument restated in the same terms
     artifact_state: post-cycle-14-remediation, with R-11's preserved set reconciled to R-13's amended set and R-14 reduced to the fact its criterion observes (the criterion set renumbered to twenty-eight)
+  - cycle: 16
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: cross-reference-sufficiency
+        location: R-12; SC-17; R-8; R-13
+        ground: R-12 asserted section granularity for the plan stage's criteria source's two §Loop citations, and never established that neither names the reconciliation clause R-8 strikes
+        remediation: R-12 now names each of that file's three citations individually and states that the two §Loop citations name the recovery rule, which survives the strike
+      - class: fabricated-claims
+        location: Documentation Sources, cross-reference enumeration row
+        ground: the recorded command excluded the plan stage's criteria source while the recorded result enumerated it — the method could not produce the result
+        remediation: the recorded command changed to a path-form grep that produces the recorded result, with the shared page's own file excluded because it carries no self-link
+      - class: incapable-instrument
+        location: SC-22
+        ground: the pattern matched only unanchored links, while the deck's link convention includes anchors
+        remediation: the criterion restated to cover links with or without an anchor, and the pattern changed to a containing-path match
+      - class: internal-contradiction
+        location: SC-22; Documentation Sources
+        ground: the pass condition excluded the shared page while the artifact's sourcing recorded a self-reference whose form was never stated
+        remediation: the criterion states that the shared page is excluded because its own links point elsewhere, verified at write time by the path-form grep
+      - class: incapable-instrument
+        location: SC-24
+        ground: the heading-form pattern missed a copy whose heading takes another form, while the criterion asserted any copy
+        remediation: the criterion restated by subject rather than heading form, and the instrument changed to a name grep whose each match is read in context
+      - class: ambiguous-criterion
+        location: R-14; SC-24
+        ground: the swept set was described by label rather than enumerated, and the artifact's closest enumeration included a file rather than a directory
+        remediation: the set enumerated by path in both the requirement and the criterion
+      - class: incapable-instrument
+        location: SC-5
+        ground: confirming the section names appear does not show the sections' duties are applied
+        remediation: the criterion restated to the duty each section states, and the instrument changed to read rule 7's applied criteria against each section's duty
+    artifact_state: post-cycle-15-remediation, with the plan file's three citations named individually, the recorded enumeration's method corrected, the link-pattern and heading-form instruments widened, the swept set enumerated, and SC-5 restated to duties (the criterion set renumbered to twenty-eight)
 
