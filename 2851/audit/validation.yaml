@@ -1,0 +1,40 @@
+issue: .opencode#2851
+date: 2026-12-17
+artifact: spec
+revision_scoping:
+  verdict: targeted-delta
+  consumers:
+    - Requirements: R-2 (retargeted to the spec stage's success-criteria requirement), R-11 (file-set enumeration amended)
+    - Success criteria: SC-3 (relocation-instance clause reworded), SC-5 (distinguishing phrase named), SC-6 (split from SC-7), SC-7 (rewritten as the dispatch-prompt criterion), SC-8 (rewritten as the relocated-family scope criterion), SC-9 (rewritten as the instrument-requirement criterion), SC-10 (split from SC-9), SC-11 (new; hunk confinement and preserved-provision byte-preservation), SC-12 (dispatch-clause agreement)
+    - Traceability table: R-1, R-2, R-3, R-7, R-9, R-11 rows remapped to the renumbered SCs
+    - Cost Frame: per-SC table replacing the collective paragraph
+    - Documentation Sources: plan-validation-standards row relocated to its Feasibility class and plan-side negative-space family
+cycles:
+  - cycle: 1
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: internal-contradiction
+        location: R-2; R-11; SC-9; Dependencies
+        ground: R-2's edit target is the spec structure standard, a third file outside R-11's and SC-9's permitted file set — a conforming implementation of R-2 fails SC-9
+        remediation: R-11's file set amended to name the spec structure standard's section 4; SC-10 rewritten as the file-set criterion
+      - class: ambiguous-criterion
+        location: R-2; SC-8
+        ground: R-2's subject "the spec's success criteria" does not name the artifact under change, and its end state for the "never prose recall" prohibition is undecided
+        remediation: R-2 retargeted to the spec stage's success-criteria requirement, with the retained prohibition stated; SC-9 rewritten to carry the retained prohibition
+      - class: incapable-instrument
+        location: SC-7; SC-5
+        ground: SC-7 compares against a spec-stage original that SC-3 removes at the changed tip, and names no pre-change tip; SC-5 names no distinguishing phrase
+        remediation: SC-8 names the pre-change tip as the comparison point; SC-5 names the struck clause's distinguishing phrase
+      - class: decomposition
+        location: SC-6; SC-9
+        ground: SC-6 bundled the charter and the prompt field list; SC-9 bundled file-set confinement, hunk confinement, and byte-preservation
+        remediation: SC-6 (charter) and SC-7 (prompt field list) split; SC-10 (file set), SC-11 (hunks and preservation) split
+      - class: layout-non-conformance
+        location: Cost Frame
+        ground: the section stated one collective cost position under a "Per-SC" heading, without the standard's per-SC enumeration
+        remediation: Cost Frame replaced with a per-SC table covering all twelve criteria
+      - class: cross-reference-sufficiency
+        location: R-3; SC-3; SC-7; Dependencies
+        ground: the load-bearing claim that the plan stage already carries a Feasibility class and a plan-side negative-space family was not located in any cited source
+        remediation: the plan-validation-standards Documentation Sources row now locates the Feasibility defect class and the plan-side negative-space family by line
