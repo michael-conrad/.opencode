@@ -1,0 +1,39 @@
+spec:
+  - round: 1
+    date: "2026-12-17"
+    validator: "fresh-context subagent; dispatch prompt named exactly three files (spec artifact, validation standards, structure standards), criteria judgment only, no file changes, no instrument execution"
+    verdict: FAIL
+    findings:
+      - class: "negation-claim exhaustiveness (negative-space check) / fabricated-claims family"
+        classification: finding
+        finding: >-
+          the root claim "no rule anywhere in the active deck instructs the agent to fetch the
+          record's online comment set" was evidenced only by a five-phrase lexical sweep; a
+          mandate phrased outside those patterns would evade every pattern yet falsify the
+          claim, so the sweep's evidence could not verify the claim's exhaustiveness
+        remediation: >-
+          re-evidenced by an exhaustive adjudicated sweep: `comment|feedback|remark`
+          (case-insensitive) across the deck's full operative instruction tree — 18 matching
+          files, each adjudicated — reporting the one read-adjacent operative statement
+          (correspondence card No read-back clause, "never a record the agent reads back") and
+          zero pre-action remote-comment-read mandates; the claim restated with the clause
+          named, its exhaustiveness carried by full-tree enumeration plus per-file adjudication
+      - class: "layout non-conformance (structure standards §7 Documentation Sources) / cross-reference sufficiency"
+        classification: finding
+        finding: >-
+          load-bearing citations `.opencode#2490` and `.opencode#2351` carried no
+          Documentation Sources rows; the rip attribution was unverified at write time and the
+          2351 chronology claim ("had already condensed 067") was inaccurate against the
+          record's own dates (filed 2026-08-27, closed CLOSE-MOOT 2026-10-05)
+        remediation: >-
+          both records verified at date (gh issue view 2490 and 2501 live; 2351/issue.yaml
+          read): rows added with dated verification; the rip citation restated to the verified
+          anchors (deck content cites the .opencode#2490 replacement; the store's own sweep
+          evidence names the #2501 rip-and-replace spec); the 2351 chronology corrected in
+          alternative (a)
+    remediation_notes: >-
+      revision also added R-7 (No read-back composition), extended R-5 and SC-6's preserved
+      set with the correspondence clause, updated SC-4's criterion and instrument, re-bound
+      traceability (R-7 to SC-4; SC-4 to R-1..R-7), and added the rip-anchor and
+      adjudication-sweep Documentation Sources rows
+    next: re-validate round 2
