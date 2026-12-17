@@ -394,4 +394,25 @@ cycles:
         ground: confirming the section names appear does not show the sections' duties are applied
         remediation: the criterion restated to the duty each section states, and the instrument changed to read rule 7's applied criteria against each section's duty
     artifact_state: post-cycle-15-remediation, with the plan file's three citations named individually, the recorded enumeration's method corrected, the link-pattern and heading-form instruments widened, the swept set enumerated, and SC-5 restated to duties (the criterion set renumbered to twenty-eight)
+  - cycle: 17
+    verdict: FAIL
+    reviewer: fresh-context sub-agent (no prior context on the spec)
+    findings:
+      - class: incapable-instrument
+        location: SC-22
+        ground: the literal-path pattern missed a same-directory relative link whose target is the shared page, and was narrower than the artifact's own recorded enumeration
+        remediation: the criterion restated to resolved target, and the instrument changed to a last-segment filename grep whose each match is resolved against the linking file's directory
+      - class: incapable-instrument
+        location: R-14; SC-24
+        ground: the copy was defined by subject, which a name grep cannot observe
+        remediation: the copy defined by the removed families' names in both the requirement and the criterion
+      - class: internal-contradiction
+        location: R-12; Documentation Sources
+        ground: R-12 counted the plan stage's criteria source's cross-references as three where the artifact's own sourcing enumerated four, leaving line 184's §Loop citation unaccounted for
+        remediation: R-12 now enumerates all four individually and names each target; the Documentation Sources row states what the line-184 citation's target is
+      - class: incapable-instrument
+        location: R-8; SC-12
+        ground: the criterion was stated over the whole file while the instrument read one section
+        remediation: the instrument widened to a whole-file read, and the criterion restated to name any section
+    artifact_state: post-cycle-16-remediation, with the link instrument resolving targets, the copy defined by name, the plan file's four citations reconciled, and the exit-clause criterion decided by a whole-file read (the criterion set renumbered to twenty-eight)
 
