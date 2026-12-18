@@ -214,7 +214,7 @@ hold unchanged except the one amended sentence (R-9).
 | SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, Xvfb as the observation-backed escalation, and the no-display-with-interaction-need state explicitly resolved; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text and the no-display interaction-need resolution; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check conditioned on both entry-condition legs (headed only when display present **and** developer-in-the-loop holds; agent-solo on the non-headed flow regardless of display presence), the xvfb-run/durable-profile recipe, and the headless-defeat route — content verified, not mere presence |
 | SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively, while the reactive shell-HTML clause is retained and framed as escalation rather than entry point | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier and for the retained shell-HTML clause; read the amended card text and confirm the clause sits behind the proactive trigger |
 | SC-5 | Research card carries the one-sentence routing cross-reference (no doctrine restatement), and the browser-first parenthetical is reconciled: the stale "msedge + durable-saved-profile default" framing is gone and the re-pointed developer-in-the-loop / observation-driven selection wording is present | structural | read the amended paragraph — confirm the added cross-reference sentence retains single-sentence form; grep the research card for "durable-saved-profile default" (expect 0); grep for the reconciled framing (expect ≥1) |
-| SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
+| SC-6 | Card carries the provisioning-duty rule and no cold-start curl/raw-fetch-drop exception exists anywhere in the card | structural | grep card for: the duty clause (expect ≥1); cold-start curl/raw-fetch exception language (expect 0) |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
 | SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the named deltas (the added routing sentence and the reconciled browser-first parenthetical) | structural | compare against pre-change captured text: only the named deltas differ — the pre-change capture is taken before the first file edit, stored at `.opencode/.issues/2858/audit/captures/pre-change/` |
 | SC-9 | skill-creator card carries the placement principle for agent-proposed changes and retains the directed-edit carve-out, with the boundary between the two stated | structural | grep skill-creator SKILL.md for both the principle and the retained carve-out clause, and confirm the boundary statement holds |
@@ -278,8 +278,15 @@ constraints; all twelve SCs map to requirements.
 - **SC-7:** one live docs fetch plus a claim diff — a few minutes; skipping
   risks the card teaching divergent CLI flags, whose cost lands as repeated
   failed browser launches in future sessions (the observed
-  `Chrome distribution 'chrome' is not found` class of failure recorded on
+  `Chrome distribution 'chrome' is not found` failure recorded on
   #2746).
+- **SC-10, SC-11, SC-12:** one capture-diff (pre-sync vs final, zero
+  deltas), two greps, and the description's length measurement plus
+  pattern-form checks — minutes; skipping risks the sync silently
+  rewriting deck policy (the defect SC-10 fences), the card omitting the
+  channel doctrine the trigger regime presupposes, or the amended
+  description breaching the delivered #2460 constraints — each a silent
+  dispatch failure until a later audit finds it.
 
 ## 9. Edge Cases
 

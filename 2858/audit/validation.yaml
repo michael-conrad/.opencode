@@ -234,3 +234,20 @@ rounds:
           greps expect 0 and the reconciled re-pointed framing greps expect
           at least one match, beside the cross-reference sentence's
           single-sentence form.
+  - round: 12
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Incapable instrument (absence half uninstrumented)"
+        detail: >-
+          SC-6 asserted that no cold-start curl/raw-fetch exception exists,
+          but its instrument observed only the duty clause's presence.
+        remediation: >-
+          SC-6's instrument extended with the absence grep (exception
+          language, expect 0).
+      - class: "Layout non-conformance (mandatory §8 content missing)"
+        detail: >-
+          The Cost Frame's bullets never covered SC-10, SC-11, or SC-12.
+        remediation: >-
+          A bullet covering SC-10/SC-11/SC-12's economics added to the Cost
+          Frame.
