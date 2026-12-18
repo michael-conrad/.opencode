@@ -14,4 +14,12 @@ rounds:
     dispatch: spec validation (fresh reviewer)
     verdict: PASS
     findings: []
+  - round: 3
+    dispatch: plan validation (fresh reviewer)
+    verdict: PASS
+    findings: []
+  - round: 4
+    dispatch: verify (fresh reviewer)
+    verdict: PASS
+    findings: []
 spin: none

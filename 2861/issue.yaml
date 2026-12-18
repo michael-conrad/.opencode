@@ -1,5 +1,5 @@
 title: '[SPEC] Escape-aware __model_limits probe extraction (tests-v2/default-model.sh)'
-status: open
+status: closed
 labels:
 - spec-fix
 - approved-for-pr
@@ -123,5 +123,7 @@ body: '# [SPEC] Escape-aware `__model_limits` probe extraction (`tests-v2/defaul
 
   '
 created_at: '2026-12-18T06:53:11+00:00'
-updated_at: '2026-12-18T15:01:03+00:00'
+updated_at: '2026-12-18T15:22:17+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2861
+closed_at: '2026-12-18T15:22:17+00:00'
+close_reason: completed
