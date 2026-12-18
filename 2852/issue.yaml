@@ -1,11 +1,12 @@
 title: '[SPEC] Part 1 — Spec card: cap the spec stage''s reads, state its prohibitions,
   bound the validation dispatch'
-status: open
+status: closed
 labels:
-- needs-approval
 - spec
 - deck-behavior
 body: ''
 created_at: '2026-12-17T14:54:07+00:00'
-updated_at: '2026-12-17T14:54:58+00:00'
+updated_at: '2026-12-18T02:36:14+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2852
+closed_at: '2026-12-18T02:36:14+00:00'
+close_reason: completed
