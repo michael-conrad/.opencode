@@ -412,3 +412,46 @@ spec:
         - "the artifact's 'assistant rows' figure and the sweep-wide no-refresh-trigger claim were not exhaustively measured"
         - "defect class 10 could not be exercised because the record carried no scoping verdict; the verdict is now recorded under the record's spec section, and the artifact's own section 11 asserts whole-artifact authoring"
       outcome: "zero-finding verdict — the loop's clean exit; the artifact stands for the developer's approval gate"
+
+plan:
+  artifact: ".opencode/.issues/2836/plan.md"
+  scoping_verdict: "whole-artifact"
+  scoping_verdict_grounds: "the plan was authored wholly under the plan-structure standards on 2026-12-18 (21 items, sections 1-9); no prior layout was carried from a store artifact; the 2026-12-18 spec revisions (R-3 literal-token instance, S-29, N-13, dependency-row refresh) were consumed in the same authoring pass, not patched onto a prior plan — the plan's first draft already consumed them"
+  cycles:
+    - round: 1
+      dispatched: "2026-12-18"
+      verdict: "FAIL"
+      findings:
+        - id: "P-2836-F1"
+          classification: "finding"
+          class: "unfollowable ordering (analysis family: internal inconsistency)"
+          passage: "§4 Dependency order narrative and verification-phase item numbering"
+          ground: "the narrative had items 19 and 18 run after item 20's outputs while both were numbered and daisy-chained before it"
+          remediation: "reordered the verification phase to absence adjudication (17) -> preservation diff set (18) -> dogfood (19) -> judgment reads (20) -> tooling (21); narrative rewritten to state the backward-facing dependencies only; traceability table renumbered"
+        - id: "P-2836-F2"
+          classification: "finding"
+          class: "incomplete derivation (defect class 6)"
+          passage: "item 10 (S-9) GREEN — 'Name the record carrier' left the naming as an open imperative"
+          ground: "a decision the implementation needs, left open inside the item with no owner"
+          remediation: "carrier named: the session's own record, carried into the deliverable when the work has one, per R-6's own naming"
+        - id: "P-2836-F3"
+          classification: "finding"
+          class: "internal inconsistency (analysis family) and mandatory content missing"
+          passage: "§7 Verification summary omitted items 6 and 15 from both its fact-check and reviewer-adjudication accounts"
+          remediation: "items 6 and 15 added to the instrument accounts and to the form-side read list"
+    - round: 2
+      dispatched: "2026-12-18"
+      verdict: "FAIL"
+      findings:
+        - id: "P-2836-F4"
+          classification: "finding"
+          class: "boundary exclusion ground dangling (exclusions-versus-reach analysis family)"
+          passage: "execution-surface exclusion for skills/dispatch-allocation/ — ground cited 'P-21/S-21'"
+          ground: "the spec's preservation enumeration is P-1 through P-10; P-6 owns the dispatch-allocation ground; P-21 does not exist"
+          remediation: "ground corrected to 'P-6, verified by S-21'"
+    - round: 3
+      dispatched: "2026-12-18"
+      verdict: "PASS"
+      findings: []
+      reviewer_grounds: "fresh-context reviewer verified SC coverage in both directions (S-1..S-29, no orphan items), field completeness on all 21 items, runnable instruments, cycle-free ordering consistent across narrative/bodies/summary, deferral routes stated, structure-standard conformance — full reviewer message recorded in the dispatch record"
+      outcome: "zero-finding verdict — the plan stands for implementation under the 2026-12-18 through-PR authorization"
