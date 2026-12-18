@@ -38,7 +38,13 @@ __model_limits() {
         # Read the parameters string out of the body first, unescape it, and
         # only then run the line-anchored reads — so the probe actually
         # operates and the seeded limits track the served model.
-        params=$(printf '%s' "$probe" | sed -n 's/.*"parameters": *"\([^"]*\)".*/\1/p' | head -1)
+        # The read is escape-aware (.opencode#2861): JSON escape pairs are
+        # protected with sentinel characters before the `[^"]*` capture, so
+        # the capture terminates at the next UNESCAPED quote — the parameters
+        # value's real terminator. Escaped embedded quotes in served
+        # parameters (`stop \"<|im_start|>\"`, the qwen4 default's shape) no
+        # longer truncate the capture; sentinels are restored after it.
+        params=$(printf '%s' "$probe" | sed -n 's/\\\\/\x01/g; s/\\"/\x02/g; s/.*"parameters": *"\([^"]*\)".*/\1/p' | sed 's/\x01/\\\\/g; s/\x02/\\"/g' | head -1)
         params=$(printf '%s\n' "$params" | sed 's/\\n/\n/g')
         ctx=$(printf '%s\n' "$params" | sed -n 's/^num_ctx[[:space:]]\{1,\}\([0-9]\{1,\}\).*/\1/p' | head -1)
         out=$(printf '%s\n' "$params" | sed -n 's/^num_predict[[:space:]]\{1,\}\([0-9]\{1,\}\).*/\1/p' | head -1)
