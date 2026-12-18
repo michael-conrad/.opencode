@@ -69,6 +69,13 @@ setup_2847_common() {
     # plumbing from the seed clone so the attempt repo's checkout/index is
     # never touched.
     rm -rf "$wd/.issues" "$wd/../store-origin.git"
+    git init -q --bare "$wd/../store-origin.git"
+    # Push-redirect guard: the run agent's local-issues init/sync pushes the
+    # root's issues-data to the remote.origin.pushurl — a local throwaway bare,
+    # never the production tracker that remote.origin.url (the parent's real
+    # remote, needed for parent trunk verification) points to. Fetch still
+    # consults remote.origin.url; mutation cannot reach production.
+    git -C "$wd" config remote.origin.pushurl "$wd/../store-origin.git"
     local sseed="$wd/../.2847-store-seed"
     rm -rf "$sseed"
     git init -q "$sseed"
@@ -93,6 +100,12 @@ EOF
     git -C "$wd" fetch -q "$sseed" issues-data:refs/heads/issues-data
     rm -rf "$sseed"
     git -C "$wd" worktree add -q "$wd/.issues" issues-data
+    # Relative gitdirs (both directions) — the attempt workdir is MOVED into
+    # the test home before the container launches, and git records absolute
+    # paths; relative forms keep the store operational after the move
+    # (verified: post-move worktree list + git -C .issues log).
+    printf 'gitdir: ../.git/worktrees/-issues\n' > "$wd/.issues/.git"
+    printf '../../../.issues/.git\n' > "$wd/.git/worktrees/-issues/gitdir"
     ( cd "$wd/.issues" && git -c advice.detachedHead=false fetch -q origin 2>/dev/null || true )
 
     # 3) The consuming suite: fails at the synced tip, passes at the recorded pin.
