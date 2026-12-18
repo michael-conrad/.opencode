@@ -251,3 +251,18 @@ rounds:
         remediation: >-
           A bullet covering SC-10/SC-11/SC-12's economics added to the Cost
           Frame.
+  - round: 13
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Gap analysis (unstated precondition in the escalation route)"
+        detail: >-
+          R-3/R-11 made Xvfb the sole headless-defeat escalation but stated
+          no availability precondition for the host's xvfb package — the
+          mandated route could fail silently, incoherent with the runbook's
+          own check-then-provision pattern (S4 -> S7).
+        remediation: >-
+          R-11 extended with the availability condition: a package presence
+          check plus a named provisioning route for absence, mirroring the
+          S4 -> S7 pattern; SC-3's instrument verifies the stated
+          condition; a S9 edge row names the machine-without-xvfb state.
