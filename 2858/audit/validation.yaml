@@ -62,3 +62,34 @@ rounds:
           The state is now explicitly resolved in R-3 (non-headed branch
           serves; the interaction need is reported back); SC-3's instrument
           verifies the resolution text.
+  - round: 4
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Internal contradiction / state-undecidable criterion"
+        detail: >-
+          Two no-display routings were stated: R-3/R-11 routed headless-first
+          with Xvfb on observed defeat; §9 row 1 routed straight to the Xvfb
+          recipe on mere display absence.
+        remediation: >-
+          Ordering unified: headless attempt first, Xvfb only on
+          observation-backed defeat; R-11's selection wording and §9 row 1
+          rewritten to the one ordering.
+      - class: "Gap analysis / ambiguous criterion (unstated channel doctrine)"
+        detail: >-
+          R-1 removed the blanket default and R-9 preserved the per-site
+          exception anchoring on "the default", but no requirement stated
+          what channels agent-solo browsing uses.
+        remediation: >-
+          New R-12 states the agent-solo channel doctrine (no blanket
+          default; per-site observation-backed selection; msedge+durable
+          profile as the developer-in-the-loop pairing of record) with
+          SC-11 instrumenting it.
+      - class: "Incapable instrument (undirected capture baselines)"
+        detail: >-
+          SC-8/SC-10 compared against captures no step directed; the SC-10
+          mid-flow instant was unstated.
+        remediation: >-
+          Capture steps directed: pre-change capture before first edit, the
+          SC-10 capture between the doctrine amendments and the upstream
+          sync, both stored under `.opencode/.issues/2858/audit/captures/`.

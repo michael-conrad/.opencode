@@ -111,7 +111,7 @@ Stage advance: "proceed to spec." (2026-12-17).
   solo → headless with the durable profile is the default attempt for any
   searching or remote site needing a full browser, with the Xvfb
   virtual-display run as the observation-backed escalation where a headless
-  launch is defeated (wall clearance headless cannot pass, display-bound
+  is defeated (wall clearance headless cannot pass, display-bound
   capability), and one implied state explicitly resolved: a
   developer-interaction need arising with no display available is not a
   developer-in-the-loop posture — the non-headed branch serves the browsing,
@@ -156,10 +156,21 @@ Stage advance: "proceed to spec." (2026-12-17).
   structured. Stated once, in the governance card, never duplicated into
   consumer cards.
 - **R-11 (SHALL):** The runbook carries the Xvfb escalation mechanics: a
-  `$DISPLAY` presence check that selects between the headed and non-headed
-  postures, an `xvfb-run` (or manual `Xvfb :N` + `DISPLAY`) recipe wrapping
-  the durable-profile launch command, and the routing from headless-defeat
-  to the Xvfb posture — the executable path R-3's escalation names.
+  `$DISPLAY` presence check that selects the headed posture when a display
+  is present, with a non-headed flow — headless attempt with the durable
+  profile first, the Xvfb recipe only after a headless defeat is observed —
+  when absent; the recipe itself (`xvfb-run` or manual `Xvfb :N` +
+  `DISPLAY`) wrapping the durable-profile launch command; and the routing
+  from headless-defeat to the Xvfb posture — the executable path R-3's
+  escalation names.
+- **R-12 (SHALL):** Agent-solo browsing carries no blanket channel default:
+  the channel is selected per site (or site class) by observed result — the
+  per-site exception's shape extended to the whole agent-solo branch. The
+  msedge + durable-profile pairing remains the developer-in-the-loop pattern
+  of record, and the per-site exception text stands unchanged (its "default"
+  anchor reads, after R-1's scoping, as that developer-in-the-loop pairing;
+  the durable profile continues to serve whichever channel clears the site,
+  per R-2).
 
 ### Behavior-space negations (§3 duty)
 
@@ -185,9 +196,10 @@ hold unchanged except the one amended sentence (R-9).
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
-| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ |
+| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ — the pre-change capture is taken before the first file edit, stored at `.opencode/.issues/2858/audit/captures/pre-change/` |
 | SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
-| SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture vs final state, zero deltas |
+| SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture (taken after the R-1–R-6 and R-9–R-11 amendments, before the R-8 upstream-sync edits, stored beside the pre-change capture) vs final state, zero deltas |
+| SC-11 | Card text states the agent-solo channel doctrine — no blanket channel default, per-site observation-backed channel selection, developer-in-the-loop pairing of record | structural | grep the amended card for the channel doctrine statement |
 
 ## 5. Dependencies
 
@@ -217,10 +229,11 @@ hold unchanged except the one amended sentence (R-9).
 | R-9 | SC-8 |
 | R-10 | SC-9 |
 | R-11 | SC-3 |
+| R-12 | SC-11 |
 
 No orphan rows in either direction: SC-2 verifies R-2 and R-3's
 posture-independence; SC-3 verifies R-3's matrix and R-11's mechanics; all
-ten SCs map to requirements.
+eleven SCs map to requirements.
 
 ## 7. Documentation Sources
 
@@ -250,7 +263,7 @@ ten SCs map to requirements.
 
 | Condition | Expected behavior | Resolution |
 |-----------|-------------------|------------|
-| Headed launch attempted where no display exists (DISPLAY unset) | Runbook's posture check routes to the Xvfb recipe, headed never attempted | SC-3 instrument |
+| Headed launch attempted where no display exists (DISPLAY unset) | The runbook's `$DISPLAY` check does not route to Xvfb on mere absence of a display: the non-headed flow applies — headless attempt with the durable profile first; the Xvfb recipe serves only after a headless defeat is observed (R-11's ordering, R-3's escalation) | SC-3 instrument |
 | Site works under Chromium default headless with a throwaway profile | Headless-throwaway is a sanctioned attempt under the matrix; the durable profile serves where the site needs it | R-3 text; SC-2 absence check |
 | Upstream renames an option the card teaches (e.g. `--persistent` → new flag) | Mechanics sync amends the flag; deck policy (channel, profile, per-site exception) untouched | R-7 boundary; SC-7 diff |
 | Session classified as research dispatches web work | Research card's cross-reference routes to the same matrix; no second doctrine | R-5; SC-5 |
@@ -259,7 +272,7 @@ ten SCs map to requirements.
 
 ## 10. Completion gate
 
-Every success criterion (SC-1 through SC-10) passes before this deliverable
+Every success criterion (SC-1 through SC-11) passes before this deliverable
 is complete; partial implementation is not permitted.
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
