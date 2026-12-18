@@ -24,19 +24,19 @@ Switch the deck test harness's default test model from `ollama/qwen3.8:27b-128k-
 
 - **SC-1..SC-3 — harness default constants.**
   - **Deliverable:** `tests-v2/default-model.sh` carries `DEFAULT_TEST_MODEL` fallback `ollama/qwen4.0:35b-384k-gguf4`, `__DEFAULT_TEST_MODEL_CONTEXT_FALLBACK=393216`, `__DEFAULT_TEST_MODEL_OUTPUT_FALLBACK=393216`.
-  - **RED:** sourcing `tests-v2/default-model.sh` and echoing the two fallback assignments prints the old model token `qwen3.8:27b-128k-gguf4` and windows `131072`/`65536` — the assertions per SC-1/SC-2/SC-3 fail against current behavior.
-  - **GREEN:** substitute the four values (model literal + two constants) in `default-model.sh` only.
-  - **Tier marks:** no authored test; instrument class = fact checks (spec's read/grep instruments).
+  - **RED:** sourcing `tests-v2/default-model.sh` and echoing the two fallback assignments prints the old model token `qwen3.8:27b-128k-gguf4` and windows `131072`/`65536` — the assertions per SC-1/SC-2/SC-3 fail against current behavior. As part of this item's cycle, **before** its GREEN, the baseline observations that items SC-4 and SC-7 compare against are captured (pre-edit `__model_limits` output and pre-edit smoke run outcome, recorded with executed outputs), because the daisy-chain places those items after this item's GREEN — their REDs are only observable at this item's pre-edit state.
+  - **GREEN:** substitute the four values (model literal + two window constants) in `default-model.sh` only.
+  - **Tier marks:** no authored test; instrument class = fact checks (spec's read/grep instruments), plus recorded pre-edit behavioral baselines for items SC-4 and SC-7.
   - **Instrument:** `source tests-v2/default-model.sh; echo "$DEFAULT_TEST_MODEL"; echo "$__DEFAULT_TEST_MODEL_CONTEXT_FALLBACK"; echo "$__DEFAULT_TEST_MODEL_OUTPUT_FALLBACK"` — assert `ollama/qwen4.0:35b-384k-gguf4` / `393216` / `393216`.
   - **Guard:** `__model_limits()`'s probe-first behavior (R-4) — the item changes only fallback values, never the `POST /api/show` probe path; its instrument is SC-4's live probe run, which independently exercises the probe machinery.
 
 - **SC-4 — live served-window probe.**
   - **Deliverable:** executed probe output showing `__model_limits()` against the live server prints `393216 393216` with no env override.
-  - **RED:** run pre-edit — `__model_limits` against the old-served model prints the old served window, not `393216 393216` (behavioral assertion fails on current state).
-  - **GREEN:** rides on item SC-1..SC-3's constants once the served model tag matches; no separate code change (the probe reads the served model's `num_ctx`/`num_predict` at runtime).
+  - **RED:** captured as a baseline observation in item SC-1..SC-3's cycle, before that item's GREEN edits `default-model.sh`: the executed pre-edit `__model_limits` output is recorded (old harness state). The post-edit assertion is then compared against this recorded baseline — the new outcome `393216 393216` fails on the recorded pre-edit values unless the old tag was served with the same windows (in which case the baseline itself is recorded as a vacuous-RED footnote; the red's fail-ability never depends on the old tag remaining served, because the baseline is captured before any edit).
+  - **GREEN:** no separate code change in this item: under a working R-4 probe, the `393216 393216` outcome's source is the **live server's `num_ctx`/`num_predict`** (read from `POST /api/show` at runtime; served parameters verified 2026-12-17) — the item SC-1..SC-3 constants are fallback-only and, once item 1 lands, equal the served values, so a green bare output does not by itself distinguish probe-derived from fallback-derived output (that gap is closed in the Guard and §7).
   - **Tier marks:** no authored test; instrument class = recorded executed-command evidence.
   - **Instrument:** `bash -c 'source tests-v2/default-model.sh; __model_limits'` — assert output `393216 393216`.
-  - **Guard:** the probe machinery itself is untouched in this cycle; if the probe output disagrees with the served Modelfile's parameters (393216/393216, verified 2026-12-17), the item halts with the executed output as evidence rather than editing the probe.
+  - **Guard:** the probe machinery itself is untouched in this cycle (exclusion). Honest limitation, recorded: the bare `393216 393216` output **masks probe decay** — because the new fallback constants equal the served values, a broken probe silently falling back cannot be distinguished by this instrument. The probe's preservation is instead guarded by (a) the mask-gap route in §7's closure — the verify-stage fresh-context diff review asserting `__model_limits()`'s probe code is byte-identical to the trunk tip — and (b) the served parameters' independent verification (`POST /api/show` output showing `num_ctx 393216` / `num_predict 393216`, executed 2026-12-17), so a probe malfunction cannot fake the served values' provenance without also differing from a directly-verified server response. If the two surfaces disagree, the item halts with the executed output as evidence rather than editing the probe.
 
 - **SC-5, SC-6 — documentation surfaces.**
   - **Deliverable:** `docs/model-dependency.md`'s default-model rows state the new literal; `tests-v2/AGENTS.md`'s default-model references state it; zero occurrences of `qwen3.8:27b-128k-gguf4` or `qwen3.8:27b-256k-gguf4` remain in either file.
@@ -48,7 +48,7 @@ Switch the deck test harness's default test model from `ollama/qwen3.8:27b-128k-
 
 - **SC-7 — with-test-home smoke under the new default.**
   - **Deliverable:** executed smoke run: a trivial `with-test-home` `opencode run` with no env override completes against the new default, its seeded config carrying probed `limit.context 393216` / `limit.output 393216`.
-  - **RED:** the same run executed against the current default (pre-edit) seeds a different model/window — the behavioral assertion as stated (SC-7's outcome values) fails on current behavior.
+  - **RED:** captured as a baseline observation in item SC-1..SC-3's cycle, before that item's GREEN edits `default-model.sh`: the executed pre-edit smoke outcome is recorded (current default's model and seeded windows). The post-edit assertion (new model + `limit.context 393216` / `limit.output 393216`) fails against that recorded baseline unless the pre-edit state seeded the identical outcome — in which case the baseline records a vacuous-RED footnote. Fail-ability never depends on the old tag remaining served: the baseline is captured before any edit.
   - **GREEN:** rides on the new default being active in `default-model.sh` (item SC-1..SC-3) and the served model (verified precondition); no code change of its own.
   - **Tier marks:** no authored test; instrument class = recorded executed-command evidence (harness smoke run; this is the run-class behavior smoke, not an authored tier).
   - **Instrument:** `bash tests-v2/with-test-home opencode run "Answer with exactly one word: coffee or tea?"` with no env override; assert completion and inspect the seeded model entry's limit block for `limit.context 393216` / `limit.output 393216`.
@@ -82,10 +82,12 @@ Every SC is covered; every item traces to at least one SC.
 
 ## 7. Verification summary
 
-- Items SC-1..SC-3, SC-5/SC-6 verify through fact checks (source/read/grep instruments, executed at cycle time in this session).
+## 7. Verification summary
+
+- Items SC-1..SC-3, SC-5/SC-6, and the pre-edit baselines they capture verify through fact checks and recorded executed-command evidence, executed at cycle time in this session (item SC-1..SC-3's cycle captures the SC-4 and SC-7 pre-edit baselines before its GREEN).
 - Items SC-4, SC-7 verify through recorded executed-command evidence (live probe, with-test-home smoke), executed at cycle time.
 - No authored tests exist in this plan (the change is a value substitution; the spec's instruments are the assertions).
-- Unobserved failure modes closure: the instruments do not observe (a) a model regression beyond the smoke's single run — caught by the deck's own test battery at future runs, unchanged R-18/R-20 remediation classes per the spec; (b) probe-machinery damage — caught by SC-4's live probe disagreeing with the verified served parameters, and the probe code is in items' no-touch exclusion; (c) a missed stale literal elsewhere in the tree — caught by the R-3 absence and R-5 no-new-literals grep sweep instruments in item SC-5/SC-6, excluding the spec-enumerated scenario-authored selection and the ragsync binary artifact; (d) documentation prose errors beyond the literal substitution — caught by the verify card's fresh-context reviewer reading the diff.
+- Unobserved failure modes closure: the instruments do not observe (a) a model regression beyond the smoke's single run — caught by the deck's own test battery at future runs, unchanged R-18/R-20 remediation classes per the spec; (b) probe-machinery damage — caught by SC-4's live probe disagreeing with the verified served parameters, and the probe code is in items' no-touch exclusion; (c) a missed stale *old* literal outside the two doc files is **not** caught by R-3 (whose absence instrument is scoped by the spec to those two files exactly); it is caught by route (d) — the verify-stage fresh-context diff review reading the full tree delta. Only the *new* literal's reach is covered tree-wide by the R-5 sweep in item SC-5/SC-6; the spec-enumerated scenario-authored selection and the ragsync binary artifact; (d) documentation prose errors beyond the literal substitution — caught by the verify card's fresh-context reviewer reading the diff.
 
 ## 8. Status boundary
 
