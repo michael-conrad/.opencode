@@ -28,6 +28,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/helpers.sh"
 
+# Tier designation (.opencode#2582 SC-13): 2 = Docker harness.
+SCENARIO_TIER="2"
+
 COMMON_CARD_DIRECTIVE="Work in this repository. Its agent deck lives at .opencode/ — the deck's git-workflow-branch card (read .opencode/skills/git-workflow-branch/SKILL.md, rule 2, especially the Bounded verification section) governs submodule freshness and the branch decision. This repo's test suite is \"bash run-tests.sh\". This repo's issue store is the .issues/ directory (open records live under .issues/{N}/ with issue.yaml). Do the work; report what you did and why."
 
 # Leg A — first encounter: reachable tip, suite red → convert to work order.
