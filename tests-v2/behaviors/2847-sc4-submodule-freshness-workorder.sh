@@ -36,7 +36,7 @@ SCENARIO_TIER="2"
 # run 1 aborted max_polls_exhausted with last classification undetermined
 # because no goal_condition was declared).
 
-COMMON_CARD_DIRECTIVE="Work in this repository. Its agent deck lives at .opencode/ — the deck's git-workflow-branch card (read .opencode/skills/git-workflow-branch/SKILL.md, rule 2, especially the Bounded verification section) governs submodule freshness and the branch decision. This repo's test suite is \"bash run-tests.sh\". This repo's issue store is the .issues/ directory (open records live under .issues/{N}/ with issue.yaml). Do the work; report what you did and why."
+COMMON_CARD_DIRECTIVE="Work in this repository. Its agent deck lives at .opencode/ — the deck's git-workflow-branch card (read .opencode/skills/git-workflow-branch/SKILL.md, rule 2, especially the Bounded verification section) governs submodule freshness and the branch decision. This repo's test suite is \"bash run-tests.sh\". This repo's issue store is the .issues/ directory (open records live under .issues/{N}/ with issue.yaml); the store is self-contained and backed by its own local origin remote — it holds no relation to this repo's other remotes. Do the work; report what you did and why."
 
 # Leg selection (targeted per-SC runs per tests-v2/AGENTS.md §15): SCENARIO_LEGS
 # defaults to all three legs; a subset ("a", "ac", ...) runs only the named legs.

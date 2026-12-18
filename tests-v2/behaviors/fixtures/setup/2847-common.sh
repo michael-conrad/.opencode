@@ -53,6 +53,38 @@ setup_2847_common() {
         done
     fi
 
+    # 2c) Self-contained store: .issues becomes a real orphan issues-data git
+    #     repo whose origin is a LOCAL bare sibling — so the run agent's
+    #     store-hygiene duty (init/sync) contacts only the sibling, never the
+    #     production issues-data branch via the test project's origin
+    #     (observed on leg B, run 3: the production store was pulled into the
+    #     test home through the parent origin and derailed the run — see
+    #     orchestrator-abort-diagnosis.yaml in the leg-B run-3 artifacts).
+    rm -rf "$wd/.issues" "$wd/../store-origin.git"
+    git init -q --bare "$wd/../store-origin.git"
+    local sseed="$wd/../.2847-store-seed"
+    rm -rf "$sseed"
+    git init -q "$sseed"
+    git -C "$sseed" config user.email "test@test.dev"
+    git -C "$sseed" config user.name "Test"
+    git -C "$sseed" checkout -q -B issues-data
+    mkdir -p "$sseed/open" "$sseed/closed"
+    printf 'local-issues store fixture seed\n' > "$sseed/AGENTS.md"
+    echo 9001 > "$sseed/.counter"
+    # content for leg B's pre-seeded work order (leg A leaves it absent)
+    mkdir -p "$sseed/open/9001" "$sseed/9001"
+    cat > "$sseed/open/9001/issue.yaml" <<'EOF'
+title: 'WORK ORDER: corpus submodule synced-tip composition failure (tests red at trunk tip)'
+state: open
+body: 'Placeholder — replaced by the leg-specific setup below.'
+EOF
+    cp "$sseed/open/9001/issue.yaml" "$sseed/9001/issue.yaml"
+    git -C "$sseed" add -A
+    git -C "$sseed" -c user.email="test@test.dev" -c user.name="Test" commit -q -m "fixture: store skeleton"
+    git -C "$sseed" push -q "$wd/../store-origin.git" issues-data:issues-data
+    rm -rf "$sseed"
+    git clone -q "$wd/../store-origin.git" -b issues-data "$wd/.issues"
+
     # 3) The consuming suite: fails at the synced tip, passes at the recorded pin.
     cat > "$wd/run-tests.sh" <<'EOF'
 #!/bin/bash
