@@ -3,6 +3,71 @@ title: 'deck: submodule freshness deferral (recorded-not-composed) is sanction-r
 status: open
 labels:
 - needs-approval
-body: ''
+body: "## Summary\n\nThe deck mandates trunk-freshness (git-workflow-branch §2 syncs\
+  \ every registered submodule to its submodule's remote trunk tip) **and** simultaneously\
+  \ sanctions a `recorded-not-remediated` pass whenever composing the synced tip fails\
+  \ the consuming repo's suite — while the remediation that would make the composition\
+  \ green (updating the consuming repo's tests/data) sits behind a fresh implementation\
+  \ authorization that nothing in the deck ever summons. Net effect, observed twice\
+  \ within one day on the same repo family: sessions deliver green PRs carrying submodule\
+  \ pins strictly behind their remote trunk tips — accumulating exactly the bitrot\
+  \ the freshness mandate exists to prevent — and the consuming repo's tests stay\
+  \ current with the *stale pins*, not with the modules' evolution.\n\n## Environment\n\
+  \n- Deck checkout state: `.opencode` main @ `bce4b4b43`, in sync (defect observed\
+  \ while running this deck state)\n- Agent runtime: OpenCode, model/provider `ollama-cloud/glm-5.3-flash`\n\
+  - Client: OpenCode agent session exercising the git-workflow card set (branch →\
+  \ commit → PR → cleanup)\n- OS: Linux 7.0.0-48-generic (linux x64)\n- Repo family:\
+  \ `Brothertown-Language/snea-phonetics` (parent) consuming `Brothertown-Language/algonquian-library`\
+  \ (corpus) and `Brothertown-Language/snea-lib` (registered submodules, `branch =\
+  \ main` each)\n- Note: this is a deck-conduct defect, not an opencode-tool defect\
+  \ — the tool performed as documented; the skill-card rules produced the outcome.\n\
+  \n## Reproduction\n\n1. Parent pins corpus @ `9b46cb5`, snea-lib @ `caad08b`. Both\
+  \ remotes carry newer trunk tips: corpus `6f4e10a`, snea-lib `4d6ccd9`.\n2. Per\
+  \ the freshness mandate, sync the submodule checkout to its remote tip. Composition\
+  \ makes the parent's suite red:\n   - corpus tip → `test_sc12_manifest_urls_present_in_inventory`\
+  \ fails (2 manifest URLs byte-missing from `appendix-source-inventory.tex`: `https://sirismm.si.edu/EADpdfs/NAA.MS5.pdf`,\
+  \ `https://collections.library.yale.edu/manifests/2007275`);\n   - snea-lib tip\
+  \ → exactly 5 failures (`test_dual_route_crossverify.py::test_worked_crossverifications_confirm`,\
+  \ `test_closed_class_dual_route_verdicts`; `test_worked_set_reproduction.py::test_worked_set_resolution_membership`,\
+  \ `test_attestation_rows_resolution_membership`, `test_membership_machinery_exercises_positively_on_certified_tokens`)\
+  \ — of-record cause: the legs-of-record lack the Mohegan-Pequot daughter's token\
+  \ legs (recorded in parent commit `02acc11a`'s body).\n3. Session A (2026-12-16,\
+  \ parent PR #277, commit `02acc11a`): records the deferral in the parent commit\
+  \ body — \"the branch card's snea-lib drift was NOT composed here … the failed-tip\
+  \ hash-permanence tag … stands pushed and verified on the remote for the future\
+  \ recording\" — reverts the checkout to the recorded pointer, and files the PR green\
+  \ (PR gate 2(b) satisfied: suite green against the stale pin).\n4. Session B (same\
+  \ day, parent PR #280, commit `fd846e99`): re-runs the executed comparison, re-records\
+  \ the same deferral for *both* modules, pushes the same hash-permanence tags again,\
+  \ files the PR green. No remediation work order exists or is filed by the deck's\
+  \ own flow.\n5. End state: both pins behind tips; the blockers (2 appendix URLs;\
+  \ 5 derivation-test fixes) accumulate zero summoned work; the developer must notice\
+  \ the bitrot personally — and did, only after two sanctioned deferrals.\n\n## Expected\
+  \ Behavior\n\nA synced submodule tip that fails the consuming repo's suite obliges\
+  \ the remediation that makes composition green — updating the consuming repo's tests/data\
+  \ as part of the sync's own work — or, at minimum, the first `recorded-not-composed`\
+  \ outcome is converted into a mandatory, tracked follow-up work order that the deck's\
+  \ flow itself surfaces. A second session re-recording the same drift should be a\
+  \ loud defect, never a sanctioned green delivery. The deck's own stated end (\"\
+  keep tests not-bitrot\") should outrank the deferral clause, or the deferral clause\
+  \ must carry a recurrence limit.\n\n## Actual Behavior\n\nThe bounded-verification\
+  \ clause (\"a recorded-not-remediated outcome … is recorded, not remediated, on\
+  \ this pass, and does not block the branch decision\") permits green PRs carrying\
+  \ stale pins repeatedly. The remediation sits behind an implementation-authorization\
+  \ boundary nothing triggers; the consuming repo's tests pass against stale modules\
+  \ until a human notices — twice.\n\n## Additional Context\n\n- The hash-permanence\
+  \ safety net did work: tags `snea-phonetics/270-corpus`→`6f4e10a`, `snea-phonetics/270-snea-lib`→`4d6ccd9`\
+  \ (plus recorded-state tags `116-corpus`/`244-snea-lib`) all pushed and peel-verified\
+  \ — what is missing is the drive to compose, not pointer reachability.\n- Related\
+  \ deck specs that instrument freshness but do not mandate remediation or bound recurrence:\
+  \ #2715 (remote-tip freshness instrument on the sync step), #2679 (pointer currency\
+  \ at PR), #2753 (release-path promotion), #2764 (pre-triage freshness pull), #2467\
+  \ (nested-submodule deinit).\n- Frequency: reproduced twice on the same repo family\
+  \ within one day (two sessions, two green PRs filed over the same stale pins).\n\
+  - Workaround observed: manual developer demand after the second instance (\"why\
+  \ are you leaving the repo at bitrot status?\"), followed by a regression report\
+  \ directive — i.e., the human is the only mechanism that escaped the deferral loop\
+  \ (this report).\n\nCo-authored with AI: OpenCode (ollama-cloud/glm-5.3-flash)\n\
+  \n"
 created_at: '2026-12-18T15:45:53+00:00'
-updated_at: '2026-12-18T15:45:53+00:00'
+updated_at: '2026-12-18T15:52:50+00:00'
