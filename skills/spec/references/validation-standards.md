@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; deliverable-on-trunk exit reconciliation duty, .opencode#2702; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712; negative-space check + extraction-completeness walk, .opencode#2829 -->
+<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712; negative-space check + extraction-completeness walk, .opencode#2829; codebase-inspecting families relocated to the plan stage, fabricated-claims narrowed, delivered-work exit struck, .opencode#2853 -->
 
 # Validation Standards
 
@@ -166,14 +166,10 @@ judgment call about the artifact's substance, not a pattern to scan for.
   deliverable that passes every criterion demonstrates code-matches-spec,
   never spec-matches-problem — spec correctness is judged by review
   against the problem, not by implementation success.
-- **Fabricated claims.** A claim asserted without source evidence behind it:
-  a current-state assertion never checked against the artifact or code it
-  describes, or a negation claim ("nothing does X") whose exhaustiveness
-  the negative-space check above verifies (the fabricated-claims family
-  owns the no-source-evidence ground; the check owns the exhaustiveness
-  question — neither restates the other). A claim the writer could not have
-  verified at write time is a finding regardless of whether it happens to
-  be true.
+- **Fabricated claims.** A claim asserted without a cited source behind it:
+  a current-state assertion with no source cited for it. A claim the writer
+  could not have verified at write time is a finding regardless of whether
+  it happens to be true.
 - **Internal contradiction.** Two sections of the spec disagree — explicitly
   stated requirements that conflict, requirements that contradict each other
   in effect though not in words, or a scope statement that excludes what the
@@ -182,12 +178,6 @@ judgment call about the artifact's substance, not a pattern to scan for.
   the requirements: a qualifier that makes a hard requirement evadable, an
   "as appropriate" that hands the decision to the party being constrained,
   or a criterion written so that any outcome satisfies it.
-- **Feasibility.** The spec references files, functions, libraries, or
-  capabilities that do not exist in the codebase or environment it targets,
-  or states a set of criteria that are each satisfiable alone but jointly
-  impossible. A requirement built on a nonexistent surface cannot be
-  implemented as written; a criterion set with no satisfying assignment
-  cannot be satisfied at all.
 - **Gap analysis.** Implicit preconditions the spec relies on without
   stating, and boundary conditions the criteria never exercise. The change
   may be correct on the stated path and still fail on the unstated one the
@@ -200,14 +190,6 @@ judgment call about the artifact's substance, not a pattern to scan for.
   points at a cause, demands more than the minimum viable fix for the stated
   problem, or leaves a systemic implication of the change unaddressed when
   the problem statement covers it.
-- **Research adequacy.** Alternatives bearing on the design were not ruled
-  out — the spec commits to an approach without evidence the obvious
-  alternatives were weighed — or claims about the current state of the code
-  were made without verifying them against the code as it stands now.
-- **Blast radius.** The change's impact enumeration is incomplete: affected
-  consumers or dependents of what the change touches are unaccounted for,
-  or non-code surfaces the change reaches — cross-references, tests,
-  documentation — are missing from the plan of record.
 - **Cross-reference sufficiency.** A claim cites a source the source does
   not actually support, or a load-bearing claim — one the spec's conclusions
   depend on — is left uncited.
@@ -224,11 +206,17 @@ judgment call about the artifact's substance, not a pattern to scan for.
   change can destroy state and says nothing about recovering from that
   destruction is defective here.
 
+The Feasibility, Research adequacy, and Blast radius questions, and the
+negation-claim exhaustiveness question, are now stated in the plan stage's
+criteria source — [the plan validation standards](../plan/references/plan-validation-standards.md),
+whose Feasibility defect class and analysis families carry them; this source
+no longer asks them of a spec review.
+
 ## Negative-space check (.opencode#2829)
 
 A proactive check applied at every fresh-context spec validation dispatch —
 beside repo-boundary containment, not only when a defect surfaces. The
-reviewer examines the three question classes as own separate checks, each
+reviewer examines the two question classes as own separate checks, each
 answered yes or no in the report:
 
 - **Negation** — does every must-not-happen the stated problem implies
@@ -236,13 +224,10 @@ answered yes or no in the report:
   negation enumeration?
 - **Preservation** — does every unchanged behavior the change puts at risk
   carry a preservation criterion?
-- **Negation-claim exhaustiveness** — is every negation claim's
-  ("nothing does X", "no path yields") exhaustiveness verified by its
-  evidence?
 
 A class the reviewer cannot resolve affirmatively produces a finding
 directing the amendment. Families below that touch the same material —
-gap analysis's absence clause, fabricated claims's negation form — point
+gap analysis's absence clause — point
 here and own their framing, never a second copy of the questions.
 
 Beside it the same dispatch applies the audit-side omission question as an
@@ -301,13 +286,6 @@ FAIL → revise the named findings in the artifact in place → re-validate. The
 revise → re-validate cycle repeats until a verdict with zero findings.
 Findings are never negotiated away — each revision genuinely fixes every
 named finding.
-
-A cycle whose executed evidence independently verifiably shows the owning
-issue's deliverables already delivered on trunk — no pending work — exits
-with a reconciliation duty, not a silent PASS: the running agent reconciles
-the owning ticket in the same workflow per
-[the issues skill's §5 closure triage](../issues/SKILL.md) — triage verdict,
-local state update, remote closure.
 
 Each cycle, the agent running the loop judges — never a script — whether the
 loop is spinning: findings recurring or reshuffling without genuine resolution

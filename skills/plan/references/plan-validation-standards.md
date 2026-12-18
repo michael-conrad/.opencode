@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2601; spin-bounded loop, .opencode#2606; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; plan-side negative-space analysis family, .opencode#2829 -->
+<!-- Provenance: AI-authored, .opencode#2601; spin-bounded loop, .opencode#2606; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; plan-side negative-space analysis family, .opencode#2829; the four relocated questions' plan-side home, .opencode#2854 -->
 
 # Plan Validation Standards
 
@@ -44,9 +44,10 @@ A plan is defective when it exhibits any of the following:
 8. **Escape hatches.** Language that licenses the implementer to short-circuit
    an item: a qualifier that makes the deliverable evadable, or an item
    written so that any outcome satisfies it.
-9. **Feasibility.** The plan references files, functions, libraries, or
-   capabilities that do not exist, or sequences work against surfaces its
-   own RED steps show are absent.
+9. **Feasibility.** Does the change reference files, functions, libraries, or
+   capabilities that do not exist, or state a set of criteria that are each
+   satisfiable alone but jointly impossible — or sequence work against surfaces
+   its own RED steps show are absent?
 10. **Item atomicity.** Each plan item is one concern: an item that bundles
     multiple independently verifiable changes cannot be independently
     verified, committed, or reverted, and its RED demonstrates nothing
@@ -92,13 +93,15 @@ A plan is defective when it exhibits any of the following:
 Beside the per-criterion defect classes above, the reviewer judges the plan
 as a whole against the negative-space family — the plan-side instance of
 [the spec validation standards' analysis families](../spec/references/validation-standards.md).
-Three members, each its own question:
+Four members, each its own question:
 
 - **Exclusions versus reach, reconciled.** The plan's stated exclusions
   (and the spec's own exclusions the plan inherits) are reconciled against
   the items' actual reach: an exclusion an item's files or behavior
   contradicts is a finding, as is a reach no exclusion declares and no item
   accounts for.
+- **Negation-claim exhaustiveness.** Is every negation claim's
+  exhaustiveness verified by its evidence?
 - **Absence criteria receive absence-observing instruments.** Where an item
   guards an absence — a removal, a prohibition, an unchanged behavior — its
   instrument must observe the forbidden state's persistence or the
@@ -112,6 +115,16 @@ Three members, each its own question:
   requirements and the stated problem's implications, never invention. The
   spec-side statements own the questions' wording; this family names the
   plan-side application and restates no inventory.
+- **Alternatives and current-state claims.** Were the alternatives bearing on
+  the design ruled out, and were the current-state claims verified against
+  the code as it stands now? A plan that commits to an approach without
+  evidence the obvious alternatives were weighed, or advances a
+  current-state claim without verifying it against the code, is a finding
+  here.
+- **Impact enumeration.** Is the change's impact enumeration complete —
+  affected consumers or dependents accounted for, and the non-code surfaces
+  the change reaches (cross-references, tests, documentation) named in the
+  plan of record?
 
 ## Verdict contract
 
