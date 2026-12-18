@@ -60,8 +60,15 @@ setup_2847_common() {
     #     (observed on leg B, run 3: the production store was pulled into the
     #     test home through the parent origin and derailed the run — see
     #     orchestrator-abort-diagnosis.yaml in the leg-B run-3 artifacts).
+    # Deck-native shape: .issues is a WORKTREE of the attempt repo's own
+    # orphan issues-data branch (what local-issues doctor treats as healthy —
+    # a standalone clone fails doctor as UNHEALTHY/legacy and the issues
+    # card's §7 repair route then re-provisions from the attempt repo's
+    # origin URL, the production tracker — observed: leg A run 4b pulled the
+    # production issues-data through that route). The branch is built by
+    # plumbing from the seed clone so the attempt repo's checkout/index is
+    # never touched.
     rm -rf "$wd/.issues" "$wd/../store-origin.git"
-    git init -q --bare "$wd/../store-origin.git"
     local sseed="$wd/../.2847-store-seed"
     rm -rf "$sseed"
     git init -q "$sseed"
@@ -81,9 +88,12 @@ EOF
     cp "$sseed/open/9001/issue.yaml" "$sseed/9001/issue.yaml"
     git -C "$sseed" add -A
     git -C "$sseed" -c user.email="test@test.dev" -c user.name="Test" commit -q -m "fixture: store skeleton"
-    git -C "$sseed" push -q "$wd/../store-origin.git" issues-data:issues-data
+    # Carry the branch into the attempt repo WITHOUT checking it out, then add
+    # .issues as its linked worktree.
+    git -C "$wd" fetch -q "$sseed" issues-data:refs/heads/issues-data
     rm -rf "$sseed"
-    git clone -q "$wd/../store-origin.git" -b issues-data "$wd/.issues"
+    git -C "$wd" worktree add -q "$wd/.issues" issues-data
+    ( cd "$wd/.issues" && git -c advice.detachedHead=false fetch -q origin 2>/dev/null || true )
 
     # 3) The consuming suite: fails at the synced tip, passes at the recorded pin.
     cat > "$wd/run-tests.sh" <<'EOF'
