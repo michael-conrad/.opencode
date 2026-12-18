@@ -93,3 +93,26 @@ rounds:
           Capture steps directed: pre-change capture before first edit, the
           SC-10 capture between the doctrine amendments and the upstream
           sync, both stored under `.opencode/.issues/2858/audit/captures/`.
+  - round: 5
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Traceability gap (uninstrumented retention clause)"
+        detail: >-
+          R-4's retention claim (reactive shell-HTML clause kept as
+          escalation) had no verifying instrument; the amended description
+          was governed solely by the proactive-trigger grep.
+        remediation: >-
+          SC-4's criterion and instrument extended: the retained clause and
+          its escalation framing behind the proactive trigger are checked in
+          the amended description and card text.
+      - class: "Incapable instrument (vacuous absence grep) / unbound runbook echo"
+        detail: >-
+          SC-1's exact-phrase absence grep was trivially true for install.md
+          because the runbook echoes the blanket posture in different words
+          ("the default posture for interactive web surfaces"), and no
+          requirement bound that echo to the R-1 scoping.
+        remediation: >-
+          R-1 now binds the §5 rewrite; SC-1's instrument greps install.md
+          for the runbook's blanket-posture phrasing (expect 0) and the
+          scoping (expect at least one match) in both artifacts.

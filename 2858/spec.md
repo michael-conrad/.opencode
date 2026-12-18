@@ -97,8 +97,10 @@ Stage advance: "proceed to spec." (2026-12-17).
 - **R-1 (SHALL):** The card presents msedge + `--headed` + durable-profile
   + desktop as the **developer-in-the-loop posture** — login-once flows and
   interactive verification where a human participates in the window — never
-  as the blanket default launch for all browsing. The `#2746` blanket
-  wording is superseded by this spec's text.
+  as the blanket default launch for all browsing, and the runbook's matching
+  §5 blanket-posture phrasing ("the default posture for interactive web
+  surfaces") is rewritten to the same developer-in-the-loop scoping. The
+  `#2746` blanket wording is superseded by this spec's text.
 - **R-2 (SHALL):** The durable saved profile is the posture-independent
   blanket requirement for bot-walled and login-gated sites: it is served
   under any sanctioned launch posture (headed with the user on the main
@@ -126,7 +128,9 @@ Stage advance: "proceed to spec." (2026-12-17).
   **proactively** for any searching task that needs a full browser
   (search-result surfaces included, whether JS-heavy, bot-walled, or
   login-gated) and any remote site needing a full browser; the reactive
-  shell-HTML clause is retained as escalation, not entry point.
+  shell-HTML clause is retained as escalation, not entry point — the
+  amended description keeps the existing reactive clause and frames it
+  behind the proactive trigger.
 - **R-5 (SHALL):** The research card's browser-first paragraph names
   search-result pages and wall-encountered fetches as routing triggers in
   ordinary (non-research-classified) sessions too, by cross-reference to
@@ -189,10 +193,10 @@ hold unchanged except the one amended sentence (R-9).
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
-| SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent | structural | grep both card and install.md for the blanket phrase (expect 0) and for the developer-in-the-loop scoping (expect ≥1) |
+| SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent from the card, and the runbook's §5 blanket-posture phrasings ("the default posture for interactive web surfaces") are absent — each artifact carries the developer-in-the-loop scoping instead | structural | grep the card for the blanket phrase (expect 0), grep install.md for "default posture for interactive web surfaces" (expect 0), and grep each for the developer-in-the-loop scoping (expect ≥1 in each) |
 | SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
 | SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, Xvfb as the observation-backed escalation, and the no-display-with-interaction-need state explicitly resolved; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text and the no-display interaction-need resolution; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check, the xvfb-run/durable-profile recipe, and the headless-defeat route — presence of the three mechanics, not mere mention |
-| SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier |
+| SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively, while the reactive shell-HTML clause is retained and framed as escalation rather than entry point | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier and for the retained shell-HTML clause; read the amended card text and confirm the clause sits behind the proactive trigger |
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
