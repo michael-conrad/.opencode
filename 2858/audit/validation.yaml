@@ -49,3 +49,16 @@ rounds:
       - class: "Self-containment (unresolvable relative path)"
         detail: "Dependencies/§7 rows used bare 'skills/...' while siblings used the .opencode-prefixed form."
         remediation: "Paths normalized to the .opencode/ form."
+  - round: 3
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Gap analysis (implicit matrix state)"
+        detail: >-
+          The user-must-interact with-no-display state matched neither matrix
+          branch; the matrix prose left it implicit, keyed on R-11's mechanics
+          alone to decide it.
+        remediation: >-
+          The state is now explicitly resolved in R-3 (non-headed branch
+          serves; the interaction need is reported back); SC-3's instrument
+          verifies the resolution text.

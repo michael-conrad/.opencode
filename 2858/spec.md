@@ -112,7 +112,12 @@ Stage advance: "proceed to spec." (2026-12-17).
   searching or remote site needing a full browser, with the Xvfb
   virtual-display run as the observation-backed escalation where a headless
   launch is defeated (wall clearance headless cannot pass, display-bound
-  capability). As with the card's existing per-site channel exception,
+  capability), and one implied state explicitly resolved: a
+  developer-interaction need arising with no display available is not a
+  developer-in-the-loop posture — the non-headed branch serves the browsing,
+  and the interaction need (e.g. a login-once or interactive step) is
+  reported back for the developer to perform when a display is available.
+  As with the card's existing per-site channel exception,
   which posture serves is decided by observed result per site. The
   purpose-restricted "not research defaults" prohibition and the "clean,
   API-shape checks only" restriction on headless are deleted from the card
@@ -175,7 +180,7 @@ hold unchanged except the one amended sentence (R-9).
 |----|-----------|-------|------------|
 | SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent | structural | grep both card and install.md for the blanket phrase (expect 0) and for the developer-in-the-loop scoping (expect ≥1) |
 | SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
-| SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, and Xvfb as the observation-backed escalation; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check, the xvfb-run/durable-profile recipe, and the headless-defeat route — presence of the three mechanics, not mere mention |
+| SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, Xvfb as the observation-backed escalation, and the no-display-with-interaction-need state explicitly resolved; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text and the no-display interaction-need resolution; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check, the xvfb-run/durable-profile recipe, and the headless-defeat route — presence of the three mechanics, not mere mention |
 | SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier |
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
