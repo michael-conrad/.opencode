@@ -1,0 +1,68 @@
+artifacts:
+  spec: 2854/spec.md
+plan: {}
+implementation: {}
+entries:
+  - artifact: spec
+    date: "2026-12-18"
+    kind: re-analysis
+    summary: >-
+      Developer-authorized re-analysis performed alongside the stack of this
+      Part 3 into the PR carrying Part 2 (#2853). The spec's factual claims
+      were re-verified against the current trunk tip (1e1cef982,
+      post-Part-1 / #2852 merge): the Feasibility defect class 9 at lines
+      47-49 of skills/plan/references/plan-validation-standards.md states the
+      nonexistent-surface prong without the jointly-impossible-criteria-set
+      prong; the plan-side negative-space analysis family at lines 90-114
+      states three members, none of them the exhaustiveness question; the
+      analysis-families citation at line 94 reads exactly as the
+      Documentation Sources table describes. Part 1's merge shifted none of
+      these loci. No claim in the spec requires amendment; no revision was
+      performed. Verdict: the spec analysis stands at the current tip.
+  - artifact: plan
+    date: "2026-12-18"
+    round: 1
+    verdict: FAIL
+    finding_classes:
+      - "untestable item (class 7) — Item 3 RED asserted impact-enumeration element absent from the whole source; it exists in the verdict-contract paragraph"
+      - "broken grain (class 11) / untestable item (class 7) / structure non-conformance (class 16) — Item 4 was a verification-only no-op"
+      - "broken ordering (class 2) — Item 4's instrument depended on a later artifact's effect"
+    remediation: >-
+      Item 3's RED re-scoped to the analysis-families list with the
+      verdict-contract paragraph's existing mention recorded as adjudication
+      binding, not the question's home; Item 4 removed, its SC-3 verification
+      moved to the Part 2 plan as a stack-tip item whose reads depend only on
+      already-landed commits.
+  - artifact: plan
+    date: "2026-12-18"
+    round: 2
+    verdict: FAIL
+    finding_classes:
+      - "structure non-conformance (class 16) — stray orphan revision-residue fragment after Item 3's body"
+    remediation: "Fragment deleted; no other defect found this round."
+  - artifact: plan
+    date: "2026-12-18"
+    round: 3
+    verdict: PASS
+    finding_classes: "none — zero findings; remediation from round 2 confirmed"
+  - artifact: implementation
+    date: "2026-12-18"
+    verdict: PASS
+    summary: >-
+      Items 1-3 committed (3e262f953, 14b17d6b7, 1ebdeddb9): both prongs of
+      question (a) in the Feasibility defect class; negation-claim
+      exhaustiveness as a family member (count "Four members" equals the four
+      listed); questions (b) and (c) stated as plan-side families, each once;
+      provenance header records the part amendment. SC-1 and SC-2 pass on the
+      executed reads; SC-3 passes at the stack tip via Part 2 Item 5 (the
+      plan-side citation at the changed tip resolves to the spec-side
+      analysis-families list, which carries the pointer sentence).
+  - artifact: verify
+    date: "2026-12-18"
+    verdict: PASS
+    summary: >-
+      Fresh-context reviewer: zero findings. All three SCs of spec #2854 pass
+      at the branch tip, grounded in the 7-commit diff, both files' full reads,
+      both validation records, and one live run of the canonical suite (270
+      passed, 8 deselected). Provenance headers, diff scope (exactly the two
+      owned files), and the umbrella seams confirmed.

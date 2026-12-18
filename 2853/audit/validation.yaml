@@ -1,0 +1,69 @@
+artifacts:
+  spec: 2853/spec.md
+plan: {}
+implementation: {}
+entries:
+  - artifact: spec
+    date: "2026-12-18"
+    kind: re-analysis
+    summary: >-
+      Developer-authorized re-analysis ("approved for re-analysis and for PR").
+      The spec's factual claims were re-verified against the current trunk tip
+      (1e1cef982, post-Part-1 / #2852 merge): the Feasibility family at lines
+      185-190, Research adequacy at 203-206, Blast radius at 207-210, the
+      negation-claim exhaustiveness prong at 239-241, the Fabricated-claims
+      family at 169-176, and the delivered-work exit at 305-310 of
+      skills/spec/references/validation-standards.md all stand as the spec's
+      Documentation Sources table states; the Fabricated-claims family still
+      references the exhaustiveness question and the Negative-space check still
+      states "the three question classes" as its count. The plan-side criteria
+      source was re-read and confirms its Documentation Sources claim: defect
+      class 9 Feasibility at lines 47-49, the negative-space analysis family at
+      lines 90-114, carrying no exhaustiveness prong. No claim in the spec
+      requires amendment; no revision was performed. Verdict: the spec analysis
+      stands at the current tip.
+  - artifact: plan
+    date: "2026-12-18"
+    round: 1
+    verdict: FAIL
+    finding_classes:
+      - "internal inconsistency (class 5) / item atomicity (class 10) — Item 2's GREEN performed Item 3's family narrowing"
+      - "untestable item (class 7) — Item 3's RED could not fail after Item 2's commit"
+    remediation: >-
+      Items reordered — narrowing of the Fabricated-claims family is now Item
+      2, whole and atomic; the dangling-reference closure is Item 3, sequenced
+      after the deletions and narrowing that create it; cross-part stack-tip
+      citation verification added as Item 5 covering spec #2854's SC-3.
+  - artifact: plan
+    date: "2026-12-18"
+    round: 3
+    verdict: PASS
+    finding_classes: "none — zero findings; plan unchanged from its round-2 clean state, stack coverage confirmed"
+  - artifact: implementation
+    date: "2026-12-18"
+    verdict: PASS
+    summary: >-
+      Items 1-4 committed: the three families and the exhaustiveness prong
+      removed (SC-1 — the only Feasibility/Research-adequacy/Blast-radius
+      mentions surviving are the pointer sentence's naming of the relocated
+      questions, which R-2 requires); dangling references closed — the
+      Negative-space check states "the two question classes" equal to its two
+      listed classes, the families-below sentence names only gap analysis's
+      absence clause, and the analysis-families list states the relocated
+      questions' plan-stage home (SC-2); the Fabricated-claims family
+      conditions on the absence of a cited source and names no verification
+      against the implementation tree (SC-3); whole-file end-to-end read
+      confirms no delivered-work exit clause survives anywhere (SC-4);
+      provenance header amended, the #2702 reference dropped. Stack-tip
+      citation item (Item 5) passes alongside spec #2854's SC-3.
+  - artifact: verify
+    date: "2026-12-18"
+    verdict: PASS
+    summary: >-
+      Fresh-context reviewer: zero findings. All four SCs of spec #2853 pass
+      at the branch tip (SC-2's pointer sentence adjudicated as R-2's required
+      statement, not a dangling reference; SC-4's whole-file read confirms the
+      only loop exits are escalation and the clean PASS), grounded in the
+      7-commit diff, full file reads, the validation records, and one live
+      suite run (270 passed, 8 deselected). Provenance headers, diff scope
+      (exactly the two owned files), and the umbrella seams confirmed.
