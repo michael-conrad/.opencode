@@ -1,0 +1,8 @@
+title: '[DEFECT] __model_limits() probe extraction truncates at escaped quotes — new
+  default qwen4.0 parameters shape'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-18T06:53:11+00:00'
+updated_at: '2026-12-18T06:53:11+00:00'

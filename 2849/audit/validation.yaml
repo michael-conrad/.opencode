@@ -1,0 +1,39 @@
+# Validation record — .opencode#2849 (YAML: per-round loop entries; verdict recorded once in chat)
+harness_version: 1
+issue: ".opencode#2849"
+artifact: plan (plan-validated) + deliverable (verify)
+rounds:
+  - round: 1
+    dispatch: plan validation (fresh reviewer)
+    verdict: FAIL
+    findings:
+      - F1 behavioral REDs untestable at daisy-chain position (moved to pre-edit baseline capture in item 1)
+      - F2 SC-4 GREEN value-source misstatement + probe-decay mask unobserved (restated + mask-gap closure route)
+      - F3 §7(c) R-3 reach overclaim (restated)
+    remediation: plan revision in place
+  - round: 2
+    dispatch: plan validation (fresh reviewer)
+    verdict: FAIL
+    findings:
+      - "F1 §7(b) contradicted SC-4 Guard (rerouted to Guard's closed route)"
+      - "F2 truncated fragment + duplicated heading in §7 (completed/removed)"
+    remediation: plan revision in place
+  - round: 3
+    dispatch: plan validation (fresh reviewer)
+    verdict: PASS
+    findings: []
+  - round: 4
+    dispatch: verify (fresh reviewer)
+    verdict: FAIL
+    findings:
+      - "SC-7: session DB contradicts claimed run model (opencode/deepseek-v4.1-flash-free vs new default)"
+      - "cascade: R-4 limits never exercised by the claimed route"
+    root_cause: >-
+      latent harness defect - v2.2.5 client JSONC loader rejects the seeders' #-comment opencode.jsonc
+      as malformed (silent zen fallback since the binary upgrade; predates the value change)
+    remediation: commit 2f50c6a41 (seeders comment style -> //, infra-maintenance carve-out); SC-7 re-run green with executed-model receipt ollama/qwen4.0:35b-384k-gguf4
+  - round: 5
+    dispatch: verify (fresh reviewer)
+    verdict: PASS
+    findings: []
+spin: none
