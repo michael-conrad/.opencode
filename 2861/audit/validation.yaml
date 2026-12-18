@@ -1,0 +1,17 @@
+# Validation record — .opencode#2861 (YAML: per-round loop entries; verdict recorded once in chat)
+harness_version: 1
+issue: ".opencode#2861"
+artifact: spec (spec-validated)
+rounds:
+  - round: 1
+    dispatch: spec validation (fresh reviewer)
+    verdict: FAIL
+    findings:
+      - "F1 misstated subject fact — served default named `qwen4.0:35b-384k-128k-gguf4` in §1, contradicting both citations (`qwen4.0:35b-384k-gguf4`)"
+      - "F2 SC-2 instrument carried ambiguous unsourced parenthetical (34/35 values)"
+    remediation: spec revision in place (artifact + remote body reconciled in the same workflow)
+  - round: 2
+    dispatch: spec validation (fresh reviewer)
+    verdict: PASS
+    findings: []
+spin: none
