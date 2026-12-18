@@ -46,7 +46,7 @@ Fields per item: **Deliverable / RED / GREEN / Tier marks / Instrument / Guard**
    **RED:** run at this commit, the S-7 sweep returns hits lacking both fields or carrying calendar-only triggers. **GREEN:** every in-scope hit carries date + work-relative trigger; every out-of-scope hit reconciled to the spec's adjudication table. **Tier marks:** none authored — reviewer adjudication (`ephemeral`). **Instrument:** S-7, S-8, S-28 (full sweep + adjudication; the adjudication table is the spec's). **Guard:** six out-of-scope adjudications stand (S-27 diff shows those files untouched).
 
 10. **Deliverable:** `skills/implement/SKILL.md` item 12 — paired adapt-and-report clause.
-    **RED:** item 12's anti-skip clause has no disposition for a situation the step does not cover. **GREEN:** the paired clause — where the governing procedure does not cover the situation, proceed under the card's governing principle and record the gap (naming situation and principle); steps still run. Name the record carrier. **Tier marks:** none authored. **Instrument:** S-9 (grep + reviewer for named carrier). **Guard:** anti-skip clause byte-unchanged (S-17 diff at this commit).
+    **RED:** item 12's anti-skip clause has no disposition for a situation the step does not cover. **GREEN:** the paired clause — where the governing procedure does not cover the situation, proceed under the card's governing principle and record the gap (naming situation and principle); steps still run. The record carrier is stated in the clause as R-6 names it: the session's own record, carried into the deliverable when the work has one — the clause names that carrier explicitly, so the reviewer's S-9 check closes on the named text. **Tier marks:** none authored. **Instrument:** S-9 (grep + reviewer for named carrier). **Guard:** anti-skip clause byte-unchanged (S-17 diff at this commit).
 
 11. **Deliverable:** `floor.md` — uncovered-situation routing sentence.
     **RED:** the floor carries no routing for the uncovered case. **GREEN:** exactly one added sentence routing an uncovered situation to the governing-principle-and-record disposition (composition with R-6 and item 10, not restatement). **Tier marks:** none authored. **Instrument:** S-10 (floor diff shows one added sentence, nothing else). **Guard:** the floor's counterweight clauses unchanged (P-4; diff).
@@ -71,21 +71,21 @@ Fields per item: **Deliverable / RED / GREEN / Tier marks / Instrument / Guard**
 17. **Deliverable:** memory-invocation absence adjudication over all touched files.
     **RED:** `rg -in "from memory" <touched list>` plus comparable phrasings returns unadjudicated hits. **GREEN:** every hit adjudicated (added procedures' own phrasing expected and counted as in-scope-anchored); no touched card states or implies memory invocation outside R-3's procedures. **Tier marks:** none authored — reviewer (`ephemeral`). **Instrument:** S-5. **Guard:** touched-list fidelity (reviewer enumerates the list from the delivered diff).
 
-18. **Deliverable:** dogfood adjudication (S-15).
+18. **Deliverable:** preservation diff set (S-17…S-19, S-21, S-22, S-26, S-27).
+    **RED:** any diff against base shows modification outside the displacement register's targeted clauses. **GREEN:** diffs clean — empty modified/removed set outside targeted clauses, numbering original, descriptions untouched, `dispatch-allocation/` untouched. **Tier marks:** none authored — fact checks recorded in validation record. **Instrument:** S-17, S-18, S-19, S-21, S-22, S-26, S-27 (`git diff <base>` per file, targeted clauses excluded per S-27's method). **Guard:** S-27's method is the shared one; targeted-clause set = §3's displacement register.
+
+19. **Deliverable:** dogfood adjudication (S-15) — runs against the item-18 diff set.
     **RED:** a delivered passage or criterion matches prior store artifact wording without a recorded derivation. **GREEN:** reviewer compares this spec's criterion table and each delivered passage against the store's prior spec artifacts; each diff derives from a named requirement. **Tier marks:** none authored — reviewer dispatch (`ephemeral`, grounds in validation record). **Instrument:** S-15. **Guard:** derivations recorded in the validation record, not restated in cards.
 
-19. **Deliverable:** reviewer reads for S-20 and the R-12-integrity set's judgment-side checks.
+20. **Deliverable:** reviewer reads for S-20 and the R-12-integrity set's judgment-side checks.
     **RED:** judgment-only criteria (S-20; S-3/S-5 branch-form sides) cannot close on greps. **GREEN:** the fresh-context reviewer's reads recorded against those criteria. **Tier marks:** none authored — reviewer dispatch. **Instrument:** S-20 (+ form sides of S-1, S-3). **Guard:** P-2 — findings are correctness-or-stated-requirements only.
-
-20. **Deliverable:** preservation diff set (S-17…S-19, S-21, S-22, S-26, S-27).
-    **RED:** any diff against base shows modification outside the displacement register's targeted clauses. **GREEN:** diffs clean — empty modified/removed set outside targeted clauses, numbering original, descriptions untouched, `dispatch-allocation/` untouched. **Tier marks:** none authored — fact checks recorded in validation record. **Instrument:** S-17, S-18, S-19, S-21, S-22, S-26, S-27 (`git diff <base>` per file, targeted clauses excluded per S-27's method). **Guard:** S-27's method is the shared one; targeted-clause set = §3's displacement register.
 
 21. **Deliverable:** tooling runs at the cycle tip.
     **RED:** any of the three tools exits non-zero or reports findings. **GREEN:** `reference-integrity` exits 0 (S-23), `skildeck lint` 0 findings (S-24), `uv run pytest` exits 0 (S-25) — runs recorded in validation record. **Tier marks:** none authored — tool runs (S-25's suite is existing, tier-0-default). **Instrument:** S-23, S-24, S-25. **Guard:** the suite's assertions read deck content — a passing run evidences rule content (S-25's own clause).
 
 ## Dependency order
 
-Items 1–2 (one file's replacement and its deck-wide absence) precede the derivation items because the implementation cards' procedures are authored under the new fit test. Items 3–6, 10–16 are the per-card procedure edits — ordered per file so each card's S-27 diff is clean at its own commit; item 5 requires item 4 (same table row); item 16 requires item 3 and 13 (same card, later edits preserve earlier ones via the running diffs). Items 7–9 (currency) are independent of procedure items but sequenced after them so the S-7 sweep runs once over the settled content state it closes on. Items 17–21 require every content item (they verify the whole delivered state), 19 and 18 after 17–20's fact checks supply inputs; item 21 commits last (tooling green is the cycle-tip guard S-25 states).
+Items 1–2 (one file's replacement and its deck-wide absence) precede the derivation items because the implementation cards' procedures are authored under the new fit test. Items 3–6, 10–16 are the per-card procedure edits — ordered per file so each card's S-27 diff is clean at its own commit; item 5 requires item 4 (same table row); item 16 requires item 3 and 13 (same card, later edits preserve earlier ones via the running diffs). Items 7–9 (currency) are independent of procedure items but sequenced after them so the S-7 sweep runs once over the settled content state it closes on. The verification phase daisy-chains on the delivered state, not on each other's outputs beyond what is stated: item 17 (absence adjudication) runs on the delivered touched-file list from the content commits; item 18 (preservation diff set) runs the diffs the guard clauses above cite, supplying the diff set items 19–20 read; item 19 (dogfood) consumes item 18's diff set; item 20 (judgment reads) consumes the settled content and the item-18 diffs; item 21 commits last (tooling green is the cycle-tip guard S-25 states). No item RED or GREEN depends on a later item.
 
 ## Deferrals
 
@@ -103,9 +103,9 @@ Items 1–2 (one file's replacement and its deck-wide absence) precede the deriv
 | 4 | S-4 | 15 | S-14 |
 | 5 | S-29 | 16 | S-16, S-22 (S-19 partial) |
 | 6 | S-6, P-3 | 17 | S-5 |
-| 7 | S-7 (partial) | 18 | S-15 |
-| 8 | S-7 (partial), S-8 (partial) | 19 | S-20, form sides of S-1, S-3 |
-| 9 | S-7, S-8, S-28 (closure) | 20 | S-17, S-18, S-19, S-21, S-22, S-26, S-27 |
+| 7 | S-7 (partial) | 18 | S-17, S-18, S-19, S-21, S-22, S-26, S-27 (closure) |
+| 8 | S-7 (partial), S-8 (partial) | 19 | S-15 |
+| 9 | S-7, S-8, S-28 (closure) | 20 | S-20, form sides of S-1, S-3 |
 | 10 | S-9, S-17 (partial) | 21 | S-23, S-24, S-25 |
 | 11 | S-10, S-21 (partial) | — | — |
 
@@ -113,10 +113,10 @@ Coverage check: S-1…S-29 each trace to at least one item; no item traces to no
 
 ## Verification summary
 
-- **Fact checks (ephemeral, in-session, validation record):** all greps, `rg`, and `git diff` instruments — items 1–5, 7–14, 16, 20; never committed as tests.
-- **Reviewer adjudications (fresh-context dispatches, grounds in the validation record):** items 9, 17, 18, 19 (+ form-side reads of items 1, 3, 4, 5, 10, 12–14, 16).
+- **Fact checks (ephemeral, in-session, validation record):** all greps, `rg`, and `git diff` instruments — items 1–6, 7–14, 15, 16, and 18 (the diff set); never committed as tests.
+- **Reviewer adjudications (fresh-context dispatches, grounds in the validation record):** items 9, 17, 19, 20 (+ form-side reads of items 1, 3, 4, 5, 6, 10, 12–14, 15, 16 — S-6, S-14, and S-29's judgment halves ride these reads).
 - **Tool runs at cycle time:** item 21 (S-23, S-24, S-25). **PR-check time:** the same three re-run at the PR boundary (S-23–S-25 are tip-anchored). No authored tests exist; the only test run is the deck's existing rule-assertion suite (default tier).
-- **Unobserved failure modes closed outside instruments:** semantic drift in delivered clause wording (reviewer reads, items 18–19); targeted-clause boundary judgment (S-27's reviewer-side exclusion adjudication, item 20); criterion-pass/intent-gap (out of implementation scope — the verify stage's R-11 check applies when the cycle verifies); sweep-vocabulary misses (item 9's reviewer coverage statement, per spec §9).
+- **Unobserved failure modes closed outside instruments:** semantic drift in delivered clause wording (reviewer reads, items 19–20); targeted-clause boundary judgment (S-27's reviewer-side exclusion adjudication, item 18); criterion-pass/intent-gap (out of implementation scope — the verify stage's R-11 check applies when the cycle verifies); sweep-vocabulary misses (item 9's reviewer coverage statement, per spec §9).
 
 ## Status boundary
 
