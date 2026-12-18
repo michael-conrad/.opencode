@@ -1,0 +1,242 @@
+# Spec: .opencode#2858 — Playwright posture doctrine correction, browser-routing trigger, upstream sync (SC set)
+
+## 1. Intent and Executive Summary
+
+**Problem Statement.** The deck's playwright doctrine misapplies the
+developer-in-the-loop browser setup as a blanket default.
+`.opencode/skills/playwright-cli/SKILL.md` states the msedge + `--headed` +
+durable-profile + desktop pairing as "the default launch for interactive web
+surfaces" and declares headless "a non-default fallback for clean, API-shape
+checks only — not research defaults" (echoed in
+`references/install.md` §5). Agent-solo browsing is thereby left without a
+sanctioned posture on sessions lacking a usable display; Xvfb is mentioned
+nowhere in the card or runbook; and the trigger fires only reactively (after
+a fetch returns shell HTML), so searches and remote pages route to snippet
+trust and raw fetches even when a full browser is called for.
+
+**Root Cause / Motivation.** The msedge + headed + desktop shape originated
+as the *developer-involved* flow — the login-once planting and interactive
+verification steps where a human must see or act in the window. The card
+generalized that shape into the blanket default. Observed consequence:
+agent sessions under-use Playwright for any searching or remote site
+needing a full browser, the exact surfaces the persistent profile exists to
+clear.
+
+**Approach Chosen.** Amend the playwright-cli card's posture doctrine,
+description trigger, and provisioning duty in place; add Xvfb mechanics to
+its install runbook; add one routing cross-reference sentence to the
+research card; add the agent-managed placement principle to the
+skill-creator card; then run one last upstream-mechanics verification pass.
+
+**Alternatives Considered & Why Discarded.**
+- *New standalone browser-routing card* — rejected: the doctrine is already
+  owned by the playwright-cli card; a second card fragments the
+  single-statement rule the floor's rule structure favors.
+- *session-init reporting `$DISPLAY`/headless status* — rejected this
+  round: runtime-data plumbing is a larger change than the doctrine fix
+  requires; the display check belongs to the session's shell posture check
+  (`[ -n "$DISPLAY" ]`) in the runbook.
+- *Platform `browser` MCP precedence statement* — rejected: the developer
+  scoped the round to the deck's playwright surfaces; the in-app browser
+  boundary stays unnamed until a need is witnessed.
+- *Editing the delivered `#2746` / `#2460` artifacts* — prohibited by the
+  spec card's delivered-record gate (neither record named by the
+  developer); supersession is recorded here instead.
+
+**Key Design Decisions.**
+- Posture selection keys on *session display availability*, never on
+  purpose — tradeoff: slightly broader permissive text in exchange for a
+  deterministically checkable condition.
+- The durable saved profile, not the channel/window pairing, is stated as
+  the load-bearing blanket requirement — tradeoff: one sentence of
+  duplicated emphasis in install.md to keep the login-bearing path
+  statement adjacent to the mechanics that touch it.
+- Upstream-mechanics sync executes last, diffing settled text — tradeoff:
+  sequencing cost over rework risk.
+
+**User Intent / Original Prompt.** Verbatim, dated 2026-12-17:
+
+> "analyze the deck and determine whey the agent doesn't resort to
+> playwright for any searching or remote sites that need a full browser
+> (run under xvfb or headliess or if the user needs to interact on the main
+> desktop. brainstorm a fix spec to target the appropriate skill cards."
+
+> "in scope, if needed you may add an SC to update the playwright skill
+> from the original microsoft source."
+
+> "the deck's doctrine appears to be an incorrect application of where the
+> agent was instructed to use the msedge + desktop setup for when the user
+> needs to be involved. this is not a proper blanket requirement. the
+> biggest thing is keeping a persistent profile for many sites that need it
+> to prevent bot defenses or other access issues. adjust this with an
+> additional SC. also add an SC, as a general rule, the dev usually never
+> knows where in the deck things go or the best application of skill card
+> changes, it is an agent managed deck."
+
+> "the use of playwright is in scope for any searching or remote sites that
+> needs a full browser (run under xvfb or headliess or if the user needs to
+> interact on the main desktop)."
+
+Stage advance: "proceed to spec." (2026-12-17).
+
+## 2. Not Included
+
+- Platform `browser` MCP precedence ruling — the in-app browser surface is
+  left unnamed this round; no witnessed need.
+- session-init reporting of `$DISPLAY`/headless session status as runtime
+  data — plumbing scope, see Alternatives.
+- Any change to the vendored `.tools/node/` toolchain pattern, the
+  login-once flow's mechanics, `.counter`/store plumbing, or the tests-v2
+  harness Xvfb machinery (a different concern owned by the harness).
+
+## 3. Requirements
+
+- **R-1 (SHALL):** The card presents msedge + `--headed` + durable-profile
+  + desktop as the **developer-in-the-loop posture** — login-once flows and
+  interactive verification where a human participates in the window — never
+  as the blanket default launch for all browsing. The `#2746` blanket
+  wording is superseded by this spec's text.
+- **R-2 (SHALL):** The durable saved profile is the posture-independent
+  blanket requirement for bot-walled and login-gated sites: it is served
+  under any sanctioned launch posture (headed with the user on the main
+  desktop, virtual display, headless). The card states the profile — not
+  the channel/window pairing — as the doctrine's load-bearing element.
+- **R-3 (SHALL):** The card defines a posture matrix whose selection
+  condition is session display availability — never purpose: headed when a
+  display is available and the user interacts; Xvfb virtual-display run
+  when the session has none and the site needs profile persistence or wall
+  clearance; true headless remains the clean-API-shape fallback. The
+  purpose-restricted "not research defaults" prohibition is deleted from
+  the card and the runbook.
+- **R-4 (SHALL):** The card's description trigger loads the skill
+  **proactively** for any searching task and any remote site needing a full
+  browser — including JS-heavy, bot-walled, and login-gated pages; the
+  reactive shell-HTML clause is retained as escalation, not entry point.
+- **R-5 (SHALL):** The research card's browser-first paragraph names
+  search-result pages and wall-encountered fetches as routing triggers in
+  ordinary (non-research-classified) sessions too, by cross-reference to
+  the posture matrix — one sentence, no doctrine restatement.
+- **R-6 (SHALL):** First browser need triggers the provisioning runbook;
+  cold start (`<project-root>/.tools/node/` absent) never justifies
+  dropping to curl or raw fetches. Stated in the card as one rule.
+- **R-7 (MUST NOT):** No doctrine downgrade by upstream sync — the
+  upstream-source alignment (R-8) MAY align mechanics (option names, flags,
+  config surface, version claims) to Microsoft's `@playwright/cli` source
+  docs but MUST NOT overwrite deck-authored policy (channel default, the
+  durable-profile requirement, the per-site exception) with upstream
+  defaults.
+- **R-8 (SHALL):** Mechanics claims in the card and runbook are
+  live-verified against the upstream source and corrected where divergent,
+  with the verification dated in the artifact's provenance line.
+- **R-9 (MUST NOT):** Unchanged behaviors preserved: the login-once flow
+  and its durable-profile path
+  (`~/.cache/ms-playwright/daemon/ud-bl-persist`), the per-site channel
+  exception, the vendored `.tools/node/` toolchain pattern and PATH-prefix
+  hazard, and the research card's dispatch/scope text outside the one
+  amended sentence.
+- **R-10 (SHALL):** The skill-creator card states the placement principle:
+  the deck is agent-managed — the developer states intent and constraints;
+  the agent owns where a change lives in the deck and how skill cards are
+  structured. Stated once, in the governance card, never duplicated into
+  consumer cards.
+
+### Behavior-space negations (§3 duty)
+
+*Must-not-happen:* the card MUST NOT present any purpose-based prohibition
+on headless or virtual-display browsing for agent-solo work (R-3's deleted
+clause is the named instance); the sync MUST NOT rewrite deck policy
+(R-7); nothing in the change MUST NOT orphan the login-bearing profile path
+statement (R-9).
+
+*Preservation:* the login-once flow, profile path, per-site exception,
+vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text
+hold unchanged except the one amended sentence (R-9).
+
+## 4. Success criteria
+
+| ID | Criterion | Class | Instrument |
+|----|-----------|-------|------------|
+| SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent | structural | grep both card and install.md for the blanket phrase (expect 0) and for the developer-in-the-loop scoping (expect ≥1) |
+| SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
+| SC-3 | Card defines the posture matrix with the display-availability condition, Xvfb named a sanctioned posture | structural | grep card for Xvfb/virtual display + condition; install.md carries the matching Xvfb mechanics section |
+| SC-4 | Description trigger names any searching task and any remote site needing a full browser (JS-heavy, bot-walled, login-gated included) proactively | structural | grep frontmatter `description` for the proactive trigger clause |
+| SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
+| SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
+| SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of a dated live verification; no deck-policy passage rewritten by the sync | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims; deck-policy passages byte-unchanged |
+| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ |
+| SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
+
+## 5. Dependencies
+
+| Reference | Relationship | Status |
+|-----------|--------------|--------|
+| `.opencode#2746` (delivered) | Superseded in part: its operative blanket-posture passages are replaced by this spec's R-1/R-3 | satisfied (supersession recorded here) |
+| `.opencode#2460` (delivered) | Extended: R-4 broadens its R-4 trigger class | satisfied |
+| `.opencode/skills/playwright-cli/SKILL.md` | Amended in place | exists |
+| `skills/playwright-cli/references/install.md` | Amended in place; §5 rewritten; Xvfb section added | exists |
+| `.opencode/skills/research/SKILL.md` | One-sentence amendment, §2 | exists |
+| `.opencode/skills/skill-creator/SKILL.md` | Placement principle added | exists |
+| `skill-creator` card's governance gate | The implementation of this spec's file edits enters through it (deck-governance boundary) | pending (implementation stage) |
+| Microsoft `@playwright/cli` source docs | Verification target of R-8/SC-7 | pending (live fetch at implementation) |
+
+## 6. Traceability
+
+| Requirement | SC(s) |
+|-------------|-------|
+| R-1 | SC-1 |
+| R-2 | SC-2 |
+| R-3 | SC-2, SC-3 |
+| R-4 | SC-4 |
+| R-5 | SC-5 |
+| R-6 | SC-6 |
+| R-7 | SC-7 |
+| R-8 | SC-7 |
+| R-9 | SC-8 |
+| R-10 | SC-9 |
+
+No orphan rows in either direction: SC-2 verifies R-2 and R-3's
+posture-independence; all nine SCs map to requirements.
+
+## 7. Documentation Sources
+
+| Source | Type | Location | Verification |
+|--------|------|----------|--------------|
+| playwright-cli card | skill file | `.opencode/skills/playwright-cli/SKILL.md` | read, 2026-12-17 |
+| playwright-cli provisioning runbook | skill reference | `skills/playwright-cli/references/install.md` | read, 2026-12-17 |
+| research card | skill file | `.opencode/skills/research/SKILL.md` | read, 2026-12-17 |
+| Superseding-record precedent (#2746) | store spec | `.opencode/.issues/2746/spec.md` | read, 2026-12-17 |
+| Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` | read, 2026-12-17 |
+| Microsoft `@playwright/cli` source | upstream docs | npm/github.com/microsoft `@playwright/cli` | pending live fetch at implementation (per R-8's sequencing) |
+| tests-v2 Xvfb machinery | harness files | `.opencode/tests-v2/docker/` | read (grep), 2026-12-17 — confirms Xvfb absence from skill-card surfaces, presence only in harness |
+
+## 8. Cost Frame
+
+- **SC-1…6, SC-8, SC-9:** greps and one paragraph read — minutes; skipping
+  risks publishing doctrine with a contradictory leftover clause (the exact
+  defect this spec corrects), which costs a full re-education of
+  dispatching agents every session until fixed.
+- **SC-7:** one live docs fetch plus a claim diff — a few minutes; skipping
+  risks the card teaching divergent CLI flags, whose cost lands as repeated
+  failed browser launches in future sessions (the observed
+  `Chrome distribution 'chrome' is not found` class of failure recorded on
+  #2746).
+
+## 9. Edge Cases
+
+| Condition | Expected behavior | Resolution |
+|-----------|-------------------|------------|
+| Headed launch attempted where no display exists (DISPLAY unset) | Runbook's posture check routes to the Xvfb recipe, headed never attempted | SC-3 instrument |
+| Site works under Chromium default headless with a throwaway profile | Headless-throwaway is sanctioned (clean-API-shape fallback retained) without the profile | R-3 text; SC-2 absence check |
+| Upstream renames an option the card teaches (e.g. `--persistent` → new flag) | Mechanics sync amends the flag; deck policy (channel, profile, per-site exception) untouched | R-7 boundary; SC-7 diff |
+| Session classified as research dispatches web work | Research card's cross-reference routes to the same matrix; no second doctrine | R-5; SC-5 |
+| Fresh checkout, no `.tools/node/` | Provisioning duty fires; browser work is not dropped to curl | R-6; SC-6 |
+| Developer later names #2746 for revision | The delivered-record gate then permits in-place amendment of that artifact; this spec's supersession text remains the operative truth reference | Not Included scope boundary |
+
+## 10. Completion gate
+
+Every success criterion (SC-1 through SC-9) passes before this deliverable
+is complete; partial implementation is not permitted.
+
+<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Provenance: AI-authored, .opencode#2858 -->
