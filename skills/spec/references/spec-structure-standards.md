@@ -68,8 +68,12 @@ other.
 A table with exactly these columns: **ID / Criterion / Class / Instrument**.
 Class vocabulary is the spec card rule 4's: `behavioral` or `structural` —
 every SC asserts the deliverable's behavior or its content, never what the
-toolchain already guarantees. Each instrument is a check the agent can run —
-never prose recall — and observes the failure the criterion guards against.
+toolchain already guarantees. Each instrument names the shape of the check — the Class column's own
+vocabulary: `behavioral` for a runtime effect, `structural` for a
+fact-decidable or content check — and the subject it observes; each
+instrument is a check the agent can run — never prose recall — and observes
+the failure the criterion guards against. No instrument executes the
+deliverable under specification.
 Absence criteria are first-class success criteria: where the requirement is
 that something must not exist, must not happen, or must not change, the
 criterion states the absence and its instrument observes the absence — the
@@ -97,15 +101,19 @@ implementation state.
 
 Every external source a load-bearing claim cites — document, code, API,
 dataset — carries a row: **Source / Type / Location / Verification** (how the
-claim was verified, stated concretely: read, grep, live call, dated). A
-claim the writer could not verify at write time is a finding regardless of
-its truth.
+claim was verified: a bounded read of the source the row names, or a bounded
+dispatch that read it, dated). No row's verification requires a write-time
+search beyond the sources the spec's own requirements and Dependencies name.
+A claim the writer could not verify within that bound is recorded as
+unverified rather than asserted.
 
 ## 8. Cost Frame
 
 Per-SC statement of the verification economics: acting on the verification
-costs what, skipping it costs what. Cost frames anchor reasoning; they never
-become reduction targets — a numeric threshold is never a pass condition.
+costs what, skipping it costs what. The economics a criterion's instrument
+carries never price the execution of the deliverable under specification.
+Cost frames anchor reasoning; they never become reduction targets — a
+numeric threshold is never a pass condition.
 
 ## 9. Edge Cases
 
