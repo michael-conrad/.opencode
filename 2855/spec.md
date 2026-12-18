@@ -36,7 +36,7 @@
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | `skills/spec/references/spec-structure-standards.md` (§4, §7, §8) | Edit target of R-1, R-2, R-3 | satisfied (at-tip checkout) |
-| `skills/spec/SKILL.md` | The card whose rule 4 states the instrument requirement to the session; it is Part 1's | pending (Part 1) |
+| `skills/spec/SKILL.md` | The card whose rule 4 states the instrument requirement to the session; it is Part 1's | satisfied (delivered at PR #2856, 2026-12-18) |
 | Umbrella `#2851` | The seams this part builds on — the four-file set, the per-part ownership, the ordering constraint | satisfied |
 
 ## Traceability
@@ -71,5 +71,9 @@
 ## Completion Gate
 
 Every SC passes before the deliverable is complete — partial implementation is not permitted. If any SC fails, the whole change is incomplete and the deliverable does not proceed to the PR boundary.
+
+## Re-Analysis Record
+
+Re-analysis, 2026-12-17 (approved for re-analysis by the developer): the working checkout re-synced to the post-merge trunk tip (`d6266a2c0`, PRs #2856/#2857 merged). Verified against the current tree: §4 stands at line 66, §7 at 96, §8 at 104; §4's instrument wording ("a check the agent can run — never prose recall"), §7's verification wording, and §8's cost-frame wording are unchanged. No merge of Parts 2–3 touched `spec-structure-standards.md` (last change `40eb7a754`, #2829). Part 1's dependency is now satisfied (delivered at #2856). The spec's requirements and SCs hold unchanged.
 
 🤖 OpenCode (minimax-m3.1-flash) ✏️ draft

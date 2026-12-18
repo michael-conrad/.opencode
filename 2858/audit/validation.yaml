@@ -1,0 +1,25 @@
+issue: .opencode#2858
+artifact: spec
+rounds:
+  - round: 1
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Internal contradiction / ambiguous criterion (state-undecidable)"
+        detail: >-
+          Three passages stated incompatible headless doctrines: R-3's
+          "never purpose" matrix differentiated Xvfb vs headless by purpose;
+          R-2's posture list included headless while R-3 restricted it to
+          clean-API-shape-only; the negation clause prohibited the very
+          purpose-based restriction R-3 retained.
+        remediation: >-
+          Doctrine unified (headless sanctioned where observation shows it
+          works; Xvfb the observation-backed escalation; per-site-exception
+          shape); R-3, SC-2/SC-3 criterion set, negation clause, and one
+          edge-case row rewritten together.
+      - class: "Ambiguous criterion"
+        detail: "'the artifact's provenance line' in R-8 had no antecedent."
+        remediation: "R-8 now names both amended artifacts' provenance lines."
+      - class: "Incomplete preservation instrument (gap analysis)"
+        detail: "SC-8's comparison set omitted the PATH-prefix hazard text that R-9 preserves."
+        remediation: "PATH-prefix hazard added to SC-8."

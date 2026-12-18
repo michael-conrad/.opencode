@@ -101,13 +101,18 @@ Stage advance: "proceed to spec." (2026-12-17).
   under any sanctioned launch posture (headed with the user on the main
   desktop, virtual display, headless). The card states the profile — not
   the channel/window pairing — as the doctrine's load-bearing element.
-- **R-3 (SHALL):** The card defines a posture matrix whose selection
-  condition is session display availability — never purpose: headed when a
-  display is available and the user interacts; Xvfb virtual-display run
-  when the session has none and the site needs profile persistence or wall
-  clearance; true headless remains the clean-API-shape fallback. The
-  purpose-restricted "not research defaults" prohibition is deleted from
-  the card and the runbook.
+- **R-3 (SHALL):** The card defines a posture matrix whose entry condition is
+  session display availability — never purpose: headed when a display is
+  available and the user interacts in the window (developer-in-the-loop);
+  when agent-solo, headless with the durable profile is the default attempt
+  for any searching or remote site needing a full browser, and the Xvfb
+  virtual-display run serves as the observation-backed escalation where a
+  headless launch is defeated (wall clearance that headless cannot pass,
+  display-bound capability). As with the card's existing per-site channel
+  exception, which posture serves is decided by observed result per site,
+  never by a fixed purpose table. The purpose-restricted "not research
+  defaults" prohibition and the "clean, API-shape checks only" restriction
+  on headless are deleted from the card and the runbook.
 - **R-4 (SHALL):** The card's description trigger loads the skill
   **proactively** for any searching task and any remote site needing a full
   browser — including JS-heavy, bot-walled, and login-gated pages; the
@@ -127,7 +132,8 @@ Stage advance: "proceed to spec." (2026-12-17).
   defaults.
 - **R-8 (SHALL):** Mechanics claims in the card and runbook are
   live-verified against the upstream source and corrected where divergent,
-  with the verification dated in the artifact's provenance line.
+  with the verification dated in the amended artifacts' provenance lines
+  (the card's and, where the runbook's mechanics change, the runbook's).
 - **R-9 (MUST NOT):** Unchanged behaviors preserved: the login-once flow
   and its durable-profile path
   (`~/.cache/ms-playwright/daemon/ud-bl-persist`), the per-site channel
@@ -143,10 +149,11 @@ Stage advance: "proceed to spec." (2026-12-17).
 ### Behavior-space negations (§3 duty)
 
 *Must-not-happen:* the card MUST NOT present any purpose-based prohibition
-on headless or virtual-display browsing for agent-solo work (R-3's deleted
-clause is the named instance); the sync MUST NOT rewrite deck policy
-(R-7); nothing in the change MUST NOT orphan the login-bearing profile path
-statement (R-9).
+on headless or Xvfb browsing for agent-solo work — the prior "clean,
+API-shape checks only — not research defaults" doctrine is superseded
+(R-3's deletion is the named instance); the sync MUST NOT rewrite deck
+policy (R-7); nothing in the change must orphan the login-bearing profile
+path statement (R-9).
 
 *Preservation:* the login-once flow, profile path, per-site exception,
 vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text
@@ -158,12 +165,12 @@ hold unchanged except the one amended sentence (R-9).
 |----|-----------|-------|------------|
 | SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent | structural | grep both card and install.md for the blanket phrase (expect 0) and for the developer-in-the-loop scoping (expect ≥1) |
 | SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
-| SC-3 | Card defines the posture matrix with the display-availability condition, Xvfb named a sanctioned posture | structural | grep card for Xvfb/virtual display + condition; install.md carries the matching Xvfb mechanics section |
+| SC-3 | Card defines the posture matrix with the display-availability entry condition, headless-with-durable-profile as the agent-solo default attempt, and Xvfb as the observation-backed escalation | structural | grep card for Xvfb/virtual display + the matrix condition; install.md carries the matching Xvfb mechanics section |
 | SC-4 | Description trigger names any searching task and any remote site needing a full browser (JS-heavy, bot-walled, login-gated included) proactively | structural | grep frontmatter `description` for the proactive trigger clause |
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of a dated live verification; no deck-policy passage rewritten by the sync | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims; deck-policy passages byte-unchanged |
-| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ |
+| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ |
 | SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
 
 ## 5. Dependencies
@@ -226,7 +233,7 @@ posture-independence; all nine SCs map to requirements.
 | Condition | Expected behavior | Resolution |
 |-----------|-------------------|------------|
 | Headed launch attempted where no display exists (DISPLAY unset) | Runbook's posture check routes to the Xvfb recipe, headed never attempted | SC-3 instrument |
-| Site works under Chromium default headless with a throwaway profile | Headless-throwaway is sanctioned (clean-API-shape fallback retained) without the profile | R-3 text; SC-2 absence check |
+| Site works under Chromium default headless with a throwaway profile | Headless-throwaway is a sanctioned attempt under the matrix; the durable profile serves where the site needs it | R-3 text; SC-2 absence check |
 | Upstream renames an option the card teaches (e.g. `--persistent` → new flag) | Mechanics sync amends the flag; deck policy (channel, profile, per-site exception) untouched | R-7 boundary; SC-7 diff |
 | Session classified as research dispatches web work | Research card's cross-reference routes to the same matrix; no second doctrine | R-5; SC-5 |
 | Fresh checkout, no `.tools/node/` | Provisioning duty fires; browser work is not dropped to curl | R-6; SC-6 |
