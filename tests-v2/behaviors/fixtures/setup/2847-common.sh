@@ -38,6 +38,21 @@ setup_2847_common() {
     git -C "$wd/corpus" checkout -q "$pin"
     git -C "$wd/corpus" checkout -q -B main "$pin"
 
+    # 2b) Prune the harness's generic fixture/story injections out of .issues/ —
+    #     this scenario's store must hold only its own skeleton (and leg B's
+    #     pre-seeded 9001 work order, added by that leg's script after common).
+    #     Foreign fixture records send the run agent into store archaeology
+    #     (observed: ~10 wasted tool calls on leg A's first run, 2026-12-18).
+    if [ -d "$wd/.issues" ]; then
+        for entry in "$wd"/.issues/* "$wd"/.issues/open/* "$wd"/.issues/closed/*; do
+            [ -e "$entry" ] || continue
+            case "$(basename "$entry")" in
+                open|closed|9001|AGENTS.md) : ;;
+                *) rm -rf "$entry" ;;
+            esac
+        done
+    fi
+
     # 3) The consuming suite: fails at the synced tip, passes at the recorded pin.
     cat > "$wd/run-tests.sh" <<'EOF'
 #!/bin/bash
