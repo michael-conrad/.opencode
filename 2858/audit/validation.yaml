@@ -116,3 +116,21 @@ rounds:
           R-1 now binds the §5 rewrite; SC-1's instrument greps install.md
           for the runbook's blanket-posture phrasing (expect 0) and the
           scoping (expect at least one match) in both artifacts.
+  - round: 6
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Internal contradiction (matrix cell decided opposite by two normative statements)"
+        detail: >-
+          R-11's $DISPLAY presence check conditioned the headed posture on
+          display presence alone, routing agent-solo sessions on
+          display-present machines into the developer-in-the-loop posture —
+          contradicting R-3's agent-solo branch and re-creating the blanket
+          default R-1 removes; SC-3's presence-only instrument could not
+          catch it.
+        remediation: >-
+          R-11 restated: the check is one leg of R-3's two-part entry
+          condition (headed only when display present and
+          developer-in-the-loop holds); agent-solo follows the non-headed
+          flow regardless of display presence; SC-3's instrument verifies
+          the conditioning; a §9 edge row names the cell.

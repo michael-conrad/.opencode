@@ -160,13 +160,15 @@ Stage advance: "proceed to spec." (2026-12-17).
   structured. Stated once, in the governance card, never duplicated into
   consumer cards.
 - **R-11 (SHALL):** The runbook carries the Xvfb escalation mechanics: a
-  `$DISPLAY` presence check that selects the headed posture when a display
-  is present, with a non-headed flow — headless attempt with the durable
-  profile first, the Xvfb recipe only after a headless defeat is observed —
-  when absent; the recipe itself (`xvfb-run` or manual `Xvfb :N` +
-  `DISPLAY`) wrapping the durable-profile launch command; and the routing
-  from headless-defeat to the Xvfb posture — the executable path R-3's
-  escalation names.
+  `$DISPLAY` presence check stated as one leg of R-3's two-part entry
+  condition — the headed posture selects only when a display is present
+  **and** the developer-in-the-loop participation class holds; agent-solo
+  sessions follow the non-headed flow regardless of display presence
+  (headless attempt with the durable profile first, the Xvfb recipe only
+  after a headless defeat is observed); the recipe itself (`xvfb-run` or
+  manual `Xvfb :N` + `DISPLAY`) wrapping the durable-profile launch command;
+  and the routing from headless-defeat to the Xvfb posture — the executable
+  path R-3's escalation names.
 - **R-12 (SHALL):** Agent-solo browsing carries no blanket channel default:
   the channel is selected per site (or site class) by observed result — the
   per-site exception's shape extended to the whole agent-solo branch. The
@@ -195,7 +197,7 @@ hold unchanged except the one amended sentence (R-9).
 |----|-----------|-------|------------|
 | SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent from the card, and the runbook's §5 blanket-posture phrasings ("the default posture for interactive web surfaces") are absent — each artifact carries the developer-in-the-loop scoping instead | structural | grep the card for the blanket phrase (expect 0), grep install.md for "default posture for interactive web surfaces" (expect 0), and grep each for the developer-in-the-loop scoping (expect ≥1 in each) |
 | SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
-| SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, Xvfb as the observation-backed escalation, and the no-display-with-interaction-need state explicitly resolved; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text and the no-display interaction-need resolution; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check, the xvfb-run/durable-profile recipe, and the headless-defeat route — presence of the three mechanics, not mere mention |
+| SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, Xvfb as the observation-backed escalation, and the no-display-with-interaction-need state explicitly resolved; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text and the no-display interaction-need resolution; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check conditioned on both entry-condition legs (headed only when display present **and** developer-in-the-loop holds; agent-solo on the non-headed flow regardless of display presence), the xvfb-run/durable-profile recipe, and the headless-defeat route — content verified, not mere presence |
 | SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively, while the reactive shell-HTML clause is retained and framed as escalation rather than entry point | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier and for the retained shell-HTML clause; read the amended card text and confirm the clause sits behind the proactive trigger |
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
@@ -268,6 +270,7 @@ eleven SCs map to requirements.
 | Condition | Expected behavior | Resolution |
 |-----------|-------------------|------------|
 | Headed launch attempted where no display exists (DISPLAY unset) | The runbook's `$DISPLAY` check does not route to Xvfb on mere absence of a display: the non-headed flow applies — headless attempt with the durable profile first; the Xvfb recipe serves only after a headless defeat is observed (R-11's ordering, R-3's escalation) | SC-3 instrument |
+| Agent-solo session on a machine with a display present | The display presence alone never routes to the headed posture: R-11's check conditions on both entry-condition legs — headed only when the developer-in-the-loop class holds; agent-solo follows the non-headed flow (headless attempt, Xvfb on observed defeat) | SC-3 instrument |
 | Site works under Chromium default headless with a throwaway profile | Headless-throwaway is a sanctioned attempt under the matrix; the durable profile serves where the site needs it | R-3 text; SC-2 absence check |
 | Upstream renames an option the card teaches (e.g. `--persistent` → new flag) | Mechanics sync amends the flag; deck policy (channel, profile, per-site exception) untouched | R-7 boundary; SC-7 diff |
 | Session classified as research dispatches web work | Research card's cross-reference routes to the same matrix; no second doctrine | R-5; SC-5 |
