@@ -7,7 +7,7 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797; revision re-evaluation + stacking rules in rule 6, .opencode#2832 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797; revision re-evaluation + stacking rules in rule 6, .opencode#2832; research cap + writing-session prohibitions + rule-7 reviewer charter and bounded dispatch prompt, .opencode#2852 -->
 
 # spec — specification creation and revision
 
@@ -95,6 +95,32 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    or extended in place under rule 6's revision discipline, or under the
    `issues` card's conversion mechanics when the situation is a conversion
    — and no new spec number is filed.
+   **Research cap (the writing session's reads) .opencode#2852.** During the
+   writing session — from spec creation through validation dispatch — the
+   session reads only: the files, symbols, and documents the requirements
+   themselves name; the stage's governing documents (this card, the
+   [spec structure standards](references/spec-structure-standards.md), and
+   [the validation standards](references/validation-standards.md) — the
+   stage's criteria source); and the files the spec's own Dependencies
+   section names. A codebase question the session cannot answer from a named
+   source is answered by naming a source, never by widening the search; where
+   the named source does not answer the question, or where no source is
+   named yet, the session obtains that fact by dispatching one bounded
+   question to a scoped sub-agent whose scope names exactly that question —
+   and the fact's returned source then enters the in-scope set above. This
+   cap binds a spec whose subject is the deck's own content exactly as it
+   binds any other spec: the enumeration is the files its requirements or
+   Dependencies names, never a sweep to find them.
+   **Prohibitions (the writing session's actions) .opencode#2852.** During
+   the writing session, the session SHALL NOT: execute a verification
+   instrument; compare the work against an implementation branch; run
+   history archaeology (git log archaeology, blame, or comparable history
+   digging); or sweep the codebase for code and files. The prohibition does
+   not reach the search-before-filing mandate above — searching the issue
+   store's specs and the remote tracker is a duty this card preserves. A
+   scoped sub-agent dispatched under the research cap is bound by the same
+   list for its one named question, except that it may read the files that
+   question names.
    **Creation report.** The chat message announcing the spec's creation or
    work-entry conversion to the developer carries the artifact-creation
    report — Read [the artifact-creation
@@ -171,9 +197,26 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    duty-of-care pass whose purpose is to spend the fresh-context dispatch on
    judgment-level defects rather than mechanical-consistency ones. It is
    hygiene, not a gate: it never replaces the dispatch, and a self-passed
-   verdict is no verdict. The dispatch itself is unchanged: a reviewer
+   verdict is no verdict. **The dispatch's reviewer charter
+   (.opencode#2852):** the dispatch's subject is the artifact under review —
+   the spec draft (or, on the revision path, the revised spec) — and the
+   reviewer reads that artifact and the files it names, and executes no
+   check that runs the deliverable under specification. The reviewer SHALL
+   NOT: read a branch carrying an implementation of the work; run history
+   archaeology (git log archaeology, blame, or comparable history digging);
+   or sweep the repository. A codebase question the reviewer cannot answer
+   from the artifact's own citations is reported as a finding against the
+   artifact's sourcing — the reviewer reports it, it does not go research
+   the claim. The dispatch itself is unchanged: a reviewer
    with no prior context on the spec reads it against the same standards
-   and returns PASS or FAIL. On FAIL, revise the named findings in place
+   and returns PASS or FAIL. **The validation dispatch's bounded prompt
+   (.opencode#2852):** the dispatch prompt carries exactly three fields —
+   the artifact path; the in-scope criteria, meaning the criteria from
+   the criteria source that this dispatch applies to the artifact under
+   review, named by their class or section; and the provenance field —
+   and nothing else: it carries none of the whole standards page, none of
+   the store contents, and none of repository material. On FAIL, revise
+   the named findings in place
    and re-validate; the loop repeats until a verdict with zero findings, per
    the standards reference's loop section. The approval gate is unchanged
    and follows validation. Revising
