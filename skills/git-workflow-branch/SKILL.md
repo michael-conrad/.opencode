@@ -104,7 +104,33 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    recorded-not-remediated outcome of that executed comparison — a
    `behind` or `no-remote-tip` result, or an execution failure such as an
    unreachable submodule remote — is recorded, not remediated, on this
-   pass, and does not block the branch decision. If
+   pass, and does not block the branch decision; this permit's scope is
+   exactly those comparison outcomes — an unresolvable branch, an
+   unreachable remote, an execution failure — the states where recording
+   is the only available act: it never covers the reachable-tip
+   composition-failure state below.
+   **Reachable-tip composition failure (`.opencode#2847`).** When a
+   submodule checkout synced to its remote trunk tip makes the consuming
+   repo's suite fail, the session converts that state, in the same
+   workflow and before the branch decision proceeds, into a mandatory
+   tracked follow-up work order — an issue filed in the consuming
+   repository's issue store, linked back to the parent work, naming the
+   failing checks and the remediation required. The conversion is never
+   self-authorized remediation: authorization for the consuming repo's
+   implementation work follows the ordinary pipeline stages; this step's
+   deliverable is the tracked work order, not the remediation. The
+   conversion never triggers on the reachable-tip predicate's absence: a
+   tip the session cannot resolve or fetch (`no-remote-tip` / execution
+   failure) keeps the comparison-outcome permit posture above. **Recurrence
+   bound:** a later session encountering the same reachable-tip
+   composition-failure state while that follow-up work order still exists
+   open MUST NOT record-and-continue again — it halts the branch decision
+   for developer direction; the second re-recording of the same drift is a
+   loud defect, never a sanctioned green delivery. (When the work order was
+   closed as delivered between encounters — the remediation landed — the
+   open-order trigger does not fire; the session proceeds on the ordinary
+   re-composition.)
+   If
    the working repo's own trunk tip cannot be verified because its remote is
    unreachable, record the failure and halt the branch decision for
    developer direction rather than branch on unverified freshness.
