@@ -1,0 +1,92 @@
+# Validation record — .opencode#2852
+# One entry appended per completed validation cycle. Process history only —
+# no operative amendment text; the spec artifact owns operative truth.
+cycles:
+  - round: 1
+    date: 2026-12-17
+    artifact: plan
+    standards: skills/plan/references/plan-validation-standards.md
+    self_pass: done before dispatch (duty-of-care pass; no findings remediated — none found)
+    dispatch:
+      reviewer: fresh-context sub-agent
+      verdict: FAIL
+      findings:
+        - class: "5 (internal inconsistency)"
+          finding: >
+            Items 1-4's Guard fields referenced "Item 6's diff check"; the
+            preservation diff check is Item 5. Item body and Guard misnumber
+            pointed readers at the wrong item.
+      remediation: >
+        Corrected all four Guard fields (Items 1-4) to reference Item 5's
+        diff check; no other content changed.
+    classification_note: >
+      The same defect class is adjudicated identically in later rounds of
+      this loop per the validation standards' finding-bar rule.
+  - round: 2
+    date: 2026-12-17
+    artifact: plan
+    standards: skills/plan/references/plan-validation-standards.md
+    dispatch:
+      reviewer: fresh-context sub-agent
+      verdict: FAIL
+      findings:
+        - class: "5 (internal inconsistency) / 14 (surface coverage)"
+          finding: >
+            Section 2 stated "Only file modified: skills/spec/SKILL.md" while
+            Item 6 modifies .issues/2852/audit/validation.yaml; the surface
+            section and exclusions did not account for that write-reach.
+      remediation: >
+        Section 2 rewritten to enumerate both modified surfaces (the card
+        edit and the validation-record write) and to account for the record
+        write in the boundary exclusions; no item content changed.
+  - round: 3
+    date: 2026-12-17
+    artifact: plan
+    standards: skills/plan/references/plan-validation-standards.md
+    dispatch:
+      reviewer: fresh-context sub-agent
+      verdict: PASS
+      findings: []
+    note: plan validation complete — zero findings; implement consumes this plan
+  - round: 4
+    date: 2026-12-17
+    artifact: implementation
+    standards: .issues/2852/plan.md items 1-6; spec .issues/2852/spec.md SCs
+    note: >
+      Plan-validation record rounds 1-3 above; this entry is the
+      implementation cycle's record (Item 6 of the plan).
+    executed_instruments:
+      - item: 1
+        instrument: at-tip read (grep) of rule-5 region; RED confirmed (no cap clause), GREEN applied and verified (cap clause states the closed three-member in-scope set, name-the-source disposition, bounded-dispatch route, deck-subject bind)
+        outcome: pass
+        commit: 88eb8793e
+      - item: 2
+        instrument: at-tip read of the prohibition clause; RED confirmed, GREEN applied and verified (four named prohibitions, search-before-filing carve-out, sub-agent qualification)
+        outcome: pass
+        commit: 8a3820d07
+      - item: 3
+        instrument: at-tip read of rule 7; RED confirmed, GREEN applied and verified (charter subject, four prohibited actions, sourcing-not-research disposition)
+        outcome: pass
+        commit: 0fefe5a08
+      - item: 4
+        instrument: at-tip read of rule 7; RED confirmed, GREEN applied and verified (three fields, three exclusions)
+        outcome: pass
+        commit: 911b3ab3a
+      - item: 5
+        instrument: git diff f9f5c5466..HEAD -- skills/spec/SKILL.md, read against R-4's four preserved provisions (rule 1, rule 4's subject-matter and byte-exactness paragraphs, rule 2, rule 5 search-before-filing mandate)
+        outcome: >
+          pass — both hunks additive; the only deleted lines are the two
+          reflowed rule-7 paragraph lines the charter/prompt clause edits
+          compose around; zero hunks intersect the preserved provisions
+      - item: 6
+        instrument: this record entry, checked against its own content (executed instruments, outcomes, verdicts)
+        outcome: pass
+    baseline: uv run pytest — 270 passed, 8 deselected (38.86s), pre-implementation, branch 2852-spec-card-research-cap at main tip f9f5c5466
+    verify_dispatch:
+      reviewer: fresh-context sub-agent (verify card)
+      verdict: PASS
+      findings: []
+      note: >
+        Per-SC instrument reads and the preservation diff all confirmed;
+        negative-space own-checks closed (provenance comment line judged
+        convention-carried, immaterial under the churn rule).
