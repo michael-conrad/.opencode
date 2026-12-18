@@ -266,3 +266,7 @@ rounds:
           check plus a named provisioning route for absence, mirroring the
           S4 -> S7 pattern; SC-3's instrument verifies the stated
           condition; a S9 edge row names the machine-without-xvfb state.
+  - round: 14
+    date: "2026-12-18"
+    verdict: PASS
+    findings: []
