@@ -135,7 +135,13 @@ Stage advance: "proceed to spec." (2026-12-17).
 - **R-5 (SHALL):** The research card's browser-first paragraph names
   search-result pages and wall-encountered fetches as routing triggers in
   ordinary (non-research-classified) sessions too, by cross-reference to
-  the posture matrix — one sentence, no doctrine restatement.
+  the posture matrix — one added sentence, no doctrine restatement — and
+  the sentence's existing parenthetical framing ("the msedge +
+  durable-saved-profile default and its per-site channel exception") is
+  reconciled to the amended doctrine, re-pointing at the
+  developer-in-the-loop pattern of record and the observation-driven
+  per-site selection the amended card actually states, so the research
+  card never cites a default the card no longer carries.
 - **R-6 (SHALL):** First browser need triggers the provisioning runbook;
   cold start (`<project-root>/.tools/node/` absent) never justifies
   dropping to curl or raw fetches. Stated in the card as one rule.
@@ -154,7 +160,8 @@ Stage advance: "proceed to spec." (2026-12-17).
   (`~/.cache/ms-playwright/daemon/ud-bl-persist`), the per-site channel
   exception, the vendored `.tools/node/` toolchain pattern and PATH-prefix
   hazard, and the research card's dispatch/scope text outside the one
-  amended sentence.
+  added sentence and the one reconciled parenthetical (R-5's named
+  deltas).
 - **R-10 (SHALL):** The skill-creator card states the placement principle:
   when a change is agent-proposed — the developer states intent and
   constraints without naming a destination — the agent owns where the
@@ -209,11 +216,11 @@ hold unchanged except the one amended sentence (R-9).
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
-| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ — the pre-change capture is taken before the first file edit, stored at `.opencode/.issues/2858/audit/captures/pre-change/` |
+| SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the named deltas (the added routing sentence and the reconciled browser-first parenthetical) | structural | compare against pre-change captured text: only the named deltas differ — the pre-change capture is taken before the first file edit, stored at `.opencode/.issues/2858/audit/captures/pre-change/` |
 | SC-9 | skill-creator card carries the placement principle for agent-proposed changes and retains the directed-edit carve-out, with the boundary between the two stated | structural | grep skill-creator SKILL.md for both the principle and the retained carve-out clause, and confirm the boundary statement holds |
 | SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture (taken after the R-1–R-6 and R-9–R-11 amendments, before the R-8 upstream-sync edits, stored beside the pre-change capture) vs final state, zero deltas |
 | SC-11 | Card text states the agent-solo channel doctrine — no blanket channel default, per-site observation-backed channel selection, developer-in-the-loop pairing of record | structural | grep the amended card for the channel doctrine statement |
-| SC-12 | The amended frontmatter `description` conforms to the constraints the delivered `.opencode#2460` record establishes for the field: length within the 1–1024-character schema limit and free of the prohibited meta-instruction pattern forms that record enumerates | structural | measure the description's character length (≤1024); grep it for the prohibited pattern forms as enumerated in the delivered #2460 record — no dependence on the deck's unretained validator script |
+| SC-12 | The amended frontmatter `description` conforms to the constraints the delivered `.opencode#2460` record establishes for the field: length within the 1–1024-character schema limit and free of the prohibited meta-instruction pattern forms | structural | measure the description's character length (≤1024); grep it against the three prohibited forms that record names verbatim — `Load via skill() when`, `Also load when`, `User phrases:` — carried into this instrument directly, with no dependence on any unretained validator script |
 
 ## 5. Dependencies
 
@@ -258,7 +265,7 @@ constraints; all twelve SCs map to requirements.
 | playwright-cli provisioning runbook | skill reference | `.opencode/skills/playwright-cli/references/install.md` | read, 2026-12-17 |
 | research card | skill file | `.opencode/skills/research/SKILL.md` | read, 2026-12-17 |
 | Superseding-record precedent (#2746) | store spec | `.opencode/.issues/2746/spec.md` | read, 2026-12-17 |
-| Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` — the length limit and the prohibited pattern forms SC-12 verifies, named directly against the record because the deck's validator script for that regime is unretained (attic-only) | read, 2026-12-17 |
+| Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` — carries verbatim: the 1–1024-character description limit and three prohibited pattern forms (`Load via skill() when`, `Also load when`, `User phrases:`), the forms SC-12 instruments; the validator script enforcing the fuller regime is unretained (attic-only) and is not depended on | read, 2026-12-17 |
 | Microsoft `@playwright/cli` source | upstream docs | npm/github.com/microsoft `@playwright/cli` | pending live fetch at implementation (per R-8's sequencing) |
 | tests-v2 Xvfb machinery | harness files | `.opencode/tests-v2/docker/` | read (grep), 2026-12-17 — confirms Xvfb absence from skill-card surfaces, presence only in harness |
 
