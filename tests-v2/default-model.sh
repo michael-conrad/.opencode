@@ -2,7 +2,7 @@
 # Failures are remediated through the R-18 defect classes or re-scoped at the
 # spec — never by substituting a model (tests-v2/AGENTS.md §9, R-20).
 # Single source of truth — do not embed model strings elsewhere.
-DEFAULT_TEST_MODEL="${DEFAULT_TEST_MODEL:-ollama/qwen3.8:27b-128k-gguf4}"
+DEFAULT_TEST_MODEL="${DEFAULT_TEST_MODEL:-ollama/qwen4.0:35b-384k-gguf4}"
 
 # ── Served-window declaration (.opencode#2832 follow-up, 2026-12-15) ────────
 # The seeded model entry MUST carry the SERVED context/output limits.
@@ -20,8 +20,8 @@ DEFAULT_TEST_MODEL="${DEFAULT_TEST_MODEL:-ollama/qwen3.8:27b-128k-gguf4}"
 # parameters.num_ctx / num_predict) through __model_limits() below, so they
 # cannot drift from the Modelfile; the constants that follow are the
 # fallback, mirroring the Modelfile's PARAMETER values.
-__DEFAULT_TEST_MODEL_CONTEXT_FALLBACK=131072
-__DEFAULT_TEST_MODEL_OUTPUT_FALLBACK=65536
+__DEFAULT_TEST_MODEL_CONTEXT_FALLBACK=393216
+__DEFAULT_TEST_MODEL_OUTPUT_FALLBACK=393216
 
 # __model_limits — echoes "<context> <output>" for the served default model.
 # Probe: POST http://localhost:11434/api/show → "parameters" string.
