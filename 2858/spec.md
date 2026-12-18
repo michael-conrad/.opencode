@@ -44,9 +44,12 @@ skill-creator card; then run one last upstream-mechanics verification pass.
   developer); supersession is recorded here instead.
 
 **Key Design Decisions.**
-- Posture selection keys on *session display availability*, never on
-  purpose — tradeoff: slightly broader permissive text in exchange for a
-  deterministically checkable condition.
+- Posture matrix entry keys on *session display availability and
+  participation class* (user-interacting vs agent-solo); within the
+  agent-solo branch, which non-headed posture serves is decided by
+  observation, matching the card's existing per-site exception — tradeoff:
+  a two-part entry condition over a single key, in exchange for a
+  deterministic, checkably-decidable matrix.
 - The durable saved profile, not the channel/window pairing, is stated as
   the load-bearing blanket requirement — tradeoff: one sentence of
   duplicated emphasis in install.md to keep the login-bearing path
@@ -101,22 +104,24 @@ Stage advance: "proceed to spec." (2026-12-17).
   under any sanctioned launch posture (headed with the user on the main
   desktop, virtual display, headless). The card states the profile — not
   the channel/window pairing — as the doctrine's load-bearing element.
-- **R-3 (SHALL):** The card defines a posture matrix whose entry condition is
-  session display availability — never purpose: headed when a display is
-  available and the user interacts in the window (developer-in-the-loop);
-  when agent-solo, headless with the durable profile is the default attempt
-  for any searching or remote site needing a full browser, and the Xvfb
-  virtual-display run serves as the observation-backed escalation where a
-  headless launch is defeated (wall clearance that headless cannot pass,
-  display-bound capability). As with the card's existing per-site channel
-  exception, which posture serves is decided by observed result per site,
-  never by a fixed purpose table. The purpose-restricted "not research
-  defaults" prohibition and the "clean, API-shape checks only" restriction
-  on headless are deleted from the card and the runbook.
+- **R-3 (SHALL):** The card defines a posture matrix whose entry condition
+  is session display availability and participation class — never a fixed
+  purpose table: display available and the user must interact in the window
+  → headed with the durable profile (developer-in-the-loop posture); agent
+  solo → headless with the durable profile is the default attempt for any
+  searching or remote site needing a full browser, with the Xvfb
+  virtual-display run as the observation-backed escalation where a headless
+  launch is defeated (wall clearance headless cannot pass, display-bound
+  capability). As with the card's existing per-site channel exception,
+  which posture serves is decided by observed result per site. The
+  purpose-restricted "not research defaults" prohibition and the "clean,
+  API-shape checks only" restriction on headless are deleted from the card
+  and the runbook.
 - **R-4 (SHALL):** The card's description trigger loads the skill
-  **proactively** for any searching task and any remote site needing a full
-  browser — including JS-heavy, bot-walled, and login-gated pages; the
-  reactive shell-HTML clause is retained as escalation, not entry point.
+  **proactively** for any searching task that needs a full browser
+  (search-result surfaces included, whether JS-heavy, bot-walled, or
+  login-gated) and any remote site needing a full browser; the reactive
+  shell-HTML clause is retained as escalation, not entry point.
 - **R-5 (SHALL):** The research card's browser-first paragraph names
   search-result pages and wall-encountered fetches as routing triggers in
   ordinary (non-research-classified) sessions too, by cross-reference to
@@ -145,6 +150,11 @@ Stage advance: "proceed to spec." (2026-12-17).
   the agent owns where a change lives in the deck and how skill cards are
   structured. Stated once, in the governance card, never duplicated into
   consumer cards.
+- **R-11 (SHALL):** The runbook carries the Xvfb escalation mechanics: a
+  `$DISPLAY` presence check that selects between the headed and non-headed
+  postures, an `xvfb-run` (or manual `Xvfb :N` + `DISPLAY`) recipe wrapping
+  the durable-profile launch command, and the routing from headless-defeat
+  to the Xvfb posture — the executable path R-3's escalation names.
 
 ### Behavior-space negations (§3 duty)
 
@@ -165,13 +175,14 @@ hold unchanged except the one amended sentence (R-9).
 |----|-----------|-------|------------|
 | SC-1 | Card text scopes the msedge+headed+desktop pairing to developer-in-the-loop flows; the blanket "default launch for interactive web surfaces" wording is absent | structural | grep both card and install.md for the blanket phrase (expect 0) and for the developer-in-the-loop scoping (expect ≥1) |
 | SC-2 | Card states the durable profile as posture-independent, usable under headed, virtual-display, and headless postures; "not research defaults" absent from both card and runbook | structural | grep card + install.md for the posture-independent profile statement and for the deleted clause (expect 0) |
-| SC-3 | Card defines the posture matrix with the display-availability entry condition, headless-with-durable-profile as the agent-solo default attempt, and Xvfb as the observation-backed escalation | structural | grep card for Xvfb/virtual display + the matrix condition; install.md carries the matching Xvfb mechanics section |
-| SC-4 | Description trigger names any searching task and any remote site needing a full browser (JS-heavy, bot-walled, login-gated included) proactively | structural | grep frontmatter `description` for the proactive trigger clause |
+| SC-3 | Card defines the posture matrix with the display-availability and participation-class entry condition, headless-with-durable-profile as the agent-solo default attempt, and Xvfb as the observation-backed escalation; runbook carries the matching Xvfb mechanics | structural | grep card for the matrix's entry-condition text; read install.md's Xvfb section and verify it contains the `$DISPLAY` presence check, the xvfb-run/durable-profile recipe, and the headless-defeat route — presence of the three mechanics, not mere mention |
+| SC-4 | Description trigger names any searching task that needs a full browser (search-result surfaces included) and any remote site needing a full browser, proactively | structural | grep frontmatter `description` for the proactive trigger clause with its full-browser qualifier |
 | SC-5 | Research card carries the one-sentence routing cross-reference, no doctrine restatement | structural | read the amended paragraph; confirm single sentence + cross-reference form |
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
-| SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of a dated live verification; no deck-policy passage rewritten by the sync | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims; deck-policy passages byte-unchanged |
+| SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
 | SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ |
 | SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
+| SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture vs final state, zero deltas |
 
 ## 5. Dependencies
 
@@ -180,7 +191,7 @@ hold unchanged except the one amended sentence (R-9).
 | `.opencode#2746` (delivered) | Superseded in part: its operative blanket-posture passages are replaced by this spec's R-1/R-3 | satisfied (supersession recorded here) |
 | `.opencode#2460` (delivered) | Extended: R-4 broadens its R-4 trigger class | satisfied |
 | `.opencode/skills/playwright-cli/SKILL.md` | Amended in place | exists |
-| `skills/playwright-cli/references/install.md` | Amended in place; §5 rewritten; Xvfb section added | exists |
+| `.opencode/skills/playwright-cli/references/install.md` | Amended in place; §5 rewritten; Xvfb section added | exists |
 | `.opencode/skills/research/SKILL.md` | One-sentence amendment, §2 | exists |
 | `.opencode/skills/skill-creator/SKILL.md` | Placement principle added | exists |
 | `skill-creator` card's governance gate | The implementation of this spec's file edits enters through it (deck-governance boundary) | pending (implementation stage) |
@@ -196,20 +207,22 @@ hold unchanged except the one amended sentence (R-9).
 | R-4 | SC-4 |
 | R-5 | SC-5 |
 | R-6 | SC-6 |
-| R-7 | SC-7 |
+| R-7 | SC-7, SC-10 |
 | R-8 | SC-7 |
 | R-9 | SC-8 |
 | R-10 | SC-9 |
+| R-11 | SC-3 |
 
 No orphan rows in either direction: SC-2 verifies R-2 and R-3's
-posture-independence; all nine SCs map to requirements.
+posture-independence; SC-3 verifies R-3's matrix and R-11's mechanics; all
+ten SCs map to requirements.
 
 ## 7. Documentation Sources
 
 | Source | Type | Location | Verification |
 |--------|------|----------|--------------|
 | playwright-cli card | skill file | `.opencode/skills/playwright-cli/SKILL.md` | read, 2026-12-17 |
-| playwright-cli provisioning runbook | skill reference | `skills/playwright-cli/references/install.md` | read, 2026-12-17 |
+| playwright-cli provisioning runbook | skill reference | `.opencode/skills/playwright-cli/references/install.md` | read, 2026-12-17 |
 | research card | skill file | `.opencode/skills/research/SKILL.md` | read, 2026-12-17 |
 | Superseding-record precedent (#2746) | store spec | `.opencode/.issues/2746/spec.md` | read, 2026-12-17 |
 | Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` | read, 2026-12-17 |
@@ -241,7 +254,7 @@ posture-independence; all nine SCs map to requirements.
 
 ## 10. Completion gate
 
-Every success criterion (SC-1 through SC-9) passes before this deliverable
+Every success criterion (SC-1 through SC-10) passes before this deliverable
 is complete; partial implementation is not permitted.
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->

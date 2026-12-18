@@ -14,12 +14,38 @@ rounds:
           purpose-based restriction R-3 retained.
         remediation: >-
           Doctrine unified (headless sanctioned where observation shows it
-          works; Xvfb the observation-backed escalation; per-site-exception
-          shape); R-3, SC-2/SC-3 criterion set, negation clause, and one
-          edge-case row rewritten together.
+          works; Xvfb the observation-backed escalation); R-3, SC-2/SC-3
+          criterion set, negation clause, and one edge-case row rewritten
+          together.
       - class: "Ambiguous criterion"
         detail: "'the artifact's provenance line' in R-8 had no antecedent."
         remediation: "R-8 now names both amended artifacts' provenance lines."
       - class: "Incomplete preservation instrument (gap analysis)"
         detail: "SC-8's comparison set omitted the PATH-prefix hazard text that R-9 preserves."
         remediation: "PATH-prefix hazard added to SC-8."
+  - round: 2
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Internal contradiction / ambiguous criterion"
+        detail: >-
+          The single stated selection key (display availability, never
+          purpose) could not produce the stated matrix — the headed branch
+          keyed on the user-interaction purpose and the agent-solo branch on
+          task class.
+        remediation: "Entry condition restated as display availability + participation class; per-site observation retained for the non-headed branch."
+      - class: "Traceability-of-intent (invented requirement)"
+        detail: "R-4/SC-4 dropped the developer's 'needs a full browser' qualifier on the searching class."
+        remediation: "R-4/SC-4 aligned to the qualified class."
+      - class: "Decomposition (compound SC) / ambiguous baseline"
+        detail: "SC-7 bundled two claims; its byte-unchanged half had no stated baseline and conflicted with this change's own policy-paragraph edits."
+        remediation: "Split: SC-7 owns mechanics-match; new SC-10 owns deck-policy preservation, baseline stated as post-amendment pre-sync captured state."
+      - class: "Traceability gap (unverifiable requirement output)"
+        detail: "R-8's dated-provenance requirement had no checking instrument."
+        remediation: "Provenance-date check added to SC-7's instrument."
+      - class: "Gap analysis (requirement-free mechanics)"
+        detail: "The runbook's Xvfb escalation path had no requirement; SC-3's presence grep could pass an empty section."
+        remediation: "New R-11 states the three mechanics; SC-3's instrument verifies each of them."
+      - class: "Self-containment (unresolvable relative path)"
+        detail: "Dependencies/§7 rows used bare 'skills/...' while siblings used the .opencode-prefixed form."
+        remediation: "Paths normalized to the .opencode/ form."
