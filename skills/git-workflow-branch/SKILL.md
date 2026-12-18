@@ -101,13 +101,15 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    per-submodule remote-tip comparison runs as part of the same pass, and
    its per-submodule outcomes are stated in this executed pass's output
    (rule 5). A
-   recorded-not-remediated outcome of that executed comparison — a
-   `behind` or `no-remote-tip` result, or an execution failure such as an
-   unreachable submodule remote — is recorded, not remediated, on this
-   pass, and does not block the branch decision; this permit's scope is
-   exactly those comparison outcomes — an unresolvable branch, an
-   unreachable remote, an execution failure — the states where recording
-   is the only available act: it never covers the reachable-tip
+   recorded-not-remediated outcome of that executed comparison — an
+   unresolvable branch, an unreachable submodule remote, or an execution
+   failure such as a fetch failure — is recorded, not remediated, on this
+   pass, and does not block the branch decision; this is the permit's
+   whole scope, and it names exactly the states where recording is the
+   only available act: it never covers a `behind` checkout, which the
+   step 2(b) sync mandate syncs to its remote trunk tip (a session that
+   records a `behind` result without performing that sync has not
+   completed this step), and it never covers the reachable-tip
    composition-failure state below.
    **Reachable-tip composition failure (`.opencode#2847`).** When a
    submodule checkout synced to its remote trunk tip makes the consuming
