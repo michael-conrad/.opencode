@@ -1,7 +1,7 @@
 # Validation record — .opencode#2861 (YAML: per-round loop entries; verdict recorded once in chat)
 harness_version: 1
 issue: ".opencode#2861"
-artifact: spec (spec-validated)
+artifact: spec (spec-validated) + plan (plan-validated)
 rounds:
   - round: 1
     dispatch: spec validation (fresh reviewer)
