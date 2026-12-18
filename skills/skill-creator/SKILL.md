@@ -37,6 +37,20 @@ edits produced the doom loop this deck replaced.
    examples, stage mandates, and card-scoped directives are card-level; each
    slip fattens every session, and the slips add up.
 
+## Agent-proposed placement
+
+When a change is agent-proposed — the developer states intent and
+constraints without naming a destination — the agent owns where the change
+lives in the deck and how skill cards are structured: no halt to ask the
+developer for a destination the agent was left free to place. This governs
+placement only; it never licenses content the admission gate would flag.
+
+**Boundary with the carve-out below:** agent-proposed work owns *placement*
+(who finds the destination); a directed edit's open *content choice*
+(what a directed instruction leaves materially open) routes to the
+carve-out's one open-ended question. The carve-out below retains its
+directed-edit shape unchanged.
+
 ## Developer-instruction carve-out
 
 A **developer-directed** deck edit — one the developer explicitly requested in

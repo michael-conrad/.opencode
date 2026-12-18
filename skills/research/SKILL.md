@@ -19,12 +19,16 @@ provenance: AI-authored, .opencode#2490; explore/general class mapping, .opencod
    codebase and document investigation; the `general` class dispatches
    multi-step research — the dispatch default for the heavy-research scope. **Browser-first posture:** playwright browser
    sessions per [the Browser-session defaults](../playwright-cli/SKILL.md)
-   (the msedge + durable-saved-profile default and its per-site channel
-   exception) are used as needed for web research and assumed in preference
+   (observation-driven per-site selection, as the card's posture matrix
+   directs; the msedge + `--persistent` + `--headed` window remains the
+   developer-in-the-loop pattern of record) are used as needed for web research and assumed in preference
    to curl or raw page fetches for **most sites** — bot-walled,
    JS-rendered, and login-gated pages are the common case, not the
    exception; an undocumented, per-session discretionary browser choice is
-   not permitted. Direct API calls remain appropriate for clean JSON
+   not permitted. The same routing applies in ordinary
+   (non-research-classified) sessions: search-result pages and
+   wall-encountered fetches route through the card's posture matrix, not
+   around it. Direct API calls remain appropriate for clean JSON
    endpoints (search/metadata APIs responding without a wall).
 3. **Every finding carries its source** (URL, date) and an honest confidence
    level. Gaps are stated, not papered over.

@@ -1,38 +1,68 @@
 ---
 name: playwright-cli
-description: "Load before any browser automation — navigating pages, filling forms, capturing snapshots, verifying web UIs, scraping rendered content, or recording browser traces. Use when a web interaction must be observed rather than assumed; close managed browser sessions when done. Also load during web research when a JS-heavy page comes back as shell HTML from search/fetch tooling — render it and observe what the page actually shows — or when web content must be verified interactively."
+description: "Load before any browser automation — navigating pages, filling forms, capturing snapshots, verifying web UIs, scraping rendered content, or recording browser traces. Load proactively whenever the web work needs a full browser: any searching task whose result surfaces are browser-rendered (search-result pages included — whether JS-heavy, bot-walled, or login-gated) and any remote site needing a full browser; the browser-session posture matrix decides the launch. A search/fetch response returning shell HTML is escalation evidence, not the entry point: render it with this card and observe what the page actually shows. Close managed browser sessions when done."
 license: MIT
 provenance: AI-authored, .opencode#2490
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490 -->
+<!-- Provenance: AI-authored, .opencode#2490; posture doctrine corrected to developer-in-the-loop scoping + agent-solo matrix, .opencode#2858; mechanics live-verified against upstream @playwright/cli v0.1.27 docs, 2026-12-18 -->
 
 # playwright-cli — browser automation
 
-**Provisioning.** The CLI is vendored per-project at `<project-root>/.tools/node/`
+**Provisioning duty.** The first browser need for a search task or remote
+site triggers the provisioning runbook — a fresh checkout with no
+`<project-root>/.tools/node/` never justifies dropping the task to curl or
+raw fetches. The CLI is vendored per-project at `<project-root>/.tools/node/`
 (gitignored; a fresh checkout has none) — invoke it PATH-prefixed:
 `PATH=<project-root>/.tools/node/bin:$PATH playwright-cli …`. Full setup
-runbook: [references/install.md](references/install.md).
+runbook, including the Xvfb virtual-display recipe and the login-once flow
+(planting saved logins in the profile): Read [the provisioning runbook](references/install.md).
 
-## Browser-session defaults
+## Browser-session posture
 
-The default launch for interactive web
-surfaces is one pairing — Microsoft Edge channel plus the durable saved
-profile: `--browser msedge --persistent --profile ~/.cache/ms-playwright/daemon/ud-bl-persist --headed`.
-Stated defaults, not per-session judgment: the pairing passes
-bot-wall/browser-security checks and preserves saved logins across
-sessions. Headless or throwaway-profile launches are explicit **non-default
-fallbacks** for clean, API-shape checks only — not research defaults.
-**Per-site exception:** msedge is the default, not a per-site mandate — where
-a particular site demonstrably works better under a different browser, that
-browser serves that site. The exception is site-scoped and
-observation-bound: it is a named deviation backed by an observed result,
-never an improvised alternate channel and never a wholesale channel
-downgrade; every site without such an observation keeps the default.
-Provisioning, the default launch recipe, and the login-once flow (planting
-saved logins in the profile): Read [the provisioning runbook](references/install.md).
+The **developer-in-the-loop posture** — Microsoft Edge channel plus the
+durable saved profile plus a headed window on the main desktop —
+`--browser msedge --persistent --profile ~/.cache/ms-playwright/daemon/ud-bl-persist --headed` —
+is the pattern of record for login-once flows and interactive verification
+where a human participates in the window. It is not a blanket default launch
+for all browsing.
+
+**Posture matrix.** Entry condition — two legs: session display availability
+and participation class.
+
+- **A display is present and the user interacts in the window** → the
+  developer-in-the-loop posture above (headed, msedge, durable profile).
+- **Agent-solo** (no human in the loop, with or without a display) →
+  headless with the durable profile is the default attempt for any
+  searching task or remote site needing a full browser. Where a headless
+  attempt is defeated by observation — wall clearance headless cannot pass,
+  a display-bound capability — escalate to the Xvfb virtual-display run
+  (recipe in the runbook), still under the durable profile.
+- **Interaction need with no display available** — a login-once or
+  interactive step arising in an agent-solo session is not a
+  developer-in-the-loop posture: the non-headed branch serves the browsing,
+  and the interaction need is reported back for the developer to perform
+  when a display is available.
+
+**Channel.** Agent-solo browsing carries no blanket channel default — the
+channel is selected per site (or site class) by observed result, the same
+observation-bound shape as the per-site exception below. **Per-site
+exception (retained):** msedge is the developer-in-the-loop pairing of
+record, not a per-site mandate — where a particular site demonstrably works
+better under a different browser, that browser serves that site. The
+exception is site-scoped and observation-bound: it is a named deviation
+backed by an observed result, never an improvised alternate channel and
+never a wholesale channel downgrade.
+
+**Durable saved profile.** The profile is the posture-independent blanket
+requirement for bot-walled and login-gated sites — it is load-bearing under
+every sanctioned launch posture: headed with the user on the main desktop,
+virtual display, or headless.
+
+Provisioning mechanics, launch recipes, and the Xvfb escalation:
+Read [the provisioning runbook](references/install.md).
 
 1. **Snapshot first.** Capture the page state before acting; navigate by
    observed structure, not by guessed selectors.
