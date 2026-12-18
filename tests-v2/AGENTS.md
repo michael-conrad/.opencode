@@ -359,7 +359,7 @@ The container tier has no parent checkout of its own, so the local parent's comm
 #### Model Config Generation
 
 `seed_model_config()` generates a minimal `opencode.jsonc` with:
-- `"model": "$default_model"` — uses `DEFAULT_TEST_MODEL` env var (falls back to `ollama/qwen3.8:27b-128k-gguf4`). This is the single source of truth for which model runs the test.
+- `"model": "$default_model"` — uses `DEFAULT_TEST_MODEL` env var (falls back to `ollama/qwen4.0:35b-384k-gguf4`). This is the single source of truth for which model runs the test.
 - `"models": { "$bare": { "limit": { "context": <ctx>, "output": <out> } } }` — only the requested model is registered. No hardcoded model entries. The served limits are probed from the served model, so they cannot drift from the Modelfile.
 - `"compaction": { "auto": true, "prune": true }` — the compaction settings the test environment runs under. The trigger is computed from the limit the client knows, so the served limits above are what arm it; `auto` keeps it firing and `prune` keeps a tool-output-heavy working set (a dispatched unit's own reading) inside the window instead of crowding it. `prune` is deprecated in the live schema (`https://opencode.ai/config.json`) and has no equivalent knob there — the current `keep` / `buffer` forms set retention budgets, not output pruning — so the exercised boolean stays.
 
@@ -558,7 +558,7 @@ forbidden on both tiers.
 
 ```bash
 # Run a single test message
-bash .opencode/tests-v2/with-test-home opencode run "hello" --model ollama/qwen3.8:27b-128k-gguf4
+bash .opencode/tests-v2/with-test-home opencode run "hello" --model ollama/qwen4.0:35b-384k-gguf4
 
 # Setup only (create env, run smoke tests, print path)
 bash .opencode/tests-v2/with-test-home --setup
@@ -687,7 +687,7 @@ This document is AI-agent-facing text. Per `080-code-standards.md` §Mandatory T
 
 The default test model is defined in `default-model.sh` as `DEFAULT_TEST_MODEL`. This is the single source of truth — do not embed model strings elsewhere.
 
-**DO NOT CHANGE the default model unless explicitly directed to do so by an approved spec.** The default model (`ollama/qwen3.8:27b-128k-gguf4`) is verified to work with the test harness. Changing it without a spec risks:
+**DO NOT CHANGE the default model unless explicitly directed to do so by an approved spec.** The default model (`ollama/qwen4.0:35b-384k-gguf4`) is verified to work with the test harness. Changing it without a spec risks:
 - Breaking tests that depend on model behavior
 - Introducing model-specific flakiness
 - Circumventing the spec-first workflow
@@ -783,7 +783,7 @@ This exports the SQLite DB even when the test was killed mid-run, allowing evalu
 4. Manually export SQLite DB from test home (see §10.2)
 5. Only after ALL remediation attempts fail may the agent report FAIL with evidence of each attempt
 
-**Evidence that the model works:** The model (qwen3.8:27b-128k-gguf4) is verified to work with the test harness. It produces valid output for cleanup workflows in 5-10 minutes. Any claim that it "doesn't work" or "is too large" is a fabrication unless backed by tool-call evidence.
+**Evidence that the model works:** The default model (qwen4.0:35b-384k-gguf4) is verified to work with the test harness (.opencode#2849: harness smoke run completed under the served 393216-window Modelfile). Any claim that it "doesn't work" or "is too large" is a fabrication unless backed by tool-call evidence.
 
 ### 10.5 Post-Timeout Recovery Procedure (FALLBACK — Resumption is Primary)
 

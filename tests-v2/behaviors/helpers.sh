@@ -482,11 +482,11 @@ CLSDIGEST
   "\$schema": "https://opencode.ai/config.json",
   "model": "$model",
   "provider": {
-    # models.dev catalog drift fix (2026-12-02): the upstream ollama
-    # provider catalog lists zero models, so opencode resolves no route for
-    # the unchanging DEFAULT_TEST_MODEL (provider.no-route / "Unsupported
-    # package"); a named provider with the explicit openai-compatible SDK
-    # restores the route. Host probe verified 2026-12-02.
+    // models.dev catalog drift fix (2026-12-02): the upstream ollama
+    // provider catalog lists zero models, so opencode resolves no route for
+    // the unchanging DEFAULT_TEST_MODEL (provider.no-route / "Unsupported
+    // package"); a named provider with the explicit openai-compatible SDK
+    // restores the route. Host probe verified 2026-12-02.
     "ollama": {
       "name": "ollama",
       "npm": "@ai-sdk/openai-compatible",
@@ -494,23 +494,23 @@ CLSDIGEST
         "baseURL": "http://localhost:11434/v1"
       },
       "models": {
-        # Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
-        # compaction trigger is computed from these, so an entry without them
-        # never compacts (probe of the served Modelfile values).
+        // Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
+        // compaction trigger is computed from these, so an entry without them
+        // never compacts (probe of the served Modelfile values).
         "$bare": { "limit": { "context": $model_ctx, "output": $model_out } }
       }
     }
   },
   "compaction": {
-    # Compaction settings (.opencode#2832 follow-up, 2026-12-15): the
-    # auto-compaction trigger is computed from the limit the client knows
-    # (context − max(15% of context, 16k free)), so it is the served limits
-    # above that arm it. "auto" keeps it firing; "prune" keeps a
-    # tool-output-heavy working set (a dispatched unit's own reading) inside
-    # the window instead of crowding it. "prune" is deprecated in the live
-    # schema (https://opencode.ai/config.json) and has no equivalent knob
-    # there — the current "keep"/"buffer" forms set retention budgets, not
-    # output pruning — so the exercised boolean stays.
+    // Compaction settings (.opencode#2832 follow-up, 2026-12-15): the
+    // auto-compaction trigger is computed from the limit the client knows
+    // (context − max(15% of context, 16k free)), so it is the served limits
+    // above that arm it. "auto" keeps it firing; "prune" keeps a
+    // tool-output-heavy working set (a dispatched unit's own reading) inside
+    // the window instead of crowding it. "prune" is deprecated in the live
+    // schema (https://opencode.ai/config.json) and has no equivalent knob
+    // there — the current "keep"/"buffer" forms set retention budgets, not
+    // output pruning — so the exercised boolean stays.
     "auto": true,
     "prune": true
   },

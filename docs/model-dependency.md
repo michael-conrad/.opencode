@@ -10,8 +10,8 @@ The `.opencode` deck's configuration wires no model provider at all — `opencod
 
 | Layer | Ollama Footprint |
 |---|---|
-| **Behavioral tests** (`tests-v2/behaviors/`) | Default test model: `ollama/qwen3.8:27b-256k-gguf4` (from `default-model.sh`); `helpers.sh` sources `default-model.sh` |
-| **Content-verification tests** (`test-enforcement.sh`) | Default model: `ollama/qwen3.8:27b-256k-gguf4` (from `default-model.sh`) |
+| **Behavioral tests** (`tests-v2/behaviors/`) | Default test model: `ollama/qwen4.0:35b-384k-gguf4` (from `default-model.sh`); `helpers.sh` sources `default-model.sh` |
+| **Content-verification tests** (`test-enforcement.sh`) | Default model: `ollama/qwen4.0:35b-384k-gguf4` (from `default-model.sh`) |
 | **Tooling** (`tools/ollama-probe`) | Dedicated tool for probing the local Ollama server |
 
 ## Prerequisites
@@ -25,7 +25,7 @@ The `.opencode` deck's configuration wires no model provider at all — `opencod
 
 | Setting | Mechanism | Default |
 |---|---|---|
-| **Default test model** | `DEFAULT_TEST_MODEL` env var (sourced from `tests-v2/default-model.sh`) | `ollama/qwen3.8:27b-256k-gguf4` |
+| **Default test model** | `DEFAULT_TEST_MODEL` env var (sourced from `tests-v2/default-model.sh`) | `ollama/qwen4.0:35b-384k-gguf4` |
 
 Agent and subagent cards do not pin a model: they inherit the invoking session's provider and model configuration.
 
