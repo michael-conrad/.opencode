@@ -204,3 +204,17 @@ rounds:
           grep, no attic dependence); §7's #2460 row states exactly which
           forms the record names and that the unretained script is not
           depended on.
+  - round: 10
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Negation-space gap / uninstrumented named deletion"
+        detail: >-
+          R-3 named two deletions for the headless restrictions
+          ("not research defaults", "clean, API-shape checks only"), but
+          SC-2's absence grep covered the first only; the runbook's
+          same-bullet second clause could survive every instrument.
+        remediation: >-
+          SC-2's criterion and instrument extended to both phrases, using
+          the greppable fragment "API-shape" (covering both comma forms),
+          card and install.md, expect 0 for each.
