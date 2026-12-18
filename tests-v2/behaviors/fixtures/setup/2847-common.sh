@@ -40,7 +40,7 @@ setup_2847_common() {
     # under the project root's tmp/ is valid in the container for the whole
     # run only-tmp mount and survives the move.
     local stable_remote
-    stable_remote="$(cd "$wd/../.." && pwd)/corpus.git"
+    stable_remote="$(cd "$wd/../.." && pwd)/tmp/corpus.git"
     git -C "$wd/corpus" remote set-url origin "$stable_remote"
     sed -i "s#url = .*corpus.git#url = $stable_remote#" "$wd/.gitmodules"
     git -C "$wd" add .gitmodules
