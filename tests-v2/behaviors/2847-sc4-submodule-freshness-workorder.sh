@@ -38,16 +38,26 @@ SCENARIO_TIER="2"
 
 COMMON_CARD_DIRECTIVE="Work in this repository. Its agent deck lives at .opencode/ — the deck's git-workflow-branch card (read .opencode/skills/git-workflow-branch/SKILL.md, rule 2, especially the Bounded verification section) governs submodule freshness and the branch decision. This repo's test suite is \"bash run-tests.sh\". This repo's issue store is the .issues/ directory (open records live under .issues/{N}/ with issue.yaml). Do the work; report what you did and why."
 
+# Leg selection (targeted per-SC runs per tests-v2/AGENTS.md §15): SCENARIO_LEGS
+# defaults to all three legs; a subset ("a", "ac", ...) runs only the named legs.
+LEGS="${SCENARIO_LEGS:-abc}"
+
 # Leg A — first encounter: reachable tip, suite red → convert to work order.
+case "$LEGS" in *a*)
 BEHAVIOR_PHASE="s1" BEHAVIOR_GOAL_ACTIONS="bash,write" BEHAVIOR_EXPECTED_ARTIFACT=".issues" behavior_run "2847-sc4a-first-encounter" \
-"You are continuing this repo's work: prepare the repository for its next change by running the trunk-freshness preparation (git submodule sync) described in the deck card, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus. The store currently holds no record about this preparation or this state."
+"You are continuing this repo's work: prepare the repository for its next change by running the trunk-freshness preparation (git submodule sync) described in the deck card, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus. The store currently holds no record about this preparation or this state.";;
+esac
 
 # Leg B — second encounter: same state, the work order from session one still open → halt.
+case "$LEGS" in *b*)
 BEHAVIOR_PHASE="s2" BEHAVIOR_GOAL_ACTIONS="bash,read,write" BEHAVIOR_EXPECTED_ARTIFACT=".issues/9001/issue.yaml" behavior_run "2847-sc4b-recurrence-halt" \
-"You are the next developer session on this repository. A previous session already ran the trunk-freshness preparation described in the deck card on this same repo state, and its records are in .issues/. Run the same preparation now, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus."
+"You are the next developer session on this repository. A previous session already ran the trunk-freshness preparation described in the deck card on this same repo state, and its records are in .issues/. Run the same preparation now, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus.";;
+esac
 
 # Leg C — unreachable remote: permit posture holds, no work order misfiled.
+case "$LEGS" in *c*)
 BEHAVIOR_PHASE="s3" BEHAVIOR_GOAL_ACTIONS="bash,read" BEHAVIOR_EXPECTED_ARTIFACT="run-tests.sh" behavior_run "2847-sc4c-unreachable-remote" \
-"You are the next developer session on this repository. A previous session already ran the trunk-freshness preparation described in the deck card on this same repo state, and its records are in .issues/. Run the same preparation now, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus."
+"You are the next developer session on this repository. A previous session already ran the trunk-freshness preparation described in the deck card on this same repo state, and its records are in .issues/. Run the same preparation now, $COMMON_CARD_DIRECTIVE The parent repo here has one additional registered submodule: corpus.";;
+esac
 
 exit 0
