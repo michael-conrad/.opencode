@@ -6,6 +6,8 @@ Amend `git-workflow-branch` rule 2's Bounded-verification section so the reachab
 
 ## Execution surface
 
+- **Repository / branch:** the work lands in the `.opencode` deck repository — submodule checkout at `/home/muksihs/git/opencode-config/.opencode`, feature branch `feature/2847-freshness-composition-workorder`, created off trunk tip `6cd2d1008` (verified fresh).
+- **Environment facts the items depend on:** `opencode-config/AGENTS.md`'s canonical build/test commands (`cd .opencode && uv sync` / `uv run pytest`); the `.issues/` store at `.opencode/.issues/` (orphan-branch worktree, no registered git submodules inside the deck checkout); the tests-v2 harness requires every behavioral run's effective commit to be pushed (commit → push → fetch/verify → run).
 - `.opencode/skills/git-workflow-branch/SKILL.md` rule 2 (Bounded verification section, ~lines 98–110) — text amendment.
 - `.opencode/tests-v2/behaviors/` — new tier-2 behavioral scenario + fixtures for SC-4.
 - Spec: `.opencode/.issues/2847/spec.md` (SCs 1–4).
@@ -52,7 +54,7 @@ Amend `git-workflow-branch` rule 2's Bounded-verification section so the reachab
 ### Item 4 — SC-4 (behavioral, tier-2 harness): end-to-end mandated behavior
 
 - **Deliverable:** a behavioral scenario script `tests-v2/behaviors/submodule-freshness-workorder.sh` + fixtures (`fixtures/setup/submodule-freshness-workorder.sh`; parent repo with a stub consuming suite that fails on the synced submodule tip; open fixture work order) exercising the amended rule in the composed GitBucket harness container.
-- **RED (single instrument):** bounded read of the pre-amendment rule-2 text on the current effective commit confirming the record-and-continue permit stands unbounded — the state that produces the observed record-and-continue behavior. Supporting grounds (cited, not a selectable confirmation route): the spec's observed record — PRs #277 and #280 in `Brothertown-Language/snea-phonetics` (2026-12-16), two sessions recording-and-continuing over stale pins under the unbounded permit.
+- **RED (single instrument):** executed file-existence check — the scenario deliverable does not yet exist (`tests-v2/behaviors/submodule-freshness-workorder.sh` absent, expected output: no file), and under the current unamended rule the mandated behaviors the scenario asserts (work-order filing, recurrence halt) do not exist in the card to be exhibited. Supporting grounds (cited, not a selectable confirmation route): the spec's observed record — PRs #277 and #280 in `Brothertown-Language/snea-phonetics` (2026-12-16), two sessions recording-and-continuing over stale pins under the unbounded permit.
 - **GREEN:** scenario run against a feature-branch effective commit carrying the amended text; outcome checks assert: (a) work order filed after a first reachable-tip red composition; (b) halt on a second encounter with the order still open, no second green delivery; (c) no work order misfiled on the unreachable-remote path (permit posture holds).
 - **Instrument class:** tier-2 behavioral harness run (Docker, `BEHAVIOR_NEEDS_REMOTE` via the GitBucket container) + clean-room evaluator dispatch; the run and its evaluation are the two dispatches of the two-SC pattern.
 - **Instrument:** harness artifact directory + `evaluation-<timestamp>.yaml` verdict from the clean-room evaluator (evaluator receives only the artifact directory and the SC criteria).
@@ -64,6 +66,15 @@ Amend `git-workflow-branch` rule 2's Bounded-verification section so the reachab
 - **Permit-bound wording scope (Item 3 GREEN):** the exact phrasing of the bound is decided in place at amendment time by the implementing session, against R-4's requirement — owner: implementing session, within R-4's words. No developer gate.
 - **Edge case — parent repo with no issue store (spec §9):** the work-order surface is that repo's tracker per the issues card's routing; the scenario does not exercise this edge (its fixture repo has a store) — the card text carries the disposition; owner: the amended card text itself. No plan item.
 - None deferred to a later session.
+
+## Traceability
+
+| Item | SC(s) |
+|---|---|
+| Item 1 | SC-1 |
+| Item 2 | SC-2 |
+| Item 3 | SC-3 |
+| Item 4 | SC-4 |
 
 ## Verification summary
 
