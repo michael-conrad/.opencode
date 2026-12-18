@@ -10,7 +10,7 @@ Implements spec `.opencode/.issues/2836/spec.md`: twelve content-only duties (de
 - **Branch:** `feature/2836-work-substance-duties`, cut from the verified trunk tip (provenance verified live by `git-workflow-branch` before the first edit; `#2832`'s delivered content is already on trunk, so no re-base step exists).
 - **Environment:** the deck's own tools from the checkout root: `./.opencode/tools/reference-integrity`, `./.opencode/tools/skildeck lint`, `cd .opencode && uv run pytest`.
 - **Base for all diffs:** the trunk tip the branch is cut from (`git diff <base> -- <path>`).
-- **Boundary exclusions:** no `attic/` content edited or copied (frozen archive — evidence source only); no card-description frontmatter (descriptions are the router, P-8); no tool files under `.opencode/tools/` (script work out of scope); no `skills/dispatch-allocation/` content (P-21/S-21); `tests-v2/` receives no new scenario (script work out of scope).
+- **Boundary exclusions:** no `attic/` content edited or copied (frozen archive — evidence source only); no card-description frontmatter (descriptions are the router, P-8); no tool files under `.opencode/tools/` (script work out of scope); no `skills/dispatch-allocation/` content (P-6, verified by S-21); `tests-v2/` receives no new scenario (script work out of scope).
 
 ## Items
 
