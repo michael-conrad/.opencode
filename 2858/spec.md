@@ -5,10 +5,11 @@
 **Problem Statement.** The deck's playwright doctrine misapplies the
 developer-in-the-loop browser setup as a blanket default.
 `.opencode/skills/playwright-cli/SKILL.md` states the msedge + `--headed` +
-durable-profile + desktop pairing as "the default launch for interactive web
+durable-profile pairing as "the default launch for interactive web
 surfaces" and declares headless "a non-default fallback for clean, API-shape
 checks only — not research defaults" (echoed in
-`references/install.md` §5). Agent-solo browsing is thereby left without a
+`references/install.md` §5, whose phrasing reads "the default posture for
+interactive web surfaces"). Agent-solo browsing is thereby left without a
 sanctioned posture on sessions lacking a usable display; Xvfb is mentioned
 nowhere in the card or runbook; and the trigger fires only reactively (after
 a fetch returns shell HTML), so searches and remote pages route to snippet
@@ -155,10 +156,16 @@ Stage advance: "proceed to spec." (2026-12-17).
   hazard, and the research card's dispatch/scope text outside the one
   amended sentence.
 - **R-10 (SHALL):** The skill-creator card states the placement principle:
-  the deck is agent-managed — the developer states intent and constraints;
-  the agent owns where a change lives in the deck and how skill cards are
-  structured. Stated once, in the governance card, never duplicated into
-  consumer cards.
+  when a change is agent-proposed — the developer states intent and
+  constraints without naming a destination — the agent owns where the
+  change lives in the deck and how skill cards are structured. The card's
+  existing directed-edit carve-out is retained and unaffected: when the
+  developer directs an edit whose content leaves a material open choice,
+  the agent still asks the one open-ended question about that choice. The
+  two govern different cases — agent-proposed work's placement versus a
+  directed edit's content choice — and the card text states the boundary
+  so the governance card does not self-contradict. Stated once, in the
+  governance card, never duplicated into consumer cards.
 - **R-11 (SHALL):** The runbook carries the Xvfb escalation mechanics: a
   `$DISPLAY` presence check stated as one leg of R-3's two-part entry
   condition — the headed posture selects only when a display is present
@@ -203,10 +210,10 @@ hold unchanged except the one amended sentence (R-9).
 | SC-6 | Card carries the provisioning-duty rule; no cold-start curl-drop exception exists | structural | grep card for the duty clause |
 | SC-7 | Mechanics claims match upstream `@playwright/cli` docs as of the dated live verification, and both amended artifacts' provenance lines carry that dated verification | behavioral | executed live fetch of the upstream README/docs; diff of mechanics claims against the live source; grep both provenance lines for the dated verification entry |
 | SC-8 | Login-once flow, profile path, per-site exception, vendored-toolchain pattern, PATH-prefix hazard, and research dispatch text unchanged except the amended sentence | structural | compare against pre-change captured text: only the named deltas differ — the pre-change capture is taken before the first file edit, stored at `.opencode/.issues/2858/audit/captures/pre-change/` |
-| SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
+| SC-9 | skill-creator card carries the placement principle for agent-proposed changes and retains the directed-edit carve-out, with the boundary between the two stated | structural | grep skill-creator SKILL.md for both the principle and the retained carve-out clause, and confirm the boundary statement holds |
 | SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture (taken after the R-1–R-6 and R-9–R-11 amendments, before the R-8 upstream-sync edits, stored beside the pre-change capture) vs final state, zero deltas |
 | SC-11 | Card text states the agent-solo channel doctrine — no blanket channel default, per-site observation-backed channel selection, developer-in-the-loop pairing of record | structural | grep the amended card for the channel doctrine statement |
-| SC-12 | The amended frontmatter `description` conforms to the deck's binding description constraints: within the 1–1024-character schema limit and free of the prohibited meta-instruction patterns the delivered `.opencode#2460` regime established | structural | measure the description's character length (≤1024); grep it for the prohibited meta-instruction patterns; run the deck's skill-card validator (`validate_skill_cards.py` REQ-1/SC-LINT-001) — clean exit on the amended file |
+| SC-12 | The amended frontmatter `description` conforms to the constraints the delivered `.opencode#2460` record establishes for the field: length within the 1–1024-character schema limit and free of the prohibited meta-instruction pattern forms that record enumerates | structural | measure the description's character length (≤1024); grep it for the prohibited pattern forms as enumerated in the delivered #2460 record — no dependence on the deck's unretained validator script |
 
 ## 5. Dependencies
 
@@ -251,7 +258,7 @@ constraints; all twelve SCs map to requirements.
 | playwright-cli provisioning runbook | skill reference | `.opencode/skills/playwright-cli/references/install.md` | read, 2026-12-17 |
 | research card | skill file | `.opencode/skills/research/SKILL.md` | read, 2026-12-17 |
 | Superseding-record precedent (#2746) | store spec | `.opencode/.issues/2746/spec.md` | read, 2026-12-17 |
-| Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` | read, 2026-12-17 |
+| Description-standards precedent (#2460) | store spec | `.opencode/.issues/2460/spec.md` — the length limit and the prohibited pattern forms SC-12 verifies, named directly against the record because the deck's validator script for that regime is unretained (attic-only) | read, 2026-12-17 |
 | Microsoft `@playwright/cli` source | upstream docs | npm/github.com/microsoft `@playwright/cli` | pending live fetch at implementation (per R-8's sequencing) |
 | tests-v2 Xvfb machinery | harness files | `.opencode/tests-v2/docker/` | read (grep), 2026-12-17 — confirms Xvfb absence from skill-card surfaces, presence only in harness |
 

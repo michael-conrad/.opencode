@@ -147,3 +147,35 @@ rounds:
         remediation: >-
           New SC-12: length measurement, prohibited-pattern grep, and a
           validator run on the amended file; R-4 maps to SC-4 and SC-12.
+  - round: 8
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Incapable instrument / cross-reference sufficiency (attic-only validator)"
+        detail: >-
+          SC-12 named a validator script that exists only under attic/
+          (unretained), with no source stated for the instrument or the
+          constraints it would enforce.
+        remediation: >-
+          SC-12 re-anchored: direct, fact-decidable checks (length
+          measurement, prohibited-pattern grep against the pattern forms the
+          delivered #2460 record enumerates), no dependence on the unretained
+          script; the dependency is recorded in §7's #2460 row.
+      - class: "Internal contradiction (R-10 vs the governance card's directed-edit carve-out)"
+        detail: >-
+          R-10's blanket principle opposed the card's existing clause that
+          asks the developer one open-ended question on a material open
+          choice in a directed edit, whose worked examples include placement.
+        remediation: >-
+          R-10 scoped to agent-proposed changes, with the carve-out retained
+          and the boundary between the two cases stated; SC-9's instrument
+          verifies both statements and the boundary.
+      - class: "Fabricated claim (misquote of current card text)"
+        detail: >-
+          The Problem Statement attributed a desktop element to the card's
+          pairing; the card and runbook state msedge +--headed +durable
+          profile only.
+        remediation: >-
+          The Problem Statement now quotes the card's actual three-element
+          pairing and names the runbook's phrasing; the desktop element stays
+          only in the corrective doctrine (R-1/developer intent).
