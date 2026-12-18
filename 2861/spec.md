@@ -6,7 +6,7 @@
 extracts the `/api/show` `parameters` string with
 `sed -n 's/.*"parameters": *"\([^"]*\)".*/\1/p'`. The capture stops at the
 first `"` character. For the default served since .opencode#2849
-(`qwen4.0:35b-384k-128k-gguf4`), the parameters value begins with
+(`qwen4.0:35b-384k-gguf4`), the parameters value begins with
 `stop "<|im_start|>"` flags whose embedded double quotes are JSON-escaped
 (`\"`), so the capture terminates early and yields nothing — the probe never
 operates and `__model_limits` always falls back to the Modelfile-mirror
@@ -81,7 +81,7 @@ mechanics (R-4) must remain."
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
 | SC-1 | For a `/api/show` body whose parameters value contains escaped embedded quotes (`stop \"<|im_start|>\" ...`) and escaped backslashes, the extraction yields the complete parameters string including every embedded escaped-quote flag pair. | behavioral | Execute `__model_limits`'s extraction path (bash, sourced from `tests-v2/default-model.sh`) against a captured single-line body fixture carrying the stop-token shape; assert the unescaped parameters contain the full `stop` lines. |
-| SC-2 | With the same fixture, `__model_limits` outputs the served `num_ctx`/`num_predict` values — not the fallback constants — proving the probe path actually operates end to end. | behavioral | Execute `__model_limits` against the fixture (probe stubbed to return it); assert output equals the fixture's served values (34/35 values distinct from 393216/393216 to prove non-fallback). |
+| SC-2 | With the same fixture, `__model_limits` outputs the served `num_ctx`/`num_predict` values — not the fallback constants — proving the probe path actually operates end to end. | behavioral | Execute `__model_limits` against the fixture (probe stubbed to return it); assert output equals the fixture's served `num_ctx`/`num_predict` values (the fixture's values are chosen distinct from the `393216/393216` fallback constants, so a pass proves non-fallback). |
 | SC-3 | With an unextractable or absent parameters value, `__model_limits` still falls back to the Modelfile-mirror constants and emits the stderr note. | behavioral | Execute `__model_limits` with the probe returning a body without a parameters string (or no probe at all); assert fallback constants on stdout and the note on stderr. |
 | SC-4 | Non-`parameters` behavior of `tests-v2/default-model.sh` is content-unchanged. | structural | Diff of the file's untouched regions between trunk tip and the work branch shows no edit outside the extraction statement and its explanatory comment. |
 
