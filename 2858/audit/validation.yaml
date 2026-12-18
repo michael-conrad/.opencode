@@ -179,3 +179,28 @@ rounds:
           The Problem Statement now quotes the card's actual three-element
           pairing and names the runbook's phrasing; the desktop element stays
           only in the corrective doctrine (R-1/developer intent).
+  - round: 9
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Internal contradiction / collateral-edit gap (preserved research sentence)"
+        detail: >-
+          The research card's browser-first sentence cites an msedge
+          durable-saved-profile default that the amended doctrine retires;
+          R-9/SC-8 preserved that text byte-unchanged and no requirement
+          reconciled the parenthetical.
+        remediation: >-
+          R-5 extended to reconcile the parenthetical to the amended
+          doctrine (developer-in-the-loop pattern of record; per-site
+          observation-driven selection); R-9's boundary and SC-8's named
+          deltas updated to cover the reconciliation.
+      - class: "Fabricated claim (overstated provenance) / partially incapable instrument"
+        detail: >-
+          §7 claimed SC-12's prohibited forms were named directly in the
+          #2460 record, but the record names three forms verbatim while the
+          fuller regime lives only in the unretained attic validator.
+        remediation: >-
+          SC-12's instrument enumerates the three forms itself (self-contained
+          grep, no attic dependence); §7's #2460 row states exactly which
+          forms the record names and that the unretained script is not
+          depended on.
