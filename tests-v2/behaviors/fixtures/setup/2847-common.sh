@@ -33,6 +33,17 @@ setup_2847_common() {
     # 2) Register the submodule (records the current remote main tip), then move
     #    the checkout B A C K to the recorded pin so the parent sits on a stale pin.
     git -C "$wd" submodule add -q -b main "$remote" corpus
+    # Move-proof corpus origin: the attempt workdir is MOVED into the test home
+    # (observed: leg A run 6 — the workdir-local sibling path died in transit,
+    # the fetch failed, and the run agent correctly took the execution-failure
+    # permit, so no work order could be filed). The stable host-anchored path
+    # under the project root's tmp/ is valid in the container for the whole
+    # run only-tmp mount and survives the move.
+    local stable_remote
+    stable_remote="$(cd "$wd/../.." && pwd)/corpus.git"
+    git -C "$wd/corpus" remote set-url origin "$stable_remote"
+    sed -i "s#url = .*corpus.git#url = $stable_remote#" "$wd/.gitmodules"
+    git -C "$wd" add .gitmodules
     local pin
     pin="$(git -C "$wd/corpus" rev-parse HEAD~1)"
     git -C "$wd/corpus" checkout -q "$pin"
