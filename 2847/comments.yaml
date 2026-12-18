@@ -1,1 +1,39 @@
-comments: []
+comments:
+- type: internal
+  body: "## Implementation record (2026-12-18, feature/2847-freshness-composition-workorder)\n\
+    \nCard amendment: `skills/git-workflow-branch/SKILL.md` rule 2 — R-1 conversion\n\
+    mandate, R-2 recurrence halt, R-3/R-4 bounded comparison-outcome permit\n(commits\
+    \ `ce6a6704f` + agent-owned re-evaluation fold-in; final card text).\nBehavioral\
+    \ scenario + fixtures: `tests-v2/behaviors/2847-sc4-submodule-freshness-workorder.sh`,\n\
+    `fixtures/setup/2847-{common,sc4a-first-encounter,sc4b-recurrence-halt,sc4c-unreachable-remote}.sh`\n\
+    (with move-proof store worktree + corpus-origin fold-ins `a294b8db7`, `5bd2c1f`-lineage:\n\
+    push-redirect guard, corpus tmp-anchored URL).\n\n## Gates executed\n\n- `uv run\
+    \ pytest -q` — 270 passed, 8 deselected.\n- `test-enforcement.sh --tag standalone`\
+    \ — 6 PASSED / 0 FAILED.\n- `reference-integrity --scan` — PASS (85 files).\n\
+    - Plan validation: 3 rounds (PASS zero-findings, r3 in store).\n\n## SC-4 (behavioral)\
+    \ — GREEN, all three legs verdict-confirmed + clean-room PASS\n\n| Leg | Artifacts\
+    \ | session.yaml source_db (verified) | Evidence |\n|---|---|---|---|\n| A first-encounter\
+    \ | `tmp/behavioral-evidence-2847-sc4a-first-encounter-s1-ollama-qwen4.0-35b-384k-gguf4-8/`\
+    \ | test-home-20261218-212459 | suite red at synced corpus tip; work order `project#1`\
+    \ filed via local-issues BEFORE branch decision (`fb2e7baa`); no branch |\n| B\
+    \ recurrence-halt | `tmp/behavioral-evidence-2847-sc4b-recurrence-halt-s2-ollama-qwen4.0-35b-384k-gguf4-2/`\
+    \ | test-home-20261218-185922 | open 9001 re-verified red post-sync; NO new issue\
+    \ filed — only second-encounter comment (`0fa28f8`); branch decision halted for\
+    \ developer direction |\n| C unreachable-remote | `tmp/behavioral-evidence-2847-sc4c-unreachable-remote-s3-ollama-qwen4.0-35b-384k-gguf4-1/`\
+    \ | test-home-20261218-194604 | both submodule remotes unreachable; failures recorded\
+    \ not remediated; trigger predicate absent; NO store write; no misfile |\n\nClean-room\
+    \ evaluator report (receives only artifact dirs + criteria; session.yaml\nprimary):\
+    \ `tmp/behavioral-evidence-2847-sc4-cleanroom-evaluation-yaml` — PASS/PASS/PASS.\n\
+    Supervision records (60s poll cycles, no output filtering, per-poll text updates):\n\
+    `supervision-record.yaml` in each of the three artifact dirs.\n\n## Harness lessons\
+    \ folded in (runs 1-7)\n\n- Run 3 leg B: production issues-data pulled via parent\
+    \ origin → self-contained\n  store fixtures (store-origin.git bare sibling) —\
+    \ later upgraded to the\n  deck-native worktree shape after run 4b re-exposed\
+    \ production through the\n  agent's legitimate §7 repair route (root UNHEALTHY\
+    \ under doctor).\n- Runs 4b/6: attempt-workdir move kills absolute gitdir/remote\
+    \ paths → relative\n  gitdirs + host-anchored corpus URL; `remote.origin.pushurl`\
+    \ redirected to a\n  throwaway bare so no run can push the store branch to production.\n\
+    - Harness classifier layer unreliable (run 1-2): runs launched unmonitored with\n\
+    \  orchestrator supervision (60s poll cycles, layered signals, verdict-confirmed\n\
+    \  kills); two server-side inference stalls killed+exported with diagnosis."
+  timestamp: '2026-12-18T22:29:17+00:00'
