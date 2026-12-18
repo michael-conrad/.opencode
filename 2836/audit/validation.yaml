@@ -455,3 +455,28 @@ plan:
       findings: []
       reviewer_grounds: "fresh-context reviewer verified SC coverage in both directions (S-1..S-29, no orphan items), field completeness on all 21 items, runnable instruments, cycle-free ordering consistent across narrative/bodies/summary, deferral routes stated, structure-standard conformance — full reviewer message recorded in the dispatch record"
       outcome: "zero-finding verdict — the plan stands for implementation under the 2026-12-18 through-PR authorization"
+
+implementation_cycle:
+  branch: "feature/2836-work-substance-duties"
+  base: "7a4b37111 (verified live at branch creation; .opencode checkout == origin/main)"
+  commits: "git log main..feature/2836-work-substance-duties --oneline (11 commits, items 1-16 + sweep-closure item 9)"
+  executed_instruments:
+    - criterion: "S-2"
+      run: "rg -U -i 'Existing\\s+patterns,\\s+naming,\\s+and\\s+structure\\s+win\\s+over\\s+personal\\s+preference' --iglob '!attic/**' --iglob '!node_modules/**' over the .opencode tree"
+      result: "no match at the branch tip; 1 match at the base tip (main, verified by checkout-and-run before the change)"
+    - criterion: "S-5"
+      run: "rg -in 'from memory|invoked from memory|from its shape|a similar tool''s' over the 22 touched files (touched-list from git diff --name-only main)"
+      result: "1 hit — implementation-workflow.md l.25, the first-use interface row's own prohibition phrasing; adjudicated in-scope-anchored (the prohibition text, not a memory-invocation license)"
+    - criterion: "S-27 (preservation diff set, item 18)"
+      run: "git diff main per touched file with targeted-clause exclusion per S-27's method"
+      result: "282 insertions, 11 removals; every removal is a targeted row rewrap (floor sentence extension, godot trigger rewrap, issues docs-verified trigger rewrap, java placement trigger rewrap, pp principle-2 replacement, conventions generics rewrap, verify charter extension, wiki git-rm trigger rewrap, both zola trigger rewrites); S-17 implement anti-skip clause: 0 diff lines in implement/SKILL.md outside targeted; S-18 docs-currentness row: 0 removed lines; S-19 churn rule: untouched; S-21 dispatch-allocation + tools/: 0-file diffs; S-22 description frontmatter: 0 matches in diff"
+    - criterion: "S-23"
+      run: "./.opencode/tools/reference-integrity"
+      result: "PASS — 85 files, all Read-links resolve"
+    - criterion: "S-24"
+      run: "./.opencode/tools/skildeck lint"
+      result: "Total findings: 0"
+    - criterion: "S-25"
+      run: "cd .opencode && uv run pytest (both baseline and change tip)"
+      result: "270 passed, 8 deselected — green baseline at main (2026-12-18) and green at the cycle tip"
+  fact_check_tier_note: "all instruments are ephemeral fact checks and tool runs recorded here; no authored tests exist in the cycle"
