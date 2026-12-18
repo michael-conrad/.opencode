@@ -134,3 +134,16 @@ rounds:
           developer-in-the-loop holds); agent-solo follows the non-headed
           flow regardless of display presence; SC-3's instrument verifies
           the conditioning; a §9 edge row names the cell.
+  - round: 7
+    date: "2026-12-17"
+    verdict: FAIL
+    findings:
+      - class: "Gap analysis (uninstrumented binding constraint)"
+        detail: >-
+          The spec amends the frontmatter description field that the
+          delivered #2460 regime binds with the 1-1024-char schema limit and
+          zero prohibited meta-instruction patterns (validator REQ-1/SC-LINT-001),
+          and no instrument in the spec checked either constraint.
+        remediation: >-
+          New SC-12: length measurement, prohibited-pattern grep, and a
+          validator run on the amended file; R-4 maps to SC-4 and SC-12.

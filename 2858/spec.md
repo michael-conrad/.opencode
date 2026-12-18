@@ -206,6 +206,7 @@ hold unchanged except the one amended sentence (R-9).
 | SC-9 | skill-creator card carries the placement principle | structural | grep skill-creator SKILL.md for the principle |
 | SC-10 | Deck-policy passages — channel default, durable-profile requirement, per-site exception — are byte-unchanged relative to the post-doctrine-amendment, pre-sync captured state | structural | captured-text comparison of those passages: pre-sync capture (taken after the R-1–R-6 and R-9–R-11 amendments, before the R-8 upstream-sync edits, stored beside the pre-change capture) vs final state, zero deltas |
 | SC-11 | Card text states the agent-solo channel doctrine — no blanket channel default, per-site observation-backed channel selection, developer-in-the-loop pairing of record | structural | grep the amended card for the channel doctrine statement |
+| SC-12 | The amended frontmatter `description` conforms to the deck's binding description constraints: within the 1–1024-character schema limit and free of the prohibited meta-instruction patterns the delivered `.opencode#2460` regime established | structural | measure the description's character length (≤1024); grep it for the prohibited meta-instruction patterns; run the deck's skill-card validator (`validate_skill_cards.py` REQ-1/SC-LINT-001) — clean exit on the amended file |
 
 ## 5. Dependencies
 
@@ -227,7 +228,7 @@ hold unchanged except the one amended sentence (R-9).
 | R-1 | SC-1 |
 | R-2 | SC-2 |
 | R-3 | SC-2, SC-3 |
-| R-4 | SC-4 |
+| R-4 | SC-4, SC-12 |
 | R-5 | SC-5 |
 | R-6 | SC-6 |
 | R-7 | SC-7, SC-10 |
@@ -238,8 +239,9 @@ hold unchanged except the one amended sentence (R-9).
 | R-12 | SC-11 |
 
 No orphan rows in either direction: SC-2 verifies R-2 and R-3's
-posture-independence; SC-3 verifies R-3's matrix and R-11's mechanics; all
-eleven SCs map to requirements.
+posture-independence; SC-3 verifies R-3's matrix and R-11's mechanics; SC-12
+verifies the amended description against the delivered #2460 regime's
+constraints; all twelve SCs map to requirements.
 
 ## 7. Documentation Sources
 
@@ -279,7 +281,7 @@ eleven SCs map to requirements.
 
 ## 10. Completion gate
 
-Every success criterion (SC-1 through SC-11) passes before this deliverable
+Every success criterion (SC-1 through SC-12) passes before this deliverable
 is complete; partial implementation is not permitted.
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
