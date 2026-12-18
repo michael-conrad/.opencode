@@ -14,7 +14,13 @@ this card.
   structured data. Avoid `Any` — use concrete types; `Any` is acceptable only
   when imposed by third-party signatures.
 - Use modern built-in generics — `list[str]`, `dict[str, Any]` — not
-  `typing.List`/`typing.Dict` (3.9+ syntax).
+  `typing.List`/`typing.Dict` (3.9+ syntax). Currency-verified against the
+  live Python 3.15 `typing` documentation (2026-12-18): built-in generics are
+  the documented current form and `typing` aliases are the deprecated class.
+  Refresh trigger: before work relies on or extends this convention after the
+  stated currency date, re-read the current `typing` module documentation for
+  the target Python version; a reliance without the re-verification states the
+  reliance in terms of the verified date instead of as current.
 
 ## Filesystem — pathlib
 

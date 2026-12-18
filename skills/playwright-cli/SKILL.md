@@ -9,6 +9,13 @@ provenance: AI-authored, .opencode#2490
 <!-- SPDX-License-Identifier: MIT -->
 <!-- Provenance: AI-authored, .opencode#2490; posture doctrine corrected to developer-in-the-loop scoping + agent-solo matrix, .opencode#2858; mechanics live-verified against upstream @playwright/cli v0.1.27 docs, 2026-12-18 -->
 
+<!-- Currency row (R-5, .opencode#2836): this card's browser-session and CLI
+mechanics are live-verified against upstream @playwright/cli v0.1.27
+documentation, 2026-12-18. Refresh trigger: before work relies on or extends a
+mechanic stated here after the stated verification date, re-read the current
+@playwright/cli documentation; a reliance without the re-verification states
+the verified version it relies on. -->
+
 # playwright-cli — browser automation
 
 **Provisioning duty.** The first browser need for a search task or remote

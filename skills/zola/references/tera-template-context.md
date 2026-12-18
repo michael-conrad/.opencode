@@ -51,7 +51,9 @@ be optional needs an explicit fallback such as
 Use the Tera row and the Zola template-overview row in Read [the
 source-registries reference](source-registry.md), plus the relevant
 template/page/section rows, for the constructs the workflows actually
-exercise. Recheck them when the installed Zola version differs from the
+exercise. Refresh trigger (explicit): before work relies on or extends a
+row's stated construct behavior after the row's verification date, recheck it
+when the installed Zola version differs from the
 version a row was verified against, and do not claim a Tera feature that is
 not present in those sources.
 

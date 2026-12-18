@@ -20,7 +20,15 @@ submodule to that arrangement.
    configuration.
 3. **`git rm <wiki-path>`** — removes the worktree, the gitlink in the index,
    and **stages the `.gitmodules` entry removal** (verified against git-rm
-   docs).
+   docs; currency-verified against the git 2.53.0 manual's git-rm page,
+   2026-12-18 — the documented behavior: `git rm` moves the submodule's git
+   directory into the superproject's git directory to protect the
+   submodule's history, and removes and stages the `submodule.<name>` section
+   in `.gitmodules`. Refresh trigger: before work relies on or extends this
+   documented behavior after the stated currency date, re-read the current
+   `git help git-rm` for the installed git version; a reliance without the
+   re-verification states the verified version it relies on instead of
+   presenting the behavior as unversioned).
 4. **Remove the leftover admin directory** `.git/modules/<wiki-path>` — `git
    rm` does not delete it.
 5. **Add the ignore line for the wiki path in the same parent commit.** The

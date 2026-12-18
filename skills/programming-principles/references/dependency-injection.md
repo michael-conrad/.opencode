@@ -25,6 +25,11 @@ reflects ecosystem idiom, not a mandate to adopt the framework. Use a DI
 approach where one is idiomatic; where the table marks a tier "guidance-only,"
 hand-rolled wiring or a framework-free approach is acceptable. Currency-verified
 against live sources 2026-10-07 (record: the #2557 currency-pass artifact).
+Refresh trigger: before work relies on or extends the tier table or its
+package placements after the stated currency date, re-verify the placements
+against the current package registries and framework documentation; a
+reliance without the re-verification states the relied-on placement's
+staleness in the deliverable instead of asserting the table as current.
 
 | Tier | Languages / Frameworks |
 |---|---|

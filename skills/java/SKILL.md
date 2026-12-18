@@ -23,7 +23,11 @@ shared card under `programming-principles`; this card carries the Java wiring
 practice, which presupposes the mandate.
 
 Java's clear-standard set (currency-verified 2026-10-07): **Spring, Guice,
-Dagger 2**.
+Dagger 2**. Refresh trigger: before work relies on or extends this placement
+after the stated currency date, re-verify the set against the current build
+ecosystem and the libraries' own releases; a reliance without the
+re-verification states the placement's verified date instead of asserting it
+as current.
 
 - **Spring** — the dominant ecosystem standard: component scanning with
   stereotype annotations (`@Service`, `@Component`, `@Repository`),

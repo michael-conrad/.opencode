@@ -38,6 +38,10 @@ never authorizes a heavyweight harness.
 markers (ephemeral / pr-validation) or a promote/consolidate/retire
 disposition check as of 2026-11-06 — the vocabulary is deck-invented, grounded
 in the researched tiering/flakiness failures, not cited as industry consensus.
+Refresh trigger: before a change relies on or extends this vocabulary after
+the stated disclosure date, re-verify the novelty claim against current vendor
+and framework documentation; a reliance without the re-verification states the
+disclosure date it relies on instead of presenting the vocabulary as current.
 The light-default/heavy-on-demand split, by contrast, is the documented
 convention of mature toolchains (Rust `#[ignore]`, pytest `-m 'not slow …'`,
 Gradle integrationTest source set, fast-gate vs post-integration lifecycle

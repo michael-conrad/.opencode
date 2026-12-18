@@ -13,6 +13,11 @@ operation has an owning card, defer to it.
 Released artifacts carry version numbers that mean something. Under semver
 discipline: breaking changes bump the major, new features the minor, fixes the
 patch; pre-release and build metadata follow the same spec's forms.
+Currency-verified against the live Semantic Versioning 2.0.0 specification
+(2026-12-18). Refresh trigger: before work relies on or extends this
+expectation after its stated currency date, re-read the semver specification
+at its current version; a reliance without that re-verification states the
+relied-on claim's staleness in the deliverable.
 
 - Choose the version that communicates the change honestly — a "patch" release
   that breaks consumers is a defect, not a version number.
@@ -37,6 +42,13 @@ immediately. Clean breaks are less confusing and less wasteful.
 **Exception — public APIs with external consumers:** use deprecation cycles per
 standard practice. Announce the deprecation, keep the old surface working
 through the cycle, and remove it on the announced schedule.
+Currency-verified against current sources 2026-12-18 (the semver
+specification's deprecation FAQ and Python's typing-module deprecation timeline
+read live in this session's verification). Refresh trigger: before work relies
+on or extends this expectation after its stated currency date, re-read the
+current deprecation guidance for the affected platform; a reliance without
+that re-verification states the relied-on claim's staleness in the
+deliverable.
 
 ## Growth note
 

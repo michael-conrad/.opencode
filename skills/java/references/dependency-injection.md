@@ -4,6 +4,12 @@
 
 # Java DI practice — wiring patterns
 
+<!-- Currency row (R-5, .opencode#2836): this reference's landscape content is
+currency-verified 2026-10-07 (the #2557 currency pass). Refresh trigger:
+before work relies on or extends this landscape after the stated currency
+date, re-verify against the current framework and package documentation; a
+reliance without the re-verification states the verified date it relies on. -->
+
 Companion detail to the `java` card. The mandate and tier table live in the
 shared card under `programming-principles`; this card is the Java wiring
 practice.

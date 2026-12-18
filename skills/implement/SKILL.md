@@ -149,6 +149,16 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
     reorder, or defer it; the cost of an extra step is negligible against the
     cost of a skipped one. A step that cannot complete stops the cycle per the
     reference's escalation rule — never silently omitted.
+    **Adapt and report (the uncovered situation, paired with item 15 and the
+    floor's routing clause):** where the governing card's procedure does not
+    cover the situation at hand, the agent proceeds under that card's
+    governing principle and records the gap — in the deliverable or the
+    session's own record, carried into the deliverable where the work has
+    one — naming the situation and the principle applied. A procedure that
+    does not cover the situation is never treated as covering it, the absence
+    of a matching card is never treated as the absence of a duty, and the
+    workflow's steps still run as this item states: the report is the added
+    disposition, never a licence to skip and never a substitute for a step.
 
 13. **Deprecation encounters.** A deprecation witnessed in the current
     environment (annotation, doc notice, changelog entry, compiler/linter
@@ -168,6 +178,68 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
     state. Full guidance (toolkit-agnostic prohibitions, failure-class
     rationale, persistence boundary, uncertainty defaults):
     [the applied-state discipline for database migrations](../guidelines/database-migrations.md).
+
+15. **Derivation, not transplant.** Every element the work adds — code,
+    configuration, artifact text, a field, a path, a link form, a structure, a
+    claim — traces to a named requirement, a named consumer, or a stated fact
+    of the situation, recorded in the deliverable or the session record. The
+    agent runs this check element by element, at the moment the element is
+    added:
+    1. Name the trace: the requirement, consumer, or stated fact the element
+       exists for. Does the element have one? (yes / no)
+    2. Is the named trace the element's own reason, with the precedent merely
+       a reminder where to look — not the reason itself? (yes / no)
+    - Both yes: the element stands.
+    - Any no: the element is transplanted — remove it, or derive it first
+      (the trace comes first, never after adoption). Where the only trace
+      offered is the precedent itself — an earlier deliverable, another
+      module, a template carried over because it is there — the element is
+      transplanted, and transplanting is a defect: the element is derived or
+      removed.
+
+16. **A verdict cites its instrument.** A statement that work is verified,
+    passing, tested, reproducible, or complete cites the executed output that
+    verifies it, in the same deliverable or the same session record. The agent
+    runs this check before any verdict is stated:
+    1. Was the instrument executed, with its output captured, in this
+       session? (yes / no)
+    2. Does the instrument's question match the claim's question — it answers
+       what the verdict asserts, not a weaker question? (yes / no)
+    - Both yes: state the verdict, citing the executed output it stands on.
+    - Any no: the verdict is not stated — a verdict satisfied by a label, a
+      template token, a file's mere presence, or a plan's assertion is not a
+      verdict, and an instrument that answers a weaker question does not
+      support the claim. Where the instrument exists but is expensive to run,
+      state the cost; the verdict waits for the executed run or is not
+      stated.
+
+17. **A quality claim carries its evidence.** A statement that the work is
+    robust, idiomatic, complete, well-tested, current, production-ready, or
+    otherwise good on some axis carries the check, the cited source, or the
+    stated basis that supports it. The agent runs this check before the claim
+    is stated:
+    1. What check, source, or basis supports the claim on the stated axis?
+       (named / not named)
+    2. Does the evidence's scope match the claim's scope — the claim asserts
+       no more than what was checked? (yes / no)
+    - Both satisfied: state the claim with its evidence, scoped as checked.
+    - Any no: scope the claim down to the checked evidence, or do not state
+      it — a claim asserted from inspection alone, or a one-axis claim stated
+      as a general one, is a defect.
+
+18. **An absence claim carries its search scope.** A statement that something
+    does not exist, is absent, is unimplemented, is not applicable, or is
+    already fixed states the scope of the search that supports it — the
+    paths, branches, or sources swept. The agent runs this check before the
+    absence claim is stated:
+    1. What was swept, by path, branch, or source? (named / not named)
+    2. Would the sweep have contained the subject were it present — is the
+       stated scope one that would find it? (yes / no)
+    - Both yes: state the claim with its scope, naming any excluded path.
+    - Any no: do not state the absence as established — widen the search, or
+      scope the claim to what was actually swept. A single shallow query, a
+      default-branch read, or a recollection of an earlier session is not the
+      basis of an absence claim.
 
 **Agent-to-agent format:** structured data one agent creates for another — or
 ingests from another — defaults to YAML, marked by the bare `(YAML)` token at
