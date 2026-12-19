@@ -1,9 +1,10 @@
 title: 'Deck: work-substance duties for agent output — derivation, currency, and adapt-and-report'
-status: open
+status: closed
 labels:
-- needs-approval
 - spec
 body: ''
 created_at: '2026-12-15T18:58:53+00:00'
-updated_at: '2026-12-15T18:59:01+00:00'
+updated_at: '2026-12-19T00:18:38+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2836
+closed_at: '2026-12-19T00:18:38+00:00'
+close_reason: completed
