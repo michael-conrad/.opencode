@@ -7,6 +7,11 @@
 uv owns the project environment: the interpreter, the dependency set, the
 lockfile, and the tool runs. Facts below verified against the live uv docs
 (0.12.x, 2026-10-07).
+Refresh trigger: before work relies on or extends a command's or flag's
+documented behavior after the stated currency date, re-read the live uv docs
+at the current release; a reliance without the re-verification states the
+verified version it relies on instead of presenting the behavior as
+unversioned.
 
 ## Runner discipline
 

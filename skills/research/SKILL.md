@@ -42,6 +42,19 @@ provenance: AI-authored, .opencode#2490; explore/general class mapping, .opencod
    carry the source into the encounter — the `[BITROT]` ticket cites it, and
    a research finding alone never licenses building new code on the
    deprecated surface.
+7. **Fetch before cite.** A source the research cites is fetched and read in
+   the session that cites it. The agent runs this check per claim:
+   1. Which fetched page (or read primary source) in this session carries the
+       claim? (named, / not fetched)
+   2. If not fetched: is the primary source reachable now? (yes / no)
+   - named: cite it, with the URL and date.
+   - not fetched, reachable: fetch and read it before the citation stands;
+     a search-result snippet, a cached summary, a prior session's
+     recollection, or a secondary description of a primary source never
+     serves as the evidence for the claim.
+   - not fetched, unreachable (paywall, login, network): state that limit in
+     the deliverable — the primary is named as unverified, and the claim's
+     confidence carries the gap; the source is never cited as read.
 
 **Agent-to-agent format:** structured data one agent creates for another — or
 ingests from another — defaults to YAML, marked by the bare `(YAML)` token at

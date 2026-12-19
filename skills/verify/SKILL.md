@@ -17,7 +17,15 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
    the short path, where no spec artifact exists, the scope statement is
    the primary artifact, and the dispatch includes it verbatim — supplied
    at dispatch time by the session that holds it — so the reviewer reads
-   current scope, never a stored copy.
+   current scope, never a stored copy. The reviewer's charter carries one
+   question beyond the criteria set (.opencode#2836): does the deliverable
+   accomplish the developer's stated intent — not only the stated criteria —
+   and the reviewer reports a gap where the criteria pass and the intent does
+   not. The intent's carrier is the scope statement the `work` card requires
+   the cycle to hold; where that statement does not carry the intent, the
+   finding is against the scope statement, never a reviewer's guess, and
+   where every criterion passes while the intent reads ambiguous, the
+   reviewer reports the ambiguity rather than assuming either verdict.
 2. **The churn rule (include verbatim in the reviewer prompt):** *Flag only
    gaps that affect correctness or the stated requirements. A reviewer
    prompted to find gaps will always report some — do not chase style,
@@ -208,6 +216,56 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     questions' authoring and audit promotion; this rule owns the
     code-audit application, and unanswerable candidates are findings under
     the churn rule.
+14. **Derivation, not transplant (review side).** The reviewer checks each
+    element the diff adds against this procedure:
+    1. Does the added element carry a named trace — the requirement, the
+       consumer, or the stated fact of the situation it exists for?
+       (yes / no)
+    2. Is the trace the precedent itself — the element present because a
+       prior artifact, another module, or a template has it? (yes / no)
+    - Trace present and not precedent-alone: the element stands.
+    - No trace, or the precedent offered as the trace: the element is
+      transplanted — a finding under the churn rule; the finding states the
+      disposition (derived or removed), and the element never stands because
+      an earlier deliverable or a template carried it.
+15. **Citation review (fetch-before-cite).** Where the diff or the report
+    cites sources, the reviewer checks each cited claim against this
+    procedure:
+    1. Does the evidence name a page or primary source fetched and read in
+       the producing session? (yes / no)
+    2. Where it does not, does the deliverable state that limit — the
+       primary named as unverified, confidence carrying the gap? (yes / no)
+    - 1 yes: the citation stands, with its URL and date.
+    - 1 no and 2 yes: the stated-limit disposition holds the claim scoped to
+      the unread source.
+    - 1 no and 2 no: a search-result snippet, a cached summary, a prior
+      session's recollection, or a secondary description of a primary source
+      is standing as the claim's evidence — a finding under the churn rule.
+16. **Verdict review (instrument citation).** The reviewer checks each
+    verification, test, reproducibility, or completeness verdict the change
+    or its record states against this procedure:
+    1. Does the verdict cite executed output — a command's run, a suite's
+       result, a tool's record — captured in the same session? (yes / no)
+    2. Does the cited instrument's question match the claim's question?
+       (yes / no)
+    - Both yes: the verdict stands.
+    - Any no: a finding under the churn rule — no label, template token, file
+      presence, or plan assertion stands in for the executed instrument, and
+      an instrument answering a weaker question does not support the verdict.
+17. **Claim review (the evidence and absence claims).** The reviewer checks
+    the change's quality and absence claims against these procedures:
+    1. Quality claim — does it name the check, source, or basis on the stated
+       axis, and does the evidence's scope match the claim's scope?
+       (yes / no)
+    2. Absence claim — does it state the swept scope (paths, branches,
+       sources), and would that scope have contained the subject were it
+       present? (yes / no)
+    - Both hold as stated: the claim stands.
+    - Either fails: a finding under the churn rule — no inspection-alone
+      quality claim, no one-axis claim stated as general, no absence
+      established from a single shallow query, a default-branch read, or an
+      earlier session's recollection; the finding names the claim's honest
+      scope.
 
 **Agent-to-agent format:** structured data one agent creates for another — or
 ingests from another — defaults to YAML, marked by the bare `(YAML)` token at

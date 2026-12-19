@@ -7,6 +7,11 @@
 How to assemble a dependency-bundling (fat) jar correctly with the shadow
 plugin, and how to verify the artifact. Facts verified against the live
 GradleUp shadow documentation (2026-10-07).
+Refresh trigger: before work relies on or extends a plugin or transformer
+behavior stated here after the stated currency date, re-read the live
+GradleUp shadow documentation at its current release; a reliance without the
+re-verification states the verified date it relies on instead of presenting
+the behavior as unversioned.
 
 ## Plugin
 

@@ -13,7 +13,12 @@ provenance: AI-authored, .opencode#2557
 
 This card owns Godot project work as a build/run concern: running the project,
 importing resources, and producing export builds. Verified against the Godot
-4.x command-line documentation (4.7 era, 2026-10-07); the CLI surface is stable
+4.x command-line documentation (4.7 era, 2026-10-07). Refresh trigger: before
+work relies on or extends a CLI surface stated here after the stated currency
+date, re-read the live Godot command-line documentation at its current
+release; a reliance without the re-verification states the verified era it
+relies on instead of presenting the surface as unversioned. The CLI surface is
+stable
 across 4.5–4.7.
 
 ## Running the project

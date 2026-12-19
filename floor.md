@@ -111,7 +111,12 @@ The platform `question` tool is the canonical constrained-choice surface:
 never use it for unsolicited decisions, unsure-halts, or `discuss` mode. A
 picklist is legitimate only when the developer explicitly requests options;
 then present them in prose (the developer may reply `option X` / `item N`).
-Other cards cite this ruling — none of them restates it.
+Other cards cite this ruling — none of them restates it. When no loaded
+card's procedure covers the situation at hand, proceed under the closest
+governing surface's principle and record the gap — situation and principle —
+per the `implement` card's adapt-and-report clause, instead of force-fitting
+an uncovered procedure or treating the absence of a card as the absence of a
+duty.
 
 **Never authorization.** A complaint, a question, a confirmation, feedback,
 and a developer's statement of a desired end state or content preference are

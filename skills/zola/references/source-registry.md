@@ -9,7 +9,12 @@ implemented Zola workflows; they are not a copied reference manual.
 behavior was verified against, with its verification date. The deck's default
 semantics are the **Zola 0.22.x line with Tera v1** (the live consumption
 target) — recheck a row against the version of `zola --version` in the consuming
-site before relying on version-sensitive behavior. Rows verified on 0.23.4
+site before relying on version-sensitive behavior. Refresh trigger (stated
+for the row's currency): before work relies on or extends a row's stated
+behavior after the row's verification date, recheck it against the matching
+live Zola version's documentation; a reliance without the recheck states the
+relied-on row's verified version instead of presenting the behavior as
+unversioned. Rows verified on 0.23.4
 were checked on the upstream line (as of the dated column) — behavior on 0.22.x
 may differ; recheck against the matching live Zola version's documentation.
 Zola ≥ 0.23 (currently 0.23.6, as of 2026-10-24) pairs with Tera v2 template

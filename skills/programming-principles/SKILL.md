@@ -20,8 +20,24 @@ replace existing code; and when reviewing code.
 1. **Minimal change.** Solve the stated problem; no unrelated refactoring, no
    speculative generality. Targeted improvements only where they serve the
    current goal.
-2. **Follow the codebase.** Existing patterns, naming, and structure win over
-   personal preference; a consistent codebase outperforms a clever one.
+2. **Follow the codebase — fit test first.** Before adopting an existing
+   pattern, convention, naming, or structure — from the codebase, a neighbouring
+   artifact, or a prior deliverable — the agent runs this fit test:
+   1. State the requirement or consumer the adopted element serves. Does the
+      element have one? (yes / no)
+   2. State the specific fact of the current situation that makes the adopted
+      form fit that requirement or consumer. Does such a fact exist?
+      (yes / no)
+   - Both yes: adopt the form, recording (a) and (b) in the deliverable or the
+     session record.
+   - Any no: do not adopt the form; record the deviation and its reason
+     instead.
+   *"The codebase does it this way"*, *"the other module does it this way"*, and
+   *"the template has a field for it"* do not count as the fitting fact. The
+   deference default stands as this test's qualifier: consistency with the
+   surrounding code remains the default a stated fact confirms, never a
+   sufficient reason on its own; a consistent codebase still outperforms a
+   clever one.
 3. **Composition over cleverness.** Small focused units with clear contracts;
    prefer the straightforward version until measurement says otherwise.
 4. **Delete dead code.** Unused code is liability; removal is part of the
@@ -55,6 +71,14 @@ Two expectations are visible at this level; the depth is one hop away:
 - **Compatibility and deprecation** — internal refactors take clean breaks;
   public APIs with external consumers take deprecation cycles per standard
   practice.
+
+Both expectations carry a dated currency state (verified against the live
+semver specification and current platform deprecation guidance, 2026-12-18).
+Refresh trigger: before work relies on or extends either expectation after
+that date, re-verify against its current source — the detail rows in
+[industry-standard practices](references/practices.md) carry each expectation's
+source and re-verification wording; a reliance without the re-verification
+states the relied-on claim's staleness in the deliverable.
 
 On the consuming side of that expectation: a witnessed deprecation is an
 encounter — new code never builds on deprecated surface; a drop-in swap inside

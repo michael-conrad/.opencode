@@ -39,6 +39,22 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 4. **Every SC is testable.** State what to check and how: behavioral SCs get a
    runtime verification instrument; structural SCs get a fact-decidable check.
    Evidence types are classified by the change's nature, not by intent.
+   **Criteria are not templates (the criteria-side anti-imitation rule,
+   .opencode#2836 — the criterion counterpart of the `implement` card's
+   test-value rule).** A criterion the agent authors asserts the deliverable's
+   own behavior or content, derived from the requirement it traces to. Before
+   a criterion enters a new deliverable, the author runs this check:
+   1. Derive the criterion from the named requirement it serves — what does
+      this deliverable own, on this requirement? (stated / not stated)
+   2. Is any of the criterion's wording, structure, or subject carried in
+      from a prior artifact? (yes / no)
+   - 1 stated and 2 no: the criterion enters.
+   - 2 yes: the carried form is a template, and a template is a defect —
+     where the new requirement differs, the criterion is re-derived and the
+     carried wording does not survive on the precedent; where the same
+     requirement genuinely produces the same wording, the derivation is
+     recorded and identical wording where the requirement is the same is not
+     a defect.
    **Subject matter (.opencode#2713).** Every SC asserts the deliverable's
    behavior — a runtime effect the deliverable owns — or its content — what
    the deliverable states or contains — and nothing else. What the build
