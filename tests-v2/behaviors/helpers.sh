@@ -2171,7 +2171,16 @@ behavior_run() {
                 echo "HARNESS_FAILURE: could not wire the GitBucket test repo as origin — check GITBUCKET_PORT/GB_TOKEN and re-run" >&2
                 return 1
             }
-            git -C "$attempt_workdir" push -u origin HEAD || {
+            # Pin explicitly to main on the remote: the pin above detaches
+            # HEAD (checkout by SHA), so a bare `push origin HEAD` has a
+            # commit-object src and no branch to guess (observed
+            # 2026-12-18, .opencode#2839 — HARNESS_FAILURE on the empty
+            # test repo). The seed contract receives the parent state on
+            # main; the fully-qualified dst is detached-HEAD safe. The seed
+            # is forced because a reused GitBucket container carries the
+            # previous run's remote state (observed 2026-12-19,
+            # .opencode#2839) — the seed owns its ref, it is fixture state.
+            git -C "$attempt_workdir" push -u --force origin HEAD:refs/heads/main || {
                 echo "HARNESS_FAILURE: could not push HEAD to the GitBucket test repo — check container state and token, then re-run" >&2
                 return 1
             }
