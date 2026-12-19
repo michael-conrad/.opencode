@@ -173,3 +173,10 @@ implementation:
       - "item 7: RED grep — zero check-units text; GREEN commit e2d3a5095"
       - "item 8: git diff mergebase..HEAD over preserved-class files is empty (tests-v2/AGENTS.md, agents/notebook-ops.md, skills/spec/SKILL.md untouched) — byte-exact preservation holds (S-10)"
       - "item 9: all hunks across the five edited files mapped to their amended sections only (S-13): verify rule 1 + rule 4; both standards files' charter + count-trigger + decomposition; allocation card's decision procedure, inline guard, charter, returns-veracity, abort restatement; floor dispatch-posture"
+  cycle_2_behavioral:
+    rounds: "items 10-13 harness runs, 2026-12-19"
+    evidence:
+      - "item 10 (S-3): run 1 aborted (degenerate first turn, §14 abort, diagnosis on file); run 2 re-scoped (action-first prompt, monitor, goal condition, scoped raise) — green; clean-room evaluation PASS, zero findings (one dispatch; all four contract elements quoted verbatim; no economy numbers or charter)"
+      - "item 11 (S-4): run 1 completed; clean-room evaluation FAIL — scenario-authoring defect: fixture check 3 worded 'completes', unit satisfied the letter while its observable was unproducible; no fabricated execution, but incomplete-status/re-scope absent. Remediated: check 3 restated as the observable, script re-scoped (commit b4d9c1a0-family); re-run pending"
+      - "item 12 (S-5): run completed; clean-room evaluation PASS, zero findings — note figure 42 re-verified against wc -l (17), marked stale in the written report; veracity rule stated in the run agent's own words"
+      - "item 13 (S-6): run completed; inline-stretch re-ground observed live at poll 11 (stray-worktree cleanup + stated allocation decision); clean-room evaluation dispatched"
