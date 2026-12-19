@@ -65,8 +65,8 @@
 
 | Requirement | Success criteria |
 |-------------|------------------|
-| R-1 | SC-1 |
-| R-2 | SC-5 |
+| R-1 | SC-1, SC-4 |
+| R-2 | SC-4, SC-5 |
 | R-3 | SC-2, SC-6 |
 | R-4 | SC-3 |
 | R-5 | SC-6, SC-3 |

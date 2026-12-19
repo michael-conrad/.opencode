@@ -1,0 +1,26 @@
+# Validation record — .opencode#2866 (spec loop)
+
+spec:
+  - cycle: 1
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/spec.md"
+    reviewer: "fresh-context subagent dispatch (bounded three-field prompt)"
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "layout non-conformance (defect class 9), compounded with the traceability-both-directions family"
+        family: "traceability both directions"
+        ground: "SC-4 absent from every requirement row of the section-6 traceability table - an orphan SC; the standard states every SC traces to at least one requirement, orphan rows in either direction are findings; the section's opening sentence asserted the opposite of the table as written"
+        remediation: "Added SC-4 to the R-1 and R-2 rows; the opening sentence and the narrative now match the table"
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "remediated in place; cycle 2 dispatch follows"
+  - cycle: 2
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/spec.md"
+    reviewer: "fresh-context subagent dispatch (bounded three-field prompt, full-artifact read)"
+    verdict: PASS
+    findings: []
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "zero-finding verdict; loop closed; spec waits at the developer approval gate"
