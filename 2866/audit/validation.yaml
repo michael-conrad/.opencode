@@ -63,3 +63,17 @@ plan:
     adjudicated_preferences: []
     structural_re_evaluation: none
     state: "zero-finding verdict; plan loop closed; implementation authorization carried by approved for pr"
+  - cycle: 4
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/plan.md"
+    reviewer: "n/a - implement card rule-4 re-evaluation pass adjudication (evidence: RED/GREEN behavioral runs of 2866-sc-routing-qualified-reference)"
+    verdict: AMENDED
+    findings:
+      - id: F1
+        class: "instrument-premise falsification - the plan's item-2 RED premise (qualified reference root-bound pre-change) is not demonstrable on the instrument"
+        family: "feasibility / instrument capability (the class the plan card's rule-7 re-validation and the implement card's rule 4 name)"
+        ground: "the executed baseline run (clean-trunk worktree, pre-change floor) routed the qualified reference correctly - the standing on-demand issues card §1 alone carries the routing on this run agent; the clean-room evaluation PASSed all three routing criteria pre-change (evaluation-red.yaml)"
+        remediation: "item-2 RED amended to the recorded-baseline observation; section-7's unobserved-failure-modes closure extended with the instrument-observation delta; remaining consumers enumerated - section-4's RED-state wording still matches the amended item; targeted-delta scoping verdict (consumers: item-2 RED block, section-7 closure sentence; no others cite the superseded literal)"
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "revised plan pending its re-validation dispatch; SC-4/SC-5/SC-6 evidence complete (RED and GREEN runs, evaluations PASS)"
