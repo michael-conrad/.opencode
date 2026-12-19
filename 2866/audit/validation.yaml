@@ -40,3 +40,26 @@ plan:
     adjudicated_preferences: []
     structural_re_evaluation: none
     state: "remediated in place; cycle 2 dispatch follows"
+  - cycle: 2
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/plan.md"
+    reviewer: "fresh-context subagent dispatch (bounded three-field prompt; also read the consumed spec)"
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "internal inconsistency (defect class 5), with the escape-hatch family's evadable GREEN"
+        family: "unverifiable placement element"
+        ground: "item 1's Deliverable states adjacency to the bare-number fixed-target sentence while its GREEN said append-to-passage, and neither the item instrument nor SC-1's instrument observed placement - R-1's adjacency requirement had no observing check"
+        remediation: "GREEN states the contiguous adjacent placement; the item-1 instrument's Read now verifies the sentence sits contiguous with the bare-number sentence"
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "remediated in place; cycle 3 dispatch follows"
+  - cycle: 3
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/plan.md"
+    reviewer: "fresh-context subagent dispatch (bounded three-field prompt; also read the consumed spec)"
+    verdict: PASS
+    findings: []
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "zero-finding verdict; plan loop closed; implementation authorization carried by approved for pr"
