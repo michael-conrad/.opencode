@@ -81,6 +81,7 @@ Items 1–4 first (independent text amendments, each atomic and committable; tog
 |------|-----|
 | 1 | S-1, S-2 |
 | 2 | S-3 |
+| 3 | S-4 |
 | 4 | S-10 |
 | 5 | S-5 |
 | 6 | S-6, S-7, S-8, S-9 |
@@ -94,4 +95,4 @@ Every SC (S-1..S-10) is covered; no orphan items.
 - Recorded dispatch evidence: Item 5's fresh-context consistency verdict (S-5); Item 6's harness session exports (S-6, S-7).
 - Structural gates at the tip at PR-check time: `./tools/reference-integrity --scan` PASS, `uv run pytest -q` all pass, `./tools/skildeck lint` 0 findings (S-9).
 - Authored tests: the two behavioral scenarios (behavioral tier, on-demand/PR-check).
-- Unobserved failure modes closed by other routes: (a) a consistency defect the read instruments cannot see — Item 4's reviewer judgment; (b) an agent-behavior gap the text fixes but the scenarios miss — the harness exports are inspected by a fresh-context evaluation (the harness's own evaluation step), and residual behavior risk is developer judgment at PR review; (c) accidental floor/card damage outside the named passages — S-8's diff check.
+- Unobserved failure modes closed by other routes: (a) a consistency defect the read instruments cannot see — Item 5's reviewer judgment; (b) an agent-behavior gap the text fixes but the scenarios miss — the harness exports are inspected by a fresh-context evaluation (the harness's own evaluation step), and residual behavior risk is developer judgment at PR review; (c) accidental floor/card damage outside the named passages — S-8's diff check.
