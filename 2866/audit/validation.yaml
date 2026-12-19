@@ -24,3 +24,19 @@ spec:
     adjudicated_preferences: []
     structural_re_evaluation: none
     state: "zero-finding verdict; loop closed; spec waits at the developer approval gate"
+
+plan:
+  - cycle: 1
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/plan.md"
+    reviewer: "fresh-context subagent dispatch (bounded three-field prompt; also read the consumed spec)"
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "broken or implicit ordering (defect class 2), with the internal-inconsistency family's ordering/body conflict"
+        family: "exclusions-versus-reach reconciliation ran clean; the finding is the ordering section"
+        ground: "item 2's RED named a deck state (pre-item-1 working tree) that the stated order Item 1 then Item 2 can no longer produce, with no runnable mechanism stated; the daisy-chain requirement and the item body told conflicting stories about when the RED runs"
+        remediation: "The RED's execution state is now a dedicated clean-trunk worktree, independently runnable after item 1's commit; the environment-facts and dependency-order sections state the same mechanism"
+    adjudicated_preferences: []
+    structural_re_evaluation: none
+    state: "remediated in place; cycle 2 dispatch follows"
