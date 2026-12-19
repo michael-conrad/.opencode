@@ -160,3 +160,16 @@ plan:
     findings_count: 0
     checks_reported: all sixteen defect classes and the analysis families clean; structure conformance to the plan structure standards verified section-by-section; every RED assertion spot-checked against the un-amended tip and confirmed failing as described; instruments verified real (reference-integrity, skildeck, uv run pytest)
     loop_exit: clean PASS
+implementation:
+  cycle_1_structural:
+    rounds: "items 1-9 of the plan, 2026-12-19"
+    evidence:
+      - "item 1: RED grep — six gate anchors absent at tip; GREEN commit 9f0c7a66c"
+      - "item 2: RED grep — Budget/stated-limitation present, prohibition absent; GREEN commit 659df496e"
+      - "item 3: RED grep — veracity anchors absent; GREEN commit deaf05174"
+      - "item 4: RED grep — re-ground language absent; GREEN commit 1252c6d72"
+      - "item 5: RED grep — budget phrase present in rule 1; GREEN commits 4e7dd1de3"
+      - "item 6: RED grep — old count form in all three triad files; GREEN commit 265d4c41a"
+      - "item 7: RED grep — zero check-units text; GREEN commit e2d3a5095"
+      - "item 8: git diff mergebase..HEAD over preserved-class files is empty (tests-v2/AGENTS.md, agents/notebook-ops.md, skills/spec/SKILL.md untouched) — byte-exact preservation holds (S-10)"
+      - "item 9: all hunks across the five edited files mapped to their amended sections only (S-13): verify rule 1 + rule 4; both standards files' charter + count-trigger + decomposition; allocation card's decision procedure, inline guard, charter, returns-veracity, abort restatement; floor dispatch-posture"
