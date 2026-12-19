@@ -161,7 +161,11 @@ target set to the session's root repo — the ambiguous-scope-word halt does not
 fire on it; the halt's only remaining case for such a reference is the root
 repo not being fixed by session context (the zero-repo-floor case below) —
 and the binding's routing mechanics are Read
-[the issues card §1 routing rule](skills/issues/SKILL.md). Remote API
+[the issues card §1 routing rule](skills/issues/SKILL.md). A qualified
+`repo#N` issue reference supplied by the developer routes by its qualifier —
+it is never root-bound, never re-routed to another repository's store or
+tracker on the deck's own initiative, and never halted as ambiguity; root
+binding applies only when the developer-supplied reference is bare. Remote API
 contact (fetch, push, merge against upstream, host API
 calls) is an authorization-gated surface distinct from local operations. An
 ambiguous scope word ("all", "everything") halts for an open-ended
