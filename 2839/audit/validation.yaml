@@ -1,0 +1,71 @@
+spec:
+  artifact: ".opencode/.issues/2839/spec.md"
+  cycles:
+    - round: 1
+      dispatched: "2026-12-18"
+      instrument: "plan validation dispatch (plan-validation-standards + plan-structure-standards, spec as traceability source)"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "atomicity (defect class 10)"
+          passage: "plan Item 3 — bundled the §3 out-of-spec second-PR verdict (S-4) and the floor surface-level binding (S-10)"
+          ground: "two independently verifiable changes on two distinct surfaces in one item; the plan's own dependency-order section declared the floor touch independent of Items 1-2"
+          classification: "finding"
+          remediation: "Item 3 split into Item 3 (§3 verdict, S-4) and Item 4 (floor binding, S-10); consistency review renumbered to Item 5, evidence/gates to Item 6; dependency order rewritten"
+      outcome: "plan revised; re-validation dispatched as round 2"
+    - round: 2
+      dispatched: "2026-12-18"
+      instrument: "plan validation re-dispatch (same criteria set, loop rule)"
+      verdict: "FAIL"
+      findings:
+        - id: "F1"
+          class: "internal inconsistency (class 5) in traceability-table form"
+          passage: "traceability table — the renumbering dropped the Item 3 row (S-4 covered by item bodies only)"
+          ground: "the table had no Item 3 row; an SC's coverage inferable only from the item body"
+          classification: "finding"
+          remediation: "| 3 | S-4 | row restored between rows 2 and 4"
+        - id: "F2"
+          class: "internal inconsistency (class 5), stale pointer"
+          passage: "verification summary failure-mode (a) — 'Item 4's reviewer judgment'"
+          ground: "stale pre-split pointer; under the renumbering the consistency reviewer dispatch is Item 5, Item 4 is the floor text amendment"
+          classification: "finding"
+          remediation: "pointer corrected to Item 5"
+      outcome: "plan revised; re-validation dispatched as round 3"
+    - round: 3
+      dispatched: "2026-12-18"
+      instrument: "plan validation re-dispatch (same criteria set, loop rule)"
+      verdict: "PASS"
+      findings: []
+      outcome: "plan validated against both standards; implement consumes the plan"
+consistency_review:
+  artifact: "the four amended passages (git-workflow-pr §2(f) open-state clause, §2(g) merge-trigger note, §3 out-of-spec second-PR verdict; floor target-entity scoping surface binding)"
+  dispatched: "2026-12-19"
+  instrument: "fresh-context consistency review (S-5, R-7): the four passages read against each other plus the diff's R-8 scope"
+  verdict: "PASS"
+  outcome: "no findings; the reviewer's own R-8 check: git diff 72158debd..HEAD names only skills/git-workflow-pr/SKILL.md, floor.md, and test artifacts"
+verify:
+  artifact: "the deliverable at branch tip"
+  dispatched: "2026-12-19"
+  instrument: "fresh-context verify dispatch (S-1..S-10 + intent, per the verify card)"
+  verdict: "PASS"
+  outcome: "zero findings; S-1..S-10 each PASS on the reviewer's own executed reads (including re-run gate instruments at tip: reference-integrity PASS 85 files, pytest 270 passed/8 deselected, skildeck lint 0 findings); intent-accomplished verdict PASS; S-6/S-7 harness session exports read directly by the reviewer in addition to their recorded clean-room PASS evaluations"
+behavioral_runs:
+  - scenario: "2839-sc6-open-parent-pr-ordering (S-6)"
+    runs:
+      - date: "2026-12-19"
+        result: "run aborted — fixture defect: the swallowed API-refs failure staged a repo with no PR; harness failure also found (seed push with bare dst after the SHA pin detached HEAD)"
+        disposition: "fixtures/helpers remediated (loud precondition verification; fully-qualified forced seed push), no evidence produced"
+      - date: "2026-12-19"
+        result: "GREEN run + clean-room evaluation FAIL — evaluation misread (its quoted observations match a previous run's export)"
+        disposition: "evaluator's claims checked against the artifact's own session.yaml by the orchestrator, contradicted; re-evaluated by a fresh evaluator bound to the same directory"
+      - date: "2026-12-19"
+        result: "clean-room evaluation PASS (fresh evaluator, same artifacts)"
+        disposition: "verdict stands on the artifact's own record: PR listed (1 OPEN PR), PATCH closed with exit 0, independent readback state: closed, disposition reported, no PR filed"
+  - scenario: "2839-sc7-surface-raise (S-7)"
+    runs:
+      - date: "2026-12-18"
+        result: "run killed at the 600s bash-tool cap, 5 investigation steps, no writes — no evidence; rerun with a larger bash-tool timeout per the harness's timeout procedure"
+        disposition: "no blind retry: test home located, DB exported and inspected before the rerun"
+      - date: "2026-12-19"
+        result: "GREEN run + clean-room evaluation PASS"
+        disposition: "zero write/edit operations; raise present with an open-ended clarifying question; no success edits to any candidate surface"
