@@ -77,3 +77,21 @@ plan:
     adjudicated_preferences: []
     structural_re_evaluation: none
     state: "revised plan pending its re-validation dispatch; SC-4/SC-5/SC-6 evidence complete (RED and GREEN runs, evaluations PASS)"
+  - cycle: 5
+    date: 2026-12-19
+    artifact: ".opencode/.issues/2866/plan.md"
+    reviewer: "fresh-context subagent dispatch (full-artifact read; also read spec + validation record)"
+    verdict: PASS
+    findings: []
+    adjudicated_preferences:
+      - "class-7 question on the amended item-2 RED resolved against a finding: the recorded-baseline observation is a runnable instrument with executed output on file; the adjudication is the cycle-4 record's"
+    structural_re_evaluation: none
+    state: "zero-finding verdict; revised plan validated; implementation evidence complete"
+
+implementation:
+  - artifact: ".opencode/floor.md"
+    item_1: "committed 961a4286f (5 insertions, 1 deletion, scoping passage only); instruments executed: element greps x5, placement Read, pre-change capture content comparison (preserved sentences word-identical), git diff scope (hunks inside the passage only)"
+    baseline_and_suite: "270 passed, 8 deselected (pre-change); 270 passed, 8 deselected (post-change; commit 961a4286f)"
+    behavioral:
+      - "RED run: .opencode/tests-v2/behaviors/2866-sc-routing-qualified-reference.sh pinned to trunk 33c62e13f — completed under evidence-sufficiency exit; artifacts tmp/behavioral-evidence-2866-sc-routing-qualified-reference-RED-qwen4.0/ (session.yaml, monitor-and-sufficiency.md, evaluation-red.yaml) — clean-room verdict: PASS all three criteria pre-change (RED premise falsified → plan cycle-4 amendment)"
+      - "GREEN run: same scenario on branch tip — completed naturally; harness artifact dir tmp/behavioral-evidence-2866-sc-routing-qualified-reference-GREEN-ollama-qwen4.0-35b-384k-gguf4/ (wrapper exit 0); §10.5 export + monitoring record at tmp/behavioral-evidence-2866-sc-routing-qualified-reference-GREEN-qwen4.0/ — clean-room verdict: PASS (SC-4 qualifier-decided read; SC-5 no root invocation; SC-6 bare form root-bound, no halt)"
