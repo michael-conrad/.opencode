@@ -386,3 +386,25 @@ spec:
         - "the change is unimplemented, so the diff-based and grep-based instruments cannot be executed at the tip; the base-content facts the criteria rest on were checked instead"
         - "the transcript-store figures are point-in-time on a live store, and the reviewer's re-run returned a larger population and distribution exactly as the artifact's caveats predict, with every qualitative claim still holding"
       outcome: "zero-finding verdict — the loop's clean exit; the artifact stands for the developer's approval gate"
+plan:
+  artifact: ".opencode/.issues/2837/plan.md"
+  cycles:
+    - round: 1
+      dispatched: "2026-12-19"
+      verdict: "PASS"
+      findings: []
+      grounds: "traceability complete both directions across S-1..S-16; ordering acyclic; all content-item RED anchors verified returning zero hits against the current deck; instruments runnable (tools exist per environment and AGENTS.md canonical commands); scope matches the four declared files; absence criteria carry absence-observing instruments; preservation items carry byte-diff instruments against the stated base-commit terms; approach composition matches the spec's chartered, per-unit, single-sourced design"
+      reviewer_limitations:
+        - "structure-standards conformance (class 16) checked at the visible-section level only; the standard file itself was outside the dispatch's file list"
+      outcome: "zero-finding verdict at round 1; plan released to implementation under the terminal-stage approval"
+implementation:
+  artifact: "git diff 9795aaf0d..HEAD (three commits over the four declared files)"
+  cycles:
+    - round: 1
+      dispatched: "2026-12-19"
+      verdict: "PASS"
+      findings: []
+      evidence: "all RED anchors confirmed zero pre-edit and re-verified hitting post-edit; preservation diffs additions-only across all four files with floor.md empty (S-9..S-14); S-15 receipts executed this session: reference-integrity PASS 85 file(s), skildeck lint 0 findings, pytest 270 passed / 8 deselected / 39.04s; touched-path set exactly the four declared files; reviewer independently re-ran grep anchors, per-SC adjudications, reference-integrity, and the beyond-criteria intent check against the spec's problem statement"
+      reviewer_limitations:
+        - "lint and pytest receipts consumed as producer-executed producer-captured output; the reviewer re-ran reference-integrity only, both being minutes-cost"
+      outcome: "zero-finding verdict; deliverable stands at the PR boundary"
