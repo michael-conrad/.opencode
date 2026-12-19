@@ -26,6 +26,13 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
    finding is against the scope statement, never a reviewer's guess, and
    where every criterion passes while the intent reads ambiguous, the
    reviewer reports the ambiguity rather than assuming either verdict.
+   The reviewer's charter states the review's scope — the artifacts the
+   charter directs the reviewer to read — and the checks the reviewer runs
+   against the audited artifact, and states the point at which the reviewer
+   returns its verdict rather than continuing to verify. A check the
+   reviewer cannot complete inside the charter's bound is reported as a
+   stated limitation beside the verdict — never omitted silently, never
+   pursued past the bound.
 2. **The churn rule (include verbatim in the reviewer prompt):** *Flag only
    gaps that affect correctness or the stated requirements. A reviewer
    prompted to find gaps will always report some — do not chase style,

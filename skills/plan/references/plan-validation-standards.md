@@ -153,6 +153,15 @@ Four members, each its own question:
   a loop — the validation record's per-round classification of each
   adjudicated class is what makes that checkable.
 
+The validation dispatch's reviewer charter carries the bound by reference to
+the `verify` card's charter: the review's scope, the checks the reviewer
+runs against the audited artifact, the point at which the reviewer returns
+its verdict rather than continuing to verify, and the stated-limitation
+disposition for a check that cannot complete inside the bound (Read
+[the verify skill](../verify/SKILL.md)). The bound is not restated here —
+the plan-side validation dispatch shares the charter the verify card states;
+the loop-owned recovery clause below stands unchanged.
+
 ## Loop
 
 FAIL → revise the named findings in the plan in place → re-validate. The
