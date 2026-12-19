@@ -3,8 +3,7 @@ title: 'Deck: floor target-entity scoping lacks the qualified-route counterweigh
 status: closed
 labels:
 - spec
-- needs-approval
 body: ''
 created_at: '2026-12-19T00:34:00+00:00'
-updated_at: '2026-12-19T03:46:24+00:00'
+updated_at: '2026-12-19T03:46:40+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2866
