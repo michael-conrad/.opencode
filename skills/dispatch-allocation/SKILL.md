@@ -35,6 +35,12 @@ the side it serves.
    "read-only investigation", "just gathering", "avoids the overhead" — names
    no decision and is the dispatch case. Framing the session's own posture
    changes neither the work's shape nor this card.
+   Alongside that decision, before a governed dispatch issues, the session
+   states the dispatched unit's bound — the stop condition, the deliverable
+   shape, the completion check list, and the budget ("The charter" below) —
+   in the session's own reasoning, so the bound exists at the moment the
+   dispatch issues and the observation rule below can measure the unit
+   against it.
 4. **Dispatch first; compose from findings.** When a class-matching unit
    dispatches, the dispatch is its first action. A preparation step done
    inline — a quick check, a scoping grep, a heading lookup — does not convert
@@ -61,6 +67,27 @@ findings are produced by a session that holds that material at once. A sweep
 needing more than one context's worth of reading is several units, not one
 big one.
 
+## The charter
+
+Every dispatch prompt states the dispatched unit's stop condition — its own
+completion condition, legible from the prompt without reference to the
+dispatching session. The charter states it through four provisions, in the
+prompt itself:
+
+- **Deliverable shape** — what the dispatched unit returns, so the unit
+  knows where its work ends in form as well as in scope.
+- **Completion check list** — the checks whose completion is the unit's
+  stopping condition, named as the unit itself can execute them.
+- **Budget** — the session's per-unit bound for this dispatch, stated as
+  this unit's bound rather than a universal figure: no single number fits
+  every work class the allocation rule above names, so the session that
+  knows the unit states the bound the unit works within.
+- **A check the unit cannot complete inside that budget** — the unit
+  reports it as a stated limitation beside the findings it returns, never
+  silently substitutes a weaker check for the named one, and never
+  continues past the budget to complete it. Gaps are stated, not papered
+  over.
+
 ## Chains
 
 Multi-part work — phases, stages, per-part requirements — takes one part per
@@ -84,6 +111,35 @@ turn does not end until that return has arrived and been integrated: the
 integration is the session's own work, not a later turn's. A session that ends
 its turn with a required return outstanding ends the work with it — the unit's
 findings leave with the session.
+
+## Aborting a dispatch that passed its bound
+
+The session observes an in-flight dispatch against the bound it stated before
+the dispatch issued. The observation is the session's own reading of the
+dispatched unit's progress against that bound: a foreground dispatch is
+observed in the session's own turn as the unit works, and a background
+dispatch is observed by reading that unit's own session record in the
+transcript store — the session state the platform already keeps, read as
+data, not a new instrument.
+
+When the unit has passed its bound without delivering, the session
+abandons the dispatch as hung — the floor's slot-lifetime rule's own
+termination mode for a dispatch that stops delivering, which is what frees
+the slot — stopping the session's awaiting rather than letting the unit run
+to its natural end. The session records the outcome: the bound stated, what
+the unit had returned, and that no deliverable came back. The recovery
+re-dispatch runs in the freed slot — the re-dispatch is never issued against
+a dispatch still holding it — and carries a bounded charter, the charter
+rule above.
+
+Inside a deck-owned loop, the abort-and-recover is the session's own
+judgment and needs no developer token; recovery outside a deck-owned loop
+follows the authorization vocabulary's `re-dispatch and continue` token,
+exactly as the floor's recovery bullet provides. When the bounded re-dispatch
+also passes its bound without delivering, the session escalates to the
+developer with the recorded outcomes rather than re-dispatching again — the
+bound does not license an unbounded recovery loop, and the second abort is
+the escalation's evidence.
 
 ## Bounds this card does not set
 
