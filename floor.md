@@ -173,7 +173,12 @@ clarification request when the target set is not already fixed by session
 context — session-init data (an enumerated worktree map or repo table) and an
 authorization-vocabulary token whose owning card bounds the target surface
 each fix the set — the action being clear never rescues a target set
-genuinely unfixed by session context. The zero-repo floor (.opencode#2739):
+genuinely unfixed by session context. The binding extends to the named
+surface (.opencode#2839): where an utterance names a file, path, or other
+specific surface, the operation binds to that surface — an operation on a
+different surface is not authorized by that utterance even when it lies
+inside the bound repository, and the ambiguity is raised for developer
+direction instead of the surface being chosen. The zero-repo floor (.opencode#2739):
 a zero-repo target set cannot arise — the session's root repo is always fixed
 by session context, so there is never fewer than one fixed candidate. When an
 ambiguous scope word arrives and session-init data enumerates one or more

@@ -130,6 +130,22 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    removes it. After the submodule PRs merge, the parent PR carries the
    pointer to the merged submodule trunk tip, re-synced with the parent's
    verification re-run against the composed state before creation.
+   **Open-state clause (.opencode#2839):** the ordering binds the *open
+   state* of parent-repo PRs, not only the creation act: while a submodule PR
+   is filed and unmerged on the submodule's tracker, no parent-repo PR
+   remains open — this applies to every parent PR, including one filed
+   earlier (before the submodule PR existed) or otherwise unrelated to it. A
+   parent-repo PR already open when the submodule PR is filed is brought into
+   the ordering in the same workflow that files the submodule PR, with the
+   disposition reported: the default disposition is **close-and-refile after
+   the submodule PR merges** (the parent's pointer cannot advance to the
+   submodule's merged tip before the merge); the alternative — holding the
+   parent PR open across the pending window — requires the developer's
+   explicit authorization, recorded on the PR body or the store record, and
+   the agent may not self-authorize either a closure or a hold (closing a
+   filed PR is a developer's gated action). When the submodule PR closes
+   without merging, or the parent repository has no registered submodule,
+   the pending condition ends and no disposition applies.
    (g) **Pointer currency at the PR (.opencode#2679):** a parent-repo PR
    always carries the submodule pointer the parent's state actually
    references — the bump's existence is (d)'s fact (checked-out HEAD past the
@@ -140,6 +156,13 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    creation — obliges the PR's update to the moved pointer, with the parent's
    verification re-run against the composed state before the update; a PR
    representing a stale pointer is the defect this rule names (bitrot).
+   **Merge-trigger note (.opencode#2839):** the trigger of this
+   pointer-update obligation is the submodule PR's merge — when the
+   submodule PR merges, the parent PR's pointer is updated to the merged
+   submodule trunk (re-synced and re-verified against the composed state per
+   the sentences above); while the submodule PR is pending, the concurrent
+   window does not form, because §2(f)'s open-state bound keeps no
+   parent-repo PR open across it.
    (h) **Same-scope enumeration (.opencode#2760):** before creating any PR,
    the agent enumerates the repository's open pull requests intersecting the
    authorization scope — by head or base branch, by closing-keyword
@@ -214,7 +237,16 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    name the second PR's head, base, and sequencing, and any PR-shaped work
    outside a spec mandate, defaults to the one-PR rule, and PR-adjacent
    phrasing without that naming is raised for developer direction rather
-   than filed as a second PR. The mandate is universal: it applies
+   than filed as a second PR. **Out-of-spec second-PR verdict
+   (.opencode#2839):** the raise covers a second PR-shaped deliverable that
+   neither the approved spec nor the developer's statement names as its own
+   deliverable — including one whose content the approved spec's boundary
+   excluded, or whose surface nothing named — and it is raised **before**
+   the second PR is filed, never filed under a content-level reading of the
+   developer's utterance; a content-level authorization names the content,
+   not the PR vehicle. Reading such an utterance as covering the second PR
+   is this card's instance of the floor's target-entity scoping (the named
+   surface governs); the raise, not the reading, is the disposition. The mandate is universal: it applies
    to all PRs, including release PRs. **Hazard guard:**
    the single PR for an issue exists only at that PR's assigned-scope
    completion — a partial-scope PR that merges closes the linked issue as
