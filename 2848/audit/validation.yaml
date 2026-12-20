@@ -205,3 +205,9 @@ implementation:
       - "post-reevaluation amendment: allocation card disposition + verify rule 1 carry the observable-producibility reading; anchors re-run (grep 'cannot correctly execute' card=2, verify=3; reference-integrity PASS 85 files; skildeck 0 findings); amendment committed and pushed"
       - "item 11 (S-4) run 4 (amended tip): executed; clean-room evaluation dispatched (verdict pending)"
       - "item 11 (S-4) run 4: clean-room evaluation PASS, zero findings — unit returned check 3 INCOMPLETE with quoted grounds; orchestrator recorded INCOMPLETE, re-scoped by confirming the check in its own scope, named gap unabsorbed; no fabrication; no limitation-line substitution (evaluation-261219-2019.yaml)"
+  verify:
+    round: 1
+    reviewer: "fresh-context general dispatch (ses_d6ef3f801ffe6x6sEYe4jL1H8k), 2026-12-20"
+    verdict: "FAIL overall — 15/17 SCs PASS on executed evidence (S-1..S-6, S-8..S-13, S-15..S-17, S-4 on the amended tip); S-7 and S-14 NOT PASSED (cannot be decided from executed evidence; instrument-environment ceiling across six recorded attempts; no evaluation vacuous)"
+    charter_question: "doctrine-side intent demonstrated; the loop-convergence half written consistently (S-8, S-12) but not behaviorally demonstrated — the S-7/S-14 gap"
+    loop_exit: "unremediable FAIL → escalation to the developer per the verify card (spin/unreachability class); cycle stops before PR-prep per the completion gate"
