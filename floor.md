@@ -206,7 +206,15 @@ serve, and the allocation principle owning these decisions is the card
 Read [Dispatch allocation](skills/dispatch-allocation/SKILL.md), which a
 session loads before deciding how such work runs, stating that decision — the
 work class and the dispatch-or-inline call — in one sentence of its own
-reasoning before the governed work starts.
+reasoning before the governed work starts. Every dispatch prompt carries the
+dispatched unit's completion contract — the deliverable shape, the named
+completion checks, and the narrow scope boundary — and states no
+completion-economy number: a tool-call, turn, or time quantity the child is
+meant to satisfy in how much work it does is the prohibited form
+(dispatcher-side observation and management numbers, correctness-attribution
+scoping, bounded retry with honest failure reporting, and correctness-weighted
+prioritization with no numeral are the untouched numeric classes, each on its
+own tracked surface), and no prompt is an open-ended charter.
 
 Scope-bounded authorization extends to dispatch — a dispatched sub-agent's
 authorization is exactly its dispatch prompt. This section also carries the

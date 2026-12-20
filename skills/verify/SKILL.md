@@ -11,8 +11,28 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
 
 # verify — the single verification pass
 
-1. **Dispatch one reviewer.** Fresh context, budget comparable to the
-   implementor. The reviewer reads the primary artifacts directly — spec/SCs,
+1. **Dispatch one reviewer.** Fresh context; the reviewer's dispatch states
+   the review's contract — the review's scope (the artifacts the reviewer
+   reads), the named checks whose correct execution is the review's stopping
+   condition, and the point at which the reviewer returns its verdict rather
+   than continuing to verify — sized so the whole review fits one reviewer's
+   context honestly, with no completion-economy figure anywhere in it. Where
+   the audited artifact's criteria set spans analysis families too large for
+   one reviewer's honest single-context pass, the families split into
+   per-family dispatched check-units whose findings feed this single
+   fresh-context verdict — one verdict per audit, never one per family; the
+   per-family units dispatch serially under the floor's one-in-flight bound.
+   A check
+   the reviewer cannot correctly execute inside the contract: the review
+   returns incomplete — the unexecutable checks named with their grounds —
+   and the loop re-scopes the review from that return. A check whose named
+   observable the review's criteria and evidence scope cannot produce is
+   one the reviewer cannot correctly execute — a probe that cannot produce
+   the check's stated observable is not a correct execution, and an honest
+   record of that failure grounds the incomplete status rather than
+   completing the review. The return is a
+   correct dispatch outcome, and a fabricated check result remains the
+   failure form. The reviewer reads the primary artifacts directly — spec/SCs,
    the diff, the executed test output — not the implementor's summaries. On
    the short path, where no spec artifact exists, the scope statement is
    the primary artifact, and the dispatch includes it verbatim — supplied
@@ -30,9 +50,11 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
    charter directs the reviewer to read — and the checks the reviewer runs
    against the audited artifact, and states the point at which the reviewer
    returns its verdict rather than continuing to verify. A check the
-   reviewer cannot complete inside the charter's bound is reported as a
-   stated limitation beside the verdict — never omitted silently, never
-   pursued past the bound.
+   reviewer cannot correctly execute inside the contract: the review
+   returns incomplete — the unexecutable checks named with their grounds —
+   never silently omitting the check, never substituting a weaker check
+   for the named one, and never reporting unexecuted work as a limitation
+   beside findings.
 2. **The churn rule (include verbatim in the reviewer prompt):** *Flag only
    gaps that affect correctness or the stated requirements. A reviewer
    prompted to find gaps will always report some — do not chase style,
@@ -95,11 +117,17 @@ provenance: AI-authored, .opencode#2490; #2518 criteria invariance; externally-d
     incrementally progressing, each cycle remediating its findings yet
     producing genuinely new ones, with no obvious convergence, the agent
     running the loop stops in-place remediation and runs the re-evaluation —
-    and the **count trigger** — when the artifact has needed more than four
-    revisions to address findings, the loop runs the re-evaluation; the count
-    mandates the examination and never decides its outcome, and the
-    findings-are-fixed requirement and criteria invariance are never
-    satisfied by a revision count. The structural re-evaluation and its three
+    and the **count trigger** — the trigger counts loop cycles, the
+    dispatches of the review unit, with no reset: the count is never reset
+    by a structural re-evaluation, and the re-evaluation re-fires at every
+    cycle four thereafter; the count mandates the examination and never
+    decides its outcome, and the findings-are-fixed requirement and criteria
+    invariance are never satisfied by a revision count. A defect class
+    recurring across rounds is classified as reshuffle regardless of the
+    individual findings' novelty — a "new" finding of a class already seen
+    is the class, not a fresh finding — and after a structural re-evaluation
+    resolves, exactly one further remediation cycle per defect-class family
+    runs before escalation fires. The structural re-evaluation and its three
     recorded outcomes (Sound, Recompose, Intent-unreachable), and the
     per-cycle validation record `(YAML)` at `.issues/{N}/audit/validation.yaml`,
     are the spec card's validation standards' canonical statement — the

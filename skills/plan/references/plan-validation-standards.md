@@ -156,11 +156,19 @@ Four members, each its own question:
 The validation dispatch's reviewer charter carries the bound by reference to
 the `verify` card's charter: the review's scope, the checks the reviewer
 runs against the audited artifact, the point at which the reviewer returns
-its verdict rather than continuing to verify, and the stated-limitation
-disposition for a check that cannot complete inside the bound (Read
+its verdict rather than continuing to verify, and the incomplete-review
+disposition for a check the reviewer cannot correctly execute inside its
+contract (Read
 [the verify skill](../verify/SKILL.md)). The bound is not restated here —
 the plan-side validation dispatch shares the charter the verify card states;
 the loop-owned recovery clause below stands unchanged.
+
+One review verdict stands per audit: where the audited artifact's criteria
+set spans analysis families too large for one reviewer's honest
+single-context pass, the families split into per-family dispatched
+check-units whose findings feed that single fresh-context verdict — the
+decomposition never multiplies verdicts, and the per-family units dispatch
+serially under the floor's one-in-flight bound.
 
 ## Loop
 
@@ -194,12 +202,18 @@ of the plan before any further in-place revision:
   progressing — each cycle remediating its findings yet producing genuinely
   new ones, with no obvious convergence — the agent running the loop stops
   in-place revision and runs the structural re-evaluation.
-- **The count trigger.** When the plan has needed more than four revisions to
-  address findings, the loop runs the structural re-evaluation. The count
-  mandates the examination and never decides its outcome — the
-  re-evaluation's verdict is the judgment, and a re-evaluation may conclude
-  that the plan stands. The findings-are-fixed requirement and criteria
-  invariance are never satisfied by a revision count.
+- **The count trigger.** The trigger counts plan-validation loop cycles —
+  the dispatches of the review unit — with no reset: the count is never
+  reset by a structural re-evaluation, and the re-evaluation re-fires at
+  every cycle four thereafter. The count mandates the examination and never
+  decides its outcome — the re-evaluation's verdict is the judgment, and a
+  re-evaluation may conclude that the plan stands. The findings-are-fixed
+  requirement and criteria invariance are never satisfied by a revision
+  count. A defect class recurring across rounds is classified as reshuffle
+  regardless of the individual findings' novelty — a "new" finding of a
+  class already seen is the class, not a fresh finding — and after a
+  structural re-evaluation resolves, exactly one further remediation cycle
+  per defect-class family runs before escalation fires.
 
 The structural re-evaluation and its outcomes, and the validation record,
 are the spec card's validation standards' canonical statement —
