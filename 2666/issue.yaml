@@ -1,7 +1,7 @@
 status: closed
-closed_at: '2026-10-26T17:40:17+00:00'
+closed_at: '2026-12-20T03:56:34+00:00'
 close_reason: completed
-updated_at: '2026-12-03T19:03:24+00:00'
+updated_at: '2026-12-20T03:56:34+00:00'
 body: "## Problem\n\nThe deck has no card for working with Zola static sites; Zola-repo\n\
   sessions reconstruct the site workflow from each consuming root's\n`AGENTS.md` alone,\
   \ and the deck-wide root-agnostic layer (site creation,\nbuild debugging, authoring,\
