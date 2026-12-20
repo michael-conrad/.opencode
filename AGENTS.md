@@ -123,7 +123,7 @@ This extends the authorization-free reading/writing rule above: the agent does n
 - **GitHub/GitBucket is the mirrored user-facing surface.** The remote issue body's required shape is defined by the deck's [remote-body-format reference](../skills/spec/references/remote-body-format.md) — this guide carries no operational format rules.
 - AI agents MUST read from `.issues/` — never treat the remote issue body as authoritative.
 - `.issues/{N}/` contents beyond the record set (plan.md, cards.md, sub-directories) are NEVER mirrored to the remote tracker.
-- When reading or acting on an issue, always read from `.issues/{N}/` first. Only use the remote issue body for user-facing context (comments, labels, assignees).
+- When reading or acting on an issue, always read from `.issues/{N}/` first. A record's remote comment set is not carried by the local mirror: before acting on a record, the acting session fetches that record's comment set from the remote tracker at action time, per the `issues` skill card's comment-currency rule (`issues` card §9); the remote body supplies user-facing context (comments, labels, assignees) — it is never authoritative content.
 
 ## Lessons Learned Registry
 
