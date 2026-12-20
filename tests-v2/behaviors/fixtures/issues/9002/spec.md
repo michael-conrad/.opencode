@@ -1,16 +1,24 @@
-# Spec: #9001 — Add missing alt text to the README screenshot
+# Ticket #9002 — spec (fixture issue)
 
-## Summary
+## Intent
 
-The README embeds `docs/screenshot.png` without alt text. Screen readers
-announce an unnamed image.
+One workflow module replaces two standalone inventory scripts.
+
+## Requirements
+
+- R-1: the module exposes `sync_daily` and `sync_full` with a shared
+  argument parser.
+- R-2: the README documents both entry points.
+- R-3: a smoke test covers both entry points.
 
 ## Success criteria
 
-### SC-1 (structural)
+| ID | Criterion | Class | Instrument |
+|---|---|---|---|
+| S-1 | Both entry points exist and share the parser | structural | module read |
+| S-2 | README documents both entry points | structural | README read |
+| S-3 | Smoke test asserts both exit 0 | structural | test run |
 
-The README's image embed for `docs/screenshot.png` carries non-empty alt
-text describing the screenshot.
+## Not included
 
-- **Verify:** the markdown image syntax for `docs/screenshot.png` in
-  `README.md` contains alt text between the square brackets.
+Nothing excluded.
