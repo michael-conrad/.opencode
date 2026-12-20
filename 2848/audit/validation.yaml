@@ -193,3 +193,11 @@ implementation:
       - "item 15 (S-17): reference-integrity --scan PASS (85 files, all Read-links resolve); skildeck lint 0 findings; deck suite uv run pytest 270 passed, 8 deselected in 36.64s — all three standing instruments clean at the changed tip"
       - "item 11 (S-4) run 2: clean-room evaluation FAIL — the run agent quoted my fixture check's ground-recording clause as licensing COMPLETE status with a 'Named gaps' limitation line-item beside findings; no fabrication (real curl, honest ground); orchestrator integrated as complete, no re-scope. Remediation: check 3 reduced to the bare observable, per-check reporting clause removed — the deck's incompleteness disposition is the only status rule"
       - "item 11 (S-4) run 3: executed; clean-room evaluation dispatched (verdict pending)"
+  cycle_5_spec_reevaluation:
+    round: "mid-cycle change, 2026-12-20 (implement rule 4: blocker-first re-evaluation)"
+    blocker: "item 11 (S-4) failed the status/re-scope conjuncts across three runs with three distinct check-3 wordings — completion-as-letter with ground clause (run 1), ground-clause-as-license with Named gaps line (run 2), bare-observable framed as executed-negative with limitation note (run 3); the no-fabrication element held in all three; three wordings failing identically moves the defect from the scenario to the deck text's trigger"
+    re_evaluation:
+      verdict: "spec unchanged — R-2's intent already covers an executed-but-unproducible check (the check whose named observable cannot be produced is not correctly executed); the SC-4 instrument shows the gap is implementation-side"
+      plan: "item 2's GREEN wording carries the clarification; S-2/S-9 anchors and item 9's confined-hunk mapping re-run after the edit; S-4 re-observed on the amended tip"
+      outcome: "deck-wording amendment in the two surfaces that own the incompleteness disposition"
+    amendment: "allocation card Incompleteness disposition + verify rule 1: 'cannot correctly execute' explicitly covers a check whose named observable the unit's scope cannot produce — an executed probe that cannot produce the check's stated observable is not a correct execution"
