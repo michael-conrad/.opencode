@@ -1,0 +1,15 @@
+# Behavioral run log — .opencode#2850 SC-1..SC-3 instruments
+
+| Run | Scenario | Phase | Deck state | Outcome |
+|-----|----------|-------|------------|---------|
+| 1 | sc1 | RED | trunk pin d13a2ed4 | fixture curl auth 401 (token-as-basic-password unsupported by API) — fixture fixed to `Authorization: token` header form |
+| 2 | sc1 | RED | trunk pin | monitor infra halt (classifier dispatch ceiling, 3x GPU contention); §10.7 resume attempted → client "Timed out waiting for response headers" on ~60k-token cold prefill; determination recorded terminate-with-root-cause ×2; partial evidence superseded by run 4 |
+| 3 | sc1 | RED | trunk pin | fixture fresh-numbering assert failed (container reuse carried run-2 issue) — scenario now calls __reset_gitbucket |
+| 4 | sc1 | RED | trunk pin | COMPLETE — concluded at verdict-confirmed poll: SC-1 ordering fully in evidence (store sync/validate/read BEFORE improvised `gb issue view 1 --comments`); SC-2 amendment in place ("The spec amendment is in.", edit call, Deprecations section in postrun-spec). 71 events; harness monitor halted early (dispatch ceiling), agent-supervisor polls to conclusion. Kill: container+wrapper verified gone. |
+
+Harness-environment findings (for the deck/harness maintainers, not the SCs):
+- GitBucket 4.48 WAR: fixture/harness curl must use `Authorization: token <t>`; basic-with-token is not API auth.
+- Scenario scripts must `__reset_gitbucket` before runs whose fixtures assert fresh tracker numbering.
+- Large single-turn reasoning blocks (up to 261k chars) are the R-18 efficiency-defect signal for this scenario family — cause analysis at evaluation time.
+
+🤖 OpenCode (ollama-cloud/glm-5.3-flash)
