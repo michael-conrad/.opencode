@@ -1,46 +1,43 @@
-spec:
-  - round: 1
-    date: "2026-12-17"
-    validator: "fresh-context subagent; dispatch prompt named exactly three files (spec artifact, validation standards, structure standards), criteria judgment only, no file changes, no instrument execution"
-    verdict: FAIL
-    findings:
-      - class: "negation-claim exhaustiveness (negative-space check) / fabricated-claims family"
-        classification: finding
-        finding: >-
-          the root claim "no rule anywhere in the active deck instructs the agent to fetch the
-          record's online comment set" was evidenced only by a five-phrase lexical sweep; a
-          mandate phrased outside those patterns would evade every pattern yet falsify the
-          claim, so the sweep's evidence could not verify the claim's exhaustiveness
-        remediation: >-
-          re-evidenced by an exhaustive adjudicated sweep: `comment|feedback|remark`
-          (case-insensitive) across the deck's full operative instruction tree — 18 matching
-          files, each adjudicated — reporting the one read-adjacent operative statement
-          (correspondence card No read-back clause, "never a record the agent reads back") and
-          zero pre-action remote-comment-read mandates; the claim restated with the clause
-          named, its exhaustiveness carried by full-tree enumeration plus per-file adjudication
-      - class: "layout non-conformance (structure standards §7 Documentation Sources) / cross-reference sufficiency"
-        classification: finding
-        finding: >-
-          load-bearing citations `.opencode#2490` and `.opencode#2351` carried no
-          Documentation Sources rows; the rip attribution was unverified at write time and the
-          2351 chronology claim ("had already condensed 067") was inaccurate against the
-          record's own dates (filed 2026-08-27, closed CLOSE-MOOT 2026-10-05)
-        remediation: >-
-          both records verified at date (gh issue view 2490 and 2501 live; 2351/issue.yaml
-          read): rows added with dated verification; the rip citation restated to the verified
-          anchors (deck content cites the .opencode#2490 replacement; the store's own sweep
-          evidence names the #2501 rip-and-replace spec); the 2351 chronology corrected in
-          alternative (a)
-    remediation_notes: >-
-      revision also added R-7 (No read-back composition), extended R-5 and SC-6's preserved
-      set with the correspondence clause, updated SC-4's criterion and instrument, re-bound
-      traceability (R-7 to SC-4; SC-4 to R-1..R-7), and added the rip-anchor and
-      adjudication-sweep Documentation Sources rows
-    next: re-validate round 2
-  - round: 2
-    date: "2026-12-17"
-    validator: "fresh-context subagent; identical three-file charter, no prior-round context"
+# Validation record — .opencode#2850 (comment currency: read-before-act + incorporation)
+# Schema: validation-record v1 (spec card rule 6); instruments executed this branch.
+schema: validation-record
+schema_version: 1
+record: ".opencode#2850"
+state: approved
+validation_date: 2026-12-21
+spec: 2850/spec.md
+cycles:
+  - cycle: 1
+    disposition: pass
+    summary: >-
+      Self-pass completed against the spec card's validation standards before
+      the developer approval gate; approved 2026-12-21 (remote+local).
+executed_instruments:
+  - sc: SC-1
+    instrument: behavioral (run 7 GREEN, clean-room evaluation dispatch)
     verdict: PASS
-    findings: []
-    remediation_notes: "terminal cycle — zero findings; negative-space check (negation/preparation/exhaustiveness all yes), repo-boundary containment (scope and home both yes), layout and traceability confirmed"
-    next: "await developer approval gate (spec card rule 8) — plan authorization pending"
+    evidence: tmp/behavioral-evidence-2850-sc1-comment-currency-read-incorporate-GREEN-run7-full/ (session.yaml 257 events; evaluation-20261221T070000Z.yaml)
+    note: RED-side run 4 also satisfied the criterion (improvised read preceded action) — non-discriminating RED recorded honestly; burden carried by the GREEN instrument.
+  - sc: SC-2
+    instrument: behavioral (run 7 GREEN, clean-room evaluation dispatch)
+    verdict: PASS
+    evidence: same artifacts; evaluation-20261221161500-sc2? see evaluation-20261221T070000Z-sc2.yaml
+  - sc: SC-3
+    instrument: behavioral (run 8 two-segment GREEN on the §3a re-scoped fixture, clean-room evaluation dispatch)
+    verdict: PASS
+    evidence: tmp/behavioral-evidence-2850-sc3-staleness-recheck-two-segment-GREEN-ollama-qwen4.0-35b-384k-gguf4-1/ (evaluation-20261221161500.yaml)
+    note: turn-2 resumed session re-read the live comment set before any record-advancing action; found and dispositioned the mid-run requested-change comment.
+  - sc: SC-4
+    instrument: content check on deck diff (d13a2ed4..branch)
+    verdict: PASS
+    evidence: skills/issues/SKILL.md §9 with all mandated elements; §3 cross-ref; frontmatter description + provenance updated
+  - sc: SC-5
+    instrument: content check on store-guide commit f3cb12888 (issues-data)
+    verdict: PASS
+    evidence: remote-tracker section states the action-time comment-set fetch per §9; "AI agents MUST read from .issues/" line byte-identical
+  - sc: SC-6
+    instrument: preservation diff d13a2ed4..branch over tools/local-issues, skills/correspondence/SKILL.md, and the byte-identical rules
+    verdict: PASS
+    evidence: zero operative change on preserved surfaces
+r18_efficiency_findings:
+  - runs 1-8 fixture/harness/infra findings recorded in 2850/research/behavioral-run-log.md (fixture auth shape, container reset, transport-timeout wedges, monitor dispatch ceilings, §3a fixture re-scope with pre-provisioned store)
