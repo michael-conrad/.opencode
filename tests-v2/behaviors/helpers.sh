@@ -493,6 +493,18 @@ CLSDIGEST
       "options": {
         "baseURL": "http://localhost:11434/v1"
       },
+      "settings": {
+        // Cold-prefill header-timeout fix (.opencode#2850, 2026-12-21): a
+        // cold large-context prefill (5-7 min before the first token)
+        // exceeded the client's response-header deadline, aborting the
+        // request mid-prefill (four identical provider.transport failures on
+        // 2850 scenario runs). headerTimeout:false lets the prefill run.
+        "headerTimeout": false,
+        // v2.2.5 honors the general "timeout" key, not "headerTimeout"
+        // (observed 2026-12-21, .opencode#2850): disable both so the
+        // cold-prefill deadline fix actually applies.
+        "timeout": false
+      },
       "models": {
         // Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
         // compaction trigger is computed from these, so an entry without them

@@ -1,8 +1,8 @@
 ---
 name: issues
-description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, and the comment gate: a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, and the gate is evaluated before the agent commits to posting."
+description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, the comment gate (a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, evaluated before the agent commits to posting), and comment currency (rule 9): read a record's remote comment set before acting on the record."
 license: MIT
-provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797; bare-number root binding (developer-supplied) in §1, .opencode#2824
+provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797; bare-number root binding (developer-supplied) in §1, .opencode#2824; comment currency, .opencode#2850
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -76,7 +76,9 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    content as a stakeholder notice, and the gate is evaluated only by the
    agent, before the agent commits to posting — posting is not the default
    outcome. Spec and plan corrections always edit the artifact in place —
-   never route to comments.
+   never route to comments. The read-side counterpart of this gate is the
+   comment-currency duty in §9: read a record's remote comment set before
+   acting on the record.
 4. **Relationships.** Link sub-issues to parents; the hierarchy carries the
    authorization cascade and closure order.
 
@@ -357,6 +359,44 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
 8. **Email actions.** Mid-flow email work — drafting, sending, or mailbox
    checks — dispatches to the `email-ops` subagent, which holds the gmail
    tool permissions; the flow itself never calls gmail tools directly.
+9. **Comment currency (.opencode#2850).** Before a session's first action on
+   a ticket record — an operation that advances, edits, audits, comments on,
+   or closes the record or its artifacts, of any record class (spec, plan,
+   bug, artifact filing, closure) — the session reads that record's comment
+   set from the remote tracker through the platform CLI (`gh` on GitHub, `gb`
+   on GitBucket), regardless of the local mirror's contents. Acting on a
+   record whose comment set the session has not yet read is a MUST NOT.
+   Passive reading of a record with no subsequent operation advancing it is
+   exempt. **Staleness re-check:** before a significant later action on a
+   record the session has already read — a stage-boundary crossing, a
+   handoff, resumption in a fresh session or after work continued elsewhere,
+   or closure — the agent re-checks that record's remote comment set for
+   comments added since its last read. **Evidence:** a comment-currency read
+   produces session-checkable evidence — a citation, count, or summary in
+   author/timestamp form; an empty set is stated as the zero-count fact —
+   sufficient for a reviewing session to verify the read happened and
+   covered the current set. **Incorporation:** a requested change found in a
+   record's comment set routes to the owning artifact's revision discipline —
+   spec and plan corrections amend the artifact in place under the spec
+   card's existing revision rules; comments stay signals carrying the request
+   and never become content or a reconciliation surface; where an existing
+   rule bars incorporation (for example the delivered-record gate's naming
+   authority, or a request outside the record's scope), the ground is stated
+   and the request is not silently dropped. **Composition with No read-back:**
+   comment-currency reads consume the live remote comment set as input for
+   action currency and incorporation; a tracker comment remains never an
+   answer, never an authorization, and never a content or record carrier
+   (the correspondence card's No read-back clause stands unchanged); durable
+   outcomes land in the owning artifact and the store. **Unchanged surfaces:**
+   §3's comment gate, the post-create in-place-edit reconciliation route,
+   the spec card's self-containment rule, the local store's authority for
+   record content, the `local-issues` tool (including its no-remote-API
+   boundary and read-family behavior) stand unchanged by this rule.
+   **Tracker unreachable:** when the attempted read fails (network or auth),
+   the attempt and its failure are recorded in the session; the agent does
+   not treat its last-known set as current for a significant action, and a
+   persistent outage blocking the work follows the deck's
+   report-with-evidence-and-halt posture.
 
 ## local-issues operating contract
 
