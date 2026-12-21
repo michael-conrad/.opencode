@@ -1,0 +1,29 @@
+spec:
+  artifact: spec.md
+  entries:
+  - round: 1
+    verdict: FAIL
+    dispatch: 'fresh-context reviewer (general subagent), 2026-12-21'
+    findings:
+    - class: cross-reference sufficiency
+      ground: '§1 stated "only spec.md plus tool YAML" for post-cutoff records; the store records carry plans, artifacts, and contracts — the fact is mirror-absence, not content-absence'
+      remediation: 'Problem Statement restated as the mirror-absence fact; content accumulation explicitly distinguished'
+    - class: factual error
+      ground: 'cited attic set named six paths; three do not exist — the github-mcp tasks dir holds only spec-mirror.md, and local/tasks holds no spec-mirror.md'
+      remediation: '§5 row 6 and §7 row 3 cite the listing-verified set (verified by directory listing, 2026-12-21)'
+    - class: factual error
+      ground: '§7 row 6 cited the transposed path issues/skills/SKILL.md; the deck card is at .opencode/skills/issues/SKILL.md'
+      remediation: 'path corrected in the Documentation Sources row'
+    - class: fabricated claims
+      ground: '§8 SC-4 cost line asserted a thin-body and stale-body drift history; thin-body is documented in the .opencode#2622 record, no source located for a stale-body drift'
+      remediation: 'claim re-grounded on .opencode#2622 and the stale-body half dropped'
+    - class: incapable instrument
+      ground: 'SC-2 "reconciled body" arm: directory diffs of store folders cannot observe a remote body; an implementation deriving the mirror without writing the body passes as instrumented'
+      remediation: 'instrument now fetches the worked record ticket body from the platform container and diffs it against the derived mirror'
+    - class: gap analysis
+      ground: 'two unexercised arms: the no-empty-file/honest-failure behavior stated in §9 was carried by no requirement text or criterion arm, and R-6 open-state binding was never discriminated from closed-state by any instrument'
+      remediation: 'honest-failure/no-empty-file folded into R-7 and exercised by SC-6 rejection arm; SC-2 fixture now carries a worked-covered closed record'
+    - class: layout non-conformance
+      ground: 'SC-6 Class column declared structural while its instrument observes runtime effects (invocation, population, idempotency)'
+      remediation: 'relabeled behavioral; instrument broadened to cover the runtime arms'
+    revalidation: 'round 2 scheduled — full-artifact fresh-context read'
