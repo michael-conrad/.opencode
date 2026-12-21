@@ -45,5 +45,20 @@ spec:
     - class: 'internal contradiction / gap analysis'
       ground: 'R-4 carried no ticket-state qualifier while R-6, SC-2, and the closed-ticket edge row bind mirror derivation to open state — on the worked closed record holding summary material but no spec the artifact produced two opposite behaviors; no criterion exercised the boundary (SC-3 fixture state unspecified)'
       remediation: 'R-4 now separates the recreation (state-independent, recorded with provenance) from the derivation legs (open-state, deferred to the next worked touch under R-6 on a non-open record); SC-3 extended with a two-record summary-only fixture exercising open-derive and closed-deferral arms; Edge Cases gains the explicit worked-closed row'
-    revalidation: 'round 4 scheduled — full-artifact fresh-context read'
+    revalidation: 'round 4 executed'
+  - round: 4
+    verdict: FAIL
+    dispatch: 'fresh-context reviewer (general subagent), 2026-12-21'
+    findings:
+    - class: incapable instrument
+      ground: 'SC-2 named only the worked record as its body-level subject; the unmodified-bodies facet of the untouched-open and worked-closed records exceeded the named observations'
+      remediation: 'instrument extended — every record body is fetched from the platform container pre- and post-scenario and diffed (worked equals derived mirror; other two unmodified)'
+    - class: 'incapable instrument / gap analysis'
+      ground: 'R-8 bodyless-record must-not had no runtime instrument — no criterion exercised the machinery against a record lacking a remote body; SC-8 reads artifacts and cannot observe a runtime absence'
+      remediation: 'SC-6 gains the bodyless-record invocation arm (no mirror file materialized); traceability adds R-8 to SC-6'
+    - class: cycle-4 count trigger — structural re-evaluation
+      ground: 'loop cycle 4 reached (7 findings, then 2, then 1, then 2 instrument-only); the examination judges convergence and artifact structure'
+      remediation: 'judgment: Sound — the artifact holds one concern with atomic criteria; findings narrowed across rounds into instrument-text depth on a sound structure; no recomposition, no intent rewrite; loop continues on the unchanged structure'
+    revalidation: 'round 5 scheduled — full-artifact fresh-context read'
+
 
