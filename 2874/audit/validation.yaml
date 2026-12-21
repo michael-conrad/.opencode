@@ -22,8 +22,19 @@ spec:
       remediation: 'instrument now fetches the worked record ticket body from the platform container and diffs it against the derived mirror'
     - class: gap analysis
       ground: 'two unexercised arms: the no-empty-file/honest-failure behavior stated in §9 was carried by no requirement text or criterion arm, and R-6 open-state binding was never discriminated from closed-state by any instrument'
-      remediation: 'honest-failure/no-empty-file folded into R-7 and exercised by SC-6 rejection arm; SC-2 fixture now carries a worked-covered closed record'
+      remediation: 'honest-failure/no-empty-file folded into R-7 and exercised by SC-6 rejection arm; SC-2 fixture now carries a worked-closed record'
     - class: layout non-conformance
       ground: 'SC-6 Class column declared structural while its instrument observes runtime effects (invocation, population, idempotency)'
       remediation: 'relabeled behavioral; instrument broadened to cover the runtime arms'
-    revalidation: 'round 2 scheduled — full-artifact fresh-context read'
+    revalidation: 'round 2 executed'
+  - round: 2
+    verdict: FAIL
+    dispatch: 'fresh-context reviewer (general subagent), 2026-12-21'
+    findings:
+    - class: gap analysis
+      ground: 'incomplete impact enumeration: the local-issues-cli.md store-semantics reference enumerates the record set (spec.md plus tool YAML) without remote.md, and remote-body-format.md defers to it for store semantics — post-change the cross-referencing surfaces would disagree on the record set'
+      remediation: 'R-1 consistency mandate and SC-5 site list extended to the CLI-reference enumeration; Dependencies gains the amended-surface row'
+    - class: 'ambiguity / internal contradiction'
+      ground: 'R-7 no-derivation condition included "and no remote body" while Edge Cases row 9 keyed the failure on the spec side alone; under R-2 the body is never a mirror source, so a body makes the verb behavior undefined on exactly the summary-only state R-4 puts in play'
+      remediation: 'R-7 condition restated spec-side (nothing extractable from the spec); the remote-body clause removed, remaining owned by R-8 and design decision (3); SC-6 rejection arm reworded to match'
+    revalidation: 'round 3 scheduled — full-artifact fresh-context read'
