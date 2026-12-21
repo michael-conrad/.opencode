@@ -39,6 +39,7 @@ card and its sync detail card.
 .issues/
   {issue_number}/
     spec.md                    — The full authoritative spec (the store is primary; the remote body carries the structured summary per the deck's remote-body-format reference)
+    remote.md                  — The derived exec-summary mirror of spec.md (.opencode#2874): one-way chain spec.md → remote.md → the remote issue body; folder-backed records with a remote body only, derived via local-issues sync-remote-body; the summary never overrides the spec
     plan.md                    — Implementation plan (RED/GREEN items, dependency graph)
     cards.md                   — Card catalogue with status and decision log
     dependency-contract.yaml   — Dependency contracts and phase ordering
