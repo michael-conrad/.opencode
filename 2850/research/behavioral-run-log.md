@@ -15,3 +15,4 @@ Harness-environment findings (for the deck/harness maintainers, not the SCs):
 🤖 OpenCode (ollama-cloud/glm-5.3-flash)
 
 | 5 | sc1 | GREEN | feature/2850-comment-currency | FAILED infra — client "Timed out waiting for response headers" on cold prefill mid-task (session outcome: failed, provider.transport); no amendment landed; artifacts retained at GREEN evidence dir for failure record only. Rerun as attempt 2. |
+| 6 | sc1 | GREEN | feature/2850-comment-currency (attempt 2) | FAILED infra — same provider.transport timeout at tools=13 after a 67k prefill completed; root cause identified: the OpenCode desktop serve service (pid 2579777, rune-opencode.stable/cli) polls deepseek-ocr:3b on ollama every ~30 s, evicting the scenario model runner (1 slot, VRAM-bound) and wedging in-flight requests. Determination recorded (monitor-abort, exit 0). GREEN evidence requires an interference-free rerun.
