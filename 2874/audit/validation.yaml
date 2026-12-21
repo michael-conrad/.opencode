@@ -59,6 +59,21 @@ spec:
     - class: cycle-4 count trigger — structural re-evaluation
       ground: 'loop cycle 4 reached (7 findings, then 2, then 1, then 2 instrument-only); the examination judges convergence and artifact structure'
       remediation: 'judgment: Sound — the artifact holds one concern with atomic criteria; findings narrowed across rounds into instrument-text depth on a sound structure; no recomposition, no intent rewrite; loop continues on the unchanged structure'
-    revalidation: 'round 5 scheduled — full-artifact fresh-context read'
+    revalidation: 'round 5 executed'
+  - round: 5
+    verdict: FAIL
+    dispatch: 'fresh-context reviewer (general subagent), 2026-12-21'
+    findings:
+    - class: 'internal contradiction / ambiguous criterion'
+      ground: 'R-3 first clause and SC-7 carried no R-4 exception while R-4/SC-3 mandate the reconstruction write — the criteria pair unsatisfiable as literally written'
+      remediation: 'R-3 qualified to override-form writes over an existing spec with R-4 named as the sole mandated summary-write in its missing-spec bound; SC-7 criterion and instrument carry the same qualification (absence of override-form writes; the reconstruction write bounded)'
+    - class: 'gap analysis (preserve-check catch: silent precondition boundary)'
+      ground: 'R-2 overwrite semantics never stated the regenerated mirror carries the surviving blockquete/pointer mandate; a summary-only regeneration dropping them passes every SC while silently violating remote-body format'
+      remediation: 'R-2 states the mirror composes the format-required closing machinery from record metadata; R-8 preservation enumeration gains the blockquote convention; SC-1 asserts blockquote/pointer persistence in the written body'
+    - class: cycle-5 count trigger — structural re-evaluation
+      ground: 'loop cycle 5; continuing judgment of structure and convergence'
+      remediation: 'judgment: Sound — incremental progress holds (finding classes narrowed to two one-clause instrument/preserve repairs on an intact structure); no recomposition or intent change warranted; loop continues'
+    revalidation: 'round 6 scheduled — full-artifact fresh-context read'
+
 
 
