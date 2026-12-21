@@ -13,3 +13,5 @@ Harness-environment findings (for the deck/harness maintainers, not the SCs):
 - Large single-turn reasoning blocks (up to 261k chars) are the R-18 efficiency-defect signal for this scenario family — cause analysis at evaluation time.
 
 🤖 OpenCode (ollama-cloud/glm-5.3-flash)
+
+| 5 | sc1 | GREEN | feature/2850-comment-currency | FAILED infra — client "Timed out waiting for response headers" on cold prefill mid-task (session outcome: failed, provider.transport); no amendment landed; artifacts retained at GREEN evidence dir for failure record only. Rerun as attempt 2. |
