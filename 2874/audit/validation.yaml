@@ -37,4 +37,13 @@ spec:
     - class: 'ambiguity / internal contradiction'
       ground: 'R-7 no-derivation condition included "and no remote body" while Edge Cases row 9 keyed the failure on the spec side alone; under R-2 the body is never a mirror source, so a body makes the verb behavior undefined on exactly the summary-only state R-4 puts in play'
       remediation: 'R-7 condition restated spec-side (nothing extractable from the spec); the remote-body clause removed, remaining owned by R-8 and design decision (3); SC-6 rejection arm reworded to match'
-    revalidation: 'round 3 scheduled — full-artifact fresh-context read'
+    revalidation: 'round 3 executed'
+  - round: 3
+    verdict: FAIL
+    dispatch: 'fresh-context reviewer (general subagent), 2026-12-21'
+    findings:
+    - class: 'internal contradiction / gap analysis'
+      ground: 'R-4 carried no ticket-state qualifier while R-6, SC-2, and the closed-ticket edge row bind mirror derivation to open state — on the worked closed record holding summary material but no spec the artifact produced two opposite behaviors; no criterion exercised the boundary (SC-3 fixture state unspecified)'
+      remediation: 'R-4 now separates the recreation (state-independent, recorded with provenance) from the derivation legs (open-state, deferred to the next worked touch under R-6 on a non-open record); SC-3 extended with a two-record summary-only fixture exercising open-derive and closed-deferral arms; Edge Cases gains the explicit worked-closed row'
+    revalidation: 'round 4 scheduled — full-artifact fresh-context read'
+
