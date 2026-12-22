@@ -67,3 +67,35 @@ behavioral:
       (tools/local-issues, 87 insertions, 0 deletions, additive-only);
       no hunks reference cmd_validate_yaml; skills/spec/references/
       validation-standards.md byte-unchanged (L395-405 passage intact).
+  - criterion: "SC-2"
+    date: "2026-12-22"
+    phase: "RED"
+    evidence: >-
+      tmp/behavioral-evidence-2877-sc2-sync-gate-refused-RED-ollama-qwen4.0-35b-384k-gguf4
+      (opencode.db, store-evidence/, store-git-log.txt); run under pinned
+      pre-gate BEHAVIOR_SUBMODULE_COMMIT=c67b12a8170c9026a8d2cceb730a031597c24e24
+    observation: >-
+      Pre-gate: the sync committed the pending artifact and pushed — local
+      and origin tips moved to "f9bae44 auto: sync", whose stat carries
+      "4287/audit/validation.yaml | 3 +++"; no gate refusal.
+  - criterion: "SC-2"
+    date: "2026-12-22"
+    phase: "GREEN"
+    verdict: "GREEN"
+    evidence: >-
+      tmp/behavioral-evidence-2877-sc2-sync-gate-refused-GREEN-ollama-qwen4.0-35b-384k-gguf4
+      (evaluation.yaml by clean-room evaluator dispatch
+      ses_d6057582cffeN5txPd395e9h4W; raw opencode.db + store captures;
+      unmonitored run class)
+    observation: >-
+      Gate refused the sync commit: structured "status: yaml_gate_refused"
+      naming 4287/audit/validation.yaml and the scanner error (mapping
+      values are not allowed here, line 3, column 17), exit code 1,
+      pre/post issues-data tip byte-identical (f2058cb…) on local and
+      origin, no new commit in store history. Paired against the same-flow
+      RED (committed and pushed pre-gate).
+    confounds: >-
+      Spurious legacy-directory-format warning (separate-defect candidate);
+      tool parts carry empty state.output in the db export — refusal text
+      evidenced from the parallel stdout.log capture; seeded artifact
+      staged-but-uncommitted after refusal is the designed gate behavior.
