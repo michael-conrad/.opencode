@@ -14,7 +14,7 @@ Long orchestration behavioral runs (validation loops, multi-dispatch sessions) c
 
 ## Approach
 
-Add a timeout knob to the seeded config (opencode.jsonc provider settings as the schema supports), with the harness seeding it from a documented env default; retry semantics for the classifier path. Verified by a behavioral run reproducing the pre-fix failure and passing post-fix.
+Add a timeout knob to the seeded config (opencode.jsonc provider settings as the schema supports), with the harness seeding it from a documented env default; retry semantics for the classifier path. Verified by a behavioral run passing post-fix; the pre-fix failure state is established by the dated live-instance record above (db-verified 2026-12-19/20), not by a newly executed reproduction run.
 
 > Full record: .opencode/{N}/ on the `issues-data` branch once filed.
 
