@@ -1,6 +1,6 @@
 title: 'SPEC emitted-YAML integrity gate: local-issues mutation/sync paths refuse
   commits on unparseable records'
-status: open
+status: closed
 labels:
 - spec
 body: ''
