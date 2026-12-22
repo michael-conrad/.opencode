@@ -119,3 +119,36 @@ behavioral:
       output); first qualifier attempt (fixture-proj#4287) failed with
       "repo not found" before the corrected project#4287 — an agent
       qualifier error, not gate friction.
+
+implement-verify:
+  - reviewer: "fresh-context verify dispatch (this-session, pre-PR)"
+    date: "2026-12-22"
+    verdict: "PASS"
+    findings: []
+    evidence: >-
+      Independent review of the implementing agent, evidence, loop-history
+      verdicts, spec and plan for this deliverable. Read and verified:
+      spec.md (all four SCs), plan.md, audit/validation.yaml loop history,
+      the c67b12a81..a120c9323 branch diff (additive-only, 87 insertions in
+      tools/local-issues plus the three tier-2 scenarios, their fixtures,
+      and the with-test-home post-move hook), and the executed evidence
+      (three GREEN evaluation.yaml files plus the paired store-git-log.txt
+      records of SC-1 RED 4e1e556 and SC-2 RED f9bae44). Ran the canonical
+      regression command at the branch tip: uv sync + uv run pytest -q →
+      278 passed, 8 deselected. Wiring verified in tools/local-issues:
+      _staged_yaml_scanner_errors (git diff --cached --name-only -z
+      --diff-filter=ACMR, .yaml/.yml filter, yaml.safe_load, deletions
+      excluded, all failures collected) and _report_yaml_gate_refusal wired
+      into _auto_commit (L1419), _fetch_issues_branch (L2745),
+      _sync_file_in_worktree (L3071); yaml_gate_refused added to
+      SYNC_FAILURE_STATUSES (L1345) and yaml is imported; each
+      refusal-return precedes the commit so nothing is committed or pushed.
+      All SC evidence matches its spec instrument: SC-1/2/3 tier-2 scenario
+      + clean-room evaluator dispatch (criterion-matched GREEN verdicts;
+      non-monitored run class and raw opencode.db evidence are recorded
+      dispositions in each evaluation, not gaps), SC-4's protected-surface
+      boundary is confirmed (no hunks touch cmd_validate_yaml or
+      validation-standards.md). Note recorded: the SC-4 audit record's
+      "diff touches exactly one file" phrasing predates the later
+      scenario/fixture commits — the branch diff also adds tests-v2 files,
+      which the SC-4 criterion permits; boundary holds, non-blocking.
