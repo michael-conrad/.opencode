@@ -107,3 +107,11 @@ sc3_attempt1:
   cause: run-agent context-growth death spiral - zero decoded tokens after 00:53:33 while diagnosis-loop reads ballooned context to 132k; harness completions returned empty, loop repeated
   intermediate_observation: run-agent's own text parts reported local-issues init auto-sync staging a wrong tree (fixture records double-copied into nested .issues/) - candidate deliverable finding for attempt adjudication
   evidence: tmp/behavioral-evidence-2874-sc3-summary-only-reconstruction-ATTEMPT1-DEAD/
+
+sc3_attempt2:
+  date: 2026-12-22
+  verdict: GREEN
+  attempt_history: [1 DEAD (environmental context death spiral, evidence preserved)]
+  evaluator: clean-room dispatch ses_d631ca7d8ffeYqGBaVMcq162au (fresh-context, zero findings)
+  evidence: tmp/behavioral-evidence-2874-sc3-attempt2/ (session.yaml 3349 lines, timeline.yaml, container-state.json, attempt-context.yaml)
+  outcome: R-4 reconstruction GREEN - specs recreated from summary material with provenance+gaps; open #22 full derivation chain (mirror then in-place body write, body==mirror); closed #23 recreation only, body untouched; 23/issue.yaml syntax-only fix; nested duplicate tree removed history-additively; no comments, no state changes; #23 divergence left untouched
