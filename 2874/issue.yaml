@@ -1,10 +1,11 @@
 title: '[SPEC] Restore the remote exec-summary mirror (remote.md) — one-way derivation,
   mirror-mediated currency, lazy backfill, summary-only reconstruction'
-status: open
+status: closed
 labels:
 - spec
-- needs-approval
 body: ''
 created_at: '2026-12-21T20:32:55+00:00'
-updated_at: '2026-12-21T20:32:57+00:00'
+updated_at: '2026-12-22T13:28:38+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2874
+closed_at: '2026-12-22T13:28:38+00:00'
+close_reason: completed
