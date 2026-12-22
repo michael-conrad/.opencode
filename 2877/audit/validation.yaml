@@ -1,0 +1,25 @@
+# Validation record — .opencode#2877
+# Loop history for the spec artifact. The verdict is recorded once per
+# round; this file is the loop's history, never a second verdict copy.
+
+spec:
+  - round: 1
+    date: 2026-12-22
+    reviewer: fresh-context validation dispatch (ses_d61045cd6ffeVRvg0Twm2Sn4sV)
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero-finding round — terminal cycle. Reviewer verified extraction and
+      traceability (all four requirements trace to the bug report's
+      provenance anchor; option (a) chosen, (b) documented as discarded),
+      per-criterion quality (no invented, untestable, either/or, or
+      ambiguous criteria; R-3 a proper MUST-NOT negation; R-4 the
+      preservation criterion), instrument capability (SC-1/2/3 Tier-2
+      tests-v2 behavioral scenarios; SC-4 fact-decidable diff check),
+      codebase citations verified from the artifact's own sources
+      (_auto_commit L1348-1366, _commit_issues_changes L1253,
+      cmd_validate_yaml L201, #2755 R-5/SC-5), structure conformance to all
+      ten mandatory sections, traceability both directions, repo-boundary
+      containment (single repo michael-conrad/.opencode, filing home
+      coincides), and negative-space coverage. Writer self-pass first:
+      layout and quoted-scalar emission checked in-place pre-dispatch.
