@@ -139,3 +139,13 @@ items_7_8_structural:
     diff_scope: exactly the plan's declared set — tools/local-issues, skills/spec/references/remote-body-format.md, skills/issues/references/local-issues-cli.md, tests/test_local_issues/test_sync_remote_body.py, 3 scenario scripts + 4 fixture setup scripts (the store-guide site rides issues-data per the plan's execution surface, never the feature branch)
     preserved_sections: blockquote convention (line 65), byline conformance (line 120), sizing doctrine, trigger rule unchanged; "not a mirror" sentence confirmed gone (Item 2 GREEN)
     verdict: GREEN
+
+verify_gate:
+  date: 2026-12-22
+  reviewer: fresh-context dispatch ses_d63079675ffeTKOPWxBCdD5saB (not the implementor)
+  verdict: PASS
+  coverage: SC-1..SC-8 all carry executed evidence or structural records per the plan's instruments
+  spin_checks: SC-1 attempt5 body==mirror diffed directly; SC-3 container state and claims traced; SC-4 ordering/body-equality re-diffed (path ambiguity in the sc4 row resolved to the fixture store, noted)
+  diff_conformance: 11 files = plan's declared surfaces; no boundary-exclusion violations; store-guide AGENTS.md ride on issues-data verified
+  tier_discipline: fresh 278 passed / 8 deselected (pre-existing pr_validation marks, unrelated); scenarios never collected by pytest
+  residual_notes: [SC-4 fixture dir holds disposable intermediate state (not evidence), sc1 evidence path cited deck-relative but lives in parent tmp — cosmetic]
