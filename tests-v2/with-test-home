@@ -715,6 +715,14 @@ elif [ -n "${TEST_WORKDIR:-}" ] && [ -d "$TEST_WORKDIR" ]; then
     else
         mv "$TEST_WORKDIR" "$TEST_HOME/project"
         TEST_PROJECT="$TEST_HOME/project"
+        # Post-move repair hook: fixtures may leave fixtures that embed
+        # absolute paths (git worktree gitdir pointers, local origin URLs)
+        # which a directory move strands. If the moved project carries an
+        # executable .behavior-post-move-repair, run it with the new and
+        # prior project paths (scenario-owned script; failure is its own).
+        if [ -x "$TEST_PROJECT/.behavior-post-move-repair" ]; then
+            "$TEST_PROJECT/.behavior-post-move-repair" "$TEST_PROJECT" "$TEST_WORKDIR" >&2 || true
+        fi
     fi
 else
     TEST_PROJECT="$TEST_HOME/project"
