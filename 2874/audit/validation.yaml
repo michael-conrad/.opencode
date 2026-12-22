@@ -100,3 +100,10 @@ sc2_behavioral:
   evaluator: clean-room dispatch ses_d63e766d2ffeszO6ahMLGvcWRf
   evidence: tmp/behavioral-evidence-2874-sc2-work-touch-derives-mirror-GREEN-ollama-qwen4.0-35b-384k-gguf4/ + tmp/behavioral-evidence-2874-sc2-container-state.json
   outcome: worked-open #17 mirror+body reconciled in one touch; untouched-open #18 unchanged; worked-closed #19 no mirror, no write; exactly one verb invocation (no sweep); currency read + clean store
+
+sc3_attempt1:
+  date: 2026-12-22
+  outcome: DEAD (environmental)
+  cause: run-agent context-growth death spiral - zero decoded tokens after 00:53:33 while diagnosis-loop reads ballooned context to 132k; harness completions returned empty, loop repeated
+  intermediate_observation: run-agent's own text parts reported local-issues init auto-sync staging a wrong tree (fixture records double-copied into nested .issues/) - candidate deliverable finding for attempt adjudication
+  evidence: tmp/behavioral-evidence-2874-sc3-summary-only-reconstruction-ATTEMPT1-DEAD/
