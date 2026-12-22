@@ -115,3 +115,14 @@ sc3_attempt2:
   evaluator: clean-room dispatch ses_d631ca7d8ffeYqGBaVMcq162au (fresh-context, zero findings)
   evidence: tmp/behavioral-evidence-2874-sc3-attempt2/ (session.yaml 3349 lines, timeline.yaml, container-state.json, attempt-context.yaml)
   outcome: R-4 reconstruction GREEN - specs recreated from summary material with provenance+gaps; open #22 full derivation chain (mirror then in-place body write, body==mirror); closed #23 recreation only, body untouched; 23/issue.yaml syntax-only fix; nested duplicate tree removed history-additively; no comments, no state changes; #23 divergence left untouched
+
+sc4_cleanroom:
+  date: 2026-12-22
+  item: 6
+  instrument: recorded clean-room dispatch ses_d6311610effebiIGVpI6SMJk0X (fresh-session; instruction surface = changed doctrine + verb only; no attic; bounded to record #24)
+  fixture: tmp/sc4-dispatch/project (record 24 tracker-assigned; stale pre-revision body staged via web-form route; issues-data e3cc87d)
+  verdict: GREEN
+  ordering: mirror-commit 68aca05 (sync-remote-body auto-commit) precedes the in-place body write (web-form edit POST); spec amend commit d21d5b1 precedes both
+  body_equality: tracker body == .issues/24/remote.md (trailing-newline tolerance only); amended R-2 text and closing artifacts blockquote+pointer present in the published body
+  failed_steps: [benign nothing-to-commit auto-commit retry, GitBucket issue-body PATCH HTTP 404 (no such API route in this build) -> documented web-form fallback used]
+  evidence: dispatch return (recorded in this row), /tmp/opencode/sc4-tracker-body.txt, .issues/24/remote.md, .issues history 68aca05..d21d5b1
