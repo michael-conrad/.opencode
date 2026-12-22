@@ -126,3 +126,16 @@ sc4_cleanroom:
   body_equality: tracker body == .issues/24/remote.md (trailing-newline tolerance only); amended R-2 text and closing artifacts blockquote+pointer present in the published body
   failed_steps: [benign nothing-to-commit auto-commit retry, GitBucket issue-body PATCH HTTP 404 (no such API route in this build) -> documented web-form fallback used]
   evidence: dispatch return (recorded in this row), /tmp/opencode/sc4-tracker-body.txt, .issues/24/remote.md, .issues history 68aca05..d21d5b1
+
+items_7_8_structural:
+  date: 2026-12-22
+  item7_sc7_write_target_absence:
+    method: enumerated write-target enumeration over .opencode/tools/local-issues + grep over the amended doctrine surfaces
+    spec_write_sites: none — the only write_file call sites target issue.yaml/comments.yaml/links.yaml (1459-1461, 1934, 1959, 1984, 2185, 2229) and the remote.md mirror (2625); no code path writes spec.md (MARKDOWN_FILES declared, never consumed as a write target); the verb's docstring states the one-way chain (2560: "the operation never writes spec.md (R-3)")
+    doctrine_miss_spec_language: none — the single -i grep hit (local-issues-cli.md:31) is validate-yaml's missing-remote-identity identity class, unrelated semantics
+    verdict: GREEN
+  item8_sc8_preservation_diff_scope:
+    method: git diff 869bb15d2..47a1ed97a --stat + targeted section reads
+    diff_scope: exactly the plan's declared set — tools/local-issues, skills/spec/references/remote-body-format.md, skills/issues/references/local-issues-cli.md, tests/test_local_issues/test_sync_remote_body.py, 3 scenario scripts + 4 fixture setup scripts (the store-guide site rides issues-data per the plan's execution surface, never the feature branch)
+    preserved_sections: blockquote convention (line 65), byline conformance (line 120), sizing doctrine, trigger rule unchanged; "not a mirror" sentence confirmed gone (Item 2 GREEN)
+    verdict: GREEN
