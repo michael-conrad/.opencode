@@ -1,0 +1,27 @@
+comments:
+- type: internal
+  body: 'Triage verdict (2026-12-22, developer-directed triage; §5 pre-triage freshness
+    gate RAN and passed: root repo HEAD 75ff72f04 == origin/main tip; .opencode checkout
+    HEAD 08c5ba643 == .opencode origin/main tip — sanctioned pointer-drift state recorded:
+    parent gitlink 81ac6934e is stale, trunk-tip checkout governs this reading; git
+    submodule status clean otherwise). Verdict: ACTIONABLE WORK, record already reads
+    as the governing spec (spec-card shape present since filing 2026-12-20); no work-entry
+    conversion needed; remains OPEN with pending work = SC-1/SC-2 verification runs.
+    Delivery state on trunk (post-freshness): (1) the header-wait timeout surface
+    is remediated in BOTH seeders — with-test-home seed_model_config and the §14 classifier-home
+    seeder (behaviors/helpers.sh ~line 497) carry settings { "headerTimeout": false,
+    "timeout": false }, dated 2026-12-21 via .opencode#2850 (cold-prefill fix; v2.2.5
+    honors the general ''timeout'' key); the scope''s ''timeout knob env default''
+    was delivered in the stronger form of deadline-disable, recorded as the operative-truth
+    delta. (2) the classifier-dispatch path already carries the honest-failure machinery
+    (R-13 __interpret_classify_dispatch dispatch-failure decoupling; BEHAVIOR_MONITOR_DISPATCH_FAIL_CEILING
+    default 3 with MONITOR-HALTED dispatch_failure_ceiling honest halt record and
+    checkpoint-policy retries) — SC-2''s ''retries with an honest failure record''
+    shape exists. NOT closable: no dated executed instrument output on record matching
+    SC-1 (a 45k+ token run completing without the header-timeout error) or SC-2 (monitor.log
+    + classifier-session.yaml of a same-window run); the only recorded same-window
+    sighting (.opencode/.issues/2848/audit/validation.yaml item 14, attempt 7, 2026-12-20)
+    is the PRE-fix failure. Comment currency: remote comment set read before triage
+    action — zerocount (gh, 2026-12-22); remote body conformance checked — mirrors
+    local spec, conforms.'
+  timestamp: '2026-12-22T14:01:17+00:00'
