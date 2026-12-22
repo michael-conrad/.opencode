@@ -2289,7 +2289,7 @@ def _parse_origin_url(url: str) -> tuple[str, str, str] | None:
             url,
         )
     if not match:
-        match = re.match(r"^https?://([^/]+)/([^/]+)/(.+?)(?:\.git)?$", url)
+        match = re.match(r"^https?://(?:[^@/]+@)?([^/]+)/([^/]+)/(.+?)(?:\.git)?$", url)
     if not match:
         return None
     host, owner, repo_name = match.groups()
@@ -2447,6 +2447,193 @@ def _scan_body_identity_errors(issue_data: Any) -> str | None:
     ):
         return BODY_IDENTITY_DIVERGENCE
     return None
+
+
+def _extract_exec_summary(spec_text: str) -> str | None:
+    """Compose the mandate-conforming exec summary from a spec.md body
+    (.opencode#2874 R-2/R-7).
+
+    The mirror is the remote-body mandate's exec summary document, not a
+    §1 slice: it carries the Universal-minimum sections (Problem, Scope,
+    Requirements, Impact) and the spec-filing extension sections (Success
+    criteria, Success-criteria table, Out of scope, Approach) that the
+    record's own spec carries — extracted verbatim, in the mandate's
+    order, never fabricating a section the spec lacks. The §1 exec-summary
+    preamble section, when present, opens the extraction (the record's
+    exec-summary material per the spec structure standard). A spec whose
+    body carries neither a preamble nor any mandate section has no
+    summary-extractable material → the caller reports the derivation
+    failure and writes nothing (no empty mirror files). Frontmatter is
+    ignored.
+    """
+    body = spec_text or ""
+    if body.startswith("---"):
+        parts = body.split("---", 2)
+        if len(parts) >= 3:
+            body = parts[2].lstrip("\n")
+    lines = body.splitlines()
+    heading_indices = [i for i, ln in enumerate(lines) if ln.startswith("## ")]
+    sections: list[tuple[str, list[str]]] = []
+    for pos, idx in enumerate(heading_indices):
+        end = heading_indices[pos + 1] if pos + 1 < len(heading_indices) else len(lines)
+        heading = lines[idx][3:].strip()
+        sections.append((heading, lines[idx:end]))
+
+    parts: list[str] = []
+    for heading, chunk in sections:
+        if "executive summary" in heading.lower():
+            text = "\n".join(chunk).strip()
+            if text:
+                parts.append(text)
+            break
+    # The mandate's sections, in the mandate's order; matched by heading
+    # key so numbered variants ("## 3. Requirements") resolve identically.
+    mandate_order = [
+        "problem",
+        "scope",
+        "requirements",
+        "impact",
+        "success criteria",
+        "success-criteria table",
+        "out of scope",
+        "approach",
+    ]
+    emitted: set[str] = set()
+    for key in mandate_order:
+        for heading, chunk in sections:
+            # Numbered deck-format headings (`## 3. Requirements`) resolve
+            # to their mandate key: strip the leading enumeration, then
+            # match exactly or by containment within the heading.
+            normalized = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", heading.lower())
+            if (key not in normalized and normalized != key) or key in emitted:
+                continue
+            text = "\n".join(chunk).strip()
+            if text:
+                parts.append(text)
+                emitted.add(key)
+            break
+    if not parts:
+        content = body.strip()
+        return content or None
+    return "\n\n".join(parts)
+
+
+def _compose_mirror_body(summary: str, base: str, number: int) -> str:
+    """Compose the remote.md mirror: summary + mandated closing artifacts
+    blockquote and AI-facing pointer line (#2874 R-2, remote-body-format
+    blockquote convention; the artifacts form the ``url --artifacts`` verb
+    emits)."""
+    return (
+        summary.rstrip()
+        + "\n\n"
+        + f"> Full spec and plan artifacts: {base}/tree/{WORKTREE_BRANCH}/{number}/\n"
+        + f"> Artifacts pointer (AI-facing, branch-relative): `{number}/` "
+        + f"on the `{WORKTREE_BRANCH}` branch.\n"
+    )
+
+
+def _mirror_artifacts_base(remote_url: str, repo_path: Path) -> str | None:
+    """Browser base for the mirror's artifacts blockquote (#2874 R-2).
+
+    Composed from record metadata first — the record's ``remote_url``
+    identity minus its ``issues/{N}`` tail — falling back to the origin
+    parse the ``url`` verb uses. Returns None when neither yields a base.
+    """
+    match = re.match(
+        r"^(https?://)@?([^/]+)/(.+?)/issues/\d+/?$",
+        remote_url.strip(),
+    )
+    if match:
+        # Credentials never compose into published artifact URLs: strip
+        # the userinfo from the record-metadata form (the remote_url may
+        # carry `user:token@` against the host — behavioral-run finding
+        # B) before it reaches a remote body. (`#2874` R-2 composes from
+        # record metadata; the composed form is credential-free.)
+        host = re.sub(r"^[^/@]+@", "", match.group(2))
+        return f"{match.group(1)}{host}/{match.group(3)}"
+    return _remote_browser_base(repo_path)
+
+
+def cmd_sync_remote_body(args: argparse.Namespace) -> None:
+    """Derive {N}/remote.md — the exec-summary mirror — from {N}/spec.md
+    (.opencode#2874 R-7). One-way derivation: spec.md is the sole source;
+    the operation never writes spec.md (R-3). Idempotent on re-invocation.
+    A record without a remote body materializes no mirror file (R-8); a
+    spec with no summary-extractable material fails honestly and writes
+    nothing (no empty mirror files)."""
+    repo_name, num = _require_qualified(args.number)
+    repo_path = _resolve_and_validate_repo(repo_name)
+    # Standing mutation contract: establish the issues-data worktree before
+    # any record read or write (remediate-legacy's first-mutation pattern).
+    _ensure_worktree(repo_path=repo_path)
+    if not issue_exists(num, repo_path):
+        _not_found(num, repo_path)
+    record = get_issue_path(num, repo_path=repo_path)
+    issue_file = record / "issue.yaml"
+    remote_url = ""
+    if issue_file.exists():
+        issue = yaml_load(read_file(issue_file))
+        if isinstance(issue, dict):
+            remote_url = str(issue.get("remote_url") or "")
+    if not remote_url.strip():
+        print(
+            yaml_dump(
+                {
+                    "number": f"{repo_name}#{num}",
+                    "mirror": None,
+                    "note": "no remote body — record carries no remote_url "
+                    "identity; no mirror file materialized (#2874 R-8)",
+                }
+            )
+        )
+        return
+    spec_text = read_file(record / "spec.md")
+    summary = _extract_exec_summary(spec_text)
+    if not summary:
+        print(
+            "error: sync-remote-body: the record's spec.md carries no "
+            "summary-extractable material — derivation failed, nothing "
+            "written (the body is never a mirror source; #2874 R-7)",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    base = _mirror_artifacts_base(remote_url, repo_path)
+    if base is None:
+        print(
+            "error: sync-remote-body: the record's remote_url and the repo's "
+            "origin yield no browser base — the artifacts blockquote cannot "
+            "be composed; nothing written",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    _ensure_worktree(repo_path=repo_path)
+    mirror_path = record / "remote.md"
+    content = _compose_mirror_body(summary, base, num)
+    # Write only on drift: an unchanged derivation is byte-stable and the
+    # auto-sync commit stays empty (#2548 C1).
+    if mirror_path.exists() and mirror_path.read_bytes() == content.encode():
+        print(
+            yaml_dump(
+                {
+                    "number": f"{repo_name}#{num}",
+                    "mirror": str(mirror_path),
+                    "note": "mirror already current — no writes",
+                }
+            )
+        )
+        return
+    write_file(mirror_path, content)
+    _auto_commit(f"auto: sync remote body mirror #{repo_name}#{num}", repo_path)
+    print(
+        yaml_dump(
+            {
+                "number": f"{repo_name}#{num}",
+                "mirror": str(mirror_path),
+                "note": "mirror derived from spec.md — the remote body "
+                "writes from this mirror verbatim through the platform CLI",
+            }
+        )
+    )
 
 
 def cmd_url(args: argparse.Namespace) -> None:
@@ -3039,6 +3226,16 @@ def _add_renumber_parser(subparsers: argparse._SubParsersAction) -> None:
     p.add_argument("--to", type=str, required=True, dest="to_num")
 
 
+def _add_sync_remote_body_parser(subparsers: argparse._SubParsersAction) -> None:
+    p = subparsers.add_parser(
+        "sync-remote-body",
+        help="Derive {N}/remote.md (exec-summary mirror) from {N}/spec.md. "
+        "Flags: --number repo#N. Idempotent; no remote body → no mirror; "
+        "no extractable summary → honest failure, nothing written",
+    )
+    p.add_argument("--number", type=str, required=True, help="Qualified repo#N form")
+
+
 def _add_url_parser(subparsers: argparse._SubParsersAction) -> None:
     p = subparsers.add_parser(
         "url",
@@ -3230,6 +3427,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_link_parser(sub)
     _add_renumber_parser(sub)
     _add_url_parser(sub)
+    _add_sync_remote_body_parser(sub)
     _add_init_parser(sub)
     _add_sync_parser(sub)
     _add_sync_file_parser(sub)
@@ -3482,6 +3680,7 @@ def main() -> None:
         "link": cmd_link,
         "renumber": cmd_renumber,
         "url": cmd_url,
+        "sync-remote-body": cmd_sync_remote_body,
         "init": cmd_init,
         "sync": cmd_sync,
         "sync-file": cmd_sync_file,
