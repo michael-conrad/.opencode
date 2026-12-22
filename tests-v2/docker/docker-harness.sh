@@ -370,6 +370,10 @@ __docker_launch_run() {
     [ -n "${BEHAVIOR_SET_BARE_REMOTE:-}" ] && docker_env+=(-e "BEHAVIOR_SET_BARE_REMOTE=$BEHAVIOR_SET_BARE_REMOTE")
     [ -n "${BEHAVIOR_NEEDS_MULTI_SUBMODULES:-}" ] && docker_env+=(-e "BEHAVIOR_NEEDS_MULTI_SUBMODULES=$BEHAVIOR_NEEDS_MULTI_SUBMODULES")
     [ -n "${BEHAVIOR_SHARED_HOME:-}" ] && docker_env+=(-e "BEHAVIOR_SHARED_HOME=$BEHAVIOR_SHARED_HOME")
+    # Provider request-timeout knob (.opencode#2871): pass the operator's
+    # override through to the seeded config; unset falls back to the seed
+    # sites' own 3600 default.
+    [ -n "${BEHAVIOR_OPENCODE_TIMEOUT_SECS:-}" ] && docker_env+=(-e "BEHAVIOR_OPENCODE_TIMEOUT_SECS=$BEHAVIOR_OPENCODE_TIMEOUT_SECS")
     # Xvfb display override: --network host shares the host network namespace,
     # and Xvfb's abstract-socket listener (@/tmp/.X11-unix/X<n>) is
     # namespace-scoped — a host Xvfb on the same display number collides and
