@@ -358,6 +358,18 @@ seed_model_config() {
     # the served model; constants are the fallback.
     local model_ctx="" model_out=""
     read -r model_ctx model_out <<< "$(__model_limits)"
+    # Configurable provider request timeout (.opencode#2871, 2026-12-22): the
+    # seeded provider settings carry a bounded request/response deadline
+    # seeded from BEHAVIOR_OPENCODE_TIMEOUT_SECS (seconds, default 3600) —
+    # adequate for a 50k+ token cold prefill on the slow-queue boxes where a
+    # single large request previously exceeded the client's header-wait
+    # window (live instance, .opencode#2871 db-verified 2026-12-19/20).
+    # opencode's config schema (opencode.ai/docs/providers, fetched
+    # 2026-12-22) takes these settings in milliseconds or literal `false`;
+    # the seconds value is converted at emission. An operator sets the env to
+    # override; `false` disables the deadlines entirely.
+    local oc_timeout="${BEHAVIOR_OPENCODE_TIMEOUT_SECS:-3600}"
+    if [ "$oc_timeout" = "false" ]; then :; else oc_timeout=$((oc_timeout * 1000)); fi
 
     cat > "$TEST_HOME/.config/opencode/opencode.jsonc" << JSONC
 {
@@ -376,16 +388,14 @@ seed_model_config() {
         "baseURL": "http://localhost:11434/v1"
       },
       "settings": {
-        // Cold-prefill header-timeout fix (.opencode#2850, 2026-12-21): a
-        // cold large-context prefill (5-7 min before the first token)
-        // exceeded the client's response-header deadline, aborting the
-        // request mid-prefill (four identical provider.transport failures on
-        // 2850 scenario runs). headerTimeout:false lets the prefill run.
-        "headerTimeout": false,
-        // v2.2.5 honors the general "timeout" key, not "headerTimeout"
-        // (observed 2026-12-21, .opencode#2850): disable both so the
-        // cold-prefill deadline fix actually applies.
-        "timeout": false
+        // Cold-prefill header-timeout fix (.opencode#2850, 2026-12-21; made
+        // configurable, .opencode#2871, 2026-12-22): a cold large-context
+        // prefill (5-7 min before the first token) exceeded the client's
+        // response-header deadline, aborting the request mid-prefill. The
+        // deadline is now seeded from BEHAVIOR_OPENCODE_TIMEOUT_SECS
+        // (seconds, default 3600; ms in config; `false` disables).
+        "headerTimeout": $oc_timeout,
+        "timeout": $oc_timeout
       },
       "models": {
         // Served limits declared (.opencode#2832 follow-up, 2026-12-15): the

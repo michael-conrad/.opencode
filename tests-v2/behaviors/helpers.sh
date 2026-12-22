@@ -353,6 +353,14 @@ BEHAVIOR_MONITOR_CLASSIFY_TIMEOUT="${BEHAVIOR_MONITOR_CLASSIFY_TIMEOUT:-600}"
 # is a DISPATCH FAILURE event (not a classification); 3 consecutive failures
 # halt monitoring with a HARNESS_FAILURE-class notification.
 BEHAVIOR_MONITOR_DISPATCH_FAIL_CEILING="${BEHAVIOR_MONITOR_DISPATCH_FAIL_CEILING:-3}"
+# .opencode#2871 (2026-12-22): bounded retry-with-honest-failure. A dispatch
+# that fails in a model-path failure mode (starved-timeout-kill,
+# empty-response, unparsed-response) is retried on the same poll up to
+# BEHAVIOR_MONITOR_CLASSIFY_RETRIES times (default 2: one dispatch + up to 2
+# retries) before the consecutive-failure ceiling counts it; each attempt
+# keeps its own retry-indexed export. A parseable classification or a local
+# instrumentation failure (digest-read-failed) never retries.
+BEHAVIOR_MONITOR_CLASSIFY_RETRIES="${BEHAVIOR_MONITOR_CLASSIFY_RETRIES:-2}"
 # .opencode#2456 SC-22 (plan-06, R-21): classification-freshness bound on
 # abort suppression. A progressing classification suppresses mechanical
 # abort signals ONLY while the verdict is FRESH: the monitor re-classifies
@@ -466,17 +474,49 @@ print(json.dumps({
 CLSDIGEST
 ) || digest='{"error": "digest_read_failed"}'
 
+    # Bounded retry-with-honest-failure (.opencode#2871, 2026-12-22): a
+    # dispatch-failure mode on the slow queue is retried within this
+    # attempt before the poll's classification is declared a DISPATCH
+    # FAILURE. BEHAVIOR_MONITOR_CLASSIFY_RETRIES (default 2) bounds the
+    # retried dispatches after the first; each keeps its own honest export
+    # under a retry-indexed path, and a parseable classification ends the
+    # sequence immediately. The call site's consecutive-failure ceiling
+    # (R-13) keeps its semantics — it now counts failures not recovered
+    # within an attempt.
+    local cls_max_retries="${BEHAVIOR_MONITOR_CLASSIFY_RETRIES:-2}"
+    local retry=0
+    while :; do
     # Lightweight classifier test home: fresh XDG-isolated home per dispatch so
     # the classifier session DB is its OWN (separate dispatch — its export can
     # never be byte-identical to the monitored run's session.yaml).
     local cls_home="$PARENT_REPO_DIR/tmp/classifier-home-$(date +%Y%m%d-%H%M%S)-${poll}-$$"
     mkdir -p "$cls_home/.config/opencode" "$cls_home/workdir" "$cls_home/.cache" "$cls_home/.local/share" "$cls_home/.local/state"
+    # V2 managed-service isolation (.opencode#2717 companion; .opencode#2871
+    # discovery fix, 2026-12-22): the classifier's own opencode service must
+    # bind a unique port — the production desktop service holds the channel
+    # default (49374) on the host, so an unseeded classifier home dead-ends
+    # pre-model (observed on the first 2871 GREEN run: all dispatches exited
+    # on `Managed service port 49374 ... already in use`). The CLI-correct
+    # writer is preferred; the direct write is the no-binary fallback.
+    local __svc_port=$((49400 + (RANDOM % 600)))
+    if command -v opencode >/dev/null 2>&1; then
+        HOME="$cls_home" XDG_CONFIG_HOME="$cls_home/.config" XDG_STATE_HOME="$cls_home/.local/state" \
+            opencode service set port "$__svc_port" >/dev/null 2>&1 || true
+    fi
+    printf '{"port": %s}\n' "$__svc_port" > "$cls_home/.config/opencode/service.json"
     local bare="${model#ollama/}"
     # Served context/output limits for the seeded model entry (.opencode#2832
     # follow-up, 2026-12-15): the classifier's own sessions run against the
     # same served window, and an entry without limits never compacts.
     local model_ctx="" model_out=""
     read -r model_ctx model_out <<< "$(__model_limits)"
+    # Configurable provider request timeout (.opencode#2871, 2026-12-22):
+    # the classifier's own dispatches run against the same seeded deadline
+    # the monitored run's home carries — BEHAVIOR_OPENCODE_TIMEOUT_SECS
+    # (seconds, default 3600; the config takes milliseconds per
+    # opencode.ai/docs/providers, fetched 2026-12-22; `false` disables).
+    local oc_timeout="${BEHAVIOR_OPENCODE_TIMEOUT_SECS:-3600}"
+    if [ "$oc_timeout" = "false" ]; then :; else oc_timeout=$((oc_timeout * 1000)); fi
     cat > "$cls_home/.config/opencode/opencode.jsonc" <<JSONC
 {
   "\$schema": "https://opencode.ai/config.json",
@@ -494,16 +534,12 @@ CLSDIGEST
         "baseURL": "http://localhost:11434/v1"
       },
       "settings": {
-        // Cold-prefill header-timeout fix (.opencode#2850, 2026-12-21): a
-        // cold large-context prefill (5-7 min before the first token)
-        // exceeded the client's response-header deadline, aborting the
-        // request mid-prefill (four identical provider.transport failures on
-        // 2850 scenario runs). headerTimeout:false lets the prefill run.
-        "headerTimeout": false,
-        // v2.2.5 honors the general "timeout" key, not "headerTimeout"
-        // (observed 2026-12-21, .opencode#2850): disable both so the
-        // cold-prefill deadline fix actually applies.
-        "timeout": false
+        // Cold-prefill header-timeout fix (.opencode#2850, 2026-12-21; made
+        // configurable, .opencode#2871, 2026-12-22): deadline seeded from
+        // BEHAVIOR_OPENCODE_TIMEOUT_SECS (seconds, default 3600; ms in
+        // config; `false` disables) — same knob as the monitored run's home.
+        "headerTimeout": $oc_timeout,
+        "timeout": $oc_timeout
       },
       "models": {
         // Served limits declared (.opencode#2832 follow-up, 2026-12-15): the
@@ -611,13 +647,14 @@ CLSPROMPT
 
     # Persist the classifier's OWN session export to the canonical staging
     # path (last dispatch of the attempt wins = final classified state) plus a
-    # per-dispatch audit copy. Reuses the harness exporter via a TEST_HOME
-    # marker file (the classifier home is known by construction — no stdout/
-    # stderr grep of the monitored run's output).
-    local staging_yaml="$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}.yaml"
+    # per-dispatch audit copy indexed by retry so later attempts never
+    # overwrite earlier ones (.opencode#2871). Reuses the harness exporter via
+    # a TEST_HOME marker file (the classifier home is known by construction —
+    # no stdout/stderr grep of the monitored run's output).
+    local staging_yaml="$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}-r${retry}.yaml"
     mkdir -p "$(dirname "$staging_yaml")"
     __export_sqlite_to_yaml "$staging_yaml" "" "$cls_home/test-home-marker.txt" || true
-    cp "$staging_yaml" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}-poll${poll}.yaml" 2>/dev/null || true
+    cp "$staging_yaml" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}-r${retry}-poll${poll}.yaml" 2>/dev/null || true
 
     local classification_value=""
     classification_value=$(grep -oE 'progressing-directionally|off-track|undetermined' "$cls_stdout" 2>/dev/null | head -1 || true)
@@ -627,8 +664,8 @@ CLSPROMPT
     # disposable home would otherwise destroy the raw response evidence the
     # recorded failure mode refers to.
     if [ -z "$classification_value" ]; then
-        cp "$cls_stdout" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-attempt${attempt}-poll${poll}.stdout.log" 2>/dev/null || true
-        cp "$cls_stderr" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-attempt${attempt}-poll${poll}.stderr.log" 2>/dev/null || true
+        cp "$cls_stdout" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-attempt${attempt}-r${retry}-poll${poll}.stdout.log" 2>/dev/null || true
+        cp "$cls_stderr" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-attempt${attempt}-r${retry}-poll${poll}.stderr.log" 2>/dev/null || true
     fi
 
     # R-13 failure-mode classification for the poll-evidence record.
@@ -650,6 +687,26 @@ CLSPROMPT
     if ! grep -q "source_db: MISSING" "$staging_yaml" 2>/dev/null; then
         rm -rf "$cls_home"
     fi
+
+    # Retry policy (.opencode#2871): dispatch-failure modes of the model path
+    # only — a parseable classification or a local instrumentation failure
+    # (digest-read-failed) never retries; when the retries are exhausted the
+    # last honest failure mode stands, annotated with the retries performed.
+    if [ -n "$classification_value" ] \
+        || [ "$fail_mode" = "digest-read-failed" ] \
+        || [ "$retry" -ge "$cls_max_retries" ]; then
+        break
+    fi
+    retry=$((retry + 1))
+    done
+    if [ "$retry" -gt 0 ]; then
+        fail_mode="${fail_mode}+retried${retry}"
+    fi
+    # Canonical alias (.opencode#2871): the call-site evidence pointers name
+    # the unsuffixed attempt path (last-dispatch-wins semantics); restore the
+    # alias from the final attempt so the recorded pointers resolve.
+    cp "$staging_yaml" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}.yaml" 2>/dev/null || true
+    cp "$staging_yaml" "$BEHAVIOR_LOG_DIR/$scenario_name/classifier-session-attempt${attempt}-poll${poll}.yaml" 2>/dev/null || true
 
     echo "${classification_value}|${fail_mode}"
 }
