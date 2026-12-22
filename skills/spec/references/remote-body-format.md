@@ -21,9 +21,14 @@ fact-decidable, no issue-type taxonomy.
 The remote body is a **fuller but still exec summary-style** document —
 self-sufficient, so a developer reading only the remote body can
 understand and judge the spec or issue without opening the local store.
-It is not a two-line pointer, and it is not a mirror of the local spec:
-the full agent-ingest detail (exhaustive traceability, edge cases,
-evidence) stays local-authoritative in `.issues/{N}/`.
+It is not a two-line pointer: the full agent-ingest detail (exhaustive
+traceability, edge cases, evidence) stays local-authoritative in
+`.issues/{N}/`. What the body shares with the local record is its
+derivation chain: the body is written from the record's `remote.md`
+exec-summary mirror, which is derived from `spec.md` (`.opencode#2874`) —
+the summary never flows upstream, and a regenerated mirror overwrites
+remote-side body content edited since the last pass because the body is
+a derived summary, never the authority.
 
 ## Universal minimum — every folder-backed filing
 
@@ -93,8 +98,12 @@ link, present at filing and reconciled on every remote-body edit:
   `plan.md` artifact, or work-conversion content — reconciles that remote
   body in the **same workflow**, through the platform CLI's in-place body
   edit: the mechanics the `issues` card's post-create reconciliation
-  route owns. Routing the correction through comments is prohibited. The
-  binding is to the workflow's artifact state — where a validation loop
+  route owns. Routing the correction through comments is prohibited.
+  Reconciliation runs **through the mirror** (.opencode#2874): the
+  revision first regenerates the record's `remote.md` from the revised
+  spec via `local-issues sync-remote-body`, then the body edit writes the
+  regenerated mirror verbatim through the platform CLI. The binding is
+  to the workflow's artifact state — where a validation loop
   revises an artifact across iterations, the loop reconciles from its
   final artifact content; intermediate reconciliations are permitted, not
   required. The trigger binds where a local-authoritative record exists.
@@ -125,3 +134,42 @@ and artifact subdirectories (plan, research, designs, audit as the work
 produces them), consistent with the `local-issues-cli.md` store
 semantics. `.issues/{N}/spec.md` remains the authoritative full spec;
 the remote body is a structured summary of it.
+
+## The `remote.md` exec-summary mirror (.opencode#2874)
+
+For folder-backed tickets with a remote body, the record set carries one
+more derived artifact: `remote.md`, the exec-summary mirror. The
+derivation chain runs one way — `spec.md` (sole authority) → `remote.md`
+(the exec summary extracted from it) → the remote issue body (written
+from the mirror verbatim through the platform CLI per the `gh-cli`/`gb-cli`
+cards).
+
+- **The mirror is maintained by the tool**: `local-issues
+  sync-remote-body --number repo#N` derives `{N}/remote.md` from
+  `{N}/spec.md`, idempotently, composing the mandated closing artifacts
+  blockquote and pointer line from record metadata; a spec with no
+  summary-extractable material fails honestly and writes nothing, and a
+  record without a remote body gains no mirror. The derivation composes
+  the mandate's sections — the Universal minimum and the spec-filing
+  extension bullets above — as the record's own `spec.md` carries them,
+  in the mandate's order: never a single-section slice, never a
+  fabricated section the spec lacks. The composed artifacts URL is
+  credential-free: record metadata that carries embedded
+  ``user:token@`` userinfo never reaches a published body. Regeneration
+  is the mirror's authority model: the next derived pass overwrites any
+  mirror-body content revised outside the derivation, so conformance
+  repairs land in the derivation (verb or spec), never in a
+  hand-authored mirror a subsequent pass would clobber.
+- **The summary never overrides the spec** (R-3): no step writes
+  `spec.md` from the mirror or from a remote body over an existing spec.
+  The sole exception: a worked record holding summary material but no
+  `spec.md` gets its spec recreated from that material in the same
+  workflow, with reconstruction provenance and the detail the material
+  did not carry named (R-4) — then the mirror and the body derive from
+  the recreated spec by the chain when the record is open; on a closed
+  record the recreation is recorded and the derivation legs wait for the
+  record's next worked touch.
+- **Lazy backfill** (R-6): the mirror is derived when the workflow works
+  an open ticket whose record lacks `remote.md` while `spec.md` exists —
+  the same touch derives the mirror and reconciles the body. Records the
+  workflow does not touch gain no mirror; no bulk or sweep backfill.

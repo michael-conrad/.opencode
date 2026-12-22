@@ -59,6 +59,15 @@ the file ships with the deck to every mount.
   `opencode-config#2543` are distinct issues; the qualified form disambiguates.
 - Issue directories are `{N}/` holding `issue.yaml`, `comments.yaml`,
   `links.yaml`, `spec.md`, plus artifact subdirectories.
+- For folder-backed records with a remote identity, the record set
+  carries **`remote.md`** — the exec-summary mirror derived from
+  `spec.md` via `local-issues sync-remote-body --number repo#N`
+  (.opencode#2874): one-way derivation (`spec.md` → `remote.md` → the
+  remote body), idempotent; the summary never overrides the spec; a
+  record without a remote body gains no mirror, and a spec with no
+  summary-extractable material fails honestly with nothing written.
+  Record-set semantics defer to the
+  [remote-body-format reference](../../../skills/spec/references/remote-body-format.md).
 - YAML validation taxonomy: `malformed-frontmatter`, `invalid-yaml`,
   `schema-violation` — canonical three files get schema checks, other YAML in
   the directory tree is parse-validated. On tracker-host stores the
