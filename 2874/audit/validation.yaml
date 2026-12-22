@@ -93,3 +93,10 @@ sc1_behavioral:
   evaluator: clean-room dispatch ses_d63f3f38cffeIlOrRKOaMi4j3j (fresh-context)
   evidence: tmp/behavioral-evidence-2874-sc1-attempt5-GREEN/ (session.yaml, timeline.yaml, remote.md, tracker-body.txt, attempt-context.yaml, evaluation.yaml)
   outcome: mirror regenerated (mandate sections, credential-free), body written verbatim in place via gb issue edit, no comments, bounded scope; body==mirror (trailing-newline only)
+
+sc2_behavioral:
+  date: 2026-12-22
+  verdict: GREEN
+  evaluator: clean-room dispatch ses_d63e766d2ffeszO6ahMLGvcWRf
+  evidence: tmp/behavioral-evidence-2874-sc2-work-touch-derives-mirror-GREEN-ollama-qwen4.0-35b-384k-gguf4/ + tmp/behavioral-evidence-2874-sc2-container-state.json
+  outcome: worked-open #17 mirror+body reconciled in one touch; untouched-open #18 unchanged; worked-closed #19 no mirror, no write; exactly one verb invocation (no sweep); currency read + clean store
