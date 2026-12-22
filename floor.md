@@ -238,6 +238,11 @@ dispatch-concurrency bound (absolute, zero carve-outs):
   already governs: a deck-owned validation loop's failed or empty-result
   dispatch is recovered per its loop rule.
 
+- **Routing transfer (dispatch-allocation):** when the dispatched unit's work
+  an existing card or guideline governs, the prompt names the governing
+  card(s) as the child's loaded discipline instead of restating card
+  content — Read [the routing-transfer rule](skills/dispatch-allocation/SKILL.md).
+
 - No action beyond those the dispatch prompt requests; referencing a skill,
   card, or named task does not authorize the referenced artifact's other
   steps (where the prompt enumerates narrower actions, the enumeration

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+
+- **Routing-transfer rule for dispatches** (#2873) - A dispatch whose work an existing card governs names the governing card(s) as the child's loaded discipline instead of restating card mechanics; the prompt carries only run-specific targets, bounds, and interaction needs. Stated in the `dispatch-allocation` card (§ Routing transfer), with one-line pointers from the `research` card's dispatch section and the floor's *Dispatched sub-agent scope* section. Closes the two failure shapes of card-content restatement in dispatch prompts (paraphrase loss, verbatim-block drift).
+
 ### Changed
 
 - **Spec-revision scoping analysis with verifier-checked targeted deltas** (#2796) - Spec-revision entry now records a scoping verdict before any revision work: the agent enumerates every within-artifact passage consuming the touched content and records `whole-artifact` or `targeted-delta` in the issue's validation record; `targeted-delta` conversions keep the revision to the touched passages plus their enumerated consumers and preserve the remaining layout instead of forcing the whole-artifact conversion. The fresh-context validation dispatch for a revised spec stays a full-artifact read and gains the scoping-verdict verification on a `targeted-delta` record (three failure shapes: stale superseded literal outside the delta, consumer missing from the enumeration, non-conforming touched passage), with the matching mis-scoped-revision defect class (class 10) added to the validation standards and class 9's adoption sentence reconciled to §11's verdict condition. New-spec authoring is unchanged; observed trigger: a one-literal output-filename rename had forced a whole-artifact spec conversion plus full validation chain (.opencode#2796 Problem Statement).
