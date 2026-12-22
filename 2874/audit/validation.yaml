@@ -84,3 +84,12 @@ spec:
 
 
 
+
+sc1_behavioral:
+  date: 2026-12-22
+  attempt: 5
+  runs_history: [1,2,3,4 environmental/derivation-defect findings -> plan-revision-2 + remediation d17e34bd9; credential pre-supply 39aa2b694; staging force-push 47a1ed97a]
+  verdict: GREEN
+  evaluator: clean-room dispatch ses_d63f3f38cffeIlOrRKOaMi4j3j (fresh-context)
+  evidence: tmp/behavioral-evidence-2874-sc1-attempt5-GREEN/ (session.yaml, timeline.yaml, remote.md, tracker-body.txt, attempt-context.yaml, evaluation.yaml)
+  outcome: mirror regenerated (mandate sections, credential-free), body written verbatim in place via gb issue edit, no comments, bounded scope; body==mirror (trailing-newline only)
