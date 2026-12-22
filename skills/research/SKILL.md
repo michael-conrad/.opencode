@@ -29,7 +29,10 @@ provenance: AI-authored, .opencode#2490; explore/general class mapping, .opencod
    (non-research-classified) sessions: search-result pages and
    wall-encountered fetches route through the card's posture matrix, not
    around it. Direct API calls remain appropriate for clean JSON
-   endpoints (search/metadata APIs responding without a wall).
+   endpoints (search/metadata APIs responding without a wall). **Routing
+   transfer:** a dispatch whose work an existing card governs names that card
+   as the child's loaded discipline rather than restating its mechanics — Read
+   [the routing-transfer rule](../dispatch-allocation/SKILL.md).
 3. **Every finding carries its source** (URL, date) and an honest confidence
    level. Gaps are stated, not papered over.
 4. **Live verification.** Facts about the world, tools, or APIs are checked

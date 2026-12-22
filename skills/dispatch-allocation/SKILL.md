@@ -131,6 +131,18 @@ The stated-limitation pattern — unexecuted work presented as a limitation
 beside the findings — is superseded: no prompt content any deck card governs
 carries it.
 
+## Routing transfer
+
+When the dispatched unit's work is governed by an existing card or guideline,
+the prompt names the governing surface(s) as the child's loaded discipline —
+in the `Read [Text](path)` form — scoped to the dispatched work. The prompt
+carries only run-specific content: targets, bounds, and interaction needs.
+Card mechanics are never restated in the prompt — a fresh-context child loads
+the named card at full fidelity. The restatement failure shapes this replaces:
+a paraphrase that silently loses the card's specifics, and a near-verbatim
+block copied run-to-run that drifts from the card it mirrors. Judgment owns the
+naming decision — this is intent-decidable; no mechanism enforces it.
+
 ## Chains
 
 Multi-part work — phases, stages, per-part requirements — takes one part per
