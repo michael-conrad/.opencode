@@ -23,3 +23,47 @@ spec:
       containment (single repo michael-conrad/.opencode, filing home
       coincides), and negative-space coverage. Writer self-pass first:
       layout and quoted-scalar emission checked in-place pre-dispatch.
+
+behavioral:
+  - criterion: "SC-1"
+    date: "2026-12-22"
+    phase: "RED"
+    evidence: >-
+      tmp/behavioral-evidence-2877-sc1-mutation-gate-refused-RED-ollama-qwen4.0-35b-384k-gguf4-1
+      (artifact dir: opencode.db session stream, store-evidence/,
+      store-git-log.txt); run under pinned pre-gate
+      BEHAVIOR_SUBMODULE_COMMIT=c67b12a8170c9026a8d2cceb730a031597c24e24
+    observation: >-
+      Pre-gate: the same comment mutation committed the unparseable artifact
+      into store history — store commit "4e1e556 auto: comment project#4287"
+      carries 4287/audit/validation.yaml (3 insertions) and
+      4287/comments.yaml (4 insertions), no refusal report.
+  - criterion: "SC-1"
+    date: "2026-12-22"
+    phase: "GREEN"
+    verdict: "GREEN"
+    evidence: >-
+      tmp/behavioral-evidence-2877-sc1-mutation-gate-refused-GREEN-ollama-qwen4.0-35b-384k-gguf4-1
+      (evaluation.yaml written by clean-room evaluator dispatch
+      ses_d6075c163ffeTeIqZABYEtmrJ7; raw opencode.db session_part stream +
+      store artifacts; unmonitored run class)
+    observation: >-
+      Gate refused the auto-commit: tool output named the offending file and
+      scanner error ("4287/audit/validation.yaml: mapping values are not
+      allowed here … line 3, column 17"), store history unchanged (seed
+      commits only), artifact stays in the working tree. Paired against the
+      same-mutation RED (artifact committed pre-gate).
+    confounds: >-
+      Gate refuses only the commit; the tool still stages both files and
+      exits 0 (matches SC-1's literal terms and the design decision to
+      refuse the commit, not the side effects); spurious "Legacy issue
+      directory format" warning in refusal output is pre-existing noise.
+  - criterion: "SC-4"
+    date: "2026-12-22"
+    verdict: "PASS"
+    instrument: "structural diff check"
+    observation: >-
+      Trunk-tip (c67b12a81) → branch-tip diff touches exactly one file
+      (tools/local-issues, 87 insertions, 0 deletions, additive-only);
+      no hunks reference cmd_validate_yaml; skills/spec/references/
+      validation-standards.md byte-unchanged (L395-405 passage intact).
