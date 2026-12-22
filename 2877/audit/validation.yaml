@@ -99,3 +99,23 @@ behavioral:
       tool parts carry empty state.output in the db export — refusal text
       evidenced from the parallel stdout.log capture; seeded artifact
       staged-but-uncommitted after refusal is the designed gate behavior.
+  - criterion: "SC-3"
+    date: "2026-12-22"
+    phase: "GREEN"
+    verdict: "GREEN"
+    evidence: >-
+      tmp/behavioral-evidence-2877-sc3-parseable-commits-GREEN-ollama-qwen4.0-35b-384k-gguf4
+      (evaluation.yaml by clean-room evaluator dispatch
+      ses_d604f10cbffeBpaa6ri3g7aYkP; raw opencode.db + store captures;
+      unmonitored run class)
+    observation: >-
+      Comment mutation with the well-formed artifact pending: commit landed
+      ("11ac948 auto: comment project#4287", carrying 4287/audit/
+      validation.yaml 5 insertions + 4287/comments.yaml 4 insertions),
+      committed blob parses cleanly under yaml.safe_load, working tree
+      clean after, zero gate/refusal/integrity text anywhere in the
+      session stream — silent pass. Confounds: the legacy-format warning is
+      pre-existing (present in all sibling run stdout logs, not gate
+      output); first qualifier attempt (fixture-proj#4287) failed with
+      "repo not found" before the corrected project#4287 — an agent
+      qualifier error, not gate friction.
