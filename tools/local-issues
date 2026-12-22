@@ -1228,6 +1228,60 @@ def _push_issues_branch(repo_path: Path | None = None) -> None:
         print(f"warn: failed to push issues branch: {e}", file=sys.stderr)
 
 
+# Emitted-YAML integrity gate (#2877 R-1/R-2): a staged store diff whose
+# YAML artifacts do not safe-load is never committed — the artifact stays in
+# the working tree for the authoring session to repair and retry.
+STAGED_YAML_GATE_FAILURE = "yaml_gate_refused"
+
+
+def _staged_yaml_scanner_errors(issues_git_dir: str) -> list[tuple[str, str]]:
+    """Parse-validate the staged store diff's YAML artifacts (#2877 R-1).
+
+    Returns a list of (path, scanner_problem) for every staged (added,
+    copied, modified, renamed) ``.yaml``/``.yml`` artifact whose full
+    content fails to ``yaml.safe_load`` — the same loader the store
+    validator's SC-05 scan uses, so the scanner's embedded-``key:``-pattern
+    detection is inherited. Deletions are outside the gate: a staged
+    removal of a YAML record commits as before. ``--diff-filter`` selects
+    content-bearing stages only; a deleted path never lands in a file's
+    read.
+    """
+    result = subprocess.run(
+        [
+            "git", "-C", issues_git_dir,
+            "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR",
+        ],
+        capture_output=True, text=True, timeout=15,
+    )
+    if result.returncode != 0:
+        return []
+    errors: list[tuple[str, str]] = []
+    for rel_path in result.stdout.split("\0"):
+        if not rel_path or not rel_path.lower().endswith((".yaml", ".yml")):
+            continue
+        source = (Path(issues_git_dir) / rel_path).read_bytes()
+        try:
+            yaml.safe_load(source)
+        except yaml.YAMLError as exc:
+            errors.append((rel_path, str(exc).strip()))
+    return errors
+
+
+def _report_yaml_gate_refusal(
+    issues_git_dir: str, errors: list[tuple[str, str]]
+) -> None:
+    """Report every gate failure in one refusal (#2877 §9 single retry cycle)."""
+    print(
+        "error: yaml integrity gate refused commit "
+        f"({issues_git_dir}): unparseable YAML artifacts in the staged "
+        "store diff — repair and retry; the artifacts stay in the "
+        "working tree",
+        file=sys.stderr,
+    )
+    for rel_path, problem in errors:
+        print(f"  {rel_path}: {problem}", file=sys.stderr)
+
+
 def _stage_issues_changes(root: Path) -> bool:
     """Stage all changes in the issues worktree. Returns True if there were changes."""
     issues_git_dir = str(root / ISSUES_DIR)
@@ -1288,6 +1342,7 @@ TRANSIENT_GIT_MARKERS = (
 SYNC_FAILURE_STATUSES = (
     "add_failed",
     "commit_failed",
+    "yaml_gate_refused",
     "push_failed",
     "conflict",
     "timeout",
@@ -1359,6 +1414,11 @@ def _auto_commit(message: str = "", repo_path: Path | None = None) -> None:
         return
     try:
         if not _stage_issues_changes(root):
+            return
+        issues_git_dir = str(root / ISSUES_DIR)
+        gate_errors = _staged_yaml_scanner_errors(issues_git_dir)
+        if gate_errors:
+            _report_yaml_gate_refusal(issues_git_dir, gate_errors)
             return
         msg_local = message or "auto: update issue"
         _commit_issues_changes(root, msg_local)
@@ -2678,6 +2738,20 @@ def _fetch_issues_branch(issues_dir: Path) -> dict | None:
     )
     if add.returncode != 0:
         return {"status": "add_failed", "add_result": add.stderr.strip()}
+    # Emitted-YAML integrity gate (#2877 R-2): the bare sync's commit step
+    # refuses a staged store diff whose YAML artifacts do not parse —
+    # nothing is committed, nothing is pushed, and the refusal is carried
+    # out as a sync failure status so the report and the exit gate name it.
+    gate_errors = _staged_yaml_scanner_errors(str(issues_dir))
+    if gate_errors:
+        _report_yaml_gate_refusal(str(issues_dir), gate_errors)
+        return {
+            "status": STAGED_YAML_GATE_FAILURE,
+            "gate_refused": [
+                {"file": rel, "scanner_error": problem}
+                for rel, problem in gate_errors
+            ],
+        }
     commit = subprocess.run(
         ["git", "-C", str(issues_dir), "commit", "--allow-empty", "-m", "auto: sync"],
         capture_output=True,
@@ -2991,6 +3065,19 @@ def _sync_file_in_worktree(
     )
     if add.returncode != 0:
         return {"status": "add_failed", "stderr": add.stderr.strip(), "file": rel_path}
+
+    # Emitted-YAML integrity gate (#2877 R-2): sync-file refuses the same
+    # staged-artifact class — nothing committed, nothing pushed.
+    gate_errors = _staged_yaml_scanner_errors(git_dir)
+    if gate_errors:
+        _report_yaml_gate_refusal(git_dir, gate_errors)
+        return {
+            "status": STAGED_YAML_GATE_FAILURE,
+            "gate_refused": [
+                {"file": r, "scanner_error": p} for r, p in gate_errors
+            ],
+            "file": rel_path,
+        }
 
     # git commit
     msg = message or f"auto: sync {rel_path}"
