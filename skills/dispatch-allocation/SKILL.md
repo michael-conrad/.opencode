@@ -138,7 +138,9 @@ the prompt names the governing surface(s) as the child's loaded discipline —
 in the `Read [Text](path)` form — scoped to the dispatched work. The prompt
 carries only run-specific content: targets, bounds, and interaction needs.
 Card mechanics are never restated in the prompt — a fresh-context child loads
-the named card at full fidelity. The restatement failure shapes this replaces:
+the named card at full fidelity. The prompt's named-card set also includes the
+owning card of any mandated posture the dispatched work carries — for example,
+browser-first work names the playwright-cli card. The restatement failure shapes this replaces:
 a paraphrase that silently loses the card's specifics, and a near-verbatim
 block copied run-to-run that drifts from the card it mirrors. Judgment owns the
 naming decision — this is intent-decidable; no mechanism enforces it.
