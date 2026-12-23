@@ -29,7 +29,13 @@ provenance: AI-authored, .opencode#2490; explore/general class mapping, .opencod
    (non-research-classified) sessions: search-result pages and
    wall-encountered fetches route through the card's posture matrix, not
    around it. Direct API calls remain appropriate for clean JSON
-   endpoints (search/metadata APIs responding without a wall). **Routing
+   endpoints (search/metadata APIs responding without a wall). **Dispatch
+   binding:** a research-class dispatch prompt names the research card and
+   the playwright-cli card as the child's loaded research-surface
+   discipline, in the Read form, stating browser-first as the fetch
+   posture, with raw/page fetching reserved for the clean JSON endpoints
+   the carve-out above permits — a prompt carrying fetch instructions
+   without that naming is the defect form. **Routing
    transfer:** a dispatch whose work an existing card governs names that card
    as the child's loaded discipline rather than restating its mechanics — Read
    [the routing-transfer rule](../dispatch-allocation/SKILL.md).
