@@ -24,7 +24,7 @@
 ## 2. Not Included
 
 - **Always-injected floor content** — the binding is card-scoped dispatch doctrine; the floor admits only pre-dispatch decision content (admission gate §8).
-- **Description/frontmatter trigger changes on either card** — the router already catches both loading classes (#2746, #2873 descriptions); the incident failure was prompt-carried transfer, not description undertriggering.
+- **Description/frontmatter trigger changes on either card** — the router already catches both loading classes, per this spec's dated reads of both current card descriptions (§7 rows 2–3); the incident failure was prompt-carried transfer, not description undertriggering.
 - **Scripted/keyword enforcement of the naming decision** — intent-decidable; static checks on intent prohibited.
 - **Research card rewrites beyond the browser-first paragraph; dispatch-allocation rewrites beyond the routing-transfer rule.**
 - **Behavioral change to the playwright-cli card itself** — its posture matrix is not the defect target and stays untouched.

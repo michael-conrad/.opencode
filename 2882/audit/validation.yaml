@@ -1,0 +1,22 @@
+# (YAML)
+spec:
+  - round: 1
+    date: 2026-12-23
+    verdict: FAIL
+    findings:
+      - class: cross-reference sufficiency
+        classification: finding
+        detail: >-
+          "Not Included" bullet 1 attributed the two cards' current description
+          trigger text to the deliveries of .opencode#2746 and .opencode#2873 —
+          a sourced claim those records do not support (the records were cited
+          from titles and statuses only, per the spec's own documentation
+          source row).
+        remediation: >-
+          Re-grounded the description-currency claim on the spec's dated reads
+          of the two current card descriptions (section 7 rows 2 through 3);
+          no requirement, criterion, or other passage touched.
+    adjudication_note: >-
+      Reviewer classified the observation as a factual-accuracy defect,
+      non-load-bearing for implementation; remediation scoped to the one
+      parenthetical, as directed.
