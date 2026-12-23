@@ -1,9 +1,10 @@
 title: '[BUG] sync-remote-body derives a mirror missing the Universal-minimum Scope
   and Impact sections'
-status: open
-labels:
-- needs-approval
+status: closed
+labels: []
 body: ''
 created_at: '2026-12-23T04:01:49+00:00'
-updated_at: '2026-12-23T04:02:00+00:00'
+updated_at: '2026-12-23T05:51:13+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2880
+closed_at: '2026-12-23T05:51:13+00:00'
+close_reason: completed
