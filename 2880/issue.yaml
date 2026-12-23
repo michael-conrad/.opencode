@@ -1,0 +1,8 @@
+title: '[BUG] sync-remote-body derives a mirror missing the Universal-minimum Scope
+  and Impact sections'
+status: open
+labels:
+- needs-approval
+body: ''
+created_at: '2026-12-23T04:01:49+00:00'
+updated_at: '2026-12-23T04:01:49+00:00'
