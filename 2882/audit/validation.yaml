@@ -20,3 +20,26 @@ spec:
       Reviewer classified the observation as a factual-accuracy defect,
       non-load-bearing for implementation; remediation scoped to the one
       parenthetical, as directed.
+  - round: 2
+    date: 2026-12-23
+    verdict: FAIL
+    findings:
+      - class: gap analysis
+        classification: finding
+        detail: >-
+          R-4's content-side conjuncts (dispatch-gate boilerplate,
+          completion-economy additions, mechanism-enforcement language) could
+          arrive inside the amended passages with no failing check: SC-4's
+          file-and-passage-scope diff could not fail on in-passage excess, and
+          SC-1/SC-2 are presence-only. The completion gate could therefore
+          pass an R-4-violating deliverable.
+        remediation: >-
+          SC-4 extended per the reviewer's direction: its criterion and
+          instrument now also verify the added in-passage content is exactly
+          what R-1/R-2 specify (bounded read against the three content-side
+          conjuncts), making SC-4 the absence evidence for all four R-4
+          conjuncts; no other passage touched.
+    adjudication_note: >-
+      Round-1 class verified fully remediated with no residue. All proactive
+      checks resolved YES by the reviewer.
+
