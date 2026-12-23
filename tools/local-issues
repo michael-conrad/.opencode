@@ -2548,29 +2548,44 @@ def _extract_exec_summary(spec_text: str) -> str | None:
             break
     # The mandate's sections, in the mandate's order; matched by heading
     # key so numbered variants ("## 3. Requirements") resolve identically.
-    mandate_order = [
-        "problem",
-        "scope",
-        "requirements",
-        "impact",
-        "success criteria",
-        "success-criteria table",
-        "out of scope",
-        "approach",
+    # Each slot carries the spec-vocabulary variants its heading words by
+    # (.opencode#2880): the spec structure standard names the Scope slot's
+    # content `## 2. Not Included` and the Impact slot's `## 8. Cost Frame`
+    # — numbered vocabulary the bare universal-minimum keys miss. First
+    # match in document order wins per slot; missing sections are never
+    # fabricated.
+    mandate_slots: list[tuple[str, tuple[str, ...]]] = [
+        ("problem", ("problem",)),
+        ("scope", ("scope", "not included")),
+        ("requirements", ("requirements",)),
+        ("impact", ("cost frame", "impact")),
+        ("success criteria", ("success criteria",)),
+        (
+            "success-criteria table",
+            ("success-criteria table", "success criteria table"),
+        ),
+        ("out of scope", ("out of scope",)),
+        ("approach", ("approach",)),
     ]
     emitted: set[str] = set()
-    for key in mandate_order:
-        for heading, chunk in sections:
+    emitted_sections: set[int] = set()
+    for slot_key, variants in mandate_slots:
+        if slot_key in emitted:
+            continue
+        for pos, (heading, chunk) in enumerate(sections):
+            if pos in emitted_sections:
+                continue
             # Numbered deck-format headings (`## 3. Requirements`) resolve
-            # to their mandate key: strip the leading enumeration, then
-            # match exactly or by containment within the heading.
+            # to their mandate slot: strip the leading enumeration, then
+            # match the section against the slot's vocabulary variants.
             normalized = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", heading.lower())
-            if (key not in normalized and normalized != key) or key in emitted:
+            if not any(variant in normalized for variant in variants):
                 continue
             text = "\n".join(chunk).strip()
             if text:
                 parts.append(text)
-                emitted.add(key)
+                emitted.add(slot_key)
+                emitted_sections.add(pos)
             break
     if not parts:
         content = body.strip()

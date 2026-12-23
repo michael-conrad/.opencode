@@ -348,6 +348,111 @@ Rewriting the assembler.
     assert "Consumers of the assembly path" in content, "Impact section body absent"
 
 
+def test_numbered_scope_and_impact_slots_compose_from_not_included_and_cost_frame(sandbox):
+    """RED (.opencode#2880): a numbered-vocabulary spec carries its
+    Scope-slot content as `## 2. Not Included` and its Impact-slot content
+    as `## 8. Cost Frame` (the spec structure standard's own heading
+    vocabulary); the mandate matcher must compose both into the mirror —
+    a three-section mirror (preamble, Requirements, Success criteria)
+    drops the Universal-minimum Scope and Impact sections."""
+    root, repo = sandbox
+    (repo / ".issues" / "7" / "spec.md").write_text(
+        """# [SPEC] Fixture fix
+
+## 1. Intent and Executive Summary
+
+**Problem Statement** The fixture is broken and the break matters because
+consumers depend on it working.
+
+## 2. Not Included
+
+Rewriting the assembler is not part of this change.
+
+## 3. Requirements
+
+- **R-1** (SHALL) The fixture assembles successfully.
+
+## 4. Success criteria
+
+| ID | Criterion | Class | Instrument |
+|---|---|---|---|
+| SC-1 | assembles | structural | build log |
+
+## 8. Cost Frame
+
+Running the SC-1 check costs one build; skipping it risks shipping the broken
+assembly.
+"""
+    )
+    result = _run(root, "sync-remote-body", "--number", "workspace#7")
+    assert result.returncode == 0, result.stderr
+    mirror = repo / ".issues" / "7" / "remote.md"
+    assert mirror.is_file(), "mirror not written"
+    content = mirror.read_text()
+    assert "## 2. Not Included" in content, (
+        "Scope-slot section (Not Included) absent from the mirror"
+    )
+    assert "## 8. Cost Frame" in content, (
+        "Impact-slot section (Cost Frame) absent from the mirror"
+    )
+    # mandate order: preamble < Scope slot < Requirements < Impact slot
+    assert (
+        content.index("## 1. Intent and Executive Summary")
+        < content.index("## 2. Not Included")
+        < content.index("## 3. Requirements")
+        < content.index("## 8. Cost Frame")
+    ), "Scope/Impact slots not composed in the mandate's order"
+
+
+def test_duplicate_scope_slot_composes_once(sandbox):
+    """(.opencode#2880 R-3/SC-2): a spec carrying both `Out of scope` and
+    `Not Included` composes exactly one Scope-slot section — the first in
+    the mandate's document order — never two Scope sections."""
+    root, repo = sandbox
+    (repo / ".issues" / "7" / "spec.md").write_text(
+        """# [SPEC] Fixture fix
+
+## 1. Intent and Executive Summary
+
+**Problem Statement** The fixture is broken.
+
+## Out of scope
+
+First-in-document: rewriting the assembler.
+
+## 2. Not Included
+
+Nothing is explicitly excluded.
+
+## 3. Requirements
+
+- **R-1** (SHALL) The fixture assembles successfully.
+"""
+    )
+    result = _run(root, "sync-remote-body", "--number", "workspace#7")
+    assert result.returncode == 0, result.stderr
+    content = (repo / ".issues" / "7" / "remote.md").read_text()
+    scope_slot = [
+        heading
+        for heading in ("## Out of scope", "## 2. Not Included")
+        if heading in content
+    ]
+    assert len(scope_slot) == 1, (
+        f"exactly one Scope-slot section expected, got {scope_slot}"
+    )
+    assert "## Out of scope" in content, (
+        "first-in-document Scope-slot section not the composed one"
+    )
+    # no duplicated section blocks: the Out of scope section must not be
+    # re-emitted by the later out-of-scope slot match
+    assert content.count("## Out of scope") == 1, (
+        "Scope-slot section composed more than once"
+    )
+    assert content.count("rewriting the assembler") == 1, (
+        "Scope-slot content duplicated in the mirror"
+    )
+
+
 def test_credential_free_base_over_https_origin_with_userinfo(sandbox):
     """RED (attempt-3 finding): the origin fallback path must strip embedded
     userinfo too — a repo whose https origin URL carries `user:token@` (the
