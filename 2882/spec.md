@@ -44,7 +44,7 @@
 | SC-1 | The research card's browser-first paragraph contains the R-1 binding sentence: the research-class dispatch prompt carries the research card and the playwright-cli card as the child's loaded research-surface discipline, via Read-form references, over a browser-first posture with raw fetching reserved for clean JSON endpoints | structural | Content check: read the paragraph in `skills/research/SKILL.md`, verify the two named-card Read-form references and the binding language are present |
 | SC-2 | The routing-transfer rule contains the R-2 extension: the named-card set includes the owning card of any mandated posture the dispatched work carries, with the browser-first → playwright-cli pairing as the stated example | structural | Content check: read the routing-transfer section of `skills/dispatch-allocation/SKILL.md`, verify the named-card-set extension and the standing example |
 | SC-3 | Neither amended passage instructs fetching without the browse-posture naming; the only raw-fetch content remaining in them is the clean-JSON-endpoint carve-out (absence criterion) | structural | Bounded read of both touched passages verifying the absence |
-| SC-4 | Outside the passages R-1/R-2 name, both files are unchanged | structural | `git diff` of the two files in the implementing branch, verified to touch only the named passages |
+| SC-4 | The implementing branch changes exactly the two named files and no other deck file, and outside the passages R-1/R-2 name both files are unchanged — the absence evidence for R-4 (no floor content, no new files, no scripts) and R-5 (preservation) | structural | Repo-wide `git status`/`git diff` of the implementing branch, verified to name exactly the two files and touch only the named passages |
 
 Every SC is content/structural: the deliverable is deck prose; class vocabulary's behavioral side has no runtime surface here. No instrument executes a deliverable under modification beyond the reads and diff stated.
 
@@ -63,7 +63,7 @@ Every SC is content/structural: the deliverable is deck prose; class vocabulary'
 | R-1 | SC-1 |
 | R-2 | SC-2 |
 | R-3 | SC-3 |
-| R-4 | SC-3 (the amended passages carry no boilerplate or enforcement mechanism — absence read), SC-4 (no additions elsewhere) |
+| R-4 | SC-4 |
 | R-5 | SC-4 |
 
 ## 7. Documentation Sources
