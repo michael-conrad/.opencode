@@ -1,0 +1,29 @@
+spec:
+  rounds:
+    - round: 1
+      date: '2026-12-28'
+      dispatch: fresh-context reviewer (session ses_d42717a52ffeal69Y6FK1zTv54)
+      verdict: PASS
+      findings: []
+      classes_adjudicated:
+        - class: all 10 defect classes
+          classification: zero findings — none instantiated
+        - class: all analysis families
+          classification: zero findings — none instantiated
+        - class: negative-space check (negation, preservation)
+          classification: resolved affirmatively (R-3; R-4/SC-4)
+        - class: repo-boundary containment (scope, home)
+          classification: resolved affirmatively (single-repo; home store
+            coincides)
+        - class: layout conformance
+          classification: conforms to spec-structure-standards
+      grounds: >-
+        Work-entry conversion of the .opencode#2885 bug report ran the issues
+        card section 5 pre-triage freshness gate before the verdict: root repo
+        and the .opencode submodule each pulled to their remote trunk tips
+        (origin/main 75ff72f047… and 2e6fdf096b… respectively); submodule
+        HEAD equals remote tip, gitlink matches, no pointer drift. Search
+        before filing executed — no existing spec covers the
+        determination-class guard; related tickets #2660/#2797/#2835 checked
+        and none governs the class. Remote comment set read before acting:
+        zero comments (zero-count fact, 2026-12-28).
