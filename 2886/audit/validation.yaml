@@ -1,0 +1,13 @@
+work-entry-conversion: .opencode#2886
+artifacts:
+  spec:
+    converted_at: '2026-12-27'
+    source_record: bug report, developer (michael-conrad), filed 2026-12-24
+    verdict: actionable-work
+    conversion: record converted in place into the governing spec (issues card §5 work-entry conversion); title, labels, local record, and remote body reconciled in the same workflow from the record's final artifact content
+    grounds:
+      - "Pre-triage freshness gate ran (2026-12-27): root repo michael-conrad/opencode-config verified at its remote trunk tip (origin/main); submodule .opencode fetched and fast-forward-merged to its own remote trunk tip (e3d521f7f); 'git submodule status' reports checkout e3d521f7f differing from the parent's recorded gitlink — the sanctioned pointer-drift state, recorded here per the gate rather than resolved by it; the trunk-tip checkout governs this triage's reading."
+      - "Search-before-filing sweep ran (2026-12-27): store searches over timeout / backgrounded / shell tool / polling / platform / tool description; no existing spec (open or closed) covers the shell-launch bounding requirement; the only direct hit was the converted record itself."
+      - "Platform-share scoping (2026-12-27): the report's expected behaviors 1-3 (platform kill-at-bound semantics, status route, kill-by-id route) and the timeout-parameter change are OpenCode-platform implementation surfaces outside this deck's authorship; live config schema (https://opencode.ai/config.json) fetched and verified to expose no shell kill-bound/status/termination key (sole shell-adjacent key 'shell' names the binary path). Recorded as upstream grounds, not spec requirements; a directed upstream filing remains the developer's call."
+      - "Comment currency (issues card §9): remote comment set read 2026-12-27 via gh CLI — zero comments (zero-count fact). No record comments existed to incorporate."
+      - "Mirror-repair (issues card §7): local store record absent at session start; registered at the tracker-assigned number via 'create --number .opencode#2886', remote_url written via 'update --remote-url', remote body mirrored to 2886/remote.md, both store worktrees synced clean (init + sync, both repos up_to_date)."
