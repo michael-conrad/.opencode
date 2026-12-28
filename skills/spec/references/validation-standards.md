@@ -136,6 +136,20 @@ A criterion is defective when it exhibits any of the following:
     touched passage itself fails to conform to the standard. The reviewer
     verifies the scoping verdict against the artifact's own content, never
     against the record's assertion alone — a mis-scoped verdict is a finding.
+11. **Determination-class authorship (`.opencode#2885`).** The spec authors
+    its own determination-class analysis — reasoning, verdicts, or
+    deliverable-defined dossiers that decide a determination rather than
+    citing it — in a class a rule-of-record surface owns; the authoring-side
+    mandate is the spec card's rule 1 (`.opencode#2885`). The boundary is
+    keyed to the spec card's phrase: a cited rule-of-record surface owns the
+    class — citing the surface is conforming, carrying the determination's
+    own content (the deciding analysis, a verdict stated in the spec, or a
+    deliverable defined as a dossier of the determination) is the finding.
+    Where the consuming project names no rule surface for the class, a spec
+    that substitutes its own analysis instead of recording the class as
+    unowned is the same finding. Judged by reviewer judgment like every
+    sibling class — no keyword or topic list decides membership; rephrasing
+    evades no check because no check is lexical.
 
 ## Analysis families
 

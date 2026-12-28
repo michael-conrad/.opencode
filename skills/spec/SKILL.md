@@ -14,6 +14,14 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 1. **Extract, don't invent.** Requirements come from the developer's statements
    and the exploration record. If a criterion cannot be traced to a developer
    statement or an observed failure, delete it — that is the scope-creep guard.
+   **Determination classes (`.opencode#2885`).** A spec states work
+   requirements and cites the consuming project's own rules-of-record
+   surfaces for determination classes — a determination a project-level rule
+   surface owns (legal-class and every comparable project-owned determination
+   class); the spec MUST NOT author its own determination-class analysis,
+   verdicts, or dossiers in a class a rule-of-record surface owns. Where the
+   consuming project names no rule surface for the class, the spec records
+   the class as unowned — it cites nothing and authors nothing.
    **Entry from triage conversion (.opencode#2707).** A triaged bug report
    converted in place (the `issues` card's work-entry conversion) enters the
    spec stage as the spec artifact: the converted record is the spec-stage
