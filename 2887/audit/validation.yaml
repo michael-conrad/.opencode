@@ -6,6 +6,10 @@ spec:
     reviewer: fresh-context subagent dispatch (ses_d42d3b27effenKHnB0g8tte9AP), 2026-12-28
     verdict: FAIL
     findings:
+      - class: "layout non-conformance (Class/Instrument schema) + decomposition (bundling)"
+        id: R2-F1,F2,F3
+        finding: "Round-2 fresh-context review (ses_d42cef5edffe6X6ID0ntUBvZL5): SC-1 and SC-4 labeled behavioral with structural instruments (schema contradiction, class 9); SC-6 same label defect plus a composite criterion bundling a structural content check and a redundant behavioral observation (class 9 + decomposition family)."
+        remediation: "SC-1 and SC-4 Class cells relabeled structural; SC-6 relabeled structural and its binary question resolved to the single structural content check, the runtime counterpart attributed to SC-2's fixture instrument; traceability rows unchanged (R-6→SC-6)."
       - class: "cross-reference sufficiency / fabricated claims"
         id: F-1
         finding: "R-4, Scope, SC-4, and the Dependencies row premise setup/first-add task-card content under git-workflow-branch that does not exist (single SKILL.md, no first-add/setup text); blast-radius wording contradicted by the undetermined 'task card family' target."
