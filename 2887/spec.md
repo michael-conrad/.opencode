@@ -86,11 +86,12 @@ michael-conrad/.opencode#2887.
 ## Scope
 
 The change touches deck content only: `floor.md` (the environment/safety
-section R-1 amends) and the `git-workflow-branch` card with the task cards
-its trunk-freshness mechanics live in (R-1, R-2, R-3, R-4). Where the card
-propagates first-add/setup patterns into consuming repos, those deck-carried
-pattern texts amend with R-4. No consuming repository's files are in scope;
-no hook, plugin, or session-init script changes.
+section R-1 amends) and the `git-workflow-branch` card's `SKILL.md` — the
+single file carrying the trunk-freshness mechanics R-1, R-3, and R-6 amend —
+plus R-4's guidance-tree scope statement, which names the deck's tracked
+guidance files as the exclusion boundary without requiring edits to files
+that today carry no local-path add demonstration. No consuming repository's
+files are in scope; no hook, plugin, or session-init script changes.
 
 ## Impact
 
@@ -100,9 +101,10 @@ no hook, plugin, or session-init script changes.
 - **Risk:** one additive report line per freshness pass per affected
   repo/submodule; on clean hosted-origins trees, zero added output (R-5,
   SC-3/SC-5). No existing check is removed or weakened.
-- **Blast radius:** the `.opencode` deck itself — a content amendment two
-  files' family wide; downstream repositories receive it only by pulling
-  deck updates.
+- **Blast radius:** the `.opencode` deck itself — a content amendment of
+  `floor.md` and one skill card file (R-4's guidance-tree scope is a
+  statement, not edits to the other guidance files); downstream repositories
+  receive it only by pulling deck updates.
 
 ## 3. Requirements
 
@@ -116,21 +118,30 @@ no hook, plugin, or session-init script changes.
 - **R-2:** Where existing tracked config already records a non-hosted origin,
   the mandate's read path (trunk-freshness and pointer-capture mechanics)
   SHALL treat the record as a defect to report and remediate work, not as a
-  sanctioned pattern: the rules never demonstrate, endorse, or leave
-  un-flagged such a configuration on any load-bearing path.
-- **R-3:** The `git-workflow-branch` trunk-freshness mechanics SHALL classify
-  a repository or submodule whose recorded origin does not resolve to a
-  hosted remote as a **recorded defect surfaced on the freshness pass** — the
-  pass's output names the repo/submodule, the offending origin value, and the
-  remediation (repoint to a hosted remote) — while the pass itself continues.
-  The mechanics state that a successful fetch from a non-hosted origin is not
-  freshness evidence.
-- **R-4:** The deck's setup and first-add guidance (the patterns
-  `git-workflow-branch` propagates into consuming repos) MUST NOT demonstrate
-  a local-absolute-path submodule add (or any non-hosted origin wiring) as a
-  sanctioned pattern; where a local-path add appears at all, it is presented
-  as a special case with the workstation-portability warning adjacent in the
-  same passage.
+  sanctioned pattern: the deck's shipped guidance (the tracked files under
+  `floor.md`, `guidelines/`, and `skills/`) never demonstrates, endorses, or
+  leaves such a configuration un-flagged.
+- **R-3:** The `git-workflow-branch` trunk-freshness mechanics (the card's
+  `SKILL.md`) SHALL classify a repository or submodule whose recorded origin
+  does not resolve to a hosted remote as a **recorded defect surfaced on the
+  freshness pass** — the pass's output names the repo/submodule, the
+  offending origin value, and the remediation (repoint to a hosted remote) —
+  while the pass itself continues.
+- **R-6:** The amended freshness mechanics MUST NOT treat a successful fetch
+  from a non-hosted origin as freshness evidence: the statement sits beside
+  the classification of R-3, and every must-not the problem implies is
+  carried by R-1 (MUST NOT create or leave), R-4 (MUST NOT demonstrate), and
+  this R-6 in negation form.
+- **R-4:** The deck's shipped guidance — every file that carries agent-facing
+  guidance, enumerated as the tracked files under `floor.md`, `guidelines/`,
+  and `skills/` — MUST NOT demonstrate a local-absolute-path submodule add
+  (or any non-hosted origin wiring) as a sanctioned pattern; where a local
+  -path add appears at all, it is presented as a special case with the
+  workstation-portability warning adjacent in the same passage. The deck
+  today carries no such demonstration (the bounded search found none, dated
+  2026-12-28); the mandate holds that state true against future
+  authoring — it names the deck's own guidance, not consuming repos' files,
+  which stay out of scope.
 - **R-5:** Preserved behaviors unchanged: the freshness gate's existing
   duties — pulling every enumerated repo to its remote trunk tip, `git
   submodule status`, syncing each submodule checkout to its own remote trunk
@@ -145,16 +156,17 @@ no hook, plugin, or session-init script changes.
 | SC-1 | The floor section and `git-workflow-branch` card each contain the hosted-remote mandate of R-1, naming tracked-config carriers (`.gitmodules`, `remote.*.url`) and the special-instruction escape hatch | behavioral | Structural content check: grep both files for the mandate's tracked-config vocabulary and the escape-hatch phrase; the mandate paragraph exists in each |
 | SC-2 | `git-workflow-branch`'s freshness pass output, run in a tree whose recorded origin is a local path, names the repo, the origin value, and the remediation, and the pass does not halt | behavioral | Behavioral: run the freshness pass against a fixture tree with a `~/…` origin in tracked config; executed output names the defect and the pass continues |
 | SC-3 | The freshness pass on an all-hosted-origins fixture tree reports no origin defect (absence criterion) | behavioral | Behavioral: run the same pass on a fixture with a forge-URL origin; executed output contains no origin-defect report |
-| SC-4 | No load-bearing deck passage presents a local-absolute-path submodule add as sanctioned without the adjacent workstation-portability warning | behavioral | Structural content check: search the deck's setup/first-add guidance for local-path add examples; each carries the warning in the same passage |
+| SC-4 | No file among the deck's shipped guidance (tracked files under `floor.md`, `guidelines/`, `skills/`) presents a local-absolute-path submodule add (or any non-hosted origin wiring) as sanctioned without the adjacent workstation-portability warning | behavioral | Structural content check: search the tracked guidance files for local-path add examples; each carries the warning in the same passage (the 2026-12-28 bounded search found no such passage; the check verifies the state holds post-amendment) |
 | SC-5 | The existing freshness-gate duties for hosted-origins trees survive the amendment byte-equivalent in behavior (R-5 absence) | behavioral | Behavioral: run the freshness gate pre- and post-amendment on the same hosted-origins fixture; identical check set reported |
+| SC-6 | The amended mechanics never treat a successful fetch from a non-hosted origin as freshness evidence (R-6 absence) | behavioral | Structural content check of the amended card: the not-freshness-evidence statement sits beside the R-3 classification, and a pass run against the SC-2 fixture shows the defect report issued on a pass whose fetch succeeded — the evidence question answered by the classification, never by fetch success |
 
 ## 5. Dependencies
 
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | `.opencode/floor.md` | File R-1's floor-side mandate amends | satisfied (exists — the amendment targets it) |
-| `.opencode/skills/git-workflow-branch/SKILL.md` | File R-1..R-4's card-side mandates amend | satisfied (exists) |
-| `git-workflow-branch` freshness task cards (the card's trunk-freshness mechanics) | R-3 instrument lives where the freshness mechanics live | pending — located during plan |
+| `.opencode/skills/git-workflow-branch/SKILL.md` | File R-1, R-3, R-6's card-side mandates amend | satisfied (exists; the single file carries the freshness mechanics) |
+| `local-issues sync-remote-body` | The record's remote-body mirror derives from this spec | satisfied (tool exists; known composition gap recorded in the validation record) |
 
 ## 6. Traceability
 
@@ -165,6 +177,7 @@ no hook, plugin, or session-init script changes.
 | R-3 | SC-2, SC-3 |
 | R-4 | SC-4 |
 | R-5 | SC-5 |
+| R-6 | SC-6 |
 
 ## 7. Documentation Sources
 
@@ -176,9 +189,9 @@ no hook, plugin, or session-init script changes.
 
 ## 8. Cost Frame
 
-- **SC-1, SC-4 (content checks):** acting costs a grep over two-ish files;
-  skipping costs the rule silently absent — the exact failure this spec
-  exists to close.
+- **SC-1, SC-4, SC-6 (content checks):** acting costs a grep over a bounded
+  guidance tree; skipping costs the rule silently absent — the exact failure
+  this spec exists to close.
 - **SC-2, SC-3, SC-5 (fixture runs):** acting costs one fixture tree and a
   handful of command runs; skipping costs unverified claims that the
   instrument catches the hazard or that preserved behavior held, i.e. the

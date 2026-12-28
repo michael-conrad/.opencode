@@ -1,0 +1,28 @@
+# Validation record — .opencode#2887 (spec)
+
+spec:
+  - round: 1
+    artifact: "spec.md"
+    reviewer: fresh-context subagent dispatch (ses_d42d3b27effenKHnB0g8tte9AP), 2026-12-28
+    verdict: FAIL
+    findings:
+      - class: "cross-reference sufficiency / fabricated claims"
+        id: F-1
+        finding: "R-4, Scope, SC-4, and the Dependencies row premise setup/first-add task-card content under git-workflow-branch that does not exist (single SKILL.md, no first-add/setup text); blast-radius wording contradicted by the undetermined 'task card family' target."
+        remediation: "R-4/SC-4 rewritten to the supported kernel — the deck currently carries no local-path-add demonstration guidance (verified by bounded grep over the guidance tree, 2026-12-28); mandate re-targeted to the deck's shipped guidance as a whole (floor.md, guidelines/, skills/), Dependencies row re-pointed to SKILL.md, Scope/Impact target set corrected."
+      - class: "ambiguous criterion / escape hatches"
+        id: F-2
+        finding: "'load-bearing' qualifier in R-2 and SC-4 undefined; two readers produce two qualifying passage sets."
+        remediation: "Qualifier replaced with the fact-decidable definition — the deck's shipped guidance, enumerated by the tracked file list (floor.md, guidelines/, skills/)."
+      - class: "decomposition / traceability"
+        id: F-3
+        finding: "R-3 bundles two mandates (defect classification, and the not-freshness-evidence statement); SC-2/SC-3 observe only the first."
+        remediation: "R-3 split into R-3 (classification/report) and R-6 (not-freshness-evidence statement); new SC-6 added as R-6's instrument; traceability updated."
+      - class: "negative-space (negation)"
+        id: F-4
+        finding: "The must-not 'a successful fetch from a non-hosted origin must not count as freshness evidence' carried no verifying criterion (same ground set as F-3)."
+        remediation: "SC-6 covers the negation (absence criterion): a hosted-origin pass's output never labels a successful fetch as freshness evidence absent the hosted check, and the amended mechanics never treat local-fetch success as freshness evidence."
+      - class: "layout non-conformance (remote-body, tool composition)"
+        id: F-5
+        finding: "Not reviewer-raised; writer-side: sync-remote-body composition dropped the record's '## Scope' section from the remote body."
+        remediation: "Recorded as a local-issues tool derivation defect; repair lands in the derivation (tool), not in a hand-edited mirror; noted in the completion report."
