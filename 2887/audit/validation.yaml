@@ -56,3 +56,42 @@ plan:
     reviewer: "fresh-context subagent dispatch (ses_d42a43044ffeqJUcB74kOnajUt), 2026-12-28"
     verdict: PASS
     findings: []
+
+implementation:
+  - item: 1
+    sc: SC-1
+    instrument: "fact check (grep), 2026-12-28"
+    evidence: "RED: grep over floor.md and skills/git-workflow-branch/SKILL.md — no mandate vocabulary in either (NO MANDATE ×2). GREEN: normalized-text grep — mandate paragraph naming .gitmodules/remote.*.url, escape-hatch phrase present in both files; floor bullet at Safety, card paragraph at rule 2 head. Commits b968f1bb, 2a98a5cf."
+  - item: 2
+    sc: SC-2, SC-3
+    instrument: "executed fixture runs (real git), 2026-12-28"
+    evidence: |
+      RED: rule-2 pass executed on fx-local (~leaf origin; HOME redirected to /tmp/opencode/homedrive
+      fixture home) under pre-amendment text — parent and submodule fetches both succeeded; no
+      origin-defect line anywhere (pass passed on fetch success alone).
+      GREEN (SC-2): pass re-executed under amended classification — ORIGIN DEFECT lines name parent
+      ('/tmp/opencode/homedrive/parent-remote.git' — sibling-path form) and sub ('~/leaf' — ~/-form),
+      each with repo, origin value, remediation 'repoint to a hosted remote'; existing duties
+      (submodule status, remote-tip comparison) ran; pass completed after successful local fetches.
+      SC-3: pass executed on fx-hosted (parent url https://github.com/example/fx-parent.git;
+      .gitmodules url https://github.com/example/fx-remotehost.git) — 0 ORIGIN DEFECT lines;
+      unreachable-hosted fetch failure exercised as the distinct failure class (spec §9), not
+      collapsed into the origin-defect message.
+    commits: "e057a7244 (classification)"
+  - item: 3
+    sc: SC-6
+    instrument: "structural content check + SC-2 runtime counterpart, 2026-12-28"
+    evidence: "Statement 'A successful fetch from a non-hosted origin is never freshness evidence — the classification above answers the evidence question, never fetch success.' sits directly after the classification text in rule 2 (normalized grep match); negation form. Runtime counterpart: SC-2 GREEN run reported both defects on a pass whose fetches succeeded. Commit 2a98a5cf."
+  - item: 4
+    sc: SC-4
+    instrument: "guidance-tree sweep (grep), 2026-12-28"
+    evidence: "Bounded sweep over floor.md, guidelines/, skills/ for local-path submodule add / set-url / clone origin wiring: zero hits. Residual ~/ hits are application profile/config paths (playwright, thunderbird, opencode.jsonc), read in context — not origin wiring; amended card's own file:// && ~/ hits are the prohibition/classification statements. Sweep clean; no file beyond the two named surfaces modified."
+    no_commit: true
+  - item: 5
+    sc: SC-5
+    instrument: "pre/post fixture-run diff, 2026-12-28"
+    evidence: "fx-hosted pass executed pre-amendment (preside) and post-amendment-text (postside); diff of the two executed outputs: identical (parent fetch outcome, submodule status, per-submodule comparison, 0 origin-defect lines). Behavior preserved."
+    no_commit: true
+  - post-implementation:
+      reference-integrity: "PASS (85 files)"
+      parent-suite: "uv sync && uv run pytest (parent's documented commands, cd .opencode) — 280 passed, 8 deselected, 39.83s"
