@@ -40,3 +40,19 @@ spec:
     reviewer: "fresh-context subagent dispatch (ses_d42cc5b93ffe6wKW5F7Ml0epIM), 2026-12-28"
     verdict: PASS
     findings: []
+
+plan:
+  - round: 1
+    artifact: "plan.md"
+    reviewer: "fresh-context subagent dispatch (ses_d42a62ceaffebiDa9dEgsbvVCk), 2026-12-28"
+    verdict: FAIL
+    findings:
+      - class: "boundary-exclusion contradiction / unowned deferral"
+        id: "P1-F1"
+        finding: "Item 4's GREEN directed in-item remediation of any discovered guidance-tree passage, contradicting the plan's own exclusion (no edits beyond the two named surfaces) and leaving the discovered-passage branch unowned."
+        remediation: "GREEN rewritten to the clean-sweep outcome only; a discovered hit routes to developer direction or a follow-on ticket (recorded in validation record), never remediated in-item; Deferrals section carries the routed branch."
+  - round: 2
+    artifact: "plan.md"
+    reviewer: "fresh-context subagent dispatch (ses_d42a43044ffeqJUcB74kOnajUt), 2026-12-28"
+    verdict: PASS
+    findings: []
