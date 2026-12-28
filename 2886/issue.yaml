@@ -1,10 +1,11 @@
 title: '[SPEC] Bounded shell launches — interior kill bound mandated for cap-reachable
   shell work'
-status: open
+status: closed
 labels:
 - spec
-- needs-approval
 body: ''
 created_at: '2026-12-28T04:11:45+00:00'
-updated_at: '2026-12-28T04:23:49+00:00'
+updated_at: '2026-12-28T14:54:06+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2886
+closed_at: '2026-12-28T14:54:06+00:00'
+close_reason: completed
