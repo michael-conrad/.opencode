@@ -1,5 +1,5 @@
 title: Investigate SearXNG MCP as DuckDuckGo search alternative
-status: open
+status: closed
 labels:
 - spec
 - research
@@ -30,7 +30,9 @@ body: "> **Full spec and artifacts: [`.opencode/.issues/1539/`](https://github.c
   ## Research Gaps\n\n- No existing research card on search MCP alternatives in this\
   \ repo\n\n\U0001F916 "
 created_at: '2026-06-28T18:27:48+00:00'
-updated_at: '2026-12-03T18:47:09+00:00'
+updated_at: '2026-12-28T18:24:05+00:00'
 number: 1539
 github_url: https://github.com/michael-conrad/.opencode/issues/1539
 remote_url: https://github.com/michael-conrad/.opencode/issues/1539
+closed_at: '2026-12-28T18:24:05+00:00'
+close_reason: not_planned
