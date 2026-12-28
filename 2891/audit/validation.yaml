@@ -54,3 +54,20 @@ spec:
   loop_state: terminated
   termination: "PASS with zero findings at cycle 3; no spin observed (findings narrowed 3 -> 2 -> 0, each round remediating genuinely new, progressively narrower findings); no structural re-evaluation ran"
   structural_reevaluation: none
+
+plan:
+  validation_cycles:
+    - cycle: 1
+      date: 2026-12-28
+      verdict: FAIL
+      reviewer: fresh-context sub-agent (general), bounded read-only charter (plan + spec + validation standards + structure standard + target card)
+      findings:
+        - class: untestable item / current-state factual accuracy
+          ground: "Item 1's RED asserted the unedited card states no not-run-by-default exclusion beyond the heavy-regression row; the pr-validation tier row already states exactly that exclusion ('Runs at PR-check time only ... never by default into the suite'), so the RED misstated the pre-change state (defect class 7, via the alternatives-and-current-state-claims family)"
+          remediation: "Item 1's RED rescoped to what the card actually lacks — the classes never stated as a division — with the heavy-regression and pr-validation tier rows named accurately as nearest statements"
+      adjudicated:
+        - class: untestable item / current-state factual accuracy
+          classification: finding
+  loop_state: terminated
+  termination: "PASS with zero findings at plan cycle 2; no spin observed (cycle 1 finding remediated genuinely — the RED's current-state claim verified accurate by the reviewer against the live card); no structural re-evaluation ran"
+  structural_reevaluation: none

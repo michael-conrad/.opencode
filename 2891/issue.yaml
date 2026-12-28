@@ -1,10 +1,10 @@
 title: '[SPEC] Testing split paradigm: smoke / code-specific / general regression
   division (test-discipline card)'
-status: open
+status: closed
 labels:
 - spec
 - plan
 body: ''
 created_at: '2026-12-28T17:56:04+00:00'
-updated_at: '2026-12-28T19:24:29+00:00'
+updated_at: '2026-12-28T19:43:20+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2891
