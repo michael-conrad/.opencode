@@ -1,30 +1,31 @@
 labels:
 - spec-fix
 number: 1932
-title: '[SPEC-FIX] Orchestrator dispatches SKILL.md to sub-agents — category"  error:
+title: '[SPEC-FIX] Orchestrator dispatches SKILL.md to sub-agents — category error:
   skill cards are orchestrator routing instructions, not sub-agent tasks'
 github_url: https://github.com/michael-conrad/.opencode/issues/1932
 status: closed
-body: "## Summary\n\nThe orchestrator dispatches entire skill cards (SKILL.md) to\
-  \ sub-agents via `task()` instead of reading the SKILL.md itself and following its\
-  \ routing instructions. This is a category error: SKILL.md files contain orchestrator-level\
-  \ routing instructions (Trigger Dispatch Tables, DISPATCH_GATE protocols, Invocation\
-  \ sections, Orchestrator Entry Criteria) that sub-agents cannot execute. Sub-agents\
-  \ cannot call `task()`, cannot follow Trigger Dispatch Tables, and cannot satisfy\
-  \ Orchestrator Entry Criteria.\n\nThe root cause is not a one-off mistake — it is\
-  \ a **structural conflict in the guidelines themselves**. Three separate directives\
-  \ combine to force the orchestrator into this incorrect behavior, and no directive\
-  \ explicitly authorizes the orchestrator to read SKILL.md routing metadata in its\
-  \ own context.\n\n## Artifact Type Distinction (MANDATORY)\n\nThe orchestrator MUST\
-  \ distinguish between two fundamentally different artifact types. This distinction\
-  \ is the core of the fix:\n\n| Artifact | File | Consumer | Content | Action |\n\
-  |----------|------|----------|---------|--------|\n| **Skill Card** | `SKILL.md`\
-  \ | **Orchestrator** | Routing metadata: Trigger Dispatch Table, Invocation section,\
-  \ DISPATCH_GATE protocol, Persona, Sub-Agent Routing, Mandatory Task Discipline\
-  \ | Orchestrator loads via `skill()`, reads routing metadata in own context, does\
-  \ NOT dispatch to sub-agent |\n| **Task Card** | `tasks/<name>.md` | **Sub-agent**\
-  \ | Execution procedure: Purpose, Entry Criteria, step-by-step instructions, Exit\
-  \ Criteria, Return contract format | Orchestrator dispatches via `task()` using\
+body: "# [SPEC-FIX] Orchestrator dispatches SKILL.md to sub-agents — category error:\
+  \ skill cards are orchestrator routing instructions, not sub-agent tasks\n\n## Summary\n\
+  \nThe orchestrator dispatches entire skill cards (SKILL.md) to sub-agents via `task()`\
+  \ instead of reading the SKILL.md itself and following its routing instructions.\
+  \ This is a category error: SKILL.md files contain orchestrator-level routing instructions\
+  \ (Trigger Dispatch Tables, DISPATCH_GATE protocols, Invocation sections, Orchestrator\
+  \ Entry Criteria) that sub-agents cannot execute. Sub-agents cannot call `task()`,\
+  \ cannot follow Trigger Dispatch Tables, and cannot satisfy Orchestrator Entry Criteria.\n\
+  \nThe root cause is not a one-off mistake — it is a **structural conflict in the\
+  \ guidelines themselves**. Three separate directives combine to force the orchestrator\
+  \ into this incorrect behavior, and no directive explicitly authorizes the orchestrator\
+  \ to read SKILL.md routing metadata in its own context.\n\n## Artifact Type Distinction\
+  \ (MANDATORY)\n\nThe orchestrator MUST distinguish between two fundamentally different\
+  \ artifact types. This distinction is the core of the fix:\n\n| Artifact | File\
+  \ | Consumer | Content | Action |\n|----------|------|----------|---------|--------|\n\
+  | **Skill Card** | `SKILL.md` | **Orchestrator** | Routing metadata: Trigger Dispatch\
+  \ Table, Invocation section, DISPATCH_GATE protocol, Persona, Sub-Agent Routing,\
+  \ Mandatory Task Discipline | Orchestrator loads via `skill()`, reads routing metadata\
+  \ in own context, does NOT dispatch to sub-agent |\n| **Task Card** | `tasks/<name>.md`\
+  \ | **Sub-agent** | Execution procedure: Purpose, Entry Criteria, step-by-step instructions,\
+  \ Exit Criteria, Return contract format | Orchestrator dispatches via `task()` using\
   \ canonical string from Invocation section; sub-agent reads and executes |\n\n**The\
   \ skill card tells the orchestrator WHAT to dispatch. The task card tells the sub-agent\
   \ HOW to execute. Dispatching the skill card to a sub-agent means the sub-agent\
@@ -316,4 +317,4 @@ body: "## Summary\n\nThe orchestrator dispatches entire skill cards (SKILL.md) t
   \ orchestrator routes from it. It is NOT a dispatch mechanism to sub-agents.\n\n\
   ---\n\n\U0001F916 Co-authored with AI: OpenCode (deepseek-v4-flash)\n"
 remote_url: https://github.com/michael-conrad/.opencode/issues/1932
-updated_at: '2026-12-03T18:53:29+00:00'
+updated_at: '2026-12-28T18:06:25+00:00'
