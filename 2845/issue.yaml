@@ -1,6 +1,7 @@
 title: '[SPEC] Deck: work deferred without a follow-up spec is discarded work (implement
   + plan cards)'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2845
 labels: []
 body: ''
 created_at: '2026-12-16T23:34:06+00:00'

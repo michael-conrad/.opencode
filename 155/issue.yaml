@@ -2,3 +2,4 @@ number: 155
 title: '[SPEC-FIX] Remove "texted" MCP plugin from opencode.jsonc'
 labels: []
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/155

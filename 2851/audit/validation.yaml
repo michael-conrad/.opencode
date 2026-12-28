@@ -65,7 +65,7 @@ cycles:
       - class: decomposition
         location: SC-3; SC-9; SC-11
         ground: each bundled several obligations behind one verdict — absence-and-presence of four families, instrument-shape plus retained-prohibition across two files, hunk confinement plus byte-preservation
-        remediation: the criterion set decomposed to nineteen atomic criteria: SC-4 through SC-7 per relocated family, SC-12 and SC-13 splitting presence from duplication, SC-14 and SC-15 splitting the instrument requirement from the retained prohibition, SC-17 and SC-18 splitting file set from hunks
+        remediation: "the criterion set decomposed to nineteen atomic criteria: SC-4 through SC-7 per relocated family, SC-12 and SC-13 splitting presence from duplication, SC-14 and SC-15 splitting the instrument requirement from the retained prohibition, SC-17 and SC-18 splitting file set from hunks"
     artifact_state: post-cycle-1-remediation, rewritten for atomicity (the criterion set renumbered from twelve to nineteen)
   - cycle: 3
     verdict: FAIL
@@ -102,11 +102,11 @@ cycles:
         remediation: R-2 redrawn to distinguish instruments that execute the deliverable (forbidden) from fact checks over files the artifact names (permitted structural instruments); SC-18 and SC-19 re-grounded on the pull request's changed-file list and diff, read against enumerated sections
       - class: ambiguous-criterion
         location: R-6; SC-10
-        ground: "execute instruments" did not say whose instruments, so a reader could read it as forbidding the reviewer's own greps against the artifact's cited sources
+        ground: '"execute instruments" did not say whose instruments, so a reader could read it as forbidding the reviewer''s own greps against the artifact''s cited sources'
         remediation: R-6 restated as "executes no check that runs the deliverable under specification", with the reading of the artifact and the files it names stated as the reviewer's method
       - class: decomposition
         location: SC-12
-        ground: "at the scope it held at the spec stage" and "same judgment calls" are reader interpretation, not a check outcome
+        ground: '"at the scope it held at the spec stage" and "same judgment calls" are reader interpretation, not a check outcome'
         remediation: R-3 now enumerates the four questions each relocated family asks; SC-15 checks each question's presence at the plan stage
       - class: internal-contradiction
         location: R-2; R-11; R-13; SC-14; SC-19
@@ -152,7 +152,7 @@ cycles:
         remediation: SC-17 narrowed to citation resolution; the plan source's own-text requirement dropped as duplicative of SC-15; SC-19 and SC-20 split into confinement and preservation
       - class: ambiguous-criterion
         location: SC-16
-        ground: "instance" was undefined and the criterion's satisfaction depended on a pre-change state no instrument observes
+        ground: '"instance" was undefined and the criterion''s satisfaction depended on a pre-change state no instrument observes'
         remediation: SC-16 restated as a count at the changed tip — exactly one Feasibility entry and exactly one negative-space entry
       - class: blast-radius
         location: R-3; R-8; R-12; Dependencies
@@ -169,7 +169,7 @@ cycles:
         remediation: the exclusion restated as covering the cards' own text and criteria sets, with the relocation target named as changed
       - class: ambiguous-criterion
         location: R-3; SC-16
-        ground: "entry", "class", and "family" were used interchangeably for the countable unit, and SC-16's count had no defined referent
+        ground: '"entry", "class", and "family" were used interchangeably for the countable unit, and SC-16''s count had no defined referent'
         remediation: R-3 now defines an entry once — a named, separately-titled item in the file's own structure, excluding a prong or clause inside another entry; SC-16 counts entries carrying each question
       - class: internal-contradiction
         location: SC-18; SC-19; SC-20; Completion Gate
@@ -236,7 +236,7 @@ cycles:
         remediation: R-3 now requires both texts to be amended to match the removal; SC-10 extended to the Negative-space check's own references and SC-23 added for the Fabricated-claims family
       - class: ambiguous-criterion
         location: R-10; R-11; Not Included
-        ground: "repository-wide sweep" could read to forbid the search-before-filing mandate's own store-and-tracker search, which R-11 preserves
+        ground: '"repository-wide sweep" could read to forbid the search-before-filing mandate''s own store-and-tracker search, which R-11 preserves'
         remediation: R-10's fourth prohibition restated as a codebase sweep for code and files, with the carve-out for the search-before-filing mandate stated in the requirement; SC-2 extended to observe the carve-out
       - class: layout-non-conformance
         location: Dependencies table, base-commit row
@@ -253,7 +253,7 @@ cycles:
         remediation: SC-6 restated as a property that can fail — every analysis family rule 7 applies is stated in the source's Analysis families section at the tip; R-5 restated in the same terms
       - class: ambiguous-criterion
         location: R-5, third clause; SC-5
-        ground: "the whole of its remaining content" had two readings — the file's content or the residual defect-class and analysis-family lists — and SC-5's set had no bounded referent
+        ground: '"the whole of its remaining content" had two readings — the file''s content or the residual defect-class and analysis-family lists — and SC-5''s set had no bounded referent'
         remediation: the clause removed and R-5 anchored on the source's own section names — its Defect classes section and its Analysis families section; SC-5 checks both names appear
       - class: fabricated-claims
         location: R-12; Documentation Sources
@@ -697,28 +697,28 @@ cycles:
         ground: three of the four edited files are shared references, but the cross-reference resolution duty and the impact enumeration covered only one — the consumers of the spec structure standard and of the plan stage's criteria source were unaccounted for, so no criterion could observe a consumer left inconsistent, while R-10 forbids editing any page outside the four-file set
         remediation: R-15 added, enumerating the four consumers of the two other amended references and stating that each names a provision the change does not amend; SC-32 added to observe it; a Documentation Sources row added with the dated enumeration and each consumer's resolved provision
     artifact_state: post-cycle-33-remediation, with the consumers of all three amended references accounted for and observed (the criterion set renumbered to thirty-one)
-  recomposition:
+recomposition:
     round: 34
     outcome: Recompose
     grounds: the artifact's shape was the defect - thirty-four validation rounds, each finding a distinct gap among the requirement set's interactions, each remediation genuine, yet the criterion count grew from nine to thirty-one for a four-file prose edit; the developer directed the recomposition and the criterion budget
     parts:
       - number: 2852
-        title: Part 1 - Spec card: cap the spec stage's reads, state its prohibitions, bound the validation dispatch
+        title: 'Part 1 - Spec card: cap the spec stage''s reads, state its prohibitions, bound the validation dispatch'
         file: skills/spec/SKILL.md
         requirements: 4
         criteria: 4
       - number: 2853
-        title: Part 2 - Criteria source: relocate the codebase-inspecting families out of the spec stage
+        title: 'Part 2 - Criteria source: relocate the codebase-inspecting families out of the spec stage'
         file: skills/spec/references/validation-standards.md
         requirements: 4
         criteria: 4
       - number: 2854
-        title: Part 3 - Plan criteria source: the relocated questions' new home
+        title: 'Part 3 - Plan criteria source: the relocated questions'' new home'
         file: skills/plan/references/plan-validation-standards.md
         requirements: 3
         criteria: 3
       - number: 2855
-        title: Part 4 - Structure standard: instrument shape, cost frame, Documentation Sources verification duty
+        title: 'Part 4 - Structure standard: instrument shape, cost frame, Documentation Sources verification duty'
         file: skills/spec/references/spec-structure-standards.md
         requirements: 3
         criteria: 3

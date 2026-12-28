@@ -1,5 +1,6 @@
 title: 'fix(#2877): emitted-YAML integrity gate on local-issues write paths'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2881
 labels: []
 body: ''
 created_at: '2026-12-28T14:57:35+00:00'

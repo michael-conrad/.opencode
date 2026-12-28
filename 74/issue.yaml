@@ -4,3 +4,4 @@ labels: '[[{"name": "spec", "color": "ededed", "description": ""}, {"name": "cri
   "color": "ededed", "description": ""}, {"name": "tier-1", "color": "ededed", "description":
   ""}]""'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/74

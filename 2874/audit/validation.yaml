@@ -131,7 +131,7 @@ items_7_8_structural:
   date: 2026-12-22
   item7_sc7_write_target_absence:
     method: enumerated write-target enumeration over .opencode/tools/local-issues + grep over the amended doctrine surfaces
-    spec_write_sites: none — the only write_file call sites target issue.yaml/comments.yaml/links.yaml (1459-1461, 1934, 1959, 1984, 2185, 2229) and the remote.md mirror (2625); no code path writes spec.md (MARKDOWN_FILES declared, never consumed as a write target); the verb's docstring states the one-way chain (2560: "the operation never writes spec.md (R-3)")
+    spec_write_sites: 'none — the only write_file call sites target issue.yaml/comments.yaml/links.yaml (1459-1461, 1934, 1959, 1984, 2185, 2229) and the remote.md mirror (2625); no code path writes spec.md (MARKDOWN_FILES declared, never consumed as a write target); the verb''s docstring states the one-way chain (2560: "the operation never writes spec.md (R-3)")'
     doctrine_miss_spec_language: none — the single -i grep hit (local-issues-cli.md:31) is validate-yaml's missing-remote-identity identity class, unrelated semantics
     verdict: GREEN
   item8_sc8_preservation_diff_scope:

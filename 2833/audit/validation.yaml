@@ -107,7 +107,7 @@ implementation:
 - round: 1
   date: '2026-12-16'
   items: I-1..I-11 all completed with per-item RED/GREEN cycles (RED runs recorded failing for the stated reasons before GREENs); commits be088aea3..e03118bf8
-  gates: full default suite 270 passed / 8 deselected at e03118bf8; behavioral SC-5/6/7/11 harness evidence (GitBucket container, 4 session-init runs + fixture remediations: api v3 base, /user/repos repo create, comments-route close, worktree-form store, ssh-class origin, gb auth login verification); clean-room evaluator evaluation-20261216T1100Z.yaml: SC-5/6/7/11 all PASS
+  gates: "full default suite 270 passed / 8 deselected at e03118bf8; behavioral SC-5/6/7/11 harness evidence (GitBucket container, 4 session-init runs + fixture remediations: api v3 base, /user/repos repo create, comments-route close, worktree-form store, ssh-class origin, gb auth login verification); clean-room evaluator evaluation-20261216T1100Z.yaml: SC-5/6/7/11 all PASS"
 plan_validation:
   final: PASS (round 2 of the plan rounds above)
 verify:

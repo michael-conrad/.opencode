@@ -1,6 +1,7 @@
 title: '0.1.0-dev.1 feat(#2848): atomic dispatch units — unit-construction gate, completion
   contracts, loop-convergence bounds'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2872
 labels: []
 body: ''
 created_at: '2026-12-28T14:57:16+00:00'

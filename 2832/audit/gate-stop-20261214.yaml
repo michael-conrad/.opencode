@@ -3,7 +3,7 @@
 gate: "spec §10 — every success criterion (S-1 through S-12) passes before the deliverable is complete; a criterion that cannot pass stops the cycle for the reason it cannot pass, never a silent pass"
 
 stopped_criterion: S-8
-co-failed_criterion: S-9 (verdict recorded in flight's return: tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/evaluation-20261214-ses_d8c7b6ff.yaml — satisfies_criterion: false; both verdicts are the gate's grounds)
+co-failed_criterion: "S-9 (verdict recorded in flight's return: tmp/behavioral-evidence-2832-sc2-context-economy-atomic-chaining-GREEN-ollama-qwen3.8-27b-128k-gguf4-1/evaluation-20261214-ses_d8c7b6ff.yaml — satisfies_criterion: false; both verdicts are the gate's grounds)"
 
 status_of_change_at_stop:
   content_items: "I-1…I-7, I-11 landed and pushed (tip 7791c738e); I-10 and I-12's agent-side gated reads executed at the tip with zero violations (recorded in tmp/2832/artifacts/content-items/i10-i12-gated-reads.md); the deck's structural surfaces are in place and reference-integrity passes (83 files)"

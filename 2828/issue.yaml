@@ -1,6 +1,7 @@
 title: '[SPEC-FIX] local-issues update --body-file: empty body and missing path silently
   ignored, updated: true untruthful'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2828
 labels:
 - needs-approval
 body: '**[SPEC]** — converted in place from the bug report; the governing spec is

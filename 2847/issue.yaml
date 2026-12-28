@@ -1,6 +1,7 @@
 title: '[SPEC] Submodule freshness: reachable-tip composition failure converts to
   tracked remediation work order (recurrence bounded)'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2847
 labels:
 - SPEC
 - status

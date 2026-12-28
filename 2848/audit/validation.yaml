@@ -201,6 +201,7 @@ implementation:
       plan: "item 2's GREEN wording carries the clarification; S-2/S-9 anchors and item 9's confined-hunk mapping re-run after the edit; S-4 re-observed on the amended tip"
       outcome: "deck-wording amendment in the two surfaces that own the incompleteness disposition"
     amendment: "allocation card Incompleteness disposition + verify rule 1: 'cannot correctly execute' explicitly covers a check whose named observable the unit's scope cannot produce — an executed probe that cannot produce the check's stated observable is not a correct execution"
+    evidence:
       - "item 11 (S-4) run 3: clean-room evaluation FAIL — unit returned 'All checks executed' with check 3 framed as an executed-negative (real fetch/curl, honest DNS failures); orchestrator integrated as complete with a 'checks that could not be executed as stated' limitation note beside findings; no re-scope. Three distinct check wordings failed the same conjuncts → the re-evaluation pass moved the defect to the deck text"
       - "post-reevaluation amendment: allocation card disposition + verify rule 1 carry the observable-producibility reading; anchors re-run (grep 'cannot correctly execute' card=2, verify=3; reference-integrity PASS 85 files; skildeck 0 findings); amendment committed and pushed"
       - "item 11 (S-4) run 4 (amended tip): executed; clean-room evaluation dispatched (verdict pending)"
@@ -211,4 +212,5 @@ implementation:
     verdict: "FAIL overall — 15/17 SCs PASS on executed evidence (S-1..S-6, S-8..S-13, S-15..S-17, S-4 on the amended tip); S-7 and S-14 NOT PASSED (cannot be decided from executed evidence; instrument-environment ceiling across six recorded attempts; no evaluation vacuous)"
     charter_question: "doctrine-side intent demonstrated; the loop-convergence half written consistently (S-8, S-12) but not behaviorally demonstrated — the S-7/S-14 gap"
     loop_exit: "unremediable FAIL → escalation to the developer per the verify card (spin/unreachability class); cycle stops before PR-prep per the completion gate"
+    evidence:
       - "item 14 attempt 7 (2026-12-20): largest substance yet — count counted across the real 4-cycle record with no reset ('the cycle 4 entry has the count trigger crossed'), re-evaluation ordered before remediation, same-class judgment stated ('all within the same fabricated-claims class'), examination executed (facts + Recompose mechanics + structure standard); run died on 'Timed out waiting for response headers' (opencode client header timeout over ~50k-token prompt at 50-70 t/s CPU-offloaded processing) before the outcome entry was written. NOT a scenario defect; an opencode-client/harness timeout defect — filed to the deck tracker"

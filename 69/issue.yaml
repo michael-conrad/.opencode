@@ -3,6 +3,7 @@ title: '[SPEC] Plugin: Replace mode-switch reminders with authorization-gate anc
 labels:
 - spec
 - plugin
-github_url: https://github.com/michael-conrad/.opencode/issues/602
+remote_url: https://github.com/michael-conrad/.opencode/issues/69
+github_url: https://github.com/michael-conrad/.opencode/issues/69
 status: closed
 updated_at: '2026-12-03T18:19:16+00:00'

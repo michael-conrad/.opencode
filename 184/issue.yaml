@@ -3,3 +3,4 @@ title: '[SPEC-FIX] Issue Comment Churn Regression — restore channel-routing ta
   fix completion-core templates, re-harden verification enforcement'
 labels: '[[{"name": "SPEC-FIX", "color": "ededed", "description": ""}]""'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/184

@@ -1,5 +1,6 @@
 title: 'feat(#1): add git submodule install instructions to README.md'
 status: merged
+remote_url: https://github.com/michael-conrad/.opencode/issues/2
 labels:
 - ''
 body: '## Summary

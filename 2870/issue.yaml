@@ -1,6 +1,7 @@
 title: 'v0.4.0-dev.29 deck(#2839): submodule-first ordering binds the open parent-repo
   PR state; out-of-spec second-PR raise; surface-level target binding'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2870
 labels: []
 body: ''
 created_at: '2026-12-28T14:57:12+00:00'

@@ -1,6 +1,7 @@
 title: 'Deck: spec artifacts stay operationally self-contained — mid-implementation
   deltas amend the artifact in place, spec staleness as a content-defect class'
 status: closed
+remote_url: https://github.com/michael-conrad/.opencode/issues/2835
 labels:
 - spec
 body: ''

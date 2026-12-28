@@ -1,0 +1,56 @@
+# Validation record — .opencode#2891 (spec artifact)
+# Loop history for the spec validation dispatch cycles. The spec artifact
+# owns operative truth; this record carries process history only.
+
+spec:
+  validation_cycles:
+    - cycle: 1
+      date: 2026-12-28
+      verdict: FAIL
+      reviewer: fresh-context sub-agent (general), bounded three-field prompt
+      findings:
+        - class: fabricated-claims / cross-reference sufficiency
+          ground: "Problem Statement asserted the six-fix-specs count in the consuming repo as a current-state claim with no cited source behind it; Documentation Sources carried no row for the consuming-repo store"
+          remediation: "attributed the claim to the request and added the request's verbatim observed-instance record to User Intent"
+        - class: gap analysis
+          ground: "two edge-case resolutions (tag normalization convention; tag lifecycle at disposition) declared card content no requirement required and no SC exercised"
+          remediation: "landed both in R-3 (normalization note + tag lifecycle) and extended SC-3's criterion and instrument to exercise them"
+        - class: negative-space preservation
+          ground: "R-5/SC-5 preservation enumeration omitted the card's H1 title, intro paragraph, tier-table definition column, and the directive-surfaces closing paragraph (carrying the 'this card owns the tier definitions' mandate)"
+          remediation: "extended R-5 and SC-5 to enumerate and check those passages"
+      adjudicated:
+        - class: fabricated claims
+          classification: finding
+        - class: cross-reference sufficiency
+          classification: finding
+        - class: gap analysis
+          classification: finding
+        - class: negative-space preservation
+          classification: finding
+    - cycle: 2
+      date: 2026-12-28
+      verdict: FAIL
+      reviewer: fresh-context sub-agent (general), bounded three-field prompt
+      findings:
+        - class: negative-space preservation
+          ground: "the mark-on-creation duty's existing tier-marker sentence was preservation content R-4's mechanism and KDD (3) depend on, but no SC observed its survival; the duty's unmarked-never-enters sentence likewise unguarded"
+          remediation: "extended SC-4's criterion and instrument to check the tier marker remains the marking vehicle and the unmarked-never-enters stance is preserved"
+        - class: layout non-conformance
+          ground: "Key Design Decision (1) stated the tier-to-class mapping without its cost/benefit pairing, as the structure standard's field 5 requires"
+          remediation: "added the tradeoff pairing to all three Key Design Decisions"
+      adjudicated:
+        - class: negative-space preservation
+          classification: finding
+        - class: layout non-conformance
+          classification: finding
+    - cycle: 3
+      date: 2026-12-28
+      verdict: PASS
+      reviewer: fresh-context sub-agent (general), bounded three-field prompt
+      findings: []
+      adjudicated:
+        - class: zero-finding round
+          classification: none
+  loop_state: terminated
+  termination: "PASS with zero findings at cycle 3; no spin observed (findings narrowed 3 -> 2 -> 0, each round remediating genuinely new, progressively narrower findings); no structural re-evaluation ran"
+  structural_reevaluation: none

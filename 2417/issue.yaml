@@ -340,4 +340,5 @@ sweep_evidence: Targets concat()/pr_merge_status dispatch machinery in .opencode
   handling — the old card lives only in attic/skills/git-workflow-cleanup/. The defect's
   target machinery no longer exists in the live deck.
 number: 2417
-github_url: https://github.com/michael-conrad/.opencode/issues/2418
+remote_url: https://github.com/michael-conrad/.opencode/issues/2417
+github_url: https://github.com/michael-conrad/.opencode/issues/2417
