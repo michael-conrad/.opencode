@@ -5,8 +5,12 @@ title: '[SPEC-FIX] #1418: missing mandatory loop counter SC for gap-fill cascade
   loop'
 github_url: https://github.com/michael-conrad/.opencode/issues/1419
 status: closed
-updated_at: '2026-12-03T18:44:18+00:00'
-body: '> **Full spec and artifacts: [`.opencode/.issues/1419/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1419)**
+updated_at: '2026-12-28T18:06:10+00:00'
+body: '# [SPEC-FIX] #1418: missing mandatory loop counter SC for gap-fill cascade
+  orchestrator loop
+
+
+  > **Full spec and artifacts: [`.opencode/.issues/1419/`](https://github.com/michael-conrad/.opencode/tree/issues-data/1419)**
   — this issue is a condensed exec summary; the authoritative spec lives in the `issues-data`
   branch.
 
