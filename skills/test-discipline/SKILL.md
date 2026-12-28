@@ -18,8 +18,11 @@ anchor that actual verification executes the real implementation.
 
 ## 1. Mark on creation
 
-Every test an agent writes is classified at write time with its tier marker.
-Nothing enters a test file unmarked.
+Every test an agent writes is classified at write time with its tier marker —
+the marker also identifies the test's class of the testing split (smoke,
+code-specific, or general regression; see section 2) — and a code-specific
+test's per-spec tag is assigned at creation. Nothing enters a test file
+unmarked.
 
 | Tier | What it is | Run placement |
 |------|------------|---------------|
@@ -47,7 +50,42 @@ convention of mature toolchains (Rust `#[ignore]`, pytest `-m 'not slow …'`,
 Gradle integrationTest source set, fast-gate vs post-integration lifecycle
 splits).
 
-## 2. Run real code — the primary verification norm
+## 2. The testing split — smoke, code-specific change tests, general regression
+
+The tiers above classify individual tests. Alongside them, the deck's testing
+workflow divides testing into three classes, each with its own run placement:
+
+- **Smoke tests** — fast end-to-end signals: the system boots and critical
+  paths work. Run by default, in every default test gate; seconds-scale.
+- **Code-specific change tests** — tests that prove one ticket's change fixes
+  one ticket's spec: behavior no earlier suite covered and that nothing but
+  this change exercises. NOT run by default — they run at PR-check time only,
+  for the PRs of the specs they belong to. Marked at creation (see
+  Mark on creation) with the shared `pr-validation` marker plus a per-spec
+  tag (the tagging rule below).
+- **General regression testing** — coverage beyond one ticket's change. The
+  changed-area regression tier rides the default gate with smoke; the heavy
+  regression tier runs on-demand or on a schedule only, never in the default
+  run.
+
+**Per-spec tagging.** A code-specific change test carries the shared
+`pr-validation` marker plus a spec-specific tag matching the spec the test
+belongs to — the `pr-validation-<repo><N>` form. The repo/spec identity is
+normalized where it would carry characters a marker name cannot carry, so the
+tag always stays a stable, filterable marker name. The tag isolates PR gates
+from each other: a ticket running a PR test for its own work must not run PR
+tests for code that has not undergone changes. The tag's lifetime follows the
+test's disposition: promotion into the suite drops the spec-specific tag (the
+test stops being PR-scoped); retirement or consolidation removes the tag with
+the test.
+
+The classes map one-to-one onto the existing tier vocabulary — smoke tests
+carry the `smoke` tier; code-specific change tests carry the `pr-validation`
+tier plus the per-spec tag; general regression testing carries the
+`regression` and `heavy-regression` tiers. The division reuses the tiers' run
+placements; no tier's placement is altered by the division.
+
+## 3. Run real code — the primary verification norm
 
 Verify an updated code path by executing the real implementation: the repro
 command, the real application boot, the real dependencies. Mock-interaction
@@ -56,7 +94,7 @@ that must not be hit, payloads that cannot be produced) — never the sole
 evidence that a fix works. A green mock suite is a claim about the mock; the
 run-real-code pass is the claim about the change.
 
-## 3. Light default, heavy on demand
+## 4. Light default, heavy on demand
 
 The always-run gate stays seconds-to-low-minutes — smoke + changed-area
 regression. The full suite, benchmarks, mutation testing, and broad e2e runs
