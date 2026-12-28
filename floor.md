@@ -327,3 +327,20 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   per-project `.tools/node/` the playwright-cli card vendors) is the
   sanctioned analysis/browser/CLI class and is not a build framework; its
   precedent does not license vendored build tooling.
+- Bounded shell launches: the agent makes no unbounded shell launch — every
+  shell command carries a stated kill bound, sized at launch: an interior
+  kill bound placed in the command string itself (`timeout <N> …`) is the
+  universal form — it survives the platform's auto-backgrounding event and
+  bounds launches made explicitly in background mode identically; for a
+  launch made directly with the tool's background mode, the tool's explicit
+  `background: true` together with an explicit `timeout` parameter (the
+  mode's documented stop-at-expiracy contract) is the stated bound. The
+  launch-time estimate sizes the bound — conservatively where the work's
+  duration is uncertain — and never releases a launch from bounding;
+  backgrounded work so bounded self-terminates, and bound expiry surfaces
+  through the background completion notification. The tool's `timeout`
+  parameter in the auto-backgrounding mode (a foreground launch whose wait
+  expires) is a foreground-wait/backgrounding trigger whose documented
+  contract ends at the backgrounding event — within that mode it is never
+  treated as a runtime kill bound, which is why the interior bound is
+  required: in that mode the parameter provides none.
