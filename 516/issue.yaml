@@ -2,43 +2,45 @@ title: '[SPEC-FIX] Skill Dispatch Mandate — prohibit pre-reading skill cards a
   execution'
 status: closed
 labels: []
-body: "## Summary\n\nThe orchestrator agent repeatedly pre-reads skill cards (SKILL.md\
-  \ and task files), then executes the described steps manually **without calling\
-  \ `skill({name: \"...\"})`**. This bypasses enforcement gates, misses critical steps,\
-  \ and corrupts the pipeline. The current `default.txt` Workflow-First Mandate (lines\
-  \ 19-24, 6 lines, 228 words) is too verbose and advisory-sounding for a zero-tolerance\
-  \ rule — the agent rationalizes around it.\n\nThe fix: replace the verbose mandate\
-  \ with a tight, zero-tolerance Skill Dispatch Mandate and add a named critical violation\
-  \ for the pre-read+inline-execute pattern.\n\n## Root Cause\n\nThree reinforcing\
-  \ failures:\n\n1. **Verbose, advisory mandate.** The current `default.txt` lines\
-  \ 19-24 use 228 words to say what should be a 50-word zero-tolerance directive.\
-  \ The agent treats \"MUST\" and \"NEVER\" as guidance, not enforcement. The language\
-  \ allows rationalization: \"I'll just read it to understand what needs to be done.\"\
-  \n\n2. **No named violation for pre-read+inline-execute.** `critical-rules-034`\
-  \ (Inline Work) and `critical-rules-035` (DISPATCH_GATE) cover general inline work\
-  \ and routing, but neither specifically prohibits reading a skill's task files and\
-  \ executing the steps without dispatching the skill. This is a distinct vector:\
-  \ the agent loads `.opencode/skills/<skill>/tasks/<task>.md`, reads the step-by-step\
-  \ instructions, then executes those steps via inline tool calls — skipping the `skill()`\
-  \ invocation entirely.\n\n3. **Optimizer gradient favors reading over dispatching.**\
-  \ Reading a `.md` file costs ~5 tool calls. Dispatching via `skill()` costs ~10+\
-  \ tool calls (loading, context injection, sub-agent dispatch). The model selects\
-  \ the cheaper path unless a zero-tolerance directive overrides it.\n\n### Distinct\
-  \ From Existing Issues\n\n| Issue | What It Covers | What #516 Adds |\n|-------|---------------|----------------|\n\
-  | #106 | Orchestrator must dispatch, never inline work | Specific named violation\
-  \ for pre-read+inline-execute pattern |\n| #329 | Dispatch context must be objectives,\
-  \ not tool recipes | Whether dispatch happens at all (vs what goes in it) |\n| #373\
-  \ | 6 verified bypass patterns, runtime enforcement gates | Prompt-level zero-tolerance\
-  \ mandate as first line of defense |\n| #158 | Optional Invocation Disease, skill\
-  \ content regression | Structural skill deck fixes; #516 is the prompt-level mandate\
-  \ |\n\n### The Pattern (Step by Step)\n\n```\n1. Agent receives \"approved #N for\
-  \ implementation\"\n2. Agent sees <available_skills> list — skill name and description\
-  \ are enough to route\n3. Agent reads .opencode/skills/git-workflow/tasks/pre-work.md\n\
-  4. Agent sees: \"Create branch, verify worktree, configure...\"\n5. Agent runs `git\
-  \ checkout -b feature/N-foo` inline (instead of dispatching)\n6. Result: enforcement\
-  \ gates in pre-work.md are skipped\n```\n\n## Approach\n\n### A. Replace Primary\
-  \ Prompt Section (default.txt)\n\n**Current** (lines 19-24, 6 lines, 228 words):\n\
-  ```\n# Workflow-First Mandate (MANDATORY)\n- The `skill` tool is your PRIMARY mechanism\
+body: "# [SPEC-FIX] Skill Dispatch Mandate — prohibit pre-reading skill cards and\
+  \ inline execution\n\n## Summary\n\nThe orchestrator agent repeatedly pre-reads\
+  \ skill cards (SKILL.md and task files), then executes the described steps manually\
+  \ **without calling `skill({name: \"...\"})`**. This bypasses enforcement gates,\
+  \ misses critical steps, and corrupts the pipeline. The current `default.txt` Workflow-First\
+  \ Mandate (lines 19-24, 6 lines, 228 words) is too verbose and advisory-sounding\
+  \ for a zero-tolerance rule — the agent rationalizes around it.\n\nThe fix: replace\
+  \ the verbose mandate with a tight, zero-tolerance Skill Dispatch Mandate and add\
+  \ a named critical violation for the pre-read+inline-execute pattern.\n\n## Root\
+  \ Cause\n\nThree reinforcing failures:\n\n1. **Verbose, advisory mandate.** The\
+  \ current `default.txt` lines 19-24 use 228 words to say what should be a 50-word\
+  \ zero-tolerance directive. The agent treats \"MUST\" and \"NEVER\" as guidance,\
+  \ not enforcement. The language allows rationalization: \"I'll just read it to understand\
+  \ what needs to be done.\"\n\n2. **No named violation for pre-read+inline-execute.**\
+  \ `critical-rules-034` (Inline Work) and `critical-rules-035` (DISPATCH_GATE) cover\
+  \ general inline work and routing, but neither specifically prohibits reading a\
+  \ skill's task files and executing the steps without dispatching the skill. This\
+  \ is a distinct vector: the agent loads `.opencode/skills/<skill>/tasks/<task>.md`,\
+  \ reads the step-by-step instructions, then executes those steps via inline tool\
+  \ calls — skipping the `skill()` invocation entirely.\n\n3. **Optimizer gradient\
+  \ favors reading over dispatching.** Reading a `.md` file costs ~5 tool calls. Dispatching\
+  \ via `skill()` costs ~10+ tool calls (loading, context injection, sub-agent dispatch).\
+  \ The model selects the cheaper path unless a zero-tolerance directive overrides\
+  \ it.\n\n### Distinct From Existing Issues\n\n| Issue | What It Covers | What #516\
+  \ Adds |\n|-------|---------------|----------------|\n| #106 | Orchestrator must\
+  \ dispatch, never inline work | Specific named violation for pre-read+inline-execute\
+  \ pattern |\n| #329 | Dispatch context must be objectives, not tool recipes | Whether\
+  \ dispatch happens at all (vs what goes in it) |\n| #373 | 6 verified bypass patterns,\
+  \ runtime enforcement gates | Prompt-level zero-tolerance mandate as first line\
+  \ of defense |\n| #158 | Optional Invocation Disease, skill content regression |\
+  \ Structural skill deck fixes; #516 is the prompt-level mandate |\n\n### The Pattern\
+  \ (Step by Step)\n\n```\n1. Agent receives \"approved #N for implementation\"\n\
+  2. Agent sees <available_skills> list — skill name and description are enough to\
+  \ route\n3. Agent reads .opencode/skills/git-workflow/tasks/pre-work.md\n4. Agent\
+  \ sees: \"Create branch, verify worktree, configure...\"\n5. Agent runs `git checkout\
+  \ -b feature/N-foo` inline (instead of dispatching)\n6. Result: enforcement gates\
+  \ in pre-work.md are skipped\n```\n\n## Approach\n\n### A. Replace Primary Prompt\
+  \ Section (default.txt)\n\n**Current** (lines 19-24, 6 lines, 228 words):\n```\n\
+  # Workflow-First Mandate (MANDATORY)\n- The `skill` tool is your PRIMARY mechanism\
   \ for handling any task that matches an available skill...\n- You MUST load the\
   \ matching skill BEFORE performing any inline work...\n- Skill invocation is MANDATORY,\
   \ not advisory...\n- NEVER read a skill's task files or SKILL.md and execute their\
@@ -126,5 +128,5 @@ body: "## Summary\n\nThe orchestrator agent repeatedly pre-reads skill cards (SK
   - #276 — Orchestrator Context Reduction (progressive disclosure, CLOSED/fixed)\n\
   - opencode docs — canonical form: https://opencode.ai/docs/skills"
 created_at: '2026-12-03T19:42:45+00:00'
-updated_at: '2026-12-03T19:42:51+00:00'
+updated_at: '2026-12-28T18:06:04+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/516
