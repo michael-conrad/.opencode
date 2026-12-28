@@ -12,7 +12,7 @@ fetch fails, the parent's gitlink names commits that exist only on the old
 machine, and the workspace is dead: data loss with no repository-side
 evidence warning it.
 
-**Root Cause / Motivation:** The desk's freshness instruments treat "fetch
+**Root Cause / Motivation:** The deck's freshness instruments treat "fetch
 succeeds" as evidence. A sibling-directory origin satisfies every such
 instrument while conveying no portability guarantee. This is a gap in the
 deck, not in any one flow's execution. Observed end-to-end on 2026-12-28
@@ -115,15 +115,17 @@ michael-conrad/.opencode#2887.
   hosted; the defect classification in R-3 adds reporting, never removes an
   existing check.
 
-## 8. Cost Frame
+## Impact
 
-- **SC-1, SC-4 (content checks):** acting costs a grep over two-ish files;
-  skipping costs the rule silently absent — the exact failure this spec
-  exists to close.
-- **SC-2, SC-3, SC-5 (fixture runs):** acting costs one fixture tree and a
-  handful of command runs; skipping costs unverified claims that the
-  instrument catches the hazard or that preserved behavior held, i.e. the
-  amendment could regress the gate while "fixing" it.
+- **Consumers:** every session running the pre-triage freshness gate or a
+  `git-workflow-branch` pre-work freshness pass in a store-holding repo;
+  developers configuring submodules in consuming repos.
+- **Risk:** one additive report line per freshness pass per affected
+  repo/submodule; on clean hosted-origins trees, zero added output (R-5,
+  SC-3/SC-5). No existing check is removed or weakened.
+- **Blast radius:** the `.opencode` deck itself — a content amendment two
+  files' family wide; downstream repositories receive it only by pulling
+  deck updates.
 
 ## 4. Success criteria
 

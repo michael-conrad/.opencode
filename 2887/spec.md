@@ -14,7 +14,7 @@ fetch fails, the parent's gitlink names commits that exist only on the old
 machine, and the workspace is dead: data loss with no repository-side
 evidence warning it.
 
-**Root Cause / Motivation:** The desk's freshness instruments treat "fetch
+**Root Cause / Motivation:** The deck's freshness instruments treat "fetch
 succeeds" as evidence. A sibling-directory origin satisfies every such
 instrument while conveying no portability guarantee. This is a gap in the
 deck, not in any one flow's execution. Observed end-to-end on 2026-12-28
@@ -82,6 +82,27 @@ michael-conrad/.opencode#2887.
   time) is a possible follow-on but is not required for the rule to take
   effect; the freshness-instrument reporting duty is the deck-owned surface
   this spec covers.
+
+## Scope
+
+The change touches deck content only: `floor.md` (the environment/safety
+section R-1 amends) and the `git-workflow-branch` card with the task cards
+its trunk-freshness mechanics live in (R-1, R-2, R-3, R-4). Where the card
+propagates first-add/setup patterns into consuming repos, those deck-carried
+pattern texts amend with R-4. No consuming repository's files are in scope;
+no hook, plugin, or session-init script changes.
+
+## Impact
+
+- **Consumers:** every session running the pre-triage freshness gate or a
+  `git-workflow-branch` pre-work freshness pass in a store-holding repo;
+  developers configuring submodules in consuming repos.
+- **Risk:** one additive report line per freshness pass per affected
+  repo/submodule; on clean hosted-origins trees, zero added output (R-5,
+  SC-3/SC-5). No existing check is removed or weakened.
+- **Blast radius:** the `.opencode` deck itself — a content amendment two
+  files' family wide; downstream repositories receive it only by pulling
+  deck updates.
 
 ## 3. Requirements
 
