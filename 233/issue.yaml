@@ -1,5 +1,6 @@
 number: 233
-title: "[SPEC] Add secret/secret protection patterns to both opencode.jsonc configs"
-status: open
+title: '[SPEC] Add secret/secret protection patterns to both opencode.jsonc configs'
+status: closed
 github_url: https://github.com/michael-conrad/.opencode/issues/233
 remote_url: https://github.com/michael-conrad/.opencode/issues/233
+updated_at: '2026-12-28T19:47:33+00:00'
