@@ -127,9 +127,12 @@ freshness mechanics). PR opens against `michael-conrad/.opencode`.
   hosted origin wiring patterns pre-amendment (expected empty; the RED is
   the absence of a swept, recorded verification — the check has not been
   executed against the amended tree in this cycle).
-- **GREEN:** A recorded sweep post-amendment; any discovered passage would
-  be remediated in this item (none expected — the deck carries no such
-  demonstration per the spec's dated search).
+- **GREEN:** A recorded sweep post-amendment; the expected result is the
+  clean one (sweep finds no sanctioned-pattern passage, grounded in the
+  spec's dated bounded search finding none). If a hit is discovered, it is
+  recorded in the run's validation record and routed to developer direction
+  or a follow-on ticket per the record it needs — it is NOT remediated in
+  this item, keeping the item's reach inside the declared boundary.
 - **Tier marks:** No authored tests; instrument class = fact check (grep
   sweep).
 - **Instrument:** Grep the tracked guidance tree (`floor.md`,
@@ -175,6 +178,9 @@ cycles.
 
 - Hook-side enforcement of the rule — follow-on work, explicitly out of
   scope per spec §2; owned by the spec's design decisions (none planned).
+- A sweep-discovered passage (Item 4's unexpected branch) — routed to
+  developer direction or a follow-on ticket per the record it needs; never
+  remediated in Item 4, per the declared boundary exclusion.
 - Remediation of any existing local-path-origin workspace outside this
   checkout — remediation work on the affected workspace, spec §2; owned by
   developer direction in that workspace, not by this plan.
