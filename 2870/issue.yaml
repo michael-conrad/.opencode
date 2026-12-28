@@ -1,8 +1,9 @@
 title: 'v0.4.0-dev.29 deck(#2839): submodule-first ordering binds the open parent-repo
   PR state; out-of-spec second-PR raise; surface-level target binding'
-status: open
-labels:
-- needs-approval
+status: closed
+labels: []
 body: ''
 created_at: '2026-12-28T14:57:12+00:00'
-updated_at: '2026-12-28T14:57:12+00:00'
+updated_at: '2026-12-28T14:57:14+00:00'
+closed_at: '2026-12-28T14:57:14+00:00'
+close_reason: completed
