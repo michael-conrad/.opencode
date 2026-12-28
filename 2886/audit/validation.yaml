@@ -27,3 +27,50 @@ artifacts:
         proactive checks answered yes/yes (negation, preservation), no omission,
         both containment prongs clean; class 10 N/A (no prior scoping verdict,
         round 1)
+      revision_scoping: |-
+        ROUND-1 REVISION PROCESSED WITHOUT A RECORDED SCOPING VERDICT (disclosed
+        here under the store hygiene mandate; the round-2 reviewer manually
+        verified its consumer set complete — no content defect resulted). Round-2
+        scoping verdict, recorded before revision work per the revision
+        discipline: the amendment re-shapes R-1's trigger clause, whose
+        within-artifact consumers span the §1 preamble (Problem Statement,
+        Root Cause, Approach, Key Design Decisions), §2's parameter-share
+        bullet, §3's R-1/R-2 statements, §6's derivation lines, §8's pricing
+        subject, and §9's TERM-ignoring and new mutating-state entries, with
+        SC-1 and SC-2 consuming the amended requirement content; an
+        enumeration-completable targeted delta is not worth the staleness risk
+        across that spread — verdict: whole-artifact; the full artifact converts
+        to the structure standard's layout (it already carries it), and every
+        touched passage with its consumers is restated in place.
+    - round: 2
+      reviewed_at: '2026-12-28'
+      reviewer: fresh-context dispatch (general)
+      verdict: FAIL
+      findings:
+        - class: internal contradiction / ambiguous criterion (and domain mismatch)
+          id: F-1
+          subject: |-
+            R-1's text reaches any launch whose runtime may exceed the foreground wait, including a background-mode launch made without an explicit timeout parameter — unbounded, undetectable, unkillable, the exact failure class — while the section-2 parameter-share bullet added in round 1 claims the mandate's domain is the foreground-launch mode; two reasonable readers land different mandates
+          remediation: |-
+            R-1 extended to the blanket form — every shell launch carries a stated kill bound (interior command-string bound as the universal form; the background mode's explicit-timeout parameter bound as the documented bounded-task form for direct background launches); section-2 bullet rewritten to match, stating the expected posture for background-mode launches (a stated bound at launch, one of the two forms)
+        - class: escape hatches (conservative-discipline ground)
+          id: F-2
+          subject: |-
+            R-1's trigger hands applicability to the constrained party's own launch-time estimate; the mis-estimate branch recreates the observed failure at full strength, and the provenance's operating-developer stance (never rely on completion) disclaims that reliance
+          remediation: |-
+            blanket bound replaces the estimate-gated trigger — the launch-time judgment sizes the bound, it never decides unboundedness; the mis-estimated branch's expected behavior stated (a wrongly-sized bound that still terminates and reports at expiry, never an unbounded run)
+        - class: safety family gap
+          id: F-3
+          subject: no edge case accounts for a bound expiring while a state-mutating command is mid-write (partial migration, half-written artifact — data loss the requested kill semantics implies)
+          remediation: |-
+            new edge case: mutating-work bound-expiry — binding sized above the work's honest duration so expiry signals a genuinely hung run; expired mutating command treated as interrupted state to inspect and recover before relaunch
+        - class: internal contradiction (minor, dual owner)
+          id: F-4
+          subject: the TERM-ignoring edge case assigns the escalating-form decision to launch-time choice and to the plan stage in successive sentences
+          remediation: plan attribution struck; owner is launch-time judgment under R-1's self-termination test
+      other_adjudications: |-
+        all other classes and families clean per the reviewer's ledger; proactive
+        checks yes/yes/none/yes/yes (negation, preservation, omission, scope
+        containment, home containment); class 10 N/A, round-1 remediation
+        completeness manually verified by the reviewer
+
