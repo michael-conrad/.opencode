@@ -1,6 +1,9 @@
 number: 314
-title: "[SPEC] local-issues: scope repo discovery to .gitmodules instead of filesystem glob"
-status: open
-labels: [spec]
+title: '[SPEC] local-issues: scope repo discovery to .gitmodules instead of filesystem
+  glob'
+status: closed
+labels:
+- spec
 github_url: https://github.com/michael-conrad/.opencode/issues/314
 remote_url: https://github.com/michael-conrad/.opencode/issues/314
+updated_at: '2026-12-28T19:47:31+00:00'
