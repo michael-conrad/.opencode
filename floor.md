@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832; hosted-remote origin mandate, .opencode#2887 -->
 
 # Agent Floor
 
@@ -327,6 +327,14 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   per-project `.tools/node/` the playwright-cli card vendors) is the
   sanctioned analysis/browser/CLI class and is not a build framework; its
   precedent does not license vendored build tooling.
+- Hosted-remote origins: an origin for a repository or submodule this deck
+  manages that is recorded in tracked config (`.gitmodules` `url`,
+  `remote.*.url`) SHALL resolve to a hosted remote (a forge URL); a
+  local-filesystem cross-link (a `url` pointing at a sibling checkout, or any
+  `~/…`, `/home/…` path, or `file://` remote) MUST NOT be created or left in
+  tracked config absent a special instruction from the dev in the session —
+  a workspace wired that way lives on one machine and dies at the next
+  workstation switch, with every fetch-success instrument still "passing".
 - Bounded shell launches: the agent makes no unbounded shell launch — every
   shell command carries a stated kill bound, sized at launch: an interior
   kill bound placed in the command string itself (`timeout <N> …`) is the
