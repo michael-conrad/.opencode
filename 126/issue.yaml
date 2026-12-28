@@ -1,5 +1,5 @@
 number: 126
-title: '[SPEC] Add Ollama web-search-mcp.py as PEP 723 MCP server for agent research'
+title: '[SPEC-FIX] Regression: Agent requires auth for spec revision'
 labels:
 - spec-fix
 github_url: https://github.com/michael-conrad/.opencode/issues/811
@@ -179,4 +179,4 @@ body: '# [SPEC-FIX] Regression: Agent Requires Authorization for Spec Revision
 
   - `000-critical-rules.md` §Implementation Without Spec'
 remote_url: https://github.com/michael-conrad/.opencode/issues/126
-updated_at: '2026-12-03T18:37:57+00:00'
+updated_at: '2026-12-28T18:06:27+00:00'
