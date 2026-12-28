@@ -116,3 +116,32 @@ plan:
           classification: 'no finding'
       remediation: none
       loop_state: 'terminal — zero-finding verdict on the first cycle'
+
+implementation:
+  cycles:
+    - cycle: 1
+      date: '2026-12-28'
+      dispatch: 'fresh-context reviewer (general sub-agent, session ses_d41b83713ffeAJ7JaPizbqVThP), dispatched per the verify card rule 1'
+      artifact: 'branch 2890-split-compliance-duty, diff 21247f146..HEAD (commits 4599a23d9, babbb0d5d, 71c844014, c27582a88), deck checkout'
+      verdict: PASS
+      findings: []
+      per_sc_verdicts:
+        SC-1: 'PASS — duty passage present with the SHALL mandated (card read at HEAD)'
+        SC-2: 'PASS — three classes named with failure shapes'
+        SC-3: 'PASS — follow-up spec content stated'
+        SC-4: 'PASS — judgment-decided posture; whole-card read confirms no scripted mechanism'
+        SC-5: 'PASS — 12 insertions, 0 deletions vs baseline; every preserved passage read at HEAD and holds'
+        SC-6: 'PASS — diff --name-only names exactly the one file'
+      intent_question: 'met — the delivered passage carries every element of the request rule form on the named card'
+      adjudicated_classes:
+        - class: 'derivation, not transplant (each added element)'
+          classification: 'no finding — every element traces to the request / spec, none precedent-alone'
+        - class: 'externally-documented-surface usage (verify rule 13)'
+          classification: 'no finding — prose only, no external surface'
+        - class: 'negative-space own-checks (missing-change, unaccounted-change)'
+          classification: 'no finding'
+        - class: 'citation/verdict/claim review (verify rules 15-17)'
+          classification: 'no finding'
+      executed_evidence: 'suite green at baseline and delivery (280 passed, 8 deselected, exit 0); diff-vs-baseline 12 insertions / 0 deletions; single-file diff; pre-commit hooks (incl. reference-integrity) exit 0 at all four item commits'
+      remediation: none
+      loop_state: 'terminal — zero-finding verdict on the first cycle'
