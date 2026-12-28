@@ -1,0 +1,125 @@
+spec:
+  revisions:
+    - round: 1
+      verdict: targeted-delta
+      consumer-set:
+        - section: "1. Intent and Executive Summary — Approach Chosen, item 3"
+        - section: "5. Dependencies — spec/plan card rows (split)"
+        - section: "4. Success criteria — SC-1 instrument"
+        - section: "4. Success criteria — SC-6 instrument"
+        - section: "7. Documentation Sources — plan-card row added"
+    - round: 2
+      verdict: targeted-delta
+      consumer-set:
+        - section: "1. Intent and Executive Summary — Approach Chosen, Verification sentence (SC set)"
+        - section: "3. Requirements — R-3 text and the negation/preservation enumeration"
+        - section: "4. Success criteria — full table (renumbered; three rows restructured into two-SC pairs; SC-10 and SC-11 added)"
+        - section: "5. Dependencies — behavioral-testing card row (SC references)"
+        - section: "6. Traceability — full table"
+        - section: "7. Documentation Sources — clean-room evaluation reference row added"
+        - section: "8. Cost Frame — SC references and boundary rationale"
+        - section: "9. Edge Cases — delivered-record row (restated to cite R-3's composition clause; no content change otherwise)"
+        - section: "10. Completion gate — SC count"
+    - round: 3
+      verdict: targeted-delta
+      consumer-set:
+        - section: "1. Intent and Executive Summary — Approach Chosen, item 2 (gate wording)"
+        - section: "3. Requirements — R-1 text (no-standard-term disposition); R-2 text (determinate-understanding gate + absence-of-standard-term clause)"
+        - section: "4. Success criteria — SC-1 criterion; SC-4b criterion and instrument"
+        - section: "7. Documentation Sources — floor.md row (attribute removed); skill-creator row (item 8 added)"
+        - section: "9. Edge Cases — no-standard-term row added"
+  cycles:
+    - cycle: 1
+      artifact: spec.md
+      date: 2026-12-28
+      verdict: FAIL
+      findings:
+        - class: cross-reference-sufficiency
+          ground: >-
+            The plan-card placement claim was unsupported by the cited source:
+            skills/plan/SKILL.md carries no revision rule (its rule set is
+            authoring-only), so Approach item 3's claim of pointer rules in
+            the spec and plan cards "at their authoring and revision rules"
+            named a plan-card surface that does not exist; R-3's plan-revision
+            bind and SC-6's instrument assumed that surface; and the
+            Dependencies row marked the plan card satisfied while its own
+            parenthetical admitted no write-time read.
+      remediation: >-
+        Targeted revision: Approach item 3 restated to name the spec card's
+        authoring rule 4 and revision rule 6 as the pointer targets and to
+        state the plan-side mechanism (floor writing-discipline trigger +
+        guideline scope; no plan-card edit required, pointer-line question
+        left to the plan stage); Dependencies split into a spec-card row and
+        a plan-card row with the verified relationship and a bounded read
+        dated 2026-12-28; SC-1 and SC-6 instruments corrected to name the
+        actual surfaces; Documentation Sources gained the plan-card row.
+    - cycle: 2
+      artifact: spec.md
+      date: 2026-12-28
+      verdict: FAIL
+      findings:
+        - class: negative-space-negation
+          ground: >-
+            R-3's "a purely mechanical touch does not trigger" was an untested
+            normative negative: not in negation form, absent from the §3
+            negation enumeration, and verified by no SC.
+        - class: negative-space-preservation
+          ground: >-
+            The delivered-record gate's authority was named at risk in §9
+            ("R-3's trigger never bypasses that gate") but carried no
+            preservation criterion and was absent from the §3 preservation
+            enumeration.
+        - class: cross-reference-sufficiency
+          ground: >-
+            The behavioral instruments merged artifact generation and
+            clean-room evaluation into single criteria while citing
+            behavioral-testing §5/§6, whose §6 mandates generation and
+            evaluation as separate SCs and separate dispatches.
+      remediation: >-
+        R-3 restated with two SHALL NOT clauses (mechanical-touch
+        non-trigger; delivered-record-gate composition); the §3 negation and
+        preservation enumerations extended to name them; the SC table
+        restructured into per-mandate two-SC generation/evaluation pairs
+        (SC-2a/b, SC-4a/b, SC-5a/b, SC-7a/b) per behavioral-testing §6, each
+        generation leg observing artifact-set existence and each evaluation
+        leg carrying the clean-room evaluator PASS verdict; SC-10 and SC-11
+        added for R-3's two negatives; traceability, dependencies,
+        documentation sources, cost frame, edge cases, and the completion
+        gate updated to the new SC set.
+    - cycle: 3
+      artifact: spec.md
+      date: 2026-12-28
+      verdict: FAIL
+      findings:
+        - class: gap-analysis
+          ground: >-
+            The no-standard-term case was unadjudicated: R-1's SHALL NOT was
+            conditional on a standard term existing (vacuous otherwise), and
+            R-2's gate fired clarification on the mere absence of a standard
+            term even when the meaning was clear — the over-clarification the
+            policy exists to stop. No criterion or edge-case entry exercised
+            the case; two reasonable readers took R-2 two ways at that
+            boundary.
+        - class: cross-reference-sufficiency
+          ground: >-
+            The §7 Documentation Sources row attributed the always-loaded
+            surface discipline to floor.md; that discipline is the
+            skill-creator card's admission-gate item 8, not floor.md content.
+      remediation: >-
+        R-1 restated: the SHALL NOT binds unconditionally — where no standard
+        term exists, the agent expresses the concept in its own precise
+        wording derived from the meaning (the residual of the unconditional
+        never-cargo-cult mandate). R-2 restated: the gate keys on the
+        determinacy of the meaning, not on term existence; the absence of a
+        standard term is stated as not a clarification ground while the
+        meaning is determinate. Approach item 2's gate wording aligned.
+        SC-1's criterion extended to check the disposition lands; SC-4b's
+        criterion widened to decidable-to-understanding, with the scenario
+        fixture seeding the no-standard-term branch. The §9 table gained the
+        no-standard-term row. §7's floor.md row dropped the mis-attributed
+        discipline and the skill-creator row gained item 8.
+    - cycle: 4
+      artifact: spec.md
+      date: 2026-12-28
+      verdict: PASS
+      findings: none
