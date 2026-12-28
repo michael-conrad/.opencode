@@ -2,7 +2,7 @@
 name: git-workflow-branch
 description: "Always load before creating any git branch or starting any work on a task in any repo — however small the task seems. Branch naming, trunk-freshness checks, submodule sync, provenance recording. Never commit directly to the trunk-identified primary branch; the feature branch exists before the first file modification."
 license: MIT
-provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; scope-boundary provision, .opencode#2639; tagged-SHA pointer discipline, .opencode#2683; issue-number fallback, .opencode#2759; artifact-creation report bind, .opencode#2843
+provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2563; scope-boundary provision, .opencode#2639; tagged-SHA pointer discipline, .opencode#2683; issue-number fallback, .opencode#2759; artifact-creation report bind, .opencode#2843; hosted-remote origin mandate + freshness defect classification, .opencode#2887
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -37,7 +37,35 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    when resolving the extension: stacked-worded approval or stacked work
    read on the branch side means that definition's shape — never a second
    branch or PR.
-2. **Trunk freshness.** Before any work in the repo: (a) pull the parent
+2. **Trunk freshness.** **Hosted-remote mandate.** An origin for a
+   repository or submodule this deck manages that is recorded in tracked
+   config (`.gitmodules` `url`, `remote.*.url`) SHALL resolve to a hosted
+   remote (a forge URL); a local-filesystem cross-link (a `url` pointing at
+   a sibling checkout, or any `~/…`, `/home/…` path, or `file://` remote)
+   MUST NOT be created or left in tracked config absent a special
+   instruction from the dev in the session — a sibling-directory origin
+   satisfies every fetch-based freshness check while tying the workspace to
+   one machine. Where existing tracked config already records a non-hosted
+   origin, the configuration is a defect to report and remediate work, never
+   a sanctioned pattern: this deck's shipped guidance does not demonstrate,
+   endorse, or leave such a configuration un-flagged. **Origin-hostedness
+   classification on the freshness pass.** The executed freshness pass
+   classifies each recorded origin it acts on (the parent repo's
+   `remote.*.url` and every registered submodule's `.gitmodules` `url`) as
+   hosted or non-hosted — a `file://` remote is non-hosted: a filesystem
+   cross-link by another name. A repository or submodule whose recorded
+   origin does not resolve to a hosted remote is a **recorded defect
+   surfaced on the freshness pass**: the pass's output names the
+   repository/submodule, the offending origin value, and the remediation
+   (repoint to a hosted remote), and the pass itself continues — it does not
+   halt on the defect; remediation is work, and the report makes it
+   actionable. A successful fetch from a non-hosted origin is never
+   freshness evidence — the classification above answers the evidence
+   question, never fetch success. Hosted-origins trees produce no
+   origin-defect report, and
+   the classification adds reporting only: every existing duty of this step
+   continues to run and produce its outcomes where all origins are hosted.
+   Before any work in the repo: (a) pull the parent
    repo's trunk to its remote tip; (b) sync each submodule's pointer to that
    submodule's remote trunk tip — the tracked-branch tip per `.gitmodules`,
    fetched from the remote, **not** the recorded pointer (syncing to the
