@@ -1,10 +1,12 @@
 title: 'skills/spec: guard spec-authored determination-class analysis in authoring
   guidance + criteria source'
-status: open
+status: closed
 labels:
 - spec
 - work-entry-conversion
 body: ''
 created_at: '2026-12-28T16:42:51+00:00'
-updated_at: '2026-12-28T16:48:11+00:00'
+updated_at: '2026-12-28T17:48:19+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2885
+closed_at: '2026-12-28T17:48:19+00:00'
+close_reason: completed
