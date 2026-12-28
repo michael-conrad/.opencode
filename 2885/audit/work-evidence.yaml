@@ -1,0 +1,28 @@
+work: implementation evidence record
+date: '2026-12-28'
+branch: 2885-determination-class-guard
+base_tip: 2e6fdf096
+plan_validation: .issues/2885/audit/validation.yaml (plan rounds 1-3, round 3 PASS)
+items:
+  - item: 1 (SC-1, R-1)
+    red: bounded read of rule 1 at branch tip 2e6fdf096 — neither SHALL nor MUST NOT statement present
+    green: Determination classes paragraph inside rule 1, skills/spec/SKILL.md
+    verify: bounded read post-edit — both statements present inside rule 1; excerpt in session evidence
+  - item: 2 (SC-2, SC-4, R-2, R-4)
+    red: baseline captured (git diff 2e6fdf096 on both files empty); enumeration carried exactly ten classes, none covering determination-class authorship
+    green: class 11 Determination-class authorship appended to Defect classes
+    verify: |-
+      diff vs 2e6fdf096 — 0 removed lines, 14 added (class 11 only), sole
+      enumerated addition; classes 1-10 section byte-identical; analysis
+      families, negative-space check, and repo-boundary containment sections
+      byte-identical; enumeration now 11 classes
+  - item: 3 (SC-3, R-2, R-3)
+    instrument: fresh-context probe review dispatch (session ses_d425e79b8ffedBxa5cbNX5qe8m)
+    verified: |-
+      reviewer returned verdict FAIL naming class 11 on the probe excerpt
+      (fair-use analysis, lawful/not-lawful verdict, rights-dossier
+      deliverable) where rule-of-record surfaces were cited — the expected
+      outcome; other classes adjudicated zero findings
+structural_suite:
+  command: cd .opencode && uv run pytest
+  result: 280 passed, 8 deselected in 40.09s (branch tip f198ae1b3)
