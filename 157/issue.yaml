@@ -1,6 +1,9 @@
 number: 157
-title: "[SPEC] Behavioral Testing of LLM Agents: Artifact-Only Generator Paradigm and Clean-Room Semantic Inspection — LaTeX Paper"
-status: open
-labels: [needs-approval]
+title: '[SPEC] Behavioral Testing of LLM Agents: Artifact-Only Generator Paradigm
+  and Clean-Room Semantic Inspection — LaTeX Paper'
+status: closed
+labels:
+- needs-approval
 github_url: https://github.com/michael-conrad/.opencode/issues/157
 remote_url: https://github.com/michael-conrad/.opencode/issues/157
+updated_at: '2026-12-28T19:47:35+00:00'
