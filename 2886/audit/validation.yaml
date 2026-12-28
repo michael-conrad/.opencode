@@ -73,4 +73,31 @@ artifacts:
         checks yes/yes/none/yes/yes (negation, preservation, omission, scope
         containment, home containment); class 10 N/A, round-1 remediation
         completeness manually verified by the reviewer
+      revision_scoping: |-
+        the round-3 revision is a single-passage restatement (the §1 Root Cause
+        evidence sentence restored to the report's faithful wording); scoping
+        verdict: targeted-delta — the enumerated consumer set is the sentence's
+        own paragraph (the conclusion sentence it grounds) and no downstream
+        passage cites the asserted-completion literal (verified: the phrase
+        occurs only in the one sentence); no layout restructuring beyond the
+        touched paragraph
+    - round: 3
+      reviewed_at: '2026-12-28'
+      reviewer: fresh-context dispatch (general)
+      verdict: FAIL
+      findings:
+        - class: cross-reference sufficiency / factual accuracy
+          subject: |-
+            the Root Cause evidence sentence asserts an observed completion (the follow-up command ended at ~100 s) where the report records an anticipated end — the run parked under the no-poll/no-kill posture, bound to end at ~100 s by its own interior timeout, with the platform applying no bound of its own; no completion notification for that run is documented in the report — and the sentence as composed is temporally incoherent (an end at ~100 s cannot follow backgrounding at the 120 s cap)
+          remediation: |-
+            the evidence sentence restated to the report's faithful wording (parked, bound to end, the platform bounds nothing, the interior bound is what ends the run); the load-bearing conclusion (the bound at launch is available and effective) reachable from the corrected sentence without asserting the unobserved completion
+      other_adjudications: |-
+        all other classes and families clean per the reviewer's ledger; round-2
+        remediations confirmed landed and conformant; layout verified under the
+        whole-artifact verdict; proactive checks yes/yes/none/yes/yes
+        (negation, preservation, omission, scope containment, home
+        containment); store-hygiene note (mirrors stale against the revised
+        artifact) acknowledged as the loop's reconciliation surface, to be
+        resolved from the terminal artifact content at loop closure
+
 

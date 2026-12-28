@@ -23,10 +23,12 @@ offers no documented liveness, status, or kill-by-id route (the platform-side
 defect facets the report records). A launch made directly in background mode
 without an explicit `timeout` parameter is the same undetectable-unkillable
 class; the parameter's documented background-mode stop contract bounds only
-launches to which the caller supplied one. The report's own evidence shows an
-interior bound survives backgrounding: the follow-up command carrying
-`timeout 100 xelatex …` ended at ~100 s despite being auto-backgrounded at the
-120 s cap. The bound at launch is therefore available and effective; the deck's
+launches to which the caller supplied one. The report's own evidence shows backgrounding does not cancel the interior
+bound — the platform applies none of its own: the follow-up command carrying
+`timeout 100 xelatex …` was still auto-backgrounded at the 120 s cap (the
+platform cap fired around the caller's bound) and parked under the
+no-poll/no-kill posture, bound to end at ~100 s by its own interior `timeout`.
+The bound at launch is therefore available and effective; the deck's
 agent has no rule making it mandatory. The report's facet 4 states the need
 exactly: the contract needs a mechanism — "a bounded task, a status primitive, a
 kill route" — under which the no-polling notice and the operating requirement of
