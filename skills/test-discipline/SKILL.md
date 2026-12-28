@@ -79,6 +79,18 @@ test's disposition: promotion into the suite drops the spec-specific tag (the
 test stops being PR-scoped); retirement or consolidation removes the tag with
 the test.
 
+**Testing-split compliance: mis-scoped tests produce a follow-up spec.** Tests
+detected as not scoped correctly SHALL result in the agent filing a follow-up
+spec. The duty's scope is the three classes of the testing split —
+code-specific change tests, smoke tests, and general regression testing — so
+the failure shapes it catches are a code-specific change test riding the
+default run, a smoke test gated behind PR opt-in, and a general regression
+test unmarked or carrying a tier heavier than the change allows. The follow-up
+spec identifies the tests and carries the re-grouping needed to bring them
+into compliance with the paradigm. Detecting a test's scope as wrong is the
+agent's judgment call, never a scripted check — the duty's obligation is the
+follow-up spec filing, made on detection.
+
 The classes map one-to-one onto the existing tier vocabulary — smoke tests
 carry the `smoke` tier; code-specific change tests carry the `pr-validation`
 tier plus the per-spec tag; general regression testing carries the
