@@ -11,3 +11,19 @@ artifacts:
       - "Platform-share scoping (2026-12-27): the report's expected behaviors 1-3 (platform kill-at-bound semantics, status route, kill-by-id route) and the timeout-parameter change are OpenCode-platform implementation surfaces outside this deck's authorship; live config schema (https://opencode.ai/config.json) fetched and verified to expose no shell kill-bound/status/termination key (sole shell-adjacent key 'shell' names the binary path). Recorded as upstream grounds, not spec requirements; a directed upstream filing remains the developer's call."
       - "Comment currency (issues card §9): remote comment set read 2026-12-27 via gh CLI — zero comments (zero-count fact). No record comments existed to incorporate."
       - "Mirror-repair (issues card §7): local store record absent at session start; registered at the tracker-assigned number via 'create --number .opencode#2886', remote_url written via 'update --remote-url', remote body mirrored to 2886/remote.md, both store worktrees synced clean (init + sync, both repos up_to_date)."
+  cycles:
+    - round: 1
+      reviewed_at: '2026-12-28'
+      reviewer: fresh-context dispatch (general)
+      verdict: FAIL
+      findings:
+        - class: cross-reference sufficiency / factual accuracy
+          subject: |-
+            the timeout-parameter operative-meaning claims in the Problem Statement, R-2, and SC-2 are absolute where the cited tool text of record is mode-scoped — the documented surface's background-mode sentence states that a background-true launch with an explicit timeout stops the command, so the stop-at-expiry bound exists for explicit-background launches and the absolute claims (contract ends at the backgrounding event; never treated as a runtime kill bound; receives an unbounded background launch) hold only in the auto-backgrounding mode (foreground launch whose wait expires)
+          remediation: |-
+            all three operative instances scope the semantics statement to the auto-backgrounding mode; section 2 records the documented background-mode stop-at-expiry fact in the platform-parameter share; guard intent kept — within the mandated domain (cap-reachable foreground launches) the parameter never substitutes for the interior command-string bound
+      other_adjudications: >
+        all other classes and families checked clean per the reviewer's ledger;
+        proactive checks answered yes/yes (negation, preservation), no omission,
+        both containment prongs clean; class 10 N/A (no prior scoping verdict,
+        round 1)

@@ -10,10 +10,12 @@ rule requiring a bound at launch. A command that enters an error loop — observ
 `.opencode#2886` — therefore runs unbounded in background until a human notices
 and terminates it by process-name `pkill` (an undocumented workaround):
 ~10+ host-hours of runaway CPU. The tool's own `timeout` parameter reads to any
-reasonable caller as a runtime bound but is a foreground-wait/backgrounding
-trigger only — its documented contract ends at the backgrounding event — so an
-agent who asks the parameter for a kill bound receives an unbounded background
-launch instead.
+reasonable caller as a runtime bound but, in the auto-backgrounding mode (a
+foreground launch whose wait expires), is a foreground-wait/backgrounding
+trigger only — the documented contract of that mode ends at the backgrounding
+event — so an agent who launches in foreground and asks the parameter to bound
+runtime past the foreground cap receives an auto-backgrounded launch in which
+the parameter bounds nothing further.
 
 **Root Cause / Motivation.** Launch time is the only moment the agent controls
 the runtime shape of shell work; after backgrounding, the platform surface
@@ -34,7 +36,8 @@ platform shell tool's foreground wait carries an interior kill bound
 (`timeout <N>` inside the command string), chosen at launch, so backgrounded
 work self-terminates and bound expiry surfaces through the background completion
 notification; the same statement records the `timeout` parameter's operative
-meaning (backgrounding trigger, not a kill bound).
+meaning in the auto-backgrounding mode (backgrounding trigger, not a kill bound
+within that mode).
 
 **Alternatives Considered & Why Discarded.**
 
@@ -102,6 +105,12 @@ kill route) are platform surfaces, excluded in §2.
   platform no-polling notice's contract stands uncontradicted.
 - **`opencode.jsonc` or any tool-configuration change:** no governing key
   exists (Documentation Sources, live schema row).
+- **The `timeout` parameter's explicit-background behavior:** the documented
+  mode contract of `background: true` with an explicit `timeout` — the command
+  is stopped at expiracy — is the platform's existing caller-supplied bounded-task
+  surface for launches made directly in background mode; it lies outside this
+  spec's mandate (the interior-bound domain is the foreground-launch mode) and
+  this spec proposes no change to it.
 
 ## 3. Requirements
 
@@ -113,9 +122,14 @@ kill route) are platform surfaces, excluded in §2.
   bounded self-terminates, and bound expiry surfaces through the background
   completion notification.
 - **R-2**: The same statement SHALL carry the tool's `timeout` parameter's
-  operative meaning: a foreground-wait/backgrounding trigger whose documented
-  contract ends at the backgrounding event — never treated as a runtime kill
-  bound.
+  operative meaning in the auto-backgrounding mode (a foreground launch whose
+  wait expires): a foreground-wait/backgrounding trigger whose documented
+  contract ends at the backgrounding event — within that mode never treated as
+  a runtime kill bound, and never a substitute for the interior command-string
+  bound R-1 mandates. The parameter's documented explicit-background behavior
+  (`background: true` with an explicit `timeout` stops the command) is the
+  platform's own bounded-task surface, recorded in §2 — outside this spec's
+  mandate.
 - **R-3 (negation)**: The added content MUST NOT introduce output-polling of
   backgrounded work, background-liveness loops, or any wait-state instruction
   contradicting the platform's per-backgrounding no-polling notice.
@@ -134,7 +148,7 @@ or content-absence, verified by read or diff.
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
 | SC-1 | `floor.md` carries the R-1 mandate with its named elements present: the cap-reachability trigger (may exceed the platform shell tool's foreground wait, default 120 s), the interior kill bound in the command string (`timeout`), the launch-time choice of the bound, backgrounded work self-terminating, and the completion notification as the surface where bound expiry reports | structural | Content read of the added `floor.md` lines, verifying all five named elements are stated |
-| SC-2 | `floor.md` carries the R-2 semantics statement: the tool's `timeout` parameter is named as a foreground-wait/backgrounding trigger, never a runtime kill bound | structural | Content read of the added `floor.md` lines, verifying both halves of the statement |
+| SC-2 | `floor.md` carries the R-2 semantics statement: the tool's `timeout` parameter is named as a foreground-wait/backgrounding trigger within the auto-backgrounding mode (a foreground launch whose wait expires) whose documented contract ends at the backgrounding event — never a runtime kill bound within that mode — and never a substitute for the interior command-string bound | structural | Content read of the added `floor.md` lines, verifying both halves of the mode-scoped statement |
 | SC-3 (absence) | The added `floor.md` content contains no output-polling instruction, no background-liveness loop construct, and no wait-state instruction contradicting the platform's no-polling notice | structural | Bounded read of the added `floor.md` lines verifying each of the three absences |
 | SC-4 (absence + preservation) | The implementing change modifies exactly `floor.md` — no `opencode.jsonc` change, no new files, no skill or guideline edits — and the `floor.md` passages outside the added lines hold their pre-change content | structural | `git status`/`git diff` of the implementing branch verified to name exactly `floor.md`, plus bounded read of the unchanged floor passages against their pre-change content |
 
@@ -155,7 +169,9 @@ or content-absence, verified by read or diff.
 | R-4 | SC-4 |
 
 Requirement derivation: R-1 and R-2 remediate the observed failure (unbounded
-backgrounded run; the parameter read as a kill bound); R-3 carries the report's
+backgrounded run; the parameter read as a runtime bound and delivering,
+in the auto-backgrounding mode, a backgrounding trigger instead); R-3 carries
+the report's
 facet-4 reconciliation (both stances honored); R-4 carries the scope statement
 (§2's exclusions). Every requirement traces to the ticket's stated failure or
 expected behavior; every criterion maps to exactly one requirement.
