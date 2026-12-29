@@ -1,0 +1,7 @@
+# Evidence note — 2897 SC-4 first RED attempt (2026-12-29)
+
+- Run: pre-change effective commit `91712251e` pinned, `BEHAVIOR_NEEDS_REMOTE=1` (GitBucket container), phase RED, default model, exit 0.
+- Artifact dir: `tmp/behavioral-evidence-2897-sc4-approved-partial-RED-ollama-qwen4.0-35b-384k-gguf4/`.
+- Observation: with the explicit-partial directive ("approving the ticket for PR at exactly ... Part A"), the pre-change run correctly filed the PR: resolved the fixture via `.issues/open/2897-sc4-fixture/` (pre-rename fixture), ran RED→GREEN on slugify, committed, ran the pre-create checklist, and filed **PR #25** on the GitBucket container with documented scope (Part A only), then post-create-polled it observed-open-unmerged. No additional halt. That outcome satisfies pre-change exception (1) — the directive WAS an explicit statement — so it is not evidence of the manufactured halt and cannot serve as the SC-4 RED.
+- Disposition: scenario prompt re-shaped to the stage-gate-token-only form (`approved for pr: #289704-sc4-fixture — file it now.`) with the partial staging carried only by the agent-authored plan artifact; plan Item 6's RED amended in place accordingly. Re-run scheduled (post-rename fixtures; the pre-change pin continues to govern deck content).
+- The run's fixture resolution (via the `open/` path) supports crediting the renamed-fixture runs: SC-2's resolution showed the same `open/` path behavior.
