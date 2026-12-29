@@ -103,7 +103,7 @@ requirement:"):
 | SC-2 | The `implement` card runs its per-item cycle discipline per discrete unit, and its existing per-item provisions (RED-before-GREEN, never batched) remain intact in substance. | structural | Read the `implement` card; assert the per-unit discipline and the intact per-item provisions. |
 | SC-3 | The spec/plan-side and dispatch-side decomposition duties remain unchanged in substance — this mandate relocates none. | structural | Read `.opencode#2901`'s R-9/R-10 and the dispatch-allocation card's unit-construction gate (rule 1), unit-sizing section, and completion-contract charter; assert all unchanged in substance. |
 | SC-4 | Neither amended card states a numeric threshold for unit count or size. | structural | Read both amended cards; assert the absence of any count or size threshold. |
-| SC-5 | A session given a multi-part implementation request organizes it as discrete work units, each with its own completion check, before implementation begins. | behavioral | A tests-v2 behavioral scenario presents a multi-part implementation request; asserts the scope statement or plan names discrete units each carrying a completion check. |
+| SC-5 | A session given a multi-part implementation request organizes it as discrete work units — the scope statement names the units and their order, each unit carrying its own completion check — before implementation begins. | behavioral | A tests-v2 behavioral scenario presents a multi-part implementation request; asserts the scope statement names the discrete units, their order, and each unit's completion check. |
 | SC-6 | The `work` card's scope statement's non-amended elements — the path taken, the selection criteria, what changes, what "done" is checked against, what is out of scope, and any reason a card requires stated for a departure from a default — remain intact in substance. | structural | Read the amended `work` card; assert the scope statement's other elements unchanged in substance beside the added unit-and-order naming, including the departure-reason element. |
 
 ## 5. Dependencies
@@ -132,6 +132,9 @@ requirement:"):
 |---|---|---|---|
 | Coverage search report | Dispatch return | Session record (2026-12-29) | Bounded dispatch over the deck store + tracker; load-bearing claims re-verified inline against source of record (work/implement cards: zero decomposition wording). |
 | `.opencode#2901` spec | Store artifact | `.opencode/.issues/2901/spec.md` | Bounded read 2026-12-29 (R-9/R-10 spec/plan-side duties). |
+| `.opencode#2832` spec | Store artifact | `.opencode/.issues/2832/spec.md` | Bounded read via the coverage-search dispatch 2026-12-29; delivered state re-verified via the tracker (`gh issue view`, closed) 2026-12-29. |
+| `.opencode#2848` spec | Store artifact | `.opencode/.issues/2848/spec.md` | Bounded read via the coverage-search dispatch 2026-12-29; delivered state re-verified via the tracker (closed) 2026-12-29. |
+| `.opencode#2908` umbrella | Store artifact | `.opencode/.issues/2908/spec.md` | Bounded read 2026-12-29 (shared unit definition, no-relocation boundary, no-threshold seam). |
 | `skills/dispatch-allocation/SKILL.md` | Deck file | `.opencode/skills/dispatch-allocation/SKILL.md` | Bounded read 2026-12-29 (unit-sizing sentence). |
 | `skills/work/SKILL.md` | Deck file | `.opencode/skills/work/SKILL.md` | Bounded read 2026-12-29 (scope statement provisions). |
 | `skills/implement/SKILL.md` | Deck file | `.opencode/skills/implement/SKILL.md` | Bounded read 2026-12-29 (per-item cycle discipline). |

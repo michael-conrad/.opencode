@@ -48,3 +48,32 @@ spec:
             include the departure-reason element.
       spin_judgment: none
       structural_reevaluation: none
+    - round: 3
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: class 9 (layout non-conformance — section 7 mandatory content missing)
+          detail: >-
+            The Problem Statement's load-bearing claims cite
+            .opencode#2832/.opencode#2848 (dispatch-side coverage) and
+            the umbrella .opencode#2908 (shared definition, no-relocation
+            boundary), but no Documentation Sources rows carried them;
+            their state assertions' verification was unnamed.
+          remediation: >-
+            Documentation Sources rows added for .opencode#2832,
+            .opencode#2848, and .opencode#2908, each with dated bounded
+            reads and tracker re-verification of state.
+        - id: F2
+          class: class 3 (either/or presented as one requirement) + class 5 weaker-question shape
+          detail: >-
+            SC-5's instrument asserted "the scope statement or plan
+            names discrete units" — the disjunction licensed the plan as
+            a substitute for the mandate's named surface, and both the
+            criterion and the instrument dropped the order element R-1
+            requires the scope statement to name.
+          remediation: >-
+            SC-5's criterion and instrument re-targeted to the scope
+            statement alone, naming the units, their order, and each
+            unit's completion check.
+      spin_judgment: none
+      structural_reevaluation: none

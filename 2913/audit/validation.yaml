@@ -1,0 +1,22 @@
+issue: .opencode#2913
+artifact: spec
+rounds:
+  - round: 1
+    date: 2026-12-29
+    dispatch: ses_d3c7a7e91ffeky2MV17dU9Md7K
+    verdict: FAIL
+    findings:
+      - class: cross-reference sufficiency
+        classification: finding
+        summary: "§10.1 was attributed to the behavioral-testing card, but the Stale Lock Contention procedure lives in tests-v2/AGENTS.md — the placement instruction and R-2 anchor cited a section absent from the named source"
+        remediation: "Root Cause, Approach, Dependencies, and R-2 re-attributed to tests-v2/AGENTS.md §10.1 (lines 716–726, confirmed by bounded read); the card's block placement re-anchored beside its supervisor-mandate rules"
+      - class: fabricated claims / documentation sourcing
+        classification: finding
+        summary: "the Documentation Sources row for tests-v2/AGENTS.md recorded verification via another issue's record body instead of a bounded read of the file itself"
+        remediation: "bounded reads of both files performed 2026-12-29 (card headings; §10.1 lines 716–726 verbatim; §14 supervisor-mandate refs); sourcing rows now carry the dated bounded reads"
+      - class: internal contradiction / gap analysis
+        classification: finding
+        summary: "the purely-additive claim coexisted with R-2's necessary qualification of §10.1's standing directive 'Always clean stale locks before re-running' (line 726, unconditional) — two mandates a reader could not both satisfy, unflagged"
+        remediation: "R-2 now names the in-place qualification of that single sentence; Key Design Decision (1) exceptions it; the preservation clause scopes the unchanged set to everything but that line; SC-7 re-scoped to assert the one non-additive hunk; Not Included narrows to 'any §10.1 content beyond its standing directive sentence'"
+    adjudicated_classes: cross-reference sufficiency, fabricated claims, internal contradiction, gap analysis
+    zero_finding_round: false
