@@ -9,7 +9,9 @@ that target the card.
 
 **Root Cause / Motivation.** The jurisdiction sentence promises a
 form-owner per surface; for correspondence the owner was never created —
-the recomposed `.opencode#2899`'s stated root cause.
+the jurisdiction passage names form-owners for the pull-request body,
+issue body, release note, and wiki page, and none for correspondence
+(correspondence-card row, §7).
 
 **Approach Chosen.** After parts 2–4 land, amend the correspondence
 card's jurisdiction sentence to name the procedure as the correspondence

@@ -15,7 +15,9 @@ that target the card.
 
 **Root Cause / Motivation.** The jurisdiction sentence promises a
 form-owner per surface; for correspondence the owner was never created —
-the recomposed `.opencode#2899`'s stated root cause.
+the jurisdiction passage names form-owners for the pull-request body,
+issue body, release note, and wiki page, and none for correspondence
+(correspondence-card row, §7).
 
 **Approach Chosen.** After parts 2–4 land, amend the correspondence
 card's jurisdiction sentence to name the procedure as the correspondence
@@ -80,7 +82,7 @@ carries the deck-holistic integration concern.
 |---|---|---|
 | `.opencode#2906` | The governing record (this part). | satisfied |
 | `.opencode#2899` | The recomposition umbrella; seams recorded there. | satisfied |
-| `.opencode#2903`, `.opencode#2904`, `.opencode#2905` | The procedure parts whose landing this part integrates. | satisfied |
+| `.opencode#2903`, `.opencode#2904`, `.opencode#2905` | The procedure parts whose landing this part integrates — the landing has not occurred; these records are open awaiting approval. | pending |
 | `skills/correspondence/SKILL.md` | The amendment's home surface. | satisfied |
 | tests-v2 behaviors (2554-sc9, 2584-sc4, 2667-sc17 + fixtures) | The compatibility constraint. | satisfied |
 

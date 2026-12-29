@@ -1,0 +1,35 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: fabricated-claims family (factual defect; internal contradiction)
+          detail: >-
+            The Dependencies rows for parts 2-4 stated "satisfied" while
+            those records are open awaiting approval and no procedure
+            has landed in the deck; the artifact's own sequencing speaks
+            of the landing as future.
+          remediation: >-
+            The three rows corrected to pending, with the relationship
+            stating the landing has not occurred and the records are
+            open awaiting approval.
+        - id: F2
+          class: cross-reference sufficiency
+          detail: >-
+            The Root Cause attributed the form-owner gap to the
+            recomposed umbrella's stated root cause, which the umbrella
+            does not carry.
+          remediation: >-
+            The claim re-anchored on the correspondence card's
+            jurisdiction passage (four named form-owners, none for
+            correspondence), citing the section 7 row.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-1 remediations (dependency statuses to pending, root-cause
+        re-anchoring) verified in place.
