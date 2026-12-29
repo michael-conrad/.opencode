@@ -2,16 +2,16 @@
 
 **Problem Statement.** During the `.opencode#2897` SC-7 verification session (2026-12-29), the supervising agent asserted harness-run lifecycle states — terminated, lock-stale, cleaned-up — without OS-level evidence, and the assertions were false: two `2897-sc7-preserved-gates` run process trees ran concurrently (PIDs 2597331/2597361/2597408 from 14:15 and 2631017/2631120/2631183 from 14:26, verified by `ps` after the developer said "there are TWO test runs"); a lock-contention harness failure was cleared as "stale" without any process check; cancellation left the `opencode run` child processes alive and unchecked; the cleanup `pkill -f '2897-sc7-preserved-gates'` matched the issuing command itself and killed the cleanup shell (exit 143); and after the developer's "canceling both. try again", the agent cleaned up but did not re-verify the termination and did not relaunch.
 
-**Root Cause / Motivation.** The behavioral-testing card (and its `tests-v2/AGENTS.md` mirror) governs supervision-cycle reporting cadence (`.opencode#2678`) and names a stale-lock recovery procedure (§10.1), but never states the run's lifecycle-verification duties as checkable rules: what evidence establishes termination, what a live run means for slot exclusivity, what cancellation must clean up, and what a retry instruction requires. Each judgment is currently left to inference; the session's recorded failures show the inference fails under exactly the conditions supervision exists for.
+**Root Cause / Motivation.** The behavioral-testing card governs the tests-v2 harness gate and carries the supervisor's reporting rules (`.opencode#2678`), and `tests-v2/AGENTS.md` §10.1 names a stale-lock recovery procedure whose standing directive reads "Always clean stale locks before re-running" (§10.1, verified by bounded read 2026-12-29); but neither surface states the run's lifecycle-verification duties as checkable rules: what evidence establishes termination, what a live run means for slot exclusivity, what cancellation must clean up, and what a retry instruction requires. Each judgment is currently left to inference; the session's recorded failures show the inference fails under exactly the conditions supervision exists for. A further deck defect compounds the first: §10.1's directive is unconditional, so the recovery procedure itself instructs clearing a lock when contention may equally mean a live run.
 
-**Approach Chosen.** Add a run-lifecycle verification block to the behavioral-testing card's harness-operations area and mirror it in `tests-v2/AGENTS.md` (the established two-home form, `.opencode#2678`'s precedent), stating the five duties R-1 through R-5 with their named evidence sources.
+**Approach Chosen.** Add a run-lifecycle verification block to the behavioral-testing card (beside its supervisor-mandate rules) and mirror it in `tests-v2/AGENTS.md` (the established two-home form, `.opencode#2678`'s precedent), stating the five duties R-1 through R-5 with their named evidence sources. R-2 additionally qualifies §10.1's standing lock-clear directive in place — the single reworded line R-3 below excepts.
 
 **Alternatives Considered & Why Discarded.**
 - *Mechanized enforcement (a wrapper that asserts liveness at relaunch time)* — discarded: the duties are the agent's behavior; intent-decidable rules are never scripted (floor: mechanisms verify facts only).
 - *Extending the poll-cadence mandate of `.opencode#2678`* — discarded: that spec governs in-chat update cadence mid-supervision; its structure (tool call → text update → tool call) carries none of the lifecycle vocabulary (termination, slots, cleanup, relaunch), and its record is closed with delivered work — revision would need the delivered-record naming gate this request does not satisfy.
 - *Floor-level change (bounded-shell scope widening)* — discarded: the floor's bounded-shell rule already mandates kill bounds; the defect is not unbounded launching but unevidenced lifecycle assertion, which is the behavioral harness domain.
 
-**Key Design Decisions.** (1) The rules are additive to the card and mirror — no existing rule is reworded, so the §10.1 recovery procedure and the `.opencode#2678` cadence mandate stand untouched. (2) Termination evidence is defined by source (a process-pattern check) rather than by tool — the shell tool's completion reporting is named as non-evidence instead of prescribing a `ps` invocation form. (3) The self-match guard is stated as a prohibited pattern (a termination command whose pattern can match the issuing command's own command line) rather than a mandated implementation, keeping the rule tool-agnostic.
+**Key Design Decisions.** (1) The rules are additive to the card and mirror, with exactly one exception R-2 names: §10.1's standing directive "Always clean stale locks before re-running" is qualified in place to carry the absence-check precondition — without that qualification the standing directive and R-2 would issue two instructions a reader cannot both satisfy. Every other existing rule is untouched. (2) Termination evidence is defined by source (a process-pattern check) rather than by tool — the shell tool's completion reporting is named as non-evidence instead of prescribing a `ps` invocation form. (3) The self-match guard is stated as a prohibited pattern (a termination command whose pattern can match the issuing command's own command line) rather than a mandated implementation, keeping the rule tool-agnostic.
 
 **User Intent / Original Prompt.** (2026-12-29, this session, quoted verbatim)
 - "have you launched conflicting test runs?"
@@ -23,19 +23,19 @@
 ## Not Included
 
 - Any scripted or mechanical enforcement of the duties — each is the agent's behavior; intent-decidable rules are never scripted.
-- The harness's own lock implementation and §10.1's recovery procedure — untouched beyond the precondition R-2 adds.
+- Any §10.1 content beyond its standing directive sentence — symptom, root cause, the `rm -f` remediation command itself, and the prevention note stand unchanged; R-2 adds the precondition to the directive, never rewrites the procedure.
 - The poll-cadence supervision mandate (`.opencode#2678`) — unchanged.
 - Platform shell-tool behavior (cancellation semantics, child-process reaping) — the deck governs agent behavior; the tool's internal cancellation contract is not deck-editable.
 
 ## Requirements
 
 1. **R-1** — A harness run SHALL be treated as terminated only on OS-level evidence: a `pgrep`/`ps` check against the run's process pattern (for example the scenario name) showing no live processes. The shell tool's completion output, the absence of a completion notification, or the session's own reporting SHALL NOT substitute for that check.
-2. **R-2** — Harness lock contention SHALL be read as a live-run signal first: clearing the lock file and relaunching MUST NOT happen before the R-1 absence check has run and found no live processes.
+2. **R-2** — Harness lock contention SHALL be read as a live-run signal first: clearing the lock file and relaunching MUST NOT happen before the R-1 absence check has run and found no live processes. This duty qualifies `tests-v2/AGENTS.md` §10.1's standing directive in place: the directive's sentence ("Always clean stale locks before re-running") is amended to carry this precondition — a stale-lock clear follows the R-1 absence check, never precedes it. The §10.1 recovery procedure's other content (symptom, root cause, remediation command, prevention note) stands unchanged.
 3. **R-3** — At most one harness run process tree SHALL be live at any time; launching a run while a live one exists on the run's pattern is prohibited.
 4. **R-4** — Canceling or abandoning a run SHALL include verifying and terminating its remaining child processes from an explicitly captured PID list; a termination command whose pattern can match the issuing command itself (the `pkill -f <pattern>` self-match form) MUST NOT be used.
 5. **R-5** — After a cancel-and-retry instruction ("try again", "re-dispatch and continue"), the agent SHALL execute the cleanup, re-verify it with the R-1 check, and relaunch the run; a report-and-wait without the relaunch is the defect.
 
-Behavior-space negations carried as their own duties, per the structure standard's §3: the change must not make termination claims from tool-output evidence alone (R-1's negation form); must not clear a contention lock un-investigated (R-2's MUST NOT); must not double-launch onto a live slot (R-3's prohibition); must not self-match cleanup patterns (R-4's MUST NOT); must not substitute reporting for relaunch on a retry instruction (R-5's defect naming). Preservation: the `.opencode#2678` poll-cadence mandate, the §10.1 recovery procedure, and all other card and mirror rules remain unchanged — this change is additive.
+**Rules and Standards.** Negation enumeration — the change must not make termination claims from tool-output evidence alone (R-1's negation form); must not clear a contention lock un-investigated (R-2's MUST NOT); must not double-launch onto a live slot (R-3's prohibition); must not self-match cleanup patterns (R-4's MUST NOT); must not substitute reporting for relaunch on a retry instruction (R-5's defect naming). Preservation — every existing rule of both surfaces other than the single §10.1 directive sentence R-2 names remains unchanged in operative content; the `.opencode#2678` poll-cadence mandate, §10.1's symptom/root-cause/remediation/prevention content, and the rest of the §10 remediation path are untouched.
 
 ## Success criteria
 
@@ -47,14 +47,14 @@ Behavior-space negations carried as their own duties, per the structure standard
 | SC-4 | The card states capture-by-PID-list cancellation cleanup and prohibits self-match-capable termination patterns | structural | Read the same section; assert both statements present |
 | SC-5 | The card states the cancel-and-retry relaunch duty and names report-and-wait without relaunch as the defect | structural | Read the same section; assert both statements present |
 | SC-6 | The mirror in `tests-v2/AGENTS.md` carries the same five statements | structural | Read the mirror section; assert each of the five statements present |
-| SC-7 | Every other line of both files is unchanged in operative content — the edit is additive | structural | The change's diff; assert additions only within the targeted sections and no operative-content change elsewhere |
+| SC-7 | Every line of both files other than the run-lifecycle block additions and the single §10.1 directive sentence R-2 qualifies is unchanged in operative content | structural | The change's diff; assert the only non-additive hunk is the §10.1 directive sentence and no operative-content change elsewhere |
 
 ## Dependencies
 
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | `.opencode#2678` (closed, delivered) | Its two-home form is the structural precedent for the mirror; its cadence mandate is preserved unchanged | Satisfied |
-| `.opencode/skills/behavioral-testing/SKILL.md` §10.1 (lock procedure) | R-2 adds its precondition; the block lands adjacent to it | Satisfied |
+| `tests-v2/AGENTS.md` §10.1 (stale-lock procedure) | R-2 qualifies its standing directive sentence in place; the run-lifecycle block lands in its mirror section | Satisfied |
 | Floor's bounded-shell rule (`floor.md` safety) | Supplies the kill-bound discipline R-4's cleanup composes with | Satisfied |
 
 ## Traceability
@@ -73,8 +73,9 @@ Behavior-space negations carried as their own duties, per the structure standard
 | Source | Type | Location | Verification |
 |--------|------|----------|--------------|
 | Session evidence — concurrent-run `ps` output, exit-143 self-match, orphan process listing | session record | This session's shell results, 2026-12-29 | Executed `ps aux` showing two live SC-7 process trees; `pkill` exit 143; post-cancel `ps` listing orphaned `opencode run` PIDs — bounded reads, 2026-12-29 |
-| `skills/behavioral-testing/SKILL.md` | deck card | `.opencode/skills/behavioral-testing/SKILL.md` | Target surface named in scope; content read during the plan stage of `.opencode#2897` work, 2026-12-29 |
-| `tests-v2/AGENTS.md` | harness spec | `.opencode/tests-v2/AGENTS.md` | Mirror surface named in scope; §14 read by `.opencode#2678`'s delivered work (record body), cited 2026-12-29 |
+| `skills/behavioral-testing/SKILL.md` | deck card | `.opencode/skills/behavioral-testing/SKILL.md` | Bounded read 2026-12-29 (section headings listed) — the card is the tests-v2 harness gate; it carries no run-lifecycle rules; its supervision rules are those `.opencode#2678` hardened |
+| `tests-v2/AGENTS.md` §10.1 | harness spec | `.opencode/tests-v2/AGENTS.md` lines 716–726 | Bounded read 2026-12-29 — "Stale Lock Contention" procedure confirmed at §10.1; standing directive "Always clean stale locks before re-running" at line 726; read verbatim |
+| `tests-v2/AGENTS.md` §14 | harness spec | `.opencode/tests-v2/AGENTS.md` (Agent-Supervisor Mandate section) | Bounded read 2026-12-29 — §14 supervisor-mandate refs confirmed in the mirror file; the run-lifecycle duties (R-1–R-5's subject matter) appear nowhere in either file |
 | `.opencode#2678` (delivered spec) | store record | `.opencode/.issues/2678/spec.md` | Bounded read 2026-12-29 — confirms the adjacent class (poll cadence) is covered there and this spec's lifecycle class is not |
 
 ## Cost Frame
