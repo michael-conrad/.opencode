@@ -1,0 +1,8 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Converged on the first full-artifact read.
