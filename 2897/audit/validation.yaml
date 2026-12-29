@@ -1,0 +1,22 @@
+- artifact: plan
+  date: 2026-12-29
+  rounds:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - class: "3 (unreal instrument) / 12 (instrument-nature mismatch)"
+          finding: Item 8's parent-checkout `git diff main...HEAD -- .opencode/floor.md` clause is empty unconditionally — the parent tracks `.opencode` as a gitlink (mode 160000) and carries no floor.md bytes.
+          remediation: instrument reduced to the byte-level `diff` against the pre-change capture, with sha256 integrity re-verification; gitlink bound named explicitly.
+    - round: 2
+      verdict: FAIL
+      findings:
+        - class: "3 (unreal instrument) / 9 (feasibility)"
+          finding: Item 6's `BEHAVIOR_SET_BARE_REMOTE` route cannot file a PR — no hosted forge surface; SC-4's criterion requires a filed PR (precedent `2639-sc7` uses `BEHAVIOR_NEEDS_REMOTE=1`).
+          remediation: Item 6 routes through `BEHAVIOR_NEEDS_REMOTE=1` (self-contained GitBucket container per tests-v2 §12).
+        - class: "5 (internal inconsistency with test taxonomy)"
+          finding: Scenario tier marks said `heavy-regression`; the test-discipline taxonomy assigns code-specific change tests the `pr-validation` tier with a per-spec tag.
+          remediation: all scenario tiers marked `pr-validation`, per-spec tag `pr-validation-.opencode2897`, at creation.
+    - round: 3
+      verdict: PASS
+      findings: []
+# duty-of-care self-pass preceded round 1 (merged Item 2 into Item 1: its RED could not fail pre-change — validation standards class 7).
