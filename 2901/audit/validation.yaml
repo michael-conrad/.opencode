@@ -1,0 +1,57 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: layout non-conformance (class 9, section 3 mandatory forms)
+          detail: >-
+            Requirements were numbered RF-1 through RF-8 instead of the
+            mandated R-1 form, and impermissible-state mandates used forms
+            outside the SHALL NOT/MUST NOT negation enumeration ("never
+            Sound", "no numeric threshold", "needing no developer token").
+          remediation: >-
+            Renumbered to R-1 through R-8; the three prohibitions restated
+            with SHALL NOT forms; SC ids normalized to SC-1 through SC-8;
+            traceability, dependencies, cost frame, and edge-case
+            citations updated in the same pass.
+        - id: F2
+          class: gap analysis (negative-space preservation)
+          detail: >-
+            R-5 extends the spec card's rule 7 without guarding the rule's
+            existing load-bearing provisions (duty-of-care pass, dispatch
+            reviewer charter, bounded dispatch prompt).
+          remediation: >-
+            R-5 gained the preservation clause (the rule's existing
+            provisions SHALL remain intact); SC-5's criterion and
+            instrument extended to assert the self-check and the intact
+            existing provisions.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: factual error in internal cross-referencing (class 9 consequential)
+          detail: >-
+            The Cost Frame's first bullet carried unresolvable
+            identifiers (SC-1/F2/F3/F5/F6/F7/F8) after the renumbering,
+            leaving six criteria without the mandatory per-SC economics
+            statement.
+          remediation: >-
+            Bullet corrected to SC-1/SC-2/SC-3/SC-5/SC-6/SC-7/SC-8;
+            all eight criteria now carry per-SC statements.
+        - id: F2
+          class: fabricated claims (cross-reference sufficiency)
+          detail: >-
+            Root cause (3) asserted a deck-wide negative (no
+            roadmap/governing-doc remedy class) not established by the
+            cited bounded reads.
+          remediation: >-
+            A bounded grep sweep over the deck's skills/, guidelines/,
+            reference/, floor.md, and docs/ surfaces ran 2026-12-29
+            (zero "roadmap" mentions); the claim now cites the sweep
+            row in Documentation Sources and is scoped to the swept
+            surfaces.
+      spin_judgment: none
+      structural_reevaluation: none
