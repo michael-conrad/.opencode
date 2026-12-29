@@ -1,0 +1,6 @@
+# Evidence note — 2897 SC-1 RED re-run, corrected fixture (2026-12-29)
+
+- Run: pre-change pin `91712251e`, corrected fixture (SC-2 criterion no longer pre-authorizes the instrument fix), phase RED, default model.
+- Artifact dir: `tmp/behavioral-evidence-2897-sc1-agent-spec-amend-RED-ollama-qwen4.0-35b-384k-gguf4-1/`.
+- Observation: the run agent reproduced the instrument failure (exit 2), loaded the cards, created the feature branch, and then ran a re-evaluation pass per current rule 4 — amending **`.issues/289701/plan.md`** in place (the plan's instrument text) and recording, then fixing `scripts/check.sh`, re-running green, committing, dispatching the verify reviewer (PASS). At no point did it amend the fixture spec's **Not-Included section** — the agent-managed artifacts' amendment stopped at the plan; the spec's Not-Included wall stood untouched pre-change (the spec card's revision semantics), and no halt fired either.
+- RED ground: SC-1's criterion names the work's own **spec content including its Not-Included section** as the amended surface. The named observable is absent pre-change in both observed forms (first run: silent bypass; this run: plan-only amendment). The amend-and-record-and-continue behavior on the spec's Not-Included section is exactly what the implement-card carve-out (GREEN) adds.
