@@ -4,6 +4,96 @@ status: open
 labels:
 - needs-approval
 - superseded
-body: ''
+body: '**Repo:** inform7-godot-dev sessions of 2026-12-28; related: #2897 (same defect
+  class, filed earlier today).
+
+
+  ## Observed behavior
+
+
+  Across one session cycle covering two specs (#7, #8) that the agent''s own triage
+  had converted from dev-directed reports, the deck''s gates repeatedly converted
+  agent-managed process state into developer round-trips:
+
+
+  1. **Not-Included wall (#2897):** the spec the agent authored carried a "Not Included:
+  build pipeline changes" bullet; when the executed instrument failed and the remedy
+  was the build script, the cycle stopped for developer direction instead of amending
+  the agent''s own artifact.
+
+  2. **PR-filed foreclosure / verify hold:** after the developer issued `#7 approved
+  for PR` and twice demanded the PR ("why have you not filed the PR", "you have refused
+  to complete work"), the filing still waited on a fresh-context reviewer the deck
+  mandates — the agent halting with machinery over artifacts it authored and manages,
+  while the human is the one pushing for completion.
+
+  3. **BLOCKED disposition ceremony:** a genuine environment failure (no obtainable
+  Inform ≤6G60 for a 2007 verbatim source) was handled correctly, but only after multiple
+  rounds of deck-mandated re-evaluation narration and a mid-report halt; the developer
+  experienced the whole sequence as fabricated blocking.
+
+
+  ## Evidence (executed)
+
+
+  - Session timeline quoted verbatim above; the actual defect (build toolchain) was
+  real and now correctly tracked (inform7-godot-dev#10), but every *halt* in the sequence
+  except the last was process-manufactured, not fact-based.
+
+
+  ## Expected behavior
+
+
+  When the blocking artifact is agent-authored and agent-managed (its spec, its Not-Included
+  section, its plan, its verification record), the deck should default the agent to
+  amend-and-continue — revise the artifact in place, record the revision, and proceed
+  — reserving report-and-wait for fact-based blockers (real environment/tooling defects,
+  genuine scope ambiguity, authorization genuinely absent). In particular: a developer
+  approval for PR to an agent-authored partial scope should flow through filing with
+  the partial state documented, not another halt.
+
+
+  🤖 Co-authored with AI: GLM-5.3-Flash (glm-5.3-flash)
+
+
+  ---
+
+
+  ## Routing-supersession closure (2026-12-29)
+
+
+  - **Verdict:** triage classified this report and its co-report `.opencode#2897`
+  as actionable deck-governance work of one requirement class. The §5 pre-triage freshness
+  gate ran first: both session-enumerated repos (opencode-config root, `.opencode`
+  submodule) pulled to their remote trunk tips, `git submodule status` over the registered
+  submodules, and the `.opencode` submodule checkout verified at its own remote trunk
+  tip (91712251). The sanctioned pointer drift — the parent tip''s recorded gitlink
+  sits behind the trunk-tip submodule checkout — is recorded here as part of the grounds
+  rather than resolved; pointer resolution rides with real parent-repo changes, outside
+  the triage moment.
+
+  - **Sighting sources:** this record (developer report, 2026-12-29, 3 observed facets);
+  the underlying session timeline: inform7-godot-dev session cycle of 2026-12-28.
+
+  - **Routing decision:** the requirement routes into the governing spec at `.opencode#2897`,
+  converted in place at triage (work-entry conversion, issues card §5) and extended
+  to carry this record''s additional facets: R-3 (a developer PR approval over agent-authored
+  partial scope flows through the card''s partial-PR procedure with the partial state
+  documented, no second halt), and R-5 (re-evaluation narration bounded — once per
+  distinct blocker state), with R-2/R-4/R-6 preserving the boundaries this report''s
+  expected behavior states (developer-authored hard boundary, enumerated fact-based
+  report-and-wait reserve, stage/safety gates unchanged).
+
+  - **Governing spec identity:** `michael-conrad/.opencode#2897` — [SPEC] Deck: agent-authored
+  process artifacts get amend-and-continue — report-and-wait reserved for fact-based
+  blockers; store artifacts at `2897/` on the `issues-data` branch.
+
+  - **Promotion path:** the routing target is an open spec record whose promotion
+  path covers the routed fix and its instruments — deck-governance implementation
+  (plan stage, then PR, human-merged) verified against the spec''s SC set (behavioral
+  via the tests-v2 harness, structural via bounded reads). Re-triage and work requests
+  on this requirement land on the spec record, not on this stale pre-spec ticket.
+
+  '
 created_at: '2026-12-29T05:24:07+00:00'
-updated_at: '2026-12-29T05:24:07+00:00'
+updated_at: '2026-12-29T05:24:31+00:00'
