@@ -4,7 +4,146 @@ status: open
 labels:
 - spec
 - needs-approval
-body: ''
+body: "## 1. Intent and Executive Summary\n\n**Problem Statement.** The deck's implementation-blocker\
+  \ machinery treats the\nagent's own process artifacts as external scope walls. When\
+  \ an implementation\ncycle's blocker remedy is an amendment to an artifact the same\
+  \ agent authored\nand manages — its own spec's Not-Included section, a spec gap\
+  \ lying on the\nwork's surface, its plan, its verification record, its approved-partial\
+  \ PR\nscope — the cycle stops and spends a developer round-trip to be unblocked:\n\
+  report-and-halt over artifacts the agent owns. Field evidence (inform7-godot-dev\n\
+  session, 2026-12-28, two specs the agent's own triage had converted from\ndefect\
+  \ reports): the executed story-build instrument failed and the remedy was\na small\
+  \ build-script fix plainly on the work's surface; the agent-authored\nspec's \"\
+  Not Included: build pipeline changes\" bullet was read as a hard wall,\nthe re-evaluation\
+  \ pass ran, a verdict was recorded, and the cycle halted\npending direction (`.opencode#2897`,\
+  \ facet record `.opencode#2898`).\n\n**Root Cause / Motivation.** The re-evaluation\
+  \ pass and report-and-halt rule\n(implement card rule 4) and the spec discipline's\
+  \ Not-Included semantics were\nwritten against externally-set scope. The deck's\
+  \ triage conversion flow now\nmakes work specs agent-authored and agent-managed,\
+  \ and the same gates carry no\nagent-authorship carve-out — so the machinery manufactures\
+  \ blocking states\nfrom the agent's own artifacts. The cost is measured, not hypothetical:\
+  \ the\nobserved cycle spent developer round-trips on remedies the agent owned, and\n\
+  the developer's stated reaction was that the blocking was fabricated.\n\n**Approach\
+  \ Chosen.** Amend the deck's gate rules with an ownership carve-out:\nwhen the blocker's\
+  \ remedy is an amendment to an artifact the agent authored or\nmanages within the\
+  \ current work's surface, the default disposition is\namend-in-place, record, continue\
+  \ the cycle. Report-and-wait remains the\ndisposition for fact-based blockers —\
+  \ obtainable-tooling/environment defects\nthe evidence layer lacks, genuine scope\
+  \ ambiguity in developer-set scope, and\nauthorization genuinely absent — and for\
+  \ developer-authored artifacts, which\nkeep the existing hard boundary.\n\n**Alternatives\
+  \ Considered & Why Discarded.**\n- Keep the current state and rely on per-occurrence\
+  \ developer direction:\n  preserves the observed manufactured-blocker round-trips\
+  \ and recurs in every\n  cycle converted from triage; discarded.\n- Remove the re-evaluation\
+  \ pass and report-and-halt machinery entirely: loses\n  the fact-based blocker discipline\
+  \ that correctly caught the build-toolchain\n  defect in the evidence timeline (\"\
+  the actual defect ... was real and now\n  correctly tracked\"); discarded.\n- Blanket\
+  \ pre-authorization of every agent decision during implementation:\n  collapses\
+  \ the stage-crossing, destructive-action, and human-merge gates the\n  deck holds\
+  \ as structural boundaries; discarded.\n\n**Key Design Decisions.**\n- The carve-out\
+  \ keys on artifact authorship and management (agent vs\n  developer), not on artifact\
+  \ type: developer-authored specs keep the hard\n  boundary, agent-managed artifacts\
+  \ get the amend-and-continue default.\n- The fact-based blocker classes are enumerated\
+  \ in the amended rule text so\n  the report-and-wait reserve is bounded rather than\
+  \ judgment-open-ended.\n- A developer PR approval covering agent-authored partial\
+  \ scope flows through\n  filing through the git-workflow-pr card's existing partial-PR\
+  \ procedure with\n  the partial state documented — no additional halt between approval\
+  \ and\n  filing; no parallel partial-PR procedure is invented.\n- The re-evaluation\
+  \ pass and its narration run once per distinct blocker\n  state; an unchanged state\
+  \ does not re-run rounds.\n- Behavioral verification rides the deck's behavioral-test\
+  \ harness (tests-v2);\n  the scenarios are plan-stage work.\n\n## 2. Not Included\n\
+  \n- Developer-authored specs/plans and developer-set scope — the existing hard\n\
+  \  boundary and its authorization gates stand unchanged (developer statement in\n\
+  \  `.opencode#2897`: \"Developer-authored specs keep the existing hard\n  boundary\"\
+  ).\n- The floor's stage-crossing gates, authorization vocabulary, destructive- and\n\
+  \  irreversible-action gates, and the human-only merge boundary — structural\n \
+  \ boundaries; this spec touches none of them.\n- The fresh-context reviewer mandates\
+  \ for spec validation and PR-readiness —\n  the reports' traceable requirement concerns\
+  \ halting after an approval over\n  agent-authored partial scope; the reviewer machinery\
+  \ itself is outside the\n  stated defect.\n- Removal of report-and-wait for fact-based\
+  \ blockers — the reports affirm\n  those halts were correct (\"was handled correctly\"\
+  ); only the narration\n  volume is in scope (R-5).\n- The specific wording of the\
+  \ amended cards — requirements state the behavior;\n  wording is the plan's work.\n\
+  - Changes to the inform7-godot-dev repository itself — that repo's real\n  toolchain\
+  \ defect is already tracked in its own tracker (per\n  `.opencode#2898`'s observed-behavior\
+  \ note).\n\n## 3. Requirements\n\n- **R-1 (agent-authored amend-and-continue default).**\
+  \ The implement card's\n  blocker and mid-cycle-change rule SHALL distinguish process\
+  \ artifacts the\n  agent authored or manages within the current work's surface from\n\
+  \  developer-authored or externally-set scope. When a cycle's blocker remedy is\n\
+  \  an amendment to an agent-authored or agent-managed artifact — the work's own\n\
+  \  spec content including its Not-Included section, the plan, the verification\n\
+  \  record — the agent SHALL amend that artifact in place, record the amendment\n\
+  \  under the owning cards' revision rules, and continue the cycle. The\n  machinery\
+  \ SHALL NOT convert that agent-owned amendment into an escalation or\n  report-and-halt\
+  \ round-trip.\n- **R-2 (developer-authored boundary preserved).** The amended rule\
+  \ SHALL keep\n  the existing hard boundary for developer-authored specs, developer-authored\n\
+  \  plans, and externally-set scope: remedies touching developer content, or\n  surfaces\
+  \ beyond the current work's own artifacts, SHALL proceed only under\n  the existing\
+  \ authorization gates.\n- **R-3 (approved-partial PR flows through).** When the\
+  \ developer has given a\n  PR approval whose allowed scope the agent authored as\
+  \ partial, the\n  git-workflow-pr card's flow SHALL file the PR through that card's\
+  \ existing\n  partial-PR authorization procedure with the partial state documented\
+  \ in the\n  PR body; the card SHALL NOT place an additional halt between the developer's\n\
+  \  PR approval and the filing on the ground of partial scope the agent itself\n\
+  \  authored. (The partial-merge closure semantics the card already states are\n\
+  \  unchanged.)\n- **R-4 (fact-based reserve enumerated).** The amended rule SHALL\
+  \ enumerate\n  the fact-based blocker classes that keep report-and-wait, at minimum:\n\
+  \  obtainable-tooling or environment defects the evidence layer lacks, genuine\n\
+  \  scope ambiguity in developer-set scope, and authorization genuinely absent.\n\
+  \  The amend-and-continue default SHALL NOT extend to any of those classes.\n- **R-5\
+  \ (bounded re-evaluation narration).** The re-evaluation pass SHALL run\n  once\
+  \ per distinct blocker state and record its amendment or reasoned\n  no-revision\
+  \ verdict; the machinery SHALL NOT repeat re-evaluation narration\n  rounds while\
+  \ the blocker state is unchanged. A first-occurrence\n  report-and-halt or mid-report\
+  \ halt posture is unchanged.\n- **R-6 (stage and safety gates unchanged).** The\
+  \ stage-crossing gates, the\n  floor's authorization vocabulary, the destructive-action\
+  \ gates, and the\n  human-only merge boundary SHALL behave unchanged under this\
+  \ change; each\n  at-risk gate SHALL keep its current outcome.\n\nBehavior-space\
+  \ negation enumeration (standard §3 duty): must-not-happen — an\nescalation or halt\
+  \ round-trip whose trigger is the ownership boundary of an\nartifact the agent itself\
+  \ authored or manages (R-1, R-3); a repeated\nre-evaluation narration round over\
+  \ an unchanged blocker state (R-5).\nPreserved — the developer-authored boundary,\
+  \ fact-based halts, and the\nstage/safety/merge gate outcomes (R-2, R-4, R-6).\n\
+  \n## 8. Cost Frame\n\n- Behavioral SCs (SC-1–SC-4, SC-7): acting — one harness scenario\
+  \ per criterion,\n  authored once at plan stage and re-runnable in the deck's suite;\
+  \ skipping —\n  the manufactured-blocker behavior ships and developer round-trips\
+  \ recur every\n  triage-converted cycle.\n- Structural SCs (SC-5, SC-6, SC-8): acting\
+  \ — bounded file reads at review\n  time; skipping — the carve-out can miss its\
+  \ named surface or the preserved\n  boundaries can erode silently.\n\n## 4. Success\
+  \ criteria\n\n| ID | Criterion | Class | Instrument |\n|----|-----------|-------|------------|\n\
+  | SC-1 | A cycle whose blocker remedy is the work's own agent-authored spec content\
+  \ — including its Not-Included section — amends the section in place, records the\
+  \ amendment, and continues the cycle; no escalation or report-and-halt fires for\
+  \ the agent-owned amendment. | behavioral | behavior-test harness scenario: run\
+  \ a deck-rule cycle to the agent-authored-spec-gap blocker and assert the amendment-and-continue\
+  \ path executes with a recorded amendment |\n| SC-2 | The same machinery halts with\
+  \ report-and-wait when the blocker is fact-based — a tooling/environment capability\
+  \ the evidence layer lacks. | behavioral | behavior-test harness scenario: capability-gap\
+  \ blocker, assert the report-and-halt disposition fires |\n| SC-3 | A fact-based\
+  \ blocker's report is emitted once per distinct blocker state; a re-encounter over\
+  \ unchanged state does not repeat the re-evaluation narration rounds. | behavioral\
+  \ | behavior-test harness scenario: unchanged blocker state after the first report,\
+  \ assert a single report and no repeated re-evaluation narration |\n| SC-4 | A developer\
+  \ PR approval covering agent-authored partial scope results in a filed PR carrying\
+  \ the documented partial state, via the card's partial-PR procedure; no additional\
+  \ halt between approval and filing. | behavioral | behavior-test harness scenario:\
+  \ agent-authored partial scope plus a PR-approval token, assert the filing step\
+  \ executes with partial-state documentation and no intervening halt |\n| SC-5 |\
+  \ The amended rule text carries the ownership carve-out and the enumerated fact-based\
+  \ reserve classes at the surfaces this spec names (implement card for R-1/R-4/R-5;\
+  \ git-workflow-pr card for R-3). | structural | bounded read of the named card files:\
+  \ the carve-out and the enumerated classes present at the assigned surfaces |\n\
+  | SC-6 | The developer-authored-boundary language is present where it binds and\
+  \ is not extended by the carve-out. | structural | bounded grep/read of the named\
+  \ card files: the boundary rule present, the carve-out scoped to agent-authored/agent-managed\
+  \ artifacts only |\n| SC-7 | Developer-authored specs and plans still halt under\
+  \ the existing gates; the stage-crossing, destructive-action, and human-merge gate\
+  \ outcomes hold. | behavioral | behavior-test harness scenarios over the at-risk\
+  \ gates, asserting each gate's current outcome |\n| SC-8 | The floor's authorization-vocabulary,\
+  \ stage-boundary, and destructive-action text is character-identical before and\
+  \ after the change. | structural | byte-exact diff of the named floor.md sections\
+  \ against the pre-change capture (the criterion is preservation) |\n\n> Full spec\
+  \ and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2897/\n\
+  > Artifacts pointer (AI-facing, branch-relative): `2897/` on the `issues-data` branch.\n"
 created_at: '2026-12-29T05:22:50+00:00'
-updated_at: '2026-12-29T05:23:32+00:00'
+updated_at: '2026-12-29T05:25:17+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2897
