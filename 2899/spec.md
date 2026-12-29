@@ -36,9 +36,10 @@ success-criterion content lives in the parts, never here.
   amendment names the procedure as the correspondence surface's
   form-owner there.
 - **Template interface.** Part 1's template is the asset part 2's
-  drafting derives from; part 2's SC-3/SC-29/SC-30 emission checks run
-  against part 1's deliverable. Delivery order: part 1 before part 2's
-  emission checks.
+  drafting derives from. Part 1's SC-3/SC-29/SC-30 fixtures exercise the
+  template with representative runtime values — standing in for part 2's
+  emission rules — so part 1's checks run against part 1's own
+  deliverable. Delivery order: part 1 before part 2's emission checks.
 - **Ordering constraint.** Part 5's jurisdiction naming follows the
   landing of parts 2–4.
 - **Scenario-compatibility constraint.** Part 5's R-22/SC-24 binds the

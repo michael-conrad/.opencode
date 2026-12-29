@@ -1,0 +1,57 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: traceability mis-map (traceability family)
+          detail: >-
+            SC-29 and SC-30 verify R-2's emission-filling clause, not
+            R-3's header well-formedness; mapped to R-3 in error.
+          remediation: >-
+            Traceability corrected: R-2 -> SC-2, SC-29, SC-30;
+            R-3 -> SC-3.
+        - id: F2
+          class: untraceable requirement clause (class 1)
+          detail: >-
+            R-3's desktop-client openability clause traced to no quote
+            in this artifact's own provenance (the grounding developer
+            statement was recorded only in part 2).
+          remediation: >-
+            The Thunderbird quote added to this artifact's User Intent /
+            Original Prompt section.
+        - id: F3
+          class: incapable instrument (class 5)
+          detail: >-
+            SC-2's absence-grep could not observe missing identity-slot
+            declarations; a template declaring none of the four slots
+            passes.
+          remediation: >-
+            SC-2's criterion and instrument extended with the positive
+            check: all four identity slots declared as placeholder
+            tokens.
+        - id: F4
+          class: fabricated claims (cross-reference sufficiency)
+          detail: >-
+            Deck-wide negatives and the channel-rule claims carried no
+            source rows.
+          remediation: >-
+            Documentation Sources extended: correspondence-card read,
+            attic draft-task read, and the live-deck template-asset
+            sweep (bounded grep, no live .eml template asset outside the
+            attached file) recorded with dates.
+        - id: F5
+          class: self-containment (cross-reference sufficiency)
+          detail: >-
+            SC-3/SC-29/SC-30 anchored on "the emission rules" — a
+            referent living in excluded part 2, unlisted in
+            Dependencies; the umbrella's seam wording conflicted with
+            its parts table.
+          remediation: >-
+            SC-3 re-anchored on the template's own emission with
+            representative runtime values; part 2 (.opencode#2903)
+            added to Dependencies as the interface seam's other side;
+            the umbrella's Template-interface seam rewording aligned
+            with the parts table.
+      spin_judgment: none
+      structural_reevaluation: none
