@@ -1,4 +1,34 @@
 spec:
+  revision_scoping:
+    verdict: targeted-delta
+    consumer_set:
+      - Problem Statement (authoring-side gap sentence added)
+      - Root Cause (fourth gap added)
+      - Approach Chosen (preemptive duties, plan card, roadmap file)
+      - Alternatives (sole-mechanism ground reworded)
+      - Key Design Decisions (preemptive-first and roadmap-file decisions)
+      - User Intent (three developer statements added)
+      - R-9, R-10, R-11 (added)
+      - SC-9, SC-10, SC-11, SC-12 (added)
+      - Dependencies (spec card rules 1/5, plan card rules 1/4/6 rows)
+      - Traceability (R-9/R-10/R-11 rows)
+      - Documentation Sources (spec card and plan card rows extended)
+      - Cost Frame (SC-9..SC-11 content reads, SC-12 scenario)
+      - Edge Cases (three rows added)
+  revision_fat_selfconflict:
+    verdict: >-
+      Net additions only: three requirements and four criteria, all
+      traceable to the three newly quoted developer statements; no
+      self-conflicts introduced (R-9's backstop wording defers to R-2
+      explicitly; R-11's MAY use is bounded by the collision-safe naming
+      SHALL).
+  revision_stacking:
+    verdict: >-
+      Single-delta revision: the authoring-side and roadmap-file
+      provisions form one coherent addition to the already-validated
+      loop-side provisions; no commit-order or instrument-timing
+      constraints beyond the validation loop re-running on the revised
+      artifact (full-artifact read, rule 6).
   cycles:
     - round: 1
       verdict: FAIL
@@ -62,3 +92,96 @@ spec:
         Zero findings; no caveat attached to any criterion's verdict.
         Loop converged after three rounds (conformance, identifier,
         and citation-verification remediations).
+    - round: 4
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: gap analysis (negative-space preservation) + traceability
+          detail: >-
+            SC-6 asserts the spin/count/escalation exits and the issues
+            card §4 mechanics remain unchanged in substance, but no
+            requirement carried the exits-preservation guard and SC-6's
+            traceability row listed R-6 alone, leaving the
+            §4-mechanics edge unmapped.
+          remediation: >-
+            R-6 gained the loop-exits preservation clause (the amendment
+            reaches the fatness judgment, the re-evaluation authority,
+            and the remedy class, and touches no other loop machinery);
+            SC-6's traceability extended to R-4, R-6 (R-4 carries the
+            §4-mechanics preservation).
+        - id: F2
+          class: gap analysis + class 4 (ambiguous instrument target)
+          detail: >-
+            R-9's sibling-naming prong was exercised by no criterion, and
+            SC-9's instrument targeted an unnamed "creation rule" — the
+            duty's landing rule under-determined between rule 1
+            (extraction) and rule 5 (write/persist).
+          remediation: >-
+            SC-9 re-targeted to rule 1 (extraction) with the
+            sibling-naming clause (qualified owner/repo#N reference)
+            added to its criterion; SC-12's asserts gained the
+            sibling-naming observation; Approach Chosen and the
+            Dependencies row re-worded to name rule 1, with rule 5's
+            creation flow noted as referenced-but-unamended.
+        - id: F3
+          class: gap analysis
+          detail: >-
+            R-8's decomposition-and-sequencing recording mandate was
+            asserted by no criterion: SC-8 asserted only the remedy-class
+            naming, SC-12 the decomposition-naming, never the sequencing.
+          remediation: >-
+            SC-8's criterion and instrument extended to assert the
+            decomposition-and-sequencing recording mandate.
+        - id: F4
+          class: class 4 (ambiguous criterion)
+          detail: >-
+            R-5's and R-10's non-loop recomposition named no mechanics;
+            two materially different procedures — §4's split sequence
+            versus R-9's pre-filing creation flow — both satisfied the
+            requirements as written.
+          remediation: >-
+            R-12 added, naming the §4-adapted mechanics for the two
+            non-loop trigger points (parts linked as sub-issues,
+            umbrella rewrite with redistributed content deleted, §3
+            comment-gate notification with URLs and the authorization
+            consequence) and the pre-filing exemption; R-5/R-10 point at
+            R-12; SC-13 asserts both cards carry the mechanics;
+            traceability, cost frame, and edge cases updated.
+      spin_judgment: none
+      structural_reevaluation:
+        outcome: Sound
+        concern_enumeration:
+          - requirement-to-criterion wiring completeness of the amendment (all four findings within this one concern)
+        grounds: >-
+          The four findings are content-fixable coverage gaps within a
+          single concern; the artifact's shape — a fix spec spanning the
+          loop amendment, the authoring duties, and the roadmap remedy —
+          is not at issue, and the loop history shows no cross-concern
+          finding breadth (rounds 1-2 mechanical-consistency findings,
+          round 3 PASS, round 4 the revised artifact's first FAIL).
+    - round: 5
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-4 remediations (loop-exits preservation guard, rule-1
+        landing with sibling-naming assertion, sequencing mandate in
+        SC-8, R-12 mechanics naming with SC-13) verified in place;
+        revised artifact converged on the full-artifact read.
+  round4_remediation_scoping:
+    verdict: targeted-delta
+    consumer_set:
+      - Approach Chosen (rule-1 naming, R-12 reference)
+      - Not Included (R-12 extension note)
+      - R-5, R-6, R-10 (preservation clause, mechanics pointers)
+      - R-12 (added)
+      - SC-6, SC-8, SC-9, SC-12, SC-13 (amended/added)
+      - Dependencies (spec card row, issues card row re-worded)
+      - Traceability (SC-6, SC-13 mappings)
+      - Cost Frame (SC-13)
+      - Edge Cases (two rows updated, two added)
+    note: >-
+      Findings-driven delta per rule 6: the remediation set consumes the
+      four round-4 findings; enumeration complete; no layout
+      restructuring beyond the touched passages and their enumerated
+      consumers.
