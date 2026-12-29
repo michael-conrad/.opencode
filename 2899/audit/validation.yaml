@@ -1,0 +1,412 @@
+spec:
+  revision_scoping:
+    verdict: targeted-delta
+    consumer_set:
+      - R-23 (scenario-count correction, round 1)
+      - R-25 (added, round 1)
+      - R-26 (added, developer input after round 2)
+      - R-9 (rewritten, round 3, contradiction fix)
+      - SC-1 (extended: parity + dark-mode assertions, round 3)
+      - SC-2 (instrument reworded, round 1)
+      - SC-3 (extended: client-openability assertions, round 3)
+      - SC-9 (root-case wording, round 3)
+      - SC-17 (converted to structural, round 1)
+      - SC-24 (scenario-count correction, round 1)
+      - SC-25/SC-26/SC-27/SC-28 (added, round 1)
+      - SC-26 (instrument reworded: sentinel + distinct filename, round 3)
+      - SC-29/SC-30/SC-31/SC-32 (added, round 2)
+      - SC-31 (instrument extended: middle-hop case, round 3)
+      - SC-33/SC-34 (added, developer input)
+      - Traceability rows R-6, R-9, R-12, R-13, R-14, R-15, R-17, R-25, R-26
+      - R-16 (threading identifiers folded in), R-17 (removed, round 4)
+      - SC-17/SC-27 (deleted, round 4); SC-35 (added, round 4)
+      - Requirements renumbered R-1 through R-25 (round 4)
+      - Dependencies canonical-framework row (SC list updated)
+      - Dependencies and Documentation Sources RFC 5322 rows (R-17 citation corrected to R-16)
+      - Not Included bullets (floor citation, scenario count)
+      - Documentation Sources rows (tests-v2 count, floor sweep)
+      - Cost Frame rows
+      - Edge Cases rows (filename collision, legacy structure, threading, submodule)
+      - Completion gate (reads "every success criterion listed in §4")
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: cross-reference sufficiency (factual defect)
+          detail: >-
+            Scenario count mis-stated: three scenario files target the
+            correspondence card (2554-sc9, 2584-sc4, 2667-sc17), two
+            setup fixtures exist; "five scenarios" was a factual error.
+          remediation: >-
+            R-23, SC-24, Not Included, and Documentation Sources
+            corrected to three scenarios plus two fixtures.
+        - id: F2
+          class: traceability (safety-adjacent)
+          detail: >-
+            R-12 placement prong and R-13 no-transmission prong were
+            never observed by any runtime criterion.
+          remediation: >-
+            SC-25 (structural placement statement), SC-26 (behavioral
+            draft-placement/no-send/no-overwrite scenario) added;
+            traceability updated.
+        - id: F3
+          class: incapable instrument
+          detail: >-
+            SC-17's scripted fixture verified only itself, reading no
+            deliverable artifact.
+          remediation: >-
+            SC-17 converted to a structural procedure-read; SC-27 added
+            as a session-level behavioral scenario observing copy-only
+            threading derivation.
+        - id: F4
+          class: incapable instrument
+          detail: >-
+            SC-2's grep pattern set did not observe name-literal identity
+            forms.
+          remediation: >-
+            SC-2's instrument extended to byline-shape name literals,
+            including the attachment's baked footer form.
+        - id: F5
+          class: cross-reference sufficiency (fabricated-claims family)
+          detail: >-
+            The floor.md exclusion rationale cited a sweep absent from
+            Documentation Sources.
+          remediation: >-
+            Documentation Sources row added for the floor finding of the
+            same bounded dispatched sweep.
+        - id: F6
+          class: gap analysis (safety)
+          detail: >-
+            The draft-filename-collision edge case asserted an
+            ungrounded, unexercised must-not.
+          remediation: >-
+            R-25 added (drafting never overwrites; collision-avoiding
+            filename), with SC-28 (structural) and SC-26 (behavioral
+            observation).
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: traceability (runtime-behavior coverage gap)
+          detail: >-
+            Emission-time behaviors of R-6 (byline on drafts), R-14
+            (From value resolution), R-15 (To duplicates From), and
+            R-12's identity-slot-filling prong were verified only by
+            structural procedure-read criteria; no criterion observed an
+            emitted draft's content for them.
+          remediation: >-
+            SC-29 (emitted draft carries the byline in contract form in
+            both parts), SC-30 (no unfilled identity-slot placeholder),
+            SC-31 (From equals the seeded git identity, else the
+            blackhole address), SC-32 (To equals From when no
+            recipients named) added as scripted-fixture behavioral
+            checks on the emitted draft; traceability updated.
+        - id: F2
+          class: mis-scoped revision (internal contradiction)
+          detail: >-
+            The Dependencies row for the canonical test framework still
+            named SC-17 among the framework-executed instruments after
+            round-1 converted SC-17 to a structural procedure-read.
+          remediation: >-
+            Dependencies row corrected to name SC-1, SC-2, SC-3, SC-29,
+            SC-30, SC-31, SC-32.
+      developer_input: >-
+        Mid-loop developer directive (2026-12-29) captured as R-26: the
+        agent may remediate legacy non-conforming Correspondence
+        structures into the spec'ed form as needed, preserving content,
+        with specs as appropriate; SC-33 (structural) and SC-34
+        (behavioral, content-preserving remediation) added, provenance
+        and traceability updated in the same revision.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 3
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: layout non-conformance (class 9)
+          detail: >-
+            A table-row merge defect smeared SC-4 into SC-3's row, producing
+            a five-cell row.
+          remediation: >-
+            Row split restored; SC-3 and SC-4 are distinct four-column rows.
+        - id: F2
+          class: incapable instrument (class 5)
+          detail: >-
+            R-3's desktop-client clause and draft-time generation were
+            unobserved by SC-3's lenient parse check.
+          remediation: >-
+            SC-3's criterion and instrument extended with the client-facing
+            strictness assertions: CRLF line endings throughout, US-ASCII
+            header section, Date within plus-or-minus five minutes of
+            emission time.
+        - id: F3
+          class: incapable instrument (class 5)
+          detail: >-
+            R-1's same-content and dark-mode elements were unobserved by
+            SC-1's non-emptiness check.
+          remediation: >-
+            SC-1's criterion and instrument extended: the shared
+            body-content region asserted in both parts, the dark palette
+            color declarations asserted in the text/html part.
+        - id: F4
+          class: incapable instrument (class 5), gap analysis
+          detail: >-
+            R-14's middle hop (system environment at large) was
+            unexercised; an implementation skipping it passes.
+          remediation: >-
+            SC-31's instrument extended to three cases: repo-local git
+            identity, environment identity only, and no identity anywhere.
+        - id: F5
+          class: internal contradiction (analysis family)
+          detail: >-
+            R-9 mandated amending the target repository's AGENTS.md while
+            its second sentence permitted root-only or submodule-only
+            amendment in cases that left the target repository unamended.
+          remediation: >-
+            R-9 rewritten: root case amends the root AGENTS.md; submodule
+            case amends at least one discoverable surface (submodule's own,
+            the root's, or both), chosen by agent judgment; SC-9 wording
+            tightened to the root-case fixture.
+        - id: F6
+          class: incapable instrument (class 5)
+          detail: >-
+            SC-26's collision branch was unprovokable: no colliding file
+            was seeded and the chosen name was unknowable to the fixture.
+          remediation: >-
+            SC-26's criterion and instrument reworded to the provokable
+            form: a sentinel file seeded in drafts/, asserted byte-identical
+            afterward, and the new draft's filename asserted distinct from
+            every pre-existing filename.
+        - id: F7
+          class: mis-scoped revision (class 10)
+          detail: >-
+            The validation record's targeted-delta consumer set was stale:
+            round-2 and developer-input conversions were outside the
+            enumerated set, and the set's completion-gate literal was
+            superseded by the artifact.
+          remediation: >-
+            Consumer set re-enumerated across rounds 1-3 and the developer
+            input; the completion-gate literal corrected to SC-1 through
+            SC-34.
+      structural_reevaluation:
+        trigger: count trigger (cycle 3)
+        outcome: Sound
+        grounds: >-
+          Repo boundaries hold (scope and home containment passed every
+          round); separation of concerns sound (workspace procedure in the
+          correspondence card's reference set, template as a distinct
+          asset); atomic work-unit decomposition sound (26 requirements,
+          34 atomic criteria, no bundling); the artifact is not fat for a
+          deck-wide behavior change with harness hooks; the intent wording
+          is reachable (provenance quotes verbatim and dated).
+      spin_judgment: >-
+        No spin: each round remediated its findings with genuine, narrower
+        new findings (progressing from coverage gaps to instrument
+        capability to mechanical defects), no recurring class without
+        resolution.
+    - round: 4
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: invented requirement (class 1)
+          detail: >-
+            R-17 (reply-threading copy-only rule with a never-invent
+            prohibition) traced to no developer statement and no observed
+            failure in the provenance; the nearest statement delegates
+            additional-header derivation to agent intelligence.
+          remediation: >-
+            R-17 removed; threading identifiers folded into R-16
+            (agent-intelligence derivation, following the governing
+            standard per R-23); SC-17 and SC-27 deleted; the requirements
+            renumbered cleanly (R-1 through R-25); the Message-ID-less
+            edge case re-grounded on R-16/R-23.
+        - id: F2
+          class: internal contradiction (analysis family)
+          detail: >-
+            R-16's "any others" covered threading identifiers while R-17
+            mandated mechanical copy-only derivation for them, with no
+            stated precedence.
+          remediation: >-
+            Dissolved by the R-17 removal: R-16 now names threading
+            identifiers explicitly under the agent-intelligence rule,
+            with the standards principle (R-23) governing where a
+            standard exists.
+        - id: F3
+          class: gap analysis
+          detail: >-
+            R-9's submodule amendment prong was exercised by no success
+            criterion; SC-9 covers the root-repository fixture only.
+          remediation: >-
+            SC-35 added (behavioral): a root-plus-submodule fixture
+            asserts at least one discoverable AGENTS.md surface records
+            the workspace and the recorded pointer resolves; traceability
+            R-9 updated to SC-9, SC-35; cost frame updated.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 5
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: factual error in internal cross-referencing (general correction clause)
+          detail: >-
+            R-20 and SC-22 cited "the R-18 default" as the inbox default's
+            boundary; after the round-4 renumbering the inbox default is
+            R-17, and R-18 is the question-tool prohibition.
+          remediation: >-
+            Both citations corrected to R-17; a complete internal
+            cross-reference audit of every R- and SC- citation against
+            the final numbering ran in the same pass (the higher-level
+            fix this cycle).
+        - id: F2
+          class: gap analysis
+          detail: >-
+            Three edge-case rows carried expected behaviors no criterion
+            exercised: the Message-ID-less threading boundary, the
+            unparseable/HTML-only inbox boundary, and the no-AGENTS.md
+            target repository.
+          remediation: >-
+            SC-36 added (behavioral: reply-thread derivation per RFC
+            5322, and absence with a Message-ID-less source); SC-20's
+            scenario extended with the unparseable/HTML-only case; SC-9's
+            fixture extended with the no-AGENTS.md variant; the edge-case
+            rows now cite their exercising SCs.
+        - id: F3
+          class: layout non-conformance (class 9, structure standard section 1 field 5)
+          detail: >-
+            Key Design Decisions named no tradeoffs, which the field
+            mandates for each entry.
+          remediation: >-
+            All six entries rewritten, each naming its tradeoff (speed
+            forfeited for the human gate; convenience for conformance;
+            immediacy for steering; familiarity for interoperability;
+            determinism for flexibility; copy-paste convenience for
+            attribution correctness).
+      structural_reevaluation:
+        trigger: re-fire (post-round-3 re-evaluation; gap-analysis class recurrence across rounds 3-5)
+        outcome: Sound
+        grounds: >-
+          The gap-analysis recurrence traced to a systematic authoring
+          pattern — enumerated edge cases without exercising instruments
+          and renumbering without a full citation audit — not to an
+          artifact-shape defect. The higher-level fix applied this cycle:
+          a complete edge-exercise audit (every edge-case row now names
+          its exercising SC) and a complete cross-reference audit (every
+          R- and SC- citation verified against the final numbering).
+          Boundaries, separation of concerns, atomic decomposition,
+          fatness, and intent reachability all re-examined and sound.
+      spin_judgment: >-
+        No spin: each finding was genuinely remediated; the higher-level
+        fix (complete audits, not finding-by-finding patches) addresses
+        the recurring class at its cause.
+    - round: 6
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: fabricated claims (internal-contradiction component)
+          detail: >-
+            The Problem Statement's "only template in existence" asserted
+            a deck-wide negative contradicted by the cited attic draft
+            task's multipart template structure and by the spec's own
+            Alternatives section.
+          remediation: >-
+            Claim qualified: the live-deck template asset is single-part
+            HTML; the only multipart template structure anywhere is the
+            frozen attic predecessor's draft task, carrying no live
+            starter asset.
+        - id: F2
+          class: incapable instrument (class 5)
+          detail: >-
+            SC-31, SC-32, and SC-36 were behavioral criteria whose
+            scripted fixtures reimplemented the From/To/threading
+            derivation logic that lives in the procedure prose, not in
+            the template file; the fixtures verified their own
+            reimplementation, not the deliverable.
+          remediation: >-
+            All three re-instrumented through the tests-v2 behavioral
+            surface (session-level observation of emitted drafts' parsed
+            headers), matching the endorsed SC-26 shape; the Dependencies
+            canonical-framework row and the Cost Frame updated to the
+            new execution surfaces.
+      spin_judgment: >-
+        No spin: F1 and F2 were new, narrower instances genuinely
+        remediated; per the reshuffle clause this was the remediation
+        cycle for the fabricated-claims and incapable-instrument
+        families — a recurrence of either family in the next round
+        escalates.
+      structural_reevaluation: none
+    - round: 7
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: mis-scoped revision (class 10)
+          detail: >-
+            The validation record's targeted-delta consumer set
+            enumerates conversions only through round 4; the artifact
+            carries round-5 and round-6 conversions outside the set.
+          remediation: pending escalation
+        - id: F2
+          class: either/or criterion with an escape branch (class 3)
+          detail: >-
+            SC-9's "or an equivalent discoverable record" branch admits
+            an R-9-violating surface for the root case, and the
+            no-AGENTS.md edge case cites a judgment R-9 does not grant.
+          remediation: pending escalation
+        - id: F3
+          class: internal contradiction (analysis family)
+          detail: >-
+            The Cost Frame classifies SC-20/SC-24 as content reads while
+            the harness bullet classifies them as behavioral harness runs.
+          remediation: pending escalation
+        - id: F4
+          class: gap analysis (safety)
+          detail: >-
+            R-10's repository prong is unexercised: SC-10 seeds a
+            sentinel only inside the workspace; pre-existing repository
+            content (the AGENTS.md the amendment touches) is unguarded.
+          remediation: pending escalation
+        - id: F5
+          class: internal contradiction (analysis family)
+          detail: >-
+            The Approach Chosen commits the procedure to the
+            correspondence card's reference set, while the Dependencies
+            row and SC-4's instrument admit in-card placement.
+          remediation: pending escalation
+      escalation:
+        fired: true
+        trigger: >-
+          Reshuffle classification: mis-scoped revision (rounds 3, 7),
+          internal contradiction (rounds 4, 6, 7), and gap analysis
+          (rounds 3, 4, 5, 7) recurred after the structural
+          re-evaluations (cycles 3 and 5, both Sound); the post-re-
+          evaluation remediation budget per defect-class family is
+          exhausted.
+        root_cause: >-
+          Each remediation pass fixes the named finding but touches many
+          sections (renumbering, instrument conversions, edge-case
+          citations, consumer-set bookkeeping) without a closing
+          whole-artifact re-audit, so adjacent drift persists into the
+          next round.
+        what_was_tried: >-
+          Complete cross-reference audit (cycle 5); complete edge-
+          exercise audit (cycle 5); structural re-evaluations at cycles
+          3 and 5 (both Sound); instrument conversion to the endorsed
+          tests-v2 behavioral shape (cycle 6); claim qualification
+          (cycle 6).
+        what_is_needed: >-
+          The five findings each carry a concrete fix (consumer-set
+          re-enumeration; R-9 no-AGENTS.md clause alignment with SC-9;
+          Cost Frame range correction; SC-10 repository-sentinel
+          extension; placement decided as reference-set with
+          Dependencies/SC-4 aligned). Resolution requires either
+          direction on the two design touches (the no-AGENTS.md rule,
+          the procedure's placement) and authorization to run the
+          remaining remediation cycle, or a developer-chosen different
+          approach (for example a whole-artifact rewrite).
+      spin_judgment: >-
+        Not spin per the strict reading — every finding was new and
+        remediable — but the reshuffle classification and the exhausted
+        post-re-evaluation budget trigger the escalation exit by the
+        loop's own terms.

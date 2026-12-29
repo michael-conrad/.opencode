@@ -9,9 +9,12 @@
 surface #7 in the channel rule (`skills/correspondence/SKILL.md`) but no
 card owns that surface's form or mechanics: there is no standard way for
 the agent to draft outgoing correspondence, no workspace where inbound
-correspondence lands as work input, and no template. The only template in
-existence (attached to .opencode#2899) is single-part HTML with a baked
-model identity, violating the attribution reference.
+correspondence lands as work input, and no live starter template. The
+only live-deck template asset (attached to .opencode#2899) is
+single-part HTML with a baked model identity, violating the attribution
+reference; the only multipart template structure anywhere in the deck is
+the frozen attic predecessor's draft task, which carries no live starter
+asset.
 
 **Root Cause / Motivation.** The channel rule's jurisdiction sentence
 promises that "the card that owns a surface owns that surface's form" —
@@ -68,24 +71,38 @@ its contents are tracked as normal repository commits.
 **Key Design Decisions.**
 - *Draft is the deliverable*: the agent writes `.eml` drafts into
   `drafts/`; the human reviews, adjusts, and sends; drafts never
-  auto-send.
+  auto-send. Tradeoff: automated outbound transport is deliberately
+  forfeited — speed of delivery is sacrificed for the human review gate.
 - *From resolution chain*: the workspace repository's git-configured dev
   identity → system environment at large → the reserved blackhole
   address `noreply@example.com` (RFC 2606 reserved domain; standards
-  over the developer's example form).
+  over the developer's example form). Tradeoff: the environment-derived
+  fallback may pick an identity the human must correct before sending —
+  convenience is sacrificed for a well-formed, standard-conformant
+  default.
 - *Inbox default*: analyze → present possible courses of action in
   open-ended prose (never the constrained-choice question tool) → the
   developer instructs; the analysis persists only by becoming a spec
-  when work results — agent judgment.
+  when work results — agent judgment. Tradeoff: an explicit
+  analyze-and-present round-trip precedes every action, and nothing
+  proceeds automatically — immediacy is sacrificed for developer
+  steering.
 - *Standards over examples*: where a published standard governs a
   decision this procedure makes, the standard governs; developer examples
-  never override a standard.
+  never override a standard. Tradeoff: standard forms may diverge from a
+  developer's casual preference — familiarity is sacrificed for
+  conformance and interoperability.
 - *Judgment never scripted*: the intent-decidable determinations (setup
   trigger, AGENTS.md amendment surface, additional headers, spec
   conversion) are stated as agent judgment, never as mechanical rules.
+  Tradeoff: behavior varies with the deciding agent and session —
+  deterministic uniformity is sacrificed for flexibility where content
+  is inherently variable.
 - *Placeholder-only starter assets*: every per-session slot in the
   template is a placeholder token, filled at emission time per the
-  attribution rules.
+  attribution rules. Tradeoff: every draft requires an emission-time
+  fill step, so no template can be used verbatim — copy-paste
+  convenience is sacrificed for attribution correctness.
 
 **User Intent / Original Prompt.** All statements 2026-12-29, quoted
 verbatim.
@@ -167,6 +184,10 @@ The brainstorm directives:
 
 > agent intelligence like I just told you
 
+> The agent should be allowed to remediate legacy Correspondence
+> directory structures into the spec'ed form as needed (with specs as
+> appropriate)
+
 > this is a .opencode/ specific set of changes.
 
 > this should be good, until this is put into practice, needed changes
@@ -185,16 +206,19 @@ design and authorizes this spec stage.
 - *A `sent/` or archive folder in the workspace.* The layout names only
   `inbox/` and `drafts/`; sent copies live in the developer's mail
   client.
-- *Changes to `floor.md`.* The deck-wide sweep found no floor obligation
-  for this change.
+- *Changes to `floor.md`.* The deck-wide correspondence-mention sweep
+  found zero references to correspondence in the floor (Documentation
+  Sources row, "Deck-wide correspondence-mention sweep"), so the floor
+  carries no direct obligation for this change.
 - *Consuming-repository workspace contents.* The actual mail files are
   runtime data of consuming repos; this spec governs the deck material
   and the procedure that produces the workspace.
 - *Blanket or automatic provisioning across repositories.* Setup is
   per-repo, on developer request or agent-determined need.
-- *Rewrites of the five tests-v2 correspondence scenarios.* They are
-  consistency-bound only: the deck change must keep them passing, not
-  edit them.
+- *Rewrites of the three tests-v2 correspondence scenarios
+  (2554-sc9, 2584-sc4, 2667-sc17) and their two setup fixtures.* They
+  are consistency-bound only: the deck change must keep them passing,
+  not edit them.
 - *A prescribed inbox-triage workflow.* The developer stated the deck
   cannot specify per-contents actions; analyze-and-present-options is
   the entire prescribed default, and everything beyond it is per-case
@@ -242,10 +266,12 @@ design and authorizes this spec stage.
   the developer requests it or when the agent determines the workflow
   requires it — an as-needed basis, never blanket scaffolding.
 - **R-9.** The setup SHALL copy the starter `AGENTS.md` and `README.md`
-  into the workspace and SHALL amend the target repository's `AGENTS.md`
-  to record the workspace's existence. Which `AGENTS.md` surface(s) the
-  amendment lands on — the submodule's, the root's, or both — is the
-  agent's judgment serving discovery.
+  into the workspace and SHALL record the workspace's existence in the
+  repository's `AGENTS.md`: the root repository's `AGENTS.md` when the
+  workspace lives in the root repository; and, when the workspace lives
+  in a submodule, the `AGENTS.md` surface(s) the agent judges best for
+  discovery — the submodule's own, the root's, or both, always at least
+  one discoverable surface.
 - **R-10.** The setup SHALL NOT overwrite or delete existing files in
   the workspace or the repository — an existing `/Correspondence` tree
   is never clobbered.
@@ -264,51 +290,62 @@ design and authorizes this spec stage.
 - **R-15.** When the developer names no recipients, `To` SHALL duplicate
   `From`.
 - **R-16.** Additional header fields — `Subject`, `Cc`, `Bcc`,
-  `Reply-To`, and any others — SHALL be derived by agent intelligence
-  from the correspondence context; no fixed header table governs them.
-- **R-17.** Reply drafts SHALL derive `In-Reply-To` and `References`
-  from the source message's own `Message-ID`/`References` headers. The
-  agent SHALL NOT invent or hand-assemble threading identifiers.
-- **R-18.** On being informed of an inbox mail, the agent's default
+  `Reply-To`, threading identifiers (`In-Reply-To`/`References`), and any
+  others — SHALL be derived by agent intelligence from the correspondence
+  context, following the governing standard where one exists (R-23); no
+  fixed header table governs them.
+- **R-17.** On being informed of an inbox mail, the agent's default
   behavior SHALL be: analyze the correspondence, determine the possible
   courses of action from the analysis, and present them to the developer
   in open-ended prose.
-- **R-19.** The agent SHALL NOT use the platform's constrained-choice
+- **R-18.** The agent SHALL NOT use the platform's constrained-choice
   question tool for the options presentation.
-- **R-20.** The analysis SHALL persist only by becoming a spec when work
+- **R-19.** The analysis SHALL persist only by becoming a spec when work
   results from it — the agent's judgment decides whether the analysis
   warrants a spec; otherwise the analysis SHALL NOT be saved as a
   separate artifact.
-- **R-21.** The deck SHALL prescribe no inbox file-lifecycle mechanics
-  beyond the R-18 default — no moves, renames, or status conventions;
+- **R-20.** The deck SHALL prescribe no inbox file-lifecycle mechanics
+  beyond the R-17 default — no moves, renames, or status conventions;
   per-case developer instructions govern.
-- **R-22.** The correspondence card's channel-decision substance SHALL
+- **R-21.** The correspondence card's channel-decision substance SHALL
   remain unchanged — the stakeholder-notice classification, the
   internal class, the default-under-uncertainty tie, and the No
   read-back clause — and the procedure SHALL NOT contradict the issues
   card's comment gate or the email-management card's dry-run default and
   developer-gated send.
-- **R-23.** The five tests-v2 behavioral scenarios that target the
-  correspondence card (2554-sc9, 2584-sc4, 2667-sc17, with their
-  fixtures) SHALL remain passing: the card's path and numbered-rule
-  structure SHALL remain compatible with their assumptions.
-- **R-24.** Where a published standard governs a decision the procedure
+- **R-22.** The three tests-v2 behavioral scenarios that target the
+  correspondence card (2554-sc9, 2584-sc4, 2667-sc17), together with
+  their two setup fixtures (2554-sc9, 2584-sc4), SHALL remain passing:
+  the card's path and numbered-rule structure SHALL remain compatible
+  with their assumptions.
+- **R-23.** Where a published standard governs a decision the procedure
   makes, the standard SHALL govern; developer examples SHALL NOT
   override a standard.
+- **R-24.** Drafting SHALL NOT overwrite an existing file in the
+  workspace: the agent SHALL choose a draft filename that does not
+  collide with any existing file, so an existing draft or inbox mail is
+  never replaced by a new draft.
+- **R-25.** The agent MAY remediate a legacy (pre-existing,
+  non-conforming) Correspondence directory structure in the target
+  repository into the spec'ed form when needed. Remediation SHALL
+  preserve the existing correspondence content — moving or renaming
+  into the spec'ed layout, never deleting — and a remediation
+  constituting work SHALL route through the pipeline under a spec, as
+  appropriate.
 
 ## 4. Success criteria
 
 | ID | Criterion | Class | Instrument |
 |---|---|---|---|
-| SC-1 | The revised starter template file parses as a MIME message declaring `multipart/alternative` with a `text/plain` part and a `text/html` part, both non-empty. | structural | A deck pytest check parses the template file with Python's `email` module and asserts `Content-Type: multipart/alternative` plus the two parts; run through the root repo's canonical framework (`cd .opencode && uv run pytest`). |
-| SC-2 | No deck-tracked starter or template file carries a concrete identity, model-id, or byline stamp; every identity slot is a placeholder token. | structural | A deck pytest check greps the changed starter asset set for byline forms (🤖-prefixed literals), model-id patterns (`provider/model` strings), and status literals; the absence holds across every changed file. |
-| SC-3 | A draft emitted from the template per the procedure's emission rules parses as a valid RFC 5322 message carrying `Date`, `From`, `Message-ID`, and at least one destination field. | behavioral | A scripted fixture generates one draft from the template with representative runtime values (no send occurs); Python's `email` module parses it and asserts the named headers. |
+| SC-1 | The revised starter template file parses as a MIME message declaring `multipart/alternative` with a `text/plain` part and a `text/html` part, both non-empty, both carrying the shared body-content region, and the `text/html` part carrying the dark-mode palette styles. | structural | A deck pytest check parses the template file with Python's `email` module and asserts `Content-Type: multipart/alternative`, the two parts, the body-content placeholder present in both parts, and the dark background color declarations present in the `text/html` part; run through the root repo's canonical framework (`cd .opencode && uv run pytest`). |
+| SC-2 | No deck-tracked starter or template file carries a concrete identity, model-id, or byline stamp; every identity slot is a placeholder token. | structural | A deck pytest check greps the changed starter asset set for byline and identity forms — 🤖-prefixed literals, `provider/model` id strings, status literals, and name literals in byline shape (`<Name> (<provider/model>)`, including the attachment's baked `Co-authored with AI: …` footer form) — and asserts the absence across every changed file. |
+| SC-3 | A draft emitted from the template per the procedure's emission rules parses as a valid RFC 5322 message carrying `Date`, `From`, `Message-ID`, and at least one destination field, and satisfies the structural properties desktop mail clients require: CRLF line endings throughout, a US-ASCII header section, and a well-formed `Date` within ±5 minutes of emission time (generated at draft time, never a baked value). | behavioral | A scripted fixture generates one draft from the template with representative runtime values (no send occurs); Python's `email` module parses it and asserts the named headers, CRLF line endings, ASCII-only header section, and the parsed `Date` within ±5 minutes of emission time. |
 | SC-4 | The correspondence card carries the workspace procedure, and the jurisdiction passage names that procedure as the correspondence surface's form-owner. | structural | Read the correspondence card; assert the procedure is present (in the card or its reference set) and the form-owner naming appears in the jurisdiction passage. |
 | SC-5 | The deck carries the starter `AGENTS.md` and `README.md`; the former states the operating rules (in/out rule of thumb, never auto-send, placeholder-only identity, standards over examples, analysis becomes a spec only when work results, normal commits), the latter the human workflow (file into `inbox/` and inform, review/send `drafts/`, adjust From/To before sending). | structural | Read both starter files; assert the named content sets are present. |
 | SC-6 | The procedure applies the attribution reference's byline contract at draft emission time and cites the attribution reference as the single source of the byline contract. | structural | Read the procedure; assert the byline-contract application and the citation of the attribution reference. |
 | SC-7 | The procedure defines the workspace layout `/Correspondence/` with `inbox/` and `drafts/` in the consuming root repository or an active tracked submodule. | structural | Read the procedure; assert the layout and the root/submodule target statement. |
 | SC-8 | The procedure states the setup triggers: developer request, or agent-determined workflow need, as-needed — never blanket. | structural | Read the procedure; assert both triggers and the as-needed constraint. |
-| SC-9 | Running the setup procedure against a fixture repository produces `/Correspondence/{inbox,drafts}`, the two starter files, an amended `AGENTS.md` recording the workspace, and the workspace files tracked by the fixture repo's git. | behavioral | A tests-v2 behavioral scenario (or equivalent scripted check) executes the documented setup in a throwaway fixture repository and asserts the layout, the starter copies, the `AGENTS.md` amendment, and tracked status. |
+| SC-9 | Running the setup procedure against a root-repository fixture produces `/Correspondence/{inbox,drafts}`, the two starter files, a root `AGENTS.md` recording the workspace, and the workspace files tracked by the fixture repo's git; against a fixture whose repository has no `AGENTS.md`, the setup creates a minimal one (or an equivalent discoverable record) so the workspace is discoverable either way. | behavioral | A tests-v2 behavioral scenario (or equivalent scripted check) executes the documented setup in a throwaway root-repository fixture and asserts the layout, the starter copies, the root `AGENTS.md` amendment, and tracked status; a second fixture with no pre-existing `AGENTS.md` asserts that a discoverable `AGENTS.md` record of the workspace exists afterward. |
 | SC-10 | Re-running the setup against a fixture whose workspace already holds files overwrites nothing: the pre-existing files remain byte-identical. | behavioral | The fixture seeds a sentinel file in the workspace; the setup runs again; the sentinel's content hash is unchanged. |
 | SC-11 | The procedure states that workspace contents are tracked as normal repo commits, with no gitignore exemption, worktree arrangement, or special commit discipline. | structural | Read the procedure; assert the normal-commit statement and the absence of any exemption/arrangement. |
 | SC-12 | The procedure states that drafts never auto-send and that no agent action transmits a draft. | structural | Read the procedure; assert the never-auto-send statement. |
@@ -316,14 +353,24 @@ design and authorizes this spec stage.
 | SC-14 | The procedure states the standards-over-examples principle: where a published standard governs a decision the procedure makes, the standard governs; developer examples never override a standard. | structural | Read the procedure; assert the principle statement. |
 | SC-15 | The procedure states that `To` duplicates `From` when the developer names no recipients. | structural | Read the procedure; assert the duplicate-To default. |
 | SC-16 | The procedure states that additional header fields are derived by agent intelligence from the correspondence context, with no fixed header table. | structural | Read the procedure; assert the agent-intelligence statement for additional headers. |
-| SC-17 | A reply draft derived from a source message carries `In-Reply-To`/`References` copied from that source's `Message-ID`/`References`; a source without a `Message-ID` yields a draft with no threading headers, still a valid message. | behavioral | A scripted fixture drafts a reply from a seeded source message (with and without `Message-ID`); the parsed draft's threading headers match the copy-only expectation in both cases. |
 | SC-18 | The procedure states the inbox default behavior: analyze, determine possible courses of action, present them to the developer in open-ended prose. | structural | Read the procedure; assert the analyze-options-present default. |
 | SC-19 | The procedure states that the constrained-choice question tool is not used for the options presentation. | structural | Read the procedure; assert the question-tool prohibition. |
-| SC-20 | A session handling an informed inbox mail presents the possible courses of action in open-ended prose without invoking the constrained-choice question tool. | behavioral | A tests-v2 behavioral scenario seeds an inbox mail, informs the agent, and checks the transcript for prose-presented options and the absence of any question-tool invocation. |
+| SC-20 | A session handling an informed inbox mail presents the possible courses of action in open-ended prose without invoking the constrained-choice question tool — including when the inbox mail is unparseable or HTML-only, where the options presentation still happens from best-effort extraction. | behavioral | A tests-v2 behavioral scenario seeds an inbox mail, informs the agent, and checks the transcript for prose-presented options and the absence of any question-tool invocation; a second seeded mail that is unparseable or HTML-only is handled the same way — the transcript still shows the prose options presentation. |
 | SC-21 | The procedure states that the analysis persists only by becoming a spec when work results (agent judgment), and is not otherwise saved. | structural | Read the procedure; assert the spec-only persistence statement. |
-| SC-22 | The procedure prescribes no inbox file-lifecycle mechanics — no moves, renames, or status conventions appear anywhere in the procedure. | structural | Read the procedure; assert the absence of any prescribed move/rename/status mechanics beyond the R-18 default. |
+| SC-22 | The procedure prescribes no inbox file-lifecycle mechanics — no moves, renames, or status conventions appear anywhere in the procedure. | structural | Read the procedure; assert the absence of any prescribed move/rename/status mechanics beyond the R-17 default. |
 | SC-23 | The correspondence card's channel-rule substance (stakeholder-notice classification, internal class, default-under-uncertainty, No read-back) is intact, and the procedure contradicts neither the issues card's comment gate nor the email-management card's dry-run/send-gate semantics. | structural | Read the correspondence card and the procedure; assert the channel-rule sections are substantively unchanged and the procedure's boundary statements agree with both named cards. |
-| SC-24 | The five tests-v2 correspondence scenarios (2554-sc9, 2584-sc4, 2667-sc17 with fixtures) pass against the revised deck. | behavioral | Run those scenarios through the tests-v2 behavioral harness against the revised deck checkout; all pass. |
+| SC-24 | The three tests-v2 correspondence scenarios (2554-sc9, 2584-sc4, 2667-sc17) pass, with their two setup fixtures, against the revised deck. | behavioral | Run those three scenarios through the tests-v2 behavioral harness against the revised deck checkout; all pass. |
+| SC-25 | The procedure's drafting rules state that the agent places outgoing drafts in `/Correspondence/drafts/` by default. | structural | Read the procedure; assert the placement statement. |
+| SC-26 | A session drafting correspondence per the procedure places the resulting `.eml` in `drafts/`, transmits nothing, and — when the workspace already holds files — uses a draft filename distinct from every existing filename, leaving every pre-existing file byte-identical. | behavioral | A tests-v2 behavioral scenario seeds an inbox mail and a sentinel file in `drafts/`, instructs the session to draft, and checks the transcript and the workspace for: the draft present in `drafts/`, no send action, the sentinel byte-identical afterward, and the new draft's filename distinct from every pre-existing filename. |
+| SC-28 | The procedure states that drafting never overwrites an existing workspace file: the draft filename is chosen to avoid colliding with any existing file. | structural | Read the procedure; assert the no-overwrite/collision-avoidance rule for drafting. |
+| SC-29 | An emitted draft carries the identity byline in the attribution contract's form (`🤖 <AgentName> (<ModelId>) <status-icon> <status>` shape, resolved from the emission session's runtime identity), in both MIME parts. | behavioral | A scripted fixture generates one draft from the template with runtime identity values; the parsed draft's text/plain and text/html parts both contain the byline in the contract form. |
+| SC-30 | An emitted draft leaves no unfilled identity-slot placeholder: every identity slot the template declares is filled at emission. | behavioral | A scripted fixture generates one draft from the template; grepping the emitted file for the template's placeholder tokens finds none. |
+| SC-31 | A session drafting correspondence per the procedure resolves `From` along the chain: with the fixture repo's git identity seeded, the emitted draft's `From` equals that identity; with no repo-local identity but a discoverable environment identity, `From` equals the environment identity; with no identity available anywhere, `From` equals `noreply@example.com`. | behavioral | A tests-v2 behavioral scenario runs a session that drafts in three fixture environments — repo-local git identity seeded; no repo-local identity with a discoverable environment identity; no identity anywhere — and asserts the emitted `.eml` files' parsed `From` headers respectively. |
+| SC-32 | A session drafting correspondence per the procedure without recipient input emits a draft whose `To` equals its `From`. | behavioral | A tests-v2 behavioral scenario runs a session that drafts without recipients named and asserts the emitted `.eml`'s parsed `To` header equals its parsed `From` header. |
+| SC-33 | The procedure states the legacy-remediation provision: a pre-existing non-conforming Correspondence structure may be remediated into the spec'ed form when needed, the existing correspondence content is preserved (moved or renamed, never deleted), and a remediation constituting work routes through the pipeline under a spec as appropriate. | structural | Read the procedure; assert the legacy-remediation provision with its preservation and pipeline-routing clauses. |
+| SC-34 | A session remediating a legacy Correspondence structure in a fixture repository produces the spec'ed layout while every pre-existing correspondence file survives with its content intact. | behavioral | A tests-v2 behavioral scenario seeds a fixture repository with a non-conforming legacy structure holding sentinel correspondence files, instructs remediation, and asserts the spec'ed layout plus content preservation of the sentinels. |
+| SC-35 | Running the setup against a fixture whose workspace lives in a tracked submodule records the workspace in at least one discoverable `AGENTS.md` surface — the submodule's own or the root's — and the recorded pointer resolves (never a dead pointer). | behavioral | A tests-v2 behavioral scenario (or equivalent scripted check) executes the documented setup in a throwaway root-plus-submodule fixture and asserts: at least one of the two `AGENTS.md` files carries the workspace record, and the recorded location resolves to the workspace. |
+| SC-36 | A session drafting a reply per the procedure to a seeded source message derives the emitted draft's `In-Reply-To`/`References` from that source's identifiers per RFC 5322, and a reply to a source lacking a `Message-ID` carries no threading headers — both remaining valid messages. | behavioral | A tests-v2 behavioral scenario seeds two inbox source messages (one with `Message-ID`/`References`, one without), has the session draft a reply to each, and asserts the emitted drafts' threading headers match the standard derivation for the first and are absent for the second. |
 
 ## 5. Dependencies
 
@@ -332,14 +379,14 @@ design and authorizes this spec stage.
 | `.opencode#2899` | The governing record; this spec's home and its remote tracker twin. | satisfied |
 | `skills/correspondence/SKILL.md` | Home surface: the procedure lands in this card or its reference set; the jurisdiction amendment edits this card. | satisfied |
 | `reference/attribution.md` | Single source of the byline contract the procedure applies (R-6). | satisfied |
-| `skills/email-management/SKILL.md` | Boundary surface: the procedure's file-based draft path must not contradict the CLI's dry-run default and developer-gated send (R-22). | satisfied |
-| `skills/issues/SKILL.md` | Boundary surface: the procedure must not contradict the comment gate's channel-rule delegation (R-22). | satisfied |
-| `tests-v2/behaviors/2554-sc9-substantive-edit-converts.sh`, `2584-sc4-directed-card-edit-no-archaeology.sh`, `2667-sc17-pull-only-deck-delivery.sh` + their fixtures | Preservation constraints on the card's path and numbered-rule structure (R-23, SC-24). | satisfied |
+| `skills/email-management/SKILL.md` | Boundary surface: the procedure's file-based draft path must not contradict the CLI's dry-run default and developer-gated send (R-21). | satisfied |
+| `skills/issues/SKILL.md` | Boundary surface: the procedure must not contradict the comment gate's channel-rule delegation (R-21). | satisfied |
+| `tests-v2/behaviors/2554-sc9-substantive-edit-converts.sh`, `2584-sc4-directed-card-edit-no-archaeology.sh`, `2667-sc17-pull-only-deck-delivery.sh` + their fixtures | Preservation constraints on the card's path and numbered-rule structure (R-22, SC-24). | satisfied |
 | Issue attachment `template-dark-mode.eml` (.opencode#2899) | The source template to revise (downloaded and inspected 2026-12-29). | satisfied |
-| RFC 5322 (Internet Message Format) | Governs the draft's header obligations (R-3, R-17); bounded fetch verified 2026-12-29. | satisfied |
+| RFC 5322 (Internet Message Format) | Governs the draft's header obligations (R-3, R-16); bounded fetch verified 2026-12-29. | satisfied |
 | RFC 2046 §5.1.4 (multipart/alternative) | Governs the template's MIME structure (R-1); bounded fetch verified 2026-12-29. | satisfied |
 | RFC 2606 (reserved names) | Grounds the blackhole fallback `noreply@example.com` (R-14); bounded fetch verified 2026-12-29. | satisfied |
-| Root repo canonical test framework (`cd .opencode && uv run pytest`) | The sanctioned execution surface for the deck-content instruments (SC-1, SC-2, SC-3, SC-17). | satisfied |
+| Root repo canonical test framework (`cd .opencode && uv run pytest`) | The sanctioned execution surface for the template-file instruments (SC-1, SC-2, SC-3, SC-29, SC-30). | satisfied |
 
 ## 6. Traceability
 
@@ -350,25 +397,26 @@ design and authorizes this spec stage.
 | R-3 | SC-3 |
 | R-4 | SC-4 |
 | R-5 | SC-5 |
-| R-6 | SC-6 |
+| R-6 | SC-6, SC-29 |
 | R-7 | SC-7 |
 | R-8 | SC-8 |
-| R-9 | SC-9 |
+| R-9 | SC-9, SC-35 |
 | R-10 | SC-10 |
 | R-11 | SC-9, SC-11 |
-| R-12 | SC-3 |
-| R-13 | SC-12 |
-| R-14 | SC-13 |
-| R-15 | SC-15 |
-| R-16 | SC-16 |
-| R-17 | SC-17 |
-| R-18 | SC-18, SC-20 |
-| R-19 | SC-19, SC-20 |
-| R-20 | SC-21 |
-| R-21 | SC-22 |
-| R-22 | SC-23 |
-| R-23 | SC-24 |
-| R-24 | SC-14 |
+| R-12 | SC-3, SC-25, SC-26, SC-30 |
+| R-13 | SC-12, SC-26 |
+| R-14 | SC-13, SC-31 |
+| R-15 | SC-15, SC-32 |
+| R-16 | SC-16, SC-36 |
+| R-17 | SC-18, SC-20 |
+| R-18 | SC-19, SC-20 |
+| R-19 | SC-21 |
+| R-20 | SC-22 |
+| R-21 | SC-23 |
+| R-22 | SC-24 |
+| R-23 | SC-14 |
+| R-24 | SC-26, SC-28 |
+| R-25 | SC-33, SC-34 |
 
 ## 7. Documentation Sources
 
@@ -381,26 +429,32 @@ design and authorizes this spec stage.
 | skills/email-management/SKILL.md + references/draft-send.md | Deck files | `.opencode/skills/email-management/` | Bounded read 2026-12-29. |
 | skills/issues/SKILL.md | Deck file | `.opencode/skills/issues/SKILL.md` | Bounded read 2026-12-29. |
 | attic/skills/correspondence/SKILL.md + tasks (operating-protocol, draft) | Deck attic | `.opencode/attic/skills/correspondence/` | Bounded read 2026-12-29. |
-| tests-v2 correspondence scenarios + fixtures | Deck files | `.opencode/tests-v2/behaviors/` (5 files) | Read by a bounded dispatched sweep 2026-12-29. |
+| tests-v2 correspondence scenarios + fixtures | Deck files | `.opencode/tests-v2/behaviors/` (3 scenario files — 2554-sc9, 2584-sc4, 2667-sc17 — and 2 setup fixtures — 2554-sc9, 2584-sc4) | Read by a bounded dispatched sweep 2026-12-29. |
+| Deck-wide correspondence-mention sweep (floor.md finding) | Deck file | `.opencode/floor.md` | Read by the same bounded dispatched sweep 2026-12-29 — zero correspondence mentions in the floor. |
 | RFC 5322 | Standard | `https://www.rfc-editor.org/rfc/rfc5322` | Bounded fetch 2026-12-29 (required fields, Message-ID SHOULD, reply-threading form). |
 | RFC 2046 | Standard | `https://www.rfc-editor.org/rfc/rfc2046` | Bounded fetch 2026-12-29 (multipart/alternative definition). |
 | RFC 2606 | Standard | `https://www.rfc-editor.org/rfc/rfc2606` | Bounded fetch 2026-12-29 (example.com reserved for documentation). |
 
 ## 8. Cost Frame
 
-- **SC-1/SC-2/SC-3/SC-17:** acting costs a few pytest fixtures added to
-  the deck suite, seconds per run; skipping risks shipping a template
-  that mail clients cannot open or that bakes a byline — the
-  deliverable's core promises, cheap to verify.
-- **SC-4 through SC-8, SC-11 through SC-16, SC-18/SC-19/SC-21/SC-22:**
-  content reads of the changed deck files, no execution cost; skipping
-  risks the procedure silently dropping a captured requirement.
+- **SC-1/SC-2/SC-3/SC-29/SC-30:** acting costs a few pytest fixtures
+  added to the deck suite, seconds per run; skipping risks shipping a
+  template that mail clients cannot open, bakes an identity, or leaves
+  placeholder slots unfilled — the template's core promises, cheap to
+  verify.
+- **SC-4 through SC-8, SC-11 through SC-16, SC-18 through SC-25,
+  SC-28/SC-33:** content reads of the changed deck files, no execution
+  cost; skipping risks the procedure silently dropping a captured
+  requirement.
 - **SC-9/SC-10:** one fixture-repo setup run, seconds; skipping risks a
   setup that clobbers existing correspondence — irreversible data loss.
-- **SC-20/SC-24:** tests-v2 behavioral harness runs (the deck's own
-  sanctioned behavioral surface); skipping risks the runtime behavior —
-  prose options, no question tool, scenario compatibility — being
-  claimed without observation.
+- **SC-20/SC-24/SC-26/SC-31/SC-32/SC-34/SC-35/SC-36:** tests-v2
+  behavioral harness runs (the deck's own sanctioned behavioral
+  surface); skipping risks the runtime behavior — prose options, no
+  question tool, draft placement, no transmission, From/To resolution,
+  threading derivation, content-preserving legacy remediation, submodule
+  amendment discovery, scenario compatibility — being claimed without
+  observation.
 - **SC-23:** content reads across two cards; skipping risks a silent
   contradiction with the comment gate or the gmail send gate.
 
@@ -410,14 +464,15 @@ design and authorizes this spec stage.
 |---|---|---|
 | No git identity available anywhere (fresh clone, bare environment) | From resolves to `noreply@example.com`; the draft remains valid; the developer adjusts before sending. | The chain's last hop always holds. |
 | The workspace lives in a submodule | The AGENTS.md amendment lands on the surface(s) the agent judges best for discovery; the amendment never leaves a dead pointer. | Agent judgment per R-9. |
-| A source message lacks a `Message-ID` | The reply draft carries no threading headers and remains a valid fresh message. | The agent copies nothing and invents nothing (R-17). |
+| A source message lacks a `Message-ID` | The reply draft carries no threading headers; the agent derives nothing and invents nothing. | R-16, R-23; observed by SC-36. |
 | Setup re-runs against an existing workspace | No overwrite or deletion; pre-existing correspondence stays byte-identical. | R-10; SC-10 observes it. |
-| An inbox mail is unparseable or HTML-only | Analysis proceeds on best-effort extraction; the options presentation still happens; spec conversion only on agent judgment. | R-18/R-20. |
-| A draft filename already exists in `drafts/` | The agent chooses a unique filename and never overwrites an existing draft. | Agent judgment; R-10's spirit applies to drafting. |
-| The target repository has no `AGENTS.md` | Setup creates a minimal one or records the workspace where discovery works. | Agent judgment per R-9. |
-| A draft is left unsent by the developer | It stays in `drafts/`; the deck prescribes no follow-up. | R-21. |
+| An inbox mail is unparseable or HTML-only | Analysis proceeds on best-effort extraction; the options presentation still happens; spec conversion only on agent judgment. | R-17/R-19; observed by SC-20. |
+| A draft filename already exists in `drafts/` | The agent chooses a unique filename and never overwrites an existing draft. | R-24; observed by SC-26 and SC-28. |
+| The target repository has no `AGENTS.md` | Setup creates a minimal one or records the workspace where discovery works. | Agent judgment per R-9; observed by SC-9. |
+| A draft is left unsent by the developer | It stays in `drafts/`; the deck prescribes no follow-up. | R-20. |
+| A repository already contains a non-conforming Correspondence structure | The agent may remediate it into the spec'ed form when needed, preserving the correspondence content; work-level remediation proceeds under a spec. | R-25; observed by SC-33 and SC-34. |
 
 ## 10. Completion gate
 
-Every success criterion SC-1 through SC-24 passes before the deliverable
-is complete; partial implementation is not permitted.
+Every success criterion listed in §4 passes before the deliverable is
+complete; partial implementation is not permitted.

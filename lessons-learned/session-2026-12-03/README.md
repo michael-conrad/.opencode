@@ -1,3 +1,7 @@
+---
+consumed: 2026-12-29 (fix tickets filed from the recording session: .opencode#2807, .opencode#2788; open remediation tail .opencode#2808, .opencode#2809)
+---
+
 # Session corrections catalog — 2026-12-03
 
 Session context: triage of .opencode#2805 (converted bug-report record →
