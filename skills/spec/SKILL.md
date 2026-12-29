@@ -47,6 +47,11 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 4. **Every SC is testable.** State what to check and how: behavioral SCs get a
    runtime verification instrument; structural SCs get a fact-decidable check.
    Evidence types are classified by the change's nature, not by intent.
+   **Terminology normalization (authoring).** Authoring a spec expresses every
+   concept a developer statement describes in the industry-standard term
+   where one exists, and applies the clarification gate to wording whose
+   meaning is undecidable — Read [Terminology
+   normalization](../../guidelines/ainglish-writing-discipline.md).
    **Criteria are not templates (the criteria-side anti-imitation rule,
    .opencode#2836 — the criterion counterpart of the `implement` card's
    test-value rule).** A criterion the agent authors asserts the deliverable's
@@ -151,6 +156,11 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    report](../../reference/artifact-creation-report.md).
    6. **Revision discipline.** Findings from review produce targeted revisions;
    superseded criteria are removed, never accumulated.
+   **Terminology normalization (revision).** Revising a spec applies the
+   writing discipline's terminology-normalization revision rule to the
+   artifact under revision — previously carried non-standard wording is
+   normalized in the same workflow — Read [Terminology
+   normalization](../../guidelines/ainglish-writing-discipline.md).
    **Delivered-record gate (.opencode#2797).** Revision of a delivered
    spec's artifact — and of the delivered ticket's remote body — proceeds
    only under the developer's explicit naming of that record; a statement

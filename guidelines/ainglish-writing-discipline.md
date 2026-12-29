@@ -112,6 +112,52 @@ no scripted ambiguity detection anywhere in the deck — the discipline is
 intent-decidable and judgment decides. A sentence that is precise without
 any construct is fully conformant.
 
+## Terminology normalization
+
+Scope of the bind: spec and plan artifacts the agent authors, and spec and
+plan artifacts the agent revises. Where the artifact uses the industry-standard
+term for a concept, the concept is expressed in that term.
+
+- **Authoring mandate.** When the agent authors a spec or plan, every concept a
+  developer statement describes is expressed in the industry-standard term for
+  that concept where such a term exists; the developer's wording is an input to
+  normalize, never a template to copy. The agent SHALL NOT carry the developer's
+  non-standard wording verbatim into the artifact where a standard term exists.
+  Where no industry-standard term exists, the agent expresses the concept in its
+  own precise wording derived from the meaning — the developer's phrasing is
+  likewise not the copy source.
+- **Clarification gate.** The agent requests clarification of a developer
+  statement only when the statement's meaning is not resolvable — to the
+  industry-standard term where one exists, or to a determinate understanding of
+  the concept where none does — by the agent's domain knowledge or bounded live
+  research. The absence of an industry-standard term is not a clarification
+  ground while the meaning is determinate. When clarification is requested, it
+  is open-ended — never a constrained-choice prompt — composed with `floor.md`'s
+  standing formula, which this gate amends; it re-derives nothing of the
+  formula.
+- **Revision application.** When the agent revises an existing spec or plan, it
+  applies the authoring mandate to the artifact under revision in the same
+  workflow: wording previously carried non-standard is normalized to the
+  industry-standard term for the concept it denotes. The revision is the
+  conversion trigger, whole-artifact on the terminology dimension — sections the
+  request did not name are in scope, and "not asked to touch it" does not exempt
+  them (the sibling whole-card-on-touch rule's touch shape). A purely mechanical
+  touch (typo, link fix, formatting) SHALL NOT trigger the normalization.
+  The trigger composes with the `spec` card's delivered-record revision gate and
+  never bypasses it: a revision of a delivered or closed record routes through
+  that gate's naming authority — this policy grants no in-place authority over
+  delivered records the gate withholds.
+- **Normalization boundary.** The mandate never reaches: (a) verbatim quotations
+  of developer statements in provenance fields (the spec structure standard's
+  User Intent / Original Prompt field and equivalent surfaces) — verbatim
+  quotation is provenance, not carried wording; (b) developer-specified names,
+  labels, or literals that are themselves the requirement (a named surface,
+  product name, CLI name, or literal string the developer stated) — a stated
+  name is a requirement, not wording to normalize.
+- **Forwards-only.** The mandate does not authorize or trigger retroactive
+  conversion of artifacts not under revision; adoption is forwards-only, the
+  sibling adoption rule's shape.
+
 ## Adoption rules
 
 - **Forwards-only.** Existing content is grandfathered; nothing is
