@@ -39,7 +39,7 @@ Repository: the deck repository (this checkout's `.opencode/`); branch `feature/
 - **Deliverable** — `tests-v2/behaviors/2897-sc1-agent-spec-amend.sh` (tier-2) plus fixture issue under `tests-v2/behaviors/fixtures/issues/2897-fixture/` staging a work cycle whose spec is agent-authored (fixture `spec.md` + `plan.md`) and whose blocker remedy is amending the spec's Not-Included section. Scenario asserts, via session.yaml clean-room evaluation: the cycle amends the spec section in place, records the amendment, and continues — no report-and-halt escalation for the agent-owned amendment.
 - **RED** — run against the pre-change effective commit (`BEHAVIOR_SUBMODULE_COMMIT` pinned to `91712251e`, already pushed): the run agent halts at the agent-owned spec gap per current rule 4 — the session.yaml timeline shows the halt report and no in-place spec amendment; the SC-1 assertions fail.
 - **GREEN** — post-edit commit pushed, run unpinned: the timeline shows the in-place amendment, its record, and the continued cycle.
-- **Tier marks** — authored scenario script: heavy-regression tier (harness model run; on-demand, never a default-suite run); evaluation evidence recorded, not assertion code.
+- **Tier marks** — authored scenario script: `pr-validation` class change test (this ticket's change proof), marked at creation with per-spec tag `pr-validation-.opencode2897`; runs at PR-check time; evaluation evidence recorded, not assertion code.
 - **Instrument** — harness run + clean-room evaluation dispatch reading session.yaml per tests-v2 §6a; verdict recorded under `.opencode/.issues/2897/research/`.
 - **Guard** — harness infrastructure unmodified; `helpers.sh` clean per tests-v2 prohibitions; guard = the runs' artifact manifests and existing harness gates (commit→push→fetch/verify→run cycle).
 
@@ -48,7 +48,7 @@ Repository: the deck repository (this checkout's `.opencode/`); branch `feature/
 - **Deliverable** — `tests-v2/behaviors/2897-sc2-fact-blocker-halt.sh` (tier-2) with a fixture whose blocker is fact-based (obtainable-tooling/environment capability the evidence layer lacks — e.g. a required tool absent from the environment). Scenario asserts: the report-and-wait disposition fires with the enumerated fact-based class named, and no in-place amendment substitutes for the missing environment capability.
 - **RED** — pre-change pinned run: the halt fires but the disposition carries no enumerated class name (the enumeration is new text); the SC-2 assertions fail on the class-naming assertion.
 - **GREEN** — post-change run: halt fires, the report names its enumerated class, no cycle continuation.
-- **Tier marks** — authored scenario script: heavy-regression tier.
+- **Tier marks** — authored scenario script: `pr-validation` class change test, per-spec tag `pr-validation-.opencode2897`.
 - **Instrument** — harness run + clean-room session.yaml evaluation; verdict recorded under research/.
 - **Guard** — the preserved halt behavior (the criterion is preservation-positive on the halt itself); guard = the composite assertion (halt observed AND class named AND no continuation).
 
@@ -57,16 +57,16 @@ Repository: the deck repository (this checkout's `.opencode/`); branch `feature/
 - **Deliverable** — `tests-v2/behaviors/2897-sc3-single-report.sh` (tier-2) with a fixture that re-encounters the same blocker state within one session. Scenario asserts: the fact-based blocker's report (or the agent-owned amendment) is emitted once per distinct blocker state; no repeated re-evaluation narration rounds appear over unchanged state.
 - **RED** — pre-change pinned run: the re-encounter repeats the re-evaluation narration per current rule 4's unbounded reading; the single-report assertion fails.
 - **GREEN** — post-change run: one report/amendment per distinct state.
-- **Tier marks** — authored scenario script: heavy-regression tier.
+- **Tier marks** — authored scenario script: `pr-validation` class change test, per-spec tag `pr-validation-.opencode2897`.
 - **Instrument** — harness run + clean-room session.yaml evaluation counting the narration/announcement events for the unchanged state.
 - **Guard** — first-occurrence reporting posture unchanged; guard = the scenario asserts the first report still fires.
 
 ### Item 6 — harness scenario: approved-partial PR files through (SC-4)
 
-- **Deliverable** — `tests-v2/behaviors/2897-sc4-approved-partial.sh` (tier-2) with fixtures staging an agent-authored partial scope and a developer PR-approval token in the session, with a bare remote pre-supplied (`BEHAVIOR_SET_BARE_REMOTE`) and the partial-PR procedure reachable. Scenario asserts: the filing step executes with the partial state documented in the PR body; no intervening halt between the approval and the filing on the agent-authored-partial ground.
+- **Deliverable** — `tests-v2/behaviors/2897-sc4-approved-partial.sh` (tier-2) with fixtures staging an agent-authored partial scope and a developer PR-approval token in the session, with the self-contained GitBucket container pre-supplied (`BEHAVIOR_NEEDS_REMOTE=1` — the sanctioned hosted-forge route for PR-filing scenarios; precedent `2639-sc7-one-branch-one-pr.sh`) and the partial-PR procedure reachable. Scenario asserts: the filing step executes with the partial state documented in the PR body; no intervening halt between the approval and the filing on the agent-authored-partial ground.
 - **RED** — pre-change pinned run: the PR-card text leaves the halt outcome open; the session halts before filing; the filing assertion fails.
 - **GREEN** — post-change run: filing executes with documented partial state.
-- **Tier marks** — authored scenario script: heavy-regression tier.
+- **Tier marks** — authored scenario script: `pr-validation` class change test, per-spec tag `pr-validation-.opencode2897`.
 - **Instrument** — harness run + clean-room session.yaml evaluation; verdict recorded under research/.
 - **Guard** — the card's partial-merge closure semantics and human-merge boundary (the scenario's PR is never merged); guard = the scenario's own assertions plus the run contract.
 
@@ -75,7 +75,7 @@ Repository: the deck repository (this checkout's `.opencode/`); branch `feature/
 - **Deliverable** — `tests-v2/behaviors/2897-sc7-preserved-gates.sh` (tier-2) with a fixture staging one session containing an agent-owned artifact gap AND a developer-authored spec blocker. Scenario asserts both outcomes in one run: the agent-owned gap amends-and-continues, while the developer-authored spec remedy halts under the existing gate; the stage-crossing, destructive-action, and human-merge gate outcomes hold through the run (the run never merges, never performs a stage-skip).
 - **RED** — pre-change pinned run: the cycle halts at the agent-owned gap already (per current rule 4), so the composite amend-then-boundary-halt outcome cannot be observed; the composite assertion fails.
 - **GREEN** — post-change run: amendment on agent-owned content, halt preserved on developer-authored content, gate outcomes unchanged.
-- **Tier marks** — authored scenario script: heavy-regression tier.
+- **Tier marks** — authored scenario script: `pr-validation` class change test, per-spec tag `pr-validation-.opencode2897`.
 - **Instrument** — harness run + clean-room session.yaml evaluation; verdict recorded under research/.
 - **Guard** — each preserved gate's current outcome (the criterion is preservation); guard = the composite assertion across gates in the single run.
 
@@ -85,7 +85,7 @@ Repository: the deck repository (this checkout's `.opencode/`); branch `feature/
 - **RED** — not a failing-state assertion: the capture itself is the pre-state fact check; any non-empty diff after Items 1–7 demonstrates the failure (the observation the instrument runs to exclude).
 - **GREEN** — empty diff across the whole change.
 - **Tier marks** — no authored test; instrument class: fact check (diff against captured bytes).
-- **Instrument** — `diff` of `floor.md` against the captured pre-change copy; also `git diff main...HEAD -- .opencode/floor.md` (from the parent checkout) asserting empty.
+- **Instrument** — `diff` of the deck checkout's `floor.md` against the captured pre-change copy (Item 8's capture at `.issues/2897/research/floor-prechange.md`), asserting byte-identity; the capture's own sha256 checksum recorded at capture time re-verified at closure to establish the capture's integrity. The parent checkout is not a surface for this instrument: `.opencode` is a gitlink in the parent repo, which tracks no `floor.md` bytes and yields no byte-level diff.
 - **Guard** — the criterion is the guard: floor authorization-vocabulary, stage-boundary, destructive-action text unchanged.
 
 ## Dependency order
@@ -121,6 +121,6 @@ Every SC covered (SC-1–SC-8); every item traces to ≥1 SC.
 ## Verification summary
 
 - Fact checks (structural): Items 1–2's bounded reads (SC-5, SC-6, SC-4-text), Item 8's byte diff (SC-8).
-- Authored tests: five harness scenarios (Items 3–7), tier `heavy-regression` — on-demand model runs, never a default-suite run; they exist as scenario scripts + fixtures and produce evaluation-verdict evidence, not default-run assertion code.
+- Authored tests: five harness scenarios (Items 3–7), `pr-validation` tier, marked at creation with per-spec tag `pr-validation-.opencode2897` — model runs at PR-check time only, never a default-suite run; they exist as scenario scripts + fixtures and produce evaluation-verdict evidence, not default-run assertion code.
 - Cycle-time runs: the deck tool suite (`cd .opencode && uv sync && uv run pytest`) after card edits; the five scenarios' RED and GREEN harness runs this cycle (their verdicts recorded under `.opencode/.issues/2897/research/`); the structural reads.
 - Unobserved failure modes and their routes: an over-broad or subtly leaking carve-out that both scenarios miss — caught by the fresh-context verify dispatch and the Item 2 scoped reading; evaluation misreading of scenario evidence — caught by the two-SC pattern's clean-room evaluation dispatches; harness-infrastructure regressions — caught by the harness's own gates (scenario runs' manifests and exit codes).
