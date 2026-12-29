@@ -1,0 +1,48 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: traceability family / gap analysis (unverified conjunct, silent premise)
+          detail: >-
+            R-4's second conjunct — the derivation-not-transplant and
+            currency duties stay as delivered — was mapped to SC-4, whose
+            criterion and instrument covered only the fit-test half; no
+            SC observed the derivation surfaces (implement card rule 15,
+            verify card rule 14) or the currency-duty content, and the
+            touched-surface set was a silent premise stated nowhere.
+          remediation: >-
+            SC-4's criterion and instrument extended to cover all three
+            conjuncts with the live surfaces named; the touched-surface
+            set stated in Approach Chosen (the programming-principles
+            card alone, plus the tests-v2 scenario file); implement and
+            verify cards added to Dependencies and Documentation Sources
+            with bounded reads.
+        - id: F2
+          class: negative-space check (preservation) — partial
+          detail: >-
+            The card's other unchanged content the edit puts at risk —
+            working-design principles 3–6, the dependency-injection
+            mandatory-read section, the industry-standard expectations
+            rows — carried no preservation criterion, and the spec
+            cited "principle 1"/"principle 2" by number without stating
+            numbering stability or where the new mandate lands.
+          remediation: >-
+            R-5 added (principles 3–6 and the dependency-injection
+            section stay intact in substance; the mandate lands appended
+            without renumbering existing numbered principles); SC-6
+            added asserting both; placement recorded as a Key Design
+            Decision; edge-case row added for a renumbering proposal;
+            traceability and cost frame updated.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-1 remediations (SC-4 covering all three R-4 conjuncts on
+        their live surfaces, touched-surface set stated, R-5/SC-6
+        preservation and numbering stability) verified in place on the
+        full-artifact read.
