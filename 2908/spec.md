@@ -39,9 +39,9 @@ Baseline requirements (developer, 2026-12-29, quoted verbatim):
 
 | Part | Qualified ref | Scope |
 |---|---|---|
-| 1 — modernization mandate | (assigned at part filing) | `skills/programming-principles/SKILL.md` gains the modernization mandate: modern current-industry-standard forms are the default, modernization mandatory, cargo-cult adoption prohibited; decision-time currency; work-in-hand scope; fit test preserved. |
-| 2 — bitrot prevention | (assigned at part filing) | A new bitrot-prevention guideline: the standing bitrot-check duty (check-on-touch, same-workflow disposition, current-baseline evaluation, existing machinery preserved, no retroactive sweeps). |
-| 3 — discrete work units | (assigned at part filing) | The `work` card's scope statement and the `implement` card's per-item discipline gain the implementation-side decomposition mandate; no relocation of existing duties; no numeric thresholds. |
+| 1 — modernization mandate | `.opencode#2909` | `skills/programming-principles/SKILL.md` gains the modernization mandate: modern current-industry-standard forms are the default, modernization mandatory, cargo-cult adoption prohibited; decision-time currency; work-in-hand scope; fit test preserved. |
+| 2 — bitrot prevention | `.opencode#2910` | A new bitrot-prevention guideline: the standing bitrot-check duty (check-on-touch, same-workflow disposition, current-baseline evaluation, existing machinery preserved, no retroactive sweeps). |
+| 3 — discrete work units | `.opencode#2911` | The `work` card's scope statement and the `implement` card's per-item discipline gain the implementation-side decomposition mandate; no relocation of existing duties; no numeric thresholds. |
 
 ## Seams — the shared conventions, interfaces, and ordering
 
