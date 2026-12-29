@@ -3,7 +3,6 @@ title: '[SPEC] Deck: agent-authored process artifacts get amend-and-continue —
 status: open
 labels:
 - spec
-- needs-approval
 body: "## 1. Intent and Executive Summary\n\n**Problem Statement.** The deck's implementation-blocker\
   \ machinery treats the\nagent's own process artifacts as external scope walls. When\
   \ an implementation\ncycle's blocker remedy is an amendment to an artifact the same\
@@ -145,5 +144,6 @@ body: "## 1. Intent and Executive Summary\n\n**Problem Statement.** The deck's i
   \ and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2897/\n\
   > Artifacts pointer (AI-facing, branch-relative): `2897/` on the `issues-data` branch.\n"
 created_at: '2026-12-29T05:22:50+00:00'
-updated_at: '2026-12-29T05:25:17+00:00'
+updated_at: '2026-12-29T05:28:26+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2897
+phase: plan
