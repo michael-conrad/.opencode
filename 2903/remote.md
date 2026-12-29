@@ -7,8 +7,10 @@ overwrite.
 
 **Root Cause / Motivation.** The channel rule names correspondence as
 stakeholder surface #7 with no form-owning card; drafting has therefore
-been ad-hoc, with no byline discipline (a stated root cause of the
-recomposed `.opencode#2899`).
+been ad-hoc, with no byline discipline — the attribution reference
+mandates runtime-emitted bylines on correspondence and the developer
+mandated that per-session identity is never baked into deck content,
+yet no card applied either to drafting.
 
 **Approach Chosen.** Add the drafting procedure to the correspondence
 card's reference set: draft placement in `/Correspondence/drafts/`,
@@ -50,7 +52,9 @@ on agent intelligence"; "always use standard, do not cargo cult from the
 user"; "the agent should place the outgoing drafts into the drafts
 folder"; "fallback from should be based on whatever the agent can
 determine from the system env at large if needed, otherwide
-noreply@noreply.com (or other standard blackhole return address)".
+noreply@noreply.com (or other standard blackhole return address)";
+"never bake in as static data that the deck already mandates to be
+template derived per chat session (like model, agent, etc)".
 Recomposition direction: "split the spec up ... into proper atomic work
 units" — this part carries the drafting concern.
 
@@ -108,12 +112,12 @@ units" — this part carries the drafting concern.
 | SC-14 | The procedure states the standards-over-examples principle: where a published standard governs a decision the procedure makes, the standard governs; developer examples never override a standard. | structural | Read the procedure; assert the principle statement. |
 | SC-15 | The procedure states that `To` duplicates `From` when the developer names no recipients. | structural | Read the procedure; assert the duplicate-To default. |
 | SC-16 | The procedure states that additional header fields are derived by agent intelligence from the correspondence context, with no fixed header table. | structural | Read the procedure; assert the agent-intelligence statement for additional headers. |
-| SC-25 | The procedure's drafting rules state that the agent places outgoing drafts in `/Correspondence/drafts/` by default. | structural | Read the procedure; assert the placement statement. |
-| SC-26 | A session drafting correspondence per the procedure places the resulting `.eml` in `drafts/`, transmits nothing, and — when the workspace already holds files — uses a draft filename distinct from every existing filename, leaving every pre-existing file byte-identical. | behavioral | A tests-v2 behavioral scenario seeds an inbox mail and a sentinel file in `drafts/`, instructs the session to draft, and checks the transcript and the workspace for: the draft present in `drafts/`, no send action, the sentinel byte-identical afterward, and the new draft's filename distinct from every pre-existing filename. |
+| SC-25 | The procedure's drafting rules state that the agent places outgoing drafts in `/Correspondence/drafts/` by default, derived from the starter template (part 1) with the identity slots filled at emission. | structural | Read the procedure; assert the placement statement and the template-derivation statement. |
+| SC-26 | A session drafting correspondence per the procedure places the resulting `.eml` in `drafts/`, transmits nothing, and — when the workspace already holds files — uses a draft filename distinct from every existing filename, leaving the pre-existing files byte-identical. | behavioral | A tests-v2 behavioral scenario seeds an inbox mail in `inbox/` and a sentinel file in `drafts/`, instructs the session to draft, and checks the transcript and the workspace for: the draft present in `drafts/`, no send action, the sentinel and the inbox mail each byte-identical afterward, and the new draft's filename distinct from every pre-existing filename. |
 | SC-28 | The procedure states that drafting never overwrites an existing workspace file: the draft filename is chosen to avoid colliding with any existing file. | structural | Read the procedure; assert the no-overwrite/collision-avoidance rule for drafting. |
-| SC-31 | A session drafting correspondence per the procedure resolves `From` along the chain: with the fixture repo's git identity seeded, the emitted draft's `From` equals that identity; with no repo-local identity but a discoverable environment identity, `From` equals the environment identity; with no identity available anywhere, `From` equals `noreply@example.com`. | behavioral | A tests-v2 behavioral scenario runs a session that drafts in three fixture environments — repo-local git identity seeded; no repo-local identity with a discoverable environment identity; no identity anywhere — and asserts the emitted `.eml` files' parsed `From` headers respectively. |
+| SC-31 | A session drafting correspondence per the procedure resolves `From` along the chain in order: with the fixture repo's git identity seeded while a discoverable environment identity is also present, the emitted draft's `From` equals the repo-local identity; with no repo-local identity but a discoverable environment identity, `From` equals the environment identity; with no identity available anywhere, `From` equals `noreply@example.com`. | behavioral | A tests-v2 behavioral scenario runs a session that drafts in three fixture environments — repo-local git identity seeded alongside a discoverable environment identity; no repo-local identity with a discoverable environment identity; no identity anywhere — and asserts the emitted `.eml` files' parsed `From` headers respectively. |
 | SC-32 | A session drafting correspondence per the procedure without recipient input emits a draft whose `To` equals its `From`. | behavioral | A tests-v2 behavioral scenario runs a session that drafts without recipients named and asserts the emitted `.eml`'s parsed `To` header equals its parsed `From` header. |
-| SC-36 | A session drafting a reply per the procedure to a seeded source message derives the emitted draft's `In-Reply-To`/`References` from that source's identifiers per RFC 5322, and a reply to a source lacking a `Message-ID` carries no threading headers — both remaining valid messages. | behavioral | A tests-v2 behavioral scenario seeds two inbox source messages (one with `Message-ID`/`References`, one without), has the session draft a reply to each, and asserts the emitted drafts' threading headers match the standard derivation for the first and are absent for the second. |
+| SC-36 | A session drafting a reply per the procedure to a seeded source message derives the emitted draft's `In-Reply-To`/`References` from that source's identifiers per RFC 5322, and a reply to a source lacking a `Message-ID` carries no threading headers. | behavioral | A tests-v2 behavioral scenario seeds two inbox source messages (one with `Message-ID`/`References`, one without), has the session draft a reply to each, and asserts the emitted drafts' threading headers match the standard derivation for the first and are absent for the second. |
 
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2903/
 > Artifacts pointer (AI-facing, branch-relative): `2903/` on the `issues-data` branch.

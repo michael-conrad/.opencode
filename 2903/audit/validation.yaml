@@ -1,0 +1,85 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: invented requirement (class 1, self-containment in the ground)
+          detail: >-
+            R-6's grounding quote lived in part 1's provenance, and the
+            Root Cause's parenthetical pointed at the umbrella, which
+            states no root causes.
+          remediation: >-
+            The "never bake in as static data..." quote added to this
+            artifact's User Intent; the Root Cause re-anchored on the
+            attribution reference's runtime-emitted-byline mandate plus
+            the developer's no-bake statement.
+        - id: F2
+          class: cross-reference sufficiency (gap analysis)
+          detail: >-
+            Dependencies omitted part 3 (inbox convention) and part 4
+            (the drafts-folder creation this part's placement rule and
+            fixtures presuppose).
+          remediation: >-
+            Both sibling rows added with their relationships.
+        - id: F3
+          class: gap analysis (incapable-instrument adjacent)
+          detail: >-
+            SC-31's fixtures never exercised the both-available
+            condition, so R-14's ordering property was behaviorally
+            unverified.
+          remediation: >-
+            The first fixture case now seeds the repo-local identity
+            alongside a discoverable environment identity; From must
+            equal the repo-local identity, observing the order.
+        - id: F4
+          class: cross-reference sufficiency
+          detail: >-
+            The load-bearing channel-rule claim carried no
+            Documentation Sources row for the correspondence card.
+          remediation: >-
+            The correspondence-card row added to section 7.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: incapable instrument (class 5)
+          detail: >-
+            SC-26 observed byte-identity only for the sentinel; the
+            seeded inbox mail carried no byte-identity observation, and
+            its location (seeded in drafts/) was inconsistent with the
+            inbox convention.
+          remediation: >-
+            SC-26's criterion and instrument reworded: the inbox mail
+            seeds in inbox/, and both the sentinel and the inbox mail
+            are asserted byte-identical afterward.
+        - id: F2
+          class: incapable instrument (class 5, bundled criterion)
+          detail: >-
+            SC-36's "both remaining valid messages" clause was
+            unobserved by the instrument; threading derivation plus
+            message validity bundled with only the first half checked.
+          remediation: >-
+            The validity clause dropped from SC-36 (message validity is
+            part 1's template concern); the criterion now asserts the
+            threading derivation only.
+        - id: F3
+          class: gap analysis
+          detail: >-
+            R-12's template-derivation clause was verified nowhere:
+            SC-25 asserted placement only.
+          remediation: >-
+            SC-25's criterion and instrument extended to assert the
+            procedure's template-derivation statement alongside the
+            placement statement.
+        - id: F4
+          class: cross-reference sufficiency
+          detail: >-
+            The Alternatives claim about the attic predecessor carried
+            no Documentation Sources row.
+          remediation: >-
+            The attic draft-task row added to section 7.
+      spin_judgment: none
+      structural_reevaluation: none
