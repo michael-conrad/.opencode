@@ -69,7 +69,11 @@ Positive whitelist — what the developer's utterances mean:
 - `<do X>. report then halt` → perform, report, halt
 
 Standing formula: *continue while next steps are clear; when unsure, halt with
-an open-ended clarification request — never a constrained-choice prompt.*
+an open-ended clarification request — never a constrained-choice prompt.* The
+unsure branch fires only when the statement's meaning is not resolvable to a
+determinate understanding — by terminology normalization where an industry-standard
+term exists, by a determinate concept understanding where none does (the writing
+discipline's clarification gate); a decidable meaning proceeds, it does not halt.
 The formula governs work **inside the current stage** — it never authorizes
 crossing a stage boundary; crossing a stage boundary requires a token in this
 vocabulary that names the destination stage. One agent-owned exception: the
