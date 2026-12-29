@@ -122,4 +122,38 @@ spec:
       artifact: spec.md
       date: 2026-12-28
       verdict: PASS
+plan:
+  cycles:
+    - cycle: 1
+      artifact: plan.md
+      date: 2026-12-28
+      verdict: FAIL
+      findings:
+        - class: internal-inconsistency
+          ground: >-
+            Item 1's Guard authorized editing the guideline's existing families
+            "where the review finds a conforming rewrite needed" while the
+            plan's own boundary exclusions (and the spec's §2) stated those
+            sections are not edited — opposite dispositions assigned to the
+            same event, and the guard's carve-out an escape hatch on a
+            spec-excluded surface.
+        - class: internal-inconsistency
+          ground: >-
+            The verification summary allocated items 4-7's harness runs to
+            PR-check time while the item bodies and dependency order ran them
+            at cycle time as each SC-xb evaluator dispatch's primary input —
+            the two timing stories could not both execute as written.
+      remediation: >-
+        Item 1's Guard restated: the exclusion holds unconditionally; a
+        nonconforming passage the whole-card-on-touch review finds is reported
+        and routed for direction, never remediated inside the item; the guard
+        records the review as an absence-observing check. The summary's timing
+        account restated once: harness runs and evaluator dispatches execute at
+        cycle time on the branch (SC-xa artifact sets feed the SC-xb
+        dispatches); the pr-validation class and per-spec tag govern gate
+        placement only — the scripts never ride the default gate.
+    - cycle: 2
+      artifact: plan.md
+      date: 2026-12-28
+      verdict: PASS
       findings: none
