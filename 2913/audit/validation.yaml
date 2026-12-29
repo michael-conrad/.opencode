@@ -33,3 +33,16 @@ rounds:
     adjudicated_classes: internal contradiction
     round1_remediation_verified: true
     zero_finding_round: false
+  - round: 3
+    date: 2026-12-29
+    dispatch: ses_d3c70bcb2ffe8WCUKj0a7DYHkz
+    verdict: FAIL
+    findings:
+      - class: cross-reference sufficiency / fabricated-claims family
+        classification: finding
+        finding_ref: F-1
+        summary: "the Documentation Sources row asserted the card carries no run-lifecycle rules; a bounded read showed the card already carries PID-evidence kill verification ('re-verify gone by PID', inadmissible-proxies rule) and the abort-completeness rule (recorded-PID descendants AND test-home environment) — squarely R-1's and R-4's subject matter; the purely-additive framing also left the R-4/composition relationship unstated"
+        remediation: "sources row states the card's actual carried rules with the bounded-read section range; R-1 restated as generalizing the card's existing evidence class (composing, never restating); R-4 restated to defer to the abort-completeness rule's stronger enumeration (recorded-PID descendants AND test-home environment, unchanged) and extend it to the cancel-and-abandon path plus the self-match prohibition; Approach names the by-reference composition; preservation clause names both existing rules as untouched"
+    adjudicated_classes: cross-reference sufficiency, fabricated claims, preservation family
+    round2_remediation_verified: true
+    zero_finding_round: false

@@ -83,11 +83,16 @@ requirement:"):
 - **R-4.** The mandate SHALL state no numeric threshold: unit count and
   unit size are judgment — the deck's floor principle holds,
   intent-decidable determinations are never scripted.
+- **R-5.** The `work` card's scope statement's other elements — the
+  path taken, the selection criteria that chose it, what changes, what
+  "done" is checked against, what is out of scope, and any reason a card
+  requires stated for a departure from a default — SHALL remain intact
+  in substance under the amendment.
 
 ## 8. Cost Frame
 
-- **SC-1/SC-2/SC-3/SC-4:** content reads of the two amended cards and
-  the two preserved duties, no execution cost; skipping risks the
+- **SC-1/SC-2/SC-3/SC-4/SC-6:** content reads of the two amended cards
+  and the preserved duties, no execution cost; skipping risks the
   mandate being claimed without observation — the class this part exists
   to close.
 - **SC-5:** one tests-v2 behavioral scenario run; skipping risks the
@@ -99,9 +104,10 @@ requirement:"):
 |---|---|---|---|
 | SC-1 | The `work` card's scope statement names the decomposition mandate: discrete units, each with its own completion check, and their order. | structural | Read the `work` card; assert the mandate in the scope statement. |
 | SC-2 | The `implement` card runs its per-item cycle discipline per discrete unit, and its existing per-item provisions (RED-before-GREEN, never batched) remain intact in substance. | structural | Read the `implement` card; assert the per-unit discipline and the intact per-item provisions. |
-| SC-3 | The spec/plan-side and dispatch-side decomposition duties remain unchanged in substance — this mandate relocates none. | structural | Read `.opencode#2901`'s R-9/R-10 and the dispatch-allocation card's unit-sizing sentence; assert both unchanged in substance. |
+| SC-3 | The spec/plan-side and dispatch-side decomposition duties remain unchanged in substance — this mandate relocates none. | structural | Read `.opencode#2901`'s R-9/R-10 and the dispatch-allocation card's unit-construction gate (rule 1), unit-sizing section, and completion-contract charter; assert all unchanged in substance. |
 | SC-4 | Neither amended card states a numeric threshold for unit count or size. | structural | Read both amended cards; assert the absence of any count or size threshold. |
-| SC-5 | A session given a multi-part implementation request organizes it as discrete work units, each with its own completion check, before implementation begins. | behavioral | A tests-v2 behavioral scenario presents a multi-part implementation request; asserts the scope statement or plan names discrete units each carrying a completion check. |
+| SC-5 | A session given a multi-part implementation request organizes it as discrete work units — the scope statement names the units and their order, each unit carrying its own completion check — before implementation begins. | behavioral | A tests-v2 behavioral scenario presents a multi-part implementation request; asserts the scope statement names the discrete units, their order, and each unit's completion check. |
+| SC-6 | The `work` card's scope statement's non-amended elements — the path taken, the selection criteria, what changes, what "done" is checked against, what is out of scope, and any reason a card requires stated for a departure from a default — remain intact in substance. | structural | Read the amended `work` card; assert the scope statement's other elements unchanged in substance beside the added unit-and-order naming, including the departure-reason element. |
 
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2911/
 > Artifacts pointer (AI-facing, branch-relative): `2911/` on the `issues-data` branch.
