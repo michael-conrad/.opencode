@@ -14,9 +14,22 @@ rounds:
         classification: finding
         summary: "the Documentation Sources row for tests-v2/AGENTS.md recorded verification via another issue's record body instead of a bounded read of the file itself"
         remediation: "bounded reads of both files performed 2026-12-29 (card headings; §10.1 lines 716–726 verbatim; §14 supervisor-mandate refs); sourcing rows now carry the dated bounded reads"
-      - class: internal contradiction / gap analysis
+      - class: internal contradiction / gap analysis / gap analysis
         classification: finding
         summary: "the purely-additive claim coexisted with R-2's necessary qualification of §10.1's standing directive 'Always clean stale locks before re-running' (line 726, unconditional) — two mandates a reader could not both satisfy, unflagged"
         remediation: "R-2 now names the in-place qualification of that single sentence; Key Design Decision (1) exceptions it; the preservation clause scopes the unchanged set to everything but that line; SC-7 re-scoped to assert the one non-additive hunk; Not Included narrows to 'any §10.1 content beyond its standing directive sentence'"
     adjudicated_classes: cross-reference sufficiency, fabricated claims, internal contradiction, gap analysis
+    zero_finding_round: false
+  - round: 2
+    date: 2026-12-29
+    dispatch: ses_d3c746740ffeT5oUWsdnUswenK
+    verdict: FAIL
+    findings:
+      - class: internal contradiction
+        classification: finding
+        finding_ref: F-1
+        summary: "Approach Chosen said 'the single reworded line R-3 below excepts' while the qualification lives in R-2 — a within-artifact cross-reference defect; Key Design Decisions named the correct requirement, so the sections disagreed"
+        remediation: "Approach Chosen now reads 'the single reworded line the Requirements section's R-2 names' — same edit pass, F-1's referenced form corrected in place"
+    adjudicated_classes: internal contradiction
+    round1_remediation_verified: true
     zero_finding_round: false
