@@ -1,0 +1,24 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: cross-reference sufficiency (fabricated-claims adjacent)
+          detail: >-
+            The Problem Statement's and Root Cause's channel-rule claims
+            (surface #7, no form-owning card, inbox side never
+            specified) carried no Documentation Sources row for the
+            correspondence card.
+          remediation: >-
+            The correspondence-card row added to section 7, documenting
+            the bounded read of 2026-12-29.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-1 remediation (correspondence-card source row) verified
+        in place.

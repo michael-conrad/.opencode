@@ -1,0 +1,38 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: gap analysis
+          detail: >-
+            The starter-file name collision (workspace already holds a
+            file bearing a starter's name) carried no stated resolution
+            and no exercising criterion.
+          remediation: >-
+            R-9 extended with the non-overwrite/distinct-name rule
+            (mirroring part 2's R-24 shape); SC-10's fixture now seeds
+            a pre-existing /Correspondence/AGENTS.md and asserts its
+            byte-intactness plus the distinct-name starter copy; an
+            edge-case row records the resolution.
+        - id: F2
+          class: negative-space preservation (class 5 shape)
+          detail: >-
+            The repository AGENTS.md amendment step's pre-existing
+            content carried no preservation criterion; a destructive
+            rewrite passes every criterion.
+          remediation: >-
+            R-9 gained the clause that the amendment adds the workspace
+            record without replacing pre-existing content; SC-9's and
+            SC-35's fixtures now seed pre-existing AGENTS.md content
+            and assert it survives byte-intact.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-1 remediations (starter-name collision resolution,
+        repository AGENTS.md content preservation guards) verified in
+        place.

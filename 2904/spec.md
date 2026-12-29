@@ -105,6 +105,7 @@ proper atomic work units" — this part carries the inbox concern.
 | Source | Type | Location | Verification |
 |---|---|---|---|
 | skills/issues/SKILL.md | Deck file | `.opencode/skills/issues/SKILL.md` | Bounded read 2026-12-29. |
+| skills/correspondence/SKILL.md (channel rule, surface #7, jurisdiction sentence) | Deck file | `.opencode/skills/correspondence/SKILL.md` | Bounded read 2026-12-29. |
 | floor.md (options ruling, question-tool prohibition) | Deck file | `.opencode/floor.md` | Bounded read 2026-12-29. |
 
 ## 8. Cost Frame
