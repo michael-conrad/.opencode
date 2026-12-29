@@ -1,0 +1,50 @@
+spec:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: defect class 5 (incapable instrument — weaker question than the criterion)
+          detail: >-
+            SC-3's instrument read only the dispatch-allocation card's
+            unit-sizing sentence while the criterion claims the
+            .opencode#2848-delivered duties too — the unit-construction
+            gate (rule 1) and the completion-contract charter live in
+            other regions of the card, unread; a relocation confined to
+            those duties would escape the instrument.
+          remediation: >-
+            SC-3's instrument extended to read .opencode#2901's R-9/R-10
+            and the dispatch-allocation card's rule-1 gate, unit-sizing
+            section, and completion-contract charter, asserting all
+            unchanged in substance.
+        - id: F2
+          class: negative-space preservation (asymmetric coverage)
+          detail: >-
+            The change amends the work card's scope statement, but no
+            criterion preserved its other elements (the path taken, the
+            selection criteria, what changes, what "done" is checked
+            against, what is out of scope) while the implement card was
+            guarded by R-2/SC-2.
+          remediation: >-
+            R-5 added preserving the work card scope statement's other
+            elements; SC-6 added asserting them unchanged in substance;
+            traceability, cost frame, and an edge-case row updated.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 2
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: negative-space preservation (incomplete enumeration) + cross-reference insufficiency
+          detail: >-
+            R-5 enumerated five of the work card's seven scope-statement
+            elements, omitting "any reason a card requires stated for a
+            departure from a default" — a non-amended element the
+            amendment endangers; SC-6's instrument could not assert it.
+            "Order of the work" was correctly excluded as the amended
+            element.
+          remediation: >-
+            R-5's enumeration and SC-6's criterion/instrument extended to
+            include the departure-reason element.
+      spin_judgment: none
+      structural_reevaluation: none
