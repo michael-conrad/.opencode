@@ -1,0 +1,10 @@
+title: '[REGRESSION] floor.md: load-on-demand passage binds no loading obligation
+  and has no fallback for an absent platform skill channel; closed token set lacks
+  a ''create a pr'' token'
+status: open
+labels:
+- needs-approval
+- regression
+body: ''
+created_at: '2026-12-30T04:38:11+00:00'
+updated_at: '2026-12-30T04:38:11+00:00'
