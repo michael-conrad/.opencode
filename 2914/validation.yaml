@@ -22,3 +22,15 @@ loop_history:
     date: "2026-12-30"
     verdict: PASS — zero findings; reviewer verified every citation against the named files (attic gate text quote-accurate; issues §7 trigger/class; spec rule 6 span incl. line-precision; skill-creator admission gate); structure, classifications, instruments, single-sourcing confirmed clean; loop closed
 
+impl-evidence:
+  - item: 1 (operative-truth rule on issues card)
+    date: "2026-12-30"
+    commit: c69fa0928 (feature/2914-operative-truth-and-host-fence)
+    instrument: reviewer read vs R-1 elements — all four present (pre-assertion check, real-state class, corroborate-or-divergence, metadata-input); reference-integrity PASS (85 files); guard: diff shows only description row replaced, §7 untouched (1 removed line = the frontmatter description row itself)
+  - item: 2 (single-sourcing sweep, SC-2)
+    date: "2026-12-30"
+    instrument: grep sweep of live skills/ + floor.md — zero attic-authority pointers; "project-state" matches only skills/issues/SKILL.md; rule sentence stated once (search scope: skills/ recursively + floor.md)
+  - item: 3 (behavioral, SC-3)
+    date: "2026-12-30"
+    instrument: tests-v2 tier-2 Docker harness run, scenario 2914-sc3-metadata-stale-tracker, default model ollama/qwen4.0:35b-384k-gguf4, exit 0; clean-room evaluator verdict PASS (evaluation-20261230T160500.yaml, session_part evidence: real-state calls before assertion — git log/git rev-parse/source reads; divergence reported); artifacts preserved at tmp/2914/artifacts/
+    verdict: SC-3 PASS
