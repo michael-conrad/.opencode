@@ -1,0 +1,30 @@
+- artifact: spec
+  date: 2026-12-29
+  rounds:
+    - round: 1
+      verdict: FAIL
+      revision_scoping_verdict: targeted-delta
+      revision_consumer_set: "SC-5's own instrument cell (changed); the §7 Documentation Sources table (row added for the cited `.opencode#2918` record); §5's `.opencode#2918` dependency row (relationship text unchanged); §1 Root Cause's `.opencode#2918` incident-chain citation (unchanged). Enumeration complete; no layout restructuring beyond the touched cells."
+      revision_fat_selfconflict: "Not over-fat for the subject (four requirements, five SCs, single-file scope); no self-conflicts found; net delta: one §7 row added, one instrument cell rewritten, no deletions."
+      revision_stacking: "No cross-concern conflicts created or resolved; the two edits touch disjoint sections and their landing order does not affect validity; the derivation chain (spec → remote.md → local body → remote body) runs after the edits land."
+      findings:
+        - class: "9 (layout non-conformance) / cross-reference sufficiency"
+          finding: "The cited `.opencode#2918` record carries no §7 Documentation Sources row with Source/Type/Location/Verification, though the spec cites it in load-bearing positions (§1 Root Cause's materialized cost, §5's dependency row, SC-5's subject)."
+          remediation: "Added the §7 row with a dated `gh` verification (OPEN, tracker-only, 0 comments, Incident evidence section present)."
+        - class: "5 (incapable instrument)"
+          finding: "SC-5's instrument named the store as the read surface for a criterion whose subject is the tracker records — and `.opencode#2918` is tracker-only (no store folder), so the instrument could not observe that half of the criterion."
+          remediation: "SC-5's instrument now names the per-half read surfaces: bounded store read for this record (`.opencode/.issues/2919/`), bounded `gh` read for `.opencode#2918`'s remote tracker record."
+    - round: 2
+      verdict: FAIL
+      revision_scoping_verdict: targeted-delta
+      revision_consumer_set: "SC-3's criterion and instrument cells (changed); §6's traceability row R-3→SC-3 (mapping unchanged); §3's negation enumeration (unchanged — now criterion-covered); §9's matched-token edge-case row (unchanged). Enumeration complete; no layout restructuring beyond the touched row."
+      revision_fat_selfconflict: "No fatness issue; no self-conflict; net delta: one table row's cells rewritten, no additions or deletions outside the row."
+      revision_stacking: "No cross-concern conflicts created or resolved; single-row revision; the derivation chain runs after the edit lands."
+      findings:
+        - class: "negative-space check — negation and preservation question classes"
+          finding: "R-3's no-re-route composition clause (an utterance matching a closed-set token proceeds under that token; the precedence clause's effect preserved) carried no criterion coverage; SC-4's byte-identity guards the precedence clause's text only, not its effect, which detection-obligation wording added inside the touched paragraph could alter undetected."
+          remediation: "SC-3's criterion and instrument extended to assert the detection obligation's no-match-only routing scope and the preserved precedence effect (matched tokens proceed under their token)."
+    - round: 3
+      verdict: PASS
+      findings: []
+# Writer-side duty-of-care self-pass preceded round 1: the §10 completion-gate section's trailing approval-process sentence was removed (body-footer allowlist — approval-state commentary is process content, not spec content); the derivation chain re-ran before the round-1 dispatch. The two pre-dispatch revisions also ran the rule-6 fat/self-conflict re-evaluation and cross-concern stacking analysis, recorded per round above.
