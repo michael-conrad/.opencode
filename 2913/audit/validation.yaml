@@ -55,3 +55,13 @@ rounds:
     round3_remediation_verified: true
     structural_reevaluation: Sound
     zero_finding_round: true
+artifact: plan
+rounds:
+  - round: 1
+    date: '2026-12-30'
+    dispatch: ses_d384e6bd3ffeFGMXL1l0VBefn2
+    verdict: PASS
+    summary: zero findings; writer duty-of-care pass run before the dispatch
+    adjudicated_classes: none
+    zero_finding_round: true
+    structural_reevaluation: not-exercised

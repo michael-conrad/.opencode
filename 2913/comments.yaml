@@ -1,5 +1,15 @@
 comments:
 - type: internal
+  body: 'Implementation delivered 2026-12-30 under "approved for PR": plan authored
+    (`.issues/2913/plan.md`, validation round-1 PASS ses_d384e6bd3ffeFGMXL1l0VBefn2),
+    branch feature/2913-run-lifecycle-rules cut from trunk tip c91179b8, per-item
+    RED/GREEN cycles for SC-1..SC-7, verification PASS
+    (ses_d38461533ffeBkbdKI0FULbX2x, zero findings), suite green 280 passed /
+    8 deselected, SC-7 preservation instrument executed (one non-additive hunk:
+    the §10.1 directive sentence). PR filed: michael-conrad/.opencode#2924,
+    observed MERGEABLE/CLEAN. Merge pending human gate.'
+  timestamp: '2026-12-30T17:05:00+00:00'
+- type: internal
   body: 'Triage verdict 2026-12-30 (developer-directed): conversion stands — actionable
     work; the record is the governing spec. Freshness gate ran: root 75ff72f0 and
     .opencode c91179b8 both at remote trunk tips; parent gitlink drift (81ac6934 vs
