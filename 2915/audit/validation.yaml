@@ -1,0 +1,24 @@
+issue: .opencode#2915
+loop_history:
+  - stage: spec
+    round: 1
+    reviewer: fresh-context sub-agent (ses_d3b817e3bffeNKNBmEl0mcWXp3)
+    verdict: PASS
+    findings: []
+    notes: >-
+      Three advisory findings remediated in place (knob-value edge case backed by
+      SC-4 wording; SC-1 instrument names the PR check; SC-3 instrument states
+      the data-unchanged check).
+  - stage: plan
+    round: 1
+    reviewer: fresh-context sub-agent (ses_d3b7fd2edffeDoSNOGxudgi8Tt)
+    verdict: PASS
+    findings: []
+  - stage: verify
+    round: 1
+    reviewer: fresh-context sub-agent (ses_d3b757f45ffeSJEeXqPH8kahd9)
+    verdict: PASS
+    findings: []
+    notes: >-
+      Advisory only: SC-3 fresh-mode recorded output could carry observable
+      values explicitly like its persistent twin — no remediation required.
