@@ -1,0 +1,9 @@
+title: '[SPEC-FIX] floor: fence privileged commands and change staging on third-party
+  hosts to explicit instruction'
+status: open
+labels:
+- needs-approval
+- spec-fix
+body: ''
+created_at: '2026-12-30T14:15:57+00:00'
+updated_at: '2026-12-30T14:15:57+00:00'
