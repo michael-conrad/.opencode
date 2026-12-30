@@ -42,6 +42,13 @@ in the deck's store.
 - Unchanged behavior: spec/plan/approval pipeline gates and evidence
   instruments are unaffected.
 
+## Impact
+
+Consumers: every session that narrates project/work state in chat or
+reports. Blast radius: one card (plus routing description), no behavioral
+change to the pipeline gates; risk is low (additive rule), the main risk
+being duplicate placement, which SC-2 guards.
+
 ## Success criteria
 
 | ID  | Criterion (class) | Instrument |

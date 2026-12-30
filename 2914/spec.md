@@ -34,6 +34,13 @@ Deck content of `michael-conrad/.opencode` (the live `skills/` surface;
 `floor.md` only if the placement analysis names it). One repository, filed
 in the deck's store.
 
+## Impact
+
+Consumers: every session that narrates project/work state in chat or
+reports. Blast radius: one card (plus routing description), no behavioral
+change to the pipeline gates; risk is low (additive rule), the main risk
+being duplicate placement, which SC-2 guards.
+
 ## Requirements
 
 - **R-1 — Operative-truth check (SHALL).** Before a session asserts a
