@@ -185,3 +185,54 @@ spec:
       four round-4 findings; enumeration complete; no layout
       restructuring beyond the touched passages and their enumerated
       consumers.
+amount_warrant_revision_2026_12_30:
+  scoping:
+    verdict: targeted-delta
+    consumer_set:
+      - Provenance header (2026-12-30 revision clause added)
+      - User Intent (2026-12-30 developer statement quoted)
+      - R-9 (work-amount trigger added; roadmap-when-it-helps clause named; amount-warrant no-threshold clause named)
+      - SC-9 (criterion and instrument extended to both triggers)
+      - SC-14 (added)
+      - Dependencies (tests-v2 row extended to SC-14)
+      - Traceability (R-9 row extended to SC-14)
+      - Cost Frame (behavioral line extended to SC-14)
+      - Edge Cases (work-amount warrant row added)
+    grounds: >-
+      Enumeration complete: R-12 references R-9 by number only and its
+      pre-filing clause is trigger-agnostic, so no edit; no other passage
+      restates R-9's trigger (Not Included, Requirements R-1 through
+      R-8/R-10 through R-12, §1 narrative sections, and the completion
+      gate carry no trigger wording); the restatement required no layout
+      restructuring beyond the touched passages and their enumerated
+      consumers.
+  fat_selfconflict:
+    verdict: >-
+      Net additions only: the R-9 trigger clause, SC-14, and one
+      edge-case row, all traceable to the 2026-12-30 developer
+      statement; nothing slims; no self-conflict — the amount warrant
+      stays judgment-shaped under R-6's no-threshold rule, and the
+      concern trigger (original R-9 first clause) and the loop-side
+      backstop (R-2) stand unchanged in substance.
+  stacking:
+    verdict: >-
+      Single-delta revision; no cross-concern conflicts created or
+      resolved; ordering: the amendment lands on the issues-data branch
+      before the fresh-context validation dispatch reads the revised
+      artifact; instrument timing: the dispatch executes a full-artifact
+      read of the revised spec (rule 6) and the scoping-verdict
+      verification (targeted-delta).
+  triage_grounded:
+    freshness_gate: >-
+      The issues card §5 pre-triage freshness gate ran 2026-12-30 before
+      the triage verdict: root repo opencode-config pulled to its remote
+      trunk tip (already up to date); the .opencode submodule checkout
+      synced to its own remote trunk tip d2c1fcc55 (parent recorded
+      pointer differs — the sanctioned pointer-drift state, recorded
+      here rather than resolved: pointer resolution rides with real
+      parent-repo changes; the trunk-tip checkout governs the triage
+      reading).
+    comment_currency: >-
+      The issues card §9 comment-currency reads ran before acting on
+      either record: .opencode#2911 zero comments, .opencode#2901 zero
+      comments (gh, 2026-12-30, zero-count fact on both).

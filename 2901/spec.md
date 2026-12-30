@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored; defect observed on .opencode#2899's validation loop (2026-12-29); developer direction: split over-fat specs into atomic work units — the deck defect needs a spec. -->
+<!-- Provenance: AI-authored; defect observed on .opencode#2899's validation loop (2026-12-29); developer direction: split over-fat specs into atomic work units — the deck defect needs a spec. 2026-12-30 revision: R-9 gains the work-amount-warranted trigger with the context-economy rationale, per the developer's triage direction on .opencode#2911. -->
 
 # Spec-fix: Validation loop — over-fat multi-concern specs resolve Recompose, standing re-evaluation authority, roadmap docs
 
@@ -115,6 +115,13 @@ trigger points (R-12).
 > make sure that any such roadmap files are not named in such a fashion
 > as to conflict with other roadmaps needed for other work.
 
+> 2026-12-30, quoted verbatim from the developer's triage of `.opencode#2911`:
+
+> > triage .opencode#2911; it should be in scope for create more than 1
+> > spec in scenarios where the amount of work warrants it to prevent
+> > agent overload, context loss, loss of focus, excessive mega-tests,
+> > etc. this includes using a roadmap tracking doc if it helps
+
 Observed failure: the `.opencode#2899` validation record (7 rounds, FAIL
 verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 
@@ -183,14 +190,23 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
   umbrella record of a recomposition is one such governing doc; a
   roadmap spec spanning tickets is another.
 - **R-9.** The spec writer SHALL decompose a stated requirement into
-  atomic work units at authoring time — before drafting — when the
-  requirement spans multiple independent concerns, each capable of
-  standing as its own spec/plan/delivery: one spec per work unit, filed
-  per the issues card's creation flow, the siblings named by qualified
-  reference, and an umbrella or roadmap record naming the decomposition
-  and its seams. The preemptive split prevents the churn-and-recompose
-  sequence; the loop-side Recompose verdict (R-2) remains the backstop
-  for requirements that prove fat mid-loop.
+  atomic work units at authoring time — before drafting — under either
+  trigger: the requirement spans multiple independent concerns, each
+  capable of standing as its own spec/plan/delivery, **or the
+  requirement's amount of work warrants more than one spec even without
+  spanning independent concerns** — the warrant being that one spec
+  would carry more work than a single spec's lifecycle holds in one
+  context without harm: authoring, planning, implementing, and testing
+  it together in one context risks agent overload, context loss, loss
+  of focus, or oversized aggregated tests. Either trigger resolves to
+  the same shape: one spec per work unit, filed per the issues card's
+  creation flow, the siblings named by qualified reference, and an
+  umbrella or roadmap record naming the decomposition and its seams —
+  the tracked roadmap file (R-11) when it helps. The preemptive split
+  prevents the churn-and-recompose sequence and keeps each spec's work
+  within one context's hold; the loop-side Recompose verdict (R-2)
+  remains the backstop for requirements that prove fat mid-loop. The
+  amount warrant is judgment — no numeric threshold decides it (R-6).
 - **R-10.** The plan writer SHALL author one plan per spec, its items
   deriving solely from that spec's SCs, and SHALL NOT author a plan
   spanning multiple specs' work. When the plan writer determines the
@@ -234,11 +250,12 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 | SC-6 | The amended loop machinery introduces no numeric threshold, and the existing spin/count/escalation exits and the issues card §4 protocol's mechanics remain unchanged in substance. | structural | Read the amended standards and the issues card §4; assert no numeric threshold was introduced and the existing machinery is intact. |
 | SC-7 | The loop section states the standing, token-free full re-evaluation authority: split the ticket, re-analyze scope, reassign atomic work units, without waiting for developer direction. | structural | Read the amended standards; assert the standing-authority statement. |
 | SC-8 | The loop section names roadmap/governing doc or spec creation as the sanctioned remedy that prevents this work-stoppage class — the governing doc recording the decomposition and sequencing of the work units. | structural | Read the amended standards; assert the governing-doc remedy statement and the decomposition-and-sequencing recording mandate. |
-| SC-9 | The spec card's rule 1 (extraction) states the preemptive decomposition duty: atomic work units at authoring time when the requirement spans multiple independent concerns, one spec per work unit, the siblings named by qualified owner/repo#N reference, an umbrella or roadmap record naming the decomposition and its seams. | structural | Read the spec card rule 1; assert the preemptive decomposition duty, the sibling-naming clause, and the umbrella-or-roadmap recording in rule 1. |
+| SC-9 | The spec card's rule 1 (extraction) states the preemptive decomposition duty: atomic work units at authoring time when the requirement spans multiple independent concerns or its amount of work warrants more than one spec, one spec per work unit, the siblings named by qualified owner/repo#N reference, an umbrella or roadmap record naming the decomposition and its seams. | structural | Read the spec card rule 1; assert the preemptive decomposition duty under both triggers, the sibling-naming clause, and the umbrella-or-roadmap recording in rule 1. |
 | SC-10 | The plan card states the one-plan-per-spec duty: plan items derive solely from the governing spec's SCs, no plan spans multiple specs' work, and a fat spec routes to recomposition before planning. | structural | Read the plan card; assert the one-plan-per-spec duty, the spanning-plan prohibition, and the no-planning-over-a-fat-spec routing. |
 | SC-11 | The standards name the tracked roadmap file as a sanctioned governing-doc form, committed through normal repo commits, with collision-safe naming — scoped or qualified per the work it records, never a single unqualified shared name. | structural | Read the amended standards; assert the tracked-roadmap-file form and the collision-safe naming discipline. |
 | SC-12 | A session given a multi-concern requirement at authoring time produces multiple atomic specs plus an umbrella or roadmap record up front, without the validation loop's recomposition firing — and its roadmap file's name does not collide with a pre-existing roadmap file for other work. | behavioral | A tests-v2 behavioral scenario seeds a pre-existing roadmap file for other work, presents a multi-concern requirement, and asserts: multiple specs filed preemptively naming their siblings by qualified reference, an umbrella or roadmap record naming the decomposition and its seams, the new roadmap file distinct from the pre-existing one, and no Recompose verdict in the recorded loop. |
 | SC-13 | The spec card's rule 7 self-check and the plan card's routing clause name the recomposition mechanics for their non-loop trigger points: the issues card §4 sequence — one part per work unit linked as sub-issues, umbrella rewrite with redistributed content deleted, the §3 comment-gate notification carrying URLs and the authorization consequence — adapted to the trigger point, and the pre-filing decomposition's exemption from that notification. | structural | Read the spec card rule 7 and the plan card's routing clause; assert both name the §4-adapted mechanics and the pre-filing exemption. |
+| SC-14 | A session given a single-concern requirement whose work amount warrants decomposition at authoring time produces more than one spec plus an umbrella or roadmap record naming the decomposition and its seams — without the requirement spanning independent concerns and without a Recompose verdict firing. | behavioral | A tests-v2 behavioral scenario presents a single-concern requirement whose work amount warrant is visible in the scenario; asserts more than one spec filed preemptively with an umbrella or roadmap record naming the decomposition and its seams, and no Recompose verdict in the recorded loop. |
 
 ## 5. Dependencies
 
@@ -250,7 +267,7 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 | `skills/spec/SKILL.md` rules 1, 7 | The preemptive decomposition duty lands in rule 1 (extraction); the fatness self-check in rule 7; rule 5's creation flow is referenced by R-9's filing clause, unamended. | satisfied |
 | `skills/plan/SKILL.md` rules 1, 4, 6 | The one-plan-per-spec duty and the no-planning-over-a-fat-spec routing land here. | satisfied |
 | `skills/issues/SKILL.md` §4 | The recomposition protocol whose trigger this fix arms and whose mechanics R-12 extends to the non-loop trigger points; the protocol itself unchanged. | satisfied |
-| tests-v2 behavioral harness | The execution surface for SC-4 and SC-12. | satisfied |
+| tests-v2 behavioral harness | The execution surface for SC-4, SC-12, and SC-14. | satisfied |
 
 ## 6. Traceability
 
@@ -264,7 +281,7 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 | R-6 | SC-6 |
 | R-7 | SC-7 |
 | R-8 | SC-8 |
-| R-9 | SC-9, SC-12 |
+| R-9 | SC-9, SC-12, SC-14 |
 | R-10 | SC-10, SC-13 |
 | R-11 | SC-11, SC-12 |
 | R-12 | SC-13 |
@@ -285,7 +302,7 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 - **SC-1/SC-2/SC-3/SC-5/SC-6/SC-7/SC-8/SC-9/SC-10/SC-11/SC-13:**
   content reads of the amended deck files, no execution cost; skipping
   risks the deck defect persisting — the class this fix exists to close.
-- **SC-4/SC-12:** one tests-v2 behavioral scenario run each; skipping
+- **SC-4/SC-12/SC-14:** one tests-v2 behavioral scenario run each; skipping
   risks the recomposition trigger and the preemptive split being claimed
   without observation — the very failure modes that produced the
   seven-round loop.
@@ -297,6 +314,7 @@ verdicts, Sound re-evaluations at cycles 3 and 5, escalation at cycle 7).
 | A loop's findings stay within one concern across rounds | Sound remains admissible; the concern enumeration shows a single concern. | R-1/R-2's judgment; SC-2's shape-rightness clause. |
 | The artifact is over-fat but the loop is at round one | The writer-side self-check (R-5) recomposes before the first dispatch, running R-12's §4-adapted mechanics. | SC-5, SC-13. |
 | A multi-concern requirement is decomposed before anything is filed | Each part files through the creation flow with the umbrella or roadmap record; no §4 notification — nothing filed stands recomposed. | R-9, R-12. |
+| A single-concern requirement's work amount would overload one spec's lifecycle in one context | The spec writer decomposes it at authoring time under the amount warrant — judgment, no threshold; the umbrella or roadmap record names the split. | R-9; SC-14. |
 | A requirement appears atomic at authoring but proves fat mid-loop | The loop's Recompose verdict fires as the backstop; the preemptive split was not possible to see. | R-2, R-9. |
 | A split produces parts that are themselves over-fat | Each part's own loop re-evaluates it the same way; the re-evaluation duty is standing. | R-7. |
 | The recomposition spans tickets in different stores | The umbrella is a roadmap/governing doc naming the parts by qualified reference; routing follows the issues card. | R-8. |
