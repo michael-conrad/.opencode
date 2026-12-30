@@ -23,6 +23,21 @@ TESTS_V2_GB_IMAGE="${TESTS_V2_GB_IMAGE:-tests-v2-gitbucket}"
 TESTS_V2_DOCKER_DIR="${TESTS_V2_DOCKER_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
 TESTS_V2_STAGING_DIR="${TESTS_V2_STAGING_DIR:-}"
 
+# Store-semantics knob for the GitBucket forge (.opencode#2915): the default
+# (unset, or any value other than 0) is fresh — every container creation starts
+# from an empty store (data dir + token wiped at ensure time). Setting the
+# literal 0 selects persistent mode: the store survives container recreation,
+# a deliberate opt-in for scenarios needing carry-over (a persistent-mode run
+# accepts the stale-state tradeoff — prior-run forge content reaches the run).
+__gitbucket_fresh() {
+    [ "${TESTS_V2_GITBUCKET_FRESH:-1}" != "0" ]
+}
+__gitbucket_clear_store() {
+    local data_dir="$1"
+    rm -rf "$data_dir"
+    rm -f "$PARENT_REPO_DIR/tmp/.gitbucket.token"
+}
+
 # Deferred resolution — PARENT_REPO_DIR is assigned by helpers.sh after this
 # source; compute the default at first use, not at source time.
 __staging_dir() {
@@ -194,6 +209,17 @@ __ensure_gitbucket() {
         return 1
     fi
 
+    # .opencode#2915: fresh mode (the default) wipes the store before any
+    # container creation so a provisioned forge starts empty of prior-run
+    # state (repos, PRs, issues, token); persistent mode (the deliberate
+    # opt-in) preserves it across recreation. The idempotent already-running
+    # path above never clears, in either mode.
+    if __gitbucket_fresh; then
+        __gitbucket_clear_store "$data_dir"
+        echo "  [gitbucket] fresh store mode — prior forge data cleared" >&2
+    else
+        echo "  [gitbucket] persistent store mode — existing forge data preserved" >&2
+    fi
     mkdir -p "$data_dir"
     # Docker-assigned port (-P) at container creation; discovered via docker port.
     # Runs as the invoking uid:gid — root-in-container with a write mount of a
@@ -258,14 +284,26 @@ __ensure_gitbucket() {
     echo "  [gitbucket] test repo created via API" >&2
 }
 
-# __reset_gitbucket — container removal + data-directory rebuild + re-provision
-# (SC-7: new container id, rebuilt data dir, regenerated token).
+# __reset_gitbucket — container removal + store semantics + re-provision
+# (SC-7: new container id, regenerated token). .opencode#2915: the store
+# clearing follows the same knob as the ensure path — fresh mode (default)
+# rebuilds the data dir from scratch; persistent mode removes the container
+# but preserves the data dir and token, so the modes share one freshness
+# semantics.
 __reset_gitbucket() {
     echo "  [gitbucket] resetting container $TESTS_V2_GB_CONTAINER..." >&2
-    docker rm -f "$TESTS_V2_GB_CONTAINER" >/dev/null 2>&1 || true
-    local data_dir="${GITBUCKET_DATA_DIR:-$PARENT_REPO_DIR/tmp/gitbucket-data}"
-    rm -rf "$data_dir"
-    rm -f "$PARENT_REPO_DIR/tmp/.gitbucket.token"
+    if __gitbucket_fresh; then
+        docker rm -f "$TESTS_V2_GB_CONTAINER" >/dev/null 2>&1 || true
+        local data_dir="${GITBUCKET_DATA_DIR:-$PARENT_REPO_DIR/tmp/gitbucket-data}"
+        __gitbucket_clear_store "$data_dir"
+    else
+        # Persistent mode promises to preserve the store: stop the JVM
+        # gracefully (docker rm -f would SIGKILL and lose H2 write-cache
+        # tail) before removing the container.
+        docker stop -t 10 "$TESTS_V2_GB_CONTAINER" >/dev/null 2>&1 || true
+        docker rm -f "$TESTS_V2_GB_CONTAINER" >/dev/null 2>&1 || true
+        echo "  [gitbucket] persistent store mode — forge data preserved across reset" >&2
+    fi
     unset GITBUCKET_PORT
     __ensure_gitbucket
 }
