@@ -1,1 +1,11 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict 2026-12-30 (developer-directed): conversion stands — actionable
+    work; the record is the governing spec. Freshness gate ran: root 75ff72f0 and
+    .opencode c91179b8 both at remote trunk tips; parent gitlink drift (81ac6934 vs
+    submodule tip) recorded, unresolved per gate. Remote comment set read: zero. Search-before-filing:
+    no open covering spec in store or tracker; candidates closed/delivered (2441/2244/2248/1411/2006/2582/2649/2678)
+    — adjacent classes; naming gate would govern, developer named 2913. Validation
+    round-4 PASS stands. Reconciliations: remote label needs-approval added; remote
+    body rewritten from tool-current remote.md (EOF blank line is platform normalization).'
+  timestamp: '2026-12-30T15:58:24+00:00'
