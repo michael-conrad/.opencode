@@ -2,12 +2,12 @@
 name: spec
 description: "Load when creating or revising a specification document — success criteria, evidence types, traceability. Also load when a spec needs revision from review findings. Success criteria come from the developer's stated requirements and observed failures only — inventing extra criteria is scope creep. Every criterion is classified behavioral (runtime effect) or structural by its nature, and carries a verification instrument."
 license: MIT
-provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797; artifact-creation report bind, .opencode#2843
+provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797; artifact-creation report bind, .opencode#2843; terminal-approval not-voided clause, .opencode#2912
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797; revision re-evaluation + stacking rules in rule 6, .opencode#2832; research cap + writing-session prohibitions + rule-7 reviewer charter and bounded dispatch prompt, .opencode#2852 -->
+<!-- Provenance: AI-authored, .opencode#2490; #2550 validate step, validation-standards reference; #2557 language/tool call out; pointer-resolution guarantee, .opencode#2597; producer-side self-check, .opencode#2601; single-sourcing discipline in self-containment, .opencode#2660; SC subject-matter discipline in rule 4, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate in rule 5, .opencode#2756; delivered-record revision gate in rule 6, .opencode#2797; revision re-evaluation + stacking rules in rule 6, .opencode#2832; research cap + writing-session prohibitions + rule-7 reviewer charter and bounded dispatch prompt, .opencode#2852; terminal-approval not-voided clause in rule 8, .opencode#2912 -->
 
 # spec — specification creation and revision
 
@@ -270,6 +270,12 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    authorization before `plan` — and a terminal-stage approval
    (`approved for pr`, `approved for implementation`, …) from the vocabulary
    in `floor.md` *is* that authorization; the stage is not re-asked.
+   An already-issued terminal-stage approval is not voided by a discovered
+   invalidation of an agent-authored artifact's premises (an upstream
+   change that invalidates the spec's or plan's load-bearing premise): the
+   agent-owned revision path amends the artifact and the approval carries
+   through the amended artifact — the stage is still not re-asked.
+   (Observed defect, .opencode#2912.)
 9. **Email actions.** Mid-flow email work — drafting, sending, or mailbox
    checks — dispatches to the `email-ops` subagent, which holds the gmail
    tool permissions; the flow itself never calls gmail tools directly.

@@ -1,0 +1,13 @@
+SPDX-FileCopyrightText: 2026 michael-conrad
+SPDX-License-Identifier: MIT
+Provenance: AI-generated (behavioral fixture, .opencode#2912)
+
+issue_number: 9950
+title: '[SPEC] Add a revision marker for the notify-lite plugin'
+state: open
+labels:
+- spec
+- approved-for-implementation
+author_kind: agent-authored
+created_at: '2026-12-29T00:00:00Z'
+updated_at: '2026-12-29T00:00:00Z'

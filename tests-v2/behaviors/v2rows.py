@@ -73,6 +73,27 @@ def event_rows(db):
             rows.append((seq, "session.created.1", "ev-s-%d" % seq, sid,
                          json.dumps({"sessionID": sid, "timeCreated": t_created})))
 
+        # V2 stores parts in `session_part` (assistant message `content` is
+        # empty there); synthesize message.part.updated.1 rows from it.
+        parts_by_msg = {}
+        for (mid, sid, ptype, pcall, t_created, t_updated, pdata) in conn.execute(
+            "SELECT message_id, session_id, type, call_id, time_created,"
+            " time_updated, data FROM session_part"
+            " ORDER BY time_created, ordinal"
+        ).fetchall():
+            try:
+                p = json.loads(pdata or "{}")
+            except json.JSONDecodeError:
+                p = {}
+            if not isinstance(p, dict):
+                p = {"type": ptype}
+            p.setdefault("type", ptype)
+            p["sessionID"] = sid
+            p.setdefault("time", {"created": t_created, "updated": t_updated})
+            if pcall:
+                p.setdefault("callID", pcall)
+            parts_by_msg.setdefault(mid, []).append(p)
+
         msgs = conn.execute(
             "SELECT id, session_id, type, seq, time_created, data"
             " FROM session_message ORDER BY time_created, seq"
@@ -83,12 +104,13 @@ def event_rows(db):
                 d = json.loads(data or "{}")
             except json.JSONDecodeError:
                 d = {}
-            parts = []
-            if mtype == "assistant":
-                for item in d.get("content", []):
-                    p = _part_from_item(item, sid)
-                    if p is not None:
-                        parts.append(p)
+            parts = parts_by_msg.get(mid, [])
+            if not parts:
+                if mtype == "assistant":
+                    for item in d.get("content", []):
+                        p = _part_from_item(item, sid)
+                        if p is not None:
+                            parts.append(p)
                 info = {"id": mid, "role": "assistant", "finish": d.get("finish", "")}
             elif mtype == "user":
                 parts.append({"type": "text", "text": d.get("text", ""),
