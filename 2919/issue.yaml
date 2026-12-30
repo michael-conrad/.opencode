@@ -1,11 +1,180 @@
-title: '[REGRESSION] floor.md: load-on-demand passage binds no loading obligation
-  and has no fallback for an absent platform skill channel; closed token set lacks
-  a ''create a pr'' token'
+title: '[SPEC] floor.md: bind the card-loading obligation with an absent-channel fallback;
+  route near-token utterances to clarify-first'
 status: open
 labels:
-- needs-approval
+- spec
 - regression
-body: ''
+body: "## 1. Intent and Executive Summary\n\n**Problem Statement**\n\nThe deck's model\
+  \ makes `floor.md` the entire always-injected instruction\nsurface; every other\
+  \ rule lives in cards loaded on demand. Two defects sit in\n`floor.md` itself (deck\
+  \ repository `michael-conrad/.opencode`, file\n`floor.md`). (a) The load-on-demand\
+  \ passage — \"Everything else is loaded on\ndemand: match your current intent against\
+  \ the skill descriptions the platform\npresents, then load only what matches.\"\
+  \ — describes a mechanism, never an\nobligation: the always-injected surface nowhere\
+  \ states that an act whose\nsurface a deck card governs SHALL be preceded by loading\
+  \ that card, nor that\nan act performed with its governing card unloaded is a violation\
+  \ regardless\nof outcome. The same passage assumes the platform presents the deck's\
+  \ skill\ndescriptions, names no fallback for the state where the presented set\n\
+  contains no matching description (the incident session's presented skill set\ncontained\
+  \ none of the deck's cards), and never names the deck checkout as the\ncards' location.\
+  \ (b) The authorization vocabulary holds `approved for pr` and\n`create a release\
+  \ pr` but no token matching the developer's `create a pr` /\n`file the pr` form;\
+  \ under the closed-set rule such an utterance carries no\nauthorization, and nothing\
+  \ on the always-injected surface obliges the agent\nto check an utterance against\
+  \ the token set, so the terse-message\nclarify-first clause fails silently on near-token\
+  \ utterances.\n\n**Root Cause / Motivation**\n\nThe load-on-demand sentence is written\
+  \ as mechanism documentation, not as a\nbinding rule; the platform's presented skill\
+  \ descriptions are treated as\nguaranteed when they are not; and the closed token\
+  \ set's no-match routing\ncarries no detection obligation to make it fire. Materialized\
+  \ cost: the\n`.opencode#2918` incident chain — governed acts (an out-of-order,\n\
+  pointer-only parent PR, later rejected; a corrected report; developer\nintervention)\
+  \ performed with the governing cards never loaded. The cost class\nis general, not\
+  \ PR-specific: commits, issue operations, comments, and PRs can\nall run card-free\
+  \ the same way.\n\n**Approach Chosen**\n\nAmend `floor.md` in place at exactly two\
+  \ rule passages (plus the deck's\nprovenance-header anchor for this record): (1)\
+  \ rewrite the load-on-demand\npassage to state, on the always-injected surface itself,\
+  \ the loading\nobligation as an always-bound rule (an act whose surface a deck card\
+  \ governs\nSHALL be preceded by loading that card; an act performed with its governing\n\
+  card unloaded is a violation regardless of outcome; loading the card is the\ncompliance\
+  \ act, citing the obligation never is) and the absent-channel\nfallback (locate\
+  \ and read the governing card in the deck checkout's `skills/`\ndirectory by name,\
+  \ or halt), naming the deck checkout as the cards' location;\n(2) extend the Closed\
+  \ token set paragraph with a named detection obligation —\nthe agent SHALL check\
+  \ an utterance against the closed token set before acting\non an utterance that\
+  \ could plausibly authorize or touch a prohibited or\nauthorization-gated surface,\
+  \ and an utterance matching no token (near-token\nimperative forms such as `create\
+  \ a pr` / `file the pr` included) is not\nauthorization and routes to the clarify-first\
+  \ clause — while the token set\nitself gains no token. No card text, hook, or tooling\
+  \ changes.\n\n**Alternatives Considered & Why Discarded**\n\n- Adding a `create\
+  \ a pr` / `file the pr` token bound to `approved for pr`\n  semantics: discarded\
+  \ — a bare imperative then self-authorizes the PR\n  boundary, inverting the closed-set\
+  \ design under which default agent\n  judgment never originates authorization; the\
+  \ vocabulary's existing tokens\n  are approval forms, and binding imperatives to\
+  \ authorization widens the\n  surface the terse-message clause exists to protect.\
+  \ The report's\n  requirement admits either route; the detection-obligation route\
+  \ fixes the\n  silent failure without widening the token set.\n- Stating the loading\
+  \ obligation only in the cards: discarded — the\n  obligation must bind when no\
+  \ card is loaded; a card-resident obligation is\n  exactly the unbackstopped state\
+  \ the defect describes.\n- A hook or mechanical check for near-token detection:\
+  \ discarded — the deck's\n  safety line forbids scripting intent-decidable rules;\
+  \ detection stays\n  judgment, the obligation is stated text.\n\n**Key Design Decisions**\n\
+  \n- D-1: The loading obligation is stated on the always-injected surface\n  (`floor.md`),\
+  \ not in cards — it binds in the card-free state. Tradeoff:\n  floor text grows\
+  \ versus the obligation remaining unsatisfiable exactly when\n  it is needed.\n\
+  - D-2: The near-token fix is a detection obligation plus clarify-first\n  routing,\
+  \ not a new token. Tradeoff: terse `create a pr` utterances route to\n  an open-ended\
+  \ clarification (a developer round-trip) versus self-authorizing\n  PR filings;\
+  \ the clarification cost is the floor's own standing formula for\n  terse messages.\n\
+  - D-3: The fallback names the deck checkout's `skills/` directory as the\n  cards'\
+  \ location and permits halting. Tradeoff: halting is the safe end for\n  an agent\
+  \ that cannot locate the governing card.\n- D-4: The detection obligation composes\
+  \ with the existing closed-set token\n  precedence clause (an utterance matching\
+  \ a token in the closed vocabulary\n  is that token and proceeds under it) — recognition\
+  \ is never re-routed to\n  clarification.\n\n**User Intent / Original Prompt**\n\
+  \n- Session developer token, 2026-12-29, verbatim: \"Approved for triage and\n \
+  \ spec: .opencode#2919\".\n- `.opencode#2919` report body (author michael-conrad,\
+  \ created\n  2026-12-30T04:32:31Z), Scope section verbatim: \"`floor.md` only: the\n\
+  \  load-on-demand passage (Identity-adjacent, top of file) and the\n  authorization\
+  \ vocabulary's PR-boundary tokens. No card text, no hook, no\n  tooling change,\
+  \ no other floor rule — per deck governance, floor changes\n  are authored upstream\
+  \ and merged by humans.\"\n- The report's Requirements section verbatim:\n  - \"\
+  R-1 (structural): the floor SHALL state the loading obligation as an\n    always-bound\
+  \ rule — an act whose surface a deck card governs SHALL be\n    preceded by loading\
+  \ that card; an act performed with its governing card\n    unloaded is a violation\
+  \ regardless of outcome. Compliance is the act,\n    never the citation.\"\n  -\
+  \ \"R-2 (structural): the floor SHALL state the fallback when the platform\n   \
+  \ presents no matching skill description for a governed act — locate and\n    read\
+  \ the governing card in the deck checkout's `skills/` by name, or halt\n    — and\
+  \ SHALL name the deck checkout as the cards' location.\"\n  - \"R-3 (structural):\
+  \ the closed token set SHALL either gain a token\n    matching the developer's `create\
+  \ a pr` / `file the pr` form, bound to the\n    `approved for pr` semantics, or\
+  \ explicitly route near-token utterances to\n    the clarify-first clause with a\
+  \ named detection obligation (the agent\n    checks the utterance against the token\
+  \ set before acting on it).\"\n  - \"R-4 (structural): the change SHALL NOT alter\
+  \ any other floor rule, any\n    card's rule text, or any tooling; the incident\
+  \ evidence SHALL be retained\n    in the tracker records, not baked into `floor.md`.\"\
+  \n- The report's R-3 alternative is resolved here to the second branch (route\n\
+  \  near-token utterances to clarify-first with a named detection obligation;\n \
+  \ no new token) — Key Design Decision D-2 records the grounds.\n\n## 2. Not Included\n\
+  \n- Card text changes — no `SKILL.md` edit; the report's scope names `floor.md`\n\
+  \  only.\n- Hook or tooling changes — near-token detection stays judgment, never\n\
+  \  scripted (safety line).\n- A new authorization token — D-2.\n- Mechanical enforcement\
+  \ of the loading obligation — intent-decidable rules\n  are never scripted.\n- Any\
+  \ other floor rule — the two named passages only (plus the provenance\n  header\
+  \ anchor).\n- Incident narrative or identifiers in `floor.md` — the evidence stays\
+  \ on the\n  tracker records.\n- Changes to the incident records themselves (`.opencode#2918`,\
+  \ the inform7\n  tickets).\n\n## 3. Requirements\n\n- **R-1 (loading obligation,\
+  \ always-bound).** `floor.md` SHALL state, on the\n  always-injected surface itself\
+  \ (the load-on-demand passage), the loading\n  obligation as an always-bound rule:\
+  \ an act whose surface a deck card\n  governs SHALL be preceded by loading that\
+  \ card, and an act performed with\n  its governing card unloaded is a violation\
+  \ regardless of outcome. The\n  stated rule SHALL carry the compliance-is-the-act\
+  \ clause — loading the card\n  is the act; citing the obligation never stands as\
+  \ satisfaction of it. The\n  obligation SHALL be stated in `floor.md`, not deferred\
+  \ to the cards.\n- **R-2 (absent-channel fallback).** `floor.md` SHALL state the\
+  \ fallback for\n  the state where the platform presents no skill description matching\
+  \ a\n  governed act: locate and read the governing card in the deck checkout's\n\
+  \  `skills/` directory by name, or halt. The passage SHALL name the deck\n  checkout\
+  \ (its `skills/` directory) as the cards' location.\n- **R-3 (near-token detection).**\
+  \ The floor's Closed token set paragraph\n  SHALL carry a named detection obligation:\
+  \ before acting on an utterance\n  that could plausibly authorize or touch a prohibited\
+  \ or authorization-gated\n  surface, the agent SHALL check the utterance against\
+  \ the closed token set;\n  an utterance matching no token — the developer's `create\
+  \ a pr` /\n  `file the pr` imperative form included — is not authorization and routes\
+  \ to\n  the clarify-first clause. The token set SHALL NOT gain a new token, and\
+  \ the\n  detection obligation SHALL NOT re-route an utterance that matches a\n \
+  \ closed-set token away from proceeding under that token (composition with\n  the\
+  \ existing precedence clause).\n- **R-4 (scope preservation and evidence retention).**\
+  \ The change SHALL NOT\n  alter any floor rule outside the two named passages, any\
+  \ card's rule text,\n  or any tooling; the change's diff SHALL touch no file other\
+  \ than\n  `floor.md`; and the incident evidence SHALL remain cited on the tracker\n\
+  \  records — `floor.md` SHALL NOT gain incident-specific narrative or\n  identifiers.\n\
+  \nBehavior-space negation enumeration (standard §3 duty):\n- must-not-happen: `floor.md`\
+  \ gains a new authorization token (R-3); an\n  utterance matching a closed-set token\
+  \ is re-routed away from proceeding\n  under it (R-3); `floor.md` gains incident\
+  \ narrative or incident identifiers\n  (R-4); any floor rule outside the named passages,\
+  \ any card, or any tooling\n  is altered (R-4).\n- unchanged-behavior preservation:\
+  \ every floor rule outside the two named\n  passages and the provenance header stays\
+  \ byte-identical (R-4); the\n  closed-set token precedence clause keeps its effect\
+  \ (R-3).\n\n## 8. Cost Frame\n\n- SC-1/SC-2/SC-3 (passage reads): acting costs one\
+  \ bounded read each;\n  skipping leaves the obligation's placement and the fallback\
+  \ unverified — the\n  exact defect class this change exists to close.\n- SC-4 (diff\
+  \ audit): acting costs one diff inspection; skipping lets scope\n  creep into other\
+  \ floor rules silently — the class that produced the\n  incident chain.\n- SC-5\
+  \ (absence + citation retention): acting costs two bounded greps/reads;\n  skipping\
+  \ risks the incident narrative leaking onto the always-injected\n  surface.\n\n\
+  ## 4. Success criteria\n\n| ID | Criterion | Class | Instrument |\n|----|-----------|-------|------------|\n\
+  | SC-1 | `floor.md` at the change tip states the loading obligation on the always-injected\
+  \ surface: an act whose surface a deck card governs SHALL be preceded by loading\
+  \ that card; an act performed with its governing card unloaded is a violation regardless\
+  \ of outcome; the compliance-is-the-act clause accompanies it. | structural | Bounded\
+  \ read of `floor.md`'s load-on-demand passage (top of file): all three elements\
+  \ present in `floor.md` text itself — not merely in a `SKILL.md`. |\n| SC-2 | `floor.md`\
+  \ states the absent-channel fallback — locate and read the governing card in the\
+  \ deck checkout's `skills/` directory by name, or halt — and names the deck checkout\
+  \ as the cards' location. | structural | Bounded read/grep of the load-on-demand\
+  \ passage: the fallback action (locate-by-name in `skills/` or halt) and the deck-checkout\
+  \ location naming both present. |\n| SC-3 | `floor.md`'s Closed token set paragraph\
+  \ states the detection obligation — check the utterance against the token set before\
+  \ acting; no-match (near-token imperatives included) routes to clarify-first — and\
+  \ the authorization vocabulary's token list contains no new token entry. | structural\
+  \ | Bounded read/grep of the Closed token set paragraph for the obligation; diff\
+  \ inspection of the vocabulary's token list against the pre-change text — no added\
+  \ token. |\n| SC-4 | The change's diff touches exactly one file (`floor.md`); hunks\
+  \ fall within the provenance header, the load-on-demand passage, and the Closed\
+  \ token set paragraph; every other line byte-identical to the pre-change `floor.md`.\
+  \ | structural | `git diff` inspection of the change commit: file list and hunk\
+  \ locations; byte-identity of the untouched remainder against the pre-change blob\
+  \ (identity-preservation is the stated requirement — the byte form is the requirement,\
+  \ not a reduction target). |\n| SC-5 | `floor.md` at the change tip contains no\
+  \ incident-specific narrative or identifiers (no `.opencode#2918` reference, no\
+  \ inform7 ticket reference, no incident narrative), and the tracker records — this\
+  \ record and `.opencode#2918` — still carry the incident evidence citations. | structural\
+  \ | Grep `floor.md` at the change tip for the named identifiers and narrative telltales\
+  \ — absent; bounded read of the store records' evidence citations — present. |\n\
+  \n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2919/\n\
+  > Artifacts pointer (AI-facing, branch-relative): `2919/` on the `issues-data` branch.\n"
 created_at: '2026-12-30T04:38:11+00:00'
-updated_at: '2026-12-30T04:45:40+00:00'
+updated_at: '2026-12-30T04:46:25+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2919
+phase: spec
