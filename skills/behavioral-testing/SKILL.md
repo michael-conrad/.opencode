@@ -245,6 +245,36 @@ provenance: AI-authored, .opencode#2517; #2538 isolation mandate + evaluator con
    carries a non-undetermined classification or a valid recorded orchestrator
    decision, and a run whose record carries neither cannot resume through the
    §10.7 path (SC-8 determination gate).**
+   **Run-lifecycle verification (.opencode#2913 — termination claims, run slots,
+   cleanup, retry):** a harness run is treated as terminated only on OS-level
+   evidence — a `pgrep`/`ps` check against the run's process pattern (for
+   example the scenario name) showing no live processes; the shell tool's
+   completion output, the absence of a completion notification, and the
+   session's own reporting are NOT termination evidence, and a terminated
+   claim built on them is the defect. This composes with the run-kill rule's
+   PID re-verification above, which stands unchanged as the post-kill
+   procedure — this duty generalizes its evidence class to every termination
+   claim a supervisor makes, including run-completion claims and
+   lock-contention decisions, without restating or weakening it. Lock
+   contention is a live-run signal first: clearing a stale lock (tests-v2
+   §10.1) and relaunching MUST NOT happen before the termination-evidence
+   check has run and found no live processes on the pattern — the stale-lock
+   clear follows that absence check, never precedes it. At most one
+   harness-run process tree is live at any time: launching a run while a
+   live one exists on the run's pattern is prohibited. Canceling or
+   abandoning a run includes verifying and terminating its remaining child
+   processes: capture the run's process tree at the cancellation moment,
+   enumerate survivors by the abort-completeness rule's enumeration as
+   written (recorded-PID descendants AND test-home environment), kill them,
+   and verify zero before proceeding — and a termination command whose
+   pattern can match the issuing command itself (the `pkill -f <pattern>`
+   self-match form) MUST NOT be used. After a cancel-and-retry instruction
+   ("try again", "re-dispatch and continue"), the agent executes the
+   cleanup, re-verifies it with the termination-evidence check, and
+   relaunches the run — a report-and-wait without the relaunch is the
+   defect; retry composes with the two rules directly above (cleanup
+   verified first, then relaunch), so a retry never double-launches onto a
+   live slot.
    **Cadence and gap claims are computed, never estimated:** record the nested
    run's launch time and every poll time, and derive any cadence or gap
    statement from those recorded timestamps — an assertion of compliance (or a

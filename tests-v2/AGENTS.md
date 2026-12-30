@@ -723,7 +723,7 @@ This section documents failure patterns discovered during implementation of #217
 ```bash
 rm -f tmp/.behavior-run.lock
 ```
-Then re-run the test. Always clean stale locks before re-running.
+Then re-run the test. Always clean stale locks before re-running — and a stale-lock clear follows the live-process absence check (§14's run-lifecycle verification: a `pgrep`/`ps` check against the run's pattern), never precedes it: contention may equally mean a live run.
 
 **Prevention:** The lock file is advisory — it does not auto-expire. Always run `bash .opencode/tests-v2/with-test-home --clean-all` between test sessions to clean up stale state.
 
@@ -1197,6 +1197,16 @@ Any behavioral SC verdict whose evidence comes from a monitored run MUST record 
 | Structural cycle (.opencode#2678) | The supervised cycle advances exactly tool call (sleep + poll) → standalone text update (no tool call attached) → next tool call; a tool call directly following another tool call of the same supervised cycle with no intervening text update is the defect in the supervisor's own transcript, regardless of the analysis's conclusion — the skipped-update failure is self-observable in that shape |
 
 The harness's 30-60s monitor polling above covers the monitor loop; this mandate binds the AGENT supervisor — the agent watching a run (e.g., a long behavioral verification it launched) is NOT exempt from polling just because the harness monitor exists, and the harness monitor's existence does not substitute for the supervisor's own per-poll semantic checks and text-message updates. The owning surface for this mandate is the `behavioral-testing` skill card (its supervise-every-run rule); this section mirrors it for the harness-spec reader. A hung session under a supervisor that idled past the cycle without a semantic check and update is a CLEAR FAIL (SC-26, #2456), not an infrastructure excuse.
+
+### Run-Lifecycle Verification (Mirror, .opencode#2913)
+
+The owning surface is the `behavioral-testing` skill card (its supervise-every-run rule's run-lifecycle block); this section mirrors the five duties for the harness-spec reader. The card's existing run-kill PID re-verification rule and abort-completeness rule are untouched and own their surfaces — these duties compose with them by reference.
+
+1. **Termination evidence is OS-level.** A harness run is treated as terminated only on a `pgrep`/`ps` check against the run's process pattern (for example the scenario name) showing no live processes. The shell tool's completion output, the absence of a completion notification, and the session's own reporting are NOT termination evidence.
+2. **Lock contention is a live-run signal first.** Clearing a stale lock (§10.1) and relaunching MUST NOT happen before the termination-evidence absence check has run and found no live processes — the stale-lock clear follows the check, never precedes it. §10.1's standing directive carries this precondition in place.
+3. **Slot exclusivity.** At most one harness-run process tree is live at any time: launching a run while a live one exists on the run's pattern is prohibited.
+4. **Cancel cleanup is complete and verified.** Canceling or abandoning a run includes verifying and terminating its remaining child processes: capture the run's process tree at the cancellation moment, enumerate survivors by the abort-completeness rule's enumeration (§14 — recorded-PID descendants AND test-home environment), kill them, and verify zero before proceeding. A termination command whose pattern can match the issuing command itself (the `pkill -f <pattern>` self-match form) MUST NOT be used.
+5. **A retry instruction includes the relaunch.** After a cancel-and-retry instruction ("try again", "re-dispatch and continue"), the agent executes the cleanup, re-verifies it with the termination-evidence check, and relaunches the run — a report-and-wait without the relaunch is the defect.
 
 ### Layered Hang Diagnosis and Abort Completeness (.opencode#2547)
 
