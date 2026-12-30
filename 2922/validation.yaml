@@ -1,0 +1,31 @@
+---
+kind: revision-record
+date: "2026-12-30"
+subject: mid-implementation instrument re-scope (SC-1..SC-4), implement card rule 4 re-evaluation pass
+blocker: >
+  Spec's SC-1..SC-4 instruments name "Behavioral scenario (tests-v2 harness):
+  session given the request against a provisioned host". The tests-v2 harness
+  provisions no ssh-capable remote-host surface — its remote strategies are
+  the GitBucket container (BEHAVIOR_NEEDS_REMOTE), a local bare remote
+  (BEHAVIOR_SET_BARE_REMOTE), and sibling submodule fixtures
+  (tests-v2/AGENTS.md §13); provisioning an sshd remote host is harness
+  image/infrastructure work under §9 change control, outside this change's
+  plan boundary (no harness-machinery changes).
+scoping_verdict: targeted-delta
+scoping_consumers:
+  - SC table rows SC-1..SC-4 (instrument column)
+  - Dependencies row naming the tests-v2 harness (rewritten to the tier-1 route)
+  - Cost Frame bullet "SC-1..SC-4 (behavioral runs)"
+  - Traceability rows R-1..R-4 (unchanged — SC numbers retained)
+enumeration_note: no other passage cites the superseded instrument wording
+resolution: >
+  SC-1..SC-4 instruments re-scoped in place to the behavioral-testing card's
+  tier-1 route — a recorded clean-room sub-agent dispatch verifying the
+  change directly — under the card's simple-card-change eligibility judgment
+  (one additive floor paragraph). Evidence persisted into .issues/2922/audit/.
+  Behavioral class retained; the SC subjects (criteria text) unchanged.
+fat_self_conflict_verdict: no slimming required; no self-conflicts found; net
+  change is instrument-column rewording only
+cross_concern_stacking: single delta hunks; SC-number references elsewhere in
+  the deck unaffected; no stacking order constraints
+plan_side: plan items 2 and 3 (behavioral) amended identically in place
