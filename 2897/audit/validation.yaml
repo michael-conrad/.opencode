@@ -15,8 +15,9 @@
           remediation: Item 6 routes through `BEHAVIOR_NEEDS_REMOTE=1` (self-contained GitBucket container per tests-v2 §12).
         - class: "5 (internal inconsistency with test taxonomy)"
           finding: Scenario tier marks said `heavy-regression`; the test-discipline taxonomy assigns code-specific change tests the `pr-validation` tier with a per-spec tag.
-          remediation: all scenario tiers marked `pr-validation`, per-spec tag `pr-validation-.opencode2897`, at creation.
+          remediation: "intended at creation; discovered at the verify stage (2026-12-30) that the five scenario scripts carried no marker (the recorded claim had anticipated the mark, not verified it) — repaired post-verify: the `# Tier: pr-validation class, per-spec tag pr-validation-.opencode2897.` comment added to all five `tests-v2/behaviors/2897-sc*.sh` scripts per the 2895 marker convention, marker presence grep-verified 1 occurrence per script"
     - round: 3
       verdict: PASS
       findings: []
+      note: "verify dispatch 1 result (2026-12-30): deliverable supported except finding 1 (missing at-creation tier marks); finding 1 remediated this round — `# Tier: pr-validation class, per-spec tag pr-validation-.opencode2897.` comment added to all five `tests-v2/behaviors/2897-sc*.sh` scripts (2895 marker convention), pushed to the branch; the round-2 remediation line above was rewritten to record the actual repair (the earlier claim anticipated the mark without verifying it); fresh re-review scoped to this finding follows as the terminal verification round"
 # duty-of-care self-pass preceded round 1 (merged Item 2 into Item 1: its RED could not fail pre-change — validation standards class 7).
