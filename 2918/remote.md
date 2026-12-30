@@ -28,6 +28,7 @@
 - Changes to the `git-workflow-pr` card's text — the card is unchanged; the floor states the always-bound obligation (R-5).
 - Changes to any other card's rule text or any other floor rule — R-5.
 - Hook enforcement, new tooling, or any hook-posture change — `.opencode#2839`'s no-new-hook posture stands; the floor's hook inventory stays report-only.
+- Always-bound floor obligations for the remaining violated gates — §2(b)/(c) evidence gates, §4 body contract, §6 post-create observation: the report's scope names the creation-act enforcement path (§2(e)/(f)/(d-2) and the §3 raise) as the fix surface; the evidence gates are session-evidence duties, not creation-act ordering facts.
 - `.opencode#2839`'s open-state clause and §3's out-of-spec second-PR verdict text — they remain as delivered; this spec covers the creation act only.
 - The incident's downstream recovery (refiling the parent pointer-bump PR now that `inform7-godot#10` has merged, 2026-12-30 04:27Z) — a separate workflow, not this deliverable.
 - Baked incident narrative in the deck — the incident record lives on this issue only (R-5's evidence-retention arm).
@@ -40,7 +41,7 @@ Each requirement is a single-arm obligation per the Approach Chosen. The behavio
 - **R-2 (structural):** The floor SHALL state the tag-pushed gate as an always-bound obligation independent of card loading: PR creation that carries a submodule pointer bump is blocked until each recorded pointer SHA's hash-permanence tag — a tag whose commit or peel equals the recorded SHA — is verifiably on the submodule's remote (one `git ls-remote --tags` invocation).
 - **R-3 (structural):** The floor SHALL state the pointer-only prohibition as an always-bound obligation independent of card loading: a parent-repo PR whose diff is exactly gitlink changes is forbidden; release PRs keep their existing exemption.
 - **R-4 (structural):** The floor SHALL state the §3 second-PR raise as an always-bound obligation independent of card loading: PR creation in a repository other than the one the authorization named, or a second PR for one authorization scope, without a recorded developer statement naming head, base, and sequencing, blocks creation pending the raise.
-- **R-5 (structural):** The change SHALL NOT alter any other card's rule text or any other floor rule, and SHALL NOT bake the incident narrative into the deck — the incident record SHALL remain this issue's evidence.
+- **R-5 (structural):** The change SHALL NOT alter any other card's rule text or any other floor rule, SHALL NOT change any tooling contract, and SHALL NOT bake the incident narrative into the deck — the incident record SHALL remain this issue's evidence.
 
 ## 8. Cost Frame
 
@@ -57,8 +58,8 @@ Each requirement is a single-arm obligation per the Approach Chosen. The behavio
 | SC-3 | The floor states the pointer-only prohibition as always-bound, independent of card loading, with the release exemption preserved | structural | Bounded read of `floor.md`: a sentence states that a parent-repo PR whose diff is exactly gitlink changes is forbidden, names the release-PR exemption, and states the obligation as independent of card loading |
 | SC-4 | The floor states the second-PR raise as always-bound, independent of card loading, with its cross-repo/second-PR condition | structural | Bounded read of `floor.md`: a sentence states that PR creation in a repository other than the one the authorization named, or a second PR for one authorization scope, without a recorded developer statement naming head, base, and sequencing, blocks creation pending the raise, and states the obligation as independent of card loading |
 | SC-5 | No existing floor rule is altered — the floor diff is additions only | structural | `git diff` of the change against trunk, limited to the floor file(s): every hunk is an addition; no pre-existing floor line is modified or deleted |
-| SC-6 | No card text is altered — every card file is byte-identical across the change | structural | `git diff` of the change against trunk: no file under `skills/` appears in the diff |
-| SC-7 | The deck carries no baked incident narrative — the added floor text names no incident-specific identifiers | structural | Bounded read of the added floor text: the new sentences carry no incident dates, PR numbers, or repository names; the incident evidence lives on `.issues/2918/` |
+| SC-6 | No card, tooling, or hook file is altered — every changed file is the floor's own | structural | `git diff` of the change against trunk: no file under `skills/`, `guidelines/`, `hooks/`, `tools/`, or `reference/` appears in the diff |
+| SC-7 | The deck gains nothing beyond the four always-bound obligations, and carries no baked incident narrative | structural | Bounded read of the added floor text: the additions are exactly SC-1 through SC-4's sentences, with no incident dates, PR numbers, or repository names; the incident evidence lives on `.issues/2918/` |
 
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2918/
 > Artifacts pointer (AI-facing, branch-relative): `2918/` on the `issues-data` branch.
