@@ -236,3 +236,22 @@ amount_warrant_revision_2026_12_30:
       The issues card §9 comment-currency reads ran before acting on
       either record: .opencode#2911 zero comments, .opencode#2901 zero
       comments (gh, 2026-12-30, zero-count fact on both).
+  revision_revalidation:
+    round: 6
+    verdict: PASS
+    scope: full-artifact read of the revised spec (rule 6), never delta-scoped
+    findings: []
+    scoping_verdict_verification:
+      outcome: clean
+      grounds: >-
+        The 2026-12-30 targeted-delta enumeration verified complete: no
+        stale superseded-literal reference outside the delta; every
+        enumerated consumer present and updated (provenance header, User
+        Intent quote, R-9, SC-9, SC-14, Dependencies tests-v2 row,
+        traceability R-9 row, Cost Frame behavioral line, Edge Cases
+        amount-warrant row); no touched passage left non-conforming.
+    note: >-
+      Fresh-context dispatch 2026-12-30, zero findings, no caveat
+      attached to any criterion's verdict; the revised artifact
+      converged on the full-artifact read on its first revision
+      re-validation round.
