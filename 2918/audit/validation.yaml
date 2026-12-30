@@ -1,0 +1,56 @@
+spec:
+  - cycle: 1
+    verdict: FAIL
+    reviewed_at: '2026-12-30T14:05:00Z'
+    reviewer: fresh-context validation dispatch (session ses_d3a6f5236ffeWMcuAYracxkn99)
+    criteria_source: skills/spec/references/validation-standards.md and skills/spec/references/spec-structure-standards.md
+    findings:
+      - class: fabricated claims (analysis family)
+        classification: finding
+        detail: >-
+          §1 Alternatives, hook-gate discard bullet, asserted "the current
+          floor's hook inventory is report-only" as a discard ground; the live
+          floor.md carries no hook mention at all (reviewer grep verified,
+          zero matches). The claim misstates fact and supplied one of the
+          bullet's three grounds.
+        remediation: >-
+          Removed the clause from the bullet; the hook alternative's discard
+          grounds are now the CLI-act bypassability and .opencode#2839's
+          recorded no-new-hook posture. The same claim was removed from §2 Not
+          Included.
+      - class: cross-reference sufficiency (analysis family)
+        classification: finding
+        detail: >-
+          §2 Not Included grounded the evidence-gates exclusion on "the
+          report's scope" naming the creation-act path; the cited report
+          carries no Documentation Sources row and its text was not locatable
+          anywhere the artifact cites — the record had been converted in
+          place.
+        remediation: >-
+          The original report text is preserved verbatim at
+          research/incident-report-original.md as the record's incident
+          evidence (R-5's retention arm) and added as a Documentation Sources
+          row. The exclusion line itself was deleted by the negation-set
+          remediation below.
+      - class: >-
+          negative-space omission (analysis family; negation check) with
+          problem fit (analysis family)
+        classification: finding
+        detail: >-
+          The problem statement enumerated §2(b)/(c), §4, and §6 among the
+          violated gates, all bypassed by the same load-omission the Root
+          Cause names, yet the requirement set covered only four must-not
+          states; the exclusion rationale reclassified the gates without
+          answering why the always-bound remedy stops at the four, so a
+          reader implementing every criterion would find the stated root
+          cause still operative for three enumerated violations.
+        remediation: >-
+          Extended the requirement set to the full violated gate set — R-6
+          test-suite gate, R-7 verify gate, R-8 body contract, R-9 post-create
+          observation — each with its SC (SC-8 through SC-11); updated SC-7's
+          instrument to the extended addition set; added the edge cases (red
+          suite, short path, no-bump §4 omission); named the unviolated gates
+          (§2(a)/(d)/(g)/(h)/(i), §3 shape/precedent) as grounded exclusions
+          in Not Included; updated Approach, Key Design Decisions,
+          Traceability, Cost Frame, and the title to the extended scope.
+    remediation_status: all three findings remediated in place; cycle 2 re-dispatch follows
