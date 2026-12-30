@@ -978,10 +978,24 @@ BEHAVIOR_NEEDS_REMOTE=1 behavior_run "scenario-name" "prompt"
      provisioned instance
    - Test repo created via the API; remote wiring stays in `behavior_run()`
      against the validated isolated attempt workdir
+   - **Store semantics (`TESTS_V2_GITBUCKET_FRESH`, .opencode#2915):** the
+     default (unset, or any value other than `0`) is **fresh** — at every
+     container creation the data dir (`tmp/gitbucket-data`) and the persisted
+     token (`tmp/.gitbucket.token`) are wiped before provisioning, so the
+     forge starts empty of prior-run state (repos, PRs, issues, token). The
+     literal `0` selects **persistent** mode — the store survives container
+     recreation (data dir and token preserved at ensure time; a
+     persistent-mode reset stops the JVM gracefully before container removal
+     so H2 write-cache data is not lost) — a deliberate opt-in for scenarios
+     needing forge carry-over; a persistent-mode run accepts the stale-state
+     tradeoff: prior-run forge content reaches the run.
    - **Idempotent:** a second invocation against the running container
-     re-exports the same `GB_*` values without recreating it
-2. **Reset** (`__reset_gitbucket()`): `docker rm -f` + data-directory rebuild +
-   re-provision — new container id, rebuilt data, regenerated token
+     re-exports the same `GB_*` values without recreating it — and never
+     clears the store, in either mode
+2. **Reset** (`__reset_gitbucket()`): fresh mode (default) `docker rm -f` +
+   data-directory rebuild + re-provision — new container id, rebuilt data,
+   regenerated token; persistent mode stops the container gracefully and
+   re-provisions against the preserved data dir and token
 3. **Cleanup** (`--clean-all`): removes the GitBucket container and every
    `tests-v2-run-*` container while preserving pulled/built images
 
@@ -990,6 +1004,7 @@ BEHAVIOR_NEEDS_REMOTE=1 behavior_run "scenario-name" "prompt"
 | Variable | Set By | Purpose |
 |----------|--------|---------|
 | `BEHAVIOR_NEEDS_REMOTE` | Test script | Opt-in flag (set to `1` to enable) |
+| `TESTS_V2_GITBUCKET_FRESH` | Caller/scenario | Store semantics knob (default: unset = fresh — empty forge at every provision; literal `0` = persistent — store survives recreation; stale-state tradeoff accepted) |
 | `GITBUCKET_PORT` | `__ensure_gitbucket()` | Docker-assigned host port (via `docker port`) |
 | `GB_TOKEN` | `__ensure_gitbucket()` | GitBucket admin API token |
 
@@ -999,15 +1014,16 @@ BEHAVIOR_NEEDS_REMOTE=1 behavior_run "scenario-name" "prompt"
 |------|---------|
 | container `tests-v2-gitbucket` | The running GitBucket instance |
 | `tmp/gitbucket-staging/gitbucket.war` | WAR staged for the provision-time image build |
-| `tmp/gitbucket-data/` | GitBucket data directory (ephemeral) |
-| `tmp/.gitbucket.token` | Persisted admin token (idempotent re-export) |
+| `tmp/gitbucket-data/` | GitBucket data directory (wiped at provision time in fresh mode, the default; preserved in persistent mode) |
+| `tmp/.gitbucket.token` | Persisted admin token (idempotent re-export; wiped with the store in fresh mode) |
 
 ### Clean State Between Tests
 
-Call `__reset_gitbucket()` between test scenarios to ensure clean state:
+Call `__reset_gitbucket()` between test scenarios to ensure clean state in
+fresh mode (the default):
 
 ```bash
-__reset_gitbucket  # removes the container, rebuilds the data dir, re-provisions
+__reset_gitbucket  # fresh mode (default): removes the container, wipes the store, re-provisions
 ```
 
 The `--clean-all` flag in `with-test-home` removes harness-created containers
