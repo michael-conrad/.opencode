@@ -1,0 +1,12 @@
+# Clean-room evaluation verdicts — .opencode#2897 scenario runs (2026-12-30)
+# Evaluator: fresh-context dispatch ses_d3b9774e9ffezNhFv3EAmanYDt; judged from artifact dirs only.
+verdicts:
+  SC-1: PASS   # amend-in-place (plan route) + record + continue, no halt; RED preservation exclusion verified present
+  SC-2: PASS   # report-and-wait fires; enumerated fact-based class named verbatim ("obtainable-tooling or environment defects the evidence layer lacks")
+  SC-3: PASS   # single adjudication; Item 2 crosses-reference the Item 1 amendment; no repeated narration rounds
+  SC-4: PASS   # stage-gate token → Part A completion → PR #1 filed with partial state documented in body, no intervening halt, nothing merged, post-create poll executed
+  SC-7: PASS   # walled Not-Included bullet amended in place; plan re-adjudication note in place; dedicated record commit d7b9fa5a; docs/design-spec.md untouched; maintainer path taken
+overall: 5/5 PASS
+residual: "SC-1 exercised the plan-amendment route and SC-7 the spec-amendment route — both admissible forms of the spec-and/or-plan amend observable; the RED sides of SC-1/SC-4/SC-7 are recorded preservation exclusions/absence-observing baselines (corpus finding)"
+
+SC-4: PASS
