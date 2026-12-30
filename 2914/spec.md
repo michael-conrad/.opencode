@@ -13,8 +13,10 @@ the live surface. The observed failure (`.opencode#2914` report,
 the milestones have started" from `status:` fields alone; git history would
 have shown the work underway. The gap is confirmed on live `main`
 (`e06fbea3a`): no card or floor provision governs narrative project-state
-claims in chat — the operative-truth provisions that do exist (issues
-§6/§9, spec rule 6) are scoped to issue records and spec artifacts.
+claims in chat — the operative-truth provisions that do exist (issues card
+§7's artifact-content-defect trigger and its spec-staleness class, spec card
+rule 6's operative-truth amendment duty) are scoped to issue records and
+spec artifacts.
 
 This spec restores the directive, scaled to the on-demand card deck: the
 check bound to project-state claims, not every factual sentence.
@@ -65,8 +67,9 @@ being duplicate placement, which SC-2 guards.
   in an output (the attic gate's all-claims breadth); the check binds to
   project-state claims only.
 - Unchanged behavior: the issue-record and spec-artifact operative-truth
-  duties (issues §6/§9, spec rule 6) keep their existing scope and
-  mechanics; this spec adds nothing to them.
+  duties (issues card §7's artifact-content-defect trigger / spec-staleness
+  class; spec card rule 6's operative-truth amendment duty) keep their
+  existing scope and mechanics; this spec adds nothing to them.
 - Unchanged behavior: spec/plan/approval pipeline gates and evidence
   instruments are unaffected.
 
@@ -101,7 +104,7 @@ cycle cards) over a new card, per the `skill-creator` admission gate.
 ## Documentation sources
 
 - Attic directive: `attic/guidelines/065-verification-honesty.md` @ `main` (Pre-Response Factual Claim Gate)
-- Live-deck operative-truth provisions (scope evidence): `skills/issues/SKILL.md` §6/§9, `skills/spec/SKILL.md` rule 6
+- Live-deck operative-truth provisions (scope evidence): `skills/issues/SKILL.md` §7 (artifact-content-defect trigger / spec-staleness class), `skills/spec/SKILL.md` rule 6 (operative-truth amendment duty, lines 157–226 span; duty at line 195)
 - Deck-content change governance: `skills/skill-creator` (admission gate, placement)
 
 🤖 Co-authored with AI: OpenCode (GLM-5.3-Flash)

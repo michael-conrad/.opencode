@@ -37,8 +37,9 @@ in the deck's store.
   in an output (the attic gate's all-claims breadth); the check binds to
   project-state claims only.
 - Unchanged behavior: the issue-record and spec-artifact operative-truth
-  duties (issues §6/§9, spec rule 6) keep their existing scope and
-  mechanics; this spec adds nothing to them.
+  duties (issues card §7's artifact-content-defect trigger / spec-staleness
+  class; spec card rule 6's operative-truth amendment duty) keep their
+  existing scope and mechanics; this spec adds nothing to them.
 - Unchanged behavior: spec/plan/approval pipeline gates and evidence
   instruments are unaffected.
 
