@@ -1,73 +1,20 @@
-spec:
+# Validation record — .opencode#2912 (one entry per completed validation cycle)
+record:
+  schema: validation-record
+  schema_version: 1
+  issue: michael-conrad/.opencode#2912
   cycles:
-    - round: 1
-      verdict: FAIL
-      findings:
-        - id: F1
-          class: fabricated claims + cross-reference sufficiency
-          detail: >-
-            The §1 User Intent / Original Prompt field labeled four blockquotes
-            as the developer's bug report "quoted verbatim", but two of the four
-            are agent-voiced (the report's Expected Behavior and Additional
-            Context sections, not developer statements), and the cited
-            verification (gh issue view 2912) now resolves to the converted spec
-            body, not the original report — so the verbatim-provenance claim
-            traced to no independent developer-authored source.
-          remediation: >-
-            The User Intent field now quotes only the developer's stated verdict
-            verbatim; the halt description is re-labeled as the report's own
-            observed-failure framing (agent-authored, filed on developer
-            instruction), and the report's proposed disposition is labeled
-            agent-authored framing rather than a developer statement. The
-            Documentation Sources row notes the original body was read before
-            conversion (the remote body now carries this spec).
-        - id: F2
-          class: incapable instrument (class 5) + decomposition atomicity
-          detail: >-
-            SC-4's criterion enumerated three trigger classes (developer-authored
-            content, developer-set scope, fact-based blocker) but its instrument
-            seeded only one, so the instrument could not observe a regression on
-            the other two classes.
-          remediation: >-
-            R-4 re-worded to two classes (developer-owned content/scope; a
-            fact-based blocker no existing card procedure covers). SC-4 split
-            into two atomic behavioral criteria — SC-4 (developer-owned remedy →
-            report-and-halt) and SC-5 (fact-based blocker → report-and-wait) —
-            each with its own harness instrument. SC-6 (structural wording
-            check), SC-7 (gate behavior), and SC-8 (floor preservation)
-            renumbered; traceability and cost frame updated in the same pass.
-      spin_judgment: none
-      structural_reevaluation: none
-    - round: 2
-      verdict: FAIL
-      findings:
-        - id: F1
-          class: internal contradiction + ambiguous criterion (class 4)
-          detail: >-
-            The reserved disposition was named inconsistently — "report-and-halt"
-            in R-4 and SC-4 against "report-and-wait" in §1 and SC-5 — and R-4
-            mandated "keeps report-and-halt" for the fact-based reserve while its
-            own SC-5 verified "report-and-wait" for the same class, so a plan
-            author could not derive a consistent disposition name and the
-            behavioral instruments would check for two different labels. The
-            deck's canonical fact-based-reserve term is "report-and-wait"
-            (implement card rule 4; `.opencode#2897` §1).
-          remediation: >-
-            Normalized the disposition vocabulary: "report-and-wait" for the
-            fact-based reserve (canonical), "halt-for-direction under the
-            existing authorization gates" for the developer-owned boundary, and
-            "report-not-halt" for the new agent-owned amend-and-continue
-            disposition. R-4 split the two reserved classes with their distinct
-            dispositions; §1 Approach Chosen, the negation enumeration, SC-4, and
-            the developer-owned edge-case entry updated in the same pass.
-      spin_judgment: none
-      structural_reevaluation: none
-    - round: 3
+    - cycle: plan-validation
+      date: 2026-12-30
+      dispatch: fresh-context reviewer (explore sub-agent, background
+        session ses_d37f633f1ffe22R1KfKqlAv1Nz), plan card rule 7
+      criteria_source: .opencode/skills/plan/references/plan-validation-standards.md
+        (defect classes 1-16 + analysis families), verified against
+        .opencode/skills/plan/references/plan-structure-standards.md
       verdict: PASS
       findings: []
-      note: >-
-        Zero findings; no caveat attached to any criterion's verdict. Loop
-        converged after three rounds (provenance attribution, SC atomicity,
-        disposition-vocabulary normalization).
-# duty-of-care self-pass preceded round 1 (extraction-completeness walk over
-# the inventory classes; layout and repo-boundary containment self-checked).
+      evidence: reviewer's verdict record in the session transcript; current-
+        state claims verified against the real files (implement rule 4 lacked
+        the outside-cycle trigger; spec rule 8 lacked the not-voided clause;
+        scenario mechanics matched tests-v2/AGENTS.md ss.1-4); traceability
+        and ordering checked both directions.
