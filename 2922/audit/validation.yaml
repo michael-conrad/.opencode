@@ -1,0 +1,21 @@
+spec:
+  cycles:
+    - round: 1
+      date: "2026-12-30"
+      reviewer: >-
+        fresh-context validation dispatch (single reviewer, spec card rule 7)
+      verdict: PASS
+      findings: []
+      negative_space:
+        negation: "yes"
+        preservation: "yes"
+      repo_boundary:
+        scope_containment: "yes"
+        home_containment: "yes"
+      adjudicated: >-
+        defect classes 1 through 11 and the analysis families (traceability
+        both directions, causal sufficiency, problem fit, fabricated claims,
+        internal contradiction, escape hatches, gap analysis, scope
+        narrowness, cross-reference sufficiency, decomposition, safety) all
+        adjudicated; zero findings and zero preferences; classes 10 and 11
+        judged not applicable and conforming respectively
