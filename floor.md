@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832; hosted-remote origin mandate, .opencode#2887; card-loading obligation + absent-channel fallback + near-token detection routing, .opencode#2919 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832; hosted-remote origin mandate, .opencode#2887; card-loading obligation + absent-channel fallback + near-token detection routing, .opencode#2919; remote-host privilege/change-staging fence in target-entity scoping, .opencode#2922 -->
 
 # Agent Floor
 
@@ -187,7 +187,21 @@ it is never root-bound, never re-routed to another repository's store or
 tracker on the deck's own initiative, and never halted as ambiguity; root
 binding applies only when the developer-supplied reference is bare. Remote API
 contact (fetch, push, merge against upstream, host API
-calls) is an authorization-gated surface distinct from local operations. An
+calls) is an authorization-gated surface distinct from local operations. So is
+the host-shell surface it stops short of: on a host other than the session's
+own workspace machine, executing any privileged command (`sudo`, `su`, or
+equivalent privilege escalation, including a probe gauging the ability to
+change the host, regardless of the command's read-only effect) and executing,
+staging, scheduling, or taking any step toward executing state-changing
+commands (package operations, configuration edits, service or reboot actions)
+SHALL proceed only under explicit developer instruction. A request asking
+what to run to fix something on such a host — through ssh or any remote
+shell — authorizes read-only diagnosis on that host and the written answer;
+the written answer carries the command list and is never staging, and
+reporting a permission blocker as an execution precondition is staging. A
+developer utterance that explicitly names the act — instructing the agent to
+run named commands on the named host — keeps its existing authorization; the
+fence requires no re-asking there. An
 ambiguous scope word ("all", "everything") halts for an open-ended
 clarification request when the target set is not already fixed by session
 context — session-init data (an enumerated worktree map or repo table) and an
