@@ -18,3 +18,17 @@ record:
         the outside-cycle trigger; spec rule 8 lacked the not-voided clause;
         scenario mechanics matched tests-v2/AGENTS.md ss.1-4); traceability
         and ordering checked both directions.
+    - cycle: verify-pass
+      date: 2026-12-30
+      dispatch: fresh-context reviewer (general sub-agent, background session
+        ses_d3706e024ffenl4nOttbAZwbpg), verify card rule 1
+      criteria_source: spec SC-1..SC-8 read verbatim from the store
+      verdict: PASS
+      findings: []
+      evidence: verdict record at
+        tmp/issue-2912/artifacts/verify-verdict-20261230170621.yaml;
+        receipts re-executed by the reviewer (floor byte-identity sha256
+        5bdf73df..., card reads, v2rows scope check); suite re-executed
+        280 passed / 8 deselected; behavioral verdicts consumed from the
+        harness artifacts + clean-room evaluations (SC-1/4/5/7 PASS); no
+        missing spec-required surface; no deliverable outside the spec.
