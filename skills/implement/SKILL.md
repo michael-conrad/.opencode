@@ -2,12 +2,12 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; deferred-without-follow-up ≡ discarded ≡ lost, .opencode#2845; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832; agent-authored amend-and-continue carve-out + fact-based reserve + bounded narration, .opencode#2897
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; deferred-without-follow-up ≡ discarded ≡ lost, .opencode#2845; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832; agent-authored amend-and-continue carve-out + fact-based reserve + bounded narration, .opencode#2897; outside-cycle premise-invalidation trigger + report-not-halt disposition, .opencode#2912
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784; producer-side behavioral-evidence scope-match, .opencode#2793; full-path complement + allocation-card citation, .opencode#2832 -->
+<!-- Provenance: AI-authored, .opencode#2490; #582 yaml-contract-format convention; #2550 SC-fidelity mandate; #2557 language/tool call out; #2551 consumables effort bound, fabricated-tests offender classes, narration-to-deliverable bound; test-quality + reverse drift, .opencode#2601; short-path inline default, .opencode#2645; docs-currentness pointer, .opencode#2670; blocker-first spec/plan re-evaluation ordering, .opencode#2784; producer-side behavioral-evidence scope-match, .opencode#2793; full-path complement + allocation-card citation, .opencode#2832; outside-cycle premise-invalidation trigger + report-not-halt disposition, .opencode#2912 -->
 
 # implement — executing the work
 
@@ -59,6 +59,32 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
    settled (developer directive, 2026-10-30: agents were skipping needed
    spec and plan revisions during implementation cycles; recurrence
    2026-11-29, .opencode#2784).
+   **Outside-cycle trigger (premise invalidation at cycle entry):** the
+   re-evaluation pass also runs before any halt when the discovery happens
+   outside an implementation cycle — at cycle entry, including at
+   implementation-entry after a terminal-stage approval — as an
+   artifact-premise invalidation: the governing spec's or plan's load-bearing
+   premise invalidated by external facts observed in the target state (an
+   upstream repository change, a relocated dependency, an advanced pinned
+   revision). The trigger enters the same re-evaluation → revision →
+   continue path — the agent re-adjudicates the spec and plan in place
+   under the owning cards' revision rules, records the discovery and the
+   amendment (or the reasoned no-revision verdict), and continues against
+   the amended artifacts; it never treats the invalidated premise as
+   voiding the standing token. **Report-not-halt:** when the invalidation's
+   remedy is an amendment to an agent-authored or agent-managed artifact,
+   the disposition is report-not-halt — the agent amends the artifact in
+   place, continues, and reports the amended artifact; the machinery never
+   halts with an open-ended clarification and never re-asks a stage the
+   terminal-stage token already authorized (an already-issued approval is
+   not voided by the discovery — Read [the spec skill](../spec/SKILL.md)
+   rule 8). The fact-based reserve and the developer-authored boundary are
+   unchanged under this trigger: a remedy touching developer-owned content
+   or scope proceeds only under the existing authorization gates, and a
+   fact-based blocker no existing card procedure covers keeps
+   report-and-wait (observed defect, .opencode#2912: an agent halted an
+   approved-for-implementation cycle entry on a fabricated
+   re-authorization gate the deck does not contain).
    **Agent-authored artifact carve-out (amend-and-continue default):** the
    re-evaluation pass distinguishes process artifacts the agent authored or
    manages within the current work's surface — the work's own spec content
