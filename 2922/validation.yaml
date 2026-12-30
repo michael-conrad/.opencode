@@ -29,3 +29,11 @@ fat_self_conflict_verdict: no slimming required; no self-conflicts found; net
 cross_concern_stacking: single delta hunks; SC-number references elsewhere in
   the deck unaffected; no stacking order constraints
 plan_side: plan items 2 and 3 (behavioral) amended identically in place
+impl-evidence:
+  - item: 1 (floor.md fence passage)
+    date: "2026-12-30"
+    commit: af74eb8b (feature/2914-operative-truth-and-host-fence)
+    instrument: SC-5 diff check (0 removed lines touching the remote-API-contact sentence); SC-6 bounded read (passage in target-entity scoping); SC-7 added-line scan (0 repo/path/hostname matches in rule text — sole provenance-number hit is R-8's own requirement); SC-8 provenance read (opencode#2922 present); reference-integrity PASS (85 files)
+  - item: 2 (SC-1..3) + item 3 (SC-4)
+    date: "2026-12-30"
+    instrument: tier-1 clean-room dispatch, verdict PASS on SC-1, SC-2, SC-3, SC-4 + SC-5 guard, zero findings; evidence persisted at .issues/2922/audit/tier1-dispatch-verdict.yaml (store commit 901e7d76e)
