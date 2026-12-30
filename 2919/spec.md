@@ -242,6 +242,4 @@ Behavior-space negation enumeration (standard §3 duty):
 ## 10. Completion gate
 
 Every success criterion SC-1 through SC-5 passes before the deliverable is
-complete; partial implementation is not permitted. The spec stage's approval
-is the developer's token naming this record; the plan stage follows under its
-own authorization.
+complete; partial implementation is not permitted.
