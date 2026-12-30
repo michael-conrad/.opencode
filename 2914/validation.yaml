@@ -1,0 +1,8 @@
+kind: triage
+date: "2026-12-30"
+verdict: actionable-work — converted in place to governing spec (work-entry conversion, issues card §5)
+grounds:
+  freshness_gate: ran — root repo pulled to remote main 75ff72f04f; submodule .opencode checkout synced to its own remote trunk tip e06fbea3ab (HEAD == origin/main); no gitlink drift; verdict rendered against post-sync state
+  regression_confirmed: directive existed as attic/guidelines/065-verification-honesty.md (Pre-Response Factual Claim Gate, assertion about code/system state requires a verifying tool call); moved to attic with no live successor by commit 6dbac1aed (.opencode#2490 stage 1); live main ~e06fbea3ab has no card or floor provision governing narrative project-state claims in chat
+  comment_currency: remote comment set read before conversion — zero comments (gh API, 2026-12-30)
+  search_before_filing: store + tracker searched 2026-12-30; matches (.issues/92, 1275, 1277) are closed old-deck records on retired surfaces; no open governing spec — conversion proceeds in place on #2914
