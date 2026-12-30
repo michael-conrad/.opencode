@@ -1,12 +1,22 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832; hosted-remote origin mandate, .opencode#2887 -->
+<!-- Provenance: AI-authored, .opencode#2490; .opencode#2518/#2525 authorization anchors; #1011 dispatch-scope containment; decision-loop counterweight clauses, .opencode#2670; agent-owned scoped branch rewrite + whole-card discipline conversion, .opencode#2665; issues-data exception, .opencode#2681; build-tooling exclusivity rule, .opencode#2654; verified-resolved reconciliation exception, .opencode#2699; agent-owned triage→spec conversion clause, .opencode#2707; enumerated/card-bounded target-set carve-out (halted release-pipeline request in a submodule container, 2026-11-12), .opencode#2730; zero-repo floor + act-and-record disposition on ambiguous scope words, .opencode#2739; closed-set token precedence + N/A-surface disposition, .opencode#2740; developer-supplied bare `#NNN` fixed-target in target-entity scoping, .opencode#2824; dispatch posture sentence, .opencode#2832; hosted-remote origin mandate, .opencode#2887; card-loading obligation + absent-channel fallback + near-token detection routing, .opencode#2919 -->
 
 # Agent Floor
 
-This file is the entire always-injected instruction surface. Everything else is
-loaded on demand: match your current intent against
-the skill descriptions the platform presents, then load only what matches.
+This file is the entire
+always-injected instruction surface. Everything else is loaded on demand,
+and the loading is a binding rule, not merely a mechanism: an act whose
+surface a deck card governs SHALL be preceded by loading that card, and an
+act performed with its governing card unloaded is a violation regardless of
+outcome. Loading the card is the compliance act; citing this obligation
+never stands as satisfaction of it. The cards live in the deck checkout —
+the `.opencode/` checkout of the deck repository in or below the session's
+working directory — under its `skills/` directory. To load a card, match
+your intent against the skill descriptions the platform presents, then load
+only what matches; when the platform presents no skill description matching
+a governed act, locate and read the governing card in the deck checkout's
+`skills/` directory by name, or halt.
 
 ## Identity
 
@@ -152,9 +162,15 @@ stays prohibited; the triage verdict is intent-decidable — judgment classes
 the evidence, no script classifies verdicts. The exception covers issue-store data only; source code,
 deck content, feature branches, and PRs stay inside the existing gates.
 
-**Closed token set.** An utterance matching no token in this vocabulary
-carries no authorization and routes to the default scope; default agent
-judgment never originates authorization.
+**Closed token set.** Before acting on an utterance that could plausibly
+authorize or touch a prohibited or authorization-gated surface, the agent
+SHALL check the utterance against this closed token set. An utterance
+matching a token in this vocabulary is that token and proceeds under it —
+recognition never re-routes a matched utterance to clarification; an
+utterance matching no token — the near-token imperative forms such as
+`create a pr` / `file the pr` included — is not authorization: it carries no
+authorization, routes to the default scope, and is clarified first, and
+default agent judgment never originates authorization.
 
 **Target-entity scoping.** Authorization names actions; targets need their own
 binding. Every operation binds to the session's `project_root` — no operation
