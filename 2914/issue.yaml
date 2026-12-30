@@ -1,8 +1,8 @@
 title: '[SPEC] Project-state claims carry an operative-truth check'
 status: open
 labels:
-- needs-approval
+- spec
 body: ''
 created_at: '2026-12-30T14:02:12+00:00'
-updated_at: '2026-12-30T14:03:43+00:00'
+updated_at: '2026-12-30T14:04:49+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2914
