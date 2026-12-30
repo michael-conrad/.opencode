@@ -299,6 +299,34 @@ review, in every repository, on every platform — and the developer performs
 merges and merge approvals. These are structural boundaries: no developer
 utterance or authorization reaches them.
 
+## PR-creation gates (independent of card loading)
+
+The following PR-creation gates bind independently of card loading; the
+`git-workflow-pr` card carries the detailed procedure, and these floor
+sentences hold even when that card is never loaded. Parent-repo PR creation is
+blocked while any PR against a registered submodule of that parent is filed
+and unmerged on that submodule's tracker — one platform CLI check
+(`gh pr list` or its platform equivalent) per registered submodule tracker
+shows the pending state. PR creation carrying a submodule pointer bump
+is blocked until each recorded pointer SHA's hash-permanence tag — a tag whose
+commit or peel equals the recorded SHA — is verifiably on the submodule's
+remote (one `git ls-remote --tags` invocation). A parent-repo PR whose diff is
+exactly gitlink changes (submodule pointer bumps only) is forbidden; release
+PRs keep their existing exemption. PR creation in a repository other than the
+one the authorization named — or a second PR for one authorization scope —
+without a recorded developer statement naming head, base, and sequencing,
+blocks creation pending that raise. PR creation is blocked while the full test
+suite has not run green this session with captured output — red output blocks
+creation until every failure is remediated or dispositioned via a filed fix
+issue. PR creation is blocked while the fresh-context verify PASS is not
+recorded against the issue's spec — against the scope statement on the short
+path. The PR body carries the pull-request body contract's sections —
+Read [the git-workflow-pr card](skills/git-workflow-pr/SKILL.md) — the closing
+lines at the top, `## Summary`, `## Evidence`,
+`## Submodule bump` exactly when the PR carries pointer bumps, and
+`## Provenance`. After the PR create command succeeds, the filing agent polls
+the filed PR's merge state and reports the observed state to the developer.
+
 ## Deck governance
 
 **Deck-consumption boundary.** In a consuming-repo session, the `.opencode/`
