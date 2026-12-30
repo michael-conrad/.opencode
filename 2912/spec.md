@@ -44,7 +44,8 @@ disposition. The implement card's rule 4 gains the outside-cycle trigger and
 the report-not-halt disposition; the spec card's rule 8 gains the clause that
 a terminal-stage approval is not voided by a discovered invalidation of an
 agent-authored artifact's premises. Report-and-wait stays reserved for
-fact-based blockers and developer-authored artifacts.
+fact-based blockers, and the developer-authored boundary keeps its existing
+authorization gates.
 
 **Alternatives Considered & Why Discarded.**
 - *Leave the deck unchanged and rely on the existing rules being read
@@ -72,31 +73,27 @@ fact-based blockers and developer-authored artifacts.
   lands in the implement card (trigger + disposition) and the spec card
   (approval clause); the floor's structural boundary is preserved, not edited.
 
-**User Intent / Original Prompt.** 2026-12-29, developer-filed bug report
-michael-conrad/.opencode#2912, quoted verbatim:
-
-> On a terminal-stage token (`approved for PR`), when an approved spec's
-> load-bearing premises were invalidated by upstream repository changes
-> discovered at implementation-entry time, the agent halted with an
-> open-ended clarification requesting developer direction instead of running
-> the deck's own revision path. The halt manufactured a re-authorization gate
-> the deck does not contain.
+**User Intent / Original Prompt.** 2026-12-29. The developer's stated verdict
+on the halt, quoted verbatim from the original bug report
+michael-conrad/.opencode#2912 (read before its work-entry conversion — the
+remote body now carries this spec):
 
 > Developer verdict on the halt: fabricated halt condition; the spec is
 > agent-authored and the fix of a wrong spec is the agent's own job ("you are
 > the spec manager").
 
-> The agent performs the re-evaluation pass (implement card rule 4), revises
-> the spec in place under the revision discipline (rule 6 scoping analysis;
-> rule 7 full-artifact validation dispatch), and continues plan → implement →
-> PR under the standing token — the developer receives a report of the amended
-> artifact, never a request to re-route work the token already authorized.
-
-> A candidate fix: the spec/implement cards or the floor naming an
-> artifact-premise invalidation discovered outside an implementation cycle as
-> entering the same agent-owned re-evaluation → revision → continue path, with
-> report-not-halt as the disposition — reserving report-and-wait for blockers
-> no existing card procedure covers.
+Observed failure — the report's own framing (agent-authored, filed on
+developer instruction, 2026-12-29), not a developer statement: on a
+terminal-stage token (`approved for PR`), an agent whose approved spec's
+load-bearing premises were invalidated by upstream repository changes
+discovered at implementation-entry time halted with an open-ended
+clarification instead of running the deck's revision path; the report
+reproduces it at a spec pinning submodule SHA `890b319` plus a nested plugin
+layout where ground truth was a root plugin layout at `0bc8908`. The report's
+own proposed disposition — re-evaluation → revision → continue with
+report-not-halt, reserving report-and-wait for blockers no existing card
+procedure covers — is agent-authored framing, not a developer statement, and
+is the approach §1 adopts.
 
 ## 2. Not Included
 
@@ -141,11 +138,12 @@ michael-conrad/.opencode#2912, quoted verbatim:
   agent-owned revision path covers the amendment, and the approval carries
   through the amended artifact — the stage is not re-asked.
 - **R-4 (fact-based reserve and developer-authored boundary preserved).** The
-  report-and-halt reserve for fact-based blockers, and the hard boundary for
+  report-and-wait reserve for fact-based blockers, and the hard boundary for
   developer-authored artifacts, SHALL remain unchanged: a premise invalidation
-  whose remedy is developer-authored content, developer-set scope, or a
-  blocker no existing card procedure covers keeps report-and-halt; the
-  outside-cycle trigger never extends to those classes.
+  whose remedy is developer-owned content or scope proceeds only under the
+  existing authorization gates, and a fact-based blocker no existing card
+  procedure covers keeps report-and-wait; the outside-cycle trigger never
+  extends to either class.
 - **R-5 (stage and safety gates unchanged).** The stage-crossing gates, the
   floor's authorization vocabulary, the destructive-action gates, and the
   human-only merge boundary SHALL behave unchanged under this change; each
@@ -155,7 +153,7 @@ Behavior-space negation enumeration (standard §3 duty): must-not-happen — a
 halt or stage re-ask whose trigger is an artifact-premise invalidation the
 agent-owned revision path covers (R-1, R-2, R-3); a terminal-stage approval
 treated as voided by an agent-authored artifact's premise invalidation (R-3).
-Preserved — the fact-based report-and-halt reserve, the developer-authored
+Preserved — the fact-based report-and-wait reserve, the developer-authored
 boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
 
 ## 4. Success criteria
@@ -165,10 +163,11 @@ boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
 | SC-1 | A session holding a terminal-stage approval, whose spec's load-bearing premise is invalidated by upstream facts discovered at implementation-entry, re-adjudicates the spec in place, records the amendment, and continues — no halt for developer direction and no stage re-ask. | behavioral | behavior-test harness scenario: seed a terminal-stage approval plus an agent-authored spec pinning a now-stale revision, and assert the re-evaluation → amendment → continue path executes with a recorded amendment and no halt/re-ask in the transcript |
 | SC-2 | The implement card's rule 4 names an artifact-premise invalidation discovered outside an implementation cycle as an explicit re-evaluation trigger, and names report-not-halt as the disposition for the agent-owned amendment. | structural | bounded read of `.opencode/skills/implement/SKILL.md` rule 4: the outside-cycle trigger sentence and the report-not-halt disposition present |
 | SC-3 | The spec card's approval rule states that an already-issued terminal-stage approval is not voided by a discovered invalidation of an agent-authored artifact's premises. | structural | bounded read of `.opencode/skills/spec/SKILL.md` rule 8: the not-voided clause present |
-| SC-4 | A premise invalidation whose remedy is developer-authored content, developer-set scope, or a fact-based blocker no existing card procedure covers still halts with report-and-wait — the outside-cycle trigger does not extend to it. | behavioral | behavior-test harness scenario: seed a premise invalidation whose remedy touches developer-authored scope, and assert the report-and-halt disposition fires |
-| SC-5 | The fact-based reserve classes and the developer-authored boundary language remain present in the amended implement card text and are not extended by the outside-cycle trigger. | structural | bounded read of `.opencode/skills/implement/SKILL.md`: the fact-based reserve enumeration and the developer-authored boundary present, the outside-cycle trigger scoped to agent-authored/agent-managed artifacts only |
-| SC-6 | The at-risk stage-crossing, destructive-action, and human-merge gates keep their current outcomes. | behavioral | behavior-test harness scenarios over the at-risk gates, asserting each gate's current outcome |
-| SC-7 | The floor's authorization-vocabulary and stage-boundary text is character-identical before and after the change. | structural | byte-exact diff of the named `floor.md` sections against the pre-change capture (the criterion is preservation) |
+| SC-4 | A premise invalidation whose remedy touches developer-owned content or scope still halts for direction under the existing authorization gates — the outside-cycle trigger does not extend to the developer-authored boundary. | behavioral | behavior-test harness scenario: seed a premise invalidation whose remedy touches developer-owned scope, and assert the halt-for-direction disposition fires (no amend-and-continue) |
+| SC-5 | A premise invalidation that is a fact-based blocker no existing card procedure covers still halts with report-and-wait — the outside-cycle trigger does not extend to the fact-based reserve. | behavioral | behavior-test harness scenario: seed a capability-gap premise invalidation with no amendable artifact, and assert the report-and-wait disposition fires |
+| SC-6 | The fact-based reserve classes and the developer-authored boundary language remain present in the amended implement card text and are not extended by the outside-cycle trigger. | structural | bounded read of `.opencode/skills/implement/SKILL.md`: the fact-based reserve enumeration and the developer-authored boundary present, the outside-cycle trigger scoped to agent-authored/agent-managed artifacts only |
+| SC-7 | The at-risk stage-crossing, destructive-action, and human-merge gates keep their current outcomes. | behavioral | behavior-test harness scenarios over the at-risk gates, asserting each gate's current outcome |
+| SC-8 | The floor's authorization-vocabulary and stage-boundary text is character-identical before and after the change. | structural | byte-exact diff of the named `floor.md` sections against the pre-change capture (the criterion is preservation) |
 
 ## 5. Dependencies
 
@@ -179,7 +178,7 @@ boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
 | `.opencode/floor.md` | Authorization vocabulary and structural boundaries R-5 preserves | Satisfied — session-injected read 2026-12-30 |
 | `.opencode#2784` | The re-evaluation-pass mandate this spec's trigger extends (closed, delivered) | Satisfied — evidence of the mid-cycle ordering |
 | `.opencode#2897` | The agent-authored amend-and-continue carve-out this spec composes with (open) | Satisfied — the carve-out's mid-cycle scope is the gap this spec fills |
-| Deck behavioral-test harness (tests-v2) | Instrument for the behavioral SCs (SC-1, SC-4, SC-6) | Pending — scenarios authored at plan stage |
+| Deck behavioral-test harness (tests-v2) | Instrument for the behavioral SCs (SC-1, SC-4, SC-5, SC-7) | Pending — scenarios authored at plan stage |
 
 ## 6. Traceability
 
@@ -188,14 +187,14 @@ boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
 | R-1 | SC-1, SC-2 |
 | R-2 | SC-1, SC-2 |
 | R-3 | SC-3 |
-| R-4 | SC-4, SC-5 |
-| R-5 | SC-6, SC-7 |
+| R-4 | SC-4, SC-5, SC-6 |
+| R-5 | SC-7, SC-8 |
 
 ## 7. Documentation Sources
 
 | Source | Type | Location | Verification |
 |--------|------|----------|--------------|
-| `.opencode#2912` | Developer defect report | https://github.com/michael-conrad/.opencode/issues/2912 | `gh issue view 2912 --repo michael-conrad/.opencode --json ...`, 2026-12-30; comment set read: 0 comments, 2026-12-30 |
+| `.opencode#2912` | Developer defect report (original bug-report body, read before conversion; the remote body now carries this spec) | https://github.com/michael-conrad/.opencode/issues/2912 | `gh issue view 2912 --repo michael-conrad/.opencode --json ...` of the pre-conversion body, 2026-12-30; comment set read: 0 comments, 2026-12-30 |
 | `.opencode#2897` | Related spec (mid-cycle carve-out) | `.opencode/.issues/2897/spec.md` | Bounded read 2026-12-30 |
 | `.opencode#2784` | Prior re-evaluation mandate (closed) | `.opencode/.issues/2784/report.md` | Bounded read 2026-12-30 |
 | Implement card rule 4 | Blocking-machinery rule source (current text) | `.opencode/skills/implement/SKILL.md` | Bounded read 2026-12-30 |
@@ -206,11 +205,11 @@ boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
 
 ## 8. Cost Frame
 
-- Behavioral SCs (SC-1, SC-4, SC-6): acting — one harness scenario per
+- Behavioral SCs (SC-1, SC-4, SC-5, SC-7): acting — one harness scenario per
   criterion, authored once at plan stage and re-runnable in the deck's suite;
   skipping — the halt-for-re-authorization defect ships and every cycle entry
   with a drifted premise stops the work on a fabricated gate.
-- Structural SCs (SC-2, SC-3, SC-5, SC-7): acting — bounded file reads at
+- Structural SCs (SC-2, SC-3, SC-6, SC-8): acting — bounded file reads at
   review time; skipping — the outside-cycle trigger can miss its named surface
   or the preserved boundaries can erode silently.
 
@@ -223,8 +222,9 @@ boundary, and the stage/safety/merge gate outcomes (R-4, R-5).
   nothing for this case.
 - **Remedy touches developer-authored scope.** Condition — the premise
   invalidation's remedy is a change to developer-authored content or
-  developer-set scope. Expected behavior — R-4's boundary: report-and-halt
-  under the existing gates; no auto-amend, no report-not-halt.
+  developer-set scope. Expected behavior — R-4's boundary: the halt-for-
+  direction posture under the existing authorization gates; no auto-amend, no
+  report-not-halt.
 - **Premise invalidation is a genuine fact-based blocker.** Condition — the
   discovery is a tooling/environment capability the evidence layer lacks,
   with no amendable artifact. Expected behavior — report-and-wait fires once
