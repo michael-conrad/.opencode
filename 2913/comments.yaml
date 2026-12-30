@@ -3,10 +3,9 @@ comments:
   body: 'Implementation delivered 2026-12-30 under "approved for PR": plan authored
     (`.issues/2913/plan.md`, validation round-1 PASS ses_d384e6bd3ffeFGMXL1l0VBefn2),
     branch feature/2913-run-lifecycle-rules cut from trunk tip c91179b8, per-item
-    RED/GREEN cycles for SC-1..SC-7, verification PASS
-    (ses_d38461533ffeBkbdKI0FULbX2x, zero findings), suite green 280 passed /
-    8 deselected, SC-7 preservation instrument executed (one non-additive hunk:
-    the §10.1 directive sentence). PR filed: michael-conrad/.opencode#2924,
+    RED/GREEN cycles for SC-1..SC-7, verification PASS (ses_d38461533ffeBkbdKI0FULbX2x,
+    zero findings), suite green 280 passed / 8 deselected, SC-7 preservation instrument
+    executed (one non-additive hunk: the §10.1 directive sentence). PR filed: michael-conrad/.opencode#2924,
     observed MERGEABLE/CLEAN. Merge pending human gate.'
   timestamp: '2026-12-30T17:05:00+00:00'
 - type: internal
@@ -19,3 +18,9 @@ comments:
     round-4 PASS stands. Reconciliations: remote label needs-approval added; remote
     body rewritten from tool-current remote.md (EOF blank line is platform normalization).'
   timestamp: '2026-12-30T15:58:24+00:00'
+- type: internal
+  body: 'Cleanup 2026-12-30: merge verified via API (merged 2026-12-30T16:59:27Z,
+    mergeCommit e3310d77); closing-keyword closure verified remotely via API; feature/2913-run-lifecycle-rules
+    deleted locally and on origin; deck trunk synced to e3310d77. Tag backstop: no
+    submodule pointer recorded by the branch — none required.'
+  timestamp: '2026-12-30T17:04:01+00:00'
