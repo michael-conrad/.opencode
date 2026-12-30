@@ -1,6 +1,6 @@
 ---
 name: issues
-description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket. Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, the comment gate (a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, evaluated before the agent commits to posting), and comment currency (rule 9): read a record's remote comment set before acting on the record."
+description: "Load when creating, reading, updating, commenting on, linking, or closing any issue — local .issues/ stores, GitHub, or GitBucket, and before asserting or being asked about the state of tracked work (has work started / completed / what is next: rule 10's operative-truth check runs a real-state check before the claim). Covers qualified issue names, platform routing via the authenticated CLIs, the local-issues tool, the comment gate (a remote comment is posted only when the correspondence card's channel rule qualifies it as a stakeholder notice, evaluated before the agent commits to posting), and comment currency (rule 9): read a record's remote comment set before acting on the record."
 license: MIT
 provenance: AI-authored, .opencode#2490; tooling contract consolidated per .opencode#2543; .opencode#2382; recomposition protocol, .opencode#2661; search-before-filing mandate in §5 work-entry conversion, .opencode#2756; post-create reconciliation route, .opencode#2331; delivered-target naming gate + reopen authority, .opencode#2797; bare-number root binding (developer-supplied) in §1, .opencode#2824; comment currency, .opencode#2850
 ---
@@ -397,6 +397,20 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    not treat its last-known set as current for a significant action, and a
    persistent outage blocking the work follows the deck's
    report-with-evidence-and-halt posture.
+
+10. **Operative-truth check on project-state claims.** Before a session
+   asserts a project-state claim — that named work has or has not started,
+   completed, or is "next" in a tracked pipeline (roadmaps, milestone tables,
+   per-issue `status:` fields, release plans) — the session runs at least one
+   operative-truth check against real state (git history, source or directory
+   inspection, build output) and either corroborates the tracked metadata or
+   reports the divergence. Tracked metadata (`status:` fields, roadmap
+   tables) is an input to that check, never the claim itself — a stale
+   `status:` field is not session ground truth. The check binds to
+   project-state claims only: it governs the work-state narrative class, not
+   every factual sentence an output carries, and it adds nothing to the
+   record-scoped operative-truth duties this card's §7 and the spec card's
+   rule 6 already own.
 
 ## local-issues operating contract
 
