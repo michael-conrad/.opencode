@@ -171,10 +171,12 @@ body: "## 1. Intent and Executive Summary\n\n**Problem Statement**\n\nThe deck's
   \ inform7 ticket reference, no incident narrative), and the tracker records — this\
   \ record and `.opencode#2918` — still carry the incident evidence citations. | structural\
   \ | Grep `floor.md` at the change tip for the named identifiers and narrative telltales\
-  \ — absent; bounded read of the store records' evidence citations — present. |\n\
-  \n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2919/\n\
+  \ — absent; bounded read of this record's store citations (`.opencode/.issues/2919/`)\
+  \ — present; bounded `gh` read of `.opencode#2918`'s remote tracker record — its\
+  \ Incident evidence section present (the record is tracker-only: no store folder).\
+  \ |\n\n> Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2919/\n\
   > Artifacts pointer (AI-facing, branch-relative): `2919/` on the `issues-data` branch.\n"
 created_at: '2026-12-30T04:38:11+00:00'
-updated_at: '2026-12-30T04:46:25+00:00'
+updated_at: '2026-12-30T05:00:24+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2919
 phase: spec
