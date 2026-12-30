@@ -1,10 +1,13 @@
 title: Harness GitBucket provisioning persists forge data across container rebuilds
   - stale forge state reaches runs believing the forge fresh
-status: open
+status: closed
 labels:
-- needs-approval
+
 - bug
 body: ''
 created_at: '2026-12-30T01:01:09+00:00'
+closed_at: '2026-12-30T03:22:58+00:00'
+closed_by_pr: 2917
+closed_by_merge_commit: 8efff8badc064157aba96d582ee49498b841def6
 updated_at: '2026-12-30T01:01:11+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2915
