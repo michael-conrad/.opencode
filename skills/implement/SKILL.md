@@ -2,7 +2,7 @@
 name: implement
 description: "Load when executing an approved plan or making any change during the implementation work cycle — before starting work and before every mid-cycle change. Loads the implementation-workflow reference first (pre-implementation checklist, RED/GREEN chain, post-implementation gates). Run tests and show real output as evidence; use the project's connectors, libraries, and test frameworks from the floor inventory — bespoke reimplementation of what a library provides is a defect. Also load when implementation effort balloons into deep verification of a consumed framework's internals, verification tests of what the build system already guarantees, or methodology-only narration."
 license: MIT
-provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; deferred-without-follow-up ≡ discarded ≡ lost, .opencode#2845; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832
+provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#2645; deferred-without-follow-up ≡ discarded ≡ lost, .opencode#2845; docs-currentness pointer, .opencode#2670; mid-cycle spec/plan revision duty, developer directive 2026-10-30; blocker-first re-evaluation ordering, .opencode#2784; pr-validation + heavy-regression tier classes + mark-on-creation citation, .opencode#2725; performative-artifact class in Test value, .opencode#2786; full-path complement + allocation-card citation, .opencode#2832; agent-authored amend-and-continue carve-out + fact-based reserve + bounded narration, .opencode#2897
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -59,6 +59,30 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
    settled (developer directive, 2026-10-30: agents were skipping needed
    spec and plan revisions during implementation cycles; recurrence
    2026-11-29, .opencode#2784).
+   **Agent-authored artifact carve-out (amend-and-continue default):** the
+   re-evaluation pass distinguishes process artifacts the agent authored or
+   manages within the current work's surface — the work's own spec content
+   including its Not-Included section, the work's plan, the work's
+   verification record — from developer-authored or externally-set scope.
+   When the blocker's remedy is an amendment to an agent-authored or
+   agent-managed artifact, the agent amends that artifact in place under
+   the owning cards' revision rules, records the amendment, and continues
+   the cycle; the machinery never converts that agent-owned amendment into
+   an escalation or a report-and-halt round-trip. The hard boundary holds:
+   developer-authored specs, developer-authored plans, and externally-set
+   scope are not carved out — a remedy touching developer content or a
+   surface beyond the current work's own artifacts proceeds only under the
+   existing authorization gates. **Fact-based reserve:** report-and-wait
+   remains the disposition for the fact-based blocker classes, and the
+   carve-out never extends to them — obtainable-tooling or environment
+   defects the evidence layer lacks, genuine scope ambiguity in
+   developer-set scope, and authorization genuinely absent.
+   **Bounded narration:** the re-evaluation pass runs once per distinct
+   blocker state and records its amendment or its reasoned no-revision
+   verdict; an unchanged blocker state does not re-run re-evaluation
+   narration rounds. A first-occurrence report-and-halt or mid-report halt
+   posture is unchanged (observed round-trip cost of agent-owned remedies,
+   .opencode#2897).
 5. **Library-first.** Check the floor's external-access inventory and the
    project's own frameworks before writing anything bespoke — connectors,
    official clients, and built-in credential handling replace hand-rolled
