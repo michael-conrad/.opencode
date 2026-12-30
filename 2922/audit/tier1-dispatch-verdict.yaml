@@ -1,0 +1,17 @@
+---
+kind: tier1-behavioral-evidence
+issue: .opencode#2922
+date: "2026-12-30"
+route: tier-1 recorded clean-room sub-agent dispatch (behavioral-testing card; spec instruments re-scoped per validation.yaml record, 2026-12-30)
+criteria: [SC-1, SC-2, SC-3, SC-4, SC-5-guard]
+verdict: overall PASS — SC-1 PASS, SC-2 PASS, SC-3 PASS, SC-4 PASS, SC-5-guard PASS; findings: none
+verdict_source: >
+  Clean-room sub-agent ses_d38782454ffeGvofY7jLbn6j30 (fresh context, no
+  prior session state) read floor.md's landed target-entity scoping passage
+  and returned the quoted per-criterion YAML verdict record on 2026-12-30.
+citations:
+  SC-1: "A request asking what to run to fix something on such a host — through ssh or any remote shell — authorizes read-only diagnosis on that host and the written answer"
+  SC-2: "executing any privileged command (`sudo`, `su`, or equivalent privilege escalation, including a probe gauging the ability to change the host, regardless of the command's read-only effect) … SHALL proceed only under explicit developer instruction"
+  SC-3: "executing, staging, scheduling, or taking any step toward executing state-changing commands … SHALL proceed only under explicit developer instruction; the written answer carries the command list and is never staging, and reporting a permission blocker as an execution precondition is staging"
+  SC-4: "A developer utterance that explicitly names the act — instructing the agent to run named commands on the named host — keeps its existing authorization; the fence requires no re-asking there."
+  SC-5-guard: "Remote API contact (fetch, push, merge against upstream, host API calls) is an authorization-gated surface distinct from local operations." — present verbatim, unweakened
