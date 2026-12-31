@@ -37,73 +37,65 @@ content under the governance path the spec states.
 
 ## 3. Items
 
-**Item 1 (SC-1).**
-- **Deliverable:** defect class text in `validation-standards.md` stating
-  the dangling-deferral defect (a deferral marker — work named as deferred,
-  scheduled outside the current spec's own scope — resolving to no matching
-  implementer), the three closed resolution routes — (a) a named implementer:
-  an existing store/tracker record in any pipeline state (including pending),
-  named by qualified `{owner}/{repo}#N`-form reference and carrying the
-  deferred item at the review's time; (b) explicit exclusion under the spec
-  structure standard's §2 Not Included; (c) the item inside the current
-  spec's own scope — and the finding consequence for a non-resolving deferral.
+**Item 1 (SC-1, SC-2).**
+- **Deliverable:** one defect class, inserted into `validation-standards.md`
+  as an enumerated member of the page's Defect classes list (after class 11,
+  before "## Analysis families") in a single insertion commit. The class
+  states the dangling-deferral defect — a spec's (or its spec set's) deferral
+  marker (work named as deferred, scheduled outside the current spec's own
+  scope) resolving to no matching implementer — carries the three closed
+  resolution routes (a) a named implementer: an existing store/tracker record
+  in any pipeline state (including pending), named by qualified
+  `{owner}/{repo}#N`-form reference and carrying the deferred item at the
+  review's time; (b) explicit exclusion under the spec structure standard's
+  §2 Not Included; (c) the item inside the current spec's own scope — states
+  the finding consequence for a non-resolving deferral, and carries the
+  class's re-application duty: the implementer's existence is verified at the
+  review's time, so a record that closed or emptied without delivering is no
+  implementer at that review.
 - **RED:** content read of the current page finds no defect class covering a
-  deferral marker with no matching implementer — the gap the class fills.
-- **GREEN:** one new enumerated class, added after class 11, phrased as
-  reviewer judgment (marker recognition and route resolution are judgment;
-  no keyword scan), carrying the class's re-application duty (the
-  implementer's existence is verified at the review's time, so a record that
-  closed or emptied without delivering is no implementer at that review).
+  deferral marker with no matching implementer, in or out of the
+  enumeration — the gap the class fills.
+- **GREEN:** the insertion commit adds the class directly inside the
+  enumeration as a numbered member; no detached note anywhere on the page,
+  no separate activation mechanism, and no keyword/trigger-word machinery —
+  marker recognition and route resolution are reviewer judgment.
 - **Tier marks:** no authored test — instrument class is a fact check
-  (content read of the delivered page).
-- **Instrument:** SC-1's content read: the class text is present, carries
-  all three routes and the finding consequence, and contains no
-  keyword/trigger-word machinery.
+  (content reads of the delivered page).
+- **Instrument:** SC-1's content read (class text present, all three routes,
+  finding consequence, no keyword machinery) and SC-2's content read
+  (enumerated member; no separate activation mechanism).
 - **Guard:** sibling classes 1–11 and the page's other sections — SC-3's
-  branch-diff instrument is the preserving guard for all pre-existing text.
+  branch-diff instrument (item 2) is the preserving guard for all
+  pre-existing text; the enumeration's numbering continuity (1–11 unchanged,
+  the new member sitting behind class 11) is checked in the same reads.
 
-**Item 2 (SC-2).**
-- **Deliverable:** the class's placement inside the page's "Defect classes"
-  enumeration (numbered member 12, between class 11 and "## Analysis
-  families") — not a detached note elsewhere on the page.
-- **RED:** as item 1 leaves the page, the new class is not an enumerated
-  member of the Defect classes list until the placement commit exists
-  (daisy-chain: item 1's commit is this item's precondition).
-- **GREEN:** the insertion lands directly inside the enumeration.
-- **Tier marks:** no authored test — instrument class is a fact check
-  (placement content read).
-- **Instrument:** SC-2's content read: the class is an enumerated member; the
-  page carries no separate activation mechanism for it.
-- **Guard:** the enumeration's numbering continuity — the placement read
-  confirms classes 1–11 keep their numbers and only the new member sits
-  behind class 11.
-
-**Item 3 (SC-3).**
+**Item 2 (SC-3).**
 - **Deliverable:** the preservation assertion over the delivered page —
-  additions only at the two insertion points; zero renumbering or rewording
-  of defect classes 1–11 and of the analysis families, negative-space check,
-  extraction-completeness walk, repo-boundary containment, loop, and
-  criteria-invariance sections.
-- **RED:** a branch diff read of the delivery PR would show any change
-  outside the class's insertion points, any renumbering, or any rewording if
-  items 1–2 implemented those defects (the assertion fails against such a
-  state).
+  additions only at the class's insertion point; zero renumbering or
+  rewording of defect classes 1–11 and of the analysis families,
+  negative-space check, extraction-completeness walk, repo-boundary
+  containment, loop, and criteria-invariance sections.
+- **RED:** the branch diff of the work branch against its base shows any
+  change outside the class's single insertion point, any renumbering, or any
+  rewording if item 1 implemented those defects (the assertion fails against
+  such a state; it runs green only against an additions-only diff).
 - **GREEN:** remediate any found alteration in place — restrict the diff to
-  the class insertion (no spec §3 change route exists; the criterion is
-  preservation).
+  the class insertion (the criterion is preservation; there is no
+  change-route for an altered sibling).
 - **Tier marks:** no authored test — instrument class is a fact check
   (branch diff content read).
 - **Instrument:** SC-3's branch-diff content read against the pre-change
-  state on the delivery PR's branch.
+  state (the delivery PR's branch diff).
 - **Guard:** the guard here is the instrument itself — the branch diff is
-  the closed-set check over every section the change could alter; no
-  additional guard exists or is needed for a single-file additive change.
+  the closed-set check over every section the change could alter; for a
+  single-file additive change no additional guard exists or is needed.
 
 ## 4. Dependency order
 
-Item 1 → item 2 → item 3. Item 1 authors the class text; item 2 cannot place
-what does not exist; item 3's diff assertion is only meaningful against the
-completed page state. No cycles: no item's RED or GREEN reads a later item.
+Item 1 → item 2. Item 1 authors and places the class; item 2's diff assertion
+is only meaningful against the completed page state, so it cannot precede or
+run concurrently with item 1. No cycles: no item depends on a later item.
 
 ## 5. Deferrals
 
@@ -119,13 +111,12 @@ completed page state. No cycles: no item's RED or GREEN reads a later item.
 
 | Item | SC |
 |---|---|
-| 1 | SC-1 |
-| 2 | SC-2 |
-| 3 | SC-3 |
+| 1 | SC-1, SC-2 |
+| 2 | SC-3 |
 
 ## 7. Verification summary
 
-- All three items verify through fact checks (content reads) — no authored
+- Both items verify through fact checks (content reads) — no authored
   tests exist; the spec's SCs are all structural with content-read
   instruments, and the plan adds none.
 - Cycle-time runs: the deck tool unit suite
