@@ -1,4 +1,41 @@
 spec:
+  revision:
+    date: '2026-12-30'
+    trigger: >-
+      developer-directed revision — the filing-seam reconciliation with
+      part 1 (.opencode#2909 R-6): part 1's dead-end carve-out files
+      modernization-needed findings through this part's R-2 light-filing
+      disposition, one machinery, no double-filing.
+    scoping_verdict:
+      verdict: targeted-delta
+      grounds: >-
+        the revision touches three bounded passages only — the provenance
+        comment, the §5 Dependencies row for .opencode#2909, and one §9
+        edge-case row — and their enumerated consumers. No requirement,
+        success criterion, or traceability row changes; the restatement
+        requires no layout restructuring beyond the touched passages.
+      consumers_enumerated:
+        - 'provenance comment (2026-12-30 revision note)'
+        - '§5 Dependencies — the .opencode#2909 row relationship field'
+        - '§9 Edge Cases — one added row (modernization dead-end routes through R-2)'
+        - '§6 Traceability — unchanged (the added edge case cites R-2 and .opencode#2909 R-6, both already present)'
+        - '§7 Documentation Sources — the .opencode#2909 row (round-2 finding: this consumer was missing from the first enumeration; its verification must cover the R-6 read the filing seam depends on)'
+    fat_selfconflict_reevaluation:
+      verdict: >-
+        net addition of one edge-case row and one provenance comment plus
+        a Dependencies-row expansion; no self-conflict — the added row
+        cites R-2 (already present) and .opencode#2909 R-6 (the sibling
+        part's requirement), and introduces no second filing mechanism.
+    cross_concern_stacking:
+      conflicts_created: none
+      conflicts_resolved: >-
+        the two parts' filing duties now share one machinery — part 1's
+        dead-end filing points at this part's R-2 disposition; no
+        double-filing.
+      required_order: >-
+        none beyond the umbrella's existing ordering constraint (part 1
+        before part 2); this part's R-2 machinery is unchanged, so part
+        1's R-6 reference resolves on landing.
   cycles:
     - round: 1
       verdict: PASS
@@ -6,3 +43,39 @@ spec:
       note: >-
         Zero findings; no caveat attached to any criterion's verdict.
         Converged on the first full-artifact read.
+    - round: 2
+      dispatched: '2026-12-30'
+      context: >-
+        revision-validation read of the filing-seam targeted delta
+        (provenance comment, §5 .opencode#2909 row, §9 edge-case row).
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: mis-scoped revision (class 10) / cross-reference sufficiency
+          detail: >-
+            the filing-seam claim (§5, §9) cites part 1's R-6 as its
+            supporting source, but §7's .opencode#2909 Documentation
+            Sources row recorded only the 2026-12-29 R-2 baseline-clause
+            read — the R-6 passage the seam depends on was not recorded
+            as read or verified, and the §7 row was missing from the
+            enumerated consumer set (a stale within-artifact consumer of
+            the touched content).
+          remediation: >-
+            the §7 .opencode#2909 row updated to record the 2026-12-30
+            R-6 read alongside the R-2 read; the scoping-verdict
+            consumers_enumerated extended to name the §7 row.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 3
+      dispatched: '2026-12-30'
+      context: >-
+        re-validation read of the F1-remediated artifact; the §7
+        .opencode#2909 row now records the R-6 read.
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-2 remediation (the §7 .opencode#2909 row recording the
+        2026-12-30 R-6 read; the scoping-verdict consumer enumeration
+        extended to name it) verified in place on the full-artifact
+        read; the targeted-delta consumer set is complete.

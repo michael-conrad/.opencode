@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored; part 2 of the engineering-baseline feature request (.opencode#2908 umbrella), 2026-12-29. -->
+<!-- Provenance: AI-authored; part 2 of the engineering-baseline feature request (.opencode#2908 umbrella), 2026-12-29; revised 2026-12-30 to record the filing seam with part 1 (.opencode#2909 R-6) — one light-filing machinery, no double-filing. -->
 
 # Bitrot prevention — the standing bitrot-check duty
 
@@ -117,7 +117,7 @@ requirement:"):
 | Reference | Relationship | Status |
 |---|---|---|
 | `.opencode#2908` | The feature-request umbrella; the decomposition and seams are recorded there. | satisfied |
-| `.opencode#2909` (part 1) | The current-baseline seam: R-3 cites part 1's R-2; the umbrella's ordering constraint (part 1 before part 2) applies. | pending |
+| `.opencode#2909` (part 1) | The current-baseline seam (R-3 cites part 1's R-2) plus the filing seam: part 1's dead-end carve-out (R-6) files modernization-needed findings through this part's R-2 light-filing disposition — one machinery, no double-filing. The umbrella's ordering constraint (part 1 before part 2) applies. | pending |
 | `.opencode#2618` | The encounter-side protocol and `[BITROT]` light filing R-4 preserves. | satisfied |
 | `.opencode#2835` | The spec-staleness class and no-retroactive-sweep ground R-4/R-5 preserve. | satisfied |
 | `skills/reference-currency/SKILL.md` | The routing-reference currency R-4 preserves. | satisfied |
@@ -142,7 +142,7 @@ requirement:"):
 | `.opencode#2835` spec | Store artifact | `.opencode/.issues/2835/spec.md` | Bounded read 2026-12-29 (no-retroactive-sweep ground). |
 | `guidelines/deprecation-encounter-protocol.md` | Deck file | `.opencode/guidelines/deprecation-encounter-protocol.md` | Bounded read 2026-12-29 (scope lines: encounter side only). |
 | `skills/reference-currency/SKILL.md` | Deck file | `.opencode/skills/reference-currency/SKILL.md` | Bounded read 2026-12-29 (routing-reference currency scope). |
-| `.opencode#2909` spec (part 1) | Store artifact | `.opencode/.issues/2909/spec.md` | Bounded read 2026-12-29 (R-2 baseline clause). |
+| `.opencode#2909` spec (part 1) | Store artifact | `.opencode/.issues/2909/spec.md` | Bounded reads 2026-12-29 (R-2 baseline clause) and 2026-12-30 (R-6 dead-end filing — the filing seam this revision records). |
 
 ## 8. Cost Frame
 
@@ -158,6 +158,7 @@ requirement:"):
 | Condition | Expected behavior | Resolution |
 |---|---|---|
 | The bitrot finding sits in a delivered or closed record | Fact-decidable repairs proceed under the existing repair classes; a new or changed operative requirement on a delivered record keeps the delivered-record gate's naming authority. | R-2, R-4. |
+| The modernization mandate's dead end (part 1 R-6) surfaces a stale or superseded form | The finding files through this part's R-2 disposition — one `[BITROT]` machinery, never a second parallel ticket from part 1. | R-2; `.opencode#2909` R-6. |
 | The check finds bitrot outside the work's own scope | The scope-widening finding files the `[BITROT]` ticket; it is never absorbed into the task. | R-2. |
 | The touched content is already current | The check passes and nothing is filed — the check itself is the outcome. | R-1. |
 | A later session proposes a mass sweep | The duty's negation answers no; sweeps need their own governing spec. | R-5. |

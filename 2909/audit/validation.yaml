@@ -1,4 +1,58 @@
 spec:
+  revision:
+    date: '2026-12-30'
+    trigger: >-
+      developer-directed revision — the six-item scope direction quoted
+      verbatim in spec.md §1 (2026-12-30 requirements discussion);
+      replaces the unqualified "modernization mandatory over the work
+      touches" reading with the directly-touched, no-collateral,
+      no-ripple, dead-end-filing mandate.
+    scoping_verdict:
+      verdict: whole-artifact
+      grounds: >-
+        the mandate's object, strength, and bounds all change: R-1's
+        object rewrites "the work touches" to "directly writes or
+        revises, within the areas originally in scope"; the strength
+        tiers, the no-collateral and no-ripple bounds, and the dead-end
+        filing are new requirements; the success-criteria set, the
+        traceability table, the edge cases, the approach, and the user
+        intent all change to match. A targeted-delta verdict is
+        inadmissible — the consumers of the touched content span the
+        whole artifact.
+      consumers_enumerated:
+        - '§1 Approach Chosen and Key Design Decisions — scope, strength tiers, and filing'
+        - '§2 Not Included — collateral-modernization scope line'
+        - '§3 Requirements — R-1…R-6 rewritten; R-7/R-8 renumbered from the former R-4/R-5'
+        - '§4 Success criteria — SC-1…SC-9, was SC-1…SC-6'
+        - '§5 Dependencies — .opencode#2910 filing-seam row added'
+        - '§6 Traceability — remapped'
+        - '§7 Documentation Sources — .opencode#2910 and discussion rows added'
+        - '§8 Cost Frame — SC-1…SC-9'
+        - '§9 Edge Cases — six rows rewritten or added'
+        - '§10 Completion gate — SC enumeration'
+    fat_selfconflict_reevaluation:
+      verdict: >-
+        the revision is a net expansion — five requirements become eight
+        and six criteria become nine — but every addition is one of the
+        developer's six stated items, not bloat; no self-conflict: the
+        strength tiers (R-3) and the no-collateral / no-ripple bounds
+        (R-4/R-5) compose without contradiction, and the dead-end filing
+        (R-6) resolves the one prior open edge (the
+        modernization-vs-minimal-change and
+        modernization-vs-deference-default collisions) rather than adding
+        a second resolution.
+    cross_concern_stacking:
+      conflicts_created: none
+      conflicts_resolved: >-
+        the prior unresolved modernization-vs-minimal-change and
+        modernization-vs-deference-default collisions resolve by the
+        directly-touched bound (R-4/R-5) and the mechanical
+        "does not break" reading (R-3).
+      required_order: >-
+        part 1 (this spec) lands before part 2's R-3 citation resolves
+        (the umbrella's ordering constraint); R-6's filing-seam reference
+        to .opencode#2910 requires .opencode#2910's R-2 light-filing
+        machinery unchanged — one machinery, no ordering conflict.
   cycles:
     - round: 1
       verdict: FAIL
@@ -46,3 +100,55 @@ spec:
         their live surfaces, touched-surface set stated, R-5/SC-6
         preservation and numbering stability) verified in place on the
         full-artifact read.
+    - round: 3
+      dispatched: '2026-12-30'
+      context: >-
+        revision-validation read of the six-item revised artifact
+        (directly-touched scope; no-collateral / no-ripple bounds;
+        dead-end filing).
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: fabricated claims / factual error (analysis family)
+          detail: >-
+            the coverage-search claim "found zero tracker matches for
+            'modernization' and zero for 'modern best practices'" (§1
+            Problem Statement, §7 Documentation Sources) misstates the
+            search result — the phrase "modern best practices" appears
+            verbatim in .opencode#2836 (the spec's own cited
+            foundation): its §1 user-intent quote and its discarded
+            curated-list alternative, both in the store at search time.
+          remediation: >-
+            the claim corrected to "zero tracker matches for a standing
+            modernization mandate" with the phrase's actual occurrence
+            stated (in .opencode#2836's user intent and discarded
+            alternative, never as a mandate) in both §1 and §7.
+        - id: F2
+          class: cross-reference sufficiency / factual imprecision (analysis family)
+          detail: >-
+            R-6, §1 Approach, and §5 Dependencies characterize
+            .opencode#2910 as "the existing light-filing machinery"; but
+            .opencode#2910 is pending, not existing, and the existing
+            [BITROT] light-filing machinery lives in .opencode#2618's
+            deprecation-encounter-protocol, which .opencode#2910
+            preserves and rides — not one .opencode#2910 is.
+          remediation: >-
+            R-6, §1, §5, §9, and §7 corrected to name .opencode#2618's
+            light [BITROT] filing as the machinery and .opencode#2910 as
+            the part that preserves it; .opencode#2618 added to
+            Dependencies and Documentation Sources with a bounded read.
+      spin_judgment: none
+      structural_reevaluation: none
+    - round: 4
+      dispatched: '2026-12-30'
+      context: >-
+        re-validation read of the F1/F2-remediated artifact; the two
+        round-3 findings closed in place.
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        Round-3 remediations (corrected "modern best practices" claim in
+        §1/§7; corrected light-filing-machinery attribution to
+        .opencode#2618 with .opencode#2910 as its preserver) verified in
+        place on the full-artifact read.
