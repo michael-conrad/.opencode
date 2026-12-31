@@ -34,11 +34,18 @@ multi-part implementation request. The artifact surfaces are
   commit (`BEHAVIOR_SUBMODULE_COMMIT` to the base trunk tip), the GREEN
   phase carries the branch HEAD. The harness's pre-flight git-state
   gate enforces the cycle.
-- **Boundary exclusions:** `skills/dispatch-allocation/SKILL.md` and the
-  `.opencode#2901` store record are read-only here — R-3 forbids
-  relocation and the diff-scope guards observe their untouched state
-  (ground: SC-3). No numeric unit-count or unit-size threshold is
-  written anywhere (ground: R-4/SC-4). The `work` card's rule 1–3, 5–7
+- **Boundary exclusions:** `skills/dispatch-allocation/SKILL.md` is
+  read-only here — R-3 forbids relocation and the diff-scope guard
+  observes its untouched state (ground: SC-3); the `.opencode#2901`
+  store record is observation-only — it lives on the store's
+  `issues-data` branch, gitignored and untracked in the deck's trunk
+  tree, so no git diff can observe it; its preservation check is the
+  bounded read of Item 2's Guard (ground: SC-3). No numeric
+  unit-count or unit-size threshold is written anywhere (ground:
+  R-4/SC-4 — the criterion's instruments are the Items 1–2
+  amendment-guard content plus the verify card's fresh-context read
+  of both amended cards; a clean-room behavioral evaluation is not
+  asked the no-threshold question). The `work` card's rule 1–3, 5–7
   and the `implement` card's rules other than rule 3 are untouched
   (ground: R-5/SC-6 — the amendment reaches only the two named
   provisions). No `tests-v2/helpers.sh` or infrastructure change — the
@@ -94,12 +101,16 @@ multi-part implementation request. The artifact surfaces are
   fact check (grep + bounded read + scoped diff).
 - **Instrument:** bounded read of the amended rule 3 asserting the
   per-unit discipline and the intact per-item provisions.
-- **Guard:** SC-3 — preservation of the sibling duties:
-  `git diff <base-tip>` over the preserved surfaces is empty —
-  `skills/dispatch-allocation/SKILL.md` (rule-1 unit-construction
-  gate, unit-sizing section, completion-contract charter) and the
-  `.opencode#2901` store record (R-9/R-10); an absence-observing check
-  with the trunk-tip baseline captured before the edits.
+- **Guard:** SC-3 — preservation of the sibling duties, by surface:
+  `git diff <base-tip> -- skills/dispatch-allocation/SKILL.md` is
+  empty — the rule-1 unit-construction gate, unit-sizing section, and
+  completion-contract charter untouched (an absence-observing check
+  with the trunk-tip baseline captured before the edits); and the
+  `.opencode#2901` store record's R-9/R-10 bounded read — captured at
+  cycle start and re-read after both amendment commits, asserted
+  unchanged in substance — because the record is a store artifact on
+  the `issues-data` branch, untracked in the trunk tree, no git diff
+  can observe it and none is claimed.
 
 ### Item 3 — SC-5
 
@@ -157,7 +168,7 @@ and R-2 in Item 2 — not a deferred decision.
 |---|---|
 | Item 1 | SC-1; SC-6 (guard) |
 | Item 2 | SC-2; SC-3 (guard) |
-| Item 3 | SC-5; SC-4 (guard — jointly with Items 1–2: the amendments carry no threshold; Item 3's clean-room evaluation also confirms the run shows no scripted-count language) |
+| Item 3 | SC-5; SC-4 (guard — jointly with Items 1–2: Items 1–2's GREEN content adds no threshold, each item's instrument asserting its own amendment's content, and the verify card's fresh-context read of both amended cards carries the no-threshold assertion — the route §7 failure mode (b) names; the behavioral clean-room evaluation is not an SC-4 instrument and asserts none) |
 
 ## 7. Verification summary
 
@@ -183,8 +194,11 @@ and R-2 in Item 2 — not a deferred decision.
   re-scope surfaces (§3a) before any retry, and the recorded
   clean-room evaluation's obligation to state undetermined rather than
   invent a verdict; (d) preservation surfaces altered outside this
-  cycle (trunk drift) — Item 2's guard diff fires on any delta against
-  the trunk-tip baseline.
+  cycle (trunk drift) — Item 2's guard diff fires on any delta in the
+  dispatch-allocation card against the trunk-tip baseline, and the
+  bounded re-read of the `.opencode#2901` record shows its R-9/R-10
+  unchanged on the `issues-data` branch (diff cannot observe the
+  store; the read is the record's only instrument).
 
 ## 8. Status boundary
 
