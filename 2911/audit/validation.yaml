@@ -144,6 +144,17 @@ plan:
         instrument is the bounded read (diff's boundary stated), the
         SC-4 traceability row matches failure mode (b) and the item
         bodies, and the mismatched clean-room-evaluation claim is gone.
+    - round: 3
+      verdict: PASS
+      findings: []
+      note: >-
+        Whole-artifact re-validation of the mid-implementation amended
+        plan (zero findings). The restructured item 3 — no behavioral
+        RED phase, single acceptance run, ground recorded from the
+        executed RED-phase evidence and the implementation_reevaluation
+        block — judged internally consistent, no escape hatch, traceable,
+        with the falling-assertion duty carried by Items 1–2's
+        deck-level greps.
 implementation_reevaluation:
   - trigger: implement rule 4 — an instrument whose RED the platform behavior makes unobservable
     date: '2026-12-31'
