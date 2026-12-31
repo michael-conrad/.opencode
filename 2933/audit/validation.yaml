@@ -1,0 +1,128 @@
+# Validation record — .opencode#2933
+spec:
+  artifact: spec.md
+  criteria_source: .opencode/skills/spec/references/validation-standards.md
+  rounds:
+    - round: 1
+      date: '2026-12-31'
+      reviewer_context: fresh
+      verdict: FAIL
+      findings:
+        - class: internal-contradiction (analysis family) + problem-fit
+          location: R-1 vs R-3 — PR-title version-token surface
+          ground: >-
+            R-1 required all four surfaces (including the merged PR-title token
+            track) to name one reconciled state, while R-3 preserved merged
+            titles as append-only history. The preserved most-recent token
+            v0.5.0-dev.2 can never reconcile to a 0.4.0 base without editing,
+            which R-3 forbids.
+          remediation: >-
+            R-1 forward-scoped; preserved historical tokens and tags stated as
+            acknowledged history, never rewritten and never required to be
+            mutually consistent. SC-1 narrowed to the three live surfaces.
+        - class: incapable-instrument (class 5) / state-undecidable (class 8)
+          location: R-2 / SC-4
+          ground: >-
+            R-2's ongoing "no silent re-divergence" was verified by SC-4's
+            "re-run at a later point", which cannot observe a forward-looking
+            property and left the re-check point unspecified.
+          remediation: >-
+            R-2 made decidable ("no surface left diverging"); future-divergence
+            prevention delegated to the existing check-on-touch/bitrot duty and
+            the version-manager dev-line recomputation.
+      outcome: remediated — re-validation dispatched (round 2)
+    - round: 2
+      date: '2026-12-31'
+      reviewer_context: fresh
+      verdict: FAIL
+      findings:
+        - class: traceability-gap (analysis family)
+          location: R-1 PR-title SHALL clause — no verifying SC
+          ground: >-
+            R-1 made the PR-title re-anchoring a SHALL mandate, but no success
+            criterion exercised it; SC-1/SC-2 checked declaration/tags/CHANGELOG
+            only, and SC-4 explicitly excluded the PR-title track.
+          remediation: >-
+            Added SC-5 (PR-title re-anchoring) and mapped R-1 → SC-1, SC-2, SC-5.
+        - class: cross-reference-unsupported (analysis family)
+          location: R-1 citation of (R-3) for merged-PR-title preservation
+          ground: >-
+            R-1 cited R-3 for historical merged-PR tokens, but R-3 enumerated
+            only CHANGELOG release sections and existing tags, and SC-3's
+            instrument likewise omitted merged titles.
+          remediation: >-
+            R-3 extended to name merged PR titles; SC-3 instrument extended to
+            capture and assert the merged-PR-title set is preserved.
+      outcome: remediated — re-validation dispatched (round 3)
+    - round: 3
+      date: '2026-12-31'
+      reviewer_context: fresh
+      verdict: FAIL
+      findings:
+        - class: invented-requirement (class 1) / trivial-restatement (class 7)
+          location: R-2 phantom-released-section clause + SC-4 instrument
+          ground: >-
+            The CHANGELOG "phantom released section" must-not is traceable to
+            neither the developer statement nor the observed failure (the
+            CHANGELOG's actual divergence is an open [Unreleased], not a phantom
+            section), and the change cannot produce a released section because
+            Not Included excludes a release cut.
+          remediation: >-
+            Removed the phantom-section clause from R-2 and SC-4.
+        - class: ambiguous-criterion (class 4) / internal-contradiction (analysis family)
+          location: SC-2 / SC-5 hardcoded base 0.4.0 vs Edge Cases re-derivation
+          ground: >-
+            SC-2 pinned the base to 0.4.0 and SC-5 hardcoded "v0.4.0-dev.N is
+            the only dev base", while the cited authority (#2732 R-2) permits
+            the base to re-derive to 0.5.0 when [Unreleased] categories outgrow
+            it — a non-hypothetical state (the token track already reached
+            v0.5.0-dev.2).
+          remediation: >-
+            SC-2 defer the base to #2732 R-2 including its re-derivation clause;
+            SC-5 and Edge Cases generalized from 0.4.0/0.5.0 literals to the
+            current/reconciled base.
+      outcome: remediated — re-validation dispatched (round 4)
+    - round: 4
+      date: '2026-12-31'
+      reviewer_context: fresh
+      verdict: FAIL
+      findings:
+        - class: state-undecidable (class 8)
+          location: SC-5 — observation of post-reconciliation PR titles
+          ground: >-
+            SC-5's instrument observed merged PR titles filed after the
+            reconciliation, which do not exist at completion time, so the
+            completion gate is unsatisfiable until an indeterminate number of
+            future PRs merge — outside the deliverable's control. Verification
+            should observe the reconciled mechanism (the token's source), not
+            future content.
+          remediation: >-
+            SC-5 removed; R-1 restated the PR-title reconciliation as a mechanism
+            (the token derives from the reconciled canonical version per #2732
+            R-5), verified by SC-2 (the source is reconciled).
+        - class: incapable-instrument (class 5) / ambiguous-criterion (class 4)
+          location: SC-4 — instrument weaker than criterion
+          ground: >-
+            SC-4's criterion named three live surfaces but its instrument
+            enumerated forbidden-diverging-state assertions for only two,
+            omitting the CHANGELOG surface.
+          remediation: >-
+            SC-4 removed as redundant — its "declaration not 0.1.0" is SC-2's
+            assertion and tag/CHANGELOG consistency is SC-1's.
+      outcome: remediated — re-validation dispatched (round 5)
+    - round: 5
+      date: '2026-12-31'
+      reviewer_context: fresh
+      verdict: PASS
+      findings: []
+      outcome: >-
+        Zero-findings verdict. Reviewer verified all current-state claims
+        (declaration 0.1.0, tags peak v0.4.0-dev.23, CHANGELOG [0.3.0] latest
+        with 0.4.0 unclosed, merged PR titles reach v0.5.0-dev.2) and judged
+        every defect class and analysis family clean, including negative-space
+        (negation R-2, preservation R-3/SC-3) and repo-boundary containment.
+re_evaluations:
+  - >-
+    none — five fresh-context cycles (rounds 1-4 FAIL with remediation,
+    round 5 PASS); findings converged without reshuffle; no spin and no
+    structural re-evaluation triggered.

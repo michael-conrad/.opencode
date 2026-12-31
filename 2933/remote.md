@@ -57,25 +57,33 @@ Problem Statement.
 
 - Any new versioning rule or model change — `.opencode#2732` already owns the
   versioning model; this spec only reconciles this repository's surfaces to it.
-- A release cut (closing `[Unreleased]` as `[0.4.0]` and tagging `v0.4.0`) —
+- A release cut (closing `[Unreleased]` at the next release and tagging `v<base>`) —
   releasing is release-promoter's surface, out of scope here.
 - Rewriting released history (existing tags, merged PR titles, published
   CHANGELOG release sections) — preserved, never edited.
 
 ## 3. Requirements
 
-- **R-1.** The four version surfaces — the repository's canonical version
-  declaration, the release/dev tag series, the CHANGELOG release sections, and
-  the PR-title version-token track — SHALL name one reconciled version state:
-  the repository's canonical dev version (`X.Y.Z-dev.N` form per
-  `.opencode#2732`).
-- **R-2.** After reconciliation, no version surface SHALL silently diverge from
-  the reconciled state again — a subsequent divergence is an encounter-class
-  finding, not a tolerated state. (Must-not-happen: a surface left diverging
-  after reconciliation.)
+- **R-1.** The repository's version surfaces SHALL name one reconciled version
+  state — the repository's canonical dev version (`X.Y.Z-dev.N` form per
+  `.opencode#2732`): the canonical version declaration reads it, the release/dev
+  tag series continues at it, the CHANGELOG's open section targets it, and the
+  PR-title version-token derives from it (the token's source is the reconciled
+  canonical version, per `.opencode#2732` R-5). Preserved historical merged-PR
+  tokens and existing tags (R-3) are acknowledged history — never rewritten to
+  match, and never required to be mutually consistent with the reconciled
+  state.
+- **R-2.** After reconciliation, no version surface SHALL be left diverging
+  from the reconciled state: the canonical version declaration SHALL NOT retain
+  its stale `0.1.0`. (Must-not-happen: a surface left diverging after
+  reconciliation.) A future divergence is an encounter-class finding under the
+  check-on-touch/bitrot duty, never a tolerated state — and its prevention is
+  that existing duty's scope (plus the version-manager dev-line recomputation,
+  `.opencode#2732` R-2), not this spec's deliverable.
 - **R-3.** Reconciliation SHALL preserve already-released history — published
-  CHANGELOG release sections and existing tags remain recorded (append-only
-  reconciliation). (Unchanged-behavior preservation.)
+  CHANGELOG release sections, existing tags, and merged PR titles remain
+  recorded (append-only reconciliation; no historical tag, section, or title is
+  rewritten). (Unchanged-behavior preservation.)
 
 ## 8. Cost Frame
 
@@ -85,19 +93,17 @@ Problem Statement.
 - SC-2 (declaration advance): a cheap file read; skipping it lets the `0.1.0`
   declaration survive unnoticed until a release run composes from a wrong
   version.
-- SC-3 (history preservation): a cheap tag-list + section read; skipping it
-  risks an append-only reconciliation silently mutating released history.
-- SC-4 (no re-divergence): a re-run of SC-1; skipping it lets a spurious token
-  or stale declaration re-enter undetected.
+- SC-3 (history preservation): a cheap tag-list + section + PR-title read;
+  skipping it risks an append-only reconciliation silently mutating released
+  history.
 
 ## 4. Success criteria
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
-| SC-1 | All four version surfaces name one reconciled version state — no surface claims a value the others contradict | structural | Extract the version claim from each surface (declaration-file value, highest version tag, CHANGELOG latest-released plus open-section target, most-recent versioned PR-title token) and assert the four claims are mutually consistent |
-| SC-2 | The canonical version declaration is advanced from its stale `0.1.0` to the reconciled dev version | structural | Read the declaration surface and assert it equals the version-manager-derived `X.Y.Z-dev.N` (base `X.Y.Z` = next release after the CHANGELOG's latest released section; `N` = highest `v<base>-dev.*` tag + 1), not `0.1.0` |
-| SC-3 | Released history is preserved — nothing removed, additions only | structural | Capture the pre-reconciliation release-tag set and CHANGELOG release sections; re-read after reconciliation and assert each is a subset of the post-reconciliation state |
-| SC-4 | No surface silently re-diverges after reconciliation | structural | Re-run SC-1's four-surface agreement check at a later point and assert agreement still holds (absence of a new divergence) |
+| SC-1 | The declaration, the tag series, and the CHANGELOG open section name one consistent version state | structural | Extract the current version claim from each of the three surfaces (declaration value, highest version tag, CHANGELOG open-section target) and assert they are mutually consistent — no current surface claims a value the others contradict |
+| SC-2 | The canonical version declaration is advanced from its stale `0.1.0` to the reconciled dev version | structural | Read the declaration surface and assert it equals the version-manager-derived `X.Y.Z-dev.N` (base `X.Y.Z` = the next-release target per `.opencode#2732` R-2, re-derived when accumulated `[Unreleased]` categories outgrow it; `N` = highest `v<base>-dev.*` tag + 1), not `0.1.0` |
+| SC-3 | Released history is preserved — nothing removed, additions only | structural | Capture the pre-reconciliation release-tag set, CHANGELOG release sections, and merged PR-title set; re-read after reconciliation and assert each is a subset of the post-reconciliation state (no tag, section, or title rewritten) |
 
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2933/
 > Artifacts pointer (AI-facing, branch-relative): `2933/` on the `issues-data` branch.
