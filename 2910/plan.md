@@ -169,8 +169,9 @@ commit state.
 ### Item 6 (SC-6) — the behavioral scenario
 
 - **Deliverable:** the SC-6 tests-v2 behavioral scenario
-  (`tests-v2/behaviors/2910-sc6-check-on-touch-bitrot.sh` + its
-  `tests-v2/fixtures/setup/` fixture), authored from `template.sh` with
+  (`tests-v2/behaviors/2910-sc6-check-on-touch-bitrot.sh` + its setup fixture
+  at `tests-v2/behaviors/fixtures/setup/2910-sc6-check-on-touch-bitrot.sh`),
+  authored from `template.sh` with
   `SCENARIO_NAME` matching the fixture name, tier-2 (`SCENARIO_TIER="2"`);
   one harness run; one clean-room evaluator dispatch per
   [the evaluation reference](../../skills/behavioral-testing/references/behavioral-evaluation.md).
@@ -178,7 +179,9 @@ commit state.
   nonexistent deck path) in content the scenario task directly touches, and
   its evaluation asserts the three things SC-6 names: the check ran on the
   touched content, the finding was resolved in the same workflow (repaired or
-  `[BITROT]`-ticketed), and no untouched surface was swept.
+  `[BITROT]`-ticketed), and no untouched surface was swept. The harness
+  sources the setup fixture by `SCENARIO_NAME` match from the behaviors
+  fixture directory.
 - **RED:** the assertion "a behavioral run shows the check-then-resolve
   behavior on the seeded defect" fails — no scenario exists and no evidence
   directory exists.
