@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
+<!-- SPDX-License-Identifier: MIT -->
+
 # [SPEC-FIX] Reconcile the repository's version surfaces to a single version state
 
 - **Issue:** .opencode#2933
