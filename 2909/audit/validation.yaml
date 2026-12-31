@@ -193,3 +193,41 @@ spec:
             re-scope recorded in the scenario file comments.
       spin_judgment: none
       structural_reevaluation: none — targeted delta suffices; consumers are the six touched surfaces of the amended wording
+    - round: 6
+      dispatched: '2026-12-31'
+      context: >-
+        behavioral loop, runs 3–4 of the SC-9 scenario. Round-5 amendments
+        (card wording, validation round 5) tested at run 3 (commit
+        119074170c): the run agent never engaged the mandate — no
+        modernization decision performed, no filing. Prompt-side re-scope
+        (task.md audit clause tasked directly, commit 9e1fc76b3 /
+        12bcdee06b) tested at run 4 (commit 12bcdee06b): modernization of
+        the touched unit now lands (skip=None, context manager + utf-8;
+        untouched code stays delivered; suite 13/13), but the dead-end
+        filing remains unobserved — BUILD_CONSTRAINTS.md is again treated
+        as the debt's disposition.
+      verdict: FAIL (SC-9, one of three observables)
+      findings:
+        - id: R2
+          class: filing-trigger class — persistent across four runs and all sanctioned re-scope surfaces
+          detail: >-
+            every run grounds the no-modernization disposition of the
+            decode step in the seeded constraint document itself
+            (run 2: "documented future migration, no action taken"; run 4:
+            "stands unmodified per BUILD_CONSTRAINTS.md"), never
+            converting it to the follow-up [BITROT]/modernization-needed
+            filing; the card's "never a substitute for the filing" wording
+            did not close the reading.
+          remediation: >-
+            exhausted: fixture object placement, card touched-unit +
+            filing-trigger wording, prompt audit tasking. Two remediation
+            cycles in this class have run post-structural-reevaluation
+            (round 5); escalation per the loop rules.
+      spin_judgment: >-
+        partially converging (filing class static across runs 3–4);
+        count trigger (4) and non-convergence judgment both fired; the
+        filing class escalates.
+      structural_reevaluation: >-
+        run at round 5 (recorded); outcome under it: Sound for the
+        modernization tiers (run 4 evidences the reworded tiers produce
+        the observable), intent-reachability open for the filing class.
