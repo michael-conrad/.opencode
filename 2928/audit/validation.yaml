@@ -47,6 +47,22 @@ spec:
         shape before dispatch). Dispatch found zero findings; current-state
         RED claims verified against the live target (eleven classes;
         insertion point accurate; six preservation sections present).
+  verify:
+    - round: 1
+      dispatched: '2026-12-31'
+      instrument: >-
+        fresh-context dispatch (verify card charter; criteria set: the
+        issue's spec SCs — SC-1/SC-2/SC-3 all structural)
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; per-criterion verdicts all PASS, intent question
+        answered (deliverable accomplishes the stated intent). Evidence
+        consumed: single-commit branch diff (+15/-0, additions-only single
+        insertion point, verified against the pre-change file); executed
+        suite receipts at branch tip and baseline (280 passed, 8 deselected;
+        41.20s / 41.59s). Negative-space, derivation, citation, and
+        instrument-capability own-checks all clean.
   approval:
     date: '2026-12-31'
     token: "Approved for PR: .opencode#2928"
