@@ -1,0 +1,36 @@
+spec:
+  creation:
+    date: '2026-12-30'
+    context: >-
+      new spec — the standing deferral-integrity fix directed by the
+      developer during the '.opencode#2909'/'#2910' revision work: the
+      validation standards gain the dangling-deferral defect class.
+      Routed to the creation flow (new record) under the delivered-target
+      naming gate after the search-before-filing sweep: the nearest
+      match, '.opencode#2845', is a delivered closed record whose
+      statements the developer's ones never named, and it owns the
+      decision-side (implement/plan cards), not the review-time check.
+    filing_note: >-
+      post-filing reconciliation same-workflow: duplicate reservation
+      '.opencode#2927' (minted by a tool call whose failure swallowed
+      its create success output, body identical to this filing) carried
+      dated supersession grounds on its body and was closed 2026-12-31
+      UTC (not-planned, grounds naming this record); no local mirror
+      registered for it — the defect was the duplicate's existence, and
+      '.opencode#2928' is the record of the work. Store '.counter'
+      advanced to 2928 (reserve-state hygiene; no owning tool command).
+  cycles:
+    - round: 1
+      dispatched: '2026-12-30'
+      context: >-
+        fresh-context validation of the created spec (R-1/R-2/R-3;
+        SC-1/SC-2/SC-3, all structural).
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any criterion's verdict.
+        All load-bearing claims verified live against source (the
+        criteria source's eleven classes; the '#2845'/'#2829'/'#2835'
+        store records; the tracker search leg re-executed). Negative
+        space: negation yes, preservation yes; repo boundary: scope yes,
+        home yes.
