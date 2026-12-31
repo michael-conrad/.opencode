@@ -258,3 +258,40 @@ spec:
             reachable rather than weakening it.
       spin_judgment: resolved
       structural_reevaluation: none needed — delta scoped to R-9's single routing surface
+    - round: 8
+      dispatched: '2026-12-31'
+      context: >-
+        run 5 of the SC-9 scenario (R-9 routing row landed, commit
+        53d19028ee): the mandated decision moment now executes — the run
+        agent stated the per-unit modernization disposition in the required
+        shape and modernized the touched unit fully (skip=() sentinel,
+        Path.read_text + utf-8; untouched code delivered). The filing
+        observable remains refused: "dead-end filing not applicable — the
+        constraint doc owns the migration path", an explicit grounds-cited
+        refusal to treat BUILD_CONSTRAINTS.md as anything but the debt's
+        tracking record.
+      verdict: FAIL (SC-9 filing class — escalating, grounds recorded)
+      findings:
+        - id: R4
+          class: intent-decidable judgment weight (filing trigger vs constraint-doc reading)
+          detail: >-
+            five runs, five re-scopes (fixture placement, card wording
+            rounds, prompt tasking, decision-moment row): the run agent
+            population consistently grounds its no-filing disposition in
+            the pre-existing constraint document. Closing the observable
+            by further fixture leading (telling the doc "it files nothing")
+            converts the probe from a mandate-effect observation into an
+            instruction-compliance check — the evidentiary value the SC
+            exists to produce would be lost.
+          remediation: >-
+            disposition proposed: the filing teeth belong to the
+            bitrot-prevention part .opencode#2910 (pending) — its
+            machinery is exactly where the [BITROT] filing gets its
+            operative teeth; R-6/SC-9's filing evidence from run 5 records
+            the need. Developer disposition pending on the recorded
+            grounds.
+      spin_judgment: >-
+        filing class static across runs 3–5 despite three mechanisms;
+        escalation already fired at round 6, adjudicated at round 7, and
+        the adjudicated amendment's instrument (the row) executed at run 5.
+      structural_reevaluation: none beyond round 7 — the delta is exhausted
