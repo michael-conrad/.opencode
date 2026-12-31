@@ -86,3 +86,52 @@ spec:
         .opencode#2832/.opencode#2848/.opencode#2908, SC-5 re-targeted
         to the scope statement with units-order-completion-checks)
         verified in place on the full-artifact read.
+plan:
+  cycles:
+    - round: 1
+      verdict: FAIL
+      findings:
+        - id: F1
+          class: class 3 (unreal instrument) + class 12 (instrument-nature mismatch) — existence-trivial check guarding absence
+          detail: >-
+            Item 2's Guard, the execution-surface exclusion bullet, and
+            verification-summary failure mode (d) claimed
+            `git diff <base-tip>` observes the intact state of the
+            .opencode#2901 store record; but `.issues/` is gitignored in
+            the deck tree and the record lives on the untracked
+            `issues-data` orphan branch — the diff compares commit trees
+            in which the record does not exist and is trivially empty
+            regardless of any record edit, so the store-record half of
+            SC-3's preservation had no working instrument.
+          remediation: >-
+            The store-record half re-routed to its only working
+            instrument — the bounded read of the record's R-9/R-10,
+            captured at cycle start and re-read asserted-unchanged after
+            the amendment commits; the dispatch-allocation card half
+            keeps the scoped diff (tracked file). Exclusion bullet,
+            Item 2 Guard, and failure mode (d) corrected to state the
+            diff's reach and its boundary.
+        - id: F2
+          class: class 5 (internal inconsistency — traceability table versus item bodies)
+          detail: >-
+            The traceability table attributed SC-4 to Item 3 "jointly
+            with Items 1–2" while no item's Guard field carried SC-4;
+            the criterion's real routes (the amendment-guard content and
+            the verify reviewer's freshness read) lived only in the
+            verification summary.
+          remediation: >-
+            The Item 3 traceability row re-stated to name the actual
+            routes — Items 1–2's GREEN content plus the verify card's
+            fresh-context read, matching failure mode (b).
+        - id: F3
+          class: class 12 (instrument-nature mismatch — verdict citing a mismatched instrument)
+          detail: >-
+            The Item 3 traceability row claimed the clean-room
+            evaluation "also confirms the run shows no scripted-count
+            language", but that evaluation's question is the SC-5
+            units-order-completion-check read only.
+          remediation: >-
+            The mismatched claim removed; the row states the clean-room
+            evaluation asserts none of SC-4.
+      spin_judgment: none
+      structural_reevaluation: none
