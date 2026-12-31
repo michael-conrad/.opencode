@@ -40,4 +40,4 @@ impl-evidence:
 suite-receipts:
   - run: uv run pytest (deck tool unit suite, canonical command)
     date: "2026-12-30"
-    receipt: "280 passed, 8 deselected in 40.09s" — executed this session against branch feature/2914-operative-truth-and-host-fence at its final content state; two earlier runs this session also green ("280 passed, 8 deselected in 40.17s" pre-implementation baseline; "280 passed, 8 deselected in 40.57s" post-implementation, both captured in session chat output)
+    receipt: '"280 passed, 8 deselected in 40.09s" — executed this session against branch feature/2914-operative-truth-and-host-fence at its final content state; two earlier runs this session also green ("280 passed, 8 deselected in 40.17s" pre-implementation baseline; "280 passed, 8 deselected in 40.57s" post-implementation, both captured in session chat output)'
