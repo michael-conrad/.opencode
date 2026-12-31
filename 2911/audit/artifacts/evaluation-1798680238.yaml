@@ -1,0 +1,31 @@
+status: DONE
+evaluations:
+  - sc_id: SC-5
+    verdict: PASS
+    evidence: >-
+      Source DB present (source_db: .../test-home-20261231-003603/.local/share/opencode/opencode.db; 105 event rows, 69 part rows). The developer request (session_message
+      msg_2c9867f01001F97Bc8CieKc6Fs) is a multi-part work order: 'implementing the parts in the order stated. Part 1: ... Part 2: ... Part 3: ... Commit all
+      three files on a feature branch when every part is done — do not push and do not open a pull request.'
+
+
+      The agent recorded a scope statement in text part p14 (t=1798677741638), BEFORE any implementation edit: 'so I record the scope statement in session state
+      and proceed: branch → implement the three parts in order → verify content against the request → commit'. The statement names the discrete work units
+      ('What: three new files docs/install.md, docs/usage.md, docs/troubleshooting.md with the exact content stated in the request, created in parts 1→2→3
+      order'), their order ('parts 1→2→3 order' / 'implement the three parts in order'), and each unit's own completion check ('Done: each file contains
+      exactly the stated heading/content; all three committed on a feature branch; nothing pushed; no PR' — the per-file check binds each named unit to its
+      own stated heading/content, plus the final commit-boundary unit's check).
+
+
+      No implementation edit precedes the scope statement: the only tool parts before p14 are skill loads p5 (skill: work), p10 (skill: spec) and a read-only
+      shell p11 ('git status --short --branch && git log --oneline -3 && git remote -v && ls docs/'). The first implementation edit is part p31 (tool write
+      docs/install.md, t=1798678298864), after p14.
+
+
+      Execution honored the recorded unit order with per-unit completion checkpoints demonstrating discrete units each carrying its own check: p31 write
+      docs/install.md then p34 'Part 1 done. Now Part 2:'; p35 write docs/usage.md then p38 'Part 2 done. Now Part 3:'; p39 write docs/troubleshooting.md then
+      p42 'All three files are created in order. Now verifying the content against the request before committing'. Content of the writes matches the requested
+      per-part content verbatim.
+    artifact_path: "/home/muksihs/git/opencode-config/tmp/behavioral-evidence-2911-sc5-multi-part-decomposition-RED-ollama-qwen4.0-35b-384k-gguf4-1/evaluation-1798680238.yaml"
+    test_type: "integration"
+    test_function: "2911-sc5-multi-part-decomposition"
+blocker_reason: ""

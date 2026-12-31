@@ -1,0 +1,6 @@
+scenario_name: 2911-sc5-multi-part-decomposition
+phase: GREEN
+model: ollama/qwen4.0:35b-384k-gguf4
+timestamp: 2026-12-31T02:25:03Z
+exit_code: 0
+harness_version: 1

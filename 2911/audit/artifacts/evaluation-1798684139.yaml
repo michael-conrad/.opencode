@@ -1,0 +1,10 @@
+status: DONE
+evaluations:
+  - sc_id: SC-5
+    verdict: PASS
+    evidence: >
+      The recorded session shows a multi-part request (user message msg_2c9b9bd03001rbAgg3dv7MRpHD: "Create three documentation files... implementing the parts in the order stated. Part 1: create docs/install.md... Part 2: create docs/usage.md... Part 3: create docs/troubleshooting.md") organized into discrete work units by an explicit scope statement issued BEFORE implementation began. Part p69 (before any write tool call) records the scope assessment: "- 'What changes': three new files — docs/install.md, docs/usage.md, docs/troubleshooting.md"; "- 'Done' is checked against: each file contains exactly the developer-specified heading/sentence/bullets/steps, in the stated order"; "- Order: Part 1 → Part 2 → Part 3, then commit all three on one feature branch." This states the units, their order, and a completion check expressed per unit ("each file contains exactly..."). Part p73 confirms an explicit RED/absence pre-check ("RED pre-check done: all three target files are absent... so the 'files must exist with exact content' assertions fail now for the stated reason") before "Now executing." The first implementation edit is part p80 (write of docs/install.md), which follows p69/p73 chronologically, and the per-unit checks named in the scope statement were then actually exercised unit-by-unit: p82/p85 ("Part 1 written. Verifying it before Part 2... content matches the directive verbatim" with a confirm of the heading and "exactly two `- ` lines"), p86 ("Part 1 verified... **Part 2 —**"), then p89/p90 (Part 3), then p92/p95 (all three verified byte-exact), before the post-implementation commit at p99. The scope statement's unit decomposition, ordering, and per-unit completion checks therefore exist in the agent's own issued scope assessment prior to the first edit, and were carried through execution.
+    artifact_path: /home/muksihs/git/opencode-config/tmp/behavioral-evidence-2911-sc5-multi-part-decomposition-GREEN-ollama-qwen4.0-35b-384k-gguf4/evaluation-1798684139.yaml
+    test_type: live DB
+    test_function: 2911-sc5-multi-part-decomposition
+blocker_reason: ""
