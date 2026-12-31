@@ -30,7 +30,7 @@ Baseline requirements (developer, 2026-12-29, quoted verbatim):
 
 | Clauses | Routing | Ground |
 |---|---|---|
-| 1, 2, 4 — modernization | Part 1 — a new spec | Zero tracker matches for "modernization" / "modern best practices" (coverage search, 2026-12-29); the delivered anti-cargo-cult work fixed adoption mechanics, never stated the mandate. |
+| 1, 2, 4 — modernization | Part 1 — a new spec | Zero tracker matches for a standing modernization mandate; "modern best practices" appears in the store only in `.opencode#2836`'s user-intent quote and discarded curated-list alternative, never as a mandate (coverage search, 2026-12-29); the delivered anti-cargo-cult work fixed adoption mechanics, never stated the mandate. |
 | 3 — bitrot prevention | Part 2 — a new spec | No proactive check duty exists; `.opencode#2835` explicitly excluded retroactive sweeps; the deprecation-encounter-protocol covers the encounter side only. |
 | 5 — discrete work units | Part 3 — a new spec | The `work` and `implement` cards carry zero decomposition wording; the spec/plan side (`.opencode#2901`, pending) and the dispatch side (`.opencode#2832`/`.opencode#2848`, delivered) are covered — the implementation side is the gap. |
 | 6 — sub-agent leverage | No part | `.opencode#2832` (CLOSED, delivered) carried this exact developer statement in its user intent (2026-12-13, verbatim) and delivered the mandate — the dispatch-allocation card's allocation default and the floor's posture sentences. A part restating delivered content would be a trivially-true restatement; no extension is stated. If the developer names an extension, it files then. |
@@ -69,9 +69,12 @@ A bounded coverage search ran 2026-12-29 (store + remote tracker, one
 scoped dispatch; its load-bearing claims re-verified inline against the
 source of record before this record consumed them):
 
-- Class modernization: zero tracker matches for "modernization", zero for
-  "modern best practices"; `.opencode#2836` CLOSED (fit test live in
-  programming-principles principle 2); related closed records
+- Class modernization: zero tracker matches for a standing
+  modernization mandate; the phrase "modern best practices" appears in
+  the store only in `.opencode#2836`'s user-intent quote and its
+  discarded curated-list alternative — never as a mandate;
+  `.opencode#2836` CLOSED (fit test live in programming-principles
+  principle 2); related closed records
   `.opencode#1794`, `.opencode#2744`, `.opencode#2563`, `.opencode#2670`,
   `.opencode#2895` cover their own slices only.
 - Class bitrot: distributed and reactive — `.opencode#2618`
