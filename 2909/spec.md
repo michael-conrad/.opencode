@@ -44,8 +44,11 @@ light-filing machinery (the deprecation-encounter-protocol,
 `.opencode#2618`, which the bitrot-prevention part `.opencode#2910`
 preserves and rides); the filing is in scope for the mandate. "Modern"
 resolves at decision time against
-current industry standards. The amendment's touched surface is
-`skills/programming-principles/SKILL.md` alone, plus the tests-v2
+current industry standards. The amendment's touched surfaces are
+`skills/programming-principles/SKILL.md` (the mandate), the
+enforcement-routing row the mandate's decision moment needs in
+`skills/implement/references/implementation-workflow.md` post-implementation
+gates (added by the validation-round-7 amendment), and the tests-v2
 scenario file SC-9's instrument adds; no other deck file changes under
 this spec.
 
@@ -190,6 +193,13 @@ requirement set):
   mandatory-read section — and the new mandate SHALL land without
   renumbering the existing numbered principles, so the card's existing
   principle-number references stay resolvable.
+- **R-9.** The mandate's decision moment SHALL be reachable from every
+  deck-driven implementation session: the implement workflow's
+  post-implementation gates SHALL carry one row routing to the mandate —
+  the session states each directly-touched unit's modernization
+  disposition (modern form applied / tier-accepted mixed form /
+  dead-ended, follow-up filing made), and the follow-up filing of R-6 is
+  made at that moment — routing only, restating no mandate content.
 
 ## 4. Success criteria
 
@@ -229,6 +239,7 @@ requirement set):
 | R-6 | SC-6, SC-9 |
 | R-7 | SC-7 |
 | R-8 | SC-8 |
+| R-9 | SC-9 |
 
 ## 7. Documentation Sources
 

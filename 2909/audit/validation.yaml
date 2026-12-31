@@ -231,3 +231,30 @@ spec:
         run at round 5 (recorded); outcome under it: Sound for the
         modernization tiers (run 4 evidences the reworded tiers produce
         the observable), intent-reachability open for the filing class.
+    - round: 7
+      dispatched: '2026-12-31'
+      context: >-
+        escalation-adjudicated amendment — the developer's escalation reply
+        (2026-12-31) declined to author the fix level; the fix level is
+        agent-owned. Runs 1–4 evidenced the mandate's filing/decision duty
+        never lands at a binding decision moment: the run agents perform
+        the modernization decision only when the task text tasks it, and
+        read the seeded constraint document as the debt's disposition.
+      verdict: revision (targeted delta — touched-surface boundary + new R-9)
+      findings:
+        - id: R3
+          class: intent-reachability (SC-9 third observable, filing class)
+          detail: >-
+            the mandate, as card-only content, never binds the
+            implementation session at a decision moment; SC-9's filing
+            observable was unreachable through four runs.
+          remediation: >-
+            the spec's agent-authored touched-surface boundary expands to
+            admit one routing row in the implement workflow's
+            post-implementation gates; new R-9 states the row's content
+            (disposition statement per directly-touched unit + the R-6
+            filing at that moment, routing only); plan gains Item 4.
+            SC-9's filing observable unchanged — the amendment makes it
+            reachable rather than weakening it.
+      spin_judgment: resolved
+      structural_reevaluation: none needed — delta scoped to R-9's single routing surface

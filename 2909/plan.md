@@ -36,7 +36,9 @@ behavioral scenario (SC-9) observes the mandate's runtime effect. Two artifact s
   - *No restatement of delivered duties* — the mandate builds on the fit test,
     derivation-not-transplant, and currency duties, restating none (R-7).
   - *No card-amendment to implement/verify rules* — `.opencode#2836`'s provisions
-    there are preserved read-only (SC-7 asserts their intactness, never edits them).
+    (derive-not-transplant, rule 15 / rule 14) are preserved read-only (SC-7
+    asserts their intactness, never edits them); the sole implement-workflow
+    change is R-9's single routing row, added by validation round 7.
 
 ## 3. Items (one per SC group; each SC is covered in the traceability table)
 
@@ -133,9 +135,30 @@ behavioral scenario (SC-9) observes the mandate's runtime effect. Two artifact s
   scenario file and its fixture directory only; `uv run pytest` green after Item 1
   re-confirmed unchanged.
 
+### Item 4 — The mandate's decision moment in the implement workflow (R-9, SC-9)
+
+- **Deliverable:** one row in `skills/implement/references/implementation-workflow.md`'s
+  post-implementation table — *modernization disposition*: per the
+  programming-principles card's principle 7, the session states each
+  directly-touched unit's disposition (modern form applied / tier-accepted
+  mixed form / dead-ended with the follow-up `[BITROT]`/modernization-needed
+  filing made) and files the follow-up at that moment; routing only.
+- **RED:** reading the reference at trunk shows no modernization-disposition
+  row in the post-implementation table (content read).
+- **GREEN:** the single table row; no other row touched, no rule renumbered.
+- **Tier marks:** authors no test; instrument is the fact-check read class plus
+  the SC-9 harness run re-execution.
+- **Instrument:** content read of the amended reference asserting the row is
+  present and routes to the mandate without restating it.
+- **Guard:** `.opencode#2836`'s rule 15 (derivation, not transplant) and the
+  workflow reference's other rows unchanged in substance — Item 2's read-back
+  extends over this row's edit; the deck suite re-run is the mechanical backstop.
+
 ## 4. Dependency order
 
-Item 1 → Item 2 → Item 3. Item 2 read-backs the card only after Item 1's edit exists;
+Item 1 → Item 2 → Item 3; Item 4 follows the escalation amendment and runs
+after Item 1's card amendment it routes to (Item 4 → re-execution of Item 3's
+scenario — the run-evidence instrument for SC-9's filing observable). Item 2 read-backs the card only after Item 1's edit exists;
 Item 3's scenario exercises the mandate the card states only after
 principles are in place (the seeded task's expected behavior depends on the amended
 card being the composed instruction surface). Item 1's commit is Item 2's RED
@@ -162,6 +185,7 @@ prior item's verified state.
 | Item 1 | SC-1, SC-2, SC-3, SC-4, SC-5, SC-6 |
 | Item 2 | SC-7, SC-8 |
 | Item 3 | SC-9 |
+| Item 4 | R-9, SC-9 |
 
 Every SC (SC-1…SC-9) is covered; no orphan items.
 
