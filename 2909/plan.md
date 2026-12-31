@@ -73,7 +73,7 @@ behavioral scenario (SC-9) observes the mandate's runtime effect. Two artifact s
 - **Tier marks:** authors no test. The SC-9 scenario (Item 3) is the only authored
   test; this item's instruments are fact checks (content reads).
 - **Instrument:** content read of the amended card asserting each SC-1…SC-6 statement's
-  content, each anchored to its SC phrasing in spec §4 §4-SC-1…§4-SC-6 (mandate default
+  content, each anchored to its SC phrasing in spec §4 (SC-1…SC-6: mandate default
   + prohibition; decision-time currency; tiered strength; no-collateral; no-ripple +
   minimal-edit; dead-end carve-out + filing), plus the full deck unit suite green
   (`cd .opencode && uv run pytest` — guards against incidental breakage in the
