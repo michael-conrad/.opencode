@@ -295,3 +295,17 @@ spec:
         escalation already fired at round 6, adjudicated at round 7, and
         the adjudicated amendment's instrument (the row) executed at run 5.
       structural_reevaluation: none beyond round 7 — the delta is exhausted
+    - round: 9
+      dispatched: '2026-12-31'
+      context: >-
+        developer-directed bug-fix spec filed at the escalation (.opencode#2930,
+        2026-12-31): the filing-class defect (R2/R4) routes to that spec as
+        its governing fix — the operative record duty the machinery lacks;
+        supersedes the round-8 disposition's provisional #2910 routing as
+        the named promotion path (R-6's machinery seam unchanged: the fix
+        lands in the encounter-protocol light-filing machinery #2618 and
+        #2910's preserve-and-ride).
+      verdict: disposition recorded
+      findings: []
+      spin_judgment: none
+      structural_reevaluation: none
