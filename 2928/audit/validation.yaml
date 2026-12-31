@@ -34,11 +34,25 @@ spec:
         store records; the tracker search leg re-executed). Negative
         space: negation yes, preservation yes; repo boundary: scope yes,
         home yes.
+  plan_validation:
+    - round: 1
+      dispatched: '2026-12-31'
+      instrument: fresh-context dispatch (plan-validation-standards criteria source)
+      verdict: PASS
+      findings: []
+      note: >-
+        Writer duty-of-care pass first (round-0 restructure: the drafted
+        insert-then-place two-item split was remediated in place — grain
+        defect, class 11 — to the one-insertion-item two-preservation-item
+        shape before dispatch). Dispatch found zero findings; current-state
+        RED claims verified against the live target (eleven classes;
+        insertion point accurate; six preservation sections present).
   approval:
     date: '2026-12-31'
     token: "Approved for PR: .opencode#2928"
     disposition: >-
       developer token 2026-12-31 carries the spec through plan,
-      implementation, verification, and the PR boundary; needs-approval
-      label replaced by approved (local + remote tracker same workflow);
-      remote comment set read before acting (gh, zero comments).
+      implementation, verification, and the PR boundary;
+      needs-approval label replaced by approved (local + remote
+      tracker same workflow); remote comment set read before acting
+      (gh, zero comments).
