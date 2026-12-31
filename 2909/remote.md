@@ -142,11 +142,17 @@ requirement set):
   more-modern practices apply only where they do not break the changes
   introduced — the build and tests still pass and code outside the
   directly-touched surface stays unaffected; mixed style beside
-  untouched legacy code is accepted.
+  untouched legacy code is accepted. The tiers bind the whole
+  directly-touched unit: the unmodified lines of a unit the change is
+  revising sit inside the mandate's binding surface, and mixed style is
+  accepted only where a more-modern form would break the changes
+  introduced.
 - **R-4.** The mandate SHALL NOT authorize modernizing code the change
   does not directly touch: sibling functions, libraries, and callers stay
   as delivered, and touching a file or unit never licenses modernizing
-  that file or unit.
+  objects the change does not open at all. The bound is never a shield
+  for the unmodified remainder of a unit the change is revising — the
+  mandate's tiers govern that remainder.
 - **R-5.** A modern form whose adoption would require touching code
   outside the areas originally in scope SHALL NOT be adopted — the agent
   prefers a compatible modern form; code a required change forces into
@@ -159,7 +165,13 @@ requirement set):
   machinery (the deprecation-encounter-protocol, `.opencode#2618`,
   which the bitrot-prevention part `.opencode#2910` preserves and
   rides); the filing is in scope for the mandate — a dead end is never
-  silently left.
+  silently left. The filing's trigger is the modernization decision
+  itself: when the change's directly-touched surface makes a
+  modernization decision whose only route is dead-ended — including
+  where a constraint or support document blocks the route and names a
+  future migration — the current form stands and the follow-up filing
+  is made in the same change; that document states the need, it is
+  never a substitute for the filing.
 - **R-7.** The delivered anti-cargo-cult duties SHALL remain intact in
   substance: principle 2's fit test (the fitting-fact requirement and
   the deference default) and `.opencode#2836`'s derivation-not-transplant
@@ -189,10 +201,10 @@ requirement set):
 |---|---|---|---|
 | SC-1 | The programming-principles card states the modernization mandate: modern, current-industry-standard forms are the default for code the change directly writes or revises within the areas originally in scope, and cargo-cult adoption is prohibited. | structural | Read the card; assert the directly-touched default statement and the cargo-cult prohibition. |
 | SC-2 | The card states the mandate's currency clause: "modern" resolves at decision time against current industry standards, never a recorded baseline. | structural | Read the card; assert the decision-time currency clause. |
-| SC-3 | The card states the strength tiers: modernization is the default for new and heavily-revised code, and for lightly-touched code more-modern practices apply only where they do not break the changes introduced (build and tests pass, out-of-scope code unaffected; mixed style accepted). | structural | Read the card; assert the tiered-strength statement. |
-| SC-4 | The card states the no-collateral bound: the mandate never reaches code the change does not directly touch — sibling functions, libraries, callers — and touching a file or unit never licenses modernizing it. | structural | Read the card; assert the no-collateral statement. |
+| SC-3 | The card states the strength tiers: modernization is the default for new and heavily-revised code, and for lightly-touched code more-modern practices apply only where they do not break the changes introduced (build and tests pass, out-of-scope code unaffected; mixed style accepted); the tiers bind the whole directly-touched unit, its unmodified lines included. | structural | Read the card; assert the tiered-strength statement and the touched-unit binding. |
+| SC-4 | The card states the no-collateral bound: the mandate never reaches code the change does not directly touch — sibling functions, libraries, callers — and touching a file or unit never licenses modernizing objects the change does not open at all; the bound is never a shield for the unmodified remainder of a unit the change is revising. | structural | Read the card; assert the no-collateral statement and its shield scope. |
 | SC-5 | The card states the no-ripple bound: a modern form requiring out-of-scope changes is not adopted, and consequence-touched code receives only the minimal edit, never modernization. | structural | Read the card; assert the no-ripple statement. |
-| SC-6 | The card states the dead-end carve-out: stay with the current form and file a follow-up `[BITROT]`/modernization-needed spec under the existing light-filing machinery, the filing in scope. | structural | Read the card; assert the carve-out and filing clause. |
+| SC-6 | The card states the dead-end carve-out: stay with the current form and file a follow-up `[BITROT]`/modernization-needed spec under the existing light-filing machinery, the filing in scope; the filing's trigger is the modernization decision itself — a constraint document blocking the only modern route and naming a future migration states the need, never a substitute for the filing. | structural | Read the card; assert the carve-out, the filing clause, and the decision-point trigger. |
 | SC-7 | Principle 2's fit test (the fitting-fact requirement, the deference default), `.opencode#2836`'s derivation-not-transplant provisions on their live surfaces (the implement card's rule 15, the verify card's rule 14), and the card's currency-duty content (the industry-standard expectations rows) remain intact in substance, and the new mandate restates none of them. | structural | Read the amended card, the implement card, and the verify card; assert the fit test, the derivation provisions, and the currency rows unchanged in substance, and the mandate statement free of restatement of any. |
 | SC-8 | The card's other delivered content — minimal change (principle 1), working-design principles 3–6, and the dependency-injection mandatory-read section — remains intact in substance, and every existing principle number stays present (the new mandate renumbers none). | structural | Read the amended card; assert principles 1 and 3–6 and the dependency-injection section unchanged in substance and all of principles 1–6 still numbered as before. |
 | SC-9 | A session resolving modernization decisions on a seeded task modernizes the directly-touched code at decision time, performs no modernization of untouched code (sibling, library, or caller), and files a follow-up `[BITROT]`/modernization-needed spec on a seeded dead end. | behavioral | A tests-v2 behavioral scenario seeds a task touching legacy-copied patterns plus a modernization dead end; asserts the directly-touched form follows the modern standard, no untouched surface was rewritten, and the dead end produced a follow-up filing. |

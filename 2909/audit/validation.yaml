@@ -152,3 +152,44 @@ spec:
         §1/§7; corrected light-filing-machinery attribution to
         .opencode#2618 with .opencode#2910 as its preserver) verified in
         place on the full-artifact read.
+    - round: 5
+      dispatched: '2026-12-31'
+      context: >-
+        mid-implementation re-evaluation (.opencode#2909 implement cycle):
+        two behavioral runs of the SC-9 scenario (run 1:
+        behavioral-evidence-...-GREEN-ollama-qwen4.0-35b-384k-gguf4, session
+        ses_d350ae13dffeibsrU5XH0I6an0; run 2: ...-gguf4-1), both under the
+        mandate fully present in the run agent's context, delivered the task
+        with the touched unit's legacy patterns unmodernized and no
+        follow-up filing — run 1 cited the no-collateral clause for the
+        touched unit's own unmodified lines; run 2 read a constraint
+        document naming a future migration as "documented future migration,
+        no action taken". Two consistent runs = a wording ambiguity in the
+        mandate's touch/touched-unit overlap and a missing decision-point
+        wording in the filing trigger.
+      verdict: revision (targeted delta, R-3/R-4/R-6/SC-3/SC-4/SC-6)
+      findings:
+        - id: R1
+          class: ambiguous criterion / behavioral-instrument non-convergence
+          detail: >-
+            "code the change directly writes or revises" vs "code the
+            change does not directly touch" leaves the overlap zone (the
+            unmodified lines inside a revised unit) ambiguous between the
+            mandate default and the no-collateral shield; R-6 states the
+            dead-end outcome but no decision point binds the filing to the
+            modernization decision itself.
+          remediation: >-
+            R-3 gained the touched-unit binding sentence (tiers bind the
+            whole directly-touched unit, unmodified lines included; mixed
+            style only where a more-modern form would break); R-4 gained
+            the shield-scope sentence (objects the change does not open at
+            all; never a shield for the revised unit's remainder); R-6
+            gained the decision-point trigger (the filing fires on the
+            modernization decision; a constraint document naming a future
+            migration states the need, never a substitute for the filing);
+            SC-3/SC-4/SC-6 instruments updated to observe the additions.
+            Run 1's also-documented fixture-state defect (dead end seeded
+            in an untouched module) was folded in fixture-side with the
+            re-scope recorded in the scenario file comments.
+      spin_judgment: none
+      structural_reevaluation: none — targeted delta suffices; consumers are the six touched surfaces of the amended wording
