@@ -72,12 +72,12 @@ behavioral scenario (SC-9) observes the mandate's runtime effect. Two artifact s
   test or derivation/currency duties.
 - **Tier marks:** authors no test. The SC-9 scenario (Item 3) is the only authored
   test; this item's instruments are fact checks (content reads).
-- **Instrument:** content read of the amended card asserting each SC-1…SC-6 statement
-  verbatim-present (mandate default + prohibition; decision-time currency; tiered
-  strength; no-collateral; no-ripple + minimal-edit; dead-end carve-out + filing),
-  plus `./.opencode/tools/local-issues validate-yaml`-unrelated structural sanity: the
-  full `uv run pytest` suite for the deck's tooling (guards against incidental
-  breakage).
+- **Instrument:** content read of the amended card asserting each SC-1…SC-6 statement's
+  content, each anchored to its SC phrasing in spec §4 §4-SC-1…§4-SC-6 (mandate default
+  + prohibition; decision-time currency; tiered strength; no-collateral; no-ripple +
+  minimal-edit; dead-end carve-out + filing), plus the full deck unit suite green
+  (`cd .opencode && uv run pytest` — guards against incidental breakage in the
+  deck's tooling).
 - **Guard:** principles 1–6 and the dependency-injection section unchanged in
   substance (SC-8's subject) — the Guard is Item 2's explicit read-back, which runs
   against the amended card before commit; the deck suite green is the mechanical
