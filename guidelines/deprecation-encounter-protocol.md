@@ -94,6 +94,9 @@ trigger evidence.
 The protocol applies to code-facing deprecations: library APIs, language
 features, config keys, and wire formats. Deck-internal staleness (retired
 cards, dead links, stale references) remains governed by the `reference-currency` card.
+The generalized check-on-touch occasion for these finding classes —
+staleness, superseded practice, dead references — is
+Read [the standing bitrot-check duty](bitrot-check-duty.md).
 
 ## R-13 — Ticket format and filing mechanics
 
