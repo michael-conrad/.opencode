@@ -356,6 +356,9 @@ provenance: AI-authored, .opencode#2490; tooling contract consolidated per .open
    tail-truncated view of the findings is never the repair dispatch's
    premise; the re-verification after repair likewise runs against the
    full sweep, not a sample.
+   The proactive, check-on-touch counterpart of this on-discovery class
+   (staleness, deprecated surface, superseded practice, dead references) is
+   Read [the standing bitrot-check duty](../../guidelines/bitrot-check-duty.md).
 8. **Email actions.** Mid-flow email work — drafting, sending, or mailbox
    checks — dispatches to the `email-ops` subagent, which holds the gmail
    tool permissions; the flow itself never calls gmail tools directly.

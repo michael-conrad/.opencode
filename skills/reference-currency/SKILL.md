@@ -25,3 +25,8 @@ those references, so the consuming side owns their currency.
 4. **Fail-loud is reserved.** Halt only when remediation is impossible — no
    live or preserved copy exists. Everything else is remediate-then-continue.
 
+The wider standing check that catches these defects before they land —
+check-on-touch, covering staleness, deprecated surface, superseded practice,
+and dead references — is
+Read [the standing bitrot-check duty](../../guidelines/bitrot-check-duty.md).
+
