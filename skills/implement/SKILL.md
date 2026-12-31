@@ -23,7 +23,12 @@ provenance: AI-authored, .opencode#2490; short-path inline default, .opencode#26
 3. **Per item: RED → GREEN → verify → commit.** Each RED is confirmed
    failing for the stated reason before its GREEN begins, and multi-item
    work runs per-item cycles — never batch RED then batch GREEN, which
-   severs the failing state each GREEN is measured against.
+   severs the failing state each GREEN is measured against. The cycle runs
+   per discrete work unit: multi-part work is decomposed into discrete units
+   — each independently completable and verifiable, carrying its own
+   completion check decided at unit definition — and this per-item cycle
+   runs once per unit, every provision above applying to each unit
+   unchanged (.opencode#2911).
    - RED: write or run the failing assertion; confirm it fails for the stated
      reason.
    - GREEN: the minimal change that turns it green — no speculative additions.

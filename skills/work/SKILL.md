@@ -160,7 +160,11 @@ Consult before touching files.
    - **The scope statement** — the path taken, the criteria that selected it,
      what changes, what "done" is checked against, what is out of scope, the
      order of the work, and any reason a card requires stated for a
-     departure from a default. On the full path the spec artifact carries
+     departure from a default. For multi-unit work the order of the work
+     names the discrete work units before implementation begins — each unit
+     independently completable and verifiable, carrying its own completion
+     check decided at unit definition; the mandate is standing, not a
+     one-time pass (.opencode#2911). On the full path the spec artifact carries
      the scope and the scope statement points at it; on the short path the
      scope statement is the spec artifact itself, discharging the spec and
      plan stages together for a one-file change whose completion the request
