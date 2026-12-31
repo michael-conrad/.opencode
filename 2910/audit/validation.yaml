@@ -67,6 +67,7 @@ spec:
       spin_judgment: none
       structural_reevaluation: none
     - round: 3
+
       dispatched: '2026-12-30'
       context: >-
         re-validation read of the F1-remediated artifact; the §7
@@ -79,3 +80,28 @@ spec:
         2026-12-30 R-6 read; the scoping-verdict consumer enumeration
         extended to name it) verified in place on the full-artifact
         read; the targeted-delta consumer set is complete.
+    - round: 4
+      loop: plan-validation
+      dispatched: '2026-12-31'
+      context: >-
+        fresh-context plan validation of 2910/plan.md against the plan
+        validation standards (plan card rule 7); first plan-loop cycle.
+      verdict: FAIL
+      findings:
+        - id: P1
+          class: '9 (feasibility)'
+          detail: >-
+            Item 6 named tests-v2/fixtures/setup/ as the per-scenario
+            fixture surface; that directory does not exist. The harness
+            sources per-scenario setup fixtures only from
+            tests-v2/behaviors/fixtures/setup/<scenario-name>.sh (tests-v2
+            AGENTS.md §3 step 0b). An implementer following the plan's
+            path literally would place the fixture where the harness never
+            sources it, breaking the §3a pre-supplied-environment premise.
+          remediation: >-
+            the plan's Item 6 fixture path corrected to
+            tests-v2/behaviors/fixtures/setup/2910-sc6-check-on-touch-b
+            itrot.sh, stated once in the Deliverable field with the
+            sourcing note; no other content changed.
+      spin_judgment: none
+      structural_reevaluation: none
