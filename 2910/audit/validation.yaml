@@ -105,3 +105,17 @@ spec:
             sourcing note; no other content changed.
       spin_judgment: none
       structural_reevaluation: none
+    - round: 5
+      loop: plan-validation
+      dispatched: '2026-12-31'
+      context: >-
+        fresh-context re-validation of the P1-remediated plan; the Item 6
+        fixture path now names
+        tests-v2/behaviors/fixtures/setup/2910-sc6-check-on-touch-bitrot.sh.
+      verdict: PASS
+      findings: []
+      note: >-
+        Zero findings; no caveat attached to any item's verdict. All 16
+        defect classes and the analysis families judged clean; factual
+        claims verified against the named deck surfaces (fixture sourcing
+        contract, principle 7 landing, template tier fields).
