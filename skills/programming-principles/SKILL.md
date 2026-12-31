@@ -47,6 +47,54 @@ replace existing code; and when reviewing code.
    silently optimizing for one is how architecture drifts.
 6. **Design before code** when the change shapes interfaces or module
    boundaries; the design is stated briefly, then built.
+7. **Modern default — no cargo culting.** The modern,
+   current-industry-standard form is the **default** for code the change
+   directly writes or revises, within the areas originally in scope;
+   cargo-cult adoption of legacy, copied, or superseded patterns — keeping
+   or copying an outdated form merely because it is there, it is familiar,
+   or the surrounding code does it that way — is prohibited. The mandate's
+   bounds and clauses:
+   - **Decision-time currency.** "Modern" resolves at decision time
+     against current industry standards — the standards' current state as
+     of the decision, never against a recorded or stale baseline. A
+     modernization decision whose currency claim is load-bearing re-verifies
+     against the live standard at decision time (dated-state currency, the
+     same discipline the expectations rows below carry).
+   - **Strength tiers.** Modernization is the default for **new** and
+     **heavily-revised** code. For **lightly-touched** code,
+     more-modern practices apply only where they do not break the changes
+     introduced — the build and tests still pass and code outside the
+     directly-touched surface stays unaffected; mixed style beside
+     untouched legacy code is accepted. The tiers bind the whole
+     directly-touched unit: the unmodified lines of a unit the change is
+     revising sit inside the mandate's binding surface, and mixed style is
+     accepted only where a more-modern form would break the changes
+     introduced. "Heavily revised" is an
+     intent-decidable judgment — a revision that re-works the unit's
+     structure or interface — never a line or percentage threshold.
+   - **No collateral.** The mandate never reaches code the change does not
+     directly touch: sibling functions, libraries, and callers stay as
+     delivered. Not directly touched means code the change does not open
+     at all — the bound is never a shield for the unmodified remainder of
+     a unit the change is revising; touching a unit never licenses
+     modernizing objects the change does not open.
+   - **No ripple.** A modern form whose adoption would require touching
+     code outside the areas originally in scope is not adopted — the agent
+     prefers a compatible modern form where one exists. Code a required
+     change forces into the diff (a broken caller) receives only the
+     minimal edit needed to keep the work correct, never modernization.
+   - **Dead-end filing.** Where the only modern route is a dead end (a
+     load-bearing deprecation) or would force an out-of-scope ripple, the
+     work stays with the current form and files a follow-up `[BITROT]`
+     / modernization-needed spec under the existing `[BITROT]`
+     light-filing machinery (the deprecation encounter protocol) — a dead
+     end is never silently left. The filing's trigger is the
+     modernization decision itself: when the directly-touched surface
+     makes a modernization decision whose only route is dead-ended —
+     including where a constraint or support document blocks the route
+     and names a future migration — the current form stands and the
+     follow-up filing is made in the same change; that document states
+     the need, it is never a substitute for the filing.
 
 ## Dependency injection — mandatory read
 
