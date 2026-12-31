@@ -23,17 +23,17 @@ multi-part implementation request. The artifact surfaces are
   project root — the deck repository (`michael-conrad/.opencode`); the
   work-branch PR opens against that repository. The parent repository
   is not an artifact surface; its checkout is untouched.
-- **Branch:** `feature/discrete-work-units-2911`, cut from the verified
+- **Branch:** `feature/2911-discrete-work-units`, cut from the verified
   remote trunk tip at creation (the `git-workflow-branch` card's
   trunk-freshness step; provenance stated live at that step).
 - **Environment facts:** the SC-5 scenario runs through the `tests-v2`
   harness (artifact-only generator, clean-room evaluation of
-  `session.yaml`); harness tier default 2 (Docker). Ordered
-  precondition cycle (commit → push → fetch/verify → run) governs both
-  scenario phases; the RED phase pins the pre-amendment effective
-  commit (`BEHAVIOR_SUBMODULE_COMMIT` to the base trunk tip), the GREEN
-  phase carries the branch HEAD. The harness's pre-flight git-state
-  gate enforces the cycle.
+  `session.yaml`); harness tier default 2 (Docker). The ordered
+  precondition cycle (commit → push → fetch/verify → run) governs the
+  scenario run; the acceptance run carries the branch HEAD as the
+  effective commit (the executed RED-phase run of 2026-12-31 pinned the
+  base trunk tip — see item 3's RED field and the re-evaluation
+  record). The harness's pre-flight git-state gate enforces the cycle.
 - **Boundary exclusions:** `skills/dispatch-allocation/SKILL.md` is
   read-only here — R-3 forbids relocation and the diff-scope guard
   observes its untouched state (ground: SC-3); the `.opencode#2901`
@@ -123,12 +123,19 @@ multi-part implementation request. The artifact surfaces are
   work units, their order, and each unit's completion check before
   implementation begins. Per the harness's Step 0, no fixture issues
   are required — the prompt names no `.issues/` path.
-- **RED:** run the scenario (RED phase) with the effective commit
-  pinned to the pre-amendment base trunk tip; the clean-room
-  evaluation verdicts the run's behavior — the scope statement names
-  no discrete units — FAIL.
+- **RED (re-evaluated 2026-12-31, implement rule 4):** no behavioral RED
+  runs against the pre-amendment base — the phase-structured RED is
+  unobservable by the instrument's own nature: the scenario prompt itself
+  states the parts and their order, so a run's compliance is prompt-derived,
+  not deck-derived. Executed evidence: the RED-phase run against the
+  pre-amendment base commit (d2c1fcc) passed the criterion's own language
+  (clean-room evaluation `evaluation-1798680238.yaml`, verdict PASS —
+  scope statement naming units, order, and a shared-content check before
+  edits). The deterministic RED for the mandate's absence lives in Items
+  1–2's deck-level greps (zero `discrete` matches pre-amendment); this
+  item is a single acceptance run against the amended deck.
 - **GREEN:** with the amendments of Items 1–2 carried on the pushed
-  branch (branch HEAD as effective commit), re-run (GREEN phase); the
+  branch (branch HEAD as effective commit), run the scenario; the
   clean-room evaluation PASSes.
 - **Tier marks:** the scenario is authored as tier `pr-validation`
   with per-spec tag `pr-validation-.opencode2911` (code-specific
@@ -147,11 +154,12 @@ multi-part implementation request. The artifact surfaces are
 ## 4. Dependency order
 
 Item 1 → Item 2 → Item 3. Items 1–2 are independent text edits but
-Item 3's GREEN requires both amendment commits on the same branch, so
-the chain is serial: each item's commit is the next item's RED
-precondition. Item 3's RED runs before no amendment is needed — it
-pins the base tip — so placing it third never makes its RED depend on
-a later item. No cycles.
+Item 3's acceptance run requires both amendment commits on the same
+branch, so the chain is serial: each item's commit is the next item's
+precondition. Item 3 carries no separate behavioral RED phase (the
+re-evaluation record of 2026-12-31: the instrument's RED is
+unobservable — see item 3's RED field; the failing assertion for the
+mandate's absence is Items 1–2's deck-level greps). No cycles.
 
 ## 5. Deferrals
 
@@ -180,8 +188,13 @@ and R-2 in Item 2 — not a deferred decision.
   scoped diff) at cycle time. No heavy-tier authors; no smoke/authored
   suite members.
 - **Run placement:** Items 1–2's checks run at cycle time; Item 3's
-  runs (RED, GREEN) run at cycle time as the SC evidence and again at
-  the PR gate as the ticket-validation surface.
+  acceptance run executes at cycle time as the SC evidence and again at
+  the PR gate as the ticket-validation surface. The executed RED-phase
+  run of 2026-12-31 (pre-amendment base, verdict PASS on the criterion's
+  language) is recorded supporting evidence — it shows the criterion is
+  judgeable on real session evidence and that pre-amendment compliance
+  was prompt-derived (the plan's re-evaluation record), never a RED
+  demonstration.
 - **Unobserved failure modes and their routes:** (a) a subtle drift in
   the preserved per-item provisions while Item 2 edits around them —
   the scoped-diff guard plus the verify card's fresh-context read of

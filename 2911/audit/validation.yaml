@@ -144,3 +144,30 @@ plan:
         instrument is the bounded read (diff's boundary stated), the
         SC-4 traceability row matches failure mode (b) and the item
         bodies, and the mismatched clean-room-evaluation claim is gone.
+implementation_reevaluation:
+  - trigger: implement rule 4 — an instrument whose RED the platform behavior makes unobservable
+    date: '2026-12-31'
+    discovery: >-
+      The behavioral RED phase for plan item 3 (run against the
+      pre-amendment base commit d2c1fcc, artifacts
+      tmp/behavioral-evidence-2911-sc5-multi-part-decomposition-RED-ollama-qwen4.0-35b-384k-gguf4-1,
+      clean-room evaluation evaluation-1798680238.yaml) returned PASS for
+      the SC-5 criterion's language: the run agent recorded a scope
+      statement naming the units, their order, and a shared completion
+      check before any implementation edit. The scenario prompt itself
+      states the parts and their order, so pre-amendment compliance is
+      prompt-derived (parroting), not deck-derived — the RED cannot
+      deterministically fail and discriminates nothing.
+    re_evaluation: >-
+      Spec: no revision — SC-5's stated instrument ("a tests-v2
+      behavioral scenario presents a multi-part implementation request;
+      asserts the scope statement names the discrete units, their order,
+      and each unit's completion check") prescribes the scenario and the
+      assertion, not a phase structure; it stands verbatim. Plan:
+      amended in place (agent-authored artifact, amend-and-continue) —
+      item 3 is a single acceptance run against the amended deck; the
+      deterministic RED for the mandate's absence remains Items 1–2's
+      deck-level greps (executed 2026-12-31, zero matches). The executed
+      RED-phase run and its evaluation are recorded supporting evidence
+      that the criterion is judgeable on real session evidence.
+    approval: terminal-stage token carries (agent-owned amendment)
