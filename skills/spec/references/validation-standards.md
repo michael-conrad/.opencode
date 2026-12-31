@@ -150,6 +150,21 @@ A criterion is defective when it exhibits any of the following:
     unowned is the same finding. Judged by reviewer judgment like every
     sibling class — no keyword or topic list decides membership; rephrasing
     evades no check because no check is lexical.
+12. **Dangling deferral (`.opencode#2928`).** The spec — or the spec set it
+    belongs to — carries a deferral marker: work named as deferred,
+    scheduled outside the current spec's own scope — and the deferral
+    resolves to none of the three routes: (a) a named implementer, being an
+    existing store/tracker record in any pipeline state (including
+    pending), named by qualified `{owner}/{repo}#N`-form reference and
+    carrying the deferred item at the review's time; (b) the item
+    explicitly excluded under the spec structure standard's Not Included
+    section; or (c) the item inside the current spec's own scope. A
+    deferral resolving to none is a finding. Marker recognition and route
+    resolution are reviewer judgment, like every sibling class — never a
+    keyword or trigger-word scan. The class re-applies at every review of
+    the spec: the implementer's existence is verified at the review's time
+    — a record that closed or was emptied without delivering the deferred
+    item is no implementer at that review.
 
 ## Analysis families
 
