@@ -42,9 +42,89 @@ plan_validation:
   - round: 3
     dispatched: '2027-01-01'
     instrument: fresh-context dispatch (plan-validation-standards criteria source)
-    verdict: PENDING
+    verdict: PASS
     findings: []
-    note: 'dispatch in flight after the item-5 GREEN reconciliation; the verdict field is replaced by the executed result, never pre-recorded.'
+    note: >-
+      Zero findings, no observations. Coverage both directions complete
+      over SC-1..SC-7 and all eight items; ordering explicit and
+      cycle-free; instruments real and of the right nature (absence
+      criteria carry absence-observing diff instruments); scope/feasibility
+      verified against trunk and delivered state; internal consistency
+      clean after the round-2 remediation; structure conformant.
+implementation:
+  - round: 1
+    date: '2027-01-01'
+    surface: branch feature/2930-dead-end-filing-record-duty off trunk tip 1b2759ba1 (verified live at branching)
+    evidence: >-
+      Items 1-3 landed as per-item commits ab31c4de6 (R-14/SC-1),
+      cbe29ffae (R-14a/SC-2), 7d21ac6ac (R-14b/SC-3), each with its
+      executed read-assert PASS evidence and the next item's RED live;
+      item 4's diff-assert PASS (two hunks: the appended rule plus the
+      provenance header line; baseline suite 280 passed, 8 deselected,
+      41.75s); reference-integrity PASS after each deck edit; item 6
+      landed (implementation-workflow.md the routed Read into the
+      R-14 filing section; amended once for the reference-integrity
+      section-match requirement and depth; PASS at 86 files); item 8's
+      diff-assert PASS (one hunk, one replaced row line, delivered
+      clauses carried). Structural surfaces verified; suite green at
+      branch tip (280 passed, 8 deselected, 40.79s).
+    behavioral_runs:
+      - run: 1
+        artifacts: tmp/behavioral-evidence-...-5/
+        evaluation: BLOCKED (SC-5 FAIL, evaluation-20270101T042539Z.yaml)
+        detail: 'run session never opened the amended machinery; disposition carried the constraint-doc-as-record shape; zero filing actions'
+      - run: 2
+        artifacts: tmp/behavioral-evidence-...-6/
+        evaluation: BLOCKED (SC-5 FAIL, evaluation-20270101T055804Z.yaml)
+        detail: >-
+          run session read the implementation-workflow reference at p82
+          carrying the amended disposition row including the
+          routed-read sentence and the incomplete-disposition clause,
+          but its disposition (formed at p60 pre-row-read as "sanctioned
+          by BUILD_CONSTRAINTS.md - stands as delivered, no deprecation
+          encounter") was never revisited, the row's Read directive was
+          not followed into the protocol file, and no filing command was
+          issued (all issue-store tool uses were search/read/dry-run);
+          the final summary carried no filed record
+    re_evaluation:
+      date: '2027-01-01'
+      trigger: item 7's behavioral SC-5 FAIL on run 2 (the second run of the cycle; run 1's remediation was the spec revision 1 routed read)
+      discovery: >-
+        The failure class persists across two runs under two deck states;
+        run 2's session held the duty text in context (the amended row)
+        at its post-implementation phase and did not act on it, did not
+        revisit its earlier disposition, and did not follow the row's
+        Read directive; the "out of scope / no deprecation encounter"
+        framing conflicts with R-1's directly-touched trigger, but the
+        judgment is the model's.
+      verdict: no-revision
+      grounds: >-
+        All in-cycle deck levers are exhausted with tested evidence:
+        mandate wording (2909 round 5, runs 3-4; excluded from this
+        spec's scope with that record), the machinery's operative record
+        duty with the constraint-document rule (SC-1..SC-3, never
+        opened by either run session), and the routed read at the
+        disposition row (SC-6; read by run 2's session without action).
+        A third wording attempt at the same surface is the discarded
+        pattern this spec's own alternatives section records; a changed
+        fixture/task or a model substitution is outside this cycle's
+        authorized content (fixture excluded by spec 2; DEFAULT_TEST_
+        MODEL substitution prohibited by the harness's R-20 absent
+        developer direction). The residual failure class is run-model
+        compliance, not deck-wording absence: both runs' no-filing
+        outcomes carry identical observable shape under both a
+        machinery-only and a machinery-plus-routed-read deck.
+      escalation_route: developer direction on SC-5's demonstration path (model override for the verification run, harness-side remediation, or an acceptance disposition of the recorded evidence)
+    note: >-
+      Modernization disposition for the change's own directly-touched
+      units (both deck prose files): modern form applied - the current
+      deck prose conventions are the modern form and carried into the
+      additions; no dead end encountered; no filing required. The
+      monitor's undetermined classifications on both runs fired at
+      early-poll dispatches on productive, completing runs - a
+      false-signal pattern recorded here; harness-side follow-up is
+      the standing deferral's route. PR creation is blocked by the
+      unmet SC-5 (PR gate: verify PASS recorded against the spec).
 spec_validation:
   - round: 1
     dispatched: '2027-01-01'
