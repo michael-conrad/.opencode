@@ -1,0 +1,25 @@
+spec:
+  creation:
+    date: '2026-12-31'
+    context: >-
+      Bug-fix spec extracted from the .opencode#2909 implementation
+      cycle's behavioral evidence (validation rounds 5-8, runs 1-5)
+      under the developer direction of 2026-12-31 to file a bug fix
+      spec; the record carries the spec in place per the work-entry
+      conversion. Authoring-side omission walk and negative-space
+      checks applied at creation.
+plan_validation:
+  - round: 1
+    dispatched: '2026-12-31'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: PASS
+    findings: []
+    note: >-
+      Writer duty-of-care pass first (round-0 remediation before
+      dispatch - the item-4 diff instrument's pathspec was corrected to
+      run from the deck checkout; feasibility claim that the tests-v2
+      harness and the 2909 SC-9 scenario exist was verified live).
+      Dispatch found zero findings, no observations; current-state RED
+      baselines verified against the 2909 validation record and the
+      target file's delivered content; coverage both directions,
+      ordering, instruments, scope, structure all clean.
