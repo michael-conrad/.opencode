@@ -111,10 +111,10 @@ the deck-governance path the spec states.
 - **GREEN:** none required beyond the additive authoring Items 1–3 already
   specify; this item's work is the assertion, recorded.
 - **Tier marks:** no authored test; instrument class = fact check (diff).
-- **Instrument:** `git diff 1b2759ba1..HEAD --
-  .opencode/guidelines/deprecation-encounter-protocol.md` (parent-relative:
-  `guidelines/…` inside the `.opencode` checkout); assert every hunk lands
-  inside the appended rule and no existing sentence is modified or removed.
+- **Instrument:** the diff between the trunk tip and the branch HEAD over the
+  edited file (`git diff 1b2759ba1..HEAD -- guidelines/deprecation-encounter-protocol.md`,
+  run from `.opencode/`); assert every hunk lands inside the appended rule
+  and no existing sentence is modified or removed.
 - **Guard:** is this item (SC-4's preservation criterion).
 
 ### Item 5 — Behavioral evidence: the SC-9 filing observable (SC-5)
