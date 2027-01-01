@@ -23,3 +23,40 @@ plan_validation:
       baselines verified against the 2909 validation record and the
       target file's delivered content; coverage both directions,
       ordering, instruments, scope, structure all clean.
+  - round: 2
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: PASS
+    findings: []
+    note: >-
+      Revision re-validation after the mid-implementation re-evaluation
+      added item 6 (SC-6 - the disposition row's routed read) and item
+      7 (SC-5 re-run) and widened the edit surface to the implement
+      workflow reference. Zero findings; coverage, ordering (item 6
+      precedes item 7's re-run), instruments and structure clean.
+spec_revision:
+  - round: 1
+    date: '2027-01-01'
+    trigger: >-
+      Behavioral SC-5 FAIL on the first run (run evidence
+      tmp/behavioral-evidence-2909-sc9-...-5, evaluation
+      20270101T042539Z). The run session never opened the amended
+      machinery (zero bitrot, encounter or R-14 mentions across both
+      recorded sessions); its disposition moment's only loaded surfaces
+      (principles mandate, work card rule 7) carry the duty in wording
+      the run ignored, and the disposition row routes to the owning
+      card without an executable read-route - R-5's mandatory read was
+      unenactable from where the session stood (observed in the run's
+      session.yaml timeline; store probes recorded).
+    amendment: 'R-5 gains the routed-read provision (the implement workflow record carries the Read directive at the disposition moment) - SC-6 added (structural, the row carries the routed read) and the traceability row extended. No superseded text; §2 exclusions unconflicted.'
+    scoping_verdict: targeted-delta
+    enumerated_consumers: 'the R-5 traceability row and the success-criteria table (SC-6 row added); section 9 edge cases re-checked unaffected'
+    fat_selfconflict_verdict: >-
+      Net delta two SC rows plus R-5 provision expansion; no deletions
+      required; no self-conflicts (§2 exclusions unaffected - the
+      implement workflow row is not the mandate wording, the fixture,
+      or a script).
+    stacking_verdict: >-
+      SC-6's implementation (the row edit) must land before the SC-5
+      behavioral re-run so the run reads the deck carrying the
+      executable read-route; commit order item 6 then item 7.

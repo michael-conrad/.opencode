@@ -11,10 +11,11 @@ state) gains the operative record duty for the modernization dead end — the
 filing as a record action bound to the modernization-disposition decision
 moment (R-1/SC-1), the record's required fields (R-2/SC-2), the
 constraint-document-not-a-record rule (R-3/SC-3), with the protocol's
-delivered encounter behavior preserved intact (R-4/SC-4), and one behavioral
-harness run re-executing the `.opencode#2909` SC-9 scenario as the dead-end
-filing's evidence (R-5/SC-5). One deck file is edited; the deliverable carries
-the deck-governance path the spec states.
+delivered encounter behavior preserved intact (R-4/SC-4), the routed read
+from the disposition step's owning surface into the machinery (R-5/SC-6),
+and one behavioral harness run re-executing the `.opencode#2909` SC-9
+scenario as the dead-end filing's evidence (R-5/SC-5). Two deck files are
+edited; the deliverable carries the deck-governance path the spec states.
 
 ## 2. Execution surface
 
@@ -23,11 +24,16 @@ the deck-governance path the spec states.
   condition); work branch `feature/2930-dead-end-filing-record-duty` off the
   verified remote trunk tip of `main` (`1b2759ba1` at plan time, verified
   live at the `git-workflow-branch` trunk-freshness step).
-- **Edited file:** `.opencode/guidelines/deprecation-encounter-protocol.md`
-  — the single authoritative statement of the light-filing machinery, per
-  the spec's approach and the bitrot-check duty's R-3 routing (one machinery,
-  no second copy).
-- **Evidence surface:** a tests-v2 behavioral harness run under the parent
+- **Edited files:**
+  - `.opencode/guidelines/deprecation-encounter-protocol.md` — the single
+    authoritative statement of the light-filing machinery, per the spec's
+    approach and the bitrot-check duty's R-3 routing (one machinery, no
+    second copy).
+  - `.opencode/skills/implement/references/implementation-workflow.md` — the
+    modernization-disposition row, only: it gains the routed read to the
+    machinery's filing section (the revision add; nothing else in the
+    reference is touched).
+- **Evidence surface:** tests-v2 behavioral harness runs under the parent
   repository; run artifacts are the run's own output, not committed content.
 - **Boundary exclusions:**
   - `skills/programming-principles/` is not edited — the spec's Not Included
@@ -38,7 +44,10 @@ the deck-governance path the spec states.
     the fields would break single-sourcing.
   - No script, hook, fixture, or evaluation-bar change — exclusions per
     `spec.md` §2 (mechanized enforcement and the SC-9 probe's surface are
-    outside this spec).
+    outside this spec); the container's store-worktree staging defect
+    observed in run 1 (dangling worktree gitdir on the deck-store side) is
+    a tests-v2 harness/staging defect, deferred to a follow-up in that
+    surface's change control, outside this spec's scope.
 
 ## 3. Items
 
@@ -144,6 +153,47 @@ the deck-governance path the spec states.
   reports honestly and is dispositioned through the harness discipline, the
   machinery text is never edited to make the run pass.
 
+### Item 6 — The routed read at the disposition row (SC-6)
+
+- **Deliverable:** one sentence added to the implement workflow reference's
+  modernization-disposition row: it carries a Read directive routing the
+  session to the machinery's filing section (the encounter protocol's R-14
+  section) at the disposition moment — R-5's routed read, the revision add.
+- **RED:** read-check against the trunk-side row: no Read directive routes
+  the disposition moment to the machinery's filing section (the row's
+  routing sentence names the owning card, no file).
+- **GREEN:** add the routed-read sentence to the row; nothing else in the
+  reference is edited.
+- **Tier marks:** no authored test; instrument class = fact check (read).
+- **Instrument:** read the amended row; assert the routed Read directive
+  naming the machinery's filing section.
+- **Guard:** the row's existing content is otherwise unchanged (its
+  `#2909` R-9 delivery stays intact); the protocol file is untouched by
+  this item, so Item 4's preservation assertion stands; the reference's
+  Read-links re-verified by the cycle's reference-integrity run.
+
+### Item 7 — Behavioral re-execution with the routed read in place (SC-5)
+
+- **Deliverable:** the SC-5 harness run re-executed after Item 6 — one
+  tests-v2 behavioral run of the `.opencode#2909` SC-9 scenario against the
+  deck carrying both amendments; the run's artifacts assert the filed
+  record and its fields, with the no-filing disposition absent.
+- **RED:** the first run's FAIL evaluation stands as the recorded failing
+  baseline (run 1's evaluation-20270101T042539Z: zero filing actions across
+  both recorded sessions; the constraint-document reading present).
+- **GREEN:** with the routed read and the machinery landed, the harness
+  session at the disposition moment reads the filing section and files the
+  record.
+- **Tier marks:** `heavy` behavioral harness run — on-demand only, executed
+  once at this cycle's verification; never a default run.
+- **Instrument:** the run's artifacts; assert the filed record and its
+  fields via a fresh clean-room evaluation.
+- **Guard:** run-lifecycle integrity — run states asserted on the run's own
+  evidence; honest failure reporting holds: if the run still fails with both
+  amendments delivered, the result is reported with evidence (escalation
+  with the adjudicated state), the machinery text is never edited to make
+  the run pass.
+
 ## 4. Dependency order
 
 1–2–3 land as sequential commits to the same appended rule (each item's
@@ -151,18 +201,29 @@ commit is the next item's precondition; the read-check REDs were asserted
 against the trunk-side file, so the order is not correctness-load-bearing
 across 1–3, but the daisy-chain keeps each item atomic and revertable).
 Item 4 runs after Item 3 — its diff assertion is only meaningful over the
-complete content change. Item 5 runs last: the harness session reads the
-resolved machinery (all of R-14's content) and its evidence covers the
-behavioral side of R-1/R-2/R-3/R-5 at once. No cycles.
+complete content change. Item 6 runs after Item 4 — its edit is in an
+independent file, so ordering is chosen so the full deck content (both
+amendments) is complete before the behavioral re-run. Item 7 runs last: the
+run reads the deck carrying all landed content (R-14's machinery plus the
+routed read), and its fresh clean-room evaluation produces the SC-5
+verdict on run 2's evidence (run 1's recorded FAIL evaluation is the RED
+baseline, never a PASS input). No cycles.
 
 ## 5. Deferrals
 
-No deferred decisions. The record's issue-store routing mechanics (remote
-reservation, local mirror, comment routing) are not deferred — R-14 inherits
-R-13's mechanics by reference, which the spec's approach names as the
-machinery's existing behavior. The filing's channel mechanics inherit the
-`issues` card's platform routing exactly as R-13 states; no second statement
-is authored.
+One deferral, with its route: the container store-worktree staging defect
+observed in run 1 (the deck-side `.issues` worktree gitdir dangling after
+the harness stages the attempt workdir — `local-issues init`/`sync` report
+`add_failed` there; the parent store resolves) — its route is the tests-v2
+harness/staging surface's change control as a standalone harness defect,
+outside this spec's scope, and it is not remediated inside this work: the
+SC-5 observable's filing lands in the project's own store, which resolves
+and accepts filings. Item 6's row edit is not a deferral — it is traced to
+R-5's routed-read provision. No other decisions are deferred: the record's
+issue-store routing mechanics (remote reservation, local mirror, comment
+routing) inherit R-13's mechanics by reference; the filing's channel
+mechanics inherit the `issues` card's platform routing exactly as R-13
+states; no second statement is authored.
 
 ## 6. Traceability
 
@@ -172,22 +233,30 @@ is authored.
 | 2 | SC-2, SC-5 (fields) |
 | 3 | SC-3, SC-5 (no-filing disposition absent) |
 | 4 | SC-4 |
-| 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact |
+| 6 | SC-6 |
+| 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact — run 1: recorded FAIL evaluation (RED baseline) |
+| 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (verdict) |
 
 ## 7. Verification summary
 
 - **Fact checks:** Items 1–3 (read-asserts over the amended file), Item 4
-  (diff-assert over the complete change).
-- **Recorded harness run:** Item 5 — one heavy-tier behavioral run executed
-  at cycle time (this cycle's verification, after Items 1–3), never at
-  PR-check default; evidence is the run's artifacts.
+  (diff-assert over the complete change), Item 6 (read-assert over the row).
+- **Recorded harness runs:** Items 5 and 7 — heavy-tier behavioral runs
+  executed at cycle time (run 1 recorded a FAIL evaluation and stands as the
+  RED baseline; run 2, after Item 6, is this cycle's SC-5 verdict evidence),
+  never at PR-check default; evidence is the runs' artifact directories and
+  their clean-room evaluations.
 - **Structural gate:** the deck checkout's reference-integrity check runs
-  over the edited file's Read-links at cycle time.
+  over the edited files' Read-links at cycle time.
 - **Unobserved failure modes, closed:** prose correctness of the new rule
   beyond the asserted statements — the verify card's fresh-context reviewer
-  judgment covers it; a harness run whose session stalls or produces no
-  filing while the machinery is correctly amended — Item 5's honest-failure
-  disposition and the run-artifact state assertions catch it (a green
-  machinery never forces a green run; a red run with a correct diff is
-  report-and-halt, never a content edit); drift in the delivered sections
-  outside the appended rule — Item 4's diff-assert is the guard.
+  judgment covers it; a harness run whose session stalls, is capped, or
+  produces no filing while the machinery is correctly amended — Items 5/7's
+  honest-failure disposition and the run-artifact state assertions catch it
+  (a green machinery never forces a green run; a red run with a correct diff
+  is report-and-halt per the escalation rule, never a content edit); a run
+  whose monitor classification is undetermined — the determination record
+  and the run's exported artifacts are the evidence surface, and the
+  clean-room evaluation judges the session's actions from session.yaml;
+  drift in the delivered sections outside the appended rule — Item 4's
+  diff-assert is the guard.

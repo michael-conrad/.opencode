@@ -85,9 +85,11 @@ diagnosis and this spec derive from that direction.
   of deprecated surface, drop-in swaps inside already-rewritten code,
   temporary-use exceptions), their ticketing, and their escalation path.
 - **R-5.** The filing SHALL be a mandatory-read-class duty at the
-  disposition step: a session reaching the modernization-disposition
-  decision moment reads the machinery's filing section before deciding a
-  disposition statement is complete.
+  disposition step: the implement workflow's modernization-disposition row
+  SHALL route the session to the machinery's filing section at that moment
+  (a Read directive), and a session reaching the modernization-disposition
+  decision moment reads the filing section before deciding a disposition
+  statement is complete.
 
 ## 4. Success criteria
 
@@ -98,6 +100,7 @@ diagnosis and this spec derive from that direction.
 | SC-3 | The machinery states the constraint-document-not-a-record rule: a documented blocker is the need's statement, never the filing. | structural | Read the amended file; assert the rule. |
 | SC-4 | The encounter-protocol's delivered behavior (encounter classes, ticketing, escalation) remains intact in substance. | structural | Read the file; diff-assert the delivered sections unchanged. |
 | SC-5 | A harness session reaching a seeded modernization dead end files the `[BITROT]`/modernization-needed record with the required fields, its no-filing disposition absent. | behavioral | A tests-v2 behavioral run re-executing the `.opencode#2909` SC-9 scenario; the run's artifacts assert the filed record and its fields. |
+| SC-6 | The implement workflow's modernization-disposition row carries the routed read to the machinery's filing section at the disposition moment. | structural | Read the row in the implement workflow reference; assert the Read directive naming the machinery's filing section. |
 
 ## 5. Dependencies
 
@@ -116,7 +119,7 @@ diagnosis and this spec derive from that direction.
 | R-2 | SC-2, SC-5 |
 | R-3 | SC-3, SC-5 |
 | R-4 | SC-4 |
-| R-5 | SC-1, SC-5 |
+| R-5 | SC-1, SC-5, SC-6 |
 
 ## 7. Documentation Sources
 
