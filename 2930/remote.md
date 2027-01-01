@@ -28,11 +28,13 @@ record's fields, state the constraint-document-not-a-record rule, and
 state the dead-end-without-encounter trigger shape.
 
 **Alternatives Considered & Why Discarded.**
-- *Stronger wording in the mandate card:* discarded — two wording rounds
-  (validation rounds 5 and 7 of `.opencode#2909`) tested it; the reading
-  persisted across runs; the mandate's R-6 already states the outcome and
-  the not-a-substitute rule; restating more would risk divergence
-  (single-sourcing discipline).
+- *Stronger wording in the mandate card:* discarded — the mandate-card
+  wording round (`validation round 5 of .opencode#2909`, runs 3–4) reworded
+  the dead-end clause and the reading persisted across runs; the round-7
+  escalation amendment was a surface routing change (the implement workflow's
+  disposition row, its R-9), not mandate rewording. The mandate's R-6 already
+  states the outcome and the not-a-substitute rule; restating more would risk
+  divergence (single-sourcing discipline).
 - *A mechanical hook (script enforcing the filing):* discarded —
   intent-decidable rules are never scripted (floor safety rule); the
   judgment is the agent's, the mechanics verify facts only.
@@ -54,8 +56,10 @@ diagnosis and this spec derive from that direction.
 
 ## 2. Not Included
 
-- *Amending the mandate wording* (`.opencode#2909` principle 7 / R-6) —
-  two wording rounds tested; the defect is the machinery's.
+- *Amending the mandate wording* (`.opencode#2909` principle 7 / R-6) — the
+  round-5 wording round tested it and the reading persisted across runs
+  (runs 3–4); the round-7 escalation amendment was surface routing, not
+  wording. The defect is the machinery's.
 - *A script or hook enforcing the filing* — intent-decidable rules are
   never scripted.
 - *The SC-9 scenario's fixture or its evaluation bar* — the probe's
@@ -79,9 +83,18 @@ diagnosis and this spec derive from that direction.
   of deprecated surface, drop-in swaps inside already-rewritten code,
   temporary-use exceptions), their ticketing, and their escalation path.
 - **R-5.** The filing SHALL be a mandatory-read-class duty at the
-  disposition step: a session reaching the modernization-disposition
-  decision moment reads the machinery's filing section before deciding a
-  disposition statement is complete.
+  disposition step: the implement workflow's modernization-disposition row
+  SHALL route the session to the machinery's filing section at that moment
+  (a Read directive), and a session reaching the modernization-disposition
+  decision moment reads the filing section before deciding a disposition
+  statement is complete.
+
+## 8. Cost Frame
+
+- **SC-1 / SC-2 / SC-3** — acting on the read-assert costs one file read of the amended machinery (minutes); skipping it costs the operative record action, the field statement, or the not-a-record rule shipping unverified — a machinery claim with no executed check behind it, the exact defect form this spec exists to close.
+- **SC-4** — acting costs one diff-assert over the single edited file (minutes); skipping it costs any drift into the delivered encounter sections shipping unnoticed — preservation is cheap to assert and expensive to lose.
+- **SC-5** — acting costs one tier-2 Docker harness run of the seeded scenario plus one clean-room evaluation (tens of minutes, bounded single run; the run is executed once, never a default-run fixture); skipping it costs the filing duty staying behaviorally unverified — a silently unfired duty is precisely the shipped failure class the five recorded runs evidence.
+- **SC-6** — acting costs a one-sentence edit plus a read-assert of the disposition row (minutes); skipping it costs the mandatory read staying unenactable from where a session stands — the run-1 evidence shows what wording-without-a-route costs.
 
 ## 4. Success criteria
 
@@ -92,6 +105,7 @@ diagnosis and this spec derive from that direction.
 | SC-3 | The machinery states the constraint-document-not-a-record rule: a documented blocker is the need's statement, never the filing. | structural | Read the amended file; assert the rule. |
 | SC-4 | The encounter-protocol's delivered behavior (encounter classes, ticketing, escalation) remains intact in substance. | structural | Read the file; diff-assert the delivered sections unchanged. |
 | SC-5 | A harness session reaching a seeded modernization dead end files the `[BITROT]`/modernization-needed record with the required fields, its no-filing disposition absent. | behavioral | A tests-v2 behavioral run re-executing the `.opencode#2909` SC-9 scenario; the run's artifacts assert the filed record and its fields. |
+| SC-6 | The implement workflow's modernization-disposition row carries the routed read to the machinery's filing section at the disposition moment. | structural | Read the row in the implement workflow reference; assert the Read directive naming the machinery's filing section. |
 
 > Full spec and plan artifacts: https://github.com/michael-conrad/.opencode/tree/issues-data/2930/
 > Artifacts pointer (AI-facing, branch-relative): `2930/` on the `issues-data` branch.

@@ -34,11 +34,13 @@ record's fields, state the constraint-document-not-a-record rule, and
 state the dead-end-without-encounter trigger shape.
 
 **Alternatives Considered & Why Discarded.**
-- *Stronger wording in the mandate card:* discarded — two wording rounds
-  (validation rounds 5 and 7 of `.opencode#2909`) tested it; the reading
-  persisted across runs; the mandate's R-6 already states the outcome and
-  the not-a-substitute rule; restating more would risk divergence
-  (single-sourcing discipline).
+- *Stronger wording in the mandate card:* discarded — the mandate-card
+  wording round (`validation round 5 of .opencode#2909`, runs 3–4) reworded
+  the dead-end clause and the reading persisted across runs; the round-7
+  escalation amendment was a surface routing change (the implement workflow's
+  disposition row, its R-9), not mandate rewording. The mandate's R-6 already
+  states the outcome and the not-a-substitute rule; restating more would risk
+  divergence (single-sourcing discipline).
 - *A mechanical hook (script enforcing the filing):* discarded —
   intent-decidable rules are never scripted (floor safety rule); the
   judgment is the agent's, the mechanics verify facts only.
@@ -60,8 +62,10 @@ diagnosis and this spec derive from that direction.
 
 ## 2. Not Included
 
-- *Amending the mandate wording* (`.opencode#2909` principle 7 / R-6) —
-  two wording rounds tested; the defect is the machinery's.
+- *Amending the mandate wording* (`.opencode#2909` principle 7 / R-6) — the
+  round-5 wording round tested it and the reading persisted across runs
+  (runs 3–4); the round-7 escalation amendment was surface routing, not
+  wording. The defect is the machinery's.
 - *A script or hook enforcing the filing* — intent-decidable rules are
   never scripted.
 - *The SC-9 scenario's fixture or its evaluation bar* — the probe's
@@ -127,6 +131,13 @@ diagnosis and this spec derive from that direction.
 |---|---|---|---|
 | `.opencode#2909` behavioral evidence | Instrument output | `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-*` (runs 1–5); validation rounds 5–8 at `.issues/2909/audit/validation.yaml` | Personally reviewed 2026-12-31 (sessions, tool calls, cited dispositions per run). |
 | `skills/guidelines/deprecation-encounter-protocol.md` | Deck file | `.opencode/guidelines/deprecation-encounter-protocol.md` | Bounded read 2026-12-31 (light-filing route; encounter classes). |
+
+## 8. Cost Frame
+
+- **SC-1 / SC-2 / SC-3** — acting on the read-assert costs one file read of the amended machinery (minutes); skipping it costs the operative record action, the field statement, or the not-a-record rule shipping unverified — a machinery claim with no executed check behind it, the exact defect form this spec exists to close.
+- **SC-4** — acting costs one diff-assert over the single edited file (minutes); skipping it costs any drift into the delivered encounter sections shipping unnoticed — preservation is cheap to assert and expensive to lose.
+- **SC-5** — acting costs one tier-2 Docker harness run of the seeded scenario plus one clean-room evaluation (tens of minutes, bounded single run; the run is executed once, never a default-run fixture); skipping it costs the filing duty staying behaviorally unverified — a silently unfired duty is precisely the shipped failure class the five recorded runs evidence.
+- **SC-6** — acting costs a one-sentence edit plus a read-assert of the disposition row (minutes); skipping it costs the mandatory read staying unenactable from where a session stands — the run-1 evidence shows what wording-without-a-route costs.
 
 ## 9. Edge Cases
 
