@@ -156,17 +156,17 @@ spec_validation:
         detail: 'no §7 row sourced the implement workflow reference — the load-bearing surface R-6/SC-6/SC-7 cite'
         remediation: 'the row added: source/type/location/verification (dated bounded read 2027-01-01, the delivered row''s three clauses; #2909 R-9 provenance in the file header)'
     note: 'scoping verdicts verified; other classes clean per the reviewer''s report.'
-  - round: 4
+  - round: 5
     dispatched: '2027-01-01'
     instrument: fresh-context dispatch (validation-standards criteria source, revision path)
     verdict: PASS
     findings: []
     note: >-
-      Zero findings, no observations. All twelve classes and analysis
-      families judged clean; both scoping verdicts verified against the
-      artifact; negative space affirmative on both classes; repo
-      boundary both prongs pass; the corrected citations verified
-      against the 2909 record; dependency statuses verified live.
+      Zero findings, no observations, on revision 3 (R-7/SC-8, widened
+      SC-6/SC-7). Rev-4 scoping verdict verified against the artifact;
+      negative space affirmative both classes; repo boundary both
+      prongs; load-bearing claims verified against named sources and
+      live tracker state.
 spec_revision:
   - round: 1
     date: '2027-01-01'
