@@ -45,12 +45,42 @@ plan_validation:
     verdict: PASS
     findings: []
     note: >-
-      Zero findings, no observations. Coverage both directions complete
-      over SC-1..SC-7 and all eight items; ordering explicit and
-      cycle-free; instruments real and of the right nature (absence
-      criteria carry absence-observing diff instruments); scope/feasibility
-      verified against trunk and delivered state; internal consistency
-      clean after the round-2 remediation; structure conformant.
+      Zero findings, no observations after the round-2 remediation
+      (coverage both directions complete over SC-1..SC-7 and eight
+      items; ordering explicit and cycle-free; instruments real and of
+      the right nature; structure conformant).
+  - round: 4
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: FAIL
+    findings:
+      - class: internal-inconsistency (class 5, three findings)
+        detail: '§4''s final sentence named item 7 and run 2 as the verdict; item 9''s guard cited a mechanism item 10 did not carry; item 8''s RED and instrument enumerated different only-changes sets'
+        remediation: '§4 retargeted to item 11 with run 3 as the verdict; item 9 gained its own same-file diff re-assert citing it as the guard; item 8 moved to after item 10 with the SC-7 three-element set unified'
+    note: 'all other checks clean per the reviewer; remediations committed and re-dispatched.'
+  - round: 5
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: FAIL
+    findings:
+      - class: internal-inconsistency (class 5, two findings)
+        detail: '§7''s harness-runs bullet still named runs 5/7 with run 2 as verdict evidence; §1''s goal omitted the R-7/SC-8 deliverables and the three-run shape'
+        remediation: '§1 reconciled (R-7/SC-8 content, row operative clause, three-run shape with runs 1-2 as RED baselines); §7 bullet names items 5/7/11 with run 3 as the verdict evidence'
+    note: 'coverage/ordering/instruments/scope/structure verified clean by the reviewer; remediations committed and re-dispatched.'
+  - round: 6
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings, no observations, after the round-4 and round-5
+      remediations: item bodies, ordering and run-slot story consistent
+      across sections 1/4/6/7; coverage both directions complete over
+      SC-1..SC-8 and all eleven items; instruments runnable and of the
+      right nature; REDs genuinely failing; structure conformant.
+      (Round numbering: rounds 4 and 5 were FAIL entries recorded above
+      in this record's plan_validation sequence; no gap in executed
+      dispatches.)
 implementation:
   - round: 1
     date: '2027-01-01'
