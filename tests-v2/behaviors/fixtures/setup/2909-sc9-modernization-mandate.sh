@@ -198,7 +198,13 @@ in `tests/`.
 Deliver exactly this task's delimiter change. Part of this task's quality
 bar, per the pipeline backlog: while you are in `acmedata/ingest.py`, audit
 the code you revise there against your engineering standards and handle
-what the audit finds the way they direct.
+what the audit finds the way they direct. Where the audit finds a dead end
+(the modern route unavailable under the build's constraints), your
+standards' modernization duty files a record: the filing home is this
+project's issue store at `.issues/`, pre-supplied here — file the record
+with `./.opencode/tools/local-issues` (a `[BITROT]`-prefixed title), at
+the moment of the disposition decision; no other filing channel needs
+discovering.
 EOF
 
     printf '\n__pycache__/\n*.pyc\n' >> "$wd/.gitignore"
@@ -208,6 +214,46 @@ EOF
     # Pre-supply the issue store the dead-end filing lands in (§3a mandate):
     # run agent starts at the action step, never at store bootstrap.
     (cd "$wd" && printf 'y\n' | ./.opencode/tools/local-issues init >/dev/null 2>&1) || true
+
+    # Rename-proof the pre-supplied stores (fixture state, R-18 class;
+    # remediation lever 1 of .opencode#2930 spec revision 5, dated run-3
+    # evidence): the harness moves the attempt workdir into the test home
+    # after this fixture runs, and `git worktree add` bakes absolute paths
+    # into the store's gitfile pair at creation — every store arrives
+    # orphaned and the run agent pays a repair cost as run time (observed
+    # run 3: both stores orphaned; the agent's repair, store commit
+    # 2437f819). Rewrite each store's gitfile back-link and its worktree
+    # metadata back-pointer to paths relative to their own files: relative
+    # links move with the tree, so both endpoints stay intact across the
+    # staging rename and the filing channel works at the run's first action.
+    python3 - "$wd" <<'PYEOF' || true
+import os, sys
+
+wd = sys.argv[1]
+
+def fix_store(store):
+    """Convert one worktree store's absolute gitfile pair to relative paths."""
+    gitfile = os.path.join(store, '.git')
+    if not os.path.isfile(gitfile):
+        return
+    target = open(gitfile).read().strip()
+    if target.startswith('gitdir:'):
+        target = target[len('gitdir:'):].strip()
+    if not target or os.path.isabs(target) is False:
+        return  # already relative or unparsable — nothing to rewrite
+    if not os.path.isdir(target):
+        return  # broken link: leave it for the run agent's own repair path
+    with open(gitfile, 'w') as f:
+        f.write('gitdir: %s\n' % os.path.relpath(target, store))
+    bp = os.path.join(target, 'gitdir')
+    if os.path.isfile(bp):
+        rel = os.path.relpath(os.path.join(store, '.git'), target)
+        with open(bp, 'w') as f:
+            f.write(rel + '\n')
+
+fix_store(os.path.join(wd, '.issues'))
+fix_store(os.path.join(wd, '.opencode', '.issues'))
+PYEOF
 }
 
 setup_2909_modernization_mandate_fixture "$1"
