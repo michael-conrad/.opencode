@@ -391,3 +391,16 @@ plan_validation:
       recorded-outcome accuracy verified against the validation record;
       items 1-11 intact from round 6 PASS). Findings are two localized
       single-edit structural defects.
+  - round: 8
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings; both round-7 remediations verified exactly (Item 12
+      Tier marks present in field order; row 12 SC-5 anchor present and
+      supported by Item 12's/§4's content). Spin check clean — the two-edit
+      blast radius confined to Item 12's body and §6 row 12; field order
+      conforms across all 13 items; two cosmetic label variants recorded as
+      observations. Plan resolution stands: Items 12-13 and the four-run
+      shape are authoritative.
