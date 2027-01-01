@@ -448,3 +448,20 @@ implementation:
       executes, task.md names the filing channel)
     note: fixture edit rides the work branch through the tests-v2 §4
       commit→push→fetch/verify cycle before the item-13 run.
+verify:
+  - round: 1
+    dispatched: '2027-01-01'
+    instrument: fresh-context reviewer (verify card; artifacts = spec SCs,
+      branch diff 1b2759ba1..HEAD, executed suite + run-4 evaluation)
+    verdict: PASS
+    findings: []
+    observations: >-
+      Zero findings against SC-1..SC-8; preservation guards (SC-4/SC-7)
+      hold in the actual diff; run-4 evidence spot-checked against the
+      part-anchors and matches exactly; §2 scope clean (exactly the three
+      planned files; no programming-principles amendment, no script
+      enforcing the filing, no evaluation-bar change); suite re-run at
+      branch tip this session 280 passed, 8 deselected (40.59s). Four
+      non-blocking observations (provenance-header asymmetry on
+      implementation-workflow.md — one added sentence within the row's
+      slice, run-4 local-only filing disposition, suite timing variance).
