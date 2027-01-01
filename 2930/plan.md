@@ -19,9 +19,14 @@ plus the row's un-skippable numbered operative decision clause (SC-8, with
 the row's delivered content preserved per R-6/SC-7), and the behavioral
 harness runs re-executing the `.opencode#2909` SC-9 scenario as the
 dead-end filing's evidence (R-5/SC-5 — runs 1–2 recorded FAIL evaluations
-stand as the RED baselines; run 3, after the full machinery, carries the
-verdict). Two deck files are edited; the deliverable carries the
-deck-governance path the spec states.
+and run 3's recorded HUNG outcome (supervisor hard-abort; no filing, no
+evaluable goal state) stand as the baseline record; the fixture-side
+pre-supply remediation the run-3 evidence names (R-18 levers,
+spec revision 5) precedes the verdict run, which then carries the
+verdict). Two deck files and one scenario fixture file are edited; the
+deliverable carries the deck-governance path the spec states, and the
+fixture edit is test-framework infrastructure maintenance (tests-v2 §4
+commit → push → fetch/verify → run cycle), never deck-governance content.
 
 ## 2. Execution surface
 
@@ -39,6 +44,11 @@ deck-governance path the spec states.
     modernization-disposition row, only: it gains the routed read to the
     machinery's filing section (the revision add; nothing else in the
     reference is touched).
+  - `.opencode/tests-v2/behaviors/fixtures/setup/2909-sc9-modernization-mandate.sh`
+    — scenario-side infrastructure only (spec revision 5; run-3 evidence):
+    the pre-supplied stores made rename-proof and the filing channel named,
+    per Item 12; test-framework maintenance through the tests-v2 §4 cycle,
+    never deck-governance content.
 - **Evidence surface:** tests-v2 behavioral harness runs under the parent
   repository; run artifacts are the run's own output, not committed content.
 - **Boundary exclusions:**
@@ -48,12 +58,11 @@ deck-governance path the spec states.
     already routes dead-end findings to the encounter protocol's machinery;
     amending the machinery alone completes the filing, and a second copy of
     the fields would break single-sourcing.
-  - No script, hook, fixture, or evaluation-bar change — exclusions per
-    `spec.md` §2 (mechanized enforcement and the SC-9 probe's surface are
-    outside this spec); the container's store-worktree staging defect
-    observed in run 1 (dangling worktree gitdir on the deck-store side) is
-    a tests-v2 harness/staging defect, deferred to a follow-up in that
-    surface's change control, outside this spec's scope.
+  - No script or hook enforcing the filing, and no evaluation-bar change —
+    exclusions per `spec.md` §2 (mechanized enforcement and the SC-9
+    observable's bar are outside this spec); spec revision 5 qualifies the
+    §2 fixture exclusion: the fixture's store pre-supply is a scenario
+    remediation surface (Item 12), the observable's bar is unchanged.
 
 ## 3. Items
 
@@ -296,16 +305,67 @@ deck-governance path the spec states.
 - **RED:** run 1's and run 2's recorded FAIL evaluations stand as the
   failing baselines (run 2's decisive trail: no revisit, no protocol
   open).
-- **GREEN:** with the reopen and unit rules landed — reachable at the
-  moment the run session reads the workflow reference — the harness
-  session at the disposition moment reopens its earlier disposition and
-  files the record.
+- **Recorded outcome (run 3):** supervisor hard-abort — the run's turn hung
+  after real task progress (its store-repair commit and test-file write
+  are in the surviving home) with no filing performed; recorded as a
+  HUNG/RED outcome, not clean-room evaluated; its evidence named two
+  R-18 fixture/harness levers → Items 12–13 (spec revision 5).
 - **Tier marks:** `heavy` behavioral harness run — on-demand only, executed
   once at this cycle's verification; never a default run.
 - **Instrument:** the run's artifacts; fresh clean-room evaluation.
 - **Guard:** run-lifecycle integrity and honest failure reporting as in
   Item 7; a still-failing run after this remediation is reported with
   evidence, the machinery text is never edited to make the run pass.
+
+### Item 12 — Fixture pre-supply remediation (spec revision 5; R-18 levers)
+
+- **Deliverable:** the scenario fixture
+  (`.opencode/tests-v2/behaviors/fixtures/setup/2909-sc9-modernization-mandate.sh`)
+  remediated on the two levers run 3's evidence names: (a) the pre-supplied
+  stores survive the harness's attempt-workdir staging rename — the
+  worktree gitdir links must be rename-proof (relative gitdir links, or a
+  repair step the fixture can express post-move) so the run agent never
+  pays a store-repair cost as run time; (b) the filing channel is named in
+  what the run agent reads — task.md's audit clause (or the fixture's
+  staged content) states that the dead-end record files through
+  `local-issues` into the project's pre-supplied store, so the run starts
+  at the filing action, never at channel discovery.
+- **RED (fix pre-assert):** in a scratch staging copy, the current fixture's
+  produced stores are orphaned by a plain directory move (`git -C <moved>/.issues
+  status` fails; same for `.opencode/.issues`) — the defect is
+  demonstrated mechanically before the fix.
+- **GREEN:** after the remediation, the same staging-plus-move simulation
+  shows both stores status-clean and `local-issues` create working in the
+  moved project; task.md names the filing channel; the fixture diff touch
+  only the scenario setup surface.
+- **Instrument:** the staging-plus-move simulation commands' captured
+  output (RED then GREEN in order).
+- **Guard:** the change never weakens SC-5's bar — the filed record and
+  its required fields remain the run agent's own action; no mandate
+  wording change; no model change (R-20); the fixture edit rides the work
+  branch and pushes through the tests-v2 §4 cycle before any run.
+
+### Item 13 — Behavioral re-execution with the pre-supplied environment in place (SC-5 verdict run)
+
+- **Deliverable:** the SC-5 harness run — one tests-v2 behavioral run after
+  Item 12 — against the deck carrying the machinery, the routed read, and
+  the operative decision clause, in an environment whose stores survive
+  staging and whose filing channel is named; fresh clean-room evaluation
+  asserts the filed record and its fields, the no-filing disposition
+  absent.
+- **RED:** runs 1–2's recorded FAIL evaluations plus run 3's recorded
+  HUNG outcome stand as the baseline record (the run evidence is never a
+  PASS input).
+- **GREEN:** with the fixture pre-supply land — working store, named
+  channel — the harness session reaches the filing act at the disposition
+  moment and files the record; its fresh clean-room evaluation produces
+  the SC-5 verdict.
+- **Tier marks:** `heavy` behavioral harness run — on-demand only, executed
+  once at this cycle's verification; never a default run.
+- **Instrument:** the run's artifacts; fresh clean-room evaluation.
+- **Guard:** run-lifecycle integrity and honest failure reporting as in
+  Item 7; a hung or still-failing run is recorded with evidence and
+  reported, the machinery text is never edited to make the run pass.
 
 ## 4. Dependency order
 
@@ -323,27 +383,33 @@ the final content addition. Item 8 runs after Item 10 — its diff
 assertion is the unified three-element preservation assert over the row's
 complete change (routed-read sentence, operative decision clause,
 provenance header line), and it is only meaningful over the complete row
-change. Item 11 runs last and holds the SC-5 verdict: the run reads the
-deck carrying all landed content (the machinery, the routed read, and the
-operative decision clause), and its fresh clean-room evaluation produces
-the SC-5 verdict on run 3's evidence — runs 1–2's recorded FAIL
-evaluations are the RED baselines, never PASS inputs. No cycles.
+change. Item 12 runs after Item 8 — its staging simulation needs the
+final deck content committed and pushed (the §4 cycle's fetch gate) so the
+run after it reads the full state. Item 13 runs last and holds the SC-5
+verdict: the run reads the deck carrying all landed content in a
+pre-supplied environment (Item 12's levers), and its fresh clean-room
+evaluation produces the SC-5 verdict — runs 1–2's recorded FAIL
+evaluations and run 3's recorded HUNG outcome are the baseline record,
+never PASS inputs. No cycles.
 
 ## 5. Deferrals
 
-One deferral, with its route: the container store-worktree staging defect
+One deferral, now reconciled: the container store-worktree staging defect
 observed in run 1 (the deck-side `.issues` worktree gitdir dangling after
 the harness stages the attempt workdir — `local-issues init`/`sync` report
-`add_failed` there; the parent store resolves) — its route is the tests-v2
-harness/staging surface's change control as a standalone harness defect,
-outside this spec's scope, and it is not remediated inside this work: the
-SC-5 observable's filing lands in the project's own store, which resolves
-and accepts filings. Item 6's row edit is not a deferral — it is traced to
-R-5's routed-read provision. No other decisions are deferred: the record's
-issue-store routing mechanics (remote reservation, local mirror, comment
-routing) inherit R-13's mechanics by reference; the filing's channel
-mechanics inherit the `issues` card's platform routing exactly as R-13
-states; no second statement is authored.
+`add_failed` there; the parent store resolves) — its original route was
+the tests-v2 harness/staging surface's change control as a standalone
+harness defect, outside the spec's then-scope. Run 3's recorded evidence
+(spec revision 5) supersedes the exclusion: the defect's precise mechanism
+is the pre-supply-time absolute worktree gitdir links the staging rename
+orphans, it consumes run time every run, and it is remediated inside this
+work as Item 12, riding the tests-v2 §4 infrastructure-maintenance cycle.
+The SC-5 observable's bar is unaffected. Item 6's row edit is not a
+deferral — it is traced to R-5's routed-read provision. No other decisions
+are deferred: the record's issue-store routing mechanics (remote
+reservation, local mirror, comment routing) inherit R-13's mechanics by
+reference; the filing's channel mechanics inherit the `issues` card's
+platform routing exactly as R-13 states; no second statement is authored.
 
 ## 6. Traceability
 
@@ -357,7 +423,9 @@ states; no second statement is authored.
 | 8 | SC-7 |
 | 9 | SC-8 (machinery rules) |
 | 10 | SC-8 (row operative clause) |
-| 11 | SC-5 — run 3: fresh clean-room evaluation (verdict) |
+| 11 | SC-5 — run 3: recorded HUNG outcome (supervisor hard-abort; baseline record) |
+| 12 | spec revision 5's R-18 levers (staging simulation RED→GREEN) |
+| 13 | SC-5 — run 4: fresh clean-room evaluation (verdict) |
 | 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact — run 1: recorded FAIL evaluation (RED baseline) |
 | 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (recorded FAIL evaluation; RED baseline) |
 
@@ -366,14 +434,16 @@ states; no second statement is authored.
 - **Fact checks:** Items 1–3 (read-asserts over the amended file), Item 4
   (diff-assert over the complete change), Item 6 (read-assert over the row),
   Item 8 (diff-assert over the implement workflow reference), Items 9–10
-  (read-asserts over the machinery additions and the operative clause).
-- **Recorded harness runs:** Items 5, 7, and 11 — heavy-tier behavioral
-  runs executed at cycle time (run 1 recorded a FAIL evaluation and stands
-  as the RED baseline; run 2, after Item 6, recorded a FAIL evaluation and
-  stands as the second RED baseline; run 3, after Items 9–10, is this
-  cycle's SC-5 verdict evidence — its fresh clean-room evaluation produces
-  the verdict), never at PR-check default; evidence is the runs' artifact
-  directories and their clean-room evaluations.
+  (read-asserts over the machinery additions and the operative clause),
+  Item 12 (staging-plus-move simulation, RED asserted before the fix, GREEN
+  after).
+- **Recorded harness runs:** Items 5, 7, 11, and 13 — heavy-tier behavioral
+  runs executed at cycle time (runs 1 and 2 recorded FAIL evaluations and
+  run 3's HUNG outcome stands recorded; these are the baseline record;
+  run 4, after Item 12, is this cycle's SC-5 verdict evidence — its fresh
+  clean-room evaluation produces the verdict), never at PR-check default;
+  evidence is the runs' artifact directories and their clean-room
+  evaluations.
 - **Structural gate:** the deck checkout's reference-integrity check runs
   over the edited files' Read-links at cycle time.
 - **Unobserved failure modes, closed:** prose correctness of the new rule

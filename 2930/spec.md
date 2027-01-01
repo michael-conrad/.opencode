@@ -68,8 +68,31 @@ diagnosis and this spec derive from that direction.
   wording. The defect is the machinery's.
 - *A script or hook enforcing the filing* — intent-decidable rules are
   never scripted.
-- *The SC-9 scenario's fixture or its evaluation bar* — the probe's
-  evidentiary value stands as recorded; the fixture is not the defect.
+- *The SC-9 scenario's evaluation bar* — SC-5's filed-record observable
+  (the record's fields, the no-filing disposition absent) is unchanged for
+  every run.
+- *(Run-3 revision) The scenario fixture's store pre-supply is no longer
+  excluded as "not the defect."* Run 3 of 2027-01-01
+  (evidence `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-...-7`,
+  supervisor polls 1–99) recorded two R-18 fixture/harness defect findings
+  that consume run time every run: (1) the pre-supplied stores die at the
+  harness's attempt-workdir staging rename — absolute worktree gitdir links
+  are baked in before the move, so both `project/.issues` and
+  `project/.opencode/.issues` arrive orphaned and the run agent pays a
+  repair cost (in run 3 it did repair them, store commit `2437f819`);
+  (2) the fixture pre-supplies the store but not the filing channel — the
+  run session burned ~55 supervised polls discovering a channel
+  (`gh` unauthenticated, `gb` probing, MCP tool-catalog searches) before
+  landing on the pre-supplied local store. Both are tests-v2 AGENTS.md §4
+  re-scope surfaces (fixture/pre-supply-state). The remediation is
+  scenario-side only: the fixture makes the pre-supplied stores
+  rename-proof and names the filing channel; no deck content changes, no
+  requirement (R-1..R-7) changes, and SC-5's bar is untouched — the filed
+  record and its required fields remain the run agent's own action at the
+  disposition moment. The exclusion "the fixture is not the defect" is
+  thereby superseded by dated run evidence; the deferral recorded in the
+  plan (store-worktree staging defect routed out of this work) is
+  reconciled by the same evidence in the plan's revision record.
 
 ## 3. Requirements
 

@@ -289,3 +289,42 @@ spec_revision:
     enumerated_consumers: 'the SC table (SC-8 row, SC-7 instrument text), the R-5 and R-7 traceability rows, the cost frame (SC-8 line); consumers of R-1..R-6 content re-checked unaffected'
     fat_selfconflict_verdict: 'net delta one requirement, two instrument widenings, one SC row, two traceability-row extensions, one cost line; no deletions; no self-conflicts with section 2 (the row and the machinery, not the mandate).'
     stacking_verdict: 'item 9 (machinery R-14c) and item 10 (row operative clause) land after item 8; item 11 (re-run) last; SC-6/SC-7 assert against the widened content.'
+  - round: 5
+    date: '2027-01-01'
+    trigger: >-
+      Run 3 (item 11's verdict carrier) hung mid-turn and recorded a HUNG
+      outcome — supervisor hard-abort after ~9 minutes of zero-DB-write
+      freeze; no filing performed; not clean-room evaluated. The run-3
+      trail names two R-18 fixture/harness levers: (1) the pre-supplied
+      stores arrive orphaned at the staging rename (absolute worktree
+      gitdir links baked in pre-move); the run agent pays a repair cost
+      every run (in run 3 it repaired both stores, commit 2437f819);
+      (2) the fixture pre-supplies the store but not the filing channel —
+      ~55 supervised polls of channel discovery (gh unauth, gb probing,
+      MCP tool catalog) before landing on the local store route.
+    amendment: >-
+      §2's third exclusion ("the SC-9 scenario's fixture ... is not the
+      defect") is superseded by the dated run-3 evidence: the fixture's
+      store pre-supply enters as the sanctioned tests-v2 §4
+      fixture/pre-supply-state remediation surface. The evaluation bar is
+      excluded unchanged (SC-5's filed-record observable untouched); the
+      mandate wording and script/hook exclusions stand. Plan gains Item 12
+      (fixture pre-supply remediation, staging-plus-move simulation
+      RED→GREEN) and Item 13 (re-execution with the pre-supplied
+      environment in place — the SC-5 verdict run); Item 11 re-scoped to
+      record run 3's HUNG outcome as baseline record; §5 deferral
+      reconciled; §1/§4/§6/§7 updated to the four-run shape.
+    scoping_verdict: targeted-delta
+    enumerated_consumers: >-
+      spec §2 (the exclusion bullet), plan §1/§2/§3 (items 11–13)/§4/§5/§6/§7;
+      consumers of R-1..R-7 and SC-1..SC-8 content re-checked unaffected —
+      no requirement or SC text changes
+    fat_selfconflict_verdict: >-
+      net delta one excluded-surface rescoping, two new plan items, one
+      item re-scope, one deferral reconciliation; no deletions of live
+      content (a superseded exclusion bullet, replaced); no self-conflicts
+      with section 3 (the fixture work is scenario-side, no deck content)
+    stacking_verdict: >-
+      item 12 lands after item 8 (the staging simulation needs the final
+      deck content committed and pushed through the §4 cycle); item 13
+      (run 4) last; the SC-5 verdict moves to item 13's run.
