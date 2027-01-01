@@ -404,3 +404,15 @@ plan_validation:
       conforms across all 13 items; two cosmetic label variants recorded as
       observations. Plan resolution stands: Items 12-13 and the four-run
       shape are authoritative.
+implementation:
+  - item: 12
+    executed: '2027-01-01'
+    instrument: staging-plus-move simulation (scratch replicas; captured
+      output committed at audit/item-12-staging-simulation.md)
+    verdict: RED demonstrated pre-fix (absolute gitdir link breaks at the
+      move, exactly the run-3 defect); GREEN verified with the remediated
+      fixture script unmodified (both stores status-clean post-move,
+      canonical worktree paths, nothing prunable, local-issues create
+      executes, task.md names the filing channel)
+    note: fixture edit rides the work branch through the tests-v2 §4
+      commit→push→fetch/verify cycle before the item-13 run.
