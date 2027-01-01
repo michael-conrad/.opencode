@@ -64,9 +64,18 @@ spec_validation:
   - round: 3
     dispatched: '2027-01-01'
     instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: FAIL
+    findings:
+      - class: layout-nonconformance (class 9, §7 sourcing)
+        detail: 'no §7 row sourced the implement workflow reference — the load-bearing surface R-6/SC-6/SC-7 cite'
+        remediation: 'the row added: source/type/location/verification (dated bounded read 2027-01-01, the delivered row''s three clauses; #2909 R-9 provenance in the file header)'
+    note: 'scoping verdicts verified; other classes clean per the reviewer''s report.'
+  - round: 4
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
     verdict: PENDING
     findings: []
-    note: 'dispatch in flight after the round-2 remediation; the verdict field is replaced by the executed result, never pre-recorded.'
+    note: 'dispatch in flight after the §7 remediation; the verdict field is replaced by the executed result, never pre-recorded.'
 spec_revision:
   - round: 1
     date: '2027-01-01'
@@ -101,3 +110,11 @@ spec_revision:
     enumerated_consumers: 'the R-6/new-SC traceability row, the SC table (SC-7 row), the cost frame (SC-7 line); consumers of R-5''s content re-checked unaffected'
     fat_selfconflict_verdict: 'net delta one requirement, one SC row, one traceability row, one cost line; no deletions; no self-conflicts.'
     stacking_verdict: 'unchanged from round 1, plus: item 8 (SC-7) lands after item 6 and before item 7 re-runs; commit order item 6, item 8, item 7.'
+  - round: 3
+    date: '2027-01-01'
+    trigger: 'spec validation round 3 FAIL — §7 lacked the sourcing row for the implement workflow reference (a load-bearing surface R-6/SC-6/SC-7 cite).'
+    amendment: '§7 gains the row: source, deck-file type, location (the modernization-disposition row), dated bounded-read verification. No superseded text.'
+    scoping_verdict: targeted-delta
+    enumerated_consumers: '§7 table only (the row); consumers of R-5/R-6 content re-checked unaffected'
+    fat_selfconflict_verdict: 'net delta one table row; no deletions; no self-conflicts.'
+    stacking_verdict: 'unchanged from round 2.'

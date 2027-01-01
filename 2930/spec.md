@@ -138,6 +138,7 @@ diagnosis and this spec derive from that direction.
 |---|---|---|---|
 | `.opencode#2909` behavioral evidence | Instrument output | `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-*` (runs 1–5); validation rounds 5–8 at `.issues/2909/audit/validation.yaml` | Personally reviewed 2026-12-31 (sessions, tool calls, cited dispositions per run). |
 | `skills/guidelines/deprecation-encounter-protocol.md` | Deck file | `.opencode/guidelines/deprecation-encounter-protocol.md` | Bounded read 2026-12-31 (light-filing route; encounter classes). |
+| `skills/implement/references/implementation-workflow.md` | Deck file (the routed read's home) | `.opencode/skills/implement/references/implementation-workflow.md` — the modernization-disposition row | Bounded read 2027-01-01 (delivered row: the disposition-statement duty, the filing-at-this-moment binding, the owning-card route; `#2909` R-9 provenance in the file header). |
 
 ## 8. Cost Frame
 
