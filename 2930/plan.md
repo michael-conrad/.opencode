@@ -338,6 +338,9 @@ commit → push → fetch/verify → run cycle), never deck-governance content.
   shows both stores status-clean and `local-issues` create working in the
   moved project; task.md names the filing channel; the fixture diff touch
   only the scenario setup surface.
+- **Tier marks:** no authored test; instrument class = fact check
+  (staging-plus-move simulation command output; scratch staging,
+  observation committed to the audit record, never to test files).
 - **Instrument:** the staging-plus-move simulation commands' captured
   output (RED then GREEN in order).
 - **Guard:** the change never weakens SC-5's bar — the filed record and
@@ -424,7 +427,7 @@ platform routing exactly as R-13 states; no second statement is authored.
 | 9 | SC-8 (machinery rules) |
 | 10 | SC-8 (row operative clause) |
 | 11 | SC-5 — run 3: recorded HUNG outcome (supervisor hard-abort; baseline record) |
-| 12 | spec revision 5's R-18 levers (staging simulation RED→GREEN) |
+| 12 | SC-5 — the verdict run's pre-supplied environment (spec revision 5's R-18 levers; staging simulation RED→GREEN) |
 | 13 | SC-5 — run 4: fresh clean-room evaluation (verdict) |
 | 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact — run 1: recorded FAIL evaluation (RED baseline) |
 | 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (recorded FAIL evaluation; RED baseline) |

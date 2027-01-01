@@ -369,3 +369,25 @@ spec_validation:
       matched; repo-boundary containment both prongs PASS. Spec resolution
       stands: round-5 revision authoritative; fixture pre-supply is the
       sanctioned §3a remediation surface for the verdict run.
+plan_validation:
+  - round: 7
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (plan-validation-standards criteria source)
+    verdict: FAIL
+    findings:
+      - class: structure-nonconformance (class 16 — six-field item structure)
+        detail: 'Item 12 lacked the mandatory Tier marks field (the only item without it; whole-artifact-on-touch applies)'
+        remediation: 'Tier marks added: no authored test; instrument class = fact check (staging-plus-move simulation command output; observation committed to the audit record, never to test files)'
+      - class: item-coverage, item-direction (class 1 / structure §6 — orphan trace)
+        detail: 'traceability row 12 traced to "spec revision 5''s R-18 levers" with no SC — R-18 is tests-v2 §3a vocabulary, not a spec criterion'
+        remediation: 'row 12 re-anchored to SC-5 (the verdict run''s pre-supplied environment) with the spec-revision anchor retained alongside'
+    note: >-
+      All delta substance verified sound and grounded (Item 12 on spec §2
+      revision + §3a corollaries 2/4 verified live at lines 224/226;
+      instrument mechanically executable, corroborated by the recorded
+      run-3 evidence; guard preserves SC-5's bar; no deck-content change
+      smuggled; execution surface rides the §4 cycle; Item 13 verdict-role
+      coherence across §1/§4/§6/§7; deferral reconciliation consistent;
+      recorded-outcome accuracy verified against the validation record;
+      items 1-11 intact from round 6 PASS). Findings are two localized
+      single-edit structural defects.
