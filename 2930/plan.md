@@ -194,6 +194,26 @@ edited; the deliverable carries the deck-governance path the spec states.
   with the adjudicated state), the machinery text is never edited to make
   the run pass.
 
+### Item 8 — Preservation of the delivered disposition row (SC-7)
+
+- **Deliverable:** the preservation assertion over the implement workflow
+  reference — the delivered modernization-disposition-row content (the
+  disposition-statement duty, the filing-at-this-moment binding, the
+  owning-card route) remains in substance unchanged after Item 6.
+- **RED:** the diff of the reference between the trunk tip and the branch
+  HEAD, run after Item 6 — assert the only change is inside the disposition
+  row: the added routed-read sentence and the file's provenance header line
+  (the deck's per-delivery provenance convention; metadata, not delivered
+  content). An assertion that fails on anything else.
+- **GREEN:** none required beyond Item 6's additive authoring; this item's
+  work is the assertion, recorded.
+- **Tier marks:** no authored test; instrument class = fact check (diff).
+- **Instrument:** `git diff 1b2759ba1..HEAD --
+  skills/implement/references/implementation-workflow.md`, run from
+  `.opencode/`; assert the row's only change is the added sentence and no
+  existing sentence is modified or removed.
+- **Guard:** is this item (SC-7's preservation criterion).
+
 ## 4. Dependency order
 
 1–2–3 land as sequential commits to the same appended rule (each item's
@@ -203,11 +223,13 @@ across 1–3, but the daisy-chain keeps each item atomic and revertable).
 Item 4 runs after Item 3 — its diff assertion is only meaningful over the
 complete content change. Item 6 runs after Item 4 — its edit is in an
 independent file, so ordering is chosen so the full deck content (both
-amendments) is complete before the behavioral re-run. Item 7 runs last: the
-run reads the deck carrying all landed content (R-14's machinery plus the
-routed read), and its fresh clean-room evaluation produces the SC-5
-verdict on run 2's evidence (run 1's recorded FAIL evaluation is the RED
-baseline, never a PASS input). No cycles.
+amendments) is complete before the behavioral re-run; Item 8's diff
+assertion runs after Item 6 for the same reason Item 4's runs after
+Item 3. Item 7 runs last: the run reads the deck carrying all landed
+content (R-14's machinery plus the routed read), and its fresh
+clean-room evaluation produces the SC-5 verdict on run 2's evidence (run
+1's recorded FAIL evaluation is the RED baseline, never a PASS input). No
+cycles.
 
 ## 5. Deferrals
 
@@ -234,13 +256,15 @@ states; no second statement is authored.
 | 3 | SC-3, SC-5 (no-filing disposition absent) |
 | 4 | SC-4 |
 | 6 | SC-6 |
+| 8 | SC-7 |
 | 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact — run 1: recorded FAIL evaluation (RED baseline) |
 | 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (verdict) |
 
 ## 7. Verification summary
 
 - **Fact checks:** Items 1–3 (read-asserts over the amended file), Item 4
-  (diff-assert over the complete change), Item 6 (read-assert over the row).
+  (diff-assert over the complete change), Item 6 (read-assert over the row),
+  Item 8 (diff-assert over the implement workflow reference).
 - **Recorded harness runs:** Items 5 and 7 — heavy-tier behavioral runs
   executed at cycle time (run 1 recorded a FAIL evaluation and stands as the
   RED baseline; run 2, after Item 6, is this cycle's SC-5 verdict evidence),

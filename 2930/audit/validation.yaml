@@ -26,14 +26,47 @@ plan_validation:
   - round: 2
     dispatched: '2027-01-01'
     instrument: fresh-context dispatch (plan-validation-standards criteria source)
-    verdict: PASS
+    verdict: PENDING
     findings: []
     note: >-
-      Revision re-validation after the mid-implementation re-evaluation
-      added item 6 (SC-6 - the disposition row's routed read) and item
-      7 (SC-5 re-run) and widened the edit surface to the implement
-      workflow reference. Zero findings; coverage, ordering (item 6
-      precedes item 7's re-run), instruments and structure clean.
+      Correction 2027-01-01: a previous round-2 entry recorded a PASS
+      verdict from the writer's own context BEFORE any dispatch ran -
+      self-passed, invalid per the plan card rule 7, deleted in the same
+      edit as this correction. This entry is replaced by the genuine
+      dispatch's verdict once it executes; also revised plan items 6-8
+      (routed read, row preservation, re-run) ride this round.
+spec_validation:
+  - round: 1
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: FAIL
+    findings:
+      - class: layout-nonconformance (class 9)
+        detail: 'the mandatory §8 Cost Frame section was absent from the authoring-time layout'
+        remediation: 'added; per-SC economics stated'
+      - class: cross-reference-sufficiency (factual error)
+        detail: 'the rejected-alternatives ground cited "two wording rounds (rounds 5 and 7)" — round 7 was a routing amendment, not mandate wording'
+        remediation: 'citation corrected in both places (§1 alternative, §2 exclusion); round 5 is the wording round, round 7 the routing change'
+    note: >-
+      Negative space negation yes, preservation yes; repo boundary
+      scope/home yes; scoping verdict verified.
+  - round: 2
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: FAIL
+    findings:
+      - class: negative-space preservation gap
+        detail: 'no preservation criterion guarded the delivered disposition-row content (the row edit is a one-sentence addition to a delivered #2909 surface)'
+        remediation: 'R-6 added (row delivered content intact in substance) with SC-7 (structural diff-assert instrument) and its traceability and cost-frame rows'
+    note: >-
+      Scoping verdict verified again; round-1 remediations verified in
+      place by the reviewer.
+  - round: 3
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: PENDING
+    findings: []
+    note: 'dispatch in flight after the round-2 remediation; the verdict field is replaced by the executed result, never pre-recorded.'
 spec_revision:
   - round: 1
     date: '2027-01-01'
@@ -60,3 +93,11 @@ spec_revision:
       SC-6's implementation (the row edit) must land before the SC-5
       behavioral re-run so the run reads the deck carrying the
       executable read-route; commit order item 6 then item 7.
+  - round: 2
+    date: '2027-01-01'
+    trigger: 'spec validation round 2 FAIL — the row edit lacked a preservation guard for the delivered disposition-row content.'
+    amendment: 'R-6 added (row delivered content intact in substance) with SC-7 (structural diff-assert), its traceability row and cost-frame line. No superseded text.'
+    scoping_verdict: targeted-delta
+    enumerated_consumers: 'the R-6/new-SC traceability row, the SC table (SC-7 row), the cost frame (SC-7 line); consumers of R-5''s content re-checked unaffected'
+    fat_selfconflict_verdict: 'net delta one requirement, one SC row, one traceability row, one cost line; no deletions; no self-conflicts.'
+    stacking_verdict: 'unchanged from round 1, plus: item 8 (SC-7) lands after item 6 and before item 7 re-runs; commit order item 6, item 8, item 7.'
