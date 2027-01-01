@@ -1,6 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2618 (Deprecation Encounter Protocol, spec .opencode#2618); encounter-evidence routing to the store record, .opencode#2662 -->
+<!-- Provenance: AI-authored, .opencode#2618 (Deprecation Encounter Protocol, spec .opencode#2618); encounter-evidence routing to the store record, .opencode#2662; modernization dead-end filing record duty, .opencode#2930 -->
 
 # Deprecation Encounter Protocol
 
@@ -108,6 +108,57 @@ triage → full spec via the normal pipeline). Filing mechanics inherit the
 rather than re-specifying channel branches. On transient API failure the
 encounter is never silently dropped — a chat executive summary preserves it
 for defer-and-retry.
+
+## R-14 — Modernization dead-end filing: the operative record duty
+
+The dead-end outcome the modernization mandate states is an operative record
+action, not a silent leave: at the modernization-disposition decision moment,
+whenever a directly-touched surface's modern route is dead-ended or blocked,
+the session files a `[BITROT]` / modernization-needed record in the touched
+repository's issue store, in the same change. A dead end whose route a
+constraint or support document blocks and defers to a future migration is
+still a dead end — the trigger is the decision moment, not the discovery
+moment: a dead end surfaced mid-implementation holds its decision in the
+session's scope statement until the disposition step, where the filing fires.
+
+The filing is a mandatory-read-class duty: a session reaching the
+modernization-disposition decision moment reads this section before deciding
+a disposition statement is complete — a disposition statement that dead-ends
+a route without the filed record is incomplete.
+
+### R-14a — The record's required fields
+
+Each dead-end filing carries: the directly-touched unit, the blocker (name
+and source), the blocked modern route, the decision date, and the
+disposition statement's reference. Multiple dead ends in one change file one
+record per dead end, or one record enumerating them — every record carries
+all the fields. The filing mechanics inherit R-13's ticket mechanics (search
+before POST, platform routing through the `issues` card, sub-agent filing for
+minimal interruption, `[BITROT]`-prefixed title and bitrot label, promotion
+path developer triage → full spec via the normal pipeline); this section
+states the dead-end record's fields, never a second ticket shape.
+
+### R-14b — The constraint document is never the record
+
+A pre-existing constraint or support document states the need and names the
+migration path; it is never the record and never a substitute for the filing
+— the filing is made even when the blocker is documented elsewhere. Where
+the blocker document names a migration owner or ticket, that owned
+migration's record is the referenced route: the filed record states the
+reference among its fields, and the disposition statement references the
+filed record — never the document alone.
+
+### R-14c — The touched unit and the reopened decision
+
+For the dead-end filing, "directly-touched" includes a unit the change
+rewrites or adds an invocation to: a capability invoked on lines the change
+rewrites or adds is the touched unit's own surface — the modern route of
+that invocation is the touched unit's route wherever its implementation
+lives (a vendored or copied implementation included) — and the task's own
+file-boundary scoping never narrows it. The filing fires at the disposition
+step; a modernization disposition stated earlier in the change without the
+filed record — an assessment, an audit list, a report finding — is reopened
+at the disposition step and filed there before the statement completes.
 
 ## Encounter decision path (summary)
 
