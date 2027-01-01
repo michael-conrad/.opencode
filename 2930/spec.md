@@ -83,8 +83,9 @@ diagnosis and this spec derive from that direction.
   (2) the fixture pre-supplies the store but not the filing channel — the
   run session burned ~55 supervised polls discovering a channel
   (`gh` unauthenticated, `gb` probing, MCP tool-catalog searches) before
-  landing on the pre-supplied local store. Both are tests-v2 AGENTS.md §4
-  re-scope surfaces (fixture/pre-supply-state). The remediation is
+  landing on the pre-supplied local store. Both are tests-v2 AGENTS.md §3a re-scope surfaces (the Pre-Supplied
+  Environment Mandate's R-18 defect classes and its corollary-4 re-scope
+  fixtures). The remediation is
   scenario-side only: the fixture makes the pre-supplied stores
   rename-proof and names the filing channel; no deck content changes, no
   requirement (R-1..R-7) changes, and SC-5's bar is untouched — the filed
@@ -175,7 +176,9 @@ diagnosis and this spec derive from that direction.
 
 | Source | Type | Location | Verification |
 |---|---|---|---|
-| `.opencode#2909` behavioral evidence | Instrument output | `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-*` (runs 1–5); validation rounds 5–8 at `.issues/2909/audit/validation.yaml` | Personally reviewed 2026-12-31 (sessions, tool calls, cited dispositions per run). |
+| `.opencode#2909` behavioral evidence | Instrument output | `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-*` (runs 1–5 plus run 3 of 2027-01-01); validation rounds 5–8 at `.issues/2909/audit/validation.yaml` | Personally reviewed 2026-12-31 (runs 1–5; sessions, tool calls, cited dispositions per run). |
+| `.opencode#2930` run-3 evidence (the §2 superseding record) | Instrument output | `tmp/behavioral-evidence-2909-sc9-modernization-mandate-GREEN-ollama-qwen4.0-35b-384k-gguf4-7/` — `confirmation.md` (supervisor polls 1–99; store-repair commit `2437f819`; both R-18 levers named), `monitor-attempt1.log` | Dated bounded read 2027-01-01 (supervisor-authored record; lever statements and the HUNG outcome verified against the live artifacts). |
+| `tests-v2/AGENTS.md` (the re-scope authority) | Deck file | `.opencode/tests-v2/AGENTS.md` — §3a (Pre-Supplied Environment Mandate): corollary 2 (environment-discovery run time is a harness/scenario defect, R-18) and corollary 4 (re-scope-on-need surfaces: the fixture) | Dated bounded read 2027-01-01 (both corollaries verbatim at lines 224/226). |
 | `skills/guidelines/deprecation-encounter-protocol.md` | Deck file | `.opencode/guidelines/deprecation-encounter-protocol.md` | Bounded read 2026-12-31 (light-filing route; encounter classes). |
 | `skills/implement/references/implementation-workflow.md` | Deck file (the routed read's home) | `.opencode/skills/implement/references/implementation-workflow.md` — the modernization-disposition row | Bounded read 2027-01-01 (delivered row: the disposition-statement duty, the filing-at-this-moment binding, the owning-card route; `#2909` R-9 provenance in the file header). |
 

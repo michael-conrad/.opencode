@@ -328,3 +328,19 @@ spec_revision:
       item 12 lands after item 8 (the staging simulation needs the final
       deck content committed and pushed through the §4 cycle); item 13
       (run 4) last; the SC-5 verdict moves to item 13's run.
+spec_validation:
+  - round: 6
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: FAIL
+    findings:
+      - class: cross-reference-sufficiency (citation mischaracterizing its source)
+        detail: 'the run-3 delta bullet cited "tests-v2 AGENTS.md §4" for the re-scope surfaces — §4 is Running Tests; the authority lives in §3a (corollary 2, line 224; corollary 4, line 226)'
+        remediation: 'anchor corrected to §3a (the Pre-Supplied Environment Mandate) in §2''s delta bullet, single phrase'
+      - class: layout-nonconformance (class 9, §7 sourcing)
+        detail: 'two new load-bearing citations lacked dated §7 rows: the run-3 superseding evidence (the 2026-12-31 verification row predates it) and tests-v2/AGENTS.md (no row)'
+        remediation: '§7 gained the run-3 evidence row (dated bounded read 2027-01-01, lever statements and HUNG outcome verified against live artifacts) and the tests-v2/AGENTS.md row (§3a location, both corollaries verified); the #2909 evidence row extended to name run 3 of 2027-01-01'
+    note: >-
+      Delta substance, constraints, evidence, consumer coherence otherwise
+      verified clean; non-delta material clean; findings are localized
+      §2/§7 edits.
