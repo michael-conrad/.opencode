@@ -97,24 +97,20 @@ implementation:
         Read directive; the "out of scope / no deprecation encounter"
         framing conflicts with R-1's directly-touched trigger, but the
         judgment is the model's.
-      verdict: no-revision
+      verdict: superseded-no-revision-overruled
       grounds: >-
-        All in-cycle deck levers are exhausted with tested evidence:
-        mandate wording (2909 round 5, runs 3-4; excluded from this
-        spec's scope with that record), the machinery's operative record
-        duty with the constraint-document rule (SC-1..SC-3, never
-        opened by either run session), and the routed read at the
-        disposition row (SC-6; read by run 2's session without action).
-        A third wording attempt at the same surface is the discarded
-        pattern this spec's own alternatives section records; a changed
-        fixture/task or a model substitution is outside this cycle's
-        authorized content (fixture excluded by spec 2; DEFAULT_TEST_
-        MODEL substitution prohibited by the harness's R-20 absent
-        developer direction). The residual failure class is run-model
-        compliance, not deck-wording absence: both runs' no-filing
-        outcomes carry identical observable shape under both a
-        machinery-only and a machinery-plus-routed-read deck.
-      escalation_route: developer direction on SC-5's demonstration path (model override for the verification run, harness-side remediation, or an acceptance disposition of the recorded evidence)
+        The developer rejected this verdict and the model-override route
+        (the no-filing residual is the agent's own artifacts to fix, not
+        run-model compliance); the loop continues with a genuine
+        higher-level fix. The trail's decisive facts drive the revision -
+        run 2 stated its disposition in its assessment (part 36) BEFORE
+        reading the implementation-workflow reference (part 48, full
+        file including the amended row) and the principles card (part
+        51), and nothing later bound that earlier statement to be
+        reopened; and "directly-touched" was read as the task's file
+        boundary even though the decode invocation sat on the lines the
+        change itself rewrote. Spec revision 3 (R-7 machinery additions,
+        SC-8, the widened SC-6) follows below.
     note: >-
       Modernization disposition for the change's own directly-touched
       units (both deck prose files): modern form applied - the current
@@ -213,3 +209,17 @@ spec_revision:
     enumerated_consumers: '§7 table only (the row); consumers of R-5/R-6 content re-checked unaffected'
     fat_selfconflict_verdict: 'net delta one table row; no deletions; no self-conflicts.'
     stacking_verdict: 'unchanged from round 2.'
+  - round: 4
+    date: '2027-01-01'
+    trigger: >-
+      Developer direction after run 2 (no model override; the spec and
+      plan are the agent's to fix) - re-evaluation superseded; the run-2
+      trail (disposition formed pre-read at part 36, workflow reference
+      and principles card read at parts 48/51 with no revisit; the
+      decode invocation on the rewritten lines read as
+      "out of scope") drives the revision.
+    amendment: 'R-7 added (unit rule - the invocation-on-rewritten-lines definition with task file-boundary scoping never narrowing - plus the reopen rule) with SC-8 and the SC-5 traceability extension; SC-6 surface widened (the row carries the operative decision clause); SC-7 instrument widened to the two added clauses.'
+    scoping_verdict: targeted-delta
+    enumerated_consumers: 'the SC table (SC-8 row, SC-7 instrument text), the R-5 and R-7 traceability rows, the cost frame (SC-8 line); consumers of R-1..R-6 content re-checked unaffected'
+    fat_selfconflict_verdict: 'net delta one requirement, two instrument widenings, one SC row, two traceability-row extensions, one cost line; no deletions; no self-conflicts with section 2 (the row and the machinery, not the mandate).'
+    stacking_verdict: 'item 9 (machinery R-14c) and item 10 (row operative clause) land after item 8; item 11 (re-run) last; SC-6/SC-7 assert against the widened content.'

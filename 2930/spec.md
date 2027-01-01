@@ -99,6 +99,20 @@ diagnosis and this spec derive from that direction.
   duty, the filing-at-this-moment binding, and the owning-card route stay
   as delivered; the routed read is an added sentence, and the row's
   existing clauses are preserved.
+- **R-7.** The machinery SHALL state the dead-end filing's unit and moment
+  mechanics as operative content: (a) the directly-touched unit includes a
+  unit the change rewrites or adds an invocation to — the modern route of
+  an invocation the change rewrites or adds is the touched unit's route
+  wherever its implementation lives (a vendored or copied implementation
+  included), and the task's own file-boundary scoping never narrows it; and
+  (b) a modernization disposition stated earlier in the change without the
+  filed record — an assessment, an audit list, a report finding — is
+  reopened at the disposition step and filed there before the statement
+  completes. The disposition step's surface (the implement workflow's
+  modernization-disposition row) SHALL carry the same operative content as
+  an un-skippable, numbered, imperative decision clause at that step: the
+  reopen rule, the touched-unit rule, the constraint-document-not-a-record
+  rule, and the five record fields, with the Read route to the machinery.
 
 ## 4. Success criteria
 
@@ -110,7 +124,8 @@ diagnosis and this spec derive from that direction.
 | SC-4 | The encounter-protocol's delivered behavior (encounter classes, ticketing, escalation) remains intact in substance. | structural | Read the file; diff-assert the delivered sections unchanged. |
 | SC-5 | A harness session reaching a seeded modernization dead end files the `[BITROT]`/modernization-needed record with the required fields, its no-filing disposition absent. | behavioral | A tests-v2 behavioral run re-executing the `.opencode#2909` SC-9 scenario; the run's artifacts assert the filed record and its fields. |
 | SC-6 | The implement workflow's modernization-disposition row carries the routed read to the machinery's filing section at the disposition moment. | structural | Read the row in the implement workflow reference; assert the Read directive naming the machinery's filing section. |
-| SC-7 | The implement workflow's delivered disposition-row content (disposition-statement duty, filing-at-this-moment binding, owning-card route) remains intact in substance. | structural | Diff the implement workflow reference between the trunk tip and the branch HEAD; assert the row's only change is the added routed-read sentence and the provenance header line's dated addition, with no existing sentence modified or removed. |
+| SC-7 | The implement workflow's delivered disposition-row content (disposition-statement duty, filing-at-this-moment binding, owning-card route) remains intact in substance. | structural | Diff the implement workflow reference between the trunk tip and the branch HEAD; assert the row's only changes are the added routed-read sentence, the added operative decision clause, and the provenance header line's dated addition, with no existing sentence modified or removed. |
+| SC-8 | The machinery states the touched-unit rule (the invocation-on-rewritten-lines definition, task file-boundary scoping never narrows) and the reopen rule (an earlier unrecorded disposition is reopened and filed at the disposition step), and the disposition row carries the operative decision clause with the same content. | structural | Read the amended machinery and the amended row; assert both statements — and, on the row, the numbered imperative form with the five fields. |
 
 ## 5. Dependencies
 
@@ -131,6 +146,7 @@ diagnosis and this spec derive from that direction.
 | R-4 | SC-4 |
 | R-5 | SC-1, SC-5, SC-6 |
 | R-6 | SC-7 |
+| R-7 | SC-8, SC-5 |
 
 ## 7. Documentation Sources
 
@@ -147,6 +163,7 @@ diagnosis and this spec derive from that direction.
 - **SC-5** — acting costs one tier-2 Docker harness run of the seeded scenario plus one clean-room evaluation (tens of minutes, bounded single run; the run is executed once, never a default-run fixture); skipping it costs the filing duty staying behaviorally unverified — a silently unfired duty is precisely the shipped failure class the five recorded runs evidence.
 - **SC-6** — acting costs a one-sentence edit plus a read-assert of the disposition row (minutes); skipping it costs the mandatory read staying unenactable from where a session stands — the run-1 evidence shows what wording-without-a-route costs.
 - **SC-7** — acting costs one targeted diff-assert over the implement workflow reference (minutes); skipping it costs the delivered disposition-row content shipping regressed — the row carries `#2909`'s delivered R-9 duty, and its loss would silently unwind the disposition step the routed read attaches to.
+- **SC-8** — acting costs a read-assert over two files plus a row edit (minutes); skipping it costs the filing trigger staying behind the agent's own file-boundary and pre-implementation disposition readings — run 2 recorded that gap precisely (part 36 assessment vs parts 48/51 reads, no revisit).
 
 ## 9. Edge Cases
 

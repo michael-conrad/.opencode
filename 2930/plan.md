@@ -217,9 +217,73 @@ edited; the deliverable carries the deck-governance path the spec states.
 - **Tier marks:** no authored test; instrument class = fact check (diff).
 - **Instrument:** `git diff 1b2759ba1..HEAD --
   skills/implement/references/implementation-workflow.md`, run from
-  `.opencode/`; assert the row's only change is the added sentence and no
-  existing sentence is modified or removed.
+  `.opencode/`; assert the row's only changes are the added routed-read
+  sentence and the added operative decision clause and no existing
+  sentence is modified or removed.
 - **Guard:** is this item (SC-7's preservation criterion).
+
+### Item 9 — The machinery's unit and reopen rules (SC-8)
+
+- **Deliverable:** a new sub-rule appended inside R-14 (after R-14b) in the
+  encounter protocol: (a) the touched-unit rule — a unit the change rewrites
+  or adds an invocation to is directly-touched; the modern route of an
+  invocation the change rewrites or adds is the touched unit's route
+  wherever its implementation lives (a vendored or copied implementation
+  included), and the task's own file-boundary scoping never narrows it;
+  (b) the reopen rule — a modernization disposition stated earlier in the
+  change without the filed record (an assessment, an audit list, a report
+  finding) is reopened at the disposition step and filed there before the
+  statement completes.
+- **RED:** read-check against the branch-side file (post items 1–3): the
+  machinery carries no invocation-based unit definition and no reopen rule.
+- **GREEN:** append the sub-rule with both rules and the spec's §9
+  edge-case anchoring (one filing per dead end, mid-implementation holds
+  ride to the disposition step).
+- **Tier marks:** no authored test; instrument class = fact check (read).
+- **Instrument:** read the amended machinery; assert both rules.
+- **Guard:** R-14's delivered record-action, R-14a's fields, and R-14b's
+  not-a-record clause unchanged (Item 4's diff-assert re-run widened in
+  Item 10 asserts this file's complete content change).
+
+### Item 10 — The disposition row's operative decision clause (SC-8)
+
+- **Deliverable:** the implement workflow reference's modernization-disposition
+  row gains, after the routed read, an un-skippable numbered imperative
+  decision clause carrying the same operative content: the reopen rule,
+  the touched-unit rule, the constraint-document-not-a-record rule, and the
+  five record fields.
+- **RED:** read-check: the row carries no operative decision clause.
+- **GREEN:** add the clause in numbered-imperative form (1. reopen, 2.
+  touched-unit, 3. where dead-ended → file with the five fields, the
+  document never the record).
+- **Tier marks:** no authored test; instrument class = fact check (read).
+- **Instrument:** read the amended row; assert the numbered imperative with
+  all four operative elements.
+- **Guard:** the row's delivered clauses preserved (Item 8's assertion,
+  widened to the two added clauses); the machinery stays the single
+  authoritative statement — the row's clause is the step's operative
+  slice of it, phrased as the protocol's own slice pattern.
+
+### Item 11 — Behavioral re-execution with the unit and reopen rules in place (SC-5)
+
+- **Deliverable:** the SC-5 harness run re-executed after Items 9–10 — one
+  tests-v2 behavioral run against the deck carrying the machinery, the
+  routed read, and the operative decision clause; fresh clean-room
+  evaluation asserts the filed record and its fields, the no-filing
+  disposition absent.
+- **RED:** run 1's and run 2's recorded FAIL evaluations stand as the
+  failing baselines (run 2's decisive trail: no revisit, no protocol
+  open).
+- **GREEN:** with the reopen and unit rules landed — reachable at the
+  moment the run session reads the workflow reference — the harness
+  session at the disposition moment reopens its earlier disposition and
+  files the record.
+- **Tier marks:** `heavy` behavioral harness run — on-demand only, executed
+  once at this cycle's verification; never a default run.
+- **Instrument:** the run's artifacts; fresh clean-room evaluation.
+- **Guard:** run-lifecycle integrity and honest failure reporting as in
+  Item 7; a still-failing run after this remediation is reported with
+  evidence, the machinery text is never edited to make the run pass.
 
 ## 4. Dependency order
 
@@ -228,15 +292,17 @@ commit is the next item's precondition; the read-check REDs were asserted
 against the trunk-side file, so the order is not correctness-load-bearing
 across 1–3, but the daisy-chain keeps each item atomic and revertable).
 Item 4 runs after Item 3 — its diff assertion is only meaningful over the
-complete content change. Item 6 runs after Item 4 — its edit is in an
-independent file, so ordering is chosen so the full deck content (both
-amendments) is complete before the behavioral re-run; Item 8's diff
-assertion runs after Item 6 for the same reason Item 4's runs after
-Item 3. Item 7 runs last: the run reads the deck carrying all landed
-content (R-14's machinery plus the routed read), and its fresh
-clean-room evaluation produces the SC-5 verdict on run 2's evidence (run
-1's recorded FAIL evaluation is the RED baseline, never a PASS input). No
-cycles.
+complete content change. Item 6 runs after Item 4 — its edit is in an independent file, so ordering
+is chosen so the full deck content (both amendments) is complete before the
+behavioral re-run; Item 8's diff assertion runs after Item 6 for the same
+reason Item 4's runs after Item 3. Items 9–10 run after Item 8 (the
+machinery additions and the row's operative clause build on the delivered
+content; Item 8's diff-assert then asserts over the complete row change).
+Item 7 runs last: the run reads the deck carrying all landed content (the
+machinery plus the routed read plus the operative decision clause), and its
+fresh clean-room evaluation produces the SC-5 verdict on run 3's evidence
+(runs 1–2's recorded FAIL evaluations are the RED baselines, never PASS
+inputs). No cycles.
 
 ## 5. Deferrals
 
@@ -264,14 +330,18 @@ states; no second statement is authored.
 | 4 | SC-4 |
 | 6 | SC-6 |
 | 8 | SC-7 |
+| 9 | SC-8 (machinery rules) |
+| 10 | SC-8 (row operative clause) |
+| 11 | SC-5 — run 3: fresh clean-room evaluation (verdict) |
 | 5 | SC-5 (R-1, R-2, R-3, R-5 behavioral side), R-4 intact — run 1: recorded FAIL evaluation (RED baseline) |
-| 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (verdict) |
+| 7 | SC-5 — run 2: fresh clean-room evaluation on the re-executed run (recorded FAIL evaluation; RED baseline) |
 
 ## 7. Verification summary
 
 - **Fact checks:** Items 1–3 (read-asserts over the amended file), Item 4
   (diff-assert over the complete change), Item 6 (read-assert over the row),
-  Item 8 (diff-assert over the implement workflow reference).
+  Item 8 (diff-assert over the implement workflow reference), Items 9–10
+  (read-asserts over the machinery additions and the operative clause).
 - **Recorded harness runs:** Items 5 and 7 — heavy-tier behavioral runs
   executed at cycle time (run 1 recorded a FAIL evaluation and stands as the
   RED baseline; run 2, after Item 6, is this cycle's SC-5 verdict evidence),
