@@ -141,8 +141,15 @@ edited; the deliverable carries the deck-governance path the spec states.
   `.opencode#2909` evidence (`.issues/2909/audit/validation.yaml`; the run
   agents uniformly no-filing) stand as the failing baseline; no duplicate
   baseline run is authored.
-- **GREEN:** with Items 1–3 landed, the harness session's disposition
-  includes the filed record; the run goes green on the run's own observable.
+- **GREEN:** as authored, with Items 1–3 landed the harness session's
+  disposition includes the filed record. The executed run recorded a FAIL
+  evaluation instead — the routing gap the validation record's revision-1
+  trigger states (the session never opened the machinery; R-5's read was
+  unenactable from where it stood) — and that recorded outcome (run 1) is
+  Item 7's RED baseline; Item 6 (the routed read) and Item 7
+  (re-execution) carry the remediation. Item 5's authored form is
+  unchanged; its recorded outcome lives in the validation record, never
+  rewritten here.
 - **Tier marks:** `heavy` behavioral harness run — on-demand only, never a
   default run; executed once at this cycle's verification time under the
   behavioral-testing skill's harness discipline; rides no default gate.
