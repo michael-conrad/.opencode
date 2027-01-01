@@ -103,9 +103,9 @@ diagnosis and this spec derive from that direction.
 
 | Reference | Relationship | Status |
 |---|---|---|
-| `.opencode#2909` | The mandate + disposition row whose filing observable evidenced this defect. | delivered (PR pending) |
+| `.opencode#2909` | The mandate + disposition row whose filing observable evidenced this defect. | delivered (PR #2931 merged) |
 | `.opencode#2618` | The deprecation-encounter-protocol; its light-filing machinery is the amendment's home. | satisfied |
-| `.opencode#2910` | The bitrot-prevention part; preserves and rides the same machinery — one machinery, no double-filing. | pending |
+| `.opencode#2910` | The bitrot-prevention part; preserves and rides the same machinery — one machinery, no double-filing. | delivered (PR #2932 merged) |
 | `.issues/2909/audit/validation.yaml` | The behavioral evidence (runs 1–5, rounds 5–8) this spec's Problem derives from. | satisfied |
 
 ## 6. Traceability
