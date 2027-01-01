@@ -344,3 +344,15 @@ spec_validation:
       Delta substance, constraints, evidence, consumer coherence otherwise
       verified clean; non-delta material clean; findings are localized
       §2/§7 edits.
+  - round: 7
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: FAIL
+    findings:
+      - class: cross-reference-sufficiency (misstated location literal inside a §7 source row)
+        detail: 'the run-3 evidence row named monitor-attempt1.log inside the run-3 evidence directory; the actual exported artifact is monitor.log (confirmed by finding nothing anywhere under the seven run directories)'
+        remediation: 'single-literal edit — monitor-attempt1.log → monitor.log; round-6 findings verified remediated and exact (§3a corollaries 2/4 verbatim at lines 224/226; run-3 evidence substance verified live)'
+    note: >-
+      One localized literal fixed; spin check clean (no self-conflicts, no
+      circular sourcing, §7/§2/§3 coherent, plan Items 12-13 and deferral
+      reconciliation verified present).
