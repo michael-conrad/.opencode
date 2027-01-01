@@ -10,12 +10,18 @@ deprecation encounter protocol's ticket section, the filing home R-4/R-13
 state) gains the operative record duty for the modernization dead end — the
 filing as a record action bound to the modernization-disposition decision
 moment (R-1/SC-1), the record's required fields (R-2/SC-2), the
-constraint-document-not-a-record rule (R-3/SC-3), with the protocol's
+constraint-document-not-a-record rule (R-3/SC-3), the touched-unit rule and
+the reopen rule making the trigger immune to task file-boundary scoping and
+to pre-read disposition statements (R-7/SC-8), with the protocol's
 delivered encounter behavior preserved intact (R-4/SC-4), the routed read
-from the disposition step's owning surface into the machinery (R-5/SC-6),
-and one behavioral harness run re-executing the `.opencode#2909` SC-9
-scenario as the dead-end filing's evidence (R-5/SC-5). Two deck files are
-edited; the deliverable carries the deck-governance path the spec states.
+from the disposition step's owning surface into the machinery (R-5/SC-6)
+plus the row's un-skippable numbered operative decision clause (SC-8, with
+the row's delivered content preserved per R-6/SC-7), and the behavioral
+harness runs re-executing the `.opencode#2909` SC-9 scenario as the
+dead-end filing's evidence (R-5/SC-5 — runs 1–2 recorded FAIL evaluations
+stand as the RED baselines; run 3, after the full machinery, carries the
+verdict). Two deck files are edited; the deliverable carries the
+deck-governance path the spec states.
 
 ## 2. Execution surface
 
@@ -361,18 +367,21 @@ states; no second statement is authored.
   (diff-assert over the complete change), Item 6 (read-assert over the row),
   Item 8 (diff-assert over the implement workflow reference), Items 9–10
   (read-asserts over the machinery additions and the operative clause).
-- **Recorded harness runs:** Items 5 and 7 — heavy-tier behavioral runs
-  executed at cycle time (run 1 recorded a FAIL evaluation and stands as the
-  RED baseline; run 2, after Item 6, is this cycle's SC-5 verdict evidence),
-  never at PR-check default; evidence is the runs' artifact directories and
-  their clean-room evaluations.
+- **Recorded harness runs:** Items 5, 7, and 11 — heavy-tier behavioral
+  runs executed at cycle time (run 1 recorded a FAIL evaluation and stands
+  as the RED baseline; run 2, after Item 6, recorded a FAIL evaluation and
+  stands as the second RED baseline; run 3, after Items 9–10, is this
+  cycle's SC-5 verdict evidence — its fresh clean-room evaluation produces
+  the verdict), never at PR-check default; evidence is the runs' artifact
+  directories and their clean-room evaluations.
 - **Structural gate:** the deck checkout's reference-integrity check runs
   over the edited files' Read-links at cycle time.
 - **Unobserved failure modes, closed:** prose correctness of the new rule
   beyond the asserted statements — the verify card's fresh-context reviewer
   judgment covers it; a harness run whose session stalls, is capped, or
-  produces no filing while the machinery is correctly amended — Items 5/7's
-  honest-failure disposition and the run-artifact state assertions catch it
+  produces no filing while the machinery is correctly amended — the
+  honest-failure disposition shared by Items 5/7/11 and the run-artifact
+  state assertions catch it
   (a green machinery never forces a green run; a red run with a correct diff
   is report-and-halt per the escalation rule, never a content edit); a run
   whose monitor classification is undetermined — the determination record
