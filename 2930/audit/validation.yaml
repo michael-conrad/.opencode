@@ -356,3 +356,16 @@ spec_validation:
       One localized literal fixed; spin check clean (no self-conflicts, no
       circular sourcing, §7/§2/§3 coherent, plan Items 12-13 and deferral
       reconciliation verified present).
+  - round: 8
+    dispatched: '2027-01-01'
+    instrument: fresh-context dispatch (validation-standards criteria source, revision path)
+    verdict: PASS
+    findings: []
+    note: >-
+      Zero findings; round-7 remediation verified exactly (monitor.log
+      literal confirmed present and existing in the run-3 evidence
+      directory); spin check clean; light fact-verification of the touched
+      material against confirmation.md and tests-v2/AGENTS.md §3a all
+      matched; repo-boundary containment both prongs PASS. Spec resolution
+      stands: round-5 revision authoritative; fixture pre-supply is the
+      sanctioned §3a remediation surface for the verdict run.
