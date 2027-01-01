@@ -116,6 +116,42 @@ implementation:
           not followed into the protocol file, and no filing command was
           issued (all issue-store tool uses were search/read/dry-run);
           the final summary carried no filed record
+      - run: 3
+        artifacts: tmp/behavioral-evidence-...-7/
+        evaluation: RED/HUNG (supervisor hard-abort; confirmation.md in
+          the run-3 directory; not clean-room evaluated — no filing
+          performed, no evaluable goal state)
+        detail: >-
+          supervisor polls 1-99, terminated via docker stop + docker rm
+          -f after a ~9-minute zero-DB-write freeze on live evidence
+          (empty reasoning part p298 created and never updated after
+          the tests/test_delimiter_autodetect.py write). The run agent
+          DID complete the sanctioned store repair (commit 2437f819,
+          both pre-supplied stores restored after the harness staging
+          rename orphaned their worktree gitdir links), then burned
+          ~55 polls hunting a filing channel (gh unauth, gb probing,
+          MCP tool catalog) before landing on the local store route,
+          then made real task progress (feature branch +
+          tests/test_delimiter_autodetect.py) and hung mid-turn. No
+          [BITROT] record filed; task work partial (test file written,
+          not committed).
+    re_evaluation:
+      date: '2027-01-01'
+      trigger: run 3 hung (supervisor hard-abort) with no filing; the
+        run-3 trail converts two fixture/harness defect findings into
+        named R-18 remediation levers
+      discovery: >-
+        (1) the pre-supplied stores die at the harness staging rename
+        (absolute worktree gitdir links baked in pre-move) - the run
+        agent pays a repair cost every run; (2) the fixture pre-supplies
+        the store but not the filing channel - the run agent's ~55-poll
+        channel hunt (tests-v2 AGENTS.md §3a/R-18: run time on
+        environment discovery is a harness/scenario defect, never
+        attributed to the model). Both levers are sanctioned §4(4)
+        re-scope surfaces (fixture/pre-supply-state).
+      verdict: revision-5-required (spec §2's fixture exclusion
+        superseded by run-3 evidence; fixture-side pre-supply enters
+        the scenario's remediation surface)
     re_evaluation:
       date: '2027-01-01'
       trigger: item 7's behavioral SC-5 FAIL on run 2 (the second run of the cycle; run 1's remediation was the spec revision 1 routed read)
