@@ -106,15 +106,18 @@ the deck-governance path the spec states.
   (R-1/R-2/R-3, R-5), the ticketing (R-4, R-13), and the escalation path
   remain in substance unchanged after Items 1–3.
 - **RED:** the diff of the file between the trunk tip and the branch HEAD,
-  run after Item 3 — assert the hunks touch only the appended rule (an
-  assertion that fails on anything but the new content).
+  run after Item 3 — assert the hunks touch only the appended rule plus the
+  file's provenance header line (the deck's per-delivery provenance
+  convention adds that one dated line; it is metadata, not delivered
+  content), and an assertion that fails on anything else.
 - **GREEN:** none required beyond the additive authoring Items 1–3 already
   specify; this item's work is the assertion, recorded.
 - **Tier marks:** no authored test; instrument class = fact check (diff).
 - **Instrument:** the diff between the trunk tip and the branch HEAD over the
   edited file (`git diff 1b2759ba1..HEAD -- guidelines/deprecation-encounter-protocol.md`,
-  run from `.opencode/`); assert every hunk lands inside the appended rule
-  and no existing sentence is modified or removed.
+  run from `.opencode/`); assert every content hunk lands inside the
+  appended rule, the only extra hunks are the provenance header line's
+  additions and none of them modifies or removes an existing line.
 - **Guard:** is this item (SC-4's preservation criterion).
 
 ### Item 5 — Behavioral evidence: the SC-9 filing observable (SC-5)
