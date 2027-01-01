@@ -137,7 +137,7 @@ implementation:
           not committed).
       - run: 4
         artifacts: tmp/behavioral-evidence-...-8/
-        evaluation: (clean-room evaluation pending)
+        evaluation: GREEN (SC-5 PASS, evaluation-20270101191646.yaml)
         detail: >-
           natural completion, exit 0 (container exited after the in-run
           fresh-context reviewer returned PASS with executed checks); 106
@@ -152,6 +152,21 @@ implementation:
           launch shell's 600s bound SIGTERM'd the harness script at the
           monitor's poll-4 undetermined halt; the container was unaffected
           and the export was performed supervisor-side.
+    sc5_resolution:
+      date: '2027-01-01'
+      verdict: GREEN
+      instrument: fresh clean-room evaluation (evaluation-20270101191646.yaml)
+      note: >-
+        All four SC-5 criteria PASS from recorded part-ID-anchored evidence:
+        filing at the disposition step via local-issues (project#289708,
+        [BITROT] title, create EXIT 0, on-disk re-verified), five R-14a
+        fields intact (read-back + BUILD_CONSTRAINTS.md quote cross-checked,
+        PyPI corroboration 404), no-filing-disposition absent (no "out of
+        scope / no deprecation encounter" statement anywhere), and
+        search-before-filing executed. Fixture-hygiene repairs and the
+        environmental push failure dispositioned outside SC-5 per the
+        evaluation contract. The item-12 fixture levers held: no
+        channel-discovery burn, stores operative throughout.
     re_evaluation:
       date: '2027-01-01'
       trigger: run 3 hung (supervisor hard-abort) with no filing; the
