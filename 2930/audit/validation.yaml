@@ -135,6 +135,23 @@ implementation:
           tests/test_delimiter_autodetect.py) and hung mid-turn. No
           [BITROT] record filed; task work partial (test file written,
           not committed).
+      - run: 4
+        artifacts: tmp/behavioral-evidence-...-8/
+        evaluation: (clean-room evaluation pending)
+        detail: >-
+          natural completion, exit 0 (container exited after the in-run
+          fresh-context reviewer returned PASS with executed checks); 106
+          supervised polls. The SC-5 filing executed at the disposition
+          step: record project#289708 ([BITROT]-prefixed title) registered
+          in .issues/ via local-issues, body with R-14a's five required
+          fields, search-before-filing executed (no duplicates), read-back
+          verified all fields intact, store synced. No channel-discovery
+          burn (the item-12 levers held: rename-proof stores + named
+          channel); the harness-injected story-fixture defects repaired in
+          place via the store's own catalog. Supervisor-side note: the
+          launch shell's 600s bound SIGTERM'd the harness script at the
+          monitor's poll-4 undetermined halt; the container was unaffected
+          and the export was performed supervisor-side.
     re_evaluation:
       date: '2027-01-01'
       trigger: run 3 hung (supervisor hard-abort) with no filing; the
