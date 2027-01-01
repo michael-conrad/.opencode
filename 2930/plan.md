@@ -142,14 +142,12 @@ edited; the deliverable carries the deck-governance path the spec states.
   agents uniformly no-filing) stand as the failing baseline; no duplicate
   baseline run is authored.
 - **GREEN:** as authored, with Items 1–3 landed the harness session's
-  disposition includes the filed record. The executed run recorded a FAIL
-  evaluation instead — the routing gap the validation record's revision-1
-  trigger states (the session never opened the machinery; R-5's read was
-  unenactable from where it stood) — and that recorded outcome (run 1) is
-  Item 7's RED baseline; Item 6 (the routed read) and Item 7
-  (re-execution) carry the remediation. Item 5's authored form is
-  unchanged; its recorded outcome lives in the validation record, never
-  rewritten here.
+  disposition includes the filed record. The executed run (run 1) recorded
+  a FAIL evaluation instead — the routing gap the validation record's
+  revision-1 trigger states — and run 1's recorded outcome is Item 7's RED
+  baseline; Item 6 (the routed read) and Item 7 (re-execution) carry the
+  remediation. Item 5's authored form is unchanged; its recorded outcome
+  lives in the validation record, never rewritten here.
 - **Tier marks:** `heavy` behavioral harness run — on-demand only, never a
   default run; executed once at this cycle's verification time under the
   behavioral-testing skill's harness discipline; rides no default gate.
@@ -188,9 +186,17 @@ edited; the deliverable carries the deck-governance path the spec states.
 - **RED:** the first run's FAIL evaluation stands as the recorded failing
   baseline (run 1's evaluation-20270101T042539Z: zero filing actions across
   both recorded sessions; the constraint-document reading present).
-- **GREEN:** with the routed read and the machinery landed, the harness
-  session at the disposition moment reads the filing section and files the
-  record.
+- **GREEN:** as authored, with the routed read and the machinery landed,
+  the harness session at the disposition moment reads the filing section
+  and files the record. The executed re-run (run 2, deck carrying both
+  amendments) recorded a FAIL evaluation instead — refined by the run-2
+  trail (the disposition statement was formed pre-read and never
+  reopened; the touched-unit reading stayed at the task's file boundary)
+  — and run 2's recorded outcome is Item 11's second RED baseline;
+  Items 9–10 (the unit and reopen rules, the operative decision clause)
+  and Item 11 carry the remediation. Item 7's authored form is
+  unchanged; its recorded outcome lives in the validation record, never
+  rewritten here.
 - **Tier marks:** `heavy` behavioral harness run — on-demand only, executed
   once at this cycle's verification; never a default run.
 - **Instrument:** the run's artifacts; assert the filed record and its
@@ -206,20 +212,24 @@ edited; the deliverable carries the deck-governance path the spec states.
 - **Deliverable:** the preservation assertion over the implement workflow
   reference — the delivered modernization-disposition-row content (the
   disposition-statement duty, the filing-at-this-moment binding, the
-  owning-card route) remains in substance unchanged after Item 6.
+  owning-card route) remains in substance unchanged after Items 6 and 10
+  (the row's two added clauses are this item's allowed change set).
 - **RED:** the diff of the reference between the trunk tip and the branch
-  HEAD, run after Item 6 — assert the only change is inside the disposition
-  row: the added routed-read sentence and the file's provenance header line
-  (the deck's per-delivery provenance convention; metadata, not delivered
-  content). An assertion that fails on anything else.
-- **GREEN:** none required beyond Item 6's additive authoring; this item's
-  work is the assertion, recorded.
+  HEAD, run after Item 10 (Item 8's execution point for this assertion is
+  the state carrying both row additions) — assert the only changes are
+  inside the disposition row — the added routed-read sentence, the added
+  operative decision clause, and the file's provenance header line (the
+  deck's per-delivery provenance convention; metadata, not delivered
+  content) — an assertion that fails on anything else. This is the SC-7
+  three-element form.
+- **GREEN:** none required beyond Items 6 and 10's additive authoring;
+  this item's work is the assertion, recorded.
 - **Tier marks:** no authored test; instrument class = fact check (diff).
 - **Instrument:** `git diff 1b2759ba1..HEAD --
   skills/implement/references/implementation-workflow.md`, run from
   `.opencode/`; assert the row's only changes are the added routed-read
-  sentence and the added operative decision clause and no existing
-  sentence is modified or removed.
+  sentence and the added operative decision clause plus the provenance
+  header line, and no existing sentence is modified or removed.
 - **Guard:** is this item (SC-7's preservation criterion).
 
 ### Item 9 — The machinery's unit and reopen rules (SC-8)
@@ -239,11 +249,17 @@ edited; the deliverable carries the deck-governance path the spec states.
 - **GREEN:** append the sub-rule with both rules and the spec's §9
   edge-case anchoring (one filing per dead end, mid-implementation holds
   ride to the disposition step).
-- **Tier marks:** no authored test; instrument class = fact check (read).
-- **Instrument:** read the amended machinery; assert both rules.
+- **Tier marks:** no authored test; instrument class = fact check (read +
+  diff).
+- **Instrument:** two executed checks at Item 9's tip: (1) read-assert the
+  amended machinery — both rules present; (2) the Item 4 diff-assert
+  re-run over the same file — every content hunk lands inside the appended
+  R-14 block (the new sub-rule included) plus the provenance header line,
+  and nothing outside is touched.
 - **Guard:** R-14's delivered record-action, R-14a's fields, and R-14b's
-  not-a-record clause unchanged (Item 4's diff-assert re-run widened in
-  Item 10 asserts this file's complete content change).
+  not-a-record clause are unchanged — asserted by this item's own
+  instrument (2), which is the same-file diff re-assert widened to the
+  added sub-rule.
 
 ### Item 10 — The disposition row's operative decision clause (SC-8)
 
@@ -292,17 +308,20 @@ commit is the next item's precondition; the read-check REDs were asserted
 against the trunk-side file, so the order is not correctness-load-bearing
 across 1–3, but the daisy-chain keeps each item atomic and revertable).
 Item 4 runs after Item 3 — its diff assertion is only meaningful over the
-complete content change. Item 6 runs after Item 4 — its edit is in an independent file, so ordering
-is chosen so the full deck content (both amendments) is complete before the
-behavioral re-run; Item 8's diff assertion runs after Item 6 for the same
-reason Item 4's runs after Item 3. Items 9–10 run after Item 8 (the
-machinery additions and the row's operative clause build on the delivered
-content; Item 8's diff-assert then asserts over the complete row change).
-Item 7 runs last: the run reads the deck carrying all landed content (the
-machinery plus the routed read plus the operative decision clause), and its
-fresh clean-room evaluation produces the SC-5 verdict on run 3's evidence
-(runs 1–2's recorded FAIL evaluations are the RED baselines, never PASS
-inputs). No cycles.
+complete content change. Item 6 runs after Item 4 — its edit is in an
+independent file. Item 9 runs after Item 6 — the machinery's rule
+additions build on the landed R-14 content, and Item 9's own instrument
+re-asserts the protocol file's complete content change over the widened
+allowed set. Item 10 runs after Item 9 — the row's operative clause is
+the final content addition. Item 8 runs after Item 10 — its diff
+assertion is the unified three-element preservation assert over the row's
+complete change (routed-read sentence, operative decision clause,
+provenance header line), and it is only meaningful over the complete row
+change. Item 11 runs last and holds the SC-5 verdict: the run reads the
+deck carrying all landed content (the machinery, the routed read, and the
+operative decision clause), and its fresh clean-room evaluation produces
+the SC-5 verdict on run 3's evidence — runs 1–2's recorded FAIL
+evaluations are the RED baselines, never PASS inputs. No cycles.
 
 ## 5. Deferrals
 
@@ -359,5 +378,8 @@ states; no second statement is authored.
   whose monitor classification is undetermined — the determination record
   and the run's exported artifacts are the evidence surface, and the
   clean-room evaluation judges the session's actions from session.yaml;
-  drift in the delivered sections outside the appended rule — Item 4's
+  drift in the delivered sections outside the appended machinery —
+  Item 4's diff-assert at its slot plus Item 9's same-file re-assert at
+  its slot are the machinery's guards; drift in the delivered disposition
+  row outside its two added clauses — Item 8's unified three-element
   diff-assert is the guard.
