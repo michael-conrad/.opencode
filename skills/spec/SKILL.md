@@ -247,8 +247,14 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    duty-of-care pass whose purpose is to spend the fresh-context dispatch on
    judgment-level defects rather than mechanical-consistency ones. It is
    hygiene, not a gate: it never replaces the dispatch, and a self-passed
-   verdict is no verdict. **The dispatch's reviewer charter
-   (.opencode#2852):** the dispatch's subject is the artifact under review —
+   verdict is no verdict. **The fatness self-check (.opencode#2901).** The
+   same duty-of-care pass includes the fatness check: a completed draft
+   carrying rule 1's decomposition triggers — multiple independent concerns,
+   or an amount of work warranting more than one spec — is recomposed into
+   its atomic work units before the validation dispatch, so over-fat
+   artifacts do not consume loop rounds before a verdict fires. **The
+   dispatch's reviewer charter (.opencode#2852):** the dispatch's subject is
+   the artifact under review —
    the spec draft (or, on the revision path, the revised spec) — and the
    reviewer reads that artifact and the files it names, and executes no
    check that runs the deliverable under specification. The reviewer SHALL
