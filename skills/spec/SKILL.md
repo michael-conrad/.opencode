@@ -14,6 +14,22 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
 1. **Extract, don't invent.** Requirements come from the developer's statements
    and the exploration record. If a criterion cannot be traced to a developer
    statement or an observed failure, delete it — that is the scope-creep guard.
+   **Preemptive decomposition (.opencode#2901).** At authoring time — before
+   drafting — a stated requirement spanning multiple independent concerns,
+   each capable of standing as its own spec/plan/delivery, or whose amount of
+   work warrants more than one spec even without spanning independent
+   concerns (the warrant: holding the whole work in one spec's lifecycle in
+   one context risks agent overload, context loss, loss of focus, or
+   oversized aggregated tests — judgment, never a numeric threshold),
+   decomposes into atomic work units: one spec per work unit, filed per rule
+   5's creation flow, the siblings named by qualified `owner/repo#N`
+   reference, and an umbrella or roadmap record naming the decomposition and
+   its seams — the tracked roadmap file (the sanctioned governing-doc form
+   the validation standards name: committed through normal repo commits,
+   named so it never collides with roadmap files of other work) when it
+   helps. The preemptive split prevents the churn-and-recompose sequence; the
+   validation loop's Recompose verdict remains the backstop for a requirement
+   that proves fat mid-loop.
    **Determination classes (`.opencode#2885`).** A spec states work
    requirements and cites the consuming project's own rules-of-record
    surfaces for determination classes — a determination a project-level rule
