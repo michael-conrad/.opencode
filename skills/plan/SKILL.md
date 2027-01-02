@@ -58,6 +58,14 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
    it to make it plannable. When the spec's local record is absent, the plan
    consumes it only after the `issues` card's mirror-repair — the route runs
    through that repair before the plan work proceeds.
+   **One plan per spec (.opencode#2901).** The plan writer authors one plan
+   per spec, its items deriving solely from that governing spec's SCs, and
+   does not author a plan spanning multiple specs' work. When the plan
+   writer determines the governing spec spans multiple independent concerns
+   — the shape the validation standards' Recompose resolution names — the
+   spec routes to recomposition before planning, running the `issues` card's
+   protocol's mechanics adapted to this trigger point; the plan stage does
+   not plan over a fat spec.
 7. **Validate before implement.** On the full path, before `implement`
    consumes the plan, the plan passes one validation dispatch: the writer
    first applies
