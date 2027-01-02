@@ -1,7 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
 <!-- SPDX-License-Identifier: MIT -->
-<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712; negative-space check + extraction-completeness walk, .opencode#2829; codebase-inspecting families relocated to the plan stage, fabricated-claims narrowed, delivered-work exit struck, .opencode#2853 -->
-
+<!-- Provenance: AI-authored, .opencode#2550; criteria-depth restoration, .opencode#2601; spin-bounded loop, .opencode#2606; state-decidability class, .opencode#2646; non-convergence judgment, count trigger, re-evaluation outcomes, finding bar, validation record, .opencode#2660; subject-matter shapes in classes 5 and 7, .opencode#2713; proactive repo-boundary containment check, .opencode#2712; negative-space check + extraction-completeness walk, .opencode#2829; codebase-inspecting families relocated to the plan stage, fabricated-claims narrowed, delivered-work exit struck, .opencode#2853; concern-enumeration duty, multi-concern Recompose resolution, shape-rightness, standing re-evaluation authority, governing-doc remedy, tracked roadmap file, record concern sets, .opencode#2901 -->
 # Validation Standards
 
 Criteria set for the spec card's validation dispatch — one fresh-context
