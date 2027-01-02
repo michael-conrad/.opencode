@@ -1,1 +1,12 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage 2027-01-02: verdict — remains OPEN. Pending work: validated spec awaits
+    developer approval to advance to plan; no plan/branch/PR exists; amendment clauses
+    absent from trunk tip 2e1f5b4e (concern enumeration, shape-rightness, standing
+    re-evaluation authority, roadmap remedy in validation-standards; spec-card rule
+    1 decomposition duty; plan-card one-plan-per-spec). No closure class applies;
+    no overlap with delivered siblings 2911/2912/2913 or closed 2914. Freshness gate
+    ran: both repos at remote main tips; parent gitlink 81ac693 vs .opencode tip 2e1f5b4
+    = sanctioned pointer drift, recorded in grounds, unresolved. Comment currency:
+    zero remote comments (gh, 2027-01-02).'
+  timestamp: '2027-01-02T14:25:16+00:00'
