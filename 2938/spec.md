@@ -288,7 +288,7 @@ criterion.
 | `skills/skill-creator/SKILL.md` | Admission gate governs the card authoring and the vendor-content classification at implementation | satisfied (governing card) |
 | `skills/git-workflow-*/SKILL.md` | Home of the VCS doctrine (R-8); edited at implementation | satisfied |
 | Sibling repos `mukunum-akisuwok-mayuk`, `inform7-godot-dev` | Read-only content sources (specialist roles, `.uid` rule file, gdmcp/tooling doctrine) | satisfied (read-only) |
-| godotengine/godot-docs pinned branch (4.8) | The docs import source tree (R-7) | satisfied (live-verified 2027-01-01) |
+| godotengine/godot-docs pinned branch (master; developer-named 2027-01-01, tree URL https://github.com/godotengine/godot-docs/tree/master — the 4.8 branch remains the cards' verification source) | The docs import source tree (R-7) | satisfied (live-verified 2027-01-01) |
 | Deck `agents/` folder format | The agent-registration mechanism R-6 names (agent cards: description/mode/permissions; no per-agent skill surface exists — verified) | satisfied (bounded read, 2027-01-01) |
 
 ## 6. Traceability
