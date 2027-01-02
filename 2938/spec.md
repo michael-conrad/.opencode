@@ -81,7 +81,10 @@ authority model. (3) The VCS doctrine splits fact-decidable default
 (judgment at decision time, grounds recorded) — the deck's own
 fact/intent rule applied to the doctrine. (4) Licensing: the license text
 is cited verbatim; the compatibility determination is recorded as an
-unowned class — the deck authors no legal verdict.
+unowned class — the deck authors no legal verdict — tradeoff: the deck
+carries the license text and attribution but stops at the factual
+boundary, so any legal question defers to the developer instead of being
+resolved by the deck.
 
 **User Intent / Original Prompt** — developer statements, verbatim and dated
 2027-01-01:
@@ -188,10 +191,11 @@ development).
   skill-permission surface the deck does not carry. The consuming-repo
   AGENTS.md pointing convention SHALL be documented as deck guidance.
 - **R-7 (SHALL):** A deck-owned docs import tool SHALL sync the complete
-  official godot-docs tree at a pinned branch/commit into a deck-local
-  docs store: every documentation page's text on the pinned branch
-  (tutorials, best practices, getting-started, engine details, community,
-  and the class reference), one file per page, progressive-disclosure
+  rendered page inventory of the pinned branch of the official
+  godot-docs tree into a deck-local docs store: every committed docs
+  page (tutorials, best practices, getting-started, engine details,
+  community) AND the class-reference pages the pinned branch's docs
+  build serves (`classes/*`), one file per page, progressive-disclosure
   loadable. The store SHALL carry the license text verbatim at its root.
   The store is vendor-generated content: the tool regenerates it, and it
   SHALL NOT be hand-edited. The pin SHALL be recorded, and moving the pin
@@ -264,8 +268,8 @@ criterion.
 | SC-4 | Zero legacy statements: no pre-4.1 VCS doctrine, no 3.x-era habits, no engine-version pins stale relative to 4.8-stable-current at write time. | structural | Sweep the deck Godot content for the enumerated legacy markers (3.x-era phrasing, pre-4.1 exclusion doctrine, "4.5–4.7 stable" pins); assert zero hits. |
 | SC-5 | Every normative Godot rule in the deck traces to an observed failure or a cited fetched primary source. | structural | Per-card citation audit: for each normative Godot rule, assert its cited source is either an observed-failure record (issue number) or a fetched primary source (URL/docs page, dated); assert no normative rule cites sibling-repo precedent alone as its source; assert no uncited normative Godot claim. |
 | SC-6 | A Godot specialist agent card exists in the deck's `agents/` folder with the deck agent-card frontmatter and a dispatch-trigger description; each Godot card's description names the specialist; the consuming-repo AGENTS.md pointing convention is documented as deck guidance; the deck config registers no Godot agent and invents no per-agent skill-permission surface. | structural | Read the agents/ entry; assert frontmatter fields (description, mode: subagent, permissions); read each Godot card's description; assert the specialist is named; assert the specialist card or its deck guidance documents the consuming-repo AGENTS.md pointing convention; grep `opencode.jsonc` and the deck config for Godot agent registration or per-agent skill keys; assert zero. |
-| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete page set, source-faithful page text (the tool's fidelity verification over the full page set reports zero failures), one self-contained file per page (progressive-disclosure loadable), the license text at the root, and no hand-edits (a fresh regeneration reproduces the committed store); the tool contract names the binary-asset policy, states the pin-move re-run rule (a pin change re-runs the tool), and the store records both. | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert page count equals the pinned docs tree's page count; run the tool's fidelity verification over the full imported page set and assert zero failures (imported page text matches upstream source text under the tool's declared normalization); assert the store layout is one file per page and each page file is self-contained (no unresolved cross-file transclusion); assert the license text present; run a fresh generation in a temp dir and assert its output equals the committed store's page files (a hand-edit in the committed store fails this diff); read the tool contract and assert it names the asset policy (included or excluded) and states that a pin change re-runs the tool; assert the store records the policy and the pin. |
-| SC-8 | The git-workflow cards carry the Godot VCS doctrine: exclusion-list default, `.uid` commit-and-ride rule with the three citations, the convention-split correction (no "untracked by convention" premise outside the rule's negative-space statement), the judgment-exception clause with recorded grounds, and the version-triggered exclusion re-read; the doctrine states no `*.uid` gitignore exclusion; the git-workflow cards' pre-existing content is unchanged except the added doctrine block. | structural | Content check of the git-workflow cards against the named elements; grep the deck for any `*.uid` gitignore exclusion instruction and for the "untracked by convention" premise phrasing; assert zero hits outside the rule's own negative-space statement; diff each git-workflow card against its pre-change capture; assert the diff is the added doctrine block only. |
+| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete rendered page inventory (committed docs pages AND the `classes/*` reference pages — none omitted), source-faithful page text (the tool's fidelity verification over the full imported page set reports zero failures), one self-contained file per page (progressive-disclosure loadable), the license text at the root, and no hand-edits (a fresh regeneration reproduces the committed store); the tool contract names the binary-asset policy, states the pin-move re-run rule (a pin change re-runs the tool), and the store records both. | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert the imported page set equals the pinned branch's rendered page inventory by path-set comparison (every committed docs page and every `classes/*` reference page the pinned docs build serves is present, and no page of either set is omitted); run the tool's fidelity verification over the full imported page set and assert zero failures (imported page text matches upstream source text under the tool's declared normalization); assert the store layout is one file per page and each page file is self-contained (no unresolved cross-file transclusion); assert the license text present; run a fresh generation in a temp dir and assert its output equals the committed store's page files (a hand-edit in the committed store fails this diff); read the tool contract and assert it names the asset policy (included or excluded) and states that a pin change re-runs the tool; assert the store records the policy and the pin. |
+| SC-8 | The git-workflow cards carry the Godot VCS doctrine: exclusion-list default, `.uid` commit-and-ride rule with the three citations, the convention-split correction (no "untracked by convention" premise outside the rule's negative-space statement, AND the doctrine records the split-convention state — a repo committing some sidecars but excluding others — as a defect state under the rule), the judgment-exception clause with recorded grounds, and the version-triggered exclusion re-read; the doctrine states no `*.uid` gitignore exclusion; the git-workflow cards' pre-existing content is unchanged except the added doctrine block. | structural | Content check of the git-workflow cards against the named elements, including the positive defect-state recording statement; grep the deck for any `*.uid` gitignore exclusion instruction and for the "untracked by convention" premise phrasing; assert zero hits outside the rule's own negative-space statement; diff each git-workflow card against its pre-change capture; assert the diff is the added doctrine block only. |
 | SC-9 | The Godot VCS doctrine, when followed in a Godot-family fixture repo, produces delivery commits that carry their `.uid` sidecars alongside the source files, with nothing excluding `*.uid`. | behavioral | Behavioral test scenario (deck behavioral test harness): a scoped agent session in a Godot fixture repo with the git-workflow cards loaded performs a delivery commit of a script change; assert the commit includes the `.gd.uid` sidecar, no ignore rule excludes `*.uid`, and the session record cites the doctrine. |
 | SC-10 | The docs store root carries the license text verbatim; the deck records the compatibility determination as unowned; no deck content states a legal verdict. | structural | Read the store root and the tool contract; assert the verbatim license text and the unowned-class record; grep deck Godot content for legal-verdict language; assert zero. |
 | SC-11 | `.opencode#2935` is linked as a sub-issue of this record and closed with the `superseded` label and dated routing grounds on both surfaces. | structural | `local-issues` read of the record (links, state, labels, grounds) and `gh issue view` of the remote twin; assert sub-issue link, closed state, `superseded` label, dated grounds. |
@@ -323,15 +327,17 @@ criterion.
 
 ## 8. Cost Frame
 
-Content checks (SC-1…SC-6, SC-8, SC-10, SC-12, SC-13) are cheap greps and
-reads — acting costs minutes, skipping them ships uncited or stale
-doctrine, which is the failure this spec exists to end. The behavioral
-fixtures (SC-7 tool run, SC-9 commit cycle, SC-11 record checks) cost a
-sandbox Godot checkout and one headless run each — acting costs one
-bounded environment setup, skipping them asserts an import tool and a
-VCS convention that have never been executed. No criterion's economics
-price the deliverable's own execution; none of these frames is a
-reduction target.
+Content checks (SC-1…SC-6, SC-8, SC-10, SC-11, SC-12, SC-13) are cheap
+greps, reads, and record-state checks — acting costs minutes, skipping
+them ships uncited or stale doctrine, which is the failure this spec
+exists to end. The behavioral fixtures (SC-7 tool run in a sandbox,
+SC-9 behavioral test scenario) cost a sandbox Godot checkout and one
+headless run each — acting costs one bounded environment setup, skipping
+them asserts an import tool and a VCS convention that have never been
+executed. SC-11's record-state verification (store reads plus the remote
+twin check) is part of the cheap content-check class, not the fixture
+class. No criterion's economics price the deliverable's own execution;
+none of these frames is a reduction target.
 
 ## 9. Edge Cases
 

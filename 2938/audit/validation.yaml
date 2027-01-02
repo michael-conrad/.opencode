@@ -337,3 +337,87 @@ spec:
     repo_boundary:
       scope_containment: yes
       home_containment: yes
+  - round: 6
+    date: '2027-01-01'
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "class-5 incapable-instrument"
+        detail: "SC-2 instrument asserted provenance/refresh-clause existence only — cannot detect an undated provenance or a trigger not keyed to engine-version evidence."
+      - id: F2
+        class: "class-5 incapable-instrument"
+        detail: "SC-5 audit asserted citation presence only — cannot detect a rule sourced from sibling-repo precedent alone (the cargo-culting pattern R-5 bans)."
+      - id: F3
+        class: "class-5 incapable-instrument reduction-threshold-shape"
+        detail: "SC-7 observed page completeness by count only — cannot detect wrong or empty imported page text."
+      - id: F4
+        class: "traceability"
+        detail: "R-7's progressive-disclosure-loadable clause had no observing instrument."
+      - id: F5
+        class: "traceability"
+        detail: "R-1's godot-card coverage clause (build/run/import/export) had no observing instrument."
+      - id: F6
+        class: "class-5 incapable-instrument toolchain-guarantee-shape"
+        detail: "SC-9's sandbox commit cycle never read the deck deliverable — it verified Godot's headless import and git, not the doctrine."
+      - id: F7
+        class: "class-5 incapable-instrument"
+        detail: "SC-13's checksums named only agent cards and git-workflow cards; non-Godot skill cards were exempted wholesale by the diff scope."
+    remediation: "Non-convergence judgment recorded: the instrument-granularity class (class 5 / traceability-at-clause-level) produced genuinely new findings across SCs despite per-round remediations landing. Higher-level fix: one systematic whole-SC-table instrument-depth rework — SC-1 (godot-card coverage assert), SC-2 (dated provenance + verification method + engine-version-evidence trigger asserts), SC-5 (source-class assert: observed-failure record or fetched primary; sibling-precedent-only citations rejected), SC-7 (full-set fidelity verification + self-contained one-file-per-page assert), SC-9 (deck behavioral-harness scenario: agent session with the cards loaded performs the delivery commit; sidecar-riding + doctrine-citation asserted), SC-13 (checksums over every non-Godot skill card and every agents/ file)."
+    classes_adjudicated:
+      - class: "class-1 invented-requirement"
+        classification: no-finding
+      - class: "class-2 untestable-criterion"
+        classification: no-finding
+      - class: "class-3 either-or-criterion"
+        classification: no-finding
+      - class: "class-4 ambiguous-criterion"
+        classification: no-finding
+      - class: "class-5 incapable-instrument"
+        classification: finding
+      - class: "class-6 self-containment-violation"
+        classification: no-finding
+      - class: "class-7 trivially-true-restatement"
+        classification: no-finding
+      - class: "class-8 state-undecidable-criterion"
+        classification: no-finding
+      - class: "class-9 layout-non-conformance"
+        classification: no-finding
+      - class: "class-10 mis-scoped-revision"
+        classification: no-finding
+      - class: "class-11 determination-class-authorship"
+        classification: no-finding
+      - class: "class-12 dangling-deferral"
+        classification: no-finding
+    analysis_families_adjudicated:
+      - family: traceability
+        classification: finding
+      - family: causal-sufficiency
+        classification: no-finding
+      - family: problem-fit
+        classification: no-finding
+      - family: fabricated-claims
+        classification: no-finding
+      - family: internal-contradiction
+        classification: no-finding
+      - family: escape-hatches
+        classification: no-finding
+      - family: gap-analysis
+        classification: no-finding
+      - family: scope-narrowness
+        classification: no-finding
+      - family: cross-reference-sufficiency
+        classification: no-finding
+      - family: decomposition
+        classification: no-finding
+      - family: safety
+        classification: no-finding
+    negative_space:
+      negation: yes
+      preservation: yes
+    repo_boundary:
+      scope_containment: yes
+      home_containment: yes
+    non_convergence_judgment:
+      verdict: non-convergence
+      cause_class: "instrument-granularity (class 5 and traceability at clause level) recurring across different SCs with per-round remediations landing"
+      higher_level_fix: "systematic whole-SC-table instrument-depth rework performed in one revision (SC-1/2/5/7/9/13 deepened)"
