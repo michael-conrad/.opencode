@@ -1,1 +1,10 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage 2027-01-02: verdict — remains OPEN. Pending work = parts 2902-2906
+    + fix spec 2901, all at spec stage awaiting developer approval; umbrella closes
+    only after every part closes (recorded closure order). Freshness gate ran: both
+    repos at remote main tips; parent gitlink 81ac693 vs .opencode tip 2e1f5b4 = sanctioned
+    pointer drift, recorded in grounds, unresolved (rides with next real parent-repo
+    change). No closure or work-entry conversion applicable. Hygiene: labels + part
+    titles reconciled to remote.'
+  timestamp: '2027-01-02T14:18:49+00:00'
