@@ -1,10 +1,12 @@
 title: 'Deck: recognize hosted-relative origin URLs (../name.git family) as hosted
   remotes in the hosted-remote clause'
-status: open
+status: closed
 labels:
 - spec
 body: ''
 created_at: '2027-01-02T14:36:45+00:00'
-updated_at: '2027-01-02T15:02:23+00:00'
+updated_at: '2027-01-02T16:37:53+00:00'
 phase: spec
 remote_url: https://github.com/michael-conrad/.opencode/issues/2900
+closed_at: '2027-01-02T16:37:53+00:00'
+close_reason: completed
