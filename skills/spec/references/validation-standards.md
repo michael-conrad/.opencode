@@ -385,17 +385,22 @@ of the artifact before any further in-place revision:
 
 The structural re-evaluation examines, at minimum: repo boundaries;
 separation of concerns; atomic work-unit decomposition; fatness; and intent
-wording/reachability. The factors are the minimum the examination covers —
-exemplary and open, never a closed checklist — and the examination and its
-verdict are judgment. It resolves to one of three outcomes, each recorded in
-the owning issue's validation record, from which the loop resumes or
-redirects:
+wording/reachability. Beside those factors, the examination enumerates the
+artifact's distinct concerns and atomic work units as its evidence — the
+enumerated concern set is what the verdict cites — and the enumeration is
+judgment, never a numeric threshold. The factors are the minimum the
+examination covers — exemplary and open, never a closed checklist — and the
+examination and its verdict are judgment. It resolves to one of three
+outcomes, each recorded in the owning issue's validation record, from which
+the loop resumes or redirects:
 
 - **Sound** — the artifact's structure stands: the findings are recorded and
   the loop resumes on the unchanged artifact.
 - **Recompose** — the artifact's shape is the defect: the split is performed
   per the recomposition protocol the issues card carries, and in-place
-  revision of the pre-split artifact is superseded.
+  revision of the pre-split artifact is superseded. The examination resolves
+  Recompose when the artifact's stated problem spans multiple independent
+  concerns, each capable of standing as its own spec/plan/delivery.
 - **Intent-unreachable** — the intent statement is the defect: it is
   rewritten, and the loop continues on the revised artifact.
 
