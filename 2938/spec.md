@@ -249,7 +249,7 @@ unchanged (SC-13).
 
 | ID | Criterion | Class | Instrument |
 |----|-----------|-------|------------|
-| SC-1 | The deck carries the five Godot cards, each with frontmatter and complete references, and zero "await a dedicated card" deferral clauses anywhere in the deck's Godot surfaces. | structural | After the change lands: list `.opencode/skills/godot*/`; assert five cards; grep the deck Godot content for the deferral phrasing; assert zero hits. |
+| SC-1 | The deck carries the five Godot cards, each with frontmatter and complete references, and zero "await a dedicated card" deferral clauses anywhere in the deck's Godot surfaces. | structural | After the change lands: list `.opencode/skills/godot*/`; assert five cards; read each card and assert the frontmatter carries `name`, `description`, and `provenance`, the body names the card's consumer and load trigger, and every reference path the card cites resolves to an existing file; grep the deck Godot content for the deferral phrasing; assert zero hits. |
 | SC-2 | Each Godot card's load-bearing content carries dated live-verification provenance and a refresh trigger keyed to engine-version evidence. | structural | Read each card; assert the provenance statement and the refresh clause exist and name the trigger. |
 | SC-3 | The C# card states the .NET 10.0/VS 2026 floor and no-web-export; the C++ card uses the godot-cpp framing; the GDScript and shader cards cite the official style guides; a bounded other-bindings note with live-check duty exists. | structural | Content check against the named facts; grep for the specific strings (".NET", "web export", "godot-cpp", style-guide citations). |
 | SC-4 | Zero legacy statements: no pre-4.1 VCS doctrine, no 3.x-era habits, no engine-version pins stale relative to 4.8-stable-current at write time. | structural | Sweep the deck Godot content for the enumerated legacy markers (3.x-era phrasing, pre-4.1 exclusion doctrine, "4.5–4.7 stable" pins); assert zero hits. |
@@ -300,6 +300,7 @@ unchanged (SC-13).
 | Godot 4.8 docs class reference (`class_resourceformatloader.rst`, `class_resourceuid.rst`) | document | docs.godotengine.org/en/stable/classes/ | fetched and read 2027-01-01 (incl. raw 4.8-branch contents via gh api) |
 | "UID changes coming to Godot 4.4" (2025-01-15) | document | https://godotengine.org/article/uid-changes-coming-to-godot-4-4/ | fetched and read 2027-01-01 |
 | Godot release pages 4.4–4.8 + 4.9 dev 1 | document | godotengine.org/releases/<version>/ | bounded blog-sweep dispatch, all fetched and read 2027-01-01 |
+| Godot 4.8 migration guide (incl. .NET 10/VS 2026 floor GH-123738; LSP stub removal GH-114533; write_object_variants GH-92102) | document | docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html | bounded blog-sweep dispatch, fetched and read 2027-01-01 |
 | godotengine/godot-docs repo (license, layout, branches) | code/repo | github.com/godotengine/godot-docs | read 2027-01-01 (LICENSE.txt, trees API, branches API) |
 | godotengine/godot engine source (`editor_vcs_interface.cpp`) | code | github.com/godotengine/godot (master) | bounded dispatch read 2027-01-01 |
 | Sibling repo inventories | repo state | ~/git/mukunum-akisuwok-mayuk, ~/git/inform7-godot-dev | bounded exploration dispatch, read 2027-01-01 |
