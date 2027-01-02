@@ -1,1 +1,13 @@
-comments: []
+comments:
+- type: internal
+  body: 'Routing-supersession closure grounds (2027-01-01). Sighting: developer directive
+    ''this should supersede all prior work'' (2027-01-01), scoped ''for Godot stuff''
+    (2027-01-01). Routing decision: this record''s R-1/R-2/R-3 are covered by .opencode#2938''s
+    R-8 (Godot VCS doctrine: .uid commit rule, sidecars-ride-with-delivery, convention-split
+    correction) with verification instruments SC-8/SC-9; the promotion path covers
+    the fix and its verification. Governing spec: .opencode#2938. Pre-triage freshness
+    gate ran 2027-01-01: root and .opencode pulled to remote trunk tips; git submodule
+    status shows + drift (checkout at deck trunk tip 3ad19eb; parent recorded gitlink
+    differs) — recorded here, not resolved by the gate. Record closes at routing under
+    the routing-supersession verdict; superseded label applied.'
+  timestamp: '2027-01-02T00:48:43+00:00'
