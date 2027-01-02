@@ -61,3 +61,77 @@ spec:
     repo_boundary:
       scope_containment: yes
       home_containment: yes
+  - round: 2
+    date: '2027-01-01'
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "cross-reference-sufficiency"
+        detail: "Dependencies cited the research-cards catalogue file at a deck-store-relative path that does not resolve in the deck store (the file lives in the opencode-config root-repo store); status 'satisfied' was factually wrong."
+        remediation: "Evidence base copied into the record as 2938/research/evidence-base.md; Dependencies row now cites the record-local path."
+      - id: F2
+        class: "fabricated-claims"
+        detail: "Key Design Decision (2) asserts the docs-tree figure 1,638 with no cited source."
+        remediation: "Documentation Sources row added: git trees recursive API count, 2027-01-01."
+      - id: F3
+        class: "internal-contradiction"
+        detail: "Negation enumeration referenced criterion ID SC-7b; the table carries only SC-7."
+        remediation: "ID corrected to SC-7."
+      - id: F4
+        class: "traceability"
+        detail: "R-7's binary-asset clause and R-6's consuming-repo AGENTS.md pointing-convention clause had no criterion observing them; the binary-asset must-not was absent from the negation enumeration."
+        remediation: "SC-7 criterion and instrument extended to assert the tool contract names the asset policy and the store records it; negation enumeration gains 'no silently dropped binary assets (SC-7)'; SC-6 criterion and instrument extended to assert the pointing-convention documentation exists."
+    classes_adjudicated:
+      - class: "class-1 invented-requirement"
+        classification: no-finding
+      - class: "class-2 untestable-criterion"
+        classification: no-finding
+      - class: "class-3 either-or-criterion"
+        classification: no-finding
+      - class: "class-4 ambiguous-criterion"
+        classification: no-finding
+      - class: "class-5 incapable-instrument"
+        classification: no-finding
+      - class: "class-6 self-containment-violation"
+        classification: no-finding
+      - class: "class-7 trivially-true-restatement"
+        classification: no-finding
+      - class: "class-8 state-undecidable-criterion"
+        classification: no-finding
+      - class: "class-9 layout-non-conformance"
+        classification: no-finding
+      - class: "class-10 mis-scoped-revision"
+        classification: no-finding
+      - class: "class-11 determination-class-authorship"
+        classification: no-finding
+      - class: "class-12 dangling-deferral"
+        classification: no-finding
+    analysis_families_adjudicated:
+      - family: traceability
+        classification: finding
+      - family: causal-sufficiency
+        classification: no-finding
+      - family: problem-fit
+        classification: no-finding
+      - family: fabricated-claims
+        classification: finding
+      - family: internal-contradiction
+        classification: finding
+      - family: escape-hatches
+        classification: no-finding
+      - family: gap-analysis
+        classification: no-finding
+      - family: scope-narrowness
+        classification: no-finding
+      - family: cross-reference-sufficiency
+        classification: finding
+      - family: decomposition
+        classification: no-finding
+      - family: safety
+        classification: no-finding
+    negative_space:
+      negation: "no-finding-after-remediation"
+      preservation: yes
+    repo_boundary:
+      scope_containment: yes
+      home_containment: yes

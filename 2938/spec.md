@@ -206,11 +206,16 @@ development).
   `~*.dll`); (b) the `.uid` instance rule — `.uid` sidecar files SHALL be
   committed to version control, SHALL NOT be added to `.gitignore`, and
   SHALL ride with the source files they accompany in the same delivery
-  cycle (absorbing .opencode#2935 R-1/R-2); (c) the exception path —
-  exclusions beyond the official surfaces SHALL be made as needed, at
-  decision time, by judgment with recorded grounds, never by rote, never
-  scripted, never as standing precedent; (d) the exclusion list SHALL be
-  re-read from the official sources on engine version change. The
+  cycle (absorbing .opencode#2935 R-1/R-2); (c) the convention-split
+  correction — deck-owned content SHALL NOT state the "untracked by
+  convention" premise for `.uid` files, and the workspace-convention
+  split SHALL be recorded as a defect state where deck guidance
+  discusses sidecar conventions (absorbing .opencode#2935 R-3); (d) the
+  exception path — exclusions beyond the official surfaces SHALL be made
+  as needed, at decision time, by judgment with recorded grounds, never
+  by rote, never scripted, never as standing precedent; (e) the exclusion
+  list SHALL be re-read from the official sources on engine version
+  change. The
   doctrine SHALL cite the 2025-01-15 Foundation article, the
   exclusion-list page, and the class-reference generation fact.
 - **R-9 (SHALL):** Godot tooling doctrine SHALL be carried as
@@ -237,14 +242,17 @@ Negation enumeration (§3 duty) — must-not-happen, phrased as criteria
 below: no stale unversioned Godot pins (SC-4); no uncited normative rules
 (SC-5); no hand-edited vendor docs content (SC-7); no silently dropped
 binary assets (SC-7); no root-repo config registration for the agent
-(SC-6); no `.uid` gitignore exclusion (SC-8); no parallel legacy godot
+(SC-6); no `.uid` gitignore exclusion (SC-8); no "untracked by
+convention" premise for `.uid` files (SC-8); no parallel legacy godot
 deferral content (SC-1); no deck-authored legal verdict (SC-10).
 Unchanged behaviors at risk, carrying preservation
-criteria: non-Godot deck cards and the existing agent set untouched
-(SC-13); sibling-repo trees untouched (SC-13); existing git-workflow card
-contracts preserved while the VCS doctrine is added (SC-8 instrument
-scoped to the added content); consuming repos' existing per-repo facts
-unchanged (SC-13).
+criteria: non-Godot deck cards and the existing agent cards' content
+untouched (SC-13); the git-workflow cards' pre-existing content
+preserved except the added doctrine block (SC-8, SC-13); sibling-repo
+trees untouched (SC-13). Consuming repos' per-repo facts are outside
+this change's touch surface by construction — the deck change writes
+deck files only (scope containment, §2) — so they need no preservation
+criterion.
 
 ## 4. Success criteria
 
@@ -256,13 +264,13 @@ unchanged (SC-13).
 | SC-4 | Zero legacy statements: no pre-4.1 VCS doctrine, no 3.x-era habits, no engine-version pins stale relative to 4.8-stable-current at write time. | structural | Sweep the deck Godot content for the enumerated legacy markers (3.x-era phrasing, pre-4.1 exclusion doctrine, "4.5–4.7 stable" pins); assert zero hits. |
 | SC-5 | Every normative Godot rule in the deck traces to an observed failure or a cited fetched primary source. | structural | Per-card citation audit: each normative sentence carries its source; assert no uncited normative Godot claim. |
 | SC-6 | A Godot specialist agent card exists in the deck's `agents/` folder with the deck agent-card frontmatter and a dispatch-trigger description; each Godot card's description names the specialist; the consuming-repo AGENTS.md pointing convention is documented as deck guidance; the deck config registers no Godot agent and invents no per-agent skill-permission surface. | structural | Read the agents/ entry; assert frontmatter fields (description, mode: subagent, permissions); read each Godot card's description; assert the specialist is named; assert the specialist card or its deck guidance documents the consuming-repo AGENTS.md pointing convention; grep `opencode.jsonc` and the deck config for Godot agent registration or per-agent skill keys; assert zero. |
-| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete page set, the license text at the root, and no hand-edits (regeneration reproduces the store); the tool contract names the binary-asset policy and the store records it. | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert page count equals the pinned docs tree's page count; assert the license text present; run twice and assert idempotent regeneration; read the tool contract and assert it names the asset policy (included or excluded); assert the store records that policy. |
-| SC-8 | The git-workflow cards carry the Godot VCS doctrine: exclusion-list default, `.uid` commit-and-ride rule with the three citations, the judgment-exception clause with recorded grounds, and the version-triggered exclusion re-read; the doctrine states no `*.uid` gitignore exclusion. | structural | Content check of the git-workflow cards against the named elements; grep the deck for any `*.uid` gitignore exclusion instruction; assert zero. |
+| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete page set, the license text at the root, and no hand-edits (a fresh regeneration reproduces the committed store); the tool contract names the binary-asset policy and the store records it. | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert page count equals the pinned docs tree's page count; assert the license text present; run a fresh generation in a temp dir and assert its output equals the committed store's page files (a hand-edit in the committed store fails this diff); read the tool contract and assert it names the asset policy (included or excluded); assert the store records that policy. |
+| SC-8 | The git-workflow cards carry the Godot VCS doctrine: exclusion-list default, `.uid` commit-and-ride rule with the three citations, the convention-split correction (no "untracked by convention" premise outside the rule's negative-space statement), the judgment-exception clause with recorded grounds, and the version-triggered exclusion re-read; the doctrine states no `*.uid` gitignore exclusion; the git-workflow cards' pre-existing content is unchanged except the added doctrine block. | structural | Content check of the git-workflow cards against the named elements; grep the deck for any `*.uid` gitignore exclusion instruction and for the "untracked by convention" premise phrasing; assert zero hits outside the rule's own negative-space statement; diff each git-workflow card against its pre-change capture; assert the diff is the added doctrine block only. |
 | SC-9 | In a Godot-family fixture repo, a delivery commit carries its `.uid` sidecars alongside the source files, and nothing excludes `*.uid`. | behavioral | Sandbox Godot project: run a headless import, commit a script change; assert the `.gd.uid` sidecar is tracked in the commit and no ignore rule excludes it. |
 | SC-10 | The docs store root carries the license text verbatim; the deck records the compatibility determination as unowned; no deck content states a legal verdict. | structural | Read the store root and the tool contract; assert the verbatim license text and the unowned-class record; grep deck Godot content for legal-verdict language; assert zero. |
 | SC-11 | `.opencode#2935` is linked as a sub-issue of this record and closed with the `superseded` label and dated routing grounds on both surfaces. | behavioral | `local-issues` read of the record (links, state, labels, grounds) and `gh issue view` of the remote twin; assert sub-issue link, closed state, `superseded` label, dated grounds. |
 | SC-12 | Godot tooling doctrine (gdmcp-exclusive edits, headless test harness, sha256-verified vendored binaries, isolated XDG homes) is present in the deck as root-agnostic guidance with no repo names or paths. | structural | Read the doctrine's home; assert each element; grep the doctrine text for repo names/absolute paths; assert zero. |
-| SC-13 | Non-Godot deck cards, the existing deck agent set, and the sibling repos' trees are unchanged by this work. | structural | Diff of the deck tree excluding the named Godot surfaces and the git-workflow additions; assert the diff touches only the in-scope files; assert sibling repos' git status clean. |
+| SC-13 | Non-Godot deck cards and the existing deck agent cards' content are unchanged; the git-workflow cards' pre-existing content is unchanged except the named additions; the sibling repos' trees are unchanged. | structural | Capture pre-change checksums of every existing deck agent card and every existing git-workflow card; after the change, assert the existing agent cards are byte-identical and each git-workflow card's diff is the added doctrine block only; assert the deck-tree diff outside the named in-scope surfaces is empty; assert sibling repos' git status clean. |
 
 ## 5. Dependencies
 
