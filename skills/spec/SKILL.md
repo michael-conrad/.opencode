@@ -2,7 +2,7 @@
 name: spec
 description: "Load when creating or revising a specification document — success criteria, evidence types, traceability. Also load when a spec needs revision from review findings. Success criteria come from the developer's stated requirements and observed failures only — inventing extra criteria is scope creep. Every criterion is classified behavioral (runtime effect) or structural by its nature, and carries a verification instrument."
 license: MIT
-provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797; artifact-creation report bind, .opencode#2843; terminal-approval not-voided clause, .opencode#2912
+provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2660; triage-conversion spec-stage entry, .opencode#2707; SC subject-matter discipline, .opencode#2713; single-repo scope rule, .opencode#2712; search-before-filing mandate, .opencode#2756; delivered-record revision gate, .opencode#2797; artifact-creation report bind, .opencode#2843; terminal-approval not-voided clause, .opencode#2912; preemptive decomposition duty in rule 1 + fatness self-check in rule 7, .opencode#2901
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -252,7 +252,18 @@ provenance: AI-authored, .opencode#2490; single-sourcing discipline, .opencode#2
    carrying rule 1's decomposition triggers — multiple independent concerns,
    or an amount of work warranting more than one spec — is recomposed into
    its atomic work units before the validation dispatch, so over-fat
-   artifacts do not consume loop rounds before a verdict fires. **The
+   artifacts do not consume loop rounds before a verdict fires. The
+   recomposition runs the `issues` card's §4 protocol's sequence adapted to
+   this trigger point — one part per work unit filed and linked as
+   sub-issues, the recomposed record's spec rewritten as the umbrella
+   recording the parts, the seams, and the re-evaluation's grounds with the
+   redistributed content deleted in the same action, and the developer
+   notified by a §3 comment-gate stakeholder comment carrying the parts' and
+   umbrella's issue and artifact URLs plus the authorization consequence
+   (where the split voids an approval the developer has granted, the
+   notification names that void). A decomposition performed before anything
+   is filed — rule 1's preemptive split — runs no such notification: nothing
+   filed stands recomposed. **The
    dispatch's reviewer charter (.opencode#2852):** the dispatch's subject is
    the artifact under review —
    the spec draft (or, on the revision path, the revised spec) — and the

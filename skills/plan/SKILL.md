@@ -2,7 +2,7 @@
 name: plan
 description: "Load when writing an implementation plan from an approved spec — per-SC items with RED/GREEN cycles, dependency ordering, verification instruments. Plans derive entirely from the spec: a plan item without a spec source is scope creep. Plans state how to implement; implementation status lives in pipeline state, never in the plan body."
 license: MIT
-provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725; deferred-item deferral equivalence, .opencode#2845; artifact-creation report bind, .opencode#2843
+provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2661; single-sourcing discipline, .opencode#2660; per-SC test-tier statement requirement, .opencode#2725; deferred-item deferral equivalence, .opencode#2845; artifact-creation report bind, .opencode#2843; one-plan-per-spec duty + fat-spec routing in rule 6, .opencode#2901
 ---
 
 <!-- SPDX-FileCopyrightText: 2026 Michael Conrad -->
@@ -64,8 +64,15 @@ provenance: AI-authored, .opencode#2490; recomposition supersession, .opencode#2
    writer determines the governing spec spans multiple independent concerns
    — the shape the validation standards' Recompose resolution names — the
    spec routes to recomposition before planning, running the `issues` card's
-   protocol's mechanics adapted to this trigger point; the plan stage does
-   not plan over a fat spec.
+   §4 protocol's sequence adapted to this trigger point: one part per work
+   unit filed and linked as sub-issues, the umbrella rewrite with the
+   redistributed content deleted in the same action, and the §3 comment-gate
+   stakeholder notification carrying the parts' and umbrella's issue and
+   artifact URLs plus the authorization consequence — where the split voids
+   an approval the developer has granted, the notification names that void,
+   and the planning approval is that approval; a decomposition performed
+   before anything is filed runs no such notification — nothing filed stands
+   recomposed. The plan stage does not plan over a fat spec.
 7. **Validate before implement.** On the full path, before `implement`
    consumes the plan, the plan passes one validation dispatch: the writer
    first applies
