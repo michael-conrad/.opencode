@@ -275,3 +275,65 @@ spec:
     repo_boundary:
       scope_containment: yes
       home_containment: yes
+  - round: 5
+    date: '2027-01-01'
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "traceability"
+        detail: "R-7's pin-move re-run clause (moving the pin SHALL re-run the tool) had no success criterion whose instrument could show it satisfied or violated; the pin-recorded clause was derivably covered, the re-run clause was not."
+        remediation: "SC-7 criterion and instrument extended: the tool contract SHALL state that a pin change re-runs the tool, and the store SHALL record the policy and the pin — asserted alongside the asset-policy read."
+    classes_adjudicated:
+      - class: "class-1 invented-requirement"
+        classification: no-finding
+      - class: "class-2 untestable-criterion"
+        classification: no-finding
+      - class: "class-3 either-or-criterion"
+        classification: no-finding
+      - class: "class-4 ambiguous-criterion"
+        classification: no-finding
+      - class: "class-5 incapable-instrument"
+        classification: no-finding
+      - class: "class-6 self-containment-violation"
+        classification: no-finding
+      - class: "class-7 trivially-true-restatement"
+        classification: no-finding
+      - class: "class-8 state-undecidable-criterion"
+        classification: no-finding
+      - class: "class-9 layout-non-conformance"
+        classification: no-finding
+      - class: "class-10 mis-scoped-revision"
+        classification: no-finding
+      - class: "class-11 determination-class-authorship"
+        classification: no-finding
+      - class: "class-12 dangling-deferral"
+        classification: no-finding
+    analysis_families_adjudicated:
+      - family: traceability
+        classification: finding
+      - family: causal-sufficiency
+        classification: no-finding
+      - family: problem-fit
+        classification: no-finding
+      - family: fabricated-claims
+        classification: no-finding
+      - family: internal-contradiction
+        classification: no-finding
+      - family: escape-hatches
+        classification: no-finding
+      - family: gap-analysis
+        classification: no-finding
+      - family: scope-narrowness
+        classification: no-finding
+      - family: cross-reference-sufficiency
+        classification: no-finding
+      - family: decomposition
+        classification: no-finding
+      - family: safety
+        classification: no-finding
+    negative_space:
+      negation: yes
+      preservation: yes
+    repo_boundary:
+      scope_containment: yes
+      home_containment: yes
