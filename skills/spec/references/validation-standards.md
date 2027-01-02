@@ -427,7 +427,13 @@ creates a roadmap or governing document — or a governing spec — as needed
 whenever one prevents this work-stoppage class, recording the decomposition
 and the sequencing of the work units so the split is durable and subsequent
 work routes through it. A recomposition's umbrella record is one such
-governing doc; a roadmap spec spanning tickets is another.
+governing doc; a roadmap spec spanning tickets is another. A tracked
+roadmap file — a file maintained in the repository recording the work units
+and their sequencing, committed through normal repo commits — is the
+sanctioned file form of that remedy when the decomposition spans tickets;
+its name is chosen so it does not collide with roadmap files of other work
+— scoped or qualified naming per the work it records, never a single
+unqualified name shared across works.
 
 Every completed validation cycle — one fresh-context review of the artifact
 as it then stood, its verdict, its findings, and the remediation or loop
