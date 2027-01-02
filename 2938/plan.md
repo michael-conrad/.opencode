@@ -207,7 +207,7 @@ this plan opens the PR against `michael-conrad/.opencode` closing
 license/unowned record).**
 - **Deliverable:** a deck-owned docs-import tool (`tools/`, Python, tested
   in the deck's pytest suite) syncing the pinned godot-docs branch's
-  complete rendered page inventory (committed pages AND `classes/*`) into
+  complete rendered page inventory (pin = master, developer-named 2027-01-01) (committed pages AND `classes/*`) into
   the deck-local store, one self-contained file per page; license text
   verbatim at store root; tool contract names the binary-asset policy and
   the pin-move re-run rule; store records both; unowned compatibility
@@ -313,9 +313,10 @@ tier marks.
   skill-creator admission gate + item-2 commit message record).
 - Docs store path and tool naming → deck layout conventions at
   authoring (route: item 10's commit; the contract records it).
-- Docs pin branch identity (the 4.8-serving branch) → the evidence base's
-  live-verified pin (route: `2938/research/evidence-base.md`; recorded in
-  the tool contract).
+- Docs pin branch identity → developer-named 2027-01-01 (master tree URL): the
+  tool ships `--branch master` as its default; a pin move re-runs the tool
+  (the tool contract records this). The evidence base's 4.8 branch remains
+  the verification source for the cards' 4.8-stable claim dating.
 - Platform/scenario mechanics of the SC-9 harness fixture → the behavioral
   harness's own card discipline (route: behavioral-testing card at
   implementation).
