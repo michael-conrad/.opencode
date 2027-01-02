@@ -235,10 +235,11 @@ development).
 
 Negation enumeration (§3 duty) — must-not-happen, phrased as criteria
 below: no stale unversioned Godot pins (SC-4); no uncited normative rules
-(SC-5); no hand-edited vendor docs content (SC-7b); no root-repo config
-registration for the agent (SC-6); no `.uid` gitignore exclusion (SC-8);
-no parallel legacy godot deferral content (SC-1); no deck-authored legal
-verdict (SC-10). Unchanged behaviors at risk, carrying preservation
+(SC-5); no hand-edited vendor docs content (SC-7); no silently dropped
+binary assets (SC-7); no root-repo config registration for the agent
+(SC-6); no `.uid` gitignore exclusion (SC-8); no parallel legacy godot
+deferral content (SC-1); no deck-authored legal verdict (SC-10).
+Unchanged behaviors at risk, carrying preservation
 criteria: non-Godot deck cards and the existing agent set untouched
 (SC-13); sibling-repo trees untouched (SC-13); existing git-workflow card
 contracts preserved while the VCS doctrine is added (SC-8 instrument
@@ -254,8 +255,8 @@ unchanged (SC-13).
 | SC-3 | The C# card states the .NET 10.0/VS 2026 floor and no-web-export; the C++ card uses the godot-cpp framing; the GDScript and shader cards cite the official style guides; a bounded other-bindings note with live-check duty exists. | structural | Content check against the named facts; grep for the specific strings (".NET", "web export", "godot-cpp", style-guide citations). |
 | SC-4 | Zero legacy statements: no pre-4.1 VCS doctrine, no 3.x-era habits, no engine-version pins stale relative to 4.8-stable-current at write time. | structural | Sweep the deck Godot content for the enumerated legacy markers (3.x-era phrasing, pre-4.1 exclusion doctrine, "4.5–4.7 stable" pins); assert zero hits. |
 | SC-5 | Every normative Godot rule in the deck traces to an observed failure or a cited fetched primary source. | structural | Per-card citation audit: each normative sentence carries its source; assert no uncited normative Godot claim. |
-| SC-6 | A Godot specialist agent card exists in the deck's `agents/` folder with the deck agent-card frontmatter and a dispatch-trigger description; each Godot card's description names the specialist; the deck config registers no Godot agent and invents no per-agent skill-permission surface. | structural | Read the agents/ entry; assert frontmatter fields (description, mode: subagent, permissions); read each Godot card's description; assert the specialist is named; grep `opencode.jsonc` and the deck config for Godot agent registration or per-agent skill keys; assert zero. |
-| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete page set, the license text at the root, and no hand-edits (regeneration reproduces the store). | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert page count equals the pinned docs tree's page count; assert the license text present; run twice and assert idempotent regeneration. |
+| SC-6 | A Godot specialist agent card exists in the deck's `agents/` folder with the deck agent-card frontmatter and a dispatch-trigger description; each Godot card's description names the specialist; the consuming-repo AGENTS.md pointing convention is documented as deck guidance; the deck config registers no Godot agent and invents no per-agent skill-permission surface. | structural | Read the agents/ entry; assert frontmatter fields (description, mode: subagent, permissions); read each Godot card's description; assert the specialist is named; assert the specialist card or its deck guidance documents the consuming-repo AGENTS.md pointing convention; grep `opencode.jsonc` and the deck config for Godot agent registration or per-agent skill keys; assert zero. |
+| SC-7 | Running the docs import tool against the pinned branch produces the local docs store with the complete page set, the license text at the root, and no hand-edits (regeneration reproduces the store); the tool contract names the binary-asset policy and the store records it. | behavioral | In a sandbox checkout: run the tool at the pinned branch; assert page count equals the pinned docs tree's page count; assert the license text present; run twice and assert idempotent regeneration; read the tool contract and assert it names the asset policy (included or excluded); assert the store records that policy. |
 | SC-8 | The git-workflow cards carry the Godot VCS doctrine: exclusion-list default, `.uid` commit-and-ride rule with the three citations, the judgment-exception clause with recorded grounds, and the version-triggered exclusion re-read; the doctrine states no `*.uid` gitignore exclusion. | structural | Content check of the git-workflow cards against the named elements; grep the deck for any `*.uid` gitignore exclusion instruction; assert zero. |
 | SC-9 | In a Godot-family fixture repo, a delivery commit carries its `.uid` sidecars alongside the source files, and nothing excludes `*.uid`. | behavioral | Sandbox Godot project: run a headless import, commit a script change; assert the `.gd.uid` sidecar is tracked in the commit and no ignore rule excludes it. |
 | SC-10 | The docs store root carries the license text verbatim; the deck records the compatibility determination as unowned; no deck content states a legal verdict. | structural | Read the store root and the tool contract; assert the verbatim license text and the unowned-class record; grep deck Godot content for legal-verdict language; assert zero. |
@@ -268,7 +269,7 @@ unchanged (SC-13).
 | Reference | Relationship | Status |
 |-----------|--------------|--------|
 | .opencode#2935 | Prior `.uid` spec; routes in as sub-issue; its R-1/R-2/R-3 absorbed by R-8; closes at routing | pending (closes in this workflow) |
-| `.issues/research-cards/2027-01-01-godot-48-49-live-docs-vcs-and-guide-import-feasibility.md` | Evidence base: live versions, exclusion list, docs coverage, blog sweep, licensing facts, sibling inventory | satisfied |
+| Record-local evidence base `2938/research/evidence-base.md` (this record's copy of the research-cards catalogue entry: live versions, exclusion list, docs coverage, blog sweep, licensing facts, sibling inventory) | Evidence base for the load-bearing claims | satisfied |
 | `skills/skill-creator/SKILL.md` | Admission gate governs the card authoring and the vendor-content classification at implementation | satisfied (governing card) |
 | `skills/git-workflow-*/SKILL.md` | Home of the VCS doctrine (R-8); edited at implementation | satisfied |
 | Sibling repos `mukunum-akisuwok-mayuk`, `inform7-godot-dev` | Read-only content sources (specialist roles, `.uid` rule file, gdmcp/tooling doctrine) | satisfied (read-only) |
@@ -302,6 +303,7 @@ unchanged (SC-13).
 | Godot release pages 4.4–4.8 + 4.9 dev 1 | document | godotengine.org/releases/<version>/ | bounded blog-sweep dispatch, all fetched and read 2027-01-01 |
 | Godot 4.8 migration guide (incl. .NET 10/VS 2026 floor GH-123738; LSP stub removal GH-114533; write_object_variants GH-92102) | document | docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html | bounded blog-sweep dispatch, fetched and read 2027-01-01 |
 | godotengine/godot-docs repo (license, layout, branches) | code/repo | github.com/godotengine/godot-docs | read 2027-01-01 (LICENSE.txt, trees API, branches API) |
+| godotengine/godot-docs tree size (1,638 .rst files on master) | repo state | github.com/godotengine/godot-docs (git trees recursive API) | bounded research dispatch, counted via gh api 2027-01-01 |
 | godotengine/godot engine source (`editor_vcs_interface.cpp`) | code | github.com/godotengine/godot (master) | bounded dispatch read 2027-01-01 |
 | Sibling repo inventories | repo state | ~/git/mukunum-akisuwok-mayuk, ~/git/inform7-godot-dev | bounded exploration dispatch, read 2027-01-01 |
 | .opencode#2935 spec body | issue record | .opencode/.issues/2935/ + github tracker | read 2027-01-01 |
