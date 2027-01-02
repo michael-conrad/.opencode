@@ -631,3 +631,28 @@ spec:
     repo_boundary:
       scope_containment: yes
       home_containment: yes
+plan:
+  - round: 1
+    date: '2027-01-02'
+    verdict: FAIL
+    findings:
+      - id: F-1
+        class: "class-7 untestable-RED current-state"
+        detail: "Item 4's RED claimed the legacy card carried no re-verification mechanism; the card carries an explicit reliance-keyed refresh clause. True failing baseline: zero engine-version-evidence-keyed triggers in the deck's Godot surfaces."
+        remediation: "RED restated to the grep-verifiable absence (no trigger naming project.godot features / vendored binary / declared pin)."
+      - id: F-2
+        class: "class-7 untestable-RED current-state"
+        detail: "Item 7's RED named VCS conventions in the legacy card as its subject; the card carries none. True failing baseline: zero per-rule source citations on the card's normative rules."
+        remediation: "RED restated to the per-rule untraceable-claims baseline."
+      - id: F-3
+        class: "class-7 factual-error in scope of remaining work"
+        detail: "Item 12's RED treated the local dated grounds (present in 2935/comments.yaml, 2027-01-02T00:48:43Z) as to-do work. Remaining work is narrower: sub-issue linkage on both surfaces + the remote grounds surface."
+        remediation: "Item 12 rescoped: local grounds element marked already-passes; linkage + remote grounds enumerated."
+    classes_adjudicated: all 16 defect classes and six analysis families adjudicated by fresh reviewer; findings only in class-7/current-state.
+    analysis_families_adjudicated: no findings.
+  - round: 2
+    date: '2027-01-02'
+    verdict: PASS
+    findings: []
+    classes_adjudicated: all 16 defect classes + six analysis families; reviewer executed the SC-11 instrument live (GraphQL + REST + store reads) and confirmed every RED against the checkout.
+    analysis_families_adjudicated: no findings.
