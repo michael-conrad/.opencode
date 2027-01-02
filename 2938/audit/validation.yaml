@@ -209,3 +209,69 @@ spec:
       triggered_by: "count-trigger cycle-4"
       outcome: Sound
       grounds: "Findings are targeted deltas (a missed absorption clause, preservation-granularity wording, one instrument shape) — not structural shape defects; the umbrella is coherent (11 requirements, 13 criteria, all mapped); repo boundaries, decomposition, fatness, and intent wording examined; no recomposition or intent rewrite warranted."
+  - round: 4
+    date: '2027-01-01'
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "cross-reference-sufficiency"
+        detail: "The description-routing mechanism claim (email-management→email-ops precedent, load-bearing in KDD 1, R-6, SC-6) had no Documentation Sources row; the deck-surface claim was asserted, not sourced. Class recurrence across rounds classified as reshuffle per the loop rule."
+        remediation: "Documentation Sources rows added for the routing precedent (email-management card, bounded read 2027-01-01), the legacy godot card, the skill-creator card vendor boundary, and the floor fact/intent split — every deck-surface claim now carries a dated verified row."
+      - id: F2
+        class: "class-9 layout-non-conformance"
+        detail: "SC-11 labeled behavioral but its instrument is a fact-decidable record-state check (no runtime effect of a running deliverable)."
+        remediation: "SC-11 Class changed to structural."
+    classes_adjudicated:
+      - class: "class-1 invented-requirement"
+        classification: no-finding
+      - class: "class-2 untestable-criterion"
+        classification: no-finding
+      - class: "class-3 either-or-criterion"
+        classification: no-finding
+      - class: "class-4 ambiguous-criterion"
+        classification: no-finding
+      - class: "class-5 incapable-instrument"
+        classification: no-finding
+      - class: "class-6 self-containment-violation"
+        classification: no-finding
+      - class: "class-7 trivially-true-restatement"
+        classification: no-finding
+      - class: "class-8 state-undecidable-criterion"
+        classification: no-finding
+      - class: "class-9 layout-non-conformance"
+        classification: finding
+      - class: "class-10 mis-scoped-revision"
+        classification: no-finding
+      - class: "class-11 determination-class-authorship"
+        classification: no-finding
+      - class: "class-12 dangling-deferral"
+        classification: no-finding
+    analysis_families_adjudicated:
+      - family: traceability
+        classification: no-finding
+      - family: causal-sufficiency
+        classification: no-finding
+      - family: problem-fit
+        classification: no-finding
+      - family: fabricated-claims
+        classification: no-finding
+      - family: internal-contradiction
+        classification: no-finding
+      - family: escape-hatches
+        classification: no-finding
+      - family: gap-analysis
+        classification: no-finding
+      - family: scope-narrowness
+        classification: no-finding
+      - family: cross-reference-sufficiency
+        classification: finding
+      - family: decomposition
+        classification: no-finding
+      - family: safety
+        classification: no-finding
+    negative_space:
+      negation: yes
+      preservation: yes
+    repo_boundary:
+      scope_containment: yes
+      home_containment: yes
