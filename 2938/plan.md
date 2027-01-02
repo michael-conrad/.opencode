@@ -109,10 +109,16 @@ this plan opens the PR against `michael-conrad/.opencode` closing
 - **Deliverable:** each family card's load-bearing claims carry a
   verification date + method and an engine-version-evidence refresh clause
   (vendored binary, `project.godot` features, declared pin).
-- **RED:** current Godot card content carries a human-asserted date with no
-  re-verification mechanism ("4.7 era" assertion without a trigger).
-- **GREEN:** add provenance statements + refresh clauses to each card
-  (part of the same authoring pass as item 3; verified separately).
+- **RED:** the legacy card carries a dated header and a reliance-keyed
+  refresh clause, but the deck's Godot surfaces contain zero refresh
+  triggers keyed to engine-version evidence (no trigger text naming
+  `project.godot` features, a vendored binary, or a declared pin exists in
+  any Godot card or reference — grep-asserted) and no provenance
+  statement pairing a verification date with a named live-verification
+  method per load-bearing claim group; both SC-2 elements are absent.
+- **GREEN:** add SC-2-conformant provenance statements and
+  engine-version-evidence refresh clauses to each card (part of the same
+  authoring pass as item 3; verified separately).
 - **Tier marks:** no authored tests; instrument class = fact check.
 - **Instrument:** SC-2's per-card read (date + method present; trigger
   names engine-version evidence).
@@ -150,8 +156,13 @@ this plan opens the PR against `michael-conrad/.opencode` closing
 - **Deliverable:** every normative Godot rule in the family carries its
   cited source (observed-failure issue number or fetched primary source,
   dated).
-- **RED:** legacy card states VCS conventions without a primary-source
-  citation.
+- **RED:** the legacy card's normative rules (the run/import/export CLI
+  claims, the scene-reference/UID structure claim, the
+  canonical-command sourcing rule) carry no per-rule cited source — no
+  rule traces to a fetched primary source (URL or docs page, dated) or an
+  observed-failure record; the deck's only Godot card is a
+  collectively-header-cited surface whose individual claims are
+  untraceable, so SC-5's per-rule audit zero-fails today.
 - **GREEN:** citations added; no rule sources sibling-repo precedent alone.
 - **Tier marks:** no authored tests; instrument class = fact check.
 - **Instrument:** SC-5's per-card audit (source class asserted: record or
@@ -234,20 +245,22 @@ license/unowned record).**
   verdict — SC-10's grep is the guard.
 
 **Item 12 — SC-11: #2935 supersession reconciliation.**
-- **Deliverable:** both surfaces reconciled to the routing-supersession
-  verdict: (a) the sub-issue linkage — locally, #2935's `links.yaml`
-  gains the parent link (#2938's side already lists it); remotely, the
-  GitHub sub-issue relationship between #2938 and #2935 is created (live
-  state 2027-01-02: `subIssues` empty, `parent` null); (b) the dated
-  routing-supersession grounds (decision, date 2027-01-01/02, the routing
-  into #2938 R-8) recorded on the closed #2935 record — local store
-  record first (authoritative), remote twin reconciled in the same
-  workflow through the surface the correspondence/comment gate qualifies
-  (route recorded at implementation).
+- **Deliverable:** the remaining SC-11 elements reconciled on both
+  surfaces (the dated grounds element already passes locally:
+  `2935/comments.yaml` carries the timestamped routing-supersession
+  grounds, dated 2027-01-01 — verified; this item does not duplicate
+  them): (a) the sub-issue linkage — locally, #2935's `links.yaml` gains
+  the parent link (#2938's side already lists it); remotely, the GitHub
+  sub-issue relationship between #2938 and #2935 is created (live state
+  2027-01-02: `subIssues` empty, `parent` null); (b) the remote grounds
+  surface — the closed record's remote twin carries the dated grounds
+  (zero remote comments today), posted through the surface the
+  correspondence/comment gate qualifies at implementation.
 - **RED:** live-verified 2027-01-02 — GitHub `subIssues` of #2938 is
   empty, #2935's `parent` is null, #2935's local `links.yaml` is `[]`,
-  and no dated grounds text exists on the closed record's either surface;
-  the SC-11 assertion fails on three of its four elements.
+  and #2935's remote twin carries zero comments (no grounds surface);
+  SC-11 fails on the link (both surfaces) and the remote-grounds
+  elements.
 - **GREEN:** perform the reconciliation above; no tree change (store +
   tracker surfaces only, agent-owned store hygiene).
 - **Tier marks:** no authored tests; instrument class = fact check.
@@ -255,8 +268,9 @@ license/unowned record).**
   grounds) cross-checked against the GraphQL/REST twin read (parent and
   sub-issue relations, label, state, grounds presence).
 - **Guard:** closure state stays closed `superseded`/`completed`; the
-  item never re-opens or re-closes — the work is linkage-and-grounds
-  reconciliation to the already-rendered verdict, nothing else.
+  item never re-opens or re-closes, never duplicates or amends the local
+  grounds — the work is linkage-and-remote-grounds reconciliation to the
+  already-rendered verdict, nothing else.
 
 **Item 13 — SC-9: behavioral doctrine scenario.**
 - **Deliverable:** a deck behavioral-harness test scenario
