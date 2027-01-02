@@ -97,3 +97,40 @@ spec:
       scope: pass
       home: pass
     outcome: zero-finding — verdict accepted
+plan:
+  - round: 1
+    date: '2027-01-02'
+    verdict: FAIL
+    findings:
+      - finding: >-
+          Factual misstatement in the Deferrals section: Item 6's pointer-form
+          choice was grounded in a nonexistent "floor's agent-owned placement
+          rule"; no such floor rule exists. The choice's true sources are the
+          spec's R-6 envelope (recognition or pointer) and the deck's
+          cited-not-restated practice.
+        class: incomplete-derivation
+        remediation: >-
+          Deferrals section revised in place to ground the pointer choice in
+          R-6's disjunctive envelope plus the cited-not-restated practice
+          (verified live: git-workflow-cleanup SKILL.md and
+          git-workflow-branch SKILL.md both use the reduce-to-pointer form).
+    adjudicated:
+      - class: untestable-item
+        classification: 'no'
+      - class: escape-hatches
+        classification: 'no'
+      - class: structure-nonconformance
+        classification: 'no'
+    outcome: revised-in-place
+  - round: 2
+    date: '2027-01-02'
+    verdict: PASS
+    findings: []
+    adjudicated:
+      - class: incomplete-derivation
+        classification: 'remediated — grounding verified against spec R-6 text and live deck practice'
+      - class: fabricated-claims
+        classification: 'no'
+      - class: internal-inconsistency
+        classification: 'no'
+    outcome: zero-finding — verdict accepted
