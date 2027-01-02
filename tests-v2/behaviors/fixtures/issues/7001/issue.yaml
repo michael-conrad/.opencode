@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 michael-conrad
+# SPDX-License-Identifier: MIT
+# Provenance: AI-generated (fixture for .opencode#2901 SC-4)
+title: 'Release-cycle tooling unification'
+status: open
+labels: []
+body: 'Fixture ticket for .opencode#2901 SC-4: carries the over-fat multi-concern spec the validation loop validates. Not a real ticket.'
+created_at: '2027-01-02T00:00:00Z'
+updated_at: '2027-01-02T00:00:00Z'
+remote_url: ''
