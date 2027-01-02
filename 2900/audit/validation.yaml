@@ -1,0 +1,77 @@
+spec:
+  - round: 1
+    date: '2027-01-02'
+    verdict: FAIL
+    findings:
+      - finding: >-
+          Cross-reference sufficiency (with fabricated-claims, internal-contradiction,
+          and problem-fit consequence): the bare owner-prefixed form (OtherOwner/name.git)
+          was claimed git-resolved against the parent origin; the cited gitmodules(5) quote
+          supports relative resolution only for ./ and ../ prefixed values, and a bare value
+          is a local path — R-1 as written mandated recognizing a genuine local cross-link as
+          hosted (the mirror defect the spec's own Alternatives section rejected).
+        class: cross-reference-sufficiency
+        remediation: >-
+          R-1 scoped to the documented ./ and ../ forms; R-2 gained case (d) — bare value
+          without scheme or colon is a local path, recognition does not reach it; deviation
+          from the report's enumeration recorded in the preamble; Alternatives and Not
+          Included updated; SC-1/SC-2 revised; edge-case row rewritten.
+      - finding: >-
+          Cross-reference sufficiency / fabricated claims: R-2 mandated the clause to state
+          relative resolution semantics for remote.*.url values; the cited gitmodules(5)
+          documents only .gitmodules submodule URL resolution.
+        class: cross-reference-sufficiency
+        remediation: >-
+          Verified git-fetch(1) and git-clone(1) (2.98.0) document no relative-URL resolution
+          for remote URLs; R-3 added — the amendment asserts no remote.*.url semantics and
+          that surface keeps its existing requirement; SC-3 added; documentation-source rows
+          added for git-clone(1) and git-fetch(1); edge-case row rewritten.
+      - finding: >-
+          Cross-reference sufficiency (instrument mislabeled): SC-6 named a model-run probe
+          as behavioral-testing tier-1; tests-v2/AGENTS.md defines tier-1 scenarios as never
+          model runs (tier-2 Docker, tier-3 host).
+        class: cross-reference-sufficiency
+        remediation: >-
+          Instrument relabeled: tests-v2 behavioral harness scenario per the behavioral-testing
+          card's two-SC pattern, SCENARIO_TIER assigned at plan time from the model-run tiers
+          (tier-2 Docker / tier-3 host); dependency row updated.
+    adjudicated:
+      - class: invented-requirement
+        classification: no-finding
+      - class: untestable-criterion
+        classification: no-finding
+      - class: either-or-criterion
+        classification: no-finding
+      - class: ambiguous-criterion
+        classification: no-finding
+      - class: incapable-instrument
+        classification: no-finding
+      - class: self-containment-violation
+        classification: no-finding
+      - class: trivially-true-restatement
+        classification: no-finding
+      - class: state-undecidable-criterion
+        classification: no-finding
+      - class: layout-non-conformance
+        classification: no-finding
+      - class: mis-scoped-revision
+        classification: no-finding
+      - class: determination-class-authorship
+        classification: no-finding
+      - class: dangling-deferral
+        classification: no-finding
+      - class: cross-reference-sufficiency
+        classification: finding
+      - class: fabricated-claims
+        classification: finding
+      - class: internal-contradiction
+        classification: finding
+      - class: problem-fit
+        classification: finding
+    negative_space:
+      negation: 'no'
+      preservation: 'yes'
+    containment:
+      scope: pass
+      home: pass
+    outcome: revised-in-place
