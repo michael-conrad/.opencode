@@ -383,6 +383,15 @@ of the artifact before any further in-place revision:
   resolves, exactly one further remediation cycle per defect-class family
   runs before escalation fires.
 
+The full re-evaluation of the agent's own work is standing authority, never
+a gated action: whenever the loop's evidence shows the artifact's shape
+defective, the agent running the loop splits the ticket, re-analyzes its
+scope, and reassigns the atomic work units on its own initiative, without
+waiting for developer direction — a work stoppage caused by waiting for
+direction instead of re-evaluating is the defect this standing authority
+removes. The authority reaches the agent's own work cycles only; the loop's
+escalation exits and the platform's human gates stand unchanged.
+
 The structural re-evaluation examines, at minimum: repo boundaries;
 separation of concerns; atomic work-unit decomposition; fatness; and intent
 wording/reachability. Beside those factors, the examination enumerates the
