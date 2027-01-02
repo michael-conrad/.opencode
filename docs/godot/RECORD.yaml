@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/godotengine/godot-docs",
+  "pin": {
+    "branch": "master",
+    "commit": "4b5219c85ad279a3d6a86a7ba95b308c9f686c93"
+  },
+  "imported": {
+    "committed_pages": 1638,
+    "class_reference_pages": 1112,
+    "content_form": "committed pages = verbatim rst source text; class pages = rendered article text"
+  },
+  "asset_policy": "excluded",
+  "pin_move_rule": "A pin move (new stable branch) re-runs this tool over the whole inventory.",
+  "license": {
+    "file": "LICENSE",
+    "determination": "unowned \u2014 the store carries the license text verbatim; the deck authors no compatibility verdict"
+  },
+  "fidelity": {
+    "committed_pages": "byte-identity to upstream raw rst",
+    "class_pages": "deterministic article-text extraction under the tool's declared normalization"
+  }
+}
