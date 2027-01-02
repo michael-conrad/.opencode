@@ -421,3 +421,81 @@ spec:
       verdict: non-convergence
       cause_class: "instrument-granularity (class 5 and traceability at clause level) recurring across different SCs with per-round remediations landing"
       higher_level_fix: "systematic whole-SC-table instrument-depth rework performed in one revision (SC-1/2/5/7/9/13 deepened)"
+  - round: 7
+    date: '2027-01-01'
+    verdict: FAIL
+    findings:
+      - id: F1
+        class: "class-5 incapable-instrument"
+        detail: "SC-7's completeness anchor (page count of the committed docs tree) could not detect class-reference omission — the class reference is generated from engine XML, not committed .rst files, so a tool importing only committed pages passed the count."
+        remediation: "R-7 and SC-7 re-anchored: the import covers the complete rendered page inventory of the pinned branch (committed docs pages AND classes/* reference pages); SC-7's instrument asserts path-set equality against the pinned docs build's page list."
+      - id: F2
+        class: "traceability"
+        detail: "R-8(c)'s defect-state-recording conjunct (record the workspace-convention split as a defect state) had no observing criterion; SC-8 observed only premise-absence."
+        remediation: "SC-8 criterion and instrument extended to assert the positive defect-state recording statement (a repo committing some sidecars but excluding others is a defect state under the rule)."
+      - id: F3
+        class: "internal-contradiction factual-error"
+        detail: "Cost Frame mispriced SC-11 as a behavioral fixture (sandbox + headless run) when SC-11 is structural (record-state reads)."
+        remediation: "Cost Frame corrected: SC-11 in the content-check class; the behavioral-fixture sentence names only SC-7 and SC-9."
+      - id: F4
+        class: "class-9 layout-non-conformance"
+        detail: "KDD 4 named no tradeoff (structure standard §1 field 5)."
+        remediation: "KDD 4 tradeoff added."
+    classes_adjudicated:
+      - class: "class-1 invented-requirement"
+        classification: no-finding
+      - class: "class-2 untestable-criterion"
+        classification: no-finding
+      - class: "class-3 either-or-criterion"
+        classification: no-finding
+      - class: "class-4 ambiguous-criterion"
+        classification: no-finding
+      - class: "class-5 incapable-instrument"
+        classification: finding
+      - class: "class-6 self-containment-violation"
+        classification: no-finding
+      - class: "class-7 trivially-true-restatement"
+        classification: no-finding
+      - class: "class-8 state-undecidable-criterion"
+        classification: no-finding
+      - class: "class-9 layout-non-conformance"
+        classification: finding
+      - class: "class-10 mis-scoped-revision"
+        classification: no-finding
+      - class: "class-11 determination-class-authorship"
+        classification: no-finding
+      - class: "class-12 dangling-deferral"
+        classification: no-finding
+    analysis_families_adjudicated:
+      - family: traceability
+        classification: finding
+      - family: causal-sufficiency
+        classification: no-finding
+      - family: problem-fit
+        classification: no-finding
+      - family: fabricated-claims
+        classification: no-finding
+      - family: internal-contradiction
+        classification: finding
+      - family: escape-hatches
+        classification: no-finding
+      - family: gap-analysis
+        classification: no-finding
+      - family: scope-narrowness
+        classification: no-finding
+      - family: cross-reference-sufficiency
+        classification: no-finding
+      - family: decomposition
+        classification: no-finding
+      - family: safety
+        classification: no-finding
+    negative_space:
+      negation: yes
+      preservation: yes
+    repo_boundary:
+      scope_containment: yes
+      home_containment: yes
+    structural_reevaluation:
+      triggered_by: "count-trigger cycle-8"
+      outcome: Sound
+      grounds: "Second re-evaluation: findings shrank 7→4 and shifted class (instrument-granularity 5→1; two fresh quality classes) — convergence in progress, not spin. Repo boundaries, separation of concerns, atomic decomposition, fatness (13 criteria over 11 requirements), and intent wording re-examined; no recomposition or intent rewrite warranted."
