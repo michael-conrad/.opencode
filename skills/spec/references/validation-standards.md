@@ -395,7 +395,12 @@ outcomes, each recorded in the owning issue's validation record, from which
 the loop resumes or redirects:
 
 - **Sound** — the artifact's structure stands: the findings are recorded and
-  the loop resumes on the unchanged artifact.
+  the loop resumes on the unchanged artifact. Sound requires the artifact's
+  shape to be right, not merely its content fixable: findings across rounds
+  spanning the artifact's distinct concerns resolve Recompose however
+  remediable each individual finding is — the loop's own history evidences
+  the over-fat shape — while findings whose concern enumeration shows a
+  single concern leave Sound admissible.
 - **Recompose** — the artifact's shape is the defect: the split is performed
   per the recomposition protocol the issues card carries, and in-place
   revision of the pre-split artifact is superseded. The examination resolves
