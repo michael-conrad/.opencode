@@ -422,6 +422,13 @@ A re-evaluation is one of the higher-level fixing attempts the escalation
 rule counts; escalation still fires when convergence remains unreachable
 after it.
 
+Beside the split, the remedy record is the work-stoppage guard: the agent
+creates a roadmap or governing document — or a governing spec — as needed
+whenever one prevents this work-stoppage class, recording the decomposition
+and the sequencing of the work units so the split is durable and subsequent
+work routes through it. A recomposition's umbrella record is one such
+governing doc; a roadmap spec spanning tickets is another.
+
 Every completed validation cycle — one fresh-context review of the artifact
 as it then stood, its verdict, its findings, and the remediation or loop
 state they produced — appends one entry to the owning issue's validation
