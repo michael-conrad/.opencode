@@ -10,3 +10,23 @@ comments:
     = sanctioned pointer drift, recorded in grounds, unresolved. Comment currency:
     zero remote comments (gh, 2027-01-02).'
   timestamp: '2027-01-02T14:25:16+00:00'
+- type: internal
+  body: 'Triage 2027-01-02 (second run, developer-directed): verdict — remains OPEN.
+    Pending work: the validated spec (round 6 PASS, full-artifact read, zero findings,
+    2026-12-30) awaits developer approval (needs-approval label) to advance to plan;
+    no plan.md, no branch, no PR exist. Operative-truth check against current .opencode
+    tip ca10b0654: amendment clauses still absent from trunk (no roadmap mentions
+    in validation-standards; no shape-rightness clause; no R-9 decomposition duty
+    in spec card rule 1 — rule 2 split-discipline is the pre-existing #2712 repo-spanning
+    rule; no one-plan-per-spec in plan card). No overlap with delivered siblings 2911
+    (work/implement cards surface), 2912 (outside-cycle premise), 2913 (harness lifecycle),
+    or closed 2914 (operative-truth/host fence). No closure class applies: not verified-resolved
+    (deliverables absent from trunk), not moot (defect class live), not routing-superseded
+    (no governing spec covers it), not a work-entry conversion (already a spec record).
+    Freshness gate ran: root opencode-config 75ff72f == its origin/main; .opencode
+    ca10b0654 == its own origin/main; parent gitlink 81ac693 vs .opencode tip ca10b0654
+    = sanctioned pointer drift, recorded in grounds, unresolved. Comment currency:
+    zero remote comments (gh live read 2027-01-02). Remote body conforming; single
+    trailing-newline delta vs remote.md is cosmetic. Earlier same-day triage (14:25
+    UTC) reached the same verdict.'
+  timestamp: '2027-01-02T16:39:27+00:00'
