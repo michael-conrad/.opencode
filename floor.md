@@ -400,7 +400,14 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   Hosted-relative recognition: a `.gitmodules` `url` value beginning with
   `./` or `../` under a hosted parent origin is a recognized hosted-relative
   form — a hosted remote satisfying this clause, classified hosted and
-  excluded from the prohibited local-filesystem cross-link forms.
+  excluded from the prohibited local-filesystem cross-link forms. git
+  resolves the value relative to the superproject's origin repository
+  (gitmodules(5)): a hosted parent origin yields a forge URL on the same
+  host, satisfying the hosted-remote requirement; a non-hosted parent
+  origin resolves to a local path, and the prohibition applies; a bare
+  value without a scheme or colon (for example `OtherOwner/name.git`) is a
+  local path under git's URL syntax (git-clone(1) GIT URLS), and the
+  recognition does not reach it.
 - Bounded shell launches: the agent makes no unbounded shell launch — every
   shell command carries a stated kill bound, sized at launch: an interior
   kill bound placed in the command string itself (`timeout <N> …`) is the
