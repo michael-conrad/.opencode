@@ -436,7 +436,10 @@ spec or plan body, and it is never a second copy of the verdict — the
 verdict is recorded once per the verify card's recording rule, and the
 record is the loop's history. A cycle whose artifact belongs to no issue in
 a store records its verdict per the verify card's own recording rule and
-appends no store record. A cycle's judgment cites the record. Emission constraint: prose scalars
+appends no store record. A cycle's judgment cites the record. When a cycle
+ran the structural re-evaluation, the outcome's entry carries the enumerated
+concern set it was judged against — so a mis-judged Sound is detectable on
+review of the validation record. Emission constraint: prose scalars
 carrying embedded `key:`-pattern text are emitted as quoted or folded
 scalars, never plain — a plain scalar whose prose contains a `key:`-pattern
 sequence makes the emitted record unparseable — so every validation record
