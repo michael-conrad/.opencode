@@ -255,3 +255,19 @@ amount_warrant_revision_2026_12_30:
       attached to any criterion's verdict; the revised artifact
       converged on the full-artifact read on its first revision
       re-validation round.
+plan:
+  revision_scoping:
+    verdict: new-artifact
+  cycles:
+    - round: 1
+      verdict: PASS
+      findings: []
+      note: >-
+        Fresh-context dispatch 2027-01-02 against the plan validation
+        standards and plan structure standards. Zero findings, no caveat
+        attached to any item's verdict. Current-state claims verified: the
+        unamended loop factors/outcomes, record-emission phrasing, zero
+        roadmap mentions in the standards, absent plan-card one-per-spec
+        statement, absent spec-card rules 1/7 duties, issues §4 mechanics
+        as described. Plan: 14 items, one per SC, pr-validation-tier
+        scenario scripts for SC-4/SC-12/SC-14.
