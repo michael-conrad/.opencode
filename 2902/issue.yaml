@@ -1,8 +1,10 @@
-title: part
+title: '[SPEC] Correspondence starter template — multipart/alternative dark-mode .eml
+  asset (part 1 of .opencode#2899)'
 status: open
 labels:
 - needs-approval
+- spec
 body: ''
 created_at: '2026-12-29T16:58:30+00:00'
-updated_at: '2026-12-29T16:58:33+00:00'
+updated_at: '2027-01-02T14:18:07+00:00'
 remote_url: https://github.com/michael-conrad/.opencode/issues/2902
