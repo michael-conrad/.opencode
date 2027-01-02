@@ -1,1 +1,10 @@
-comments: []
+comments:
+- type: internal
+  body: 'Triage verdict (developer-directed, 2027-01-02): verified-resolved. All SC-1..SC-8
+    carry dated executed-instrument PASS records (clean-room eval 5/5, 2026-12-30;
+    structural PASSes 2026-12-29; plan validation round-3 PASS). Work merged to trunk
+    via PR #2916 (2026-12-30T01:02Z); feature branch deleted; feat commit is ancestor
+    of origin/main tip 2e1f5b4e. Pre-triage freshness gate ran: root and .opencode
+    pulls up to date; pointer drift recorded (gitlink 81ac6934e vs trunk tip 2e1f5b4e,
+    sanctioned, left unresolved). Remote comment set zero. Closing verified-resolved.'
+  timestamp: '2027-01-02T14:04:34+00:00'
