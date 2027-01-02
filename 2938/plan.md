@@ -233,22 +233,30 @@ license/unowned record).**
 - **Guard:** the unowned class is never "upgraded" to a deck-authored
   verdict — SC-10's grep is the guard.
 
-**Item 12 — SC-11: #2935 supersession verification.**
-- **Deliverable:** record-state verification that `.opencode#2935` is
-  linked sub-issue, closed with `superseded` label and dated routing
-  grounds on both surfaces (the routing closure fired at spec time,
-  2027-01-02; this item re-verifies the stored state against the local
-  record and the remote twin).
-- **RED:** the spec-stage closure must be evidenced — the item's assertion
-  runs before the change is committed, and its absence is unrecordable.
-- **GREEN:** no tree change; reconcile the store record on any divergence
-  found (agent-owned store hygiene).
+**Item 12 — SC-11: #2935 supersession reconciliation.**
+- **Deliverable:** both surfaces reconciled to the routing-supersession
+  verdict: (a) the sub-issue linkage — locally, #2935's `links.yaml`
+  gains the parent link (#2938's side already lists it); remotely, the
+  GitHub sub-issue relationship between #2938 and #2935 is created (live
+  state 2027-01-02: `subIssues` empty, `parent` null); (b) the dated
+  routing-supersession grounds (decision, date 2027-01-01/02, the routing
+  into #2938 R-8) recorded on the closed #2935 record — local store
+  record first (authoritative), remote twin reconciled in the same
+  workflow through the surface the correspondence/comment gate qualifies
+  (route recorded at implementation).
+- **RED:** live-verified 2027-01-02 — GitHub `subIssues` of #2938 is
+  empty, #2935's `parent` is null, #2935's local `links.yaml` is `[]`,
+  and no dated grounds text exists on the closed record's either surface;
+  the SC-11 assertion fails on three of its four elements.
+- **GREEN:** perform the reconciliation above; no tree change (store +
+  tracker surfaces only, agent-owned store hygiene).
 - **Tier marks:** no authored tests; instrument class = fact check.
 - **Instrument:** SC-11's `local-issues` read (link, state, labels,
-  grounds) cross-checked against `gh api` of the remote twin.
-- **Guard:** closure state is a store-hygiene fact; the item never
-  re-opens or re-closes anything — divergence reconciles to the recorded
-  verdict.
+  grounds) cross-checked against the GraphQL/REST twin read (parent and
+  sub-issue relations, label, state, grounds presence).
+- **Guard:** closure state stays closed `superseded`/`completed`; the
+  item never re-opens or re-closes — the work is linkage-and-grounds
+  reconciliation to the already-rendered verdict, nothing else.
 
 **Item 13 — SC-9: behavioral doctrine scenario.**
 - **Deliverable:** a deck behavioral-harness test scenario
