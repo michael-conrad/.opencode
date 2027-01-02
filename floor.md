@@ -411,7 +411,11 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   are scoped to the `.gitmodules` `url` surface: git's documentation states
   no relative-URL resolution for remote URLs, so for `remote.*.url` no such
   semantics is asserted and the resolve-to-a-hosted-remote requirement above
-  stands unchanged.
+  stands unchanged. The prohibited forms above enumerate disk-path
+  references and sibling-checkout pointers; a `./`- or `../`-prefixed
+  `.gitmodules` `url` value is neither — git resolves it against the parent
+  origin, not this machine's filesystem — so the hosted-relative family
+  never enters the cross-link class.
 - Bounded shell launches: the agent makes no unbounded shell launch — every
   shell command carries a stated kill bound, sized at launch: an interior
   kill bound placed in the command string itself (`timeout <N> …`) is the
