@@ -37,18 +37,17 @@ provenance: AI-authored, .opencode#2490; submodule discipline rules, .opencode#2
    when resolving the extension: stacked-worded approval or stacked work
    read on the branch side means that definition's shape — never a second
    branch or PR.
-2. **Trunk freshness.** **Hosted-remote mandate.** An origin for a
-   repository or submodule this deck manages that is recorded in tracked
-   config (`.gitmodules` `url`, `remote.*.url`) SHALL resolve to a hosted
-   remote (a forge URL); a local-filesystem cross-link (a `url` pointing at
-   a sibling checkout, or any `~/…`, `/home/…` path, or `file://` remote)
-   MUST NOT be created or left in tracked config absent a special
-   instruction from the dev in the session — a sibling-directory origin
-   satisfies every fetch-based freshness check while tying the workspace to
-   one machine. Where existing tracked config already records a non-hosted
-   origin, the configuration is a defect to report and remediate work, never
-   a sanctioned pattern: this deck's shipped guidance does not demonstrate,
-   endorse, or leave such a configuration un-flagged. **Origin-hostedness
+2. **Trunk freshness.** **Hosted-remote mandate.** The hosted-remote origin
+   rule — which recorded origins SHALL resolve to a hosted remote, which
+   recorded forms are prohibited, and the hosted-relative recognition — is
+   Read [the hosted-remote origins clause of the Agent Floor](../../floor.md); this
+   card does not restate it. A sibling-directory origin satisfies every
+   fetch-based freshness check while tying the workspace to one machine —
+   the portability defect the clause states. Where existing tracked config
+   already records a non-hosted origin, the configuration is a defect to
+   report and remediate work, never a sanctioned pattern: this deck's
+   shipped guidance does not demonstrate, endorse, or leave such a
+   configuration un-flagged. **Origin-hostedness
    classification on the freshness pass.** The executed freshness pass
    classifies each recorded origin it acts on (the parent repo's
    `remote.*.url` and every registered submodule's `.gitmodules` `url`) as
