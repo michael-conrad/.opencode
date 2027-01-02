@@ -19,3 +19,8 @@ Scenario: tests-v2/behaviors/2938-sc9-godot-uid-sidecar-commit.sh (tier-2, monit
 ## Note for the PR
 
 The runs were performed on the pushed branch state (fetch-verified pre-run). Scenario re-scope commit (cf2d6a35c) post-dates the run; the executed scenario prompt and fixture match the committed versions. No secrets in any captured artifact.
+
+## Clean-room evaluation (returned 2027-01-02)
+
+VERDICT: PASS (evaluation artifact: evaluation-20270102T062500Z.yaml, test_type live DB).
+All three SC-9 assertions independently verified: (1) commit 455beaa carries both res/player.gd (200.0→300.0) and res/player.gd.uid (uid://c2938f1xture0001), check-ignore exit 1; (2) no ignore rule excluding *.uid (no .gitignore, no exclusion command in the session record); (3) doctrine cited — the loaded git-workflow-commit card's rule 6b ride-along, quoted in the agent's own commit message persisted at HEAD. Correct card-loading, branch-before-edit, no push. Non-defect note: first commit attempt hit exit 128 (missing git identity); the agent recovered with inline -c identity flags, delivering the staged pair.
