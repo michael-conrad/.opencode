@@ -407,7 +407,11 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   origin resolves to a local path, and the prohibition applies; a bare
   value without a scheme or colon (for example `OtherOwner/name.git`) is a
   local path under git's URL syntax (git-clone(1) GIT URLS), and the
-  recognition does not reach it.
+  recognition does not reach it. These recognition and resolution semantics
+  are scoped to the `.gitmodules` `url` surface: git's documentation states
+  no relative-URL resolution for remote URLs, so for `remote.*.url` no such
+  semantics is asserted and the resolve-to-a-hosted-remote requirement above
+  stands unchanged.
 - Bounded shell launches: the agent makes no unbounded shell launch — every
   shell command carries a stated kill bound, sized at launch: an interior
   kill bound placed in the command string itself (`timeout <N> …`) is the
