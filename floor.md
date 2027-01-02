@@ -397,6 +397,10 @@ exception, evidence-backed (~27,700 historically ungoverned deck edits).
   tracked config absent a special instruction from the dev in the session —
   a workspace wired that way lives on one machine and dies at the next
   workstation switch, with every fetch-success instrument still "passing".
+  Hosted-relative recognition: a `.gitmodules` `url` value beginning with
+  `./` or `../` under a hosted parent origin is a recognized hosted-relative
+  form — a hosted remote satisfying this clause, classified hosted and
+  excluded from the prohibited local-filesystem cross-link forms.
 - Bounded shell launches: the agent makes no unbounded shell launch — every
   shell command carries a stated kill bound, sized at launch: an interior
   kill bound placed in the command string itself (`timeout <N> …`) is the
